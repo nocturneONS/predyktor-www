@@ -63,7 +63,7 @@
     gate.hidden=true;
     if(!window.__predyktorScriptsLoaded){
       window.__predyktorScriptsLoaded=true;
-      const engine=document.createElement("script");engine.src="strategy-engine.js?v=independent-progression-bankroll-20261130";engine.onload=function(){const app=document.createElement("script");app.src="app.js?v=independent-progression-bankroll-20261130";app.onload=function(){const duel=document.createElement("script");duel.src="duel.js?v=independent-progression-bankroll-20261130";document.body.appendChild(duel);};document.body.appendChild(app);};document.body.appendChild(engine);
+      const app=document.createElement("script");app.src="app.js?v=persistent-strategy-ledger-20261130-v2";app.onload=function(){const duel=document.createElement("script");duel.src="duel.js?v=persistent-strategy-ledger-20261130";document.body.appendChild(duel);};document.body.appendChild(app);
     }
   }
   if(sessionStorage.getItem(KEY)==="1")openDashboard();
