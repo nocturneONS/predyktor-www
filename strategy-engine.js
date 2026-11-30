@@ -44,9 +44,9 @@
   }
   return candidates.sort(sortCandidates);
  }
- function process(rows,{startBankroll=START_BANKROLL,settled=true}={}){
+ function process(rows,{startBankroll=START_BANKROLL,settled=true,initialPaths=null}={}){
   let bank=startBankroll,sequence=0;
-  const paths={hades:[],hera:[]},stats=emptyStats(),allocations={};
+  const paths={hades:(initialPaths?.hades||[]).map(p=>({...p})),hera:(initialPaths?.hera||[]).map(p=>({...p}))},stats=emptyStats(),allocations={};
   const ordered=[...rows].sort((a,b)=>kickoff(a)-kickoff(b));
   const groups=[];let totalReserved=0;const lockedPaths=new Set();
   for(const row of ordered){
@@ -98,7 +98,7 @@
  function simulateHistory(rows,startBankroll=START_BANKROLL){return process(rows,{startBankroll,settled:true});}
  function allocateUpcoming(history,predictions,startBankroll=START_BANKROLL){
   const past=simulateHistory(history,startBankroll);
-  const plan=process(predictions,{startBankroll:past.bank,settled:false});
+  const plan=process(predictions,{startBankroll:past.bank,settled:false,initialPaths:past.paths});
   return { ...plan, historyBank:past.bank, bank:past.bank, startBankroll, allocations:plan.allocations, history:past };
  }
  window.PredyktorStrategyEngine={START_BANKROLL,RULES,qualifies,simulateHistory,allocateUpcoming};
