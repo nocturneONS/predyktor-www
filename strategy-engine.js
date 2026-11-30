@@ -61,7 +61,7 @@
     const key=candidate.key,rule=RULES[key];
     let path=null,stake=rule.base;
     if(rule.progressive){
-     path=paths[key].find(p=>!usedPaths.has(p.id)&&!lockedPaths.has(p.id))||null;
+     path=paths[key].filter(p=>!usedPaths.has(p.id)&&!lockedPaths.has(p.id)).sort((a,b)=>b.losses-a.losses||String(a.id).localeCompare(String(b.id)))[0]||null;
      if(path)stake=rule.base*Math.pow(2,path.losses);
     }
     if(!Number.isFinite(stake)||stake<=0||bank-(settled?reserved.reduce((s,x)=>s+x.stake,0):totalReserved)<stake){
