@@ -1,78 +1,11 @@
 {
-  "generated_at": "2026-11-30T21:16:09.140448+00:00",
+  "generated_at": "2026-11-30T22:16:15.790968+00:00",
   "count": 12,
   "by_reason": {
     "awaiting_result": 9,
     "nonstandard_or_incomplete_result": 3
   },
   "predictions": [
-    {
-      "id": 187,
-      "provider": "moviodds",
-      "provider_match_id": "205435924",
-      "tour": "CHALLENGER",
-      "competition_level": "ATP_CHALLENGER",
-      "league": "Challenger Hersonissos",
-      "tourney_name": "Challenger Hersonissos",
-      "kickoff_utc": "2026-11-30T12:30:00+00:00",
-      "player_a": "Juan Cruz Martin Manzano",
-      "player_b": "Mees Rottgering",
-      "player_a_id": "M0R4",
-      "player_b_id": "R0KD",
-      "surface": null,
-      "round": null,
-      "best_of": 3,
-      "odds_a": "3.2500",
-      "odds_b": "1.3333",
-      "model_probability_a": 0.42602582324366933,
-      "model_probability_b": 0.5739741767563307,
-      "market_probability_a": 0.2909090909090909,
-      "market_probability_b": 0.7090909090909091,
-      "edge_a": 0.13511673233457844,
-      "edge_b": -0.13511673233457844,
-      "model_favorite_side": "B",
-      "market_favorite_side": "B",
-      "market_analysis": {
-        "signal": "market_model_disagreement_market_stronger",
-        "profile": "market_more_confident",
-        "is_value": false,
-        "suggestions": [
-          {
-            "market": "match_winner",
-            "risk_tier": "lower",
-            "selection": "Mees Rottgering to win"
-          }
-        ],
-        "probability_gap": -0.13511673233457844,
-        "interpreted_side": "B",
-        "main_market_odds": 1.3333333333333333,
-        "model_probability": 0.5739741767563307,
-        "interpreted_player": "Mees Rottgering",
-        "market_probability": 0.7090909090909091,
-        "model_favorite_band": "mid",
-        "model_favorite_side": "B",
-        "market_favorite_band": "strong",
-        "market_favorite_side": "B"
-      },
-      "status": "pending",
-      "match_date": null,
-      "winner_name": null,
-      "winner_side": null,
-      "score_raw": null,
-      "set_score_a": null,
-      "set_score_b": null,
-      "result_type": null,
-      "model_correct": null,
-      "market_correct": null,
-      "model_market_relation": null,
-      "settlement_attempts": 0,
-      "settlement_reason": null,
-      "last_checked_at": null,
-      "settled_at": null,
-      "created_at": "2026-11-29T20:16:06.270606+00:00",
-      "updated_at": "2026-11-29T20:16:06.270606+00:00",
-      "hours_since_kickoff": 8.8
-    },
     {
       "id": 188,
       "provider": "moviodds",
@@ -143,32 +76,32 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:08.380025+00:00",
       "updated_at": "2026-11-29T20:16:08.380025+00:00",
-      "hours_since_kickoff": 8.8
+      "hours_since_kickoff": 9.8
     },
     {
-      "id": 185,
+      "id": 187,
       "provider": "moviodds",
-      "provider_match_id": "205435918",
+      "provider_match_id": "205435924",
       "tour": "CHALLENGER",
       "competition_level": "ATP_CHALLENGER",
       "league": "Challenger Hersonissos",
       "tourney_name": "Challenger Hersonissos",
-      "kickoff_utc": "2026-11-30T11:00:00+00:00",
-      "player_a": "Federico Arnaboldi",
-      "player_b": "Oleksii Krutykh",
-      "player_a_id": "A0BA",
-      "player_b_id": "K0DP",
+      "kickoff_utc": "2026-11-30T12:30:00+00:00",
+      "player_a": "Juan Cruz Martin Manzano",
+      "player_b": "Mees Rottgering",
+      "player_a_id": "M0R4",
+      "player_b_id": "R0KD",
       "surface": null,
       "round": null,
       "best_of": 3,
-      "odds_a": "3.7500",
-      "odds_b": "1.2500",
-      "model_probability_a": 0.359976841659398,
-      "model_probability_b": 0.640023158340602,
-      "market_probability_a": 0.25,
-      "market_probability_b": 0.75,
-      "edge_a": 0.10997684165939797,
-      "edge_b": -0.10997684165939803,
+      "odds_a": "3.2500",
+      "odds_b": "1.3333",
+      "model_probability_a": 0.42602582324366933,
+      "model_probability_b": 0.5739741767563307,
+      "market_probability_a": 0.2909090909090909,
+      "market_probability_b": 0.7090909090909091,
+      "edge_a": 0.13511673233457844,
+      "edge_b": -0.13511673233457844,
       "model_favorite_side": "B",
       "market_favorite_side": "B",
       "market_analysis": {
@@ -179,15 +112,15 @@
           {
             "market": "match_winner",
             "risk_tier": "lower",
-            "selection": "Oleksii Krutykh to win"
+            "selection": "Mees Rottgering to win"
           }
         ],
-        "probability_gap": -0.10997684165939803,
+        "probability_gap": -0.13511673233457844,
         "interpreted_side": "B",
-        "main_market_odds": 1.25,
-        "model_probability": 0.640023158340602,
-        "interpreted_player": "Oleksii Krutykh",
-        "market_probability": 0.75,
+        "main_market_odds": 1.3333333333333333,
+        "model_probability": 0.5739741767563307,
+        "interpreted_player": "Mees Rottgering",
+        "market_probability": 0.7090909090909091,
         "model_favorite_band": "mid",
         "model_favorite_side": "B",
         "market_favorite_band": "strong",
@@ -208,9 +141,9 @@
       "settlement_reason": null,
       "last_checked_at": null,
       "settled_at": null,
-      "created_at": "2026-11-29T20:16:03.268646+00:00",
-      "updated_at": "2026-11-29T20:16:03.268646+00:00",
-      "hours_since_kickoff": 10.3
+      "created_at": "2026-11-29T20:16:06.270606+00:00",
+      "updated_at": "2026-11-29T20:16:06.270606+00:00",
+      "hours_since_kickoff": 9.8
     },
     {
       "id": 184,
@@ -282,7 +215,74 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:01.096605+00:00",
       "updated_at": "2026-11-29T20:16:01.096605+00:00",
-      "hours_since_kickoff": 10.3
+      "hours_since_kickoff": 11.3
+    },
+    {
+      "id": 185,
+      "provider": "moviodds",
+      "provider_match_id": "205435918",
+      "tour": "CHALLENGER",
+      "competition_level": "ATP_CHALLENGER",
+      "league": "Challenger Hersonissos",
+      "tourney_name": "Challenger Hersonissos",
+      "kickoff_utc": "2026-11-30T11:00:00+00:00",
+      "player_a": "Federico Arnaboldi",
+      "player_b": "Oleksii Krutykh",
+      "player_a_id": "A0BA",
+      "player_b_id": "K0DP",
+      "surface": null,
+      "round": null,
+      "best_of": 3,
+      "odds_a": "3.7500",
+      "odds_b": "1.2500",
+      "model_probability_a": 0.359976841659398,
+      "model_probability_b": 0.640023158340602,
+      "market_probability_a": 0.25,
+      "market_probability_b": 0.75,
+      "edge_a": 0.10997684165939797,
+      "edge_b": -0.10997684165939803,
+      "model_favorite_side": "B",
+      "market_favorite_side": "B",
+      "market_analysis": {
+        "signal": "market_model_disagreement_market_stronger",
+        "profile": "market_more_confident",
+        "is_value": false,
+        "suggestions": [
+          {
+            "market": "match_winner",
+            "risk_tier": "lower",
+            "selection": "Oleksii Krutykh to win"
+          }
+        ],
+        "probability_gap": -0.10997684165939803,
+        "interpreted_side": "B",
+        "main_market_odds": 1.25,
+        "model_probability": 0.640023158340602,
+        "interpreted_player": "Oleksii Krutykh",
+        "market_probability": 0.75,
+        "model_favorite_band": "mid",
+        "model_favorite_side": "B",
+        "market_favorite_band": "strong",
+        "market_favorite_side": "B"
+      },
+      "status": "pending",
+      "match_date": null,
+      "winner_name": null,
+      "winner_side": null,
+      "score_raw": null,
+      "set_score_a": null,
+      "set_score_b": null,
+      "result_type": null,
+      "model_correct": null,
+      "market_correct": null,
+      "model_market_relation": null,
+      "settlement_attempts": 0,
+      "settlement_reason": null,
+      "last_checked_at": null,
+      "settled_at": null,
+      "created_at": "2026-11-29T20:16:03.268646+00:00",
+      "updated_at": "2026-11-29T20:16:03.268646+00:00",
+      "hours_since_kickoff": 11.3
     },
     {
       "id": 179,
@@ -349,7 +349,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:15:50.063538+00:00",
       "updated_at": "2026-11-29T20:15:50.063538+00:00",
-      "hours_since_kickoff": 11.8
+      "hours_since_kickoff": 12.8
     },
     {
       "id": 221,
@@ -421,7 +421,7 @@
       "settled_at": null,
       "created_at": "2026-11-30T07:30:19.338364+00:00",
       "updated_at": "2026-11-30T07:30:19.338364+00:00",
-      "hours_since_kickoff": 12.3
+      "hours_since_kickoff": 13.3
     },
     {
       "id": 220,
@@ -493,7 +493,7 @@
       "settled_at": null,
       "created_at": "2026-11-30T07:30:15.640449+00:00",
       "updated_at": "2026-11-30T07:30:15.640449+00:00",
-      "hours_since_kickoff": 13.3
+      "hours_since_kickoff": 14.3
     },
     {
       "id": 159,
@@ -560,7 +560,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T06:48:20.913201+00:00",
       "updated_at": "2026-11-29T06:48:20.913201+00:00",
-      "hours_since_kickoff": 30.3
+      "hours_since_kickoff": 31.3
     },
     {
       "id": 135,
@@ -626,13 +626,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 12,
+      "settlement_attempts": 13,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-11-30T21:16:04.303937+00:00",
+      "last_checked_at": "2026-11-30T22:16:10.201881+00:00",
       "settled_at": null,
       "created_at": "2026-11-28T07:14:37.691796+00:00",
-      "updated_at": "2026-11-30T21:16:04.303937+00:00",
-      "hours_since_kickoff": 47.3
+      "updated_at": "2026-11-30T22:16:10.201881+00:00",
+      "hours_since_kickoff": 48.3
     },
     {
       "id": 129,
@@ -698,13 +698,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 14,
+      "settlement_attempts": 15,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-11-30T21:16:03.932249+00:00",
+      "last_checked_at": "2026-11-30T22:16:09.660890+00:00",
       "settled_at": null,
       "created_at": "2026-11-27T20:57:45.747196+00:00",
-      "updated_at": "2026-11-30T21:16:03.932249+00:00",
-      "hours_since_kickoff": 59.3
+      "updated_at": "2026-11-30T22:16:09.660890+00:00",
+      "hours_since_kickoff": 60.3
     },
     {
       "id": 113,
@@ -776,7 +776,7 @@
       "settled_at": null,
       "created_at": "2026-11-26T21:16:31.069028+00:00",
       "updated_at": "2026-11-26T21:16:31.069028+00:00",
-      "hours_since_kickoff": 75.3
+      "hours_since_kickoff": 76.3
     },
     {
       "id": 104,
@@ -842,13 +842,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 16,
+      "settlement_attempts": 17,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-11-30T21:16:03.069302+00:00",
+      "last_checked_at": "2026-11-30T22:16:08.407481+00:00",
       "settled_at": null,
       "created_at": "2026-11-26T21:16:16.269060+00:00",
-      "updated_at": "2026-11-30T21:16:03.069302+00:00",
-      "hours_since_kickoff": 85.3
+      "updated_at": "2026-11-30T22:16:08.407481+00:00",
+      "hours_since_kickoff": 86.3
     }
   ]
 }
