@@ -1,5 +1,5 @@
 "use strict";
-const S={predictions:[],settled:[],stats:null,unsettled:null,tour:"ALL",date:"TODAY",analyticsTour:"overall",q:"",valueOnly:false,edgePlayer:"hades",predictionSort:null};
+const S={predictions:[],settled:[],stats:null,unsettled:null,strategy:null,tour:"ALL",date:"TODAY",analyticsTour:"overall",q:"",valueOnly:false,edgePlayer:"hades",predictionSort:null};
 const $=id=>document.getElementById(id);
 const n=v=>v==null||v===""?null:Number(v);
 const pct=v=>v==null||!Number.isFinite(Number(v))?"—":(Number(v)*100).toFixed(1)+"%";
@@ -10,7 +10,7 @@ const day=v=>{if(!v)return"—";const d=new Date(String(v).slice(0,10)+"T12:00:0
 const reasons={awaiting_result:"Oczekiwanie na wynik",nonstandard_or_incomplete_result:"Wynik niepełny / walkower / krecz",player_pair_not_found:"Nie znaleziono pary",date_mismatch:"Niezgodna data",ambiguous_match:"Niejednoznaczne dopasowanie",score_missing:"Brak wyniku",score_unparseable:"Nieczytelny wynik",winner_identity_mismatch:"Niezgodność zwycięzcy",archive_not_available:"Brak archiwum"};
 const relations={both_correct:"Obaj trafili",model_only_correct:"Tylko model",market_only_correct:"Tylko rynek",both_wrong:"Obaj nietrafieni"};
 async function json(file,fallback){try{const r=await fetch("data/"+file+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)return fallback;return await r.json()}catch{return fallback}}
-async function load(){const [p,s,u,h]=await Promise.all([json("predictions.json",{predictions:[]}),json("stats.json",null),json("unsettled.json",{count:0,by_reason:{},predictions:[]}),json("settled.json",{count:0,matches:[]})]);S.predictions=Array.isArray(p.predictions)?p.predictions:[];S.stats=s;S.unsettled=u;S.settled=Array.isArray(h.matches)?h.matches:[];window.__predyktorSettled=S.settled;$("footer-updated").textContent=(s&&s.generated_at||p.generated_at)?"Aktualizacja: "+dt(s&&s.generated_at||p.generated_at):"Aktualizacja: —";render()}
+async function load(){const [p,s,u,h,strategy]=await Promise.all([json("predictions.json",{predictions:[]}),json("stats.json",null),json("unsettled.json",{count:0,by_reason:{},predictions:[]}),json("settled.json",{count:0,matches:[]}),json("strategies.json",{bankroll_limit:1000,reserved_exposure:0,available_exposure:1000,allocations:{},stats:{},bets:[]})]);S.predictions=Array.isArray(p.predictions)?p.predictions:[];S.stats=s;S.unsettled=u;S.settled=Array.isArray(h.matches)?h.matches:[];S.strategy=strategy;window.__predyktorSettled=S.settled;window.__predyktorStrategy=S.strategy;window.__predyktorUpcomingAllocations=S.strategy&&S.strategy.allocations||{};$("footer-updated").textContent=(s&&s.generated_at||p.generated_at)?"Aktualizacja: "+dt(s&&s.generated_at||p.generated_at):"Aktualizacja: —";render()}
 function value(r){return !!r.model_favorite_side&&!!r.market_favorite_side&&r.model_favorite_side!==r.market_favorite_side}
 function renderSummary(){const o=S.stats&&S.stats.overall||{};$("total").textContent=count(S.stats&&S.stats.total_predictions!=null?S.stats.total_predictions:S.predictions.length+Number(o.settled||0));$("settled").textContent=count(o.settled||0);$("model-acc").textContent=pct(o.model_accuracy);$("market-acc").textContent=pct(o.market_accuracy);$("model-correct").textContent=count(o.model_correct||0)+" trafnych wskazań";$("unsettled").textContent=count(S.unsettled&&S.unsettled.count||0);$("pending-count").textContent=count(S.predictions.length)+" spotkań";$("unsettled-pill").textContent=count(S.unsettled&&S.unsettled.count||0);$("history-count").textContent=count(S.settled.length)}
 function playerLabel(name,days){const safe=esc(name);if(days==null||!Number.isFinite(Number(days)))return safe;const d=Number(days),when=d===0?"dzisiaj":d===1?"1 dzień temu":d+" dni temu";return '<span class="mto-flag" title="MTO: '+when+'" aria-label="MTO: '+when+'">✚</span> '+safe}
@@ -20,22 +20,6 @@ const edgeRules={
  zeus:{label:"Zeus",base:50,odds:4.0},
  hera:{label:"Hera",base:100,odds:null}
 };
-function hasMedical(r){return [r.mto_a_days_ago,r.mto_b_days_ago].some(v=>v!=null&&Number.isFinite(Number(v)));}
-function simulationRows(){
- return S.settled.filter(r=>!hasMedical(r)&&r.status==="settled"&&r.result_type==="regular"&&r.market_analysis&&r.market_analysis.is_value===true)
-  .filter(r=>[[2,0],[0,2],[2,1],[1,2]].some(([a,b])=>Number(r.set_score_a)===a&&Number(r.set_score_b)===b))
-  .sort((a,b)=>new Date(a.kickoff_utc||a.match_date)-new Date(b.kickoff_utc||b.match_date));
-}
-function strategyBet(key,r,streak){
- if(hasMedical(r))return {stake:0,won:false,odds:NaN};
- const gap=Math.abs(Number(r.model_probability_a)-Number(r.market_probability_a)),model=r.model_favorite_side;
- let eligible=false,won=false,odds=NaN;
- if(key==="hades"){eligible=gap>=.05&&gap<.15;won=Number(r.set_score_a)+Number(r.set_score_b)===3;odds=2.3;}
- else if(key==="zeus"){eligible=gap>=.15&&gap<.25;won=(model==="A"&&Number(r.set_score_a)===2&&Number(r.set_score_b)===0)||(model==="B"&&Number(r.set_score_b)===2&&Number(r.set_score_a)===0);odds=4;}
- else {eligible=gap>=.05&&gap<.25;won=(model==="A"&&Number(r.set_score_a)===2&&Number(r.set_score_b)<=1)||(model==="B"&&Number(r.set_score_b)===2&&Number(r.set_score_a)<=1);odds=Number(model==="A"?r.odds_a:model==="B"?r.odds_b:NaN);}
- if(!eligible||!Number.isFinite(odds)||odds<=1)return {stake:0,won:false,odds};
- return {stake:edgeRules[key].base*(key==="zeus"?1:Math.pow(2,streak)),won,odds};
-}
 function edgePick(r,key){
  const id=String(r.id??"");
  const allocation=window.__predyktorUpcomingAllocations?.[id]?.[key];
@@ -53,10 +37,9 @@ function edgePick(r,key){
 function renderEdgeOverview(){
  const root=$("edge-persona-stats");if(!root)return;
  const keys=["hades","zeus","hera"];
- const simulation=window.PredyktorStrategyEngine.simulateHistory(simulationRows());
- const results=simulation.stats;
+ const results=S.strategy&&S.strategy.stats||{};
  root.innerHTML=keys.map(key=>{
-  const r=results[key],label=edgeRules[key].label,portrait="data/"+key+".png";
+  const r=results[key]||{accuracy:0,wins:0,placed:0,profit:0,roi:null},label=edgeRules[key].label,portrait="data/"+key+".png";
   return '<article class="edge-persona-card edge-persona-'+key+'"><div class="edge-persona-portrait"><img src="'+portrait+'" alt="'+label+'" loading="lazy"></div><div class="edge-persona-content"><div class="edge-persona-heading"><b>'+label+'</b></div><strong class="'+(r.profit>=0?"positive":"negative")+'">'+(r.accuracy*100).toFixed(1)+'%</strong><div class="edge-result"><span>'+r.wins+'/'+r.placed+' trafień</span><span>ROI '+(r.roi*100).toFixed(1)+'%</span></div><div class="edge-best-strategy-footer edge-best-strategy-'+key+'">'+(key==="zeus"?"Flat stake":"Progresja niezależna")+'</div></div></article>';
  }).join("");
  root.querySelectorAll(".edge-persona-card").forEach(card=>{
@@ -86,8 +69,7 @@ function warsawDayOffset(instant){
  return Math.round((Date.UTC(get("year"),get("month")-1,get("day"))-Date.UTC(now("year"),now("month")-1,now("day")))/86400000);
 }
 function renderPredictions(){
- window.__predyktorUpcomingPlan=window.PredyktorStrategyEngine.allocateUpcoming(simulationRows(),S.predictions);
- window.__predyktorUpcomingAllocations=window.__predyktorUpcomingPlan.allocations;
+ window.__predyktorUpcomingAllocations=S.strategy&&S.strategy.allocations||{};
  let rows=S.predictions.filter(r=>(S.tour==="ALL"||r.tour===S.tour)&&(S.date==="ALL"||warsawDayOffset(r.kickoff_utc)===(S.date==="YESTERDAY"?-1:S.date==="TODAY"?0:1))&&(!S.valueOnly||value(r))&&Math.max(Math.abs(Number(r.edge_a)||0),Math.abs(Number(r.edge_b)||0))>=0.05&&(!S.q||[r.player_a,r.player_b,r.league,r.tourney_name].join(" ").toLocaleLowerCase("pl-PL").includes(S.q)));
  const timeSort=(a,b)=>{
    const ta=new Date(a.kickoff_utc).getTime(),tb=new Date(b.kickoff_utc).getTime();
