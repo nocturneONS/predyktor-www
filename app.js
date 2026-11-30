@@ -39,8 +39,8 @@ function renderEdgeOverview(){
  const keys=["hades","zeus","hera"];
  const results=S.strategy&&S.strategy.stats||{};
  root.innerHTML=keys.map(key=>{
-  const r=results[key]||{accuracy:0,wins:0,placed:0,profit:0,roi:null},label=edgeRules[key].label,portrait="data/"+key+".png";
-  return '<article class="edge-persona-card edge-persona-'+key+'"><div class="edge-persona-portrait"><img src="'+portrait+'" alt="'+label+'" loading="lazy"></div><div class="edge-persona-content"><div class="edge-persona-heading"><b>'+label+'</b></div><strong class="'+(r.profit>=0?"positive":"negative")+'">'+(r.accuracy*100).toFixed(1)+'%</strong><div class="edge-result"><span>'+r.wins+'/'+r.placed+' trafień</span><span>ROI '+(r.roi==null?"—":(r.roi*100).toFixed(1)+"%")+'</span></div><div class="edge-best-strategy-footer edge-best-strategy-'+key+'">'+(key==="zeus"?"Flat stake":"Progresja niezależna")+'</div></div></article>';
+  const r=results[key]||{accuracy:0,wins:0,placed:0,profit:0,roi:null,bankroll:1000,starting_bankroll:1000},label=edgeRules[key].label,portrait="data/"+key+".png";
+  return '<article class="edge-persona-card edge-persona-'+key+'"><div class="edge-persona-portrait"><img src="'+portrait+'" alt="'+label+'" loading="lazy"></div><div class="edge-persona-content"><div class="edge-persona-heading"><b>'+label+'</b></div><strong class="'+(r.profit>=0?"positive":"negative")+'">'+(r.accuracy*100).toFixed(1)+'%</strong><div class="edge-result"><span>'+r.wins+'/'+r.placed+' trafień</span><span>ROI '+(r.roi==null?"—":(r.roi*100).toFixed(1)+"%")+'</span></div><div class="edge-result"><span>Bankroll '+Number(r.bankroll??1000).toLocaleString("pl-PL",{maximumFractionDigits:2})+' J</span><span>Start 1000 J</span></div><div class="edge-best-strategy-footer edge-best-strategy-'+key+'">'+(key==="zeus"?"Flat stake":"Progresja niezależna")+'</div></div></article>';
  }).join("");
  root.querySelectorAll(".edge-persona-card").forEach(card=>{
   const key=card.classList.contains("edge-persona-hades")?"hades":card.classList.contains("edge-persona-zeus")?"zeus":"hera";
