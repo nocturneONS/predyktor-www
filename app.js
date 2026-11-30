@@ -36,44 +36,28 @@ function strategyBet(key,r,streak){
  if(!eligible||!Number.isFinite(odds)||odds<=1)return {stake:0,won:false,odds};
  return {stake:edgeRules[key].base*(key==="zeus"?1:Math.pow(2,streak)),won,odds};
 }
-function currentLossStreak(key){
- if(key==="zeus")return 0;
- let streak=0,bank=1000;
- simulationRows().forEach(r=>{
-  const bet=strategyBet(key,r,streak);if(!bet.stake||bank<bet.stake)return;
-  bank+=bet.won?bet.stake*(bet.odds-1):-bet.stake;
-  streak=bet.won?0:streak+1;
- });
- return streak;
-}
 function edgePick(r,key){
- if(hasMedical(r))return {stake:0,line:"",odds:NaN};
+ const id=String(r.id??"");
+ const allocation=window.__predyktorUpcomingAllocations?.[id]?.[key];
+ if(!allocation)return {stake:0,line:"",odds:NaN};
  const gap=Math.abs(Number(r.model_probability_a)-Number(r.market_probability_a));
  const modelFull=r.model_favorite_side==="A"?r.player_a:r.model_favorite_side==="B"?r.player_b:null;
  const shortName=name=>name?String(name).trim().split(/\\s+/).filter(Boolean).at(-1):null;
- const model=shortName(modelFull);let stake=0,line="",odds=NaN;
- if(key==="hades"){if(gap>=.05&&gap<.15)stake=100*Math.pow(2,currentLossStreak("hades"));line="3 sety · progresja 2× po porażce";odds=2.3;}
- else if(key==="zeus"){if(gap>=.15&&gap<.25)stake=50;line=(model||"Faworyt modelu")+" 2:0 · EDGE 15–25 pp";odds=4;}
- else if(key==="hera"){if(gap>=.05&&gap<.25)stake=100*Math.pow(2,currentLossStreak("hera"));line=(model||"Faworyt modelu")+" · Model wygra · progresja 2× po porażce";odds=r.model_favorite_side==="A"?Number(r.odds_a):r.model_favorite_side==="B"?Number(r.odds_b):NaN;}
- if(!value(r)||(key==="hera"&&(!Number.isFinite(odds)||odds<=1)))stake=0;
- return {stake,line,odds};
+ const model=shortName(modelFull);
+ let line="";
+ if(key==="hades")line="3 sety · progresja niezależna";
+ else if(key==="zeus")line=(model||"Faworyt modelu")+" 2:0 · EDGE 15–25 pp";
+ else line=(model||"Faworyt modelu")+" · Model wygra · progresja niezależna";
+ return {stake:allocation.stake,line,odds:allocation.odds,edgeGap:gap,pathId:allocation.pathId,progressionLevel:allocation.losses};
 }
 function renderEdgeOverview(){
  const root=$("edge-persona-stats");if(!root)return;
  const keys=["hades","zeus","hera"];
- const results=Object.fromEntries(keys.map(key=>{
-  let bank=1000,profit=0,turnover=0,wins=0,placed=0,streak=0;
-  simulationRows().forEach(r=>{
-   const bet=strategyBet(key,r,streak);if(!bet.stake||bank<bet.stake)return;
-   const delta=bet.won?bet.stake*(bet.odds-1):-bet.stake;bank+=delta;profit+=delta;turnover+=bet.stake;placed++;if(bet.won)wins++;
-   if(key!=="zeus")streak=bet.won?0:streak+1;
-  });
-  return [key,{bank,profit,turnover,wins,placed,roi:turnover?profit/turnover:0,accuracy:placed?wins/placed:0}];
- }));
+ const simulation=window.PredyktorStrategyEngine.simulateHistory(simulationRows());
+ const results=simulation.stats;
  root.innerHTML=keys.map(key=>{
-  const r=results[key],label=edgeRules[key].label;
-  const portrait="data/"+key+".png";
-  return '<article class="edge-persona-card edge-persona-'+key+'"><div class="edge-persona-portrait"><img src="'+portrait+'" alt="'+label+'" loading="lazy"></div><div class="edge-persona-content"><div class="edge-persona-heading"><b>'+label+'</b></div><strong class="'+(r.profit>=0?"positive":"negative")+'">'+(r.accuracy*100).toFixed(1)+"%</strong><div class='edge-result'><span>"+r.wins+"/"+r.placed+" trafień</span><span>ROI "+(r.roi*100).toFixed(1)+"%</span></div><div class='edge-best-strategy-footer edge-best-strategy-"+key+"'>"+(key==="zeus"?"Flat stake":"Progresja")+"</div></div></article>";
+  const r=results[key],label=edgeRules[key].label,portrait="data/"+key+".png";
+  return '<article class="edge-persona-card edge-persona-'+key+'"><div class="edge-persona-portrait"><img src="'+portrait+'" alt="'+label+'" loading="lazy"></div><div class="edge-persona-content"><div class="edge-persona-heading"><b>'+label+'</b></div><strong class="'+(r.profit>=0?"positive":"negative")+'">'+(r.accuracy*100).toFixed(1)+'%</strong><div class="edge-result"><span>'+r.wins+'/'+r.placed+' trafień</span><span>ROI '+(r.roi*100).toFixed(1)+'%</span></div><div class="edge-best-strategy-footer edge-best-strategy-'+key+'">'+(key==="zeus"?"Flat stake":"Progresja niezależna")+'</div></div></article>';
  }).join("");
  root.querySelectorAll(".edge-persona-card").forEach(card=>{
   const key=card.classList.contains("edge-persona-hades")?"hades":card.classList.contains("edge-persona-zeus")?"zeus":"hera";
@@ -93,7 +77,6 @@ function renderEdgeOverview(){
   card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();activate()}});
  });
 }
-
 function warsawDayOffset(instant){
  const date=new Date(instant);if(Number.isNaN(date.getTime()))return null;
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
@@ -103,6 +86,8 @@ function warsawDayOffset(instant){
  return Math.round((Date.UTC(get("year"),get("month")-1,get("day"))-Date.UTC(now("year"),now("month")-1,now("day")))/86400000);
 }
 function renderPredictions(){
+ window.__predyktorUpcomingPlan=window.PredyktorStrategyEngine.allocateUpcoming(simulationRows(),S.predictions);
+ window.__predyktorUpcomingAllocations=window.__predyktorUpcomingPlan.allocations;
  let rows=S.predictions.filter(r=>(S.tour==="ALL"||r.tour===S.tour)&&(S.date==="ALL"||warsawDayOffset(r.kickoff_utc)===(S.date==="YESTERDAY"?-1:S.date==="TODAY"?0:1))&&(!S.valueOnly||value(r))&&Math.max(Math.abs(Number(r.edge_a)||0),Math.abs(Number(r.edge_b)||0))>=0.05&&(!S.q||[r.player_a,r.player_b,r.league,r.tourney_name].join(" ").toLocaleLowerCase("pl-PL").includes(S.q)));
  const timeSort=(a,b)=>{
    const ta=new Date(a.kickoff_utc).getTime(),tb=new Date(b.kickoff_utc).getTime();
