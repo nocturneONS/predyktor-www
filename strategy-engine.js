@@ -51,7 +51,7 @@
   const ordered=[...rows].sort((a,b)=>kickoff(a)-kickoff(b));
   const groups=[];let totalReserved=0;const lockedPaths=new Set();
   for(const row of ordered){
-   const t=kickoff(row),last=groups.at(-1);
+   const t=Math.floor(kickoff(row)/3600000),last=groups.at(-1);
    if(last&&last.time===t)last.rows.push(row);else groups.push({time:t,rows:[row]});
   }
   for(const group of groups){
