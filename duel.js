@@ -57,7 +57,7 @@ function renderDuel(){
  const score=r=>r.set_score_a+":"+r.set_score_b;
  const badge=item=>!item?'<span class="duel-result no-bet">—</span>':'<span class="duel-result '+(item.won?"won":"lost")+'"><b>'+(item.won?"+":"")+fmt(item.delta)+' j</b><small>'+fmt(item.stake)+' j stawki</small></span>';
  const table=latest.length?latest.map(({r,items})=>'<tr><td><span class="duel-tour">'+esc(r.tour)+'</span></td><td><b>'+esc(r.player_a)+' – '+esc(r.player_b)+'</b></td><td><b>'+score(r)+'</b></td><td>'+badge(items.hades)+'</td><td>'+badge(items.zeus)+'</td><td>'+badge(items.hera)+'</td></tr>').join(""):'<tr><td colspan="6" class="empty">Brak meczów z postawionymi zakładami.</td></tr>';
- root.innerHTML='<div class="section-title"><div><p class="eyebrow">SIMULATED VALUE BETTING</p><h2>Symulacje · 3 persony</h2><p class="sub">Chronologiczna symulacja VALUE · bankroll wspólny 1000 j · limit obejmuje wszystkie strategie</p></div><span class="pill">'+bets.length+' meczów VALUE</span></div>'+
+ root.innerHTML='<div class="section-title"><div><p class="eyebrow">SIMULATED VALUE BETTING</p><h2>Symulacje · 3 persony</h2><p class="sub">Chronologiczna symulacja VALUE · bankroll wspólny 1000 j · limit obejmuje wszystkie strategie</p></div><span class="pill">'+bets.length+' meczów VALUE · bankroll '+fmt(globalBank)+' j</span></div>'+
  '<div class="duel-grid">'+card("hades",results.hades,"hades","♛")+card("zeus",results.zeus,"zeus","⚡")+card("hera",results.hera,"hera","👑")+'</div>'+
  
  '<div class="duel-charts">'+chartCard("hades",results.hades,"hades-chart")+chartCard("zeus",results.zeus,"zeus-chart")+chartCard("hera",results.hera,"hera-chart")+'</div>'+
