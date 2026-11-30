@@ -1,14 +1,7 @@
 name: PREDYKTOR Pages refresh
 
 on:
-  schedule:
-    # 15 minutes after the hourly settlement trigger (UTC).
-    - cron: "30 1-11,13-23 * * *"
   workflow_dispatch:
-
-concurrency:
-  group: predyktor-pages-refresh
-  cancel-in-progress: false
 
 permissions:
   pages: write
