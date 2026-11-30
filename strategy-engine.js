@@ -45,8 +45,9 @@
   return candidates.sort(sortCandidates);
  }
  function process(rows,{startBankroll=START_BANKROLL,settled=true,initialPaths=null}={}){
-  let bank=startBankroll,sequence=0;
+  let bank=startBankroll;
   const paths={hades:(initialPaths?.hades||[]).map(p=>({...p})),hera:(initialPaths?.hera||[]).map(p=>({...p}))},stats=emptyStats(),allocations={};
+  let sequence=Math.max(0,...keys.flatMap(k=>paths[k]||[]).map(p=>Number(String(p.id).split("-").at(-1))||0));
   const ordered=[...rows].sort((a,b)=>kickoff(a)-kickoff(b));
   const groups=[];let totalReserved=0;const lockedPaths=new Set();
   for(const row of ordered){
