@@ -14,7 +14,7 @@ function renderDuel(){
  const pct=v=>v==null?"—":(Number(v)*100).toFixed(1)+"%";
  const root=document.getElementById("duel-content");
  if(!root)return;
- const normalized=Object.fromEntries(keys.map(k=>[k,results[k]||{profit:0,turnover:0,wins:0,placed:0,accuracy:0,roi:null,history:[0],items:[],pending:0,reserved_exposure:0,activePaths:0,lossStreak:0}]));
+ const normalized=Object.fromEntries(keys.map(k=>[k,results[k]||{profit:0,turnover:0,wins:0,placed:0,accuracy:0,roi:null,bankroll:1000,starting_bankroll:1000,history:[0],items:[],pending:0,activePaths:0,lossStreak:0}]));
  const allBets=Array.isArray(data.bets)?data.bets:[];
  const matchMap=new Map();
  for(const bet of allBets){
@@ -38,12 +38,12 @@ function renderDuel(){
  };
  const card=(key,res,cls)=>{
   const rule=rules[key];
-  return '<article class="duel-card '+cls+'"><div class="duel-card-main"><div class="duel-name">'+rule.label.toUpperCase()+'</div><div class="duel-tag">'+rule.condition+'</div><div class="duel-tag">'+rule.edge+'</div><div class="duel-rule">Stawka bazowa '+rule.stake+' j</div><div class="duel-rule">'+rule.stakeMode+'</div><div class="duel-odds-note">'+rule.oddsNote+'</div><div class="duel-bank">'+signed(res.profit)+' <small>zysku</small></div></div><div class="duel-avatar"><img src="data/'+key+'.png" alt="'+rule.label+'" loading="lazy"></div></article>';
+  return '<article class="duel-card '+cls+'"><div class="duel-card-main"><div class="duel-name">'+rule.label.toUpperCase()+'</div><div class="duel-tag">'+rule.condition+'</div><div class="duel-tag">'+rule.edge+'</div><div class="duel-rule">Stawka bazowa '+rule.stake+' j</div><div class="duel-rule">Bankroll '+fmt(res.bankroll??1000)+' j (start '+fmt(res.starting_bankroll??1000)+' j)</div><div class="duel-rule">'+rule.stakeMode+'</div><div class="duel-odds-note">'+rule.oddsNote+'</div><div class="duel-bank">'+signed(res.profit)+' <small>zysku</small></div></div><div class="duel-avatar"><img src="data/'+key+'.png" alt="'+rule.label+'" loading="lazy"></div></article>';
  };
  const chartCard=(key,res)=>'<article class="duel-chart-card '+key+'-chart"><div class="duel-chart-heading"><div><h3>'+rules[key].label+'</h3><p>'+rules[key].condition+'</p></div><strong class="'+(res.profit>=0?"positive":"negative")+'">'+signed(res.profit)+' j</strong></div>'+chart(key,res)+'<div class="duel-chart-footer"><span>'+res.placed+' zakładów</span><span>ROI '+pct(res.roi)+'</span><span>Wynik: '+signed(res.profit)+' j</span></div></article>';
  const badge=item=>!item?'<span class="duel-result no-bet">—</span>':'<span class="duel-result '+(item.won?"won":"lost")+'"><b>'+(item.won?"+":"")+fmt(item.delta)+' j</b><small>'+fmt(item.stake)+' j stawki</small></span>';
  const table=latest.length?latest.map(({r,items})=>'<tr><td><span class="duel-tour">'+esc(r.tour)+'</span></td><td><b>'+esc(r.player_a)+' – '+esc(r.player_b)+'</b></td><td><b>'+esc(r.set_score_a)+':'+esc(r.set_score_b)+'</b></td><td>'+badge(items.hades)+'</td><td>'+badge(items.zeus)+'</td><td>'+badge(items.hera)+'</td></tr>').join(""):'<tr><td colspan="6" class="empty">Brak zakładów w historii.</td></tr>';
- root.innerHTML='<div class="section-title"><div><p class="eyebrow">PERSISTENT STRATEGY LEDGER</p><h2>Wyniki · 3 persony</h2><p class="sub">Wspólny limit ekspozycji '+fmt(data.bankroll_limit)+' J · zajęte '+fmt(data.reserved_exposure)+' J · wolne '+fmt(data.available_exposure)+' J</p></div><span class="pill">'+allBets.length+' rozliczonych zakładów</span></div>'+
+ root.innerHTML='<div class="section-title"><div><p class="eyebrow">PERSISTENT STRATEGY LEDGER</p><h2>Wyniki · 3 persony</h2><p class="sub">Bankroll osobno: 1000 J na strategię · brak limitu stawek i aktywnej ekspozycji</p></div><span class="pill">'+allBets.length+' rozliczonych zakładów</span></div>'+
  '<div class="duel-grid">'+card("hades",normalized.hades,"hades")+card("zeus",normalized.zeus,"zeus")+card("hera",normalized.hera,"hera")+'</div>'+
  '<div class="duel-charts">'+keys.map(k=>chartCard(k,normalized[k])).join("")+'</div>'+
  '<div class="section-title duel-history-title"><div><p class="eyebrow">BET LOG</p><h2>Trwała historia zakładów</h2></div></div><div class="table-scroll"><table class="duel-table"><thead><tr><th>Tour</th><th>Mecz</th><th>Wynik</th><th>Hades</th><th>Zeus</th><th>Hera</th></tr></thead><tbody>'+table+'</tbody></table></div>';
