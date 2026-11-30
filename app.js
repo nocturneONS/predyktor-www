@@ -42,7 +42,7 @@ function edgePick(r,key){
  if(!allocation)return {stake:0,line:"",odds:NaN};
  const gap=Math.abs(Number(r.model_probability_a)-Number(r.market_probability_a));
  const modelFull=r.model_favorite_side==="A"?r.player_a:r.model_favorite_side==="B"?r.player_b:null;
- const shortName=name=>name?String(name).trim().split(/\\s+/).filter(Boolean).at(-1):null;
+ const shortName=name=>name?String(name).trim().split(/\s+/).filter(Boolean).at(-1):null;
  const model=shortName(modelFull);
  let line="";
  if(key==="hades")line="3 sety · progresja niezależna";
