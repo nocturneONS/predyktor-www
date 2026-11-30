@@ -48,32 +48,33 @@
   let bank=startBankroll,sequence=0;
   const paths={hades:[],hera:[]},stats=emptyStats(),allocations={};
   const ordered=[...rows].sort((a,b)=>kickoff(a)-kickoff(b));
-  const groups=[];
+  const groups=[];let totalReserved=0;const lockedPaths=new Set();
   for(const row of ordered){
    const t=kickoff(row),last=groups.at(-1);
    if(last&&last.time===t)last.rows.push(row);else groups.push({time:t,rows:[row]});
   }
   for(const group of groups){
    const candidates=makeCandidates(group.rows,settled);
-   const reserved=[];
+   const reserved=[],usedPaths=new Set();
    for(const candidate of candidates){
     const key=candidate.key,rule=RULES[key];
     let path=null,stake=rule.base;
     if(rule.progressive){
-     path=paths[key][0]||null;
+     path=paths[key].find(p=>!usedPaths.has(p.id)&&!lockedPaths.has(p.id))||null;
      if(path)stake=rule.base*Math.pow(2,path.losses);
     }
-    if(!Number.isFinite(stake)||stake<=0||bank-reserved.reduce((s,x)=>s+x.stake,0)<stake){
+    if(!Number.isFinite(stake)||stake<=0||bank-(settled?reserved.reduce((s,x)=>s+x.stake,0):totalReserved)<stake){
      stats[key].skipped++;
      continue;
     }
     if(rule.progressive&&!path)path={id:key+"-"+(++sequence),losses:0};
     candidate.stake=stake;candidate.path=path;
-    reserved.push(candidate);
+    reserved.push(candidate);totalReserved+=settled?0:stake;
+    if(rule.progressive&&path){usedPaths.add(path.id);if(!settled)lockedPaths.add(path.id);}
     const id=candidate.row.id??(String(kickoff(candidate.row))+":"+candidate.key+":"+String(candidate.row.player_a)+":"+String(candidate.row.player_b));
     allocations[id]=allocations[id]||{};
     allocations[id][key]={stake,odds:candidate.odds,pathId:path?.id??null,losses:path?.losses??0,edgeGap:candidate.edgeGap,modelProbability:candidate.modelProbability};
-    if(rule.progressive&&path&&!paths[key].includes(path))paths[key].push(path);
+    if(rule.progressive&&path&&!paths[key].includes(path)){paths[key].push(path);usedPaths.add(path.id);if(!settled)lockedPaths.add(path.id);}
    }
    if(!settled)continue;
    for(const bet of reserved){
