@@ -10,7 +10,7 @@ function renderDuel(){
  }).sort((a,b)=>new Date(a.kickoff_utc||a.match_date)-new Date(b.kickoff_utc||b.match_date));
  const start=1000;
  const rules={
-  hades:{stake:100,odds:2.3,label:"Hades",condition:"3 sety",edge:"EDGE 5–15 pp",stakeMode:"Stawka ×2 po porażce",oddsNote:"Kurs 2,30 — założenie symulacyjne"},
+  hades:{stake:100,odds:2.3,label:"Hades",condition:"3 sety",edge:"EDGE 5–15 pp",stakeMode:"Progresja niezależna ×2 po porażce",oddsNote:"Kurs 2,30 — założenie symulacyjne"},
   zeus:{stake:50,odds:4.0,label:"Zeus",condition:"Modelowy faworyt 2:0",edge:"EDGE 15–25 pp",stakeMode:"Flat stake",oddsNote:"Kurs 4,00 — założenie symulacyjne"},
   hera:{stake:100,odds:null,label:"Hera",condition:"Modelowy faworyt wygra",edge:"EDGE 5–25 pp",stakeMode:"Stawka ×2 po porażce",oddsNote:"Kurs zwycięzcy"}
  };
@@ -27,31 +27,9 @@ function renderDuel(){
    heraOdds:Number(side==="A"?r.odds_a:side==="B"?r.odds_b:NaN)
   };
  });
- function eligible(key,r){
-  const g=r.edgeGap;
-  if(!Number.isFinite(g))return false;
-  if(key==="hades")return g>=.05&&g<.15;
-  if(key==="zeus")return g>=.15&&g<.25;
-  return g>=.05&&g<.25&&Number.isFinite(r.heraOdds)&&r.heraOdds>1;
- }
- function simulate(key){
-  const rule=rules[key];let bank=start,profit=0,turnover=0,wins=0,placed=0,lossStreak=0;
-  const history=[0],items=[];
-  for(const r of bets){
-   if(!eligible(key,r))continue;
-   const stake=rule.stake*Math.pow(2, key==="zeus"?0:lossStreak);
-   if(bank<stake)continue;
-   const odds=key==="hera"?r.heraOdds:rule.odds;
-   const won=key==="hades"?r.hadesWin:key==="zeus"?r.zeusWin:r.heraWin;
-   const delta=won?stake*(odds-1):-stake;
-   bank+=delta;profit+=delta;turnover+=stake;placed++;if(won)wins++;
-   items.push({...r,stake,odds,delta,won,lossStreakBefore:lossStreak,bank,profit});
-   if(key!=="zeus")lossStreak=won?0:lossStreak+1;
-   history.push(profit);
-  }
-  return {bank,profit,turnover,wins,placed,history,items,accuracy:placed?wins/placed:0,roi:turnover?profit/turnover:null,lossStreak};
- }
- const results={hades:simulate("hades"),zeus:simulate("zeus"),hera:simulate("hera")};
+ const simulation=window.PredyktorStrategyEngine.simulateHistory(rows,start);
+ const results=simulation.stats;
+ const globalBank=simulation.bank;
  const chart=(key,res,detailAxis=false)=>{
   const values=res.history, w=700,h=210,left=detailAxis?48:62,right=14,top=14,bottom=detailAxis?25:35,plotW=w-left-right,plotH=h-top-bottom;
   const min=Math.min(0,...values),max=Math.max(0,...values),pad=(max-min)*.12||100;
@@ -79,7 +57,7 @@ function renderDuel(){
  const score=r=>r.set_score_a+":"+r.set_score_b;
  const badge=item=>!item?'<span class="duel-result no-bet">—</span>':'<span class="duel-result '+(item.won?"won":"lost")+'"><b>'+(item.won?"+":"")+fmt(item.delta)+' j</b><small>'+fmt(item.stake)+' j stawki</small></span>';
  const table=latest.length?latest.map(({r,items})=>'<tr><td><span class="duel-tour">'+esc(r.tour)+'</span></td><td><b>'+esc(r.player_a)+' – '+esc(r.player_b)+'</b></td><td><b>'+score(r)+'</b></td><td>'+badge(items.hades)+'</td><td>'+badge(items.zeus)+'</td><td>'+badge(items.hera)+'</td></tr>').join(""):'<tr><td colspan="6" class="empty">Brak meczów z postawionymi zakładami.</td></tr>';
- root.innerHTML='<div class="section-title"><div><p class="eyebrow">SIMULATED VALUE BETTING</p><h2>Symulacje · 3 persony</h2><p class="sub">Chronologiczna symulacja kompletnego zbioru VALUE · start 1000 j na personę</p></div><span class="pill">'+bets.length+' meczów VALUE</span></div>'+
+ root.innerHTML='<div class="section-title"><div><p class="eyebrow">SIMULATED VALUE BETTING</p><h2>Symulacje · 3 persony</h2><p class="sub">Chronologiczna symulacja VALUE · bankroll wspólny 1000 j · limit obejmuje wszystkie strategie</p></div><span class="pill">'+bets.length+' meczów VALUE</span></div>'+
  '<div class="duel-grid">'+card("hades",results.hades,"hades","♛")+card("zeus",results.zeus,"zeus","⚡")+card("hera",results.hera,"hera","👑")+'</div>'+
  
  '<div class="duel-charts">'+chartCard("hades",results.hades,"hades-chart")+chartCard("zeus",results.zeus,"zeus-chart")+chartCard("hera",results.hera,"hera-chart")+'</div>'+
@@ -109,7 +87,7 @@ function renderDuel(){
    detailRoot.hidden=false;
    detailRoot.innerHTML='<div class="persona-detail-heading"><div><p class="eyebrow">SZCZEGÓŁY STRATEGII</p></div><button type="button" class="persona-detail-close" aria-label="Zamknij szczegóły">×</button></div>'+
     '<div class="persona-detail-layout"><div class="persona-detail-left"><div class="persona-detail-chart '+cls+'"><div class="persona-detail-chart-head"><strong class="persona-detail-profit '+cls+'">'+signed(res.profit)+' j</strong></div>'+chart(selected,res,true)+'</div>'+
-    '<div class="persona-detail-rules"><img class="persona-detail-avatar" src="data/'+selected+'.png" alt="'+rule.label+'"><div class="persona-detail-rules-copy"><b>'+rule.condition+'</b><span>'+rule.edge+'</span><span>Stawka bazowa '+rule.stake+' j</span><span>'+(selected==="zeus"?"Flat stake":"Progresja ×2 po porażce")+'</span><span>'+rule.oddsNote+'</span></div></div></div>'+
+    '<div class="persona-detail-rules"><img class="persona-detail-avatar" src="data/'+selected+'.png" alt="'+rule.label+'"><div class="persona-detail-rules-copy"><b>'+rule.condition+'</b><span>'+rule.edge+'</span><span>Stawka bazowa '+rule.stake+' j</span><span>'+(selected==="zeus"?"Flat stake":"Progresja niezależna ×2 po porażce")+'</span><span>'+rule.oddsNote+'</span></div></div></div>'+
     '<div class="persona-detail-info"><div class="persona-detail-history"><div class="table-scroll"><table class="duel-table"><thead><tr><th>Data</th><th>Mecz</th><th>Wynik</th><th>Stawka</th><th>Rozliczenie</th></tr></thead><tbody>'+(historyRows||'<tr><td colspan="5" class="empty">Brak postawionych zakładów.</td></tr>')+'</tbody></table></div></div></div></div>';
    const syncHistoryHeight=()=>{
     const layout=detailRoot.querySelector(".persona-detail-layout");
