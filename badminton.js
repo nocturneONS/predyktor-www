@@ -115,7 +115,7 @@
   }));
   $("badminton-search").addEventListener("input",e=>{S.q=e.target.value.toLocaleLowerCase("pl-PL");renderPredictions()});
   $("badminton-value-only").addEventListener("change",e=>{S.valueOnly=e.target.checked;renderPredictions()});
-  const sort=$('[data-badminton-sort="edge"]');
+  const sort=document.querySelector('[data-badminton-sort="edge"]');
   const activate=()=>{S.sort={key:"edge",direction:S.sort?.direction==="asc"?"desc":"asc"};renderPredictions()};
   sort.addEventListener("click",activate);sort.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate()}});
   load();
