@@ -1322,3 +1322,11 @@ footer{justify-content:flex-end!important}
 #tab-upcoming #predictions .edge-pick-back{
   border-color:transparent!important;
 }
+
+
+/* Badminton model cards reuse the Tennis persona-card composition. */
+#sport-badminton .badminton-model-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sport-badminton .badminton-model-icon{display:flex;align-items:center;justify-content:center;flex:0 0 120px;min-width:100px;border-radius:12px;background:linear-gradient(145deg,#102b40,#0c1724);border:1px solid #129fe0;color:#57c7ff;font-size:34px;font-weight:900;letter-spacing:-.05em}
+#sport-badminton .edge-persona-zeus .badminton-model-icon{background:linear-gradient(145deg,#062b28,#071b22);border-color:#00c99a;color:#13e0b0}
+@media(max-width:900px){#sport-badminton .badminton-model-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#sport-badminton .badminton-model-cards{grid-template-columns:1fr}}

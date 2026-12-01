@@ -5,10 +5,11 @@ on:
     paths:
       - "app.js"
       - "duel.js"
+      - "badminton.js"
       - "index.html"
       - ".github/workflows/dashboard-tests.yml"
   push:
-    branches: [main]
+    branches: [main, feature/badminton-dashboard]
     paths:
       - "app.js"
       - "duel.js"
@@ -32,3 +33,4 @@ jobs:
         run: |
           node --check app.js
           node --check duel.js
+          node --check badminton.js
