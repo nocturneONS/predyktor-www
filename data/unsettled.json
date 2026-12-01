@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-01T16:16:23.644044+00:00",
-  "count": 23,
+  "generated_at": "2026-12-01T17:16:23.399400+00:00",
+  "count": 21,
   "by_reason": {
-    "awaiting_result": 15,
+    "awaiting_result": 13,
     "nonstandard_or_incomplete_result": 8
   },
   "predictions": [
@@ -76,7 +76,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T06:48:49.125398+00:00",
       "updated_at": "2026-11-29T06:48:49.125398+00:00",
-      "hours_since_kickoff": 7.3
+      "hours_since_kickoff": 8.3
     },
     {
       "id": 228,
@@ -142,13 +142,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 4,
+      "settlement_attempts": 5,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T16:16:13.310129+00:00",
+      "last_checked_at": "2026-12-01T17:16:10.406892+00:00",
       "settled_at": null,
       "created_at": "2026-12-01T01:36:53.707136+00:00",
-      "updated_at": "2026-12-01T16:16:13.310129+00:00",
-      "hours_since_kickoff": 7.3
+      "updated_at": "2026-12-01T17:16:10.406892+00:00",
+      "hours_since_kickoff": 8.3
     },
     {
       "id": 202,
@@ -220,7 +220,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:31.878199+00:00",
       "updated_at": "2026-11-29T20:16:31.878199+00:00",
-      "hours_since_kickoff": 7.3
+      "hours_since_kickoff": 8.3
     },
     {
       "id": 201,
@@ -287,7 +287,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:31.001836+00:00",
       "updated_at": "2026-11-29T20:16:31.001836+00:00",
-      "hours_since_kickoff": 7.3
+      "hours_since_kickoff": 8.3
     },
     {
       "id": 200,
@@ -354,7 +354,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:30.133831+00:00",
       "updated_at": "2026-11-29T20:16:30.133831+00:00",
-      "hours_since_kickoff": 7.3
+      "hours_since_kickoff": 8.3
     },
     {
       "id": 177,
@@ -415,13 +415,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 4,
+      "settlement_attempts": 5,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T16:16:11.959926+00:00",
+      "last_checked_at": "2026-12-01T17:16:11.762219+00:00",
       "settled_at": null,
       "created_at": "2026-11-29T06:48:52.826637+00:00",
-      "updated_at": "2026-12-01T16:16:11.959926+00:00",
-      "hours_since_kickoff": 7.3
+      "updated_at": "2026-12-01T17:16:11.762219+00:00",
+      "hours_since_kickoff": 8.3
     },
     {
       "id": 173,
@@ -487,13 +487,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 1,
+      "settlement_attempts": 2,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T16:16:12.769332+00:00",
+      "last_checked_at": "2026-12-01T17:16:11.220022+00:00",
       "settled_at": null,
       "created_at": "2026-11-29T06:48:45.370921+00:00",
-      "updated_at": "2026-12-01T16:16:12.769332+00:00",
-      "hours_since_kickoff": 7.3
+      "updated_at": "2026-12-01T17:16:11.220022+00:00",
+      "hours_since_kickoff": 8.3
     },
     {
       "id": 174,
@@ -565,7 +565,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T06:48:47.253185+00:00",
       "updated_at": "2026-11-29T06:48:47.253185+00:00",
-      "hours_since_kickoff": 7.3
+      "hours_since_kickoff": 8.3
     },
     {
       "id": 171,
@@ -637,7 +637,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T06:48:41.659776+00:00",
       "updated_at": "2026-11-29T06:48:41.659776+00:00",
-      "hours_since_kickoff": 7.3
+      "hours_since_kickoff": 8.3
     },
     {
       "id": 196,
@@ -709,7 +709,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:22.921022+00:00",
       "updated_at": "2026-11-29T20:16:22.921022+00:00",
-      "hours_since_kickoff": 8.3
+      "hours_since_kickoff": 9.3
     },
     {
       "id": 195,
@@ -781,141 +781,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:20.756229+00:00",
       "updated_at": "2026-11-29T20:16:20.756229+00:00",
-      "hours_since_kickoff": 8.3
-    },
-    {
-      "id": 193,
-      "provider": "moviodds",
-      "provider_match_id": "205435912",
-      "tour": "CHALLENGER",
-      "competition_level": "ATP_CHALLENGER",
-      "league": "Challenger Hersonissos",
-      "tourney_name": "Challenger Hersonissos",
-      "kickoff_utc": "2026-12-01T08:00:00+00:00",
-      "player_a": "Philip Henning",
-      "player_b": "Petros Tsitsipas",
-      "player_a_id": "H0BF",
-      "player_b_id": "TG77",
-      "surface": null,
-      "round": null,
-      "best_of": 3,
-      "odds_a": "1.0125",
-      "odds_b": "13.0000",
-      "model_probability_a": 0.8706076029300012,
-      "model_probability_b": 0.12939239706999883,
-      "market_probability_a": 0.927743086529884,
-      "market_probability_b": 0.07225691347011597,
-      "edge_a": -0.05713548359988285,
-      "edge_b": 0.057135483599882866,
-      "model_favorite_side": "A",
-      "market_favorite_side": "A",
-      "market_analysis": {
-        "signal": "aligned_strong",
-        "profile": "aligned_strong",
-        "is_value": false,
-        "suggestions": [
-          {
-            "market": "correct_score",
-            "risk_tier": "medium",
-            "selection": "Philip Henning 2:0"
-          }
-        ],
-        "probability_gap": -0.05713548359988285,
-        "interpreted_side": "A",
-        "main_market_odds": 1.0125,
-        "model_probability": 0.8706076029300012,
-        "interpreted_player": "Philip Henning",
-        "market_probability": 0.927743086529884,
-        "model_favorite_band": "strong",
-        "model_favorite_side": "A",
-        "market_favorite_band": "strong",
-        "market_favorite_side": "A"
-      },
-      "status": "pending",
-      "match_date": null,
-      "winner_name": null,
-      "winner_side": null,
-      "score_raw": null,
-      "set_score_a": null,
-      "set_score_b": null,
-      "result_type": null,
-      "model_correct": null,
-      "market_correct": null,
-      "model_market_relation": null,
-      "settlement_attempts": 0,
-      "settlement_reason": null,
-      "last_checked_at": null,
-      "settled_at": null,
-      "created_at": "2026-11-29T20:16:16.682099+00:00",
-      "updated_at": "2026-11-29T20:16:16.682099+00:00",
-      "hours_since_kickoff": 8.3
-    },
-    {
-      "id": 144,
-      "provider": "moviodds",
-      "provider_match_id": "205395952",
-      "tour": "CHALLENGER",
-      "competition_level": "ATP_CHALLENGER",
-      "league": "Challenger Chisinau",
-      "tourney_name": "Challenger Chisinau",
-      "kickoff_utc": "2026-12-01T08:00:00+00:00",
-      "player_a": "Tuncay Duran",
-      "player_b": "Kilian Feldbausch",
-      "player_a_id": "D0IO",
-      "player_b_id": "F0F4",
-      "surface": null,
-      "round": null,
-      "best_of": 3,
-      "odds_a": "3.2500",
-      "odds_b": "1.3333",
-      "model_probability_a": 0.25769746210055605,
-      "model_probability_b": 0.7423025378994439,
-      "market_probability_a": 0.2909090909090909,
-      "market_probability_b": 0.7090909090909091,
-      "edge_a": -0.03321162880853484,
-      "edge_b": 0.03321162880853479,
-      "model_favorite_side": "B",
-      "market_favorite_side": "B",
-      "market_analysis": {
-        "signal": "aligned_strong",
-        "profile": "aligned_strong",
-        "is_value": false,
-        "suggestions": [
-          {
-            "market": "correct_score",
-            "risk_tier": "medium",
-            "selection": "Kilian Feldbausch 2:0"
-          }
-        ],
-        "probability_gap": 0.03321162880853479,
-        "interpreted_side": "B",
-        "main_market_odds": 1.3333333333333333,
-        "model_probability": 0.7423025378994439,
-        "interpreted_player": "Kilian Feldbausch",
-        "market_probability": 0.7090909090909091,
-        "model_favorite_band": "strong",
-        "model_favorite_side": "B",
-        "market_favorite_band": "strong",
-        "market_favorite_side": "B"
-      },
-      "status": "pending",
-      "match_date": null,
-      "winner_name": null,
-      "winner_side": null,
-      "score_raw": null,
-      "set_score_a": null,
-      "set_score_b": null,
-      "result_type": null,
-      "model_correct": null,
-      "market_correct": null,
-      "model_market_relation": null,
-      "settlement_attempts": 0,
-      "settlement_reason": null,
-      "last_checked_at": null,
-      "settled_at": null,
-      "created_at": "2026-11-28T19:48:49.058471+00:00",
-      "updated_at": "2026-11-28T19:48:49.058471+00:00",
-      "hours_since_kickoff": 8.3
+      "hours_since_kickoff": 9.3
     },
     {
       "id": 148,
@@ -987,7 +853,7 @@
       "settled_at": null,
       "created_at": "2026-11-28T19:48:54.631316+00:00",
       "updated_at": "2026-11-28T19:48:54.631316+00:00",
-      "hours_since_kickoff": 8.3
+      "hours_since_kickoff": 9.3
     },
     {
       "id": 149,
@@ -1059,7 +925,7 @@
       "settled_at": null,
       "created_at": "2026-11-28T19:48:55.964478+00:00",
       "updated_at": "2026-11-28T19:48:55.964478+00:00",
-      "hours_since_kickoff": 8.3
+      "hours_since_kickoff": 9.3
     },
     {
       "id": 197,
@@ -1125,13 +991,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 4,
+      "settlement_attempts": 5,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T16:16:10.876082+00:00",
+      "last_checked_at": "2026-12-01T17:16:09.320294+00:00",
       "settled_at": null,
       "created_at": "2026-11-29T20:16:24.992875+00:00",
-      "updated_at": "2026-12-01T16:16:10.876082+00:00",
-      "hours_since_kickoff": 8.3
+      "updated_at": "2026-12-01T17:16:09.320294+00:00",
+      "hours_since_kickoff": 9.3
     },
     {
       "id": 147,
@@ -1186,13 +1052,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 4,
+      "settlement_attempts": 5,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T16:16:10.332286+00:00",
+      "last_checked_at": "2026-12-01T17:16:08.776022+00:00",
       "settled_at": null,
       "created_at": "2026-11-28T19:48:53.293668+00:00",
-      "updated_at": "2026-12-01T16:16:10.332286+00:00",
-      "hours_since_kickoff": 8.3
+      "updated_at": "2026-12-01T17:16:08.776022+00:00",
+      "hours_since_kickoff": 9.3
     },
     {
       "id": 169,
@@ -1264,7 +1130,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T06:48:38.215448+00:00",
       "updated_at": "2026-11-29T06:48:38.215448+00:00",
-      "hours_since_kickoff": 8.3
+      "hours_since_kickoff": 9.3
     },
     {
       "id": 184,
@@ -1330,13 +1196,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 1,
+      "settlement_attempts": 2,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T16:16:09.791205+00:00",
+      "last_checked_at": "2026-12-01T17:16:07.687102+00:00",
       "settled_at": null,
       "created_at": "2026-11-29T20:16:01.096605+00:00",
-      "updated_at": "2026-12-01T16:16:09.791205+00:00",
-      "hours_since_kickoff": 29.3
+      "updated_at": "2026-12-01T17:16:07.687102+00:00",
+      "hours_since_kickoff": 30.3
     },
     {
       "id": 221,
@@ -1408,7 +1274,7 @@
       "settled_at": null,
       "created_at": "2026-11-30T07:30:19.338364+00:00",
       "updated_at": "2026-11-30T07:30:19.338364+00:00",
-      "hours_since_kickoff": 31.3
+      "hours_since_kickoff": 32.3
     },
     {
       "id": 159,
@@ -1475,7 +1341,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T06:48:20.913201+00:00",
       "updated_at": "2026-11-29T06:48:20.913201+00:00",
-      "hours_since_kickoff": 49.3
+      "hours_since_kickoff": 50.3
     },
     {
       "id": 135,
@@ -1541,13 +1407,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 30,
+      "settlement_attempts": 31,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T16:16:09.251110+00:00",
+      "last_checked_at": "2026-12-01T17:16:07.144574+00:00",
       "settled_at": null,
       "created_at": "2026-11-28T07:14:37.691796+00:00",
-      "updated_at": "2026-12-01T16:16:09.251110+00:00",
-      "hours_since_kickoff": 66.3
+      "updated_at": "2026-12-01T17:16:07.144574+00:00",
+      "hours_since_kickoff": 67.3
     },
     {
       "id": 129,
@@ -1613,13 +1479,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 32,
+      "settlement_attempts": 33,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T16:16:07.687041+00:00",
+      "last_checked_at": "2026-12-01T17:16:05.614656+00:00",
       "settled_at": null,
       "created_at": "2026-11-27T20:57:45.747196+00:00",
-      "updated_at": "2026-12-01T16:16:07.687041+00:00",
-      "hours_since_kickoff": 78.3
+      "updated_at": "2026-12-01T17:16:05.614656+00:00",
+      "hours_since_kickoff": 79.3
     }
   ]
 }
