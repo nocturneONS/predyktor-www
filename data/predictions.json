@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:16:17.640669+00:00",
+  "generated_at": "2026-12-01T07:16:13.298279+00:00",
   "predictions": [
     {
       "id": 252,
@@ -6103,12 +6103,12 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 21,
+      "settlement_attempts": 22,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T06:16:08.777259+00:00",
+      "last_checked_at": "2026-12-01T07:16:06.219499+00:00",
       "settled_at": null,
       "created_at": "2026-11-28T07:14:37.691796+00:00",
-      "updated_at": "2026-12-01T06:16:08.777259+00:00",
+      "updated_at": "2026-12-01T07:16:06.219499+00:00",
       "mto_a_days_ago": 2,
       "mto_b_days_ago": 2
     },
@@ -6176,12 +6176,12 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 23,
+      "settlement_attempts": 24,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T06:16:07.399209+00:00",
+      "last_checked_at": "2026-12-01T07:16:05.094966+00:00",
       "settled_at": null,
       "created_at": "2026-11-27T20:57:45.747196+00:00",
-      "updated_at": "2026-12-01T06:16:07.399209+00:00",
+      "updated_at": "2026-12-01T07:16:05.094966+00:00",
       "mto_a_days_ago": null,
       "mto_b_days_ago": null
     }
