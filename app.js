@@ -70,7 +70,7 @@ function warsawDayOffset(instant){
 }
 function renderPredictions(){
  window.__predyktorUpcomingAllocations=S.strategy&&S.strategy.allocations||{};
- const seenDaily=new Set();const dailySource=[...S.settled,...S.predictions].filter(r=>{const key=r.provider&&r.provider_match_id?String(r.provider)+":"+String(r.provider_match_id):String(r.id??[r.player_a,r.player_b,r.kickoff_utc].join("|"));if(seenDaily.has(key))return false;seenDaily.add(key);return true});
+ const seenDaily=new Set();const dailySource=(S.date==="YESTERDAY"||S.date==="ALL"?[...S.settled,...S.predictions]:S.predictions).filter(r=>{const key=r.provider&&r.provider_match_id?String(r.provider)+":"+String(r.provider_match_id):String(r.id??[r.player_a,r.player_b,r.kickoff_utc].join("|"));if(seenDaily.has(key))return false;seenDaily.add(key);return true});
  let rows=dailySource.filter(r=>(S.tour==="ALL"||r.tour===S.tour)&&(S.date==="ALL"||warsawDayOffset(r.kickoff_utc)===(S.date==="YESTERDAY"?-1:S.date==="TODAY"?0:1))&&(!S.valueOnly||value(r))&&Math.max(Math.abs(Number(r.edge_a)||0),Math.abs(Number(r.edge_b)||0))>=0.05&&(!S.q||[r.player_a,r.player_b,r.league,r.tourney_name].join(" ").toLocaleLowerCase("pl-PL").includes(S.q)));
  const timeSort=(a,b)=>{
    const ta=new Date(a.kickoff_utc).getTime(),tb=new Date(b.kickoff_utc).getTime();
