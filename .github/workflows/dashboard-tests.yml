@@ -9,7 +9,7 @@ on:
       - "index.html"
       - ".github/workflows/dashboard-tests.yml"
   push:
-    branches: [main]
+    branches: [main, feature/badminton-dashboard]
     paths:
       - "app.js"
       - "duel.js"
