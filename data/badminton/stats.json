@@ -1,0 +1,36 @@
+{
+  "overall": {
+    "settled": 0,
+    "model_correct": 0,
+    "market_correct": 0,
+    "model_accuracy": null,
+    "market_accuracy": null,
+    "disagreements": 0,
+    "model_brier_score": null,
+    "market_brier_score": null
+  },
+  "by_discipline": {
+    "MS": {
+      "settled": 0,
+      "model_correct": 0,
+      "market_correct": 0,
+      "model_accuracy": null,
+      "market_accuracy": null,
+      "disagreements": 0,
+      "model_brier_score": null,
+      "market_brier_score": null
+    },
+    "WS": {
+      "settled": 0,
+      "model_correct": 0,
+      "market_correct": 0,
+      "model_accuracy": null,
+      "market_accuracy": null,
+      "disagreements": 0,
+      "model_brier_score": null,
+      "market_brier_score": null
+    }
+  },
+  "total_predictions": 0,
+  "generated_at": "2026-12-01T19:58:42.476578+00:00"
+}
