@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T18:16:21.912950+00:00",
+  "generated_at": "2026-12-01T19:16:17.557758+00:00",
   "effective_from": "2026-11-30T23:00:00+00:00",
   "unlimited_stakes": true,
   "allocations": {
@@ -24,18 +24,6 @@
       "hera": {
         "odds": 1.8333,
         "pathId": 26,
-        "losses": 0
-      }
-    },
-    "196": {
-      "zeus": {
-        "odds": 4.0,
-        "pathId": null,
-        "losses": 0
-      },
-      "hera": {
-        "odds": 3.0,
-        "pathId": 1,
         "losses": 0
       }
     },
@@ -264,21 +252,47 @@
     },
     "zeus": {
       "starting_bankroll": 1000.0,
-      "bankroll": 800.0,
-      "profit": -200.0,
-      "turnover": 200.0,
-      "wins": 0,
-      "placed": 4,
-      "accuracy": 0.0,
-      "roi": -1.0,
+      "bankroll": 950.0,
+      "profit": -50.0,
+      "turnover": 250.0,
+      "wins": 1,
+      "placed": 5,
+      "accuracy": 0.2,
+      "roi": -0.2,
       "history": [
         0.0,
-        -50.0,
-        -100.0,
-        -150.0,
-        -200.0
+        150.0,
+        100.0,
+        50.0,
+        0.0,
+        -50.0
       ],
       "items": [
+        {
+          "id": "196",
+          "prediction_id": 196,
+          "provider_match_id": "205435916",
+          "strategy": "zeus",
+          "kickoff_utc": "2026-12-01T08:00:00+00:00",
+          "match_date": "2026-12-01",
+          "tour": "CHALLENGER",
+          "player_a": "Dimitris Sakellaridis",
+          "player_b": "Pavlos Tsitsipas",
+          "model_favorite_side": "B",
+          "market_favorite_side": "A",
+          "set_score_a": 0,
+          "set_score_b": 2,
+          "winner_side": "B",
+          "score_raw": "6-3,6-4",
+          "stake": 50.0,
+          "odds": 4.0,
+          "delta": 150.0,
+          "won": true,
+          "pathId": null,
+          "lossesBefore": 0,
+          "profit": 150.0,
+          "settled_at": "2026-12-01T19:16:07.499129+00:00"
+        },
         {
           "id": "152",
           "prediction_id": 152,
@@ -301,7 +315,7 @@
           "won": false,
           "pathId": null,
           "lossesBefore": 0,
-          "profit": -50.0,
+          "profit": 100.0,
           "settled_at": "2026-12-01T13:16:13.431284+00:00"
         },
         {
@@ -326,7 +340,7 @@
           "won": false,
           "pathId": null,
           "lossesBefore": 0,
-          "profit": -100.0,
+          "profit": 50.0,
           "settled_at": "2026-12-01T14:16:05.344115+00:00"
         },
         {
@@ -351,7 +365,7 @@
           "won": false,
           "pathId": null,
           "lossesBefore": 0,
-          "profit": -150.0,
+          "profit": 0.0,
           "settled_at": "2026-12-01T13:16:19.608027+00:00"
         },
         {
@@ -376,37 +390,63 @@
           "won": false,
           "pathId": null,
           "lossesBefore": 0,
-          "profit": -200.0,
+          "profit": -50.0,
           "settled_at": "2026-12-01T15:16:09.474862+00:00"
         }
       ],
-      "pending": 7,
-      "reserved_exposure": 350.0,
+      "pending": 6,
+      "reserved_exposure": 300.0,
       "activePaths": 0,
       "lossStreak": 0
     },
     "hera": {
       "starting_bankroll": 1000.0,
-      "bankroll": 1218.33,
-      "profit": 218.33,
-      "turnover": 900.0,
-      "wins": 5,
-      "placed": 9,
-      "accuracy": 0.5555555555555556,
-      "roi": 0.24258888888888888,
+      "bankroll": 1418.33,
+      "profit": 418.33,
+      "turnover": 1000.0,
+      "wins": 6,
+      "placed": 10,
+      "accuracy": 0.6,
+      "roi": 0.41833,
       "history": [
         0.0,
+        200.0,
+        300.0,
+        200.0,
         100.0,
-        0.0,
-        -100.0,
-        0.0,
+        200.0,
+        283.33,
+        183.33,
         83.33,
-        -16.67,
-        -116.67,
-        -6.67,
-        218.33
+        193.33,
+        418.33
       ],
       "items": [
+        {
+          "id": "196",
+          "prediction_id": 196,
+          "provider_match_id": "205435916",
+          "strategy": "hera",
+          "kickoff_utc": "2026-12-01T08:00:00+00:00",
+          "match_date": "2026-12-01",
+          "tour": "CHALLENGER",
+          "player_a": "Dimitris Sakellaridis",
+          "player_b": "Pavlos Tsitsipas",
+          "model_favorite_side": "B",
+          "market_favorite_side": "A",
+          "set_score_a": 0,
+          "set_score_b": 2,
+          "winner_side": "B",
+          "score_raw": "6-3,6-4",
+          "stake": 100.0,
+          "odds": 3.0,
+          "delta": 200.0,
+          "won": true,
+          "pathId": 1,
+          "lossesBefore": 0,
+          "profit": 200.0,
+          "settled_at": "2026-12-01T19:16:07.499129+00:00"
+        },
         {
           "id": "152",
           "prediction_id": 152,
@@ -429,7 +469,7 @@
           "won": true,
           "pathId": 2,
           "lossesBefore": 0,
-          "profit": 100.0,
+          "profit": 300.0,
           "settled_at": "2026-12-01T13:16:13.431284+00:00"
         },
         {
@@ -454,7 +494,7 @@
           "won": false,
           "pathId": 3,
           "lossesBefore": 0,
-          "profit": 0.0,
+          "profit": 200.0,
           "settled_at": "2026-12-01T14:16:05.344115+00:00"
         },
         {
@@ -479,7 +519,7 @@
           "won": false,
           "pathId": 5,
           "lossesBefore": 0,
-          "profit": -100.0,
+          "profit": 100.0,
           "settled_at": "2026-12-01T13:16:16.079209+00:00"
         },
         {
@@ -504,7 +544,7 @@
           "won": true,
           "pathId": 7,
           "lossesBefore": 0,
-          "profit": 0.0,
+          "profit": 200.0,
           "settled_at": "2026-12-01T13:16:12.841601+00:00"
         },
         {
@@ -529,7 +569,7 @@
           "won": true,
           "pathId": 11,
           "lossesBefore": 0,
-          "profit": 83.33,
+          "profit": 283.33,
           "settled_at": "2026-12-01T13:16:21.666212+00:00"
         },
         {
@@ -554,7 +594,7 @@
           "won": false,
           "pathId": 13,
           "lossesBefore": 0,
-          "profit": -16.67,
+          "profit": 183.33,
           "settled_at": "2026-12-01T13:16:18.432286+00:00"
         },
         {
@@ -579,7 +619,7 @@
           "won": false,
           "pathId": 21,
           "lossesBefore": 0,
-          "profit": -116.67,
+          "profit": 83.33,
           "settled_at": "2026-12-01T13:16:19.608027+00:00"
         },
         {
@@ -604,7 +644,7 @@
           "won": true,
           "pathId": 23,
           "lossesBefore": 0,
-          "profit": -6.67,
+          "profit": 193.33,
           "settled_at": "2026-12-01T14:16:07.356295+00:00"
         },
         {
@@ -629,12 +669,12 @@
           "won": true,
           "pathId": 1,
           "lossesBefore": 0,
-          "profit": 218.33,
+          "profit": 418.33,
           "settled_at": "2026-12-01T15:16:09.474862+00:00"
         }
       ],
-      "pending": 9,
-      "reserved_exposure": 900.0,
+      "pending": 8,
+      "reserved_exposure": 800.0,
       "activePaths": 1,
       "lossStreak": 0
     }
@@ -766,6 +806,31 @@
       "settled_at": "2026-12-01T14:16:07.356295+00:00"
     },
     {
+      "id": "196",
+      "prediction_id": 196,
+      "provider_match_id": "205435916",
+      "strategy": "zeus",
+      "kickoff_utc": "2026-12-01T08:00:00+00:00",
+      "match_date": "2026-12-01",
+      "tour": "CHALLENGER",
+      "player_a": "Dimitris Sakellaridis",
+      "player_b": "Pavlos Tsitsipas",
+      "model_favorite_side": "B",
+      "market_favorite_side": "A",
+      "set_score_a": 0,
+      "set_score_b": 2,
+      "winner_side": "B",
+      "score_raw": "6-3,6-4",
+      "stake": 50.0,
+      "odds": 4.0,
+      "delta": 150.0,
+      "won": true,
+      "pathId": null,
+      "lossesBefore": 0,
+      "profit": 150.0,
+      "settled_at": "2026-12-01T19:16:07.499129+00:00"
+    },
+    {
       "id": "152",
       "prediction_id": 152,
       "provider_match_id": "205397330",
@@ -787,7 +852,7 @@
       "won": false,
       "pathId": null,
       "lossesBefore": 0,
-      "profit": -50.0,
+      "profit": 100.0,
       "settled_at": "2026-12-01T13:16:13.431284+00:00"
     },
     {
@@ -812,7 +877,7 @@
       "won": false,
       "pathId": null,
       "lossesBefore": 0,
-      "profit": -100.0,
+      "profit": 50.0,
       "settled_at": "2026-12-01T14:16:05.344115+00:00"
     },
     {
@@ -837,7 +902,7 @@
       "won": false,
       "pathId": null,
       "lossesBefore": 0,
-      "profit": -150.0,
+      "profit": 0.0,
       "settled_at": "2026-12-01T13:16:19.608027+00:00"
     },
     {
@@ -862,8 +927,33 @@
       "won": false,
       "pathId": null,
       "lossesBefore": 0,
-      "profit": -200.0,
+      "profit": -50.0,
       "settled_at": "2026-12-01T15:16:09.474862+00:00"
+    },
+    {
+      "id": "196",
+      "prediction_id": 196,
+      "provider_match_id": "205435916",
+      "strategy": "hera",
+      "kickoff_utc": "2026-12-01T08:00:00+00:00",
+      "match_date": "2026-12-01",
+      "tour": "CHALLENGER",
+      "player_a": "Dimitris Sakellaridis",
+      "player_b": "Pavlos Tsitsipas",
+      "model_favorite_side": "B",
+      "market_favorite_side": "A",
+      "set_score_a": 0,
+      "set_score_b": 2,
+      "winner_side": "B",
+      "score_raw": "6-3,6-4",
+      "stake": 100.0,
+      "odds": 3.0,
+      "delta": 200.0,
+      "won": true,
+      "pathId": 1,
+      "lossesBefore": 0,
+      "profit": 200.0,
+      "settled_at": "2026-12-01T19:16:07.499129+00:00"
     },
     {
       "id": "152",
@@ -887,7 +977,7 @@
       "won": true,
       "pathId": 2,
       "lossesBefore": 0,
-      "profit": 100.0,
+      "profit": 300.0,
       "settled_at": "2026-12-01T13:16:13.431284+00:00"
     },
     {
@@ -912,7 +1002,7 @@
       "won": false,
       "pathId": 3,
       "lossesBefore": 0,
-      "profit": 0.0,
+      "profit": 200.0,
       "settled_at": "2026-12-01T14:16:05.344115+00:00"
     },
     {
@@ -937,7 +1027,7 @@
       "won": false,
       "pathId": 5,
       "lossesBefore": 0,
-      "profit": -100.0,
+      "profit": 100.0,
       "settled_at": "2026-12-01T13:16:16.079209+00:00"
     },
     {
@@ -962,7 +1052,7 @@
       "won": true,
       "pathId": 7,
       "lossesBefore": 0,
-      "profit": 0.0,
+      "profit": 200.0,
       "settled_at": "2026-12-01T13:16:12.841601+00:00"
     },
     {
@@ -987,7 +1077,7 @@
       "won": true,
       "pathId": 11,
       "lossesBefore": 0,
-      "profit": 83.33,
+      "profit": 283.33,
       "settled_at": "2026-12-01T13:16:21.666212+00:00"
     },
     {
@@ -1012,7 +1102,7 @@
       "won": false,
       "pathId": 13,
       "lossesBefore": 0,
-      "profit": -16.67,
+      "profit": 183.33,
       "settled_at": "2026-12-01T13:16:18.432286+00:00"
     },
     {
@@ -1037,7 +1127,7 @@
       "won": false,
       "pathId": 21,
       "lossesBefore": 0,
-      "profit": -116.67,
+      "profit": 83.33,
       "settled_at": "2026-12-01T13:16:19.608027+00:00"
     },
     {
@@ -1062,7 +1152,7 @@
       "won": true,
       "pathId": 23,
       "lossesBefore": 0,
-      "profit": -6.67,
+      "profit": 193.33,
       "settled_at": "2026-12-01T14:16:07.356295+00:00"
     },
     {
@@ -1087,7 +1177,7 @@
       "won": true,
       "pathId": 1,
       "lossesBefore": 0,
-      "profit": 218.33,
+      "profit": 418.33,
       "settled_at": "2026-12-01T15:16:09.474862+00:00"
     }
   ]
