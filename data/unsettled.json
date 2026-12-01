@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T02:16:16.282391+00:00",
+  "generated_at": "2026-12-01T03:16:20.055242+00:00",
   "count": 10,
   "by_reason": {
     "awaiting_result": 8,
@@ -76,7 +76,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:08.380025+00:00",
       "updated_at": "2026-11-29T20:16:08.380025+00:00",
-      "hours_since_kickoff": 13.8
+      "hours_since_kickoff": 14.8
     },
     {
       "id": 187,
@@ -143,7 +143,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:06.270606+00:00",
       "updated_at": "2026-11-29T20:16:06.270606+00:00",
-      "hours_since_kickoff": 13.8
+      "hours_since_kickoff": 14.8
     },
     {
       "id": 184,
@@ -215,7 +215,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:01.096605+00:00",
       "updated_at": "2026-11-29T20:16:01.096605+00:00",
-      "hours_since_kickoff": 15.3
+      "hours_since_kickoff": 16.3
     },
     {
       "id": 185,
@@ -282,7 +282,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:03.268646+00:00",
       "updated_at": "2026-11-29T20:16:03.268646+00:00",
-      "hours_since_kickoff": 15.3
+      "hours_since_kickoff": 16.3
     },
     {
       "id": 179,
@@ -349,7 +349,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:15:50.063538+00:00",
       "updated_at": "2026-11-29T20:15:50.063538+00:00",
-      "hours_since_kickoff": 16.8
+      "hours_since_kickoff": 17.8
     },
     {
       "id": 221,
@@ -421,7 +421,7 @@
       "settled_at": null,
       "created_at": "2026-11-30T07:30:19.338364+00:00",
       "updated_at": "2026-11-30T07:30:19.338364+00:00",
-      "hours_since_kickoff": 17.3
+      "hours_since_kickoff": 18.3
     },
     {
       "id": 220,
@@ -493,7 +493,7 @@
       "settled_at": null,
       "created_at": "2026-11-30T07:30:15.640449+00:00",
       "updated_at": "2026-11-30T07:30:15.640449+00:00",
-      "hours_since_kickoff": 18.3
+      "hours_since_kickoff": 19.3
     },
     {
       "id": 159,
@@ -560,7 +560,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T06:48:20.913201+00:00",
       "updated_at": "2026-11-29T06:48:20.913201+00:00",
-      "hours_since_kickoff": 35.3
+      "hours_since_kickoff": 36.3
     },
     {
       "id": 135,
@@ -626,13 +626,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 17,
+      "settlement_attempts": 18,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T02:16:08.662951+00:00",
+      "last_checked_at": "2026-12-01T03:16:14.335232+00:00",
       "settled_at": null,
       "created_at": "2026-11-28T07:14:37.691796+00:00",
-      "updated_at": "2026-12-01T02:16:08.662951+00:00",
-      "hours_since_kickoff": 52.3
+      "updated_at": "2026-12-01T03:16:14.335232+00:00",
+      "hours_since_kickoff": 53.3
     },
     {
       "id": 129,
@@ -698,13 +698,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 19,
+      "settlement_attempts": 20,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-01T02:16:07.429007+00:00",
+      "last_checked_at": "2026-12-01T03:16:13.447959+00:00",
       "settled_at": null,
       "created_at": "2026-11-27T20:57:45.747196+00:00",
-      "updated_at": "2026-12-01T02:16:07.429007+00:00",
-      "hours_since_kickoff": 64.3
+      "updated_at": "2026-12-01T03:16:13.447959+00:00",
+      "hours_since_kickoff": 65.3
     }
   ]
 }
