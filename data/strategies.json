@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T01:16:08.738725+00:00",
+  "generated_at": "2026-12-01T01:37:33.181580+00:00",
   "effective_from": "2026-11-30T23:00:00+00:00",
   "unlimited_stakes": true,
   "allocations": {
@@ -56,6 +56,20 @@
         "stake": 100.0,
         "odds": 1.8333,
         "pathId": 13,
+        "losses": 0
+      }
+    },
+    "235": {
+      "hades": {
+        "stake": 100.0,
+        "odds": 2.3,
+        "pathId": 22,
+        "losses": 0
+      },
+      "hera": {
+        "stake": 100.0,
+        "odds": 2.1,
+        "pathId": 23,
         "losses": 0
       }
     },
@@ -157,6 +171,20 @@
         "losses": 0
       }
     },
+    "229": {
+      "zeus": {
+        "stake": 50.0,
+        "odds": 4.0,
+        "pathId": null,
+        "losses": 0
+      },
+      "hera": {
+        "stake": 100.0,
+        "odds": 3.5,
+        "pathId": 21,
+        "losses": 0
+      }
+    },
     "211": {
       "zeus": {
         "stake": 50.0,
@@ -198,6 +226,34 @@
         "pathId": 18,
         "losses": 0
       }
+    },
+    "251": {
+      "zeus": {
+        "stake": 50.0,
+        "odds": 4.0,
+        "pathId": null,
+        "losses": 0
+      },
+      "hera": {
+        "stake": 100.0,
+        "odds": 3.0,
+        "pathId": 24,
+        "losses": 0
+      }
+    },
+    "252": {
+      "zeus": {
+        "stake": 50.0,
+        "odds": 4.0,
+        "pathId": null,
+        "losses": 0
+      },
+      "hera": {
+        "stake": 100.0,
+        "odds": 1.8333,
+        "pathId": 25,
+        "losses": 0
+      }
     }
   },
   "stats": {
@@ -214,9 +270,9 @@
         0.0
       ],
       "items": [],
-      "pending": 6,
-      "reserved_exposure": 600.0,
-      "activePaths": 6,
+      "pending": 7,
+      "reserved_exposure": 700.0,
+      "activePaths": 7,
       "lossStreak": 0
     },
     "zeus": {
@@ -232,8 +288,8 @@
         0.0
       ],
       "items": [],
-      "pending": 8,
-      "reserved_exposure": 400.0,
+      "pending": 11,
+      "reserved_exposure": 550.0,
       "activePaths": 0,
       "lossStreak": 0
     },
@@ -250,9 +306,9 @@
         0.0
       ],
       "items": [],
-      "pending": 14,
-      "reserved_exposure": 1400.0,
-      "activePaths": 14,
+      "pending": 18,
+      "reserved_exposure": 1800.0,
+      "activePaths": 18,
       "lossStreak": 0
     }
   },
