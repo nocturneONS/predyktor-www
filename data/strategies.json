@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T14:16:15.233900+00:00",
+  "generated_at": "2026-12-01T15:16:16.723648+00:00",
   "effective_from": "2026-11-30T23:00:00+00:00",
   "unlimited_stakes": true,
   "allocations": {
@@ -23,7 +23,7 @@
       },
       "hera": {
         "odds": 1.8333,
-        "pathId": 1,
+        "pathId": 26,
         "losses": 0
       }
     },
@@ -63,18 +63,6 @@
         "losses": 0
       }
     },
-    "211": {
-      "zeus": {
-        "odds": 4.0,
-        "pathId": null,
-        "losses": 0
-      },
-      "hera": {
-        "odds": 3.25,
-        "pathId": 1,
-        "losses": 0
-      }
-    },
     "207": {
       "zeus": {
         "odds": 4.0,
@@ -95,7 +83,7 @@
       },
       "hera": {
         "odds": 2.5,
-        "pathId": 1,
+        "pathId": 26,
         "losses": 0
       }
     },
@@ -107,7 +95,7 @@
       },
       "hera": {
         "odds": 3.0,
-        "pathId": 1,
+        "pathId": 26,
         "losses": 0
       }
     },
@@ -119,7 +107,7 @@
       },
       "hera": {
         "odds": 1.8333,
-        "pathId": 1,
+        "pathId": 26,
         "losses": 0
       }
     }
@@ -276,18 +264,19 @@
     },
     "zeus": {
       "starting_bankroll": 1000.0,
-      "bankroll": 850.0,
-      "profit": -150.0,
-      "turnover": 150.0,
+      "bankroll": 800.0,
+      "profit": -200.0,
+      "turnover": 200.0,
       "wins": 0,
-      "placed": 3,
+      "placed": 4,
       "accuracy": 0.0,
       "roi": -1.0,
       "history": [
         0.0,
         -50.0,
         -100.0,
-        -150.0
+        -150.0,
+        -200.0
       ],
       "items": [
         {
@@ -364,22 +353,47 @@
           "lossesBefore": 0,
           "profit": -150.0,
           "settled_at": "2026-12-01T13:16:19.608027+00:00"
+        },
+        {
+          "id": "211",
+          "prediction_id": 211,
+          "provider_match_id": "205432909",
+          "strategy": "zeus",
+          "kickoff_utc": "2026-12-01T15:00:00+00:00",
+          "match_date": "2026-12-01",
+          "tour": "CHALLENGER",
+          "player_a": "Alvaro Guillen Meza",
+          "player_b": "Stefan Horia Haita",
+          "model_favorite_side": "B",
+          "market_favorite_side": "A",
+          "set_score_a": 1,
+          "set_score_b": 2,
+          "winner_side": "B",
+          "score_raw": "6-1,3-6,6-7",
+          "stake": 50.0,
+          "odds": 4.0,
+          "delta": -50.0,
+          "won": false,
+          "pathId": null,
+          "lossesBefore": 0,
+          "profit": -200.0,
+          "settled_at": "2026-12-01T15:16:09.474862+00:00"
         }
       ],
-      "pending": 8,
-      "reserved_exposure": 400.0,
+      "pending": 7,
+      "reserved_exposure": 350.0,
       "activePaths": 0,
       "lossStreak": 0
     },
     "hera": {
       "starting_bankroll": 1000.0,
-      "bankroll": 993.33,
-      "profit": -6.67,
-      "turnover": 800.0,
-      "wins": 4,
-      "placed": 8,
-      "accuracy": 0.5,
-      "roi": -0.0083375,
+      "bankroll": 1218.33,
+      "profit": 218.33,
+      "turnover": 900.0,
+      "wins": 5,
+      "placed": 9,
+      "accuracy": 0.5555555555555556,
+      "roi": 0.24258888888888888,
       "history": [
         0.0,
         100.0,
@@ -389,7 +403,8 @@
         83.33,
         -16.67,
         -116.67,
-        -6.67
+        -6.67,
+        218.33
       ],
       "items": [
         {
@@ -591,10 +606,35 @@
           "lossesBefore": 0,
           "profit": -6.67,
           "settled_at": "2026-12-01T14:16:07.356295+00:00"
+        },
+        {
+          "id": "211",
+          "prediction_id": 211,
+          "provider_match_id": "205432909",
+          "strategy": "hera",
+          "kickoff_utc": "2026-12-01T15:00:00+00:00",
+          "match_date": "2026-12-01",
+          "tour": "CHALLENGER",
+          "player_a": "Alvaro Guillen Meza",
+          "player_b": "Stefan Horia Haita",
+          "model_favorite_side": "B",
+          "market_favorite_side": "A",
+          "set_score_a": 1,
+          "set_score_b": 2,
+          "winner_side": "B",
+          "score_raw": "6-1,3-6,6-7",
+          "stake": 100.0,
+          "odds": 3.25,
+          "delta": 225.0,
+          "won": true,
+          "pathId": 1,
+          "lossesBefore": 0,
+          "profit": 218.33,
+          "settled_at": "2026-12-01T15:16:09.474862+00:00"
         }
       ],
-      "pending": 10,
-      "reserved_exposure": 1000.0,
+      "pending": 9,
+      "reserved_exposure": 900.0,
       "activePaths": 1,
       "lossStreak": 0
     }
@@ -801,6 +841,31 @@
       "settled_at": "2026-12-01T13:16:19.608027+00:00"
     },
     {
+      "id": "211",
+      "prediction_id": 211,
+      "provider_match_id": "205432909",
+      "strategy": "zeus",
+      "kickoff_utc": "2026-12-01T15:00:00+00:00",
+      "match_date": "2026-12-01",
+      "tour": "CHALLENGER",
+      "player_a": "Alvaro Guillen Meza",
+      "player_b": "Stefan Horia Haita",
+      "model_favorite_side": "B",
+      "market_favorite_side": "A",
+      "set_score_a": 1,
+      "set_score_b": 2,
+      "winner_side": "B",
+      "score_raw": "6-1,3-6,6-7",
+      "stake": 50.0,
+      "odds": 4.0,
+      "delta": -50.0,
+      "won": false,
+      "pathId": null,
+      "lossesBefore": 0,
+      "profit": -200.0,
+      "settled_at": "2026-12-01T15:16:09.474862+00:00"
+    },
+    {
       "id": "152",
       "prediction_id": 152,
       "provider_match_id": "205397330",
@@ -999,6 +1064,31 @@
       "lossesBefore": 0,
       "profit": -6.67,
       "settled_at": "2026-12-01T14:16:07.356295+00:00"
+    },
+    {
+      "id": "211",
+      "prediction_id": 211,
+      "provider_match_id": "205432909",
+      "strategy": "hera",
+      "kickoff_utc": "2026-12-01T15:00:00+00:00",
+      "match_date": "2026-12-01",
+      "tour": "CHALLENGER",
+      "player_a": "Alvaro Guillen Meza",
+      "player_b": "Stefan Horia Haita",
+      "model_favorite_side": "B",
+      "market_favorite_side": "A",
+      "set_score_a": 1,
+      "set_score_b": 2,
+      "winner_side": "B",
+      "score_raw": "6-1,3-6,6-7",
+      "stake": 100.0,
+      "odds": 3.25,
+      "delta": 225.0,
+      "won": true,
+      "pathId": 1,
+      "lossesBefore": 0,
+      "profit": 218.33,
+      "settled_at": "2026-12-01T15:16:09.474862+00:00"
     }
   ]
 }
