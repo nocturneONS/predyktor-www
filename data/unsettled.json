@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T23:16:08.199513+00:00",
+  "generated_at": "2026-12-01T01:16:08.738764+00:00",
   "count": 12,
   "by_reason": {
     "awaiting_result": 9,
@@ -76,7 +76,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:08.380025+00:00",
       "updated_at": "2026-11-29T20:16:08.380025+00:00",
-      "hours_since_kickoff": 10.8
+      "hours_since_kickoff": 12.8
     },
     {
       "id": 187,
@@ -143,7 +143,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:06.270606+00:00",
       "updated_at": "2026-11-29T20:16:06.270606+00:00",
-      "hours_since_kickoff": 10.8
+      "hours_since_kickoff": 12.8
     },
     {
       "id": 184,
@@ -215,7 +215,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:01.096605+00:00",
       "updated_at": "2026-11-29T20:16:01.096605+00:00",
-      "hours_since_kickoff": 12.3
+      "hours_since_kickoff": 14.3
     },
     {
       "id": 185,
@@ -282,7 +282,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:16:03.268646+00:00",
       "updated_at": "2026-11-29T20:16:03.268646+00:00",
-      "hours_since_kickoff": 12.3
+      "hours_since_kickoff": 14.3
     },
     {
       "id": 179,
@@ -349,7 +349,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T20:15:50.063538+00:00",
       "updated_at": "2026-11-29T20:15:50.063538+00:00",
-      "hours_since_kickoff": 13.8
+      "hours_since_kickoff": 15.8
     },
     {
       "id": 221,
@@ -421,7 +421,7 @@
       "settled_at": null,
       "created_at": "2026-11-30T07:30:19.338364+00:00",
       "updated_at": "2026-11-30T07:30:19.338364+00:00",
-      "hours_since_kickoff": 14.3
+      "hours_since_kickoff": 16.3
     },
     {
       "id": 220,
@@ -493,7 +493,7 @@
       "settled_at": null,
       "created_at": "2026-11-30T07:30:15.640449+00:00",
       "updated_at": "2026-11-30T07:30:15.640449+00:00",
-      "hours_since_kickoff": 15.3
+      "hours_since_kickoff": 17.3
     },
     {
       "id": 159,
@@ -560,7 +560,7 @@
       "settled_at": null,
       "created_at": "2026-11-29T06:48:20.913201+00:00",
       "updated_at": "2026-11-29T06:48:20.913201+00:00",
-      "hours_since_kickoff": 32.3
+      "hours_since_kickoff": 34.3
     },
     {
       "id": 135,
@@ -626,13 +626,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 14,
+      "settlement_attempts": 15,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-11-30T23:16:04.457988+00:00",
+      "last_checked_at": "2026-12-01T01:16:04.841700+00:00",
       "settled_at": null,
       "created_at": "2026-11-28T07:14:37.691796+00:00",
-      "updated_at": "2026-11-30T23:16:04.457988+00:00",
-      "hours_since_kickoff": 49.3
+      "updated_at": "2026-12-01T01:16:04.841700+00:00",
+      "hours_since_kickoff": 51.3
     },
     {
       "id": 129,
@@ -698,13 +698,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 16,
+      "settlement_attempts": 17,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-11-30T23:16:04.086897+00:00",
+      "last_checked_at": "2026-12-01T01:16:04.470436+00:00",
       "settled_at": null,
       "created_at": "2026-11-27T20:57:45.747196+00:00",
-      "updated_at": "2026-11-30T23:16:04.086897+00:00",
-      "hours_since_kickoff": 61.3
+      "updated_at": "2026-12-01T01:16:04.470436+00:00",
+      "hours_since_kickoff": 63.3
     },
     {
       "id": 113,
@@ -776,7 +776,7 @@
       "settled_at": null,
       "created_at": "2026-11-26T21:16:31.069028+00:00",
       "updated_at": "2026-11-26T21:16:31.069028+00:00",
-      "hours_since_kickoff": 77.3
+      "hours_since_kickoff": 79.3
     },
     {
       "id": 104,
@@ -842,13 +842,13 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 18,
+      "settlement_attempts": 19,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-11-30T23:16:03.223659+00:00",
+      "last_checked_at": "2026-12-01T01:16:03.589419+00:00",
       "settled_at": null,
       "created_at": "2026-11-26T21:16:16.269060+00:00",
-      "updated_at": "2026-11-30T23:16:03.223659+00:00",
-      "hours_since_kickoff": 87.3
+      "updated_at": "2026-12-01T01:16:03.589419+00:00",
+      "hours_since_kickoff": 89.3
     }
   ]
 }
