@@ -5,6 +5,7 @@ on:
     paths:
       - "app.js"
       - "duel.js"
+      - "badminton.js"
       - "index.html"
       - ".github/workflows/dashboard-tests.yml"
   push:
@@ -32,3 +33,4 @@ jobs:
         run: |
           node --check app.js
           node --check duel.js
+          node --check badminton.js
