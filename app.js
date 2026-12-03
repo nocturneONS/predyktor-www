@@ -70,7 +70,7 @@ function renderUpcomingDetailTab(event,tab){
 function tennisPlayerMatchKey(value){
  const normalized=String(value??"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
  const parts=normalized.split(" ").filter(Boolean);
- return parts.length>1?parts[0].slice(0,1)+"|"+parts[parts.length-1]:normalized;
+ if(parts.length<2)return normalized;const first=parts[0],last=parts[parts.length-1];return last.length===1&&first.length>1?last+"|"+first:first.slice(0,1)+"|"+last;
 }
 function findEfortunaMatch(event){
  const players=eventPlayerNames(event).map(tennisPlayerMatchKey).sort();
@@ -96,7 +96,7 @@ function renderUpcomingMatchDetails(event,id){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+encodeURIComponent(String(id));
  if(!open)return '<section class="betfan-match-details" id="'+esc(panelId)+'" hidden></section>';
  const players=eventPlayerNames(event),candidate=findEfortunaMatch(event);
- return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content"><div class="bookmaker-odds-pair efortuna-bookmaker-pair"><img class="bookmaker-logo" src="assets/fortuna.webp" alt="eFortuna" loading="lazy"><span class="bookmaker-odd">'+renderEfortunaOdds(candidate,players[0])+'</span><span class="bookmaker-odd">'+renderEfortunaOdds(candidate,players[1])+'</span></div></div></section>';
+ return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content"><div class="bookmaker-odds-pair efortuna-bookmaker-pair"><img class="bookmaker-logo" src="assets/fortuna.webp" alt="eFortuna" loading="lazy">'+renderEfortunaOdds(candidate,players[0])+renderEfortunaOdds(candidate,players[1])+'</div></div></section>';
 }
 
 function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=false,onlyObserved=false){
