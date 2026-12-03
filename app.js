@@ -158,7 +158,7 @@ function renderHistory(){const rows=S.settled;if(!rows.length){$("history-rows")
 function renderTypes(){
  const root=$("types-grid");if(!root)return;
  const allocations=S.strategy&&S.strategy.allocations||{};
- const labels={hades:"Hades",zeus:"Zeus",hera:"Hera"};
+ const labels={hades:"Hades",hera:"Hera"};
  const descriptions={
   hades:"Powyżej 2,5 seta",
   zeus:"Faworyt modelu wygra 2:0",
@@ -181,7 +181,7 @@ function renderTypes(){
    const isFuture=valid&&kickoff.getTime()>Date.now();
    const side=match.model_favorite_side==="B"?"B":"A";
    const player=side==="A"?match.player_a:match.player_b;
-   const selection=key==="hades"?descriptions.hades:key==="zeus"?(player||"Faworyt modelu")+" · 2:0":(player||"Faworyt modelu")+" · zwycięstwo";
+   const selection=key==="hades"?descriptions.hades:(player||"Faworyt modelu")+" · zwycięstwo";
    rows.push({key,match,allocation,stake,odds,date,time,isFuture,selection,returnValue:stake*odds});
   }
  }
