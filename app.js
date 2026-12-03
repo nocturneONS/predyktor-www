@@ -98,8 +98,14 @@ function renderEfortunaOdds(candidate,player){
  const current=Number(quote?.odds),previous=Number(quote?.previous_odds);
  if(!Number.isFinite(current)||current<=1)return '<span class="bookmaker-odd">—</span>';
  const direction=Number.isFinite(previous)&&previous>1?(current>previous?"up":current<previous?"down":""):"";
- const arrow=direction?'<span class="bookmaker-arrow '+direction+'" aria-label="'+(direction==="up"?"Kurs wzrósł":"Kurs spadł")+'">'+(direction==="up"?"↑":"↓")+'</span>':"";
- return '<span class="bookmaker-odd">'+current.toFixed(2)+arrow+'</span>';
+ const arrow=direction?'<span class="betfan-odds-arrow '+direction+'" aria-label="'+(direction==="up"?"Kurs wzrósł":"Kurs spadł")+'">'+(direction==="up"?"↑":"↓")+'</span>':"";
+ const updatedAt=quote?.updated_at||candidate.updated_at||null;
+ const date=updatedAt?new Date(updatedAt):null;
+ const stamp=!date||!Number.isFinite(date.getTime())?"—":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(date);
+ const history=[{odds:current,stamp:stamp,label:"Aktualny kurs"}];
+ if(Number.isFinite(previous)&&previous>1&&previous!==current)history.push({odds:previous,stamp:"—",label:"Poprzedni zapis"});
+ const tooltip=history.map(item=>'<span class="betfan-odds-history-row"><time>'+esc(item.label==="Aktualny kurs"?item.stamp:item.label)+'</time><b>'+item.odds.toFixed(2)+'</b></span>').join("");
+ return '<span class="betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian"><span class="betfan-odds-value">'+current.toFixed(2)+'</span>'+arrow+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
 }
 function renderUpcomingMatchDetails(event,id){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+encodeURIComponent(String(id));
