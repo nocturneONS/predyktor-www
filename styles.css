@@ -1720,3 +1720,6 @@ footer{justify-content:flex-end!important}
 .betfan-tour-filter.polish-filter{margin-left:auto;border-color:#5a3b42;color:#f0c4c7}
 .betfan-tour-filter.polish-filter.active{background:linear-gradient(100deg,#512a35,#382635);border-color:#a04f61;color:#fff0f1}
 @media(max-width:540px){.betfan-tour-filters{gap:6px}.betfan-tour-filter{padding:8px 10px;font-size:10px}.betfan-tour-filter.polish-filter{margin-left:0}}
+
+/* Subtle separators between sidebar groups: personal, sports, markets */
+.sidebar-section-divider{height:1px;min-height:1px;align-self:stretch;background:var(--line);margin:10px 12px;opacity:.9}
