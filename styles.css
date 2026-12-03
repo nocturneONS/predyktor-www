@@ -1530,7 +1530,7 @@ footer{justify-content:flex-end!important}
 @media(max-width:900px){.coupon-sidebar{width:290px}.main-column .wrap{padding-left:20px;padding-right:20px}}
 @media(max-width:640px){
  .app-layout{display:block;min-height:calc(100vh - 68px)}
- .sport-sidebar{top:68px;width:56px;height:calc(100vh - 68px);min-height:0;padding:16px 5px}
+ .sport-sidebar{top:68px;width:56px;height:calc(100vh - 68px);min-height:0;padding:16px 5px;flex-direction:column;align-items:stretch;overflow-x:hidden;overflow-y:auto}
  .sport-sidebar:hover,.sport-sidebar:focus-within{width:210px}
  .sport-sidebar .sport-link,.sport-sidebar .sidebar-action{padding-left:10px}
  .main-column{width:auto;margin-left:56px;margin-right:0}
