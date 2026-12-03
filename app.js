@@ -67,25 +67,34 @@ function renderUpcomingDetailTab(event,tab){
  }
  return "";
 }
-function tennisPlayerMatchKey(value){
+function tennisPlayerMatchKeys(value){
  const normalized=String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
  const parts=normalized.split(" ").filter(Boolean);
- if(parts.length<2)return normalized;const first=parts[0],last=parts[parts.length-1];return last.length===1&&first.length>1?last+"|"+first:first.slice(0,1)+"|"+last;
+ if(parts.length<2)return [normalized];
+ const first=parts[0],last=parts[parts.length-1];
+ if(last.length===1&&first.length>1)return [last+"|"+first];
+ if(first.length===1)return [first+"|"+last];
+ return [first.slice(0,1)+"|"+last,last.slice(0,1)+"|"+first];
+}
+function tennisPlayersMatch(first,second){
+ const keys=tennisPlayerMatchKeys(first),other=tennisPlayerMatchKeys(second);
+ return keys.some(key=>other.includes(key));
 }
 function findEfortunaMatch(event){
- const players=eventPlayerNames(event).map(tennisPlayerMatchKey).sort();
- if(players.length!==2||!players[0]||!players[1])return null;
+ const players=eventPlayerNames(event);
+ if(players.length!==2)return null;
  const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
  if(!Number.isFinite(start))return null;
  return S.efortunaUpcoming.find(candidate=>{
-  const names=[candidate.home_player,candidate.away_player].map(tennisPlayerMatchKey).sort();
+  const sameOrder=tennisPlayersMatch(players[0],candidate.home_player)&&tennisPlayersMatch(players[1],candidate.away_player);
+  const reverseOrder=tennisPlayersMatch(players[0],candidate.away_player)&&tennisPlayersMatch(players[1],candidate.home_player);
   const candidateStart=new Date(candidate.event_start||0).getTime();
-  return names[0]===players[0]&&names[1]===players[1]&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
+  return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
  })||null;
 }
 function renderEfortunaOdds(candidate,player){
  if(!candidate)return '<span class="bookmaker-odd">—</span>';
- const quote=tennisPlayerMatchKey(player)===tennisPlayerMatchKey(candidate.home_player)?candidate.odds?.["1"]:candidate.odds?.["2"];
+ const quote=tennisPlayersMatch(player,candidate.home_player)?candidate.odds?.["1"]:candidate.odds?.["2"];
  const current=Number(quote?.odds),previous=Number(quote?.previous_odds);
  if(!Number.isFinite(current)||current<=1)return '<span class="bookmaker-odd">—</span>';
  const direction=Number.isFinite(previous)&&previous>1?(current>previous?"up":current<previous?"down":""):"";
