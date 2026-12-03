@@ -249,11 +249,6 @@ function renderHistory(){const rows=S.settled;if(!rows.length){$("history-rows")
 function renderTypes(){
  const root=$("types-grid");if(!root)return;
  const allocations=S.strategy&&S.strategy.allocations||{};
- const labels={hades:"Hades",hera:"Hera"};
- const descriptions={
-  hades:"Powyżej 2,5 seta",
-  hera:"Zwycięstwo faworyta modelu"
- };
  const baseStake={hades:100,hera:100};
  const rows=[];
  for(const match of S.predictions){
@@ -268,22 +263,21 @@ function renderTypes(){
    const kickoff=new Date(match.kickoff_utc),valid=Number.isFinite(kickoff.getTime());
    const date=valid?new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"short"}).format(kickoff):"Termin nieznany";
    const time=valid?new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit"}).format(kickoff):"";
-   const isFuture=valid&&kickoff.getTime()>Date.now();
    const side=match.model_favorite_side==="B"?"B":"A";
    const player=side==="A"?match.player_a:match.player_b;
-   const selection=key==="hades"?descriptions.hades:(player||"Faworyt modelu")+" · zwycięstwo";
-   rows.push({key,match,allocation,stake,odds,date,time,isFuture,selection,returnValue:stake*odds});
+   const selection=key==="hades"?"Powyżej 2,5 seta":(player||"Faworyt modelu")+" · zwycięstwo";
+   rows.push({key,match,stake,odds,date,time,selection,returnValue:stake*odds});
   }
  }
  rows.sort((a,b)=>new Date(a.match.kickoff_utc).getTime()-new Date(b.match.kickoff_utc).getTime());
  $("types-count").textContent=rows.length+" typów";
  if(!rows.length){root.innerHTML='<div class="empty types-empty">Brak aktywnych typów w zapisanych alokacjach strategii.</div>';return}
  root.innerHTML=rows.map(item=>{
-  const {key,match,stake,odds,date,time,isFuture,selection,returnValue}=item;
+  const {key,match,stake,odds,date,time,selection,returnValue}=item;
   const tour=match.tour==="CHALLENGER"?"CHALLENGER":String(match.tour||"TENNIS").toUpperCase();
   const tournament=String(match.tourney_name||match.league||"Turniej").replace(/^(?:(?:ATP|WTA)\s+|Challenger\s+)/i,"").trim();
-  const status=isFuture?"NADCHODZĄCY":"OCZEKUJE NA WYNIK";
-  return '<article class="type-card type-card-'+key+'"><div class="type-card-top"><div class="type-strategy"><span class="type-status-dot"></span><b>'+labels[key]+'</b></div><span class="type-status">'+status+'</span></div><div class="type-market-label">TYP STRATEGII · '+descriptions[key].toLocaleUpperCase("pl-PL")+'</div><div class="type-odds-row"><div><small>KURS</small><strong>'+odds.toFixed(2)+'</strong></div><div class="type-payout"><small>MOŻLIWA WYPŁATA</small><b>'+returnValue.toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+' J</b><span>Stawka '+stake.toLocaleString("pl-PL",{maximumFractionDigits:2})+' J</span></div></div><div class="type-card-divider"></div><div class="type-match"><span class="type-match-dot">·</span><b>'+esc(match.player_a)+' – '+esc(match.player_b)+'</b></div><div class="type-match-meta">'+esc(tour)+' · '+esc(tournament)+' · '+esc(date)+(time?" · "+esc(time):"")+'</div><div class="type-selection">'+esc(selection)+'</div></article>';
+  const meta=[tour,tournament].filter(Boolean).join(" · ");
+  return '<article class="type-card type-card-'+key+'"><div class="type-card-top"><span class="type-date">'+esc(date)+(time?" · "+esc(time):"")+'</span></div><div class="type-odds-row"><div><strong>'+odds.toFixed(2)+'</strong></div><div class="type-payout"><small>MOŻLIWA WYPŁATA</small><b>'+returnValue.toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+' J</b></div></div><div class="type-card-divider"></div><div class="type-match"><span class="type-match-dot">·</span><b>'+esc(match.player_a)+' – '+esc(match.player_b)+'</b></div><div class="type-match-meta">'+esc(meta)+'</div><div class="type-selection">Typ: '+esc(selection)+'</div></article>';
  }).join("");
 }
 function safeRenderSection(name,fn){try{fn()}catch(error){console.error("[PREDYKTOR] render section failed:",name,error);if(name==="types"){const root=$("types-grid");if(root)root.innerHTML='<div class="empty types-empty">Nie udało się wyświetlić typów. Szczegóły zapisano w konsoli.</div>';}}}
