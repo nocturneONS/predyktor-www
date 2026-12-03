@@ -1538,3 +1538,30 @@ footer{justify-content:flex-end!important}
  .coupon-sidebar{position:sticky;grid-column:3;top:68px;right:auto;width:100%;height:calc(100vh - 68px);padding:18px 10px}
  .coupon-sidebar-empty{font-size:10px}
 }
+
+
+/* Explicit sidebar control: navigation never expands on hover/focus. */
+.sport-sidebar,
+.sport-sidebar:hover:not(.is-collapsed),
+.sport-sidebar:focus-within:not(.is-collapsed){width:64px;padding-left:8px;padding-right:8px}
+.sport-sidebar .sidebar-heading,
+.sport-sidebar .sidebar-foot,
+.sport-sidebar .sidebar-label,
+.sport-sidebar .sidebar-chevron{opacity:0!important;visibility:hidden!important}
+.sport-sidebar.is-expanded,
+.sport-sidebar.is-expanded:hover,
+.sport-sidebar.is-expanded:focus-within{width:238px;padding-left:13px;padding-right:13px}
+.sport-sidebar.is-expanded .sidebar-heading,
+.sport-sidebar.is-expanded .sidebar-foot,
+.sport-sidebar.is-expanded .sidebar-label,
+.sport-sidebar.is-expanded .sidebar-chevron{opacity:1!important;visibility:visible!important}
+.sport-sidebar.is-expanded .sidebar-heading{height:auto;padding:0 12px 12px}
+.sport-sidebar.is-expanded .sidebar-heading-disciplines{margin-top:8px;padding-top:17px;border-top:1px solid var(--line)}
+.sport-sidebar.is-expanded .sport-subnav:not([hidden]){display:flex}
+.sidebar-expand-toggle{flex:0 0 42px;width:42px;height:42px;margin-top:auto;display:flex;align-items:center;justify-content:center;border:1px solid #34465d;border-radius:9px;background:#172333;color:#dceaff;font-size:25px;line-height:1;cursor:pointer;transition:background .15s,border-color .15s}
+.sidebar-expand-toggle:hover{background:#263b55;border-color:#58769a}
+.sport-sidebar.is-expanded .sidebar-expand-toggle{align-self:flex-end}
+@media(max-width:640px){
+ .sport-sidebar,.sport-sidebar:hover:not(.is-collapsed),.sport-sidebar:focus-within:not(.is-collapsed){width:56px;padding-left:5px;padding-right:5px}
+ .sport-sidebar.is-expanded,.sport-sidebar.is-expanded:hover,.sport-sidebar.is-expanded:focus-within{width:210px;padding-left:10px;padding-right:10px}
+}
