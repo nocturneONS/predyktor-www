@@ -1442,3 +1442,12 @@ footer{justify-content:flex-end!important}
 .betfan-odds-history-row{display:flex;justify-content:space-between;gap:14px;font-size:11px;white-space:nowrap}
 .betfan-odds-history-row time{color:#aab8ca}
 .betfan-odds-history-row b{font-variant-numeric:tabular-nums;color:#f2f6fb}
+
+
+/* Compact single-line tournament headers with an accessible collapse control. */
+.betfan-tournament{margin:0 0 8px}
+.betfan-tournament-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:0;background:#182231;color:#e8eef5;text-align:left;font:inherit;font-size:12px;cursor:pointer}
+.betfan-tournament-toggle:hover{background:#1d2b3d}
+.betfan-tournament-toggle .betfan-tournament-caret{flex:0 0 auto;margin-left:auto;color:#a7d96b;font-size:18px;line-height:1;transition:transform .18s ease}
+.betfan-tournament-toggle[aria-expanded="false"] .betfan-tournament-caret{transform:rotate(-90deg)}
+.betfan-tournament-content[hidden]{display:none}
