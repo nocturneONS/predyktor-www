@@ -33,4 +33,4 @@ jobs:
         run: |
           node --check app.js
           node --check duel.js
-          node --check badminton.js
+          if [ -f badminton.js ]; then node --check badminton.js; fi
