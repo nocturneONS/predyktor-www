@@ -1666,3 +1666,9 @@ footer{justify-content:flex-end!important}
  #sport-tennis #tab-upcoming .betfan-player-favorite-toggle{flex-basis:13px;width:13px;font-size:14px}
  #sport-tennis #tab-upcoming .betfan-details-toggle{width:22px}
 }
+
+
+#sport-tennis #tab-upcoming .betfan-event-head{grid-template-columns:30px 82px minmax(0,1fr) 68px 68px 28px}
+#sport-tennis #tab-upcoming .betfan-event-head::after{content:"";display:block}
+@media(max-width:760px){#sport-tennis #tab-upcoming .betfan-event-head{grid-template-columns:24px 66px minmax(0,1fr) 48px 48px 24px;padding-left:8px;padding-right:8px}}
+@media(max-width:420px){#sport-tennis #tab-upcoming .betfan-event-head{grid-template-columns:20px 58px minmax(0,1fr) 42px 42px 22px}}
