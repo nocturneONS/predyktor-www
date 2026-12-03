@@ -270,7 +270,7 @@ function renderTypes(){
   }
  }
  rows.sort((a,b)=>new Date(a.match.kickoff_utc).getTime()-new Date(b.match.kickoff_utc).getTime());
- $("types-count").textContent=rows.length+" typów";
+
  if(!rows.length){root.innerHTML='<div class="empty types-empty">Brak aktywnych typów w zapisanych alokacjach strategii.</div>';return}
  root.innerHTML=rows.map(item=>{
   const {key,match,stake,odds,date,time,selection,returnValue}=item;
