@@ -1672,3 +1672,36 @@ footer{justify-content:flex-end!important}
 #sport-tennis #tab-upcoming .betfan-event-head::after{content:"";display:block}
 @media(max-width:760px){#sport-tennis #tab-upcoming .betfan-event-head{grid-template-columns:24px 66px minmax(0,1fr) 48px 48px 24px;padding-left:8px;padding-right:8px}}
 @media(max-width:420px){#sport-tennis #tab-upcoming .betfan-event-head{grid-template-columns:20px 58px minmax(0,1fr) 42px 42px 22px}}
+\n
+/* Strategy picks: clean premium card, without strategy labels or status copy. */
+.type-card{
+ padding:14px 15px 13px;
+ border:1px solid #24463f;
+ border-radius:13px;
+ background:linear-gradient(145deg,#101d24 0%,#101820 58%,#0d191b 100%);
+ box-shadow:0 5px 18px #0002,inset 0 1px 0 #ffffff08;
+ position:relative;
+ overflow:hidden;
+}
+.type-card::after{
+ content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+ background:linear-gradient(90deg,#15965c,#45df83 48%,#15965c);
+ opacity:.75;
+}
+.type-card-top{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:8px}
+.type-date{color:#aab8c5;font-size:10px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.type-odds-row{align-items:center;padding:0 0 12px}
+.type-odds-row>div:first-child strong{font-size:38px;line-height:1.12;color:#78ed78;text-shadow:0 0 18px #4bdc6a22}
+.type-payout small{display:block;color:#8b9aaa;font-size:9px;letter-spacing:.04em}
+.type-payout b{font-size:19px;line-height:1.3}
+.type-card-divider{background:#2b3a43;margin:0 -15px 12px}
+.type-match{align-items:center;font-size:12px;gap:7px}
+.type-match-dot{color:#e4dc35;font-size:18px}
+.type-match-meta{padding-left:14px;margin-top:3px;color:#91a2b3;font-size:10px;letter-spacing:.02em}
+.type-selection{margin-top:13px;padding:9px 10px;border:1px solid #176a48;border-radius:8px;background:linear-gradient(100deg,#123f31,#153b32);color:#e1f8e9;font-size:11px;font-weight:700}
+@media(max-width:640px){
+ .type-card{padding:13px}
+ .type-card-divider{margin-left:-13px;margin-right:-13px}
+ .type-odds-row>div:first-child strong{font-size:35px}
+ .type-payout b{font-size:17px}
+}
