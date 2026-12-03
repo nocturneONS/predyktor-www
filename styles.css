@@ -1494,3 +1494,12 @@ footer{justify-content:flex-end!important}
 #sport-tennis .betfan-observed-toggle{position:static;transform:none;flex:0 0 18px;width:18px;height:18px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:#8998aa;cursor:pointer}
 #sport-tennis .betfan-observed-toggle svg{display:block;width:16px;height:16px}
 #sport-tennis .betfan-observed-toggle.is-observed{color:#78b7ff}
+
+/* Saved views live above the sport navigation in the sidebar. */
+.sidebar-action{width:100%;display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#aab8ca;text-align:left;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.sidebar-action:hover{background:#1b2a3d;color:#eef5ff}
+.sidebar-action.active{background:#233b56;border-color:#365574;color:#f2f7ff}
+.sidebar-action-icon{width:16px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;color:#e8bd54}
+.sidebar-action[data-tab="obserwowane"] .sidebar-action-icon{color:#78b7ff}
+.sidebar-heading-disciplines{padding-top:17px;margin-top:8px;border-top:1px solid var(--line)}
+@media(max-width:640px){.sidebar-heading-disciplines{display:none}.sidebar-action{width:auto;min-width:max-content;padding:10px}.sidebar-action-icon{width:auto}}
