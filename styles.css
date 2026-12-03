@@ -147,7 +147,7 @@ body:not(.authenticated) .topbar,body:not(.authenticated) .wrap{display:none}
 .duel-pagination button{border:1px solid #354a63;border-radius:7px;padding:7px 12px;background:#1b293a;color:#e5edf7;cursor:pointer}
 .duel-pagination button:disabled{opacity:.35;cursor:default}
 @media(max-width:900px){.duel-charts{grid-template-columns:1fr}}
-@media(max-width:560px){.main-tabs{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.main-tabs button{padding:10px 5px;font-size:11px}}
+@media(max-width:560px){.main-tabs{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.main-tabs button{padding:10px 5px;font-size:11px}}
 
 .duel-strategy-chart{cursor:pointer;transition:border-color .15s ease,background .15s ease,transform .15s ease}
 .duel-strategy-chart:hover{border-color:#52769d;transform:translateY(-1px)}
