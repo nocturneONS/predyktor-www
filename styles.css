@@ -1565,3 +1565,71 @@ footer{justify-content:flex-end!important}
  .sport-sidebar,.sport-sidebar:hover:not(.is-collapsed),.sport-sidebar:focus-within:not(.is-collapsed){width:56px;padding-left:5px;padding-right:5px}
  .sport-sidebar.is-expanded,.sport-sidebar.is-expanded:hover,.sport-sidebar.is-expanded:focus-within{width:210px;padding-left:10px;padding-right:10px}
 }
+
+
+/* Expandable upcoming tennis match details */
+.betfan-match-group{border-top:1px solid #202b39}
+.betfan-match-group .betfan-event-row{border-top:0;cursor:pointer;grid-template-columns:30px 82px minmax(0,1fr) 68px 68px;transition:background .15s ease}
+.betfan-match-group .betfan-event-row:focus-visible{outline:2px solid #a7d96b;outline-offset:-2px}
+.betfan-match-group .betfan-event-row[aria-expanded="true"]{background:#172536}
+.betfan-match-details{padding:0 14px 14px 126px;background:#111b29;border-top:1px solid #26384b}
+.betfan-match-details[hidden]{display:none}
+.betfan-details-tabs{display:flex;align-items:center;gap:7px;padding:12px 0 10px;border-bottom:1px solid #26384b}
+.betfan-details-tabs button{border:1px solid transparent;border-radius:6px;padding:7px 13px;background:transparent;color:#9eabbc;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer}
+.betfan-details-tabs button:hover{background:#1b2a3d;color:#eef5ff}
+.betfan-details-tabs button.active{border-color:#3a536d;background:#21364c;color:#c5ed91}
+.betfan-details-content{padding-top:12px}
+.betfan-details-empty{padding:17px 12px;border:1px dashed #34465b;border-radius:7px;color:#91a0b2;font-size:11px;text-align:center}
+.betfan-details-note{margin:10px 0 0;color:#77889c;font-size:10px;line-height:1.5}
+.betfan-details-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;max-width:560px;margin-bottom:12px}
+.betfan-details-summary>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #2a3a4d;border-radius:7px;background:#172333}
+.betfan-details-summary span{color:#aab8ca;font-size:10px}
+.betfan-details-summary b{color:#f3f7fb;font-size:18px;font-variant-numeric:tabular-nums}
+.betfan-details-summary .betfan-details-h2h-total{background:#1b2a3d}
+.betfan-details-summary .betfan-details-h2h-total b{color:#c5ed91}
+.betfan-details-match-list{display:flex;flex-direction:column;gap:5px}
+.betfan-details-match{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(110px,.8fr) 70px;align-items:center;gap:10px;padding:8px 10px;border-radius:5px;background:#172333;font-size:10px}
+.betfan-details-match time,.betfan-details-match>span{color:#91a0b2}
+.betfan-details-match b{color:#dce6f0;font-weight:650}
+.betfan-details-match strong{color:#c5ed91;text-align:right;font-variant-numeric:tabular-nums}
+.betfan-details-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.betfan-details-form-player{min-width:0;padding:11px;border:1px solid #2a3a4d;border-radius:7px;background:#172333}
+.betfan-details-form-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.betfan-details-form-heading b{overflow:hidden;color:#f0f4f8;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.betfan-details-form-heading span{color:#c5ed91;font-size:10px;font-weight:750;white-space:nowrap}
+.betfan-details-form-results{display:flex;flex-direction:column;gap:5px}
+.betfan-details-form-result{display:grid;grid-template-columns:22px 65px 48px minmax(0,1fr);align-items:center;gap:7px;color:#9eabbc;font-size:9px}
+.betfan-details-form-result b{color:#e5edf5;font-variant-numeric:tabular-nums}
+.betfan-details-form-result small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.betfan-form-badge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:10px;font-weight:850}
+.betfan-form-badge.won{background:#1d4939;color:#9ce2b7}
+.betfan-form-badge.lost{background:#512b35;color:#f0a3ae}
+.betfan-form-badge.unknown{background:#344256;color:#c2cedb}
+.betfan-details-markets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:430px;overflow:auto;padding-right:3px}
+.betfan-details-market{min-width:0;padding:10px;border:1px solid #2a3a4d;border-radius:7px;background:#172333}
+.betfan-details-market>b{display:block;margin-bottom:8px;color:#dce6f0;font-size:10px}
+.betfan-details-market>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.betfan-details-outcome{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:6px 7px;border-radius:4px;background:#202e40;color:#aab8ca;font-size:9px}
+.betfan-details-outcome>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.betfan-details-outcome strong{color:#c5ed91;font-size:10px;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ .betfan-match-group .betfan-event-row{grid-template-columns:24px 66px minmax(0,1fr) 48px 48px;gap:5px;padding-left:8px;padding-right:8px}
+ .betfan-match-details{padding:0 9px 12px}
+ .betfan-details-form-grid,.betfan-details-markets{grid-template-columns:1fr}
+ .betfan-details-match{grid-template-columns:70px minmax(0,1fr) 58px;gap:6px}
+ .betfan-details-match b{grid-column:2}
+ .betfan-details-match strong{grid-column:3;grid-row:1/3}
+}
+@media(max-width:420px){
+ .betfan-match-group .betfan-event-row{grid-template-columns:20px 58px minmax(0,1fr) 42px 42px;font-size:10px}
+ .betfan-details-tabs button{padding:7px 10px}
+ .betfan-details-summary{gap:5px}
+ .betfan-details-summary>div{padding:8px 7px}
+ .betfan-details-summary span{font-size:9px}
+ .betfan-details-summary b{font-size:16px}
+ .betfan-details-form-result{grid-template-columns:22px 58px 42px minmax(0,1fr);gap:5px}
+}
+
+.betfan-event-head{grid-template-columns:30px 82px minmax(0,1fr) 68px 68px}
+@media(max-width:760px){.betfan-event-head{grid-template-columns:24px 66px minmax(0,1fr) 48px 48px;padding-left:8px;padding-right:8px}}
+@media(max-width:420px){.betfan-event-head{grid-template-columns:20px 58px minmax(0,1fr) 42px 42px}}
