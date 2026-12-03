@@ -1,8 +1,75 @@
 {
-  "generated_at": "2026-12-03T11:20:10.407596+00:00",
+  "generated_at": "2026-12-03T15:00:06.050418+00:00",
   "effective_from": "2026-11-30T23:00:00+00:00",
   "unlimited_stakes": true,
-  "allocations": {},
+  "allocations": {
+    "299": {
+      "hades": {
+        "stake": 400.0,
+        "odds": 2.25,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-03T14:59:16.180647+00:00",
+        "market": "sets_over_2_5",
+        "selection": "Powyżej 2.5",
+        "pathId": 4,
+        "losses": 2
+      },
+      "hera": {
+        "stake": 200.0,
+        "odds": 2.0,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-03T14:59:15.604894+00:00",
+        "market": "match_winner",
+        "selection": "Johannus Monday",
+        "pathId": 26,
+        "losses": 1
+      }
+    },
+    "296": {
+      "zeus": {
+        "stake": 50.0,
+        "odds": 3.0,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-03T14:59:03.205265+00:00",
+        "market": "exact_score_2_0",
+        "selection": "0:2",
+        "pathId": null,
+        "losses": 0
+      },
+      "hera": {
+        "stake": 200.0,
+        "odds": 1.87,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-03T14:59:02.052106+00:00",
+        "market": "match_winner",
+        "selection": "Max Wiskandt",
+        "pathId": 26,
+        "losses": 1
+      }
+    },
+    "302": {
+      "zeus": {
+        "stake": 50.0,
+        "odds": 3.2,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-03T14:59:30.234984+00:00",
+        "market": "exact_score_2_0",
+        "selection": "0:2",
+        "pathId": null,
+        "losses": 0
+      },
+      "hera": {
+        "stake": 200.0,
+        "odds": 2.05,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-03T14:59:29.084726+00:00",
+        "market": "match_winner",
+        "selection": "Felipe Meligeni Alves",
+        "pathId": 26,
+        "losses": 1
+      }
+    }
+  },
   "stats": {
     "hades": {
       "starting_bankroll": 1000.0,
@@ -198,8 +265,8 @@
           "settled_at": "2026-12-02T10:33:39.205034+00:00"
         }
       ],
-      "pending": 0,
-      "reserved_exposure": 0.0,
+      "pending": 1,
+      "reserved_exposure": 400.0,
       "activePaths": 1,
       "lossStreak": 2
     },
@@ -427,8 +494,8 @@
           "settled_at": "2026-12-02T10:33:37.472997+00:00"
         }
       ],
-      "pending": 0,
-      "reserved_exposure": 0.0,
+      "pending": 2,
+      "reserved_exposure": 100.0,
       "activePaths": 0,
       "lossStreak": 0
     },
@@ -836,8 +903,8 @@
           "settled_at": "2026-12-02T10:33:39.205034+00:00"
         }
       ],
-      "pending": 0,
-      "reserved_exposure": 0.0,
+      "pending": 3,
+      "reserved_exposure": 600.0,
       "activePaths": 1,
       "lossStreak": 1
     }
