@@ -1389,7 +1389,7 @@ footer{justify-content:flex-end!important}
 .app-layout{display:grid;grid-template-columns:218px minmax(0,1fr);align-items:start;max-width:1680px;margin:0 auto;min-height:calc(100vh - 68px)}
 .sport-sidebar{position:sticky;top:68px;min-height:calc(100vh - 68px);padding:26px 13px 18px 16px;border-right:1px solid var(--line);background:linear-gradient(180deg,#111a27 0%,#0d141e 100%);display:flex;flex-direction:column;gap:5px}
 .sidebar-heading{padding:0 12px 12px;color:#71839b;font-size:9px;font-weight:850;letter-spacing:.16em}
-.sport-link{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#aab8ca;text-align:left;font:600 12px/1.2 inherit;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.sport-link{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#aab8ca;text-align:left;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .sport-link:hover,.sport-sublink:hover{background:#1b2a3d;color:#eef5ff}
 .sport-link.active{background:#233b56;border-color:#365574;color:#f2f7ff}
 .sport-icon{width:19px;text-align:center;font-size:15px}
@@ -1397,7 +1397,7 @@ footer{justify-content:flex-end!important}
 .sport-group{display:flex;flex-direction:column;gap:4px}
 .sport-subnav{display:flex;flex-direction:column;gap:3px;margin:1px 0 7px 30px;padding-left:10px;border-left:1px solid #2c4058}
 .sport-subnav[hidden]{display:none}
-.sport-sublink{border:0;border-radius:6px;padding:8px 10px;background:transparent;color:#8798ad;text-align:left;font:600 10px/1.2 inherit;cursor:pointer}
+.sport-sublink{border:0;border-radius:6px;padding:8px 10px;background:transparent;color:#8798ad;text-align:left;font:600 10px/1.2 system-ui,sans-serif;cursor:pointer}
 .sport-sublink.active{background:#1b2b40;color:#cfe2ff}
 .sidebar-foot{margin-top:auto;padding:16px 11px 0;color:#52637a;font-size:8px;font-weight:800;letter-spacing:.13em}
 .main-column{min-width:0}
