@@ -68,9 +68,8 @@ function renderUpcomingDetailTab(event,tab){
  return "";
 }
 function renderUpcomingMatchDetails(event,id){
- const open=S.openMatchId===String(id),tab=S.openMatchTab||"h2h",panelId="betfan-details-"+encodeURIComponent(String(id));
- const tabs=[["h2h","H2H"],["form","Forma"],["odds","Kursy"]];
- return '<section class="betfan-match-details" id="'+esc(panelId)+'"'+(open?'':' hidden')+'><div class="betfan-details-tabs" role="tablist" aria-label="Szczegóły meczu">'+tabs.map(([key,label])=>'<button type="button" role="tab" data-match-details-tab="'+key+'" aria-selected="'+String(open&&tab===key)+'" class="'+(open&&tab===key?'active':'')+'">'+label+'</button>').join("")+'</div><div class="betfan-details-content">'+(open?renderUpcomingDetailTab(event,tab):"")+'</div></section>';
+ const open=S.openMatchId===String(id),panelId="betfan-details-"+encodeURIComponent(String(id));
+ return '<section class="betfan-match-details" id="'+esc(panelId)+'"'+(open?'':' hidden')+'><div class="betfan-details-content">'+(open?renderUpcomingDetailTab(event,"odds"):"")+'</div></section>';
 }
 
 function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=false,onlyObserved=false){
@@ -107,22 +106,13 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   const tournaments=new Map();
   events.forEach(e=>{const city=String(e.location||e.tournament_name||e.league||"Turniej").trim();const level=Number(e.category_id)===1238?"WTA 125":"";const key=city+"|"+level;if(!tournaments.has(key))tournaments.set(key,[]);tournaments.get(key).push(e)});
   const ordered=[...tournaments.entries()].sort((a,b)=>Math.min(...a[1].map(e=>new Date(e.event_start||e.start_at||0).getTime()))-Math.min(...b[1].map(e=>new Date(e.event_start||e.start_at||0).getTime())));
-  return ordered.map(([key,matches])=>{const [city,level]=key.split("|");matches.sort((a,b)=>new Date(a.event_start||a.start_at||0)-new Date(b.event_start||b.start_at||0));const heading=level?level+" "+city:tour+" "+city;return '<section class="betfan-tournament"><button class="betfan-tournament-toggle" type="button" aria-expanded="true"><b>'+esc(heading)+'</b><span class="betfan-tournament-caret" aria-hidden="true">⌄</span></button><div class="betfan-tournament-content"><div class="betfan-event-head"><span></span><span>Godzina</span><span>Zdarzenie</span><span>1</span><span>2</span></div>'+matches.map(e=>{const players=eventPlayerNames(e);const a=players[0]||"Zawodnik 1",b=players[1]||"Zawodnik 2";const id=eventId(e),active=S.observed.has(id),action=active?"Przestań obserwować mecz":"Obserwuj mecz";return '<div class="betfan-match-group"><article class="betfan-event-row" data-match-details-id="'+esc(id)+'" tabindex="0" aria-expanded="'+String(S.openMatchId===id)+'" aria-controls="betfan-details-'+encodeURIComponent(id)+'" aria-label="Szczegóły meczu '+esc(a)+' – '+esc(b)+'"><button class="betfan-observed-toggle'+(active?" is-observed":"")+'" type="button" data-observed-match-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+eyeIcon(active)+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time><div class="betfan-event-players"><div class="betfan-player-line">'+playerFavoriteButton(a)+'<b>'+esc(a)+'</b></div><div class="betfan-player-line">'+playerFavoriteButton(b)+'<span>'+esc(b)+'</span></div></div><span class="betfan-odds">'+odds(e,"winner_a")+'</span><span class="betfan-odds">'+odds(e,"winner_b")+'</span></article>'+renderUpcomingMatchDetails(e,id)+'</div>'}).join("")+'</div></section>'}).join("");
+  return ordered.map(([key,matches])=>{const [city,level]=key.split("|");matches.sort((a,b)=>new Date(a.event_start||a.start_at||0)-new Date(b.event_start||b.start_at||0));const heading=level?level+" "+city:tour+" "+city;return '<section class="betfan-tournament"><button class="betfan-tournament-toggle" type="button" aria-expanded="true"><b>'+esc(heading)+'</b><span class="betfan-tournament-caret" aria-hidden="true">⌄</span></button><div class="betfan-tournament-content"><div class="betfan-event-head"><span></span><span>Godzina</span><span>Zdarzenie</span><span>1</span><span>2</span></div>'+matches.map(e=>{const players=eventPlayerNames(e);const a=players[0]||"Zawodnik 1",b=players[1]||"Zawodnik 2";const id=eventId(e),active=S.observed.has(id),action=active?"Przestań obserwować mecz":"Obserwuj mecz";return '<div class="betfan-match-group"><article class="betfan-event-row"><button class="betfan-observed-toggle'+(active?" is-observed":"")+'" type="button" data-observed-match-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+eyeIcon(active)+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time><div class="betfan-event-players betfan-event-players-inline">'+playerFavoriteButton(a)+'<b>'+esc(a)+'</b><span class="betfan-player-vs">vs.</span><span>'+esc(b)+'</span>'+playerFavoriteButton(b)+'</div><span class="betfan-odds">'+odds(e,"winner_a")+'</span><span class="betfan-odds">'+odds(e,"winner_b")+'</span><button class="betfan-details-toggle" type="button" data-match-details-toggle="'+esc(id)+'" aria-expanded="'+String(S.openMatchId===id)+'" aria-controls="betfan-details-'+encodeURIComponent(id)+'" aria-label="Rozwiń szczegóły meczu '+esc(a)+' – '+esc(b)+'">⌄</button></article>'+renderUpcomingMatchDetails(e,id)+'</div>'}).join("")+'</div></section>'}).join("");
  };
  root.innerHTML=[...tourGroups.entries()].sort((a,b)=>{const ai=tourOrder.indexOf(a[0]),bi=tourOrder.indexOf(b[0]);return (ai<0?99:ai)-(bi<0?99:bi)}).map(([tour,events])=>renderTournament(tour,events)).join("");
  root.querySelectorAll(".betfan-tournament-toggle").forEach(button=>button.addEventListener("click",()=>{const content=button.nextElementSibling;const expanded=button.getAttribute("aria-expanded")==="true";button.setAttribute("aria-expanded",String(!expanded));content.hidden=expanded;}));
- root.querySelectorAll("[data-match-details-id]").forEach(row=>{
-  const toggle=()=>{
-   const id=String(row.dataset.matchDetailsId);
-   S.openMatchId=S.openMatchId===id?null:id;
-   S.openMatchTab="h2h";
-   renderBetfanUpcoming(targetId,onlyFavorites,onlyObserved);
-  };
-  row.addEventListener("click",event=>{if(event.target.closest("button,a,.betfan-odds-wrap"))return;toggle();});
-  row.addEventListener("keydown",event=>{if(event.target!==row)return;if(event.key==="Enter"||event.key===" "){event.preventDefault();toggle();}});
- });
- root.querySelectorAll("[data-match-details-tab]").forEach(button=>button.addEventListener("click",()=>{
-  S.openMatchTab=button.dataset.matchDetailsTab;
+ root.querySelectorAll("[data-match-details-toggle]").forEach(button=>button.addEventListener("click",()=>{
+  const id=String(button.dataset.matchDetailsToggle);
+  S.openMatchId=S.openMatchId===id?null:id;
   renderBetfanUpcoming(targetId,onlyFavorites,onlyObserved);
  }));
 
