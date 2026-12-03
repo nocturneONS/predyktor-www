@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T09:54:35.442932+00:00",
+  "generated_at": "2026-12-03T11:20:10.569650+00:00",
   "predictions": [
     {
       "id": 288,
@@ -148,176 +148,8 @@
       "created_at": "2026-12-02T10:34:19.638594+00:00",
       "updated_at": "2026-12-03T09:53:53.934995+00:00",
       "betfan_event_id": 43847989,
-      "betfan_odds": {
-        "hera": {
-          "odds": 1.42,
-          "market": "match_winner",
-          "game_id": 1456952105,
-          "event_id": 43847989,
-          "selection": "Facundo Mena",
-          "outcome_id": 923863715,
-          "updated_at": "2026-12-03T09:54:17.200239+00:00"
-        },
-        "zeus": {
-          "odds": 2.1,
-          "market": "exact_score_2_0",
-          "game_id": 1456952114,
-          "event_id": 43847989,
-          "selection": "2:0",
-          "outcome_id": 923863735,
-          "updated_at": "2026-12-03T09:54:18.090237+00:00"
-        },
-        "hades": {
-          "odds": 2.3,
-          "market": "sets_over_2_5",
-          "game_id": 1456952106,
-          "event_id": 43847989,
-          "selection": "Powyżej 2.5",
-          "outcome_id": 923863718,
-          "updated_at": "2026-12-03T09:54:17.645221+00:00"
-        },
-        "winner_a": {
-          "odds": 2.65,
-          "market": "match_winner",
-          "game_id": 1456952105,
-          "event_id": 43847989,
-          "selection": "Lorenzo Claverie",
-          "outcome_id": 923863716,
-          "updated_at": "2026-12-03T09:54:16.755567+00:00"
-        },
-        "winner_b": {
-          "odds": 1.42,
-          "market": "match_winner",
-          "game_id": 1456952105,
-          "event_id": 43847989,
-          "selection": "Facundo Mena",
-          "outcome_id": 923863715,
-          "updated_at": "2026-12-03T09:54:16.311139+00:00"
-        }
-      },
-      "betfan_updated_at": "2026-12-03T09:53:53.934995+00:00",
-      "mto_a_days_ago": null,
-      "mto_b_days_ago": null
-    },
-    {
-      "id": 285,
-      "provider": "moviodds",
-      "provider_match_id": "205581326",
-      "tour": "CHALLENGER",
-      "competition_level": "ATP_CHALLENGER",
-      "league": "Challenger Bogota",
-      "tourney_name": "Challenger Bogota",
-      "kickoff_utc": "2026-12-03T15:00:00+00:00",
-      "player_a": "Miguel Tobon",
-      "player_b": "Radu David Turcanu",
-      "player_a_id": "T0I3",
-      "player_b_id": "T0JZ",
-      "surface": null,
-      "round": null,
-      "best_of": 3,
-      "odds_a": "1.4444",
-      "odds_b": "2.6250",
-      "model_probability_a": 0.6730174463098382,
-      "model_probability_b": 0.3269825536901618,
-      "market_probability_a": 0.6450511945392492,
-      "market_probability_b": 0.35494880546075086,
-      "edge_a": 0.02796625177058898,
-      "edge_b": -0.027966251770589035,
-      "model_favorite_side": "A",
-      "market_favorite_side": "A",
-      "market_analysis": {
-        "signal": "aligned_mid_range",
-        "profile": "aligned_mid_range",
-        "is_value": false,
-        "suggestions": [
-          {
-            "market": "correct_score",
-            "risk_tier": "higher",
-            "selection": "Miguel Tobon 2:0"
-          },
-          {
-            "market": "set_handicap",
-            "risk_tier": "lower",
-            "selection": "Radu David Turcanu +1.5 sets"
-          }
-        ],
-        "probability_gap": 0.02796625177058898,
-        "interpreted_side": "A",
-        "main_market_odds": 1.4444444444444444,
-        "model_probability": 0.6730174463098382,
-        "interpreted_player": "Miguel Tobon",
-        "market_probability": 0.6450511945392492,
-        "model_favorite_band": "mid",
-        "model_favorite_side": "A",
-        "market_favorite_band": "mid",
-        "market_favorite_side": "A"
-      },
-      "status": "pending",
-      "match_date": null,
-      "winner_name": null,
-      "winner_side": null,
-      "score_raw": null,
-      "set_score_a": null,
-      "set_score_b": null,
-      "result_type": null,
-      "model_correct": null,
-      "market_correct": null,
-      "model_market_relation": null,
-      "settlement_attempts": 0,
-      "settlement_reason": null,
-      "last_checked_at": null,
-      "settled_at": null,
-      "created_at": "2026-12-02T10:34:20.997946+00:00",
-      "updated_at": "2026-12-03T09:53:53.934995+00:00",
-      "betfan_event_id": 43852440,
-      "betfan_odds": {
-        "hera": {
-          "odds": 1.43,
-          "market": "match_winner",
-          "game_id": 1457103474,
-          "event_id": 43852440,
-          "selection": "Miguel Tobon",
-          "outcome_id": 924657325,
-          "updated_at": "2026-12-03T09:54:19.992301+00:00"
-        },
-        "zeus": {
-          "odds": 2.05,
-          "market": "exact_score_2_0",
-          "game_id": 1457103483,
-          "event_id": 43852440,
-          "selection": "2:0",
-          "outcome_id": 924657345,
-          "updated_at": "2026-12-03T09:54:20.880943+00:00"
-        },
-        "hades": {
-          "odds": 2.45,
-          "market": "sets_over_2_5",
-          "game_id": 1457103475,
-          "event_id": 43852440,
-          "selection": "Powyżej 2.5",
-          "outcome_id": 924657328,
-          "updated_at": "2026-12-03T09:54:20.436566+00:00"
-        },
-        "winner_a": {
-          "odds": 1.43,
-          "market": "match_winner",
-          "game_id": 1457103474,
-          "event_id": 43852440,
-          "selection": "Miguel Tobon",
-          "outcome_id": 924657325,
-          "updated_at": "2026-12-03T09:54:19.103513+00:00"
-        },
-        "winner_b": {
-          "odds": 2.6,
-          "market": "match_winner",
-          "game_id": 1457103474,
-          "event_id": 43852440,
-          "selection": "Radu David Turcanu",
-          "outcome_id": 924657326,
-          "updated_at": "2026-12-03T09:54:19.548023+00:00"
-        }
-      },
-      "betfan_updated_at": "2026-12-03T09:53:53.934995+00:00",
+      "betfan_odds": {},
+      "betfan_updated_at": "2026-12-03T11:19:51.311795+00:00",
       "mto_a_days_ago": null,
       "mto_b_days_ago": null
     },
@@ -387,54 +219,8 @@
       "created_at": "2026-12-02T10:34:18.267788+00:00",
       "updated_at": "2026-12-03T09:53:53.934995+00:00",
       "betfan_event_id": 43845115,
-      "betfan_odds": {
-        "hera": {
-          "odds": 1.13,
-          "market": "match_winner",
-          "game_id": 1456852173,
-          "event_id": 43845115,
-          "selection": "Darja Semenistaja",
-          "outcome_id": 923397637,
-          "updated_at": "2026-12-03T09:54:14.362203+00:00"
-        },
-        "zeus": {
-          "odds": 1.32,
-          "market": "exact_score_2_0",
-          "game_id": 1456852199,
-          "event_id": 43845115,
-          "selection": "0:2",
-          "outcome_id": 923397696,
-          "updated_at": "2026-12-03T09:54:15.260022+00:00"
-        },
-        "hades": {
-          "odds": 3.75,
-          "market": "sets_over_2_5",
-          "game_id": 1456852166,
-          "event_id": 43845115,
-          "selection": "Powyżej 2.5",
-          "outcome_id": 923397619,
-          "updated_at": "2026-12-03T09:54:14.807358+00:00"
-        },
-        "winner_a": {
-          "odds": 5.5,
-          "market": "match_winner",
-          "game_id": 1456852173,
-          "event_id": 43845115,
-          "selection": "Fernanda Labrana",
-          "outcome_id": 923397636,
-          "updated_at": "2026-12-03T09:54:13.473964+00:00"
-        },
-        "winner_b": {
-          "odds": 1.13,
-          "market": "match_winner",
-          "game_id": 1456852173,
-          "event_id": 43845115,
-          "selection": "Darja Semenistaja",
-          "outcome_id": 923397637,
-          "updated_at": "2026-12-03T09:54:13.917920+00:00"
-        }
-      },
-      "betfan_updated_at": "2026-12-03T09:53:53.934995+00:00",
+      "betfan_odds": {},
+      "betfan_updated_at": "2026-12-03T11:19:51.311795+00:00",
       "mto_a_days_ago": null,
       "mto_b_days_ago": null
     },
@@ -509,54 +295,8 @@
       "created_at": "2026-12-02T10:34:23.083355+00:00",
       "updated_at": "2026-12-03T09:53:53.934995+00:00",
       "betfan_event_id": 43852964,
-      "betfan_odds": {
-        "hera": {
-          "odds": 1.37,
-          "market": "match_winner",
-          "game_id": 1457119254,
-          "event_id": 43852964,
-          "selection": "Valeriya Strakhova",
-          "outcome_id": 924759167,
-          "updated_at": "2026-12-03T09:54:22.733538+00:00"
-        },
-        "zeus": {
-          "odds": 1.7,
-          "market": "exact_score_2_0",
-          "game_id": 1457119253,
-          "event_id": 43852964,
-          "selection": "2:0",
-          "outcome_id": 924759163,
-          "updated_at": "2026-12-03T09:54:23.623033+00:00"
-        },
-        "hades": {
-          "odds": 3.0,
-          "market": "sets_over_2_5",
-          "game_id": 1457119249,
-          "event_id": 43852964,
-          "selection": "Powyżej 2.5",
-          "outcome_id": 924759154,
-          "updated_at": "2026-12-03T09:54:23.178383+00:00"
-        },
-        "winner_a": {
-          "odds": 1.37,
-          "market": "match_winner",
-          "game_id": 1457119254,
-          "event_id": 43852964,
-          "selection": "Valeriya Strakhova",
-          "outcome_id": 924759167,
-          "updated_at": "2026-12-03T09:54:21.844864+00:00"
-        },
-        "winner_b": {
-          "odds": 2.95,
-          "market": "match_winner",
-          "game_id": 1457119254,
-          "event_id": 43852964,
-          "selection": "Mell Elizabeth Reasco Gonzalez",
-          "outcome_id": 924759168,
-          "updated_at": "2026-12-03T09:54:22.289257+00:00"
-        }
-      },
-      "betfan_updated_at": "2026-12-03T09:53:53.934995+00:00",
+      "betfan_odds": {},
+      "betfan_updated_at": "2026-12-03T11:19:51.311795+00:00",
       "mto_a_days_ago": null,
       "mto_b_days_ago": null
     },
@@ -632,52 +372,57 @@
       "mto_b_days_ago": null
     },
     {
-      "id": 281,
+      "id": 285,
       "provider": "moviodds",
-      "provider_match_id": "205579221",
+      "provider_match_id": "205581326",
       "tour": "CHALLENGER",
       "competition_level": "ATP_CHALLENGER",
-      "league": "Challenger Temuco",
-      "tourney_name": "Challenger Temuco",
-      "kickoff_utc": "2026-12-03T13:00:00+00:00",
-      "player_a": "Ivan Dreycopp",
-      "player_b": "Lucio Ratti",
-      "player_a_id": "D0IG",
-      "player_b_id": "R0HP",
+      "league": "Challenger Bogota",
+      "tourney_name": "Challenger Bogota",
+      "kickoff_utc": "2026-12-03T15:00:00+00:00",
+      "player_a": "Miguel Tobon",
+      "player_b": "Radu David Turcanu",
+      "player_a_id": "T0I3",
+      "player_b_id": "T0JZ",
       "surface": null,
       "round": null,
       "best_of": 3,
-      "odds_a": "3.7500",
-      "odds_b": "1.2500",
-      "model_probability_a": 0.26984715273041837,
-      "model_probability_b": 0.7301528472695816,
-      "market_probability_a": 0.25,
-      "market_probability_b": 0.75,
-      "edge_a": 0.01984715273041837,
-      "edge_b": -0.01984715273041837,
-      "model_favorite_side": "B",
-      "market_favorite_side": "B",
+      "odds_a": "1.4444",
+      "odds_b": "2.6250",
+      "model_probability_a": 0.6730174463098382,
+      "model_probability_b": 0.3269825536901618,
+      "market_probability_a": 0.6450511945392492,
+      "market_probability_b": 0.35494880546075086,
+      "edge_a": 0.02796625177058898,
+      "edge_b": -0.027966251770589035,
+      "model_favorite_side": "A",
+      "market_favorite_side": "A",
       "market_analysis": {
-        "signal": "aligned_strong",
-        "profile": "aligned_strong",
+        "signal": "aligned_mid_range",
+        "profile": "aligned_mid_range",
         "is_value": false,
         "suggestions": [
           {
             "market": "correct_score",
-            "risk_tier": "medium",
-            "selection": "Lucio Ratti 2:0"
+            "risk_tier": "higher",
+            "selection": "Miguel Tobon 2:0"
+          },
+          {
+            "market": "set_handicap",
+            "risk_tier": "lower",
+            "selection": "Radu David Turcanu +1.5 sets"
           }
         ],
-        "probability_gap": -0.01984715273041837,
-        "interpreted_side": "B",
-        "main_market_odds": 1.25,
-        "model_probability": 0.7301528472695816,
-        "interpreted_player": "Lucio Ratti",
-        "market_probability": 0.75,
-        "model_favorite_band": "strong",
-        "model_favorite_side": "B",
-        "market_favorite_band": "strong",
-        "market_favorite_side": "B"
+        "probability_gap": 0.02796625177058898,
+        "interpreted_side": "A",
+        "main_market_odds": 1.4444444444444444,
+        "model_probability": 0.6730174463098382,
+        "interpreted_player": "Miguel Tobon",
+        "market_probability": 0.6450511945392492,
+        "model_favorite_band": "mid",
+        "model_favorite_side": "A",
+        "market_favorite_band": "mid",
+        "market_favorite_side": "A"
       },
       "status": "pending",
       "match_date": null,
@@ -694,57 +439,11 @@
       "settlement_reason": null,
       "last_checked_at": null,
       "settled_at": null,
-      "created_at": "2026-12-02T10:34:16.174793+00:00",
+      "created_at": "2026-12-02T10:34:20.997946+00:00",
       "updated_at": "2026-12-03T09:53:53.934995+00:00",
-      "betfan_event_id": 43851028,
-      "betfan_odds": {
-        "hera": {
-          "odds": 1.27,
-          "market": "match_winner",
-          "game_id": 1457054369,
-          "event_id": 43851028,
-          "selection": "Lucio Ratti",
-          "outcome_id": 924391191,
-          "updated_at": "2026-12-03T09:54:08.971289+00:00"
-        },
-        "zeus": {
-          "odds": 1.72,
-          "market": "exact_score_2_0",
-          "game_id": 1457054377,
-          "event_id": 43851028,
-          "selection": "0:2",
-          "outcome_id": 924391212,
-          "updated_at": "2026-12-03T09:54:09.860414+00:00"
-        },
-        "hades": {
-          "odds": 2.65,
-          "market": "sets_over_2_5",
-          "game_id": 1457054370,
-          "event_id": 43851028,
-          "selection": "Powyżej 2.5",
-          "outcome_id": 924391193,
-          "updated_at": "2026-12-03T09:54:09.415925+00:00"
-        },
-        "winner_a": {
-          "odds": 3.4,
-          "market": "match_winner",
-          "game_id": 1457054369,
-          "event_id": 43851028,
-          "selection": "Ivan Dreycopp",
-          "outcome_id": 924391190,
-          "updated_at": "2026-12-03T09:54:08.082082+00:00"
-        },
-        "winner_b": {
-          "odds": 1.27,
-          "market": "match_winner",
-          "game_id": 1457054369,
-          "event_id": 43851028,
-          "selection": "Lucio Ratti",
-          "outcome_id": 924391191,
-          "updated_at": "2026-12-03T09:54:08.526644+00:00"
-        }
-      },
-      "betfan_updated_at": "2026-12-03T09:53:53.934995+00:00",
+      "betfan_event_id": 43852440,
+      "betfan_odds": {},
+      "betfan_updated_at": "2026-12-03T11:19:51.311795+00:00",
       "mto_a_days_ago": null,
       "mto_b_days_ago": null
     },
@@ -819,54 +518,8 @@
       "created_at": "2026-12-02T10:34:14.836098+00:00",
       "updated_at": "2026-12-03T09:53:53.934995+00:00",
       "betfan_event_id": 43851096,
-      "betfan_odds": {
-        "hera": {
-          "odds": 1.38,
-          "market": "match_winner",
-          "game_id": 1457056860,
-          "event_id": 43851096,
-          "selection": "Federico Agustin Gomez",
-          "outcome_id": 924405065,
-          "updated_at": "2026-12-03T09:54:06.242891+00:00"
-        },
-        "zeus": {
-          "odds": 1.97,
-          "market": "exact_score_2_0",
-          "game_id": 1457056875,
-          "event_id": 43851096,
-          "selection": "2:0",
-          "outcome_id": 924405151,
-          "updated_at": "2026-12-03T09:54:07.132770+00:00"
-        },
-        "hades": {
-          "odds": 2.45,
-          "market": "sets_over_2_5",
-          "game_id": 1457056862,
-          "event_id": 43851096,
-          "selection": "Powyżej 2.5",
-          "outcome_id": 924405078,
-          "updated_at": "2026-12-03T09:54:06.687979+00:00"
-        },
-        "winner_a": {
-          "odds": 2.8,
-          "market": "match_winner",
-          "game_id": 1457056860,
-          "event_id": 43851096,
-          "selection": "Javier Barranco Cosano",
-          "outcome_id": 924405066,
-          "updated_at": "2026-12-03T09:54:05.798116+00:00"
-        },
-        "winner_b": {
-          "odds": 1.38,
-          "market": "match_winner",
-          "game_id": 1457056860,
-          "event_id": 43851096,
-          "selection": "Federico Agustin Gomez",
-          "outcome_id": 924405065,
-          "updated_at": "2026-12-03T09:54:05.353377+00:00"
-        }
-      },
-      "betfan_updated_at": "2026-12-03T09:53:53.934995+00:00",
+      "betfan_odds": {},
+      "betfan_updated_at": "2026-12-03T11:19:51.311795+00:00",
       "mto_a_days_ago": null,
       "mto_b_days_ago": null
     },
@@ -941,54 +594,79 @@
       "created_at": "2026-12-02T10:34:17.522897+00:00",
       "updated_at": "2026-12-03T09:53:53.934995+00:00",
       "betfan_event_id": 43851029,
-      "betfan_odds": {
-        "hera": {
-          "odds": 1.48,
-          "market": "match_winner",
-          "game_id": 1457054382,
-          "event_id": 43851029,
-          "selection": "Matias Soto",
-          "outcome_id": 924391223,
-          "updated_at": "2026-12-03T09:54:11.683246+00:00"
-        },
-        "zeus": {
-          "odds": 2.15,
-          "market": "exact_score_2_0",
-          "game_id": 1457054391,
-          "event_id": 43851029,
-          "selection": "0:2",
-          "outcome_id": 924391251,
-          "updated_at": "2026-12-03T09:54:12.571995+00:00"
-        },
-        "hades": {
-          "odds": 2.35,
-          "market": "sets_over_2_5",
-          "game_id": 1457054383,
-          "event_id": 43851029,
-          "selection": "Powyżej 2.5",
-          "outcome_id": 924391225,
-          "updated_at": "2026-12-03T09:54:12.127593+00:00"
-        },
-        "winner_a": {
-          "odds": 2.45,
-          "market": "match_winner",
-          "game_id": 1457054382,
-          "event_id": 43851029,
-          "selection": "Axel Nefve",
-          "outcome_id": 924391222,
-          "updated_at": "2026-12-03T09:54:10.794287+00:00"
-        },
-        "winner_b": {
-          "odds": 1.48,
-          "market": "match_winner",
-          "game_id": 1457054382,
-          "event_id": 43851029,
-          "selection": "Matias Soto",
-          "outcome_id": 924391223,
-          "updated_at": "2026-12-03T09:54:11.238823+00:00"
-        }
+      "betfan_odds": {},
+      "betfan_updated_at": "2026-12-03T11:19:51.311795+00:00",
+      "mto_a_days_ago": null,
+      "mto_b_days_ago": null
+    },
+    {
+      "id": 281,
+      "provider": "moviodds",
+      "provider_match_id": "205579221",
+      "tour": "CHALLENGER",
+      "competition_level": "ATP_CHALLENGER",
+      "league": "Challenger Temuco",
+      "tourney_name": "Challenger Temuco",
+      "kickoff_utc": "2026-12-03T13:00:00+00:00",
+      "player_a": "Ivan Dreycopp",
+      "player_b": "Lucio Ratti",
+      "player_a_id": "D0IG",
+      "player_b_id": "R0HP",
+      "surface": null,
+      "round": null,
+      "best_of": 3,
+      "odds_a": "3.7500",
+      "odds_b": "1.2500",
+      "model_probability_a": 0.26984715273041837,
+      "model_probability_b": 0.7301528472695816,
+      "market_probability_a": 0.25,
+      "market_probability_b": 0.75,
+      "edge_a": 0.01984715273041837,
+      "edge_b": -0.01984715273041837,
+      "model_favorite_side": "B",
+      "market_favorite_side": "B",
+      "market_analysis": {
+        "signal": "aligned_strong",
+        "profile": "aligned_strong",
+        "is_value": false,
+        "suggestions": [
+          {
+            "market": "correct_score",
+            "risk_tier": "medium",
+            "selection": "Lucio Ratti 2:0"
+          }
+        ],
+        "probability_gap": -0.01984715273041837,
+        "interpreted_side": "B",
+        "main_market_odds": 1.25,
+        "model_probability": 0.7301528472695816,
+        "interpreted_player": "Lucio Ratti",
+        "market_probability": 0.75,
+        "model_favorite_band": "strong",
+        "model_favorite_side": "B",
+        "market_favorite_band": "strong",
+        "market_favorite_side": "B"
       },
-      "betfan_updated_at": "2026-12-03T09:53:53.934995+00:00",
+      "status": "pending",
+      "match_date": null,
+      "winner_name": null,
+      "winner_side": null,
+      "score_raw": null,
+      "set_score_a": null,
+      "set_score_b": null,
+      "result_type": null,
+      "model_correct": null,
+      "market_correct": null,
+      "model_market_relation": null,
+      "settlement_attempts": 0,
+      "settlement_reason": null,
+      "last_checked_at": null,
+      "settled_at": null,
+      "created_at": "2026-12-02T10:34:16.174793+00:00",
+      "updated_at": "2026-12-03T09:53:53.934995+00:00",
+      "betfan_event_id": 43851028,
+      "betfan_odds": {},
+      "betfan_updated_at": "2026-12-03T11:19:51.311795+00:00",
       "mto_a_days_ago": null,
       "mto_b_days_ago": null
     },
@@ -1910,7 +1588,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "mto_a_days_ago": null,
+      "mto_a_days_ago": 0,
       "mto_b_days_ago": null
     },
     {
@@ -4809,7 +4487,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "mto_a_days_ago": null,
+      "mto_a_days_ago": 0,
       "mto_b_days_ago": null
     },
     {

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T09:54:35.442932+00:00",
+  "generated_at": "2026-12-03T11:20:10.569650+00:00",
   "count": 45,
   "by_reason": {
     "awaiting_result": 38,
@@ -79,7 +79,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 13.9
+      "hours_since_kickoff": 15.3
     },
     {
       "id": 266,
@@ -149,7 +149,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 15.4
+      "hours_since_kickoff": 16.8
     },
     {
       "id": 265,
@@ -224,7 +224,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 16.4
+      "hours_since_kickoff": 17.8
     },
     {
       "id": 264,
@@ -294,7 +294,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 16.9
+      "hours_since_kickoff": 18.3
     },
     {
       "id": 263,
@@ -364,7 +364,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 16.9
+      "hours_since_kickoff": 18.3
     },
     {
       "id": 262,
@@ -439,7 +439,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 17.4
+      "hours_since_kickoff": 18.8
     },
     {
       "id": 261,
@@ -514,7 +514,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 17.4
+      "hours_since_kickoff": 18.8
     },
     {
       "id": 259,
@@ -584,7 +584,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 17.9
+      "hours_since_kickoff": 19.3
     },
     {
       "id": 260,
@@ -654,7 +654,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 17.9
+      "hours_since_kickoff": 19.3
     },
     {
       "id": 258,
@@ -729,7 +729,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 18.4
+      "hours_since_kickoff": 19.8
     },
     {
       "id": 252,
@@ -804,7 +804,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 18.9
+      "hours_since_kickoff": 20.3
     },
     {
       "id": 251,
@@ -879,7 +879,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 18.9
+      "hours_since_kickoff": 20.3
     },
     {
       "id": 257,
@@ -954,7 +954,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 19.4
+      "hours_since_kickoff": 20.8
     },
     {
       "id": 250,
@@ -1029,7 +1029,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 19.9
+      "hours_since_kickoff": 21.3
     },
     {
       "id": 215,
@@ -1104,7 +1104,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 20.9
+      "hours_since_kickoff": 22.3
     },
     {
       "id": 256,
@@ -1179,7 +1179,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 20.9
+      "hours_since_kickoff": 22.3
     },
     {
       "id": 219,
@@ -1249,7 +1249,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 20.9
+      "hours_since_kickoff": 22.3
     },
     {
       "id": 218,
@@ -1319,7 +1319,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 20.9
+      "hours_since_kickoff": 22.3
     },
     {
       "id": 217,
@@ -1394,7 +1394,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 20.9
+      "hours_since_kickoff": 22.3
     },
     {
       "id": 213,
@@ -1464,7 +1464,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 20.9
+      "hours_since_kickoff": 22.3
     },
     {
       "id": 214,
@@ -1534,7 +1534,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 20.9
+      "hours_since_kickoff": 22.3
     },
     {
       "id": 216,
@@ -1609,7 +1609,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 20.9
+      "hours_since_kickoff": 22.3
     },
     {
       "id": 253,
@@ -1684,7 +1684,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 22.4
+      "hours_since_kickoff": 23.8
     },
     {
       "id": 255,
@@ -1759,7 +1759,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 22.4
+      "hours_since_kickoff": 23.8
     },
     {
       "id": 254,
@@ -1834,7 +1834,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 22.4
+      "hours_since_kickoff": 23.8
     },
     {
       "id": 249,
@@ -1909,7 +1909,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 23.9
+      "hours_since_kickoff": 25.3
     },
     {
       "id": 248,
@@ -1984,7 +1984,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 24.9
+      "hours_since_kickoff": 26.3
     },
     {
       "id": 246,
@@ -2054,7 +2054,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 24.9
+      "hours_since_kickoff": 26.3
     },
     {
       "id": 247,
@@ -2129,7 +2129,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 24.9
+      "hours_since_kickoff": 26.3
     },
     {
       "id": 245,
@@ -2199,7 +2199,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 41.4
+      "hours_since_kickoff": 42.8
     },
     {
       "id": 210,
@@ -2274,7 +2274,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 42.9
+      "hours_since_kickoff": 44.3
     },
     {
       "id": 206,
@@ -2349,7 +2349,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 42.9
+      "hours_since_kickoff": 44.3
     },
     {
       "id": 177,
@@ -2419,7 +2419,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 48.9
+      "hours_since_kickoff": 50.3
     },
     {
       "id": 171,
@@ -2494,7 +2494,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 48.9
+      "hours_since_kickoff": 50.3
     },
     {
       "id": 174,
@@ -2569,7 +2569,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 48.9
+      "hours_since_kickoff": 50.3
     },
     {
       "id": 175,
@@ -2644,7 +2644,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 48.9
+      "hours_since_kickoff": 50.3
     },
     {
       "id": 173,
@@ -2719,7 +2719,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 48.9
+      "hours_since_kickoff": 50.3
     },
     {
       "id": 201,
@@ -2789,7 +2789,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 48.9
+      "hours_since_kickoff": 50.3
     },
     {
       "id": 228,
@@ -2864,7 +2864,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 48.9
+      "hours_since_kickoff": 50.3
     },
     {
       "id": 197,
@@ -2939,7 +2939,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 49.9
+      "hours_since_kickoff": 51.3
     },
     {
       "id": 147,
@@ -3003,7 +3003,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 49.9
+      "hours_since_kickoff": 51.3
     },
     {
       "id": 169,
@@ -3078,7 +3078,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 49.9
+      "hours_since_kickoff": 51.3
     },
     {
       "id": 195,
@@ -3153,7 +3153,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 49.9
+      "hours_since_kickoff": 51.3
     },
     {
       "id": 149,
@@ -3228,7 +3228,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 49.9
+      "hours_since_kickoff": 51.3
     },
     {
       "id": 221,
@@ -3303,7 +3303,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 72.9
+      "hours_since_kickoff": 74.3
     }
   ]
 }
