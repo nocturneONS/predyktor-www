@@ -185,15 +185,14 @@ function renderTypes(){
  const labels={hades:"Hades",hera:"Hera"};
  const descriptions={
   hades:"Powyżej 2,5 seta",
-  zeus:"Faworyt modelu wygra 2:0",
   hera:"Zwycięstwo faworyta modelu"
  };
- const baseStake={hades:100,zeus:50,hera:100};
+ const baseStake={hades:100,hera:100};
  const rows=[];
  for(const match of S.predictions){
   if(match.status==="settled")continue;
   const picks=allocations[String(match.id)]||{};
-  for(const key of ["hades","zeus","hera"]){
+  for(const key of ["hades","hera"]){
    const allocation=picks[key];if(!allocation)continue;
    const losses=Math.max(0,Number(allocation.losses)||0);
    const stake=Number(allocation.stake??baseStake[key]*Math.pow(2,losses));
