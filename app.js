@@ -36,7 +36,7 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   const prior=history.find(item=>Number(item.odds)!==current);
   const direction=prior?(current>Number(prior.odds)?"up":current<Number(prior.odds)?"down":""):"";
   const arrow=direction==="up"?' <span class="betfan-odds-arrow up" aria-label="Kurs wzrósł">↑</span>':direction==="down"?' <span class="betfan-odds-arrow down" aria-label="Kurs spadł">↓</span>':"";
-  const entries=history.length?history:[latest];
+  const entries=history.length?(Number(history[0]?.odds)===current?history:[latest,...history]):[latest];
   const tooltip=entries.map(item=>{const d=new Date(item.observed_at);const stamp=Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(d);return '<span class="betfan-odds-history-row"><time>'+esc(stamp)+'</time><b>'+Number(item.odds).toFixed(2)+'</b></span>'}).join("");
   return '<span class="betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian"><span class="betfan-odds-value">'+current.toFixed(2)+'</span>'+arrow+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
  };
