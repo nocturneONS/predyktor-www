@@ -108,8 +108,7 @@ function renderEfortunaOdds(candidate,player){
  const previousSnapshots=snapshots.filter((item,index)=>!(index===0&&Number(item.odds)===current)).slice(0,4);
  const history=[{odds:current,stamp:formatStamp(updatedAt),label:"Aktualny kurs"},...previousSnapshots.map(item=>({odds:Number(item.odds),stamp:formatStamp(item.updated_at),label:""}))];
  const tooltip=history.map(item=>'<span class="betfan-odds-history-row"><time>'+esc(item.stamp)+'</time><b>'+item.odds.toFixed(2)+'</b></span>').join("");
- const emptyNote=previousSnapshots.length?"":'<span class="betfan-odds-history-empty">Brak wcześniejszych zapisów</span>';
- return '<span class="bookmaker-odd betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian"><span>'+current.toFixed(2)+'</span>'+arrow+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+emptyNote+'</span></span>';
+ return '<span class="bookmaker-odd betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian"><span>'+current.toFixed(2)+'</span>'+arrow+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
 }
 function renderUpcomingMatchDetails(event,id){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+encodeURIComponent(String(id));
