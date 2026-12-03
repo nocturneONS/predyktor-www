@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T15:16:34.883989+00:00",
+  "generated_at": "2026-12-03T16:16:36.229503+00:00",
   "total_predictions": 287,
   "pending_count": 43,
   "overall": {
@@ -14,8 +14,8 @@
     "model_brier_score": 0.22103970713173932,
     "market_brier_score": 0.2008468297547354,
     "set_score_distribution": {
-      "2:0": 73,
       "0:2": 87,
+      "2:0": 73,
       "1:2": 53,
       "2:1": 31
     },
@@ -50,8 +50,8 @@
       }
     },
     "model_market_outcomes": {
-      "both_correct": 120,
       "model_only_correct": 36,
+      "both_correct": 120,
       "both_wrong": 48,
       "market_only_correct": 40
     }
@@ -175,8 +175,8 @@
       },
       "model_market_outcomes": {
         "both_correct": 106,
-        "model_only_correct": 32,
         "both_wrong": 40,
+        "model_only_correct": 32,
         "market_only_correct": 36
       }
     }
@@ -253,8 +253,8 @@
         }
       },
       "score_distribution": {
-        "2:0": 73,
         "0:2": 87,
+        "2:0": 73,
         "1:2": 53,
         "2:1": 31
       },
@@ -269,8 +269,8 @@
         "2:1": 54
       },
       "market_favorite_score_distribution": {
-        "2:0": 105,
         "upset_0:2": 55,
+        "2:0": 105,
         "upset_1:2": 29,
         "2:1": 55
       },
