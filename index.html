@@ -25,12 +25,12 @@
 <div class="app-layout">
 <aside class="sport-sidebar" aria-label="Dyscypliny">
   <div class="sidebar-heading">TWOJE</div>
-  <button class="sidebar-action" data-tab="ulubione"><span class="sidebar-action-icon" aria-hidden="true">☆</span>Ulubione</button>
-  <button class="sidebar-action" data-tab="obserwowane"><span class="sidebar-action-icon" aria-hidden="true">◉</span>Obserwowane</button>
+  <button class="sidebar-action" data-tab="ulubione"><span class="sidebar-action-icon" aria-hidden="true">☆</span><span class="sidebar-label">Ulubione</span></button>
+  <button class="sidebar-action" data-tab="obserwowane"><span class="sidebar-action-icon" aria-hidden="true">◉</span><span class="sidebar-label">Obserwowane</span></button>
   <div class="sidebar-heading sidebar-heading-disciplines">DYSCYPLINY</div>
-  <button class="sport-link active" data-sport="FOOTBALL"><span class="sport-icon">⚽</span>Piłka nożna</button>
+  <button class="sport-link active" data-sport="FOOTBALL"><span class="sport-icon">⚽</span><span class="sidebar-label">Piłka nożna</span></button>
   <div class="sport-group">
-    <button class="sport-link" data-sport="TENNIS" aria-expanded="false"><span class="sport-icon">🎾</span>Tenis <span class="sidebar-chevron">⌄</span></button>
+    <button class="sport-link" data-sport="TENNIS" aria-expanded="false"><span class="sport-icon">🎾</span><span class="sidebar-label">Tenis</span><span class="sidebar-chevron">⌄</span></button>
     <div class="sport-subnav" id="tennis-tour-menu" hidden>
       <button class="sport-sublink active" data-bf-tour="ALL">Wszystkie rozgrywki</button>
       <button class="sport-sublink" data-bf-tour="ATP">ATP</button>
@@ -39,8 +39,8 @@
       <button class="sport-sublink" data-bf-tour="CHALLENGER">Challenger</button>
     </div>
   </div>
-  <button class="sport-link" data-sport="BASKETBALL"><span class="sport-icon">🏀</span>Koszykówka</button>
-  <button class="sport-link" data-sport="HOCKEY"><span class="sport-icon">🏒</span>Hokej</button>
+  <button class="sport-link" data-sport="BASKETBALL"><span class="sport-icon">🏀</span><span class="sidebar-label">Koszykówka</span></button>
+  <button class="sport-link" data-sport="HOCKEY"><span class="sport-icon">🏒</span><span class="sidebar-label">Hokej</span></button>
   <div class="sidebar-foot">PREDYKTOR · SPORTS</div>
 </aside>
 <div class="main-column">
@@ -57,6 +57,7 @@
 </div><footer><span class="footer-meta"><span>Model probabilities are estimates, not guarantees.</span><span id="footer-updated">Aktualizacja: —</span></span></footer>
 </main>
 </div>
+<aside class="coupon-sidebar" aria-label="Kupon"><div class="coupon-sidebar-heading">KUPON</div><div class="coupon-sidebar-empty">Twój kupon jest pusty</div></aside>
 </div>
 <script src="config.js"></script>
 <script>
