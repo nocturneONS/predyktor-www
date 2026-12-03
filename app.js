@@ -20,7 +20,6 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
  rows=rows.filter(e=>{const tour=String(e.tour||e.category||e.category_name||"").toUpperCase().replace(/[^A-Z0-9]/g,"");const wanted=S.betfanTour;if(wanted==="ALL")return true;if(wanted==="WTA125")return tour.includes("WTA125")||Number(e.category_id)===1238;if(wanted==="CHALLENGER")return tour.includes("CHALLENGER")||Number(e.category_id)===210;if(wanted==="ATP")return tour.includes("ATP")&&!tour.includes("WTA");if(wanted==="WTA")return tour.includes("WTA")&&!tour.includes("125");return true});
  rows=rows.filter(e=>!S.betfanQuery||[name(e),...(e.participants||[])].join(" ").toLocaleLowerCase("pl-PL").includes(S.betfanQuery));
  rows.sort((a,b)=>new Date(a.event_start||a.start_at||0)-new Date(b.event_start||b.start_at||0));
- $("betfan-upcoming-count").textContent=rows.length+" meczów";
  if(!rows.length){root.innerHTML='<div class="empty">Brak meczów dla wybranych filtrów. Dane pojawią się po synchronizacji katalogu BETFAN.</div>';return}
  const tourOrder=["ATP","WTA","Challenger"];
  const tourLabel=e=>{const id=Number(e.category_id);if(id===396)return "ATP";if(id===399||id===1238)return "WTA";if(id===210)return "Challenger";const raw=String(e.tour||e.category_name||e.category||"Tenis").toUpperCase();return raw.includes("CHALLENGER")?"Challenger":raw.includes("WTA")?"WTA":raw.includes("ATP")?"ATP":raw};
@@ -52,7 +51,6 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
  root.querySelectorAll(".betfan-tournament-toggle").forEach(button=>button.addEventListener("click",()=>{const content=button.nextElementSibling;const expanded=button.getAttribute("aria-expanded")==="true";button.setAttribute("aria-expanded",String(!expanded));content.hidden=expanded;}));
  root.querySelectorAll("[data-favorite-id]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.favoriteId;if(S.favorites.has(id))S.favorites.delete(id);else S.favorites.add(id);localStorage.setItem("predyktor-favorites",JSON.stringify([...S.favorites]));renderBetfanUpcoming();renderBetfanUpcoming("betfan-favorites-list",true);const count=$("betfan-favorites-count");if(count)count.textContent=S.favorites.size+" zapisanych";}));
  root.querySelectorAll("[data-observed-id]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.observedId;if(S.observed.has(id))S.observed.delete(id);else S.observed.add(id);localStorage.setItem("predyktor-observed",JSON.stringify([...S.observed]));renderBetfanUpcoming();renderBetfanUpcoming("betfan-favorites-list",true);renderBetfanUpcoming("betfan-observed-list",false,true);const count=$("betfan-observed-count");if(count)count.textContent=S.observed.size+" obserwowanych";}));
- const count=$(onlyFavorites?"betfan-favorites-count":"betfan-upcoming-count");if(count)count.textContent=rows.length+(onlyFavorites?" zapisanych":" meczów");
 }
 
 function value(r){return !!r.model_favorite_side&&!!r.market_favorite_side&&r.model_favorite_side!==r.market_favorite_side}
