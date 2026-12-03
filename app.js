@@ -137,7 +137,48 @@ function renderSets(){
 function renderTours(){const tours=S.stats&&S.stats.by_tour||{};$("tour-stats").innerHTML=["ATP","WTA","CHALLENGER"].map(t=>{const x=tours[t]||{};return '<tr><td><b>'+t+'</b></td><td>'+count(x.settled||0)+'</td><td>'+pct(x.model_accuracy)+'</td><td>'+pct(x.market_accuracy)+'</td><td>'+count(x.disagreements||0)+'</td><td>'+(x.model_brier_score==null?"—":Number(x.model_brier_score).toFixed(3))+'</td><td>'+(x.market_brier_score==null?"—":Number(x.market_brier_score).toFixed(3))+'</td></tr>'}).join("")}
 function renderUnsettled(){const u=S.unsettled||{},entries=Object.entries(u.by_reason||{}).sort((a,b)=>b[1]-a[1]);$("reasons").innerHTML=entries.length?entries.map(([k,v])=>'<div class="reason"><span>'+esc(reasons[k]||k.replaceAll("_"," "))+'</span><b>'+count(v)+'</b></div>').join(""):'<div class="empty">Brak nierozliczonych spotkań.</div>';const rows=u.predictions||[];$("unsettled-rows").innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+esc(r.player_a)+' vs '+esc(r.player_b)+'</b></td><td>'+esc(r.tour)+' · '+esc(r.league||"—")+'</td><td class="bad">'+esc(reasons[r.settlement_reason]||r.settlement_reason||"—")+'</td><td>'+count(r.settlement_attempts)+'</td><td>'+dt(r.last_checked_at)+'</td><td>'+Number(r.hours_since_kickoff||0).toFixed(1)+' h</td></tr>').join(""):'<tr><td colspan="6" class="empty">Brak nierozliczonych meczów.</td></tr>'}
 function renderHistory(){const rows=S.settled;if(!rows.length){$("history-rows").innerHTML='<tr><td colspan="7" class="empty">Brak historii.</td></tr>';return}$("history-rows").innerHTML=rows.slice(0,200).map(r=>'<tr><td><b>'+esc(r.player_a)+' vs '+esc(r.player_b)+'</b><br><span class="sub">'+day(r.match_date)+'</span></td><td>'+esc(r.tour)+'</td><td>'+esc(r.set_score_a)+':'+esc(r.set_score_b)+'</td><td>'+esc(r.winner_name||"—")+'</td><td class="'+(r.model_correct?"good":"bad")+'">'+(r.model_correct?"TRAFIONY":"BŁĘDNY")+'</td><td class="'+(r.market_correct?"good":"bad")+'">'+(r.market_correct?"TRAFIONY":"BŁĘDNY")+'</td><td>'+esc(relations[r.model_market_relation]||"—")+'</td></tr>').join("")}
-function render(){renderSummary();renderEdgeOverview();renderPredictions();renderTours();renderUnsettled();renderHistory();if(typeof renderDuel==="function")renderDuel()}
+function renderTypes(){
+ const root=$("types-grid");if(!root)return;
+ const allocations=S.strategy&&S.strategy.allocations||{};
+ const labels={hades:"Hades",zeus:"Zeus",hera:"Hera"};
+ const descriptions={
+  hades:"Powyżej 2,5 seta",
+  zeus:"Faworyt modelu wygra 2:0",
+  hera:"Zwycięstwo faworyta modelu"
+ };
+ const baseStake={hades:100,zeus:50,hera:100};
+ const rows=[];
+ for(const match of S.predictions){
+  if(match.status==="settled")continue;
+  const picks=allocations[String(match.id)]||{};
+  for(const key of ["hades","zeus","hera"]){
+   const allocation=picks[key];if(!allocation)continue;
+   const losses=Math.max(0,Number(allocation.losses)||0);
+   const stake=Number(allocation.stake??baseStake[key]*Math.pow(2,losses));
+   const odds=Number(allocation.odds);
+   if(!(stake>0)||!(odds>0))continue;
+   const kickoff=new Date(match.kickoff_utc),valid=Number.isFinite(kickoff.getTime());
+   const date=valid?new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"short"}).format(kickoff):"Termin nieznany";
+   const time=valid?new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit"}).format(kickoff):"";
+   const isFuture=valid&&kickoff.getTime()>Date.now();
+   const side=match.model_favorite_side==="B"?"B":"A";
+   const player=side==="A"?match.player_a:match.player_b;
+   const selection=key==="hades"?descriptions.hades:key==="zeus"?(player||"Faworyt modelu")+" · 2:0":(player||"Faworyt modelu")+" · zwycięstwo";
+   rows.push({key,match,allocation,stake,odds,date,time,isFuture,selection,returnValue:stake*odds});
+  }
+ }
+ rows.sort((a,b)=>new Date(a.match.kickoff_utc).getTime()-new Date(b.match.kickoff_utc).getTime());
+ $("types-count").textContent=rows.length+" typów";
+ if(!rows.length){root.innerHTML='<div class="empty types-empty">Brak aktywnych typów w zapisanych alokacjach strategii.</div>';return}
+ root.innerHTML=rows.map(item=>{
+  const {key,match,stake,odds,date,time,isFuture,selection,returnValue}=item;
+  const tour=match.tour==="CHALLENGER"?"CHALLENGER":String(match.tour||"TENNIS").toUpperCase();
+  const tournament=String(match.tourney_name||match.league||"Turniej").replace(/^(?:(?:ATP|WTA)\\s+|Challenger\\s+)/i,"").trim();
+  const status=isFuture?"NADCHODZĄCY":"OCZEKUJE NA WYNIK";
+  return '<article class="type-card type-card-'+key+'"><div class="type-card-top"><div class="type-strategy"><span class="type-status-dot"></span><b>'+labels[key]+'</b></div><span class="type-status">'+status+'</span></div><div class="type-market-label">TYP STRATEGII · '+descriptions[key].toLocaleUpperCase("pl-PL")+'</div><div class="type-odds-row"><div><small>KURS</small><strong>'+odds.toFixed(2)+'</strong></div><div class="type-payout"><small>MOŻLIWA WYPŁATA</small><b>'+returnValue.toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+' J</b><span>Stawka '+stake.toLocaleString("pl-PL",{maximumFractionDigits:2})+' J</span></div></div><div class="type-card-divider"></div><div class="type-match"><span class="type-match-dot">·</span><b>'+esc(match.player_a)+' – '+esc(match.player_b)+'</b></div><div class="type-match-meta">'+esc(tour)+' · '+esc(tournament)+' · '+esc(date)+(time?" · "+esc(time):"")+'</div><div class="type-selection">'+esc(selection)+'</div></article>';
+ }).join("");
+}
+function render(){renderSummary();renderEdgeOverview();renderPredictions();renderTypes();renderTours();renderUnsettled();renderHistory();if(typeof renderDuel==="function")renderDuel()}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab-content").forEach(x=>x.classList.toggle("active",x.id==="tab-"+b.dataset.tab));}));
 function parseCSV(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];if(c==='"'&&quoted&&next==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===","&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&next==="\n")i++;row.push(cell);cell="";if(row.some(x=>x.trim()))rows.push(row);row=[]}else cell+=c}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);if(rows.length<2)return[];const h=rows[0].map(x=>x.trim().replace(/^\uFEFF/,""));return rows.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??""])))}
 async function importFile(file){const raw=await file.text();let rows=file.name.toLowerCase().endsWith(".json")?JSON.parse(raw):parseCSV(raw);if(!Array.isArray(rows))rows=rows.predictions||rows.matches||[];S.predictions=rows.map(r=>({...r,tour:String(r.tour||"").toUpperCase(),model_probability_a:n(r.model_probability_a),model_probability_b:n(r.model_probability_b),market_probability_a:n(r.market_probability_a),market_probability_b:n(r.market_probability_b)}));renderPredictions();$("pending-count").textContent=count(S.predictions.length)+" zaimportowanych"}
