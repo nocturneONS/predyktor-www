@@ -1451,3 +1451,18 @@ footer{justify-content:flex-end!important}
 .betfan-tournament-toggle .betfan-tournament-caret{flex:0 0 auto;margin-left:auto;color:#a7d96b;font-size:18px;line-height:1;transition:transform .18s ease}
 .betfan-tournament-toggle[aria-expanded="false"] .betfan-tournament-caret{transform:rotate(-90deg)}
 .betfan-tournament-content[hidden]{display:none}
+
+
+/* Upcoming tab: compact navigation with search aligned to the right. */
+#sport-tennis .main-tabs{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+#sport-tennis .main-tabs-search{margin-left:auto;width:260px;min-width:180px;max-width:32%;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:#0d1622;color:var(--text);font:500 11px system-ui,sans-serif}
+#sport-tennis .main-tabs-search::placeholder{color:#7f8da0}
+#sport-tennis #tab-upcoming{padding-top:16px}
+#sport-tennis #tab-upcoming .betfan-event-list{display:flex;flex-direction:column;gap:10px}
+#sport-tennis #tab-upcoming .betfan-tournament{margin:0;border:1px solid #273344;border-radius:9px;overflow:hidden;background:#0d131e}
+#sport-tennis #tab-upcoming .betfan-tournament-toggle{min-height:42px;padding:11px 14px;background:#172333}
+#sport-tennis #tab-upcoming .betfan-tournament-content{background:#0d131e}
+@media(max-width:850px){
+ #sport-tennis .main-tabs{flex-wrap:wrap}
+ #sport-tennis .main-tabs-search{order:2;flex:1 0 100%;max-width:none;margin:5px 0 0}
+}
