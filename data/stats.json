@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T15:00:06.390753+00:00",
+  "generated_at": "2026-12-03T15:16:34.883989+00:00",
   "total_predictions": 287,
   "pending_count": 43,
   "overall": {
@@ -51,8 +51,8 @@
     },
     "model_market_outcomes": {
       "both_correct": 120,
-      "both_wrong": 48,
       "model_only_correct": 36,
+      "both_wrong": 48,
       "market_only_correct": 40
     }
   },
@@ -175,8 +175,8 @@
       },
       "model_market_outcomes": {
         "both_correct": 106,
-        "both_wrong": 40,
         "model_only_correct": 32,
+        "both_wrong": 40,
         "market_only_correct": 36
       }
     }
