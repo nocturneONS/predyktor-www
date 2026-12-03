@@ -1771,3 +1771,9 @@ footer{justify-content:flex-end!important}
  #sport-tennis #tab-upcoming .bookmaker-odd{font-size:10px;min-height:26px;padding:4px 2px}
  #sport-tennis #tab-upcoming .betfan-bookmaker-pair .betfan-odds{min-height:26px;font-size:10px}
 }
+
+
+/* Upcoming BETFAN matches: subtle alternating row backgrounds. */
+#sport-tennis #tab-upcoming .betfan-match-group:nth-child(even) .betfan-event-row{
+ background:#142031;
+}
