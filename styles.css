@@ -1414,3 +1414,9 @@ footer{justify-content:flex-end!important}
 .betfan-event-date{color:#8293a8;font-size:9px;font-weight:600;white-space:nowrap}
 .betfan-event-start strong{color:#e2eaf4;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
 @media(max-width:540px){.betfan-event-head,.betfan-event-row{grid-template-columns:76px minmax(0,1fr) 54px 54px}.betfan-event-date{font-size:8px}.betfan-event-start strong{font-size:11px}}
+
+/* Ulubione mecze */
+.betfan-event-players{position:relative;padding-right:25px}
+.betfan-favorite-toggle{position:absolute;right:0;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#f4c95d;font-size:20px;line-height:1;cursor:pointer;padding:4px}
+.betfan-favorite-toggle:hover{color:#ffe28a;transform:translateY(-50%) scale(1.12)}
+@media(max-width:560px){.main-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
