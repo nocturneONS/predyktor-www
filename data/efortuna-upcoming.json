@@ -1,0 +1,566 @@
+{
+  "generated_at": "2026-12-03T21:21:37.888Z",
+  "count": 28,
+  "events": [
+    {
+      "event_id": "a94ac884-7bca-4357-8d54-d7583370d4d2",
+      "event_start": "2026-12-04T07:30:00.000Z",
+      "event_name": "Raquillet L. - Kountourakis I.",
+      "tournament_name": "m-atp-chall-hersonissos-5-singiel",
+      "home_player": "Raquillet L.",
+      "away_player": "Kountourakis I.",
+      "odds": {
+        "1": {
+          "odds": 1.2,
+          "updated_at": "2026-12-03T21:11:39.700887+00:00",
+          "previous_odds": 1.2
+        },
+        "2": {
+          "odds": 3.7,
+          "updated_at": "2026-12-03T21:11:39.700887+00:00",
+          "previous_odds": 3.9
+        }
+      }
+    },
+    {
+      "event_id": "f8c731c0-b3be-4b24-8ec4-6ef690014d49",
+      "event_start": "2026-12-04T08:40:00.000Z",
+      "event_name": "Krutykh O. - Vasilev A.",
+      "tournament_name": "m-atp-chall-hersonissos-5-singiel",
+      "home_player": "Krutykh O.",
+      "away_player": "Vasilev A.",
+      "odds": {
+        "1": {
+          "odds": 1.2,
+          "updated_at": "2026-12-03T21:11:35.561768+00:00",
+          "previous_odds": 1.2
+        },
+        "2": {
+          "odds": 3.75,
+          "updated_at": "2026-12-03T21:11:35.561768+00:00",
+          "previous_odds": 3.75
+        }
+      }
+    },
+    {
+      "event_id": "999e49e0-b8e1-4b44-b759-12611bd4ca89",
+      "event_start": "2026-12-04T08:40:00.000Z",
+      "event_name": "Peniston R. - Tsitsipas P.",
+      "tournament_name": "m-atp-chall-hersonissos-5-singiel",
+      "home_player": "Peniston R.",
+      "away_player": "Tsitsipas P.",
+      "odds": {
+        "1": {
+          "odds": 1.09,
+          "updated_at": "2026-12-03T21:11:38.317931+00:00",
+          "previous_odds": 1.08
+        },
+        "2": {
+          "odds": 5.5,
+          "updated_at": "2026-12-03T21:11:38.317931+00:00",
+          "previous_odds": 6.2
+        }
+      }
+    },
+    {
+      "event_id": "43996223-5f76-4b55-9d80-23bcb1dd1fe2",
+      "event_start": "2026-12-04T08:40:00.000Z",
+      "event_name": "Azoides D. - Bilardo J.",
+      "tournament_name": "m-atp-chall-hersonissos-5-singiel",
+      "home_player": "Azoides D.",
+      "away_player": "Bilardo J.",
+      "odds": {
+        "1": {
+          "odds": 1.9,
+          "updated_at": "2026-12-03T21:11:36.96638+00:00",
+          "previous_odds": 1.9
+        },
+        "2": {
+          "odds": 1.73,
+          "updated_at": "2026-12-03T21:11:36.96638+00:00",
+          "previous_odds": 1.77
+        }
+      }
+    },
+    {
+      "event_id": "f2439629-e69a-406b-bcf9-a348edb3c188",
+      "event_start": "2026-12-04T09:00:00.000Z",
+      "event_name": "Borg L. - Arzhankin A.",
+      "tournament_name": "m-atp-chall-soma-bay-singiel",
+      "home_player": "Borg L.",
+      "away_player": "Arzhankin A.",
+      "odds": {
+        "1": {
+          "odds": 2.52,
+          "updated_at": "2026-12-03T21:11:31.610458+00:00",
+          "previous_odds": 2.52
+        },
+        "2": {
+          "odds": 1.42,
+          "updated_at": "2026-12-03T21:11:31.610458+00:00",
+          "previous_odds": 1.42
+        }
+      }
+    },
+    {
+      "event_id": "8a430778-662e-45c5-9d45-d3ba8abb4fe3",
+      "event_start": "2026-12-04T09:00:00.000Z",
+      "event_name": "Feldbausch K. - Wehnelt K.",
+      "tournament_name": "m-atp-chall-kiszyniow-singiel",
+      "home_player": "Feldbausch K.",
+      "away_player": "Wehnelt K.",
+      "odds": {
+        "1": {
+          "odds": 1.13,
+          "updated_at": "2026-12-03T21:11:19.268673+00:00",
+          "previous_odds": 1.13
+        },
+        "2": {
+          "odds": 4.7,
+          "updated_at": "2026-12-03T21:11:19.268673+00:00",
+          "previous_odds": 4.8
+        }
+      }
+    },
+    {
+      "event_id": "5e93c5ff-4b38-4822-b99f-165826579765",
+      "event_start": "2026-12-04T09:00:00.000Z",
+      "event_name": "Durasovic V. - Gulin S.",
+      "tournament_name": "m-atp-chall-soma-bay-singiel",
+      "home_player": "Durasovic V.",
+      "away_player": "Gulin S.",
+      "odds": {
+        "1": {
+          "odds": 2.23,
+          "updated_at": "2026-12-03T21:11:29.657172+00:00",
+          "previous_odds": 2.3
+        },
+        "2": {
+          "odds": 1.53,
+          "updated_at": "2026-12-03T21:11:29.657172+00:00",
+          "previous_odds": 1.53
+        }
+      }
+    },
+    {
+      "event_id": "5e989fd6-7dae-4048-bd19-d9442934f709",
+      "event_start": "2026-12-04T09:00:00.000Z",
+      "event_name": "Blancaneaux G. - Rincon D.",
+      "tournament_name": "m-atp-chall-kiszyniow-singiel",
+      "home_player": "Blancaneaux G.",
+      "away_player": "Rincon D.",
+      "odds": {
+        "1": {
+          "odds": 2.45,
+          "updated_at": "2026-12-03T21:11:18.825498+00:00",
+          "previous_odds": 2.42
+        },
+        "2": {
+          "odds": 1.44,
+          "updated_at": "2026-12-03T21:11:18.825498+00:00",
+          "previous_odds": 1.48
+        }
+      }
+    },
+    {
+      "event_id": "1e52c4f8-fcaf-4fb3-a145-0e19432947eb",
+      "event_start": "2026-12-04T09:00:00.000Z",
+      "event_name": "Talan Lopatic L. - Loge J.",
+      "tournament_name": "m-atp-chall-kiszyniow-singiel",
+      "home_player": "Talan Lopatic L.",
+      "away_player": "Loge J.",
+      "odds": {
+        "1": {
+          "odds": 2.39,
+          "updated_at": "2026-12-03T21:11:15.887595+00:00",
+          "previous_odds": 2.47
+        },
+        "2": {
+          "odds": 1.47,
+          "updated_at": "2026-12-03T21:11:15.887595+00:00",
+          "previous_odds": 1.46
+        }
+      }
+    },
+    {
+      "event_id": "002b44e4-7054-4d2b-958c-e05a5af68f50",
+      "event_start": "2026-12-04T10:00:00.000Z",
+      "event_name": "Maxted L. - Vrbensky M.",
+      "tournament_name": "m-atp-chall-trnava-singiel",
+      "home_player": "Maxted L.",
+      "away_player": "Vrbensky M.",
+      "odds": {
+        "1": {
+          "odds": 1.25,
+          "updated_at": "2026-12-03T21:11:14.814278+00:00",
+          "previous_odds": 1.27
+        },
+        "2": {
+          "odds": 3.25,
+          "updated_at": "2026-12-03T21:11:14.814278+00:00",
+          "previous_odds": 3.3
+        }
+      }
+    },
+    {
+      "event_id": "2f3ed132-daee-40d0-95fc-cc3b1d595131",
+      "event_start": "2026-12-04T10:00:00.000Z",
+      "event_name": "Karol M. - Catry R.",
+      "tournament_name": "m-atp-chall-trnava-singiel",
+      "home_player": "Karol M.",
+      "away_player": "Catry R.",
+      "odds": {
+        "1": {
+          "odds": 1.45,
+          "updated_at": "2026-12-03T21:11:13.400449+00:00",
+          "previous_odds": 1.48
+        },
+        "2": {
+          "odds": 2.44,
+          "updated_at": "2026-12-03T21:11:13.400449+00:00",
+          "previous_odds": 2.41
+        }
+      }
+    },
+    {
+      "event_id": "94c47596-de70-4c90-ab06-212547daee0c",
+      "event_start": "2026-12-04T10:10:00.000Z",
+      "event_name": "Misolic F. - Naw H.",
+      "tournament_name": "m-atp-chall-soma-bay-singiel",
+      "home_player": "Misolic F.",
+      "away_player": "Naw H.",
+      "odds": {
+        "1": {
+          "odds": 1.22,
+          "updated_at": "2026-12-03T21:11:30.118875+00:00",
+          "previous_odds": 1.22
+        },
+        "2": {
+          "odds": 3.45,
+          "updated_at": "2026-12-03T21:11:30.118875+00:00",
+          "previous_odds": 3.65
+        }
+      }
+    },
+    {
+      "event_id": "70bbac03-cea6-4ba8-b961-0895e2270d5c",
+      "event_start": "2026-12-04T10:10:00.000Z",
+      "event_name": "Monday J. - Faurel T.",
+      "tournament_name": "m-atp-chall-kiszyniow-singiel",
+      "home_player": "Monday J.",
+      "away_player": "Faurel T.",
+      "odds": {
+        "1": {
+          "odds": 1.96,
+          "updated_at": "2026-12-03T21:11:17.407392+00:00",
+          "previous_odds": 2.01
+        },
+        "2": {
+          "odds": 1.69,
+          "updated_at": "2026-12-03T21:11:17.407392+00:00",
+          "previous_odds": 1.69
+        }
+      }
+    },
+    {
+      "event_id": "af6e6d22-5e09-4ea6-a5f3-6fa119b91082",
+      "event_start": "2026-12-04T10:10:00.000Z",
+      "event_name": "Makk P. - Oetzbach A.",
+      "tournament_name": "m-atp-chall-soma-bay-singiel",
+      "home_player": "Makk P.",
+      "away_player": "Oetzbach A.",
+      "odds": {
+        "1": {
+          "odds": 1.19,
+          "updated_at": "2026-12-03T21:11:32.106045+00:00",
+          "previous_odds": 1.21
+        },
+        "2": {
+          "odds": 3.75,
+          "updated_at": "2026-12-03T21:11:32.106045+00:00",
+          "previous_odds": 3.9
+        }
+      }
+    },
+    {
+      "event_id": "d69cd62a-0336-48c0-ad60-acdb9e8b714d",
+      "event_start": "2026-12-04T11:10:00.000Z",
+      "event_name": "Young G. - Siniakov D.",
+      "tournament_name": "m-atp-chall-trnava-singiel",
+      "home_player": "Young G.",
+      "away_player": "Siniakov D.",
+      "odds": {
+        "1": {
+          "odds": 1.53,
+          "updated_at": "2026-12-03T21:11:15.365909+00:00",
+          "previous_odds": 1.56
+        },
+        "2": {
+          "odds": 2.25,
+          "updated_at": "2026-12-03T21:11:15.365909+00:00",
+          "previous_odds": 2.22
+        }
+      }
+    },
+    {
+      "event_id": "c9df1e68-3fd4-456a-978e-54e4a7f920a8",
+      "event_start": "2026-12-04T11:10:00.000Z",
+      "event_name": "Ivanov I. - Wiskandt M.",
+      "tournament_name": "m-atp-chall-trnava-singiel",
+      "home_player": "Ivanov I.",
+      "away_player": "Wiskandt M.",
+      "odds": {
+        "1": {
+          "odds": 1.83,
+          "updated_at": "2026-12-03T21:11:11.993247+00:00",
+          "previous_odds": 1.82
+        },
+        "2": {
+          "odds": 1.8,
+          "updated_at": "2026-12-03T21:11:11.993247+00:00",
+          "previous_odds": 1.85
+        }
+      }
+    },
+    {
+      "event_id": "40d3aca9-c722-4dda-92f2-d3665cca7b50",
+      "event_start": "2026-12-04T12:30:00.000Z",
+      "event_name": "Hodzic M. - Zhang Shuai",
+      "tournament_name": "k-wta-angers-singiel",
+      "home_player": "Hodzic M.",
+      "away_player": "Zhang Shuai",
+      "odds": {
+        "1": {
+          "odds": 5,
+          "updated_at": "2026-12-03T21:11:28.21485+00:00",
+          "previous_odds": 5
+        },
+        "2": {
+          "odds": 1.11,
+          "updated_at": "2026-12-03T21:11:28.21485+00:00",
+          "previous_odds": 1.14
+        }
+      }
+    },
+    {
+      "event_id": "b44e6fb1-0fdb-4b06-997c-a48c5570b2dd",
+      "event_start": "2026-12-04T15:00:00.000Z",
+      "event_name": "Mena F. - Turcanu R.D.",
+      "tournament_name": "m-atp-chall-bogota-singiel",
+      "home_player": "Mena F.",
+      "away_player": "Turcanu R.D.",
+      "odds": {
+        "1": {
+          "odds": 1.31,
+          "updated_at": "2026-12-03T21:11:22.435905+00:00",
+          "previous_odds": 1.33
+        },
+        "2": {
+          "odds": 2.95,
+          "updated_at": "2026-12-03T21:11:22.435905+00:00",
+          "previous_odds": 2.95
+        }
+      }
+    },
+    {
+      "event_id": "b8214b54-1365-4579-8cfc-62c6566d4cb3",
+      "event_start": "2026-12-04T15:00:00.000Z",
+      "event_name": "Gomez F.A. - Ratti L.",
+      "tournament_name": "m-atp-chall-temuco-singiel",
+      "home_player": "Gomez F.A.",
+      "away_player": "Ratti L.",
+      "odds": {
+        "1": {
+          "odds": 1.52,
+          "updated_at": "2026-12-03T21:11:25.7922+00:00",
+          "previous_odds": 1.52
+        },
+        "2": {
+          "odds": 2.26,
+          "updated_at": "2026-12-03T21:11:25.7922+00:00",
+          "previous_odds": 2.26
+        }
+      }
+    },
+    {
+      "event_id": "8980c94e-0367-427e-ad4f-4e797cf2659c",
+      "event_start": "2026-12-04T15:00:00.000Z",
+      "event_name": "Haita S.H. - Kozlov S.",
+      "tournament_name": "m-atp-chall-bogota-singiel",
+      "home_player": "Haita S.H.",
+      "away_player": "Kozlov S.",
+      "odds": {
+        "1": {
+          "odds": 3.9,
+          "updated_at": "2026-12-03T21:11:21.147818+00:00",
+          "previous_odds": 3.95
+        },
+        "2": {
+          "odds": 1.18,
+          "updated_at": "2026-12-03T21:11:21.147818+00:00",
+          "previous_odds": 1.2
+        }
+      }
+    },
+    {
+      "event_id": "c19af741-4f5a-4bf9-82ad-f0d00bc69aeb",
+      "event_start": "2026-12-04T15:00:00.000Z",
+      "event_name": "Zarate C.M. - Ribeiro Marcondes I.",
+      "tournament_name": "m-atp-chall-temuco-singiel",
+      "home_player": "Zarate C.M.",
+      "away_player": "Ribeiro Marcondes I.",
+      "odds": {
+        "1": {
+          "odds": 3.8,
+          "updated_at": "2026-12-03T21:11:24.355134+00:00",
+          "previous_odds": 3.8
+        },
+        "2": {
+          "odds": 1.19,
+          "updated_at": "2026-12-03T21:11:24.355134+00:00",
+          "previous_odds": 1.21
+        }
+      }
+    },
+    {
+      "event_id": "c382e264-d151-4fea-ac12-91642a8b0f41",
+      "event_start": "2026-12-04T15:00:00.000Z",
+      "event_name": "Villanueva G. - Saraiva Dos Santos P.A.",
+      "tournament_name": "m-atp-chall-temuco-singiel",
+      "home_player": "Villanueva G.",
+      "away_player": "Saraiva Dos Santos P.A.",
+      "odds": {
+        "1": {
+          "odds": 1.41,
+          "updated_at": "2026-12-03T21:11:22.91901+00:00",
+          "previous_odds": 1.44
+        },
+        "2": {
+          "odds": 2.55,
+          "updated_at": "2026-12-03T21:11:22.91901+00:00",
+          "previous_odds": 2.55
+        }
+      }
+    },
+    {
+      "event_id": "24870c03-6de6-4209-b56f-d43eeeae47fc",
+      "event_start": "2026-12-04T15:00:00.000Z",
+      "event_name": "Jarry N. - Meligeni Alves F.",
+      "tournament_name": "m-atp-chall-bogota-singiel",
+      "home_player": "Jarry N.",
+      "away_player": "Meligeni Alves F.",
+      "odds": {
+        "1": {
+          "odds": 1.67,
+          "updated_at": "2026-12-03T21:11:19.768528+00:00",
+          "previous_odds": 1.67
+        },
+        "2": {
+          "odds": 1.99,
+          "updated_at": "2026-12-03T21:11:19.768528+00:00",
+          "previous_odds": 2.04
+        }
+      }
+    },
+    {
+      "event_id": "fac54320-77b3-486b-94b2-13b9a78d5745",
+      "event_start": "2026-12-04T16:00:00.000Z",
+      "event_name": "Riera J. - Oz I.",
+      "tournament_name": "k-wta-quito-singiel",
+      "home_player": "Riera J.",
+      "away_player": "Oz I.",
+      "odds": {
+        "1": {
+          "odds": 1.32,
+          "updated_at": "2026-12-03T21:11:32.684476+00:00",
+          "previous_odds": 1.37
+        },
+        "2": {
+          "odds": 3.1,
+          "updated_at": "2026-12-03T21:11:32.684476+00:00",
+          "previous_odds": 2.95
+        }
+      }
+    },
+    {
+      "event_id": "6fa83798-9654-40f6-9aa0-c9719e759e4c",
+      "event_start": "2026-12-04T16:00:00.000Z",
+      "event_name": "Cherubini D. - Semenistaja D.",
+      "tournament_name": "k-wta-quito-singiel",
+      "home_player": "Cherubini D.",
+      "away_player": "Semenistaja D.",
+      "odds": {
+        "1": {
+          "odds": 4.15,
+          "updated_at": "2026-12-03T21:11:34.433258+00:00",
+          "previous_odds": 4.4
+        },
+        "2": {
+          "odds": 1.15,
+          "updated_at": "2026-12-03T21:11:34.433258+00:00",
+          "previous_odds": 1.15
+        }
+      }
+    },
+    {
+      "event_id": "bab7c648-4fd9-4180-b5a0-d2c7f4671fd9",
+      "event_start": "2026-12-04T16:00:00.000Z",
+      "event_name": "Strakhova V. - Zolotareva Anastasia",
+      "tournament_name": "k-wta-quito-singiel",
+      "home_player": "Strakhova V.",
+      "away_player": "Zolotareva Anastasia",
+      "odds": {
+        "1": {
+          "odds": 1.47,
+          "updated_at": "2026-12-03T21:11:34.986214+00:00",
+          "previous_odds": 1.44
+        },
+        "2": {
+          "odds": 2.36,
+          "updated_at": "2026-12-03T21:11:34.986214+00:00",
+          "previous_odds": 2.5
+        }
+      }
+    },
+    {
+      "event_id": "b2d320fc-882d-49c3-9239-3d1b3a267e32",
+      "event_start": "2026-12-04T17:30:00.000Z",
+      "event_name": "Kartal S. - Burel C.",
+      "tournament_name": "k-wta-angers-singiel",
+      "home_player": "Kartal S.",
+      "away_player": "Burel C.",
+      "odds": {
+        "1": {
+          "odds": 1.35,
+          "updated_at": "2026-12-03T21:11:26.321178+00:00",
+          "previous_odds": 1.4
+        },
+        "2": {
+          "odds": 2.74,
+          "updated_at": "2026-12-03T21:11:26.321178+00:00",
+          "previous_odds": 2.65
+        }
+      }
+    },
+    {
+      "event_id": "f152b2cd-1f53-4042-a655-8d6c32134edf",
+      "event_start": "2026-12-04T18:40:00.000Z",
+      "event_name": "Falkowska W. - Kostovic T.",
+      "tournament_name": "k-wta-angers-singiel",
+      "home_player": "Falkowska W.",
+      "away_player": "Kostovic T.",
+      "odds": {
+        "1": {
+          "odds": 2.61,
+          "updated_at": "2026-12-03T21:11:26.867276+00:00",
+          "previous_odds": 2.61
+        },
+        "2": {
+          "odds": 1.39,
+          "updated_at": "2026-12-03T21:11:26.867276+00:00",
+          "previous_odds": 1.39
+        }
+      }
+    }
+  ]
+}
