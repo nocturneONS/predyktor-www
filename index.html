@@ -25,7 +25,6 @@
 <div class="app-layout">
 <aside class="sport-sidebar" aria-label="Dyscypliny">
   <div class="sidebar-heading">TWOJE</div>
-  <button class="sidebar-action active" data-tab="upcoming"><span class="sidebar-action-icon" aria-hidden="true">◷</span><span class="sidebar-label">Nadchodzące</span></button>
   <button class="sidebar-action" data-tab="ulubione"><span class="sidebar-action-icon" aria-hidden="true">☆</span><span class="sidebar-label">Ulubione</span></button>
   <button class="sidebar-action" data-tab="obserwowane"><span class="sidebar-action-icon" aria-hidden="true">◉</span><span class="sidebar-label">Obserwowane</span></button>
   <div class="sidebar-heading sidebar-heading-markets">RYNKOWE</div>
@@ -33,27 +32,19 @@
   <button class="sidebar-action" data-tab="valuebety"><span class="sidebar-action-icon" aria-hidden="true">↗</span><span class="sidebar-label">Valuebety</span></button>
   <button class="sidebar-action" data-tab="spadajace"><span class="sidebar-action-icon" aria-hidden="true">↘</span><span class="sidebar-label">Spadające</span></button>
   <div class="sidebar-heading sidebar-heading-disciplines">DYSCYPLINY</div>
-  <button class="sport-link active" data-sport="FOOTBALL"><span class="sport-icon">⚽</span><span class="sidebar-label">Piłka nożna</span></button>
+  <button class="sport-link" data-sport="FOOTBALL"><span class="sport-icon">⚽</span><span class="sidebar-label">Piłka nożna</span></button>
   <div class="sport-group">
-    <button class="sport-link" data-sport="TENNIS" aria-expanded="false"><span class="sport-icon">🎾</span><span class="sidebar-label">Tenis</span><span class="sidebar-chevron">⌄</span></button>
-    <div class="sport-subnav" id="tennis-tour-menu" hidden>
-      <button class="sport-sublink active" data-bf-tour="ALL">Wszystkie rozgrywki</button>
-      <button class="sport-sublink" data-bf-tour="ATP">ATP</button>
-      <button class="sport-sublink" data-bf-tour="WTA">WTA</button>
-      <button class="sport-sublink" data-bf-tour="WTA125">WTA 125</button>
-      <button class="sport-sublink" data-bf-tour="CHALLENGER">Challenger</button>
-    </div>
+    <button class="sport-link active" data-sport="TENNIS"><span class="sport-icon">🎾</span><span class="sidebar-label">Tenis</span></button>
   </div>
   <button class="sport-link" data-sport="BASKETBALL"><span class="sport-icon">🏀</span><span class="sidebar-label">Koszykówka</span></button>
   <button class="sport-link" data-sport="HOCKEY"><span class="sport-icon">🏒</span><span class="sidebar-label">Hokej</span></button>
   <button class="sidebar-expand-toggle" type="button" aria-label="Rozwiń menu" aria-expanded="false" title="Rozwiń menu"><span aria-hidden="true">→</span></button>
-  <div class="sidebar-foot">PREDYKTOR · SPORTS</div>
 </aside>
 <div class="main-column">
 <main class="wrap">
 
 
-<div id="sport-tennis"><div class="tab-content active" id="tab-upcoming"><div id="betfan-upcoming-list" class="betfan-event-list"><div class="empty">Ładowanie oferty BETFAN…</div></div></div><div class="tab-content" id="tab-ulubione"><section class="panel"><div class="section-title"><div><p class="eyebrow">FAVORITE PLAYERS</p><h2>Ulubieni zawodnicy</h2><p class="sub">Mecze zawodników oznaczonych gwiazdką. Kliknij gwiazdkę przy zawodniku, aby dodać go do ulubionych.</p></div><span class="pill" id="betfan-favorites-count">0 zawodników</span></div><div id="betfan-favorites-list" class="betfan-event-list"><div class="empty">Nie dodano jeszcze żadnych zawodników do ulubionych.</div></div></section></div><div class="tab-content" id="tab-obserwowane"><section class="panel"><div class="section-title"><div><p class="eyebrow">WATCHLIST</p><h2>Obserwowane mecze</h2><p class="sub">Mecze oznaczone ikoną oka. Kliknij oko przy spotkaniu, aby dodać je do obserwowanych.</p></div><span class="pill" id="betfan-observed-count">0 meczów</span></div><div id="betfan-observed-list" class="betfan-event-list"><div class="empty">Nie obserwujesz jeszcze żadnych meczów.</div></div></section></div><div class="tab-content" id="tab-stats"><section class="metrics">
+<div id="sport-tennis"><div class="tab-content active" id="tab-upcoming"><div class="betfan-tour-filters" role="group" aria-label="Filtruj rozgrywki tenisowe"><button class="betfan-tour-filter active" type="button" data-bf-tour="ALL">Wszystkie</button><button class="betfan-tour-filter" type="button" data-bf-tour="ATP">ATP</button><button class="betfan-tour-filter" type="button" data-bf-tour="WTA">WTA</button><button class="betfan-tour-filter" type="button" data-bf-tour="CHALLENGER">Challenger</button><button class="betfan-tour-filter polish-filter" type="button" data-bf-tour="POLSKA">🇵🇱 Polska górą</button></div><div id="betfan-upcoming-list" class="betfan-event-list"><div class="empty">Ładowanie oferty BETFAN…</div></div></div><div class="tab-content" id="tab-ulubione"><section class="panel"><div class="section-title"><div><p class="eyebrow">FAVORITE PLAYERS</p><h2>Ulubieni zawodnicy</h2><p class="sub">Mecze zawodników oznaczonych gwiazdką. Kliknij gwiazdkę przy zawodniku, aby dodać go do ulubionych.</p></div><span class="pill" id="betfan-favorites-count">0 zawodników</span></div><div id="betfan-favorites-list" class="betfan-event-list"><div class="empty">Nie dodano jeszcze żadnych zawodników do ulubionych.</div></div></section></div><div class="tab-content" id="tab-obserwowane"><section class="panel"><div class="section-title"><div><p class="eyebrow">WATCHLIST</p><h2>Obserwowane mecze</h2><p class="sub">Mecze oznaczone ikoną oka. Kliknij oko przy spotkaniu, aby dodać je do obserwowanych.</p></div><span class="pill" id="betfan-observed-count">0 meczów</span></div><div id="betfan-observed-list" class="betfan-event-list"><div class="empty">Nie obserwujesz jeszcze żadnych meczów.</div></div></section></div><div class="tab-content" id="tab-stats"><section class="metrics">
 <article><small>WSZYSTKIE ANALIZY</small><strong id="total">—</strong><span>zapisane w NeonDB</span></article>
 <article><small>ROZLICZONE MECZE</small><strong id="settled">—</strong><span>potwierdzony wynik</span></article>
 <article><small>SKUTECZNOŚĆ MODELU</small><strong id="model-acc">—</strong><span id="model-correct">trafne wskazania</span></article>

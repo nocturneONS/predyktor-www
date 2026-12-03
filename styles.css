@@ -1711,3 +1711,12 @@ footer{justify-content:flex-end!important}
 .sidebar-action[data-tab="typy"] .sidebar-action-icon{color:#7ce6a0}
 .sidebar-action[data-tab="valuebety"] .sidebar-action-icon{color:#77b9ff}
 .sidebar-action[data-tab="spadajace"] .sidebar-action-icon{color:#e7ad72}
+
+/* Tennis landing filters */
+.betfan-tour-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.betfan-tour-filter{border:1px solid #29394c;border-radius:8px;padding:8px 13px;background:#111b29;color:#9eafc3;font:700 11px/1.1 system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.betfan-tour-filter:hover{border-color:#466486;color:#e8f1fc}
+.betfan-tour-filter.active{background:#203b58;border-color:#41678d;color:#f1f7ff;box-shadow:inset 0 1px 0 #ffffff0d}
+.betfan-tour-filter.polish-filter{margin-left:auto;border-color:#5a3b42;color:#f0c4c7}
+.betfan-tour-filter.polish-filter.active{background:linear-gradient(100deg,#512a35,#382635);border-color:#a04f61;color:#fff0f1}
+@media(max-width:540px){.betfan-tour-filters{gap:6px}.betfan-tour-filter{padding:8px 10px;font-size:10px}.betfan-tour-filter.polish-filter{margin-left:0}}
