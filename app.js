@@ -32,7 +32,10 @@ function edgePick(r,key){
  if(key==="hades")line="3 sety · progresja niezależna";
  else if(key==="zeus")line=(model||"Faworyt modelu")+" 2:0 · EDGE 15–25 pp";
  else line=(model||"Faworyt modelu")+" · Model wygra · progresja niezależna";
- return {stake:allocation.stake,line,odds:allocation.odds,edgeGap:gap,pathId:allocation.pathId,progressionLevel:allocation.losses};
+ const progression=Math.max(0,Number(allocation.losses)||0);
+ const legacyStake=key==="zeus"?edgeRules.zeus.base:edgeRules[key].base*Math.pow(2,progression);
+ const stake=Number(allocation.stake??legacyStake);
+ return {stake:Number.isFinite(stake)?stake:0,line,odds:allocation.odds,edgeGap:gap,pathId:allocation.pathId,progressionLevel:progression};
 }
 function renderEdgeOverview(){
  const root=$("edge-persona-stats");if(!root)return;
