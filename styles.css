@@ -1773,7 +1773,11 @@ footer{justify-content:flex-end!important}
 }
 
 
-/* Upcoming BETFAN matches: subtle alternating row backgrounds. */
-#sport-tennis #tab-upcoming .betfan-match-group:nth-child(even) .betfan-event-row{
+/* Upcoming BETFAN matches: alternate the whole match group, including expanded details. */
+#sport-tennis #tab-upcoming .betfan-match-group:nth-child(even){
  background:#142031;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row,
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-match-details{
+ background:transparent;
 }
