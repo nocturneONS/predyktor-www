@@ -1407,3 +1407,10 @@ footer{justify-content:flex-end!important}
 .betfan-filters input{margin-left:auto;max-width:340px}
 @media(max-width:900px){.app-layout{grid-template-columns:178px minmax(0,1fr)}.sport-sidebar{padding-left:10px;padding-right:9px}.main-column .wrap{padding:22px 16px 40px}}
 @media(max-width:640px){.app-layout{display:flex;flex-direction:column}.sport-sidebar{position:relative;top:auto;min-height:0;width:100%;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);display:flex;flex-direction:row;align-items:flex-start;overflow-x:auto;gap:5px}.sidebar-heading,.sidebar-foot{display:none}.sport-link{width:auto;min-width:max-content;padding:10px}.sport-group{min-width:max-content}.sport-subnav{position:absolute;z-index:5;top:55px;left:150px;min-width:150px;margin:0;padding:8px;background:#111b29;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 25px #0008}.sport-subnav[hidden]{display:none}.sport-sublink{white-space:nowrap}.main-column{width:100%}.main-column .wrap{padding:16px 10px 34px}.betfan-filters input{max-width:none;flex-basis:100%}}
+
+/* Event date displayed above local start time */
+.betfan-event-head,.betfan-event-row{grid-template-columns:92px minmax(0,1fr) 68px 68px}
+.betfan-event-row .betfan-event-start{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.15}
+.betfan-event-date{color:#8293a8;font-size:9px;font-weight:600;white-space:nowrap}
+.betfan-event-start strong{color:#e2eaf4;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:540px){.betfan-event-head,.betfan-event-row{grid-template-columns:76px minmax(0,1fr) 54px 54px}.betfan-event-date{font-size:8px}.betfan-event-start strong{font-size:11px}}
