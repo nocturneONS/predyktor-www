@@ -1705,3 +1705,9 @@ footer{justify-content:flex-end!important}
  .type-odds-row>div:first-child strong{font-size:35px}
  .type-payout b{font-size:17px}
 }
+
+/* Market sections are navigated from the left sidebar; no duplicate top tabs/search. */
+.sidebar-heading-markets{padding-top:15px;margin-top:8px;border-top:1px solid var(--line)}
+.sidebar-action[data-tab="typy"] .sidebar-action-icon{color:#7ce6a0}
+.sidebar-action[data-tab="valuebety"] .sidebar-action-icon{color:#77b9ff}
+.sidebar-action[data-tab="spadajace"] .sidebar-action-icon{color:#e7ad72}
