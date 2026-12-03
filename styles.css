@@ -1420,3 +1420,7 @@ footer{justify-content:flex-end!important}
 .betfan-favorite-toggle{position:absolute;right:0;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#f4c95d;font-size:20px;line-height:1;cursor:pointer;padding:4px}
 .betfan-favorite-toggle:hover{color:#ffe28a;transform:translateY(-50%) scale(1.12)}
 @media(max-width:560px){.main-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+/* Obserwowane mecze */
+.betfan-observed-toggle{position:absolute;right:25px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#78b7ff;font-size:18px;line-height:1;cursor:pointer;padding:4px}
+.betfan-observed-toggle:hover{color:#b4d8ff;transform:translateY(-50%) scale(1.12)}
