@@ -1629,3 +1629,7 @@ footer{justify-content:flex-end!important}
  .betfan-details-summary b{font-size:16px}
  .betfan-details-form-result{grid-template-columns:22px 58px 42px minmax(0,1fr);gap:5px}
 }
+
+.betfan-event-head{grid-template-columns:30px 82px minmax(0,1fr) 68px 68px}
+@media(max-width:760px){.betfan-event-head{grid-template-columns:24px 66px minmax(0,1fr) 48px 48px;padding-left:8px;padding-right:8px}}
+@media(max-width:420px){.betfan-event-head{grid-template-columns:20px 58px minmax(0,1fr) 42px 42px}}
