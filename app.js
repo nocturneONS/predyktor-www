@@ -205,7 +205,7 @@ async function importFile(file){const raw=await file.text();let rows=file.name.t
 document.querySelectorAll("[data-intel-tour]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-intel-tour]").forEach(x=>x.classList.remove("active"));b.classList.add("active");S.analyticsTour=b.dataset.intelTour;renderSets()}));
 document.querySelectorAll("[data-date]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-date]").forEach(x=>x.classList.remove("active"));b.classList.add("active");S.date=b.dataset.date;renderPredictions()}));
 document.querySelectorAll("[data-tour]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tour]").forEach(x=>x.classList.remove("active"));b.classList.add("active");S.tour=b.dataset.tour;renderPredictions()}));
-$("search").addEventListener("input",e=>{S.q=e.target.value.toLocaleLowerCase("pl-PL");renderPredictions()});$("value-only").addEventListener("change",e=>{S.valueOnly=e.target.checked;renderPredictions()});document.querySelectorAll('.match-header [data-prediction-sort="edge"]').forEach(el=>{
+const predictionSearch=$("search");if(predictionSearch)predictionSearch.addEventListener("input",e=>{S.q=e.target.value.toLocaleLowerCase("pl-PL");renderPredictions()});const valueOnly=$("value-only");if(valueOnly)valueOnly.addEventListener("change",e=>{S.valueOnly=e.target.checked;renderPredictions()});document.querySelectorAll('.match-header [data-prediction-sort="edge"]').forEach(el=>{
   const activate=()=>{
    const direction=S.predictionSort?.key==="edge"&&S.predictionSort.direction==="asc"?"desc":"asc";
    S.predictionSort={key:"edge",direction};
