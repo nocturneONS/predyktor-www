@@ -1,39 +1,7 @@
 {
-  "generated_at": "2026-12-04T12:07:20.029419+00:00",
-  "count": 108,
+  "generated_at": "2026-12-04T12:19:55.048811+00:00",
+  "count": 107,
   "events": [
-    {
-      "event_id": "8bebc95a-6c52-4d54-8f9f-a6963d3c87a1",
-      "event_start": "2026-12-04T12:12:00+00:00",
-      "event_name": "Ignacio Parisca - Bernardo Munk Mesa",
-      "tournament_name": "ITF Mężczyźni - Madryt - korty ziemne",
-      "home_player": "Ignacio Parisca",
-      "away_player": "Bernardo Munk Mesa",
-      "odds": {
-        "1": {
-          "odds": 1.3,
-          "history": [
-            {
-              "odds": 1.3,
-              "updated_at": "2026-12-04T10:52:17.627742+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:09.318379+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 3.15,
-          "history": [
-            {
-              "odds": 3.15,
-              "updated_at": "2026-12-04T10:52:17.627742+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:09.318379+00:00",
-          "previous_odds": null
-        }
-      }
-    },
     {
       "event_id": "06abf2c8-6137-45f7-bc5b-8fb7812b32e4",
       "event_start": "2026-12-04T12:20:00+00:00",
@@ -62,38 +30,6 @@
             }
           ],
           "updated_at": "2026-12-04T11:46:14.794432+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "c38d8279-f0c5-4afd-9c91-dc5b5c7dc6d4",
-      "event_start": "2026-12-04T12:28:00+00:00",
-      "event_name": "John Echeverria - Semen Pankin",
-      "tournament_name": "itf mężczyni - magic hotel tours monastir m25 - korty twarde",
-      "home_player": "John Echeverria",
-      "away_player": "Semen Pankin",
-      "odds": {
-        "1": {
-          "odds": 1.62,
-          "history": [
-            {
-              "odds": 1.62,
-              "updated_at": "2026-12-04T10:52:57.747331+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:10.24992+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 2.15,
-          "history": [
-            {
-              "odds": 2.15,
-              "updated_at": "2026-12-04T10:52:57.747331+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:10.24992+00:00",
           "previous_odds": null
         }
       }
@@ -131,6 +67,38 @@
       }
     },
     {
+      "event_id": "c38d8279-f0c5-4afd-9c91-dc5b5c7dc6d4",
+      "event_start": "2026-12-04T12:28:00+00:00",
+      "event_name": "John Echeverria - Semen Pankin",
+      "tournament_name": "itf mężczyni - magic hotel tours monastir m25 - korty twarde",
+      "home_player": "John Echeverria",
+      "away_player": "Semen Pankin",
+      "odds": {
+        "1": {
+          "odds": 1.62,
+          "history": [
+            {
+              "odds": 1.62,
+              "updated_at": "2026-12-04T10:52:57.747331+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:05:10.24992+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 2.15,
+          "history": [
+            {
+              "odds": 2.15,
+              "updated_at": "2026-12-04T10:52:57.747331+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:05:10.24992+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
       "event_id": "353ffe57-85e6-44f3-8e6c-687b042a2a34",
       "event_start": "2026-12-04T12:30:00+00:00",
       "event_name": "Stepan Mruzek - Roman Garkavenko",
@@ -146,7 +114,7 @@
               "updated_at": "2026-12-04T10:53:04.639616+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:11.005501+00:00",
+          "updated_at": "2026-12-04T12:17:08.695839+00:00",
           "previous_odds": null
         },
         "2": {
@@ -157,7 +125,7 @@
               "updated_at": "2026-12-04T10:53:04.639616+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:11.005501+00:00",
+          "updated_at": "2026-12-04T12:17:08.695839+00:00",
           "previous_odds": null
         }
       }
@@ -178,7 +146,7 @@
               "updated_at": "2026-12-04T10:52:59.938719+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:11.076496+00:00",
+          "updated_at": "2026-12-04T12:17:08.781003+00:00",
           "previous_odds": null
         },
         "2": {
@@ -189,7 +157,7 @@
               "updated_at": "2026-12-04T10:52:59.938719+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:11.076496+00:00",
+          "updated_at": "2026-12-04T12:17:08.781003+00:00",
           "previous_odds": null
         }
       }
@@ -210,7 +178,7 @@
               "updated_at": "2026-12-04T11:46:12.039156+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:12.347147+00:00",
+          "updated_at": "2026-12-04T12:17:10.134289+00:00",
           "previous_odds": null
         },
         "2": {
@@ -221,7 +189,7 @@
               "updated_at": "2026-12-04T11:46:12.039156+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:12.347147+00:00",
+          "updated_at": "2026-12-04T12:17:10.134289+00:00",
           "previous_odds": null
         }
       }
@@ -242,7 +210,7 @@
               "updated_at": "2026-12-04T11:46:19.984171+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:13.331476+00:00",
+          "updated_at": "2026-12-04T12:17:11.194912+00:00",
           "previous_odds": null
         },
         "2": {
@@ -253,39 +221,7 @@
               "updated_at": "2026-12-04T11:46:19.984171+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:13.331476+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "a652a668-ba55-4603-8e63-565538df4691",
-      "event_start": "2026-12-04T13:05:00+00:00",
-      "event_name": "Dante Ezequiel Lopez - Alejo Lorenzo Lingua Lavallen",
-      "tournament_name": "UTR Pro Series Tigre",
-      "home_player": "Dante Ezequiel Lopez",
-      "away_player": "Alejo Lorenzo Lingua Lavallen",
-      "odds": {
-        "1": {
-          "odds": 10.5,
-          "history": [
-            {
-              "odds": 10.5,
-              "updated_at": "2026-12-04T10:53:04.524246+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:14.37556+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.02,
-          "history": [
-            {
-              "odds": 1.02,
-              "updated_at": "2026-12-04T10:53:04.524246+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:14.37556+00:00",
+          "updated_at": "2026-12-04T12:17:11.194912+00:00",
           "previous_odds": null
         }
       }
@@ -306,7 +242,7 @@
               "updated_at": "2026-12-04T10:53:04.390353+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:14.289265+00:00",
+          "updated_at": "2026-12-04T12:17:12.431838+00:00",
           "previous_odds": null
         },
         "2": {
@@ -317,46 +253,46 @@
               "updated_at": "2026-12-04T10:53:04.390353+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:14.289265+00:00",
+          "updated_at": "2026-12-04T12:17:12.431838+00:00",
           "previous_odds": null
         }
       }
     },
     {
-      "event_id": "8c7ab102-b030-44ce-8c19-af458a6c5a11",
-      "event_start": "2026-12-04T13:05:04.890000+00:00",
-      "event_name": "Elina Nepliy - Carlota Martinez Cirez",
-      "tournament_name": "ITF Kobiety - Heraklion - korty ziemne",
-      "home_player": "Elina Nepliy",
-      "away_player": "Carlota Martinez Cirez",
+      "event_id": "a652a668-ba55-4603-8e63-565538df4691",
+      "event_start": "2026-12-04T13:05:00+00:00",
+      "event_name": "Dante Ezequiel Lopez - Alejo Lorenzo Lingua Lavallen",
+      "tournament_name": "UTR Pro Series Tigre",
+      "home_player": "Dante Ezequiel Lopez",
+      "away_player": "Alejo Lorenzo Lingua Lavallen",
       "odds": {
         "1": {
-          "odds": 2.8,
+          "odds": 10.5,
           "history": [
             {
-              "odds": 2.8,
-              "updated_at": "2026-12-04T10:53:03.220699+00:00"
+              "odds": 10.5,
+              "updated_at": "2026-12-04T10:53:04.524246+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:14.46235+00:00",
+          "updated_at": "2026-12-04T12:17:12.507121+00:00",
           "previous_odds": null
         },
         "2": {
-          "odds": 1.38,
+          "odds": 1.02,
           "history": [
             {
-              "odds": 1.38,
-              "updated_at": "2026-12-04T10:53:03.220699+00:00"
+              "odds": 1.02,
+              "updated_at": "2026-12-04T10:53:04.524246+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:14.46235+00:00",
+          "updated_at": "2026-12-04T12:17:12.507121+00:00",
           "previous_odds": null
         }
       }
     },
     {
       "event_id": "7ff66b3a-710a-4e7e-a9ee-d212e0e9d9ad",
-      "event_start": "2026-12-04T13:07:00+00:00",
+      "event_start": "2026-12-04T13:09:00+00:00",
       "event_name": "Antonia Stoyanov - Giorgia Pedone",
       "tournament_name": "ITF Kobiety - Heraklion - korty ziemne",
       "home_player": "Antonia Stoyanov",
@@ -374,7 +310,7 @@
               "updated_at": "2026-12-04T10:53:02.052267+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:15.142162+00:00",
+          "updated_at": "2026-12-04T12:17:12.588327+00:00",
           "previous_odds": 1.42
         },
         "2": {
@@ -389,8 +325,40 @@
               "updated_at": "2026-12-04T10:53:02.052267+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:15.142162+00:00",
+          "updated_at": "2026-12-04T12:17:12.588327+00:00",
           "previous_odds": 2.65
+        }
+      }
+    },
+    {
+      "event_id": "8c7ab102-b030-44ce-8c19-af458a6c5a11",
+      "event_start": "2026-12-04T13:13:00+00:00",
+      "event_name": "Elina Nepliy - Carlota Martinez Cirez",
+      "tournament_name": "ITF Kobiety - Heraklion - korty ziemne",
+      "home_player": "Elina Nepliy",
+      "away_player": "Carlota Martinez Cirez",
+      "odds": {
+        "1": {
+          "odds": 2.8,
+          "history": [
+            {
+              "odds": 2.8,
+              "updated_at": "2026-12-04T10:53:03.220699+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:17:13.35553+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.38,
+          "history": [
+            {
+              "odds": 1.38,
+              "updated_at": "2026-12-04T10:53:03.220699+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:17:13.35553+00:00",
+          "previous_odds": null
         }
       }
     },
@@ -410,7 +378,7 @@
               "updated_at": "2026-12-04T10:53:04.768142+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:20.126269+00:00",
+          "updated_at": "2026-12-04T12:17:14.064308+00:00",
           "previous_odds": null
         },
         "2": {
@@ -421,7 +389,7 @@
               "updated_at": "2026-12-04T10:53:04.768142+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:20.126269+00:00",
+          "updated_at": "2026-12-04T12:17:14.064308+00:00",
           "previous_odds": null
         }
       }
@@ -442,7 +410,7 @@
               "updated_at": "2026-12-04T10:53:07.34264+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:21.841108+00:00",
+          "updated_at": "2026-12-04T12:17:19.902622+00:00",
           "previous_odds": null
         },
         "2": {
@@ -453,7 +421,7 @@
               "updated_at": "2026-12-04T10:53:07.34264+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:21.841108+00:00",
+          "updated_at": "2026-12-04T12:17:19.902622+00:00",
           "previous_odds": null
         }
       }
@@ -474,7 +442,7 @@
               "updated_at": "2026-12-04T10:53:05.713511+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:20.77679+00:00",
+          "updated_at": "2026-12-04T12:17:14.695223+00:00",
           "previous_odds": null
         },
         "2": {
@@ -485,139 +453,7 @@
               "updated_at": "2026-12-04T10:53:05.713511+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:20.77679+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "f7932e3a-35e8-4af0-8c89-dffebc8a28f4",
-      "event_start": "2026-12-04T14:00:00+00:00",
-      "event_name": "Felix Felsmann - Lukas Palovic",
-      "tournament_name": "UTR Pro Tennis Series Miami",
-      "home_player": "Felix Felsmann",
-      "away_player": "Lukas Palovic",
-      "odds": {
-        "1": {
-          "odds": 8.75,
-          "history": [
-            {
-              "odds": 8.75,
-              "updated_at": "2026-12-04T11:19:32.292973+00:00"
-            },
-            {
-              "odds": 8.5,
-              "updated_at": "2026-12-04T10:53:10.208264+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:23.830056+00:00",
-          "previous_odds": 8.5
-        },
-        "2": {
-          "odds": 1.04,
-          "history": [
-            {
-              "odds": 1.04,
-              "updated_at": "2026-12-04T10:53:10.208264+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:23.830056+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "421dbf8c-e6f8-4f02-a0f4-6b40a9255df5",
-      "event_start": "2026-12-04T14:00:00+00:00",
-      "event_name": "Pepijn Bastiaansen - Jakub Kroslak",
-      "tournament_name": "UTR Pro Tennis Series Miami",
-      "home_player": "Pepijn Bastiaansen",
-      "away_player": "Jakub Kroslak",
-      "odds": {
-        "1": {
-          "odds": 1.52,
-          "history": [
-            {
-              "odds": 1.52,
-              "updated_at": "2026-12-04T10:53:10.36756+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:23.929507+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 2.35,
-          "history": [
-            {
-              "odds": 2.35,
-              "updated_at": "2026-12-04T10:53:10.36756+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:23.929507+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "49bdabbc-aca6-4315-9ddf-97fd8064f1c5",
-      "event_start": "2026-12-04T14:00:00+00:00",
-      "event_name": "Enzo Camargo Lima - Rafael Tosetto",
-      "tournament_name": "ITF Men - Barueri - Hard",
-      "home_player": "Enzo Camargo Lima",
-      "away_player": "Rafael Tosetto",
-      "odds": {
-        "1": {
-          "odds": 4.9,
-          "history": [
-            {
-              "odds": 4.9,
-              "updated_at": "2026-12-04T10:53:08.448077+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:22.661184+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.14,
-          "history": [
-            {
-              "odds": 1.14,
-              "updated_at": "2026-12-04T10:53:08.448077+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:22.661184+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "c8a4ae08-e989-45da-856b-234cb8a359bd",
-      "event_start": "2026-12-04T14:00:00+00:00",
-      "event_name": "Pietro Gava - Nicolas Zanellato",
-      "tournament_name": "ITF Men - Barueri - Hard",
-      "home_player": "Pietro Gava",
-      "away_player": "Nicolas Zanellato",
-      "odds": {
-        "1": {
-          "odds": 10,
-          "history": [
-            {
-              "odds": 10,
-              "updated_at": "2026-12-04T10:53:09.441493+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:23.317968+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.02,
-          "history": [
-            {
-              "odds": 1.02,
-              "updated_at": "2026-12-04T10:53:09.441493+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:23.317968+00:00",
+          "updated_at": "2026-12-04T12:17:14.695223+00:00",
           "previous_odds": null
         }
       }
@@ -642,7 +478,7 @@
               "updated_at": "2026-12-04T10:53:10.035099+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:23.714049+00:00",
+          "updated_at": "2026-12-04T12:17:22.224894+00:00",
           "previous_odds": 7.25
         },
         "2": {
@@ -657,7 +493,7 @@
               "updated_at": "2026-12-04T10:53:10.035099+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:23.714049+00:00",
+          "updated_at": "2026-12-04T12:17:22.224894+00:00",
           "previous_odds": 1.06
         }
       }
@@ -678,7 +514,7 @@
               "updated_at": "2026-12-04T10:53:09.886656+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:23.63058+00:00",
+          "updated_at": "2026-12-04T12:17:22.131152+00:00",
           "previous_odds": null
         },
         "2": {
@@ -689,71 +525,139 @@
               "updated_at": "2026-12-04T10:53:09.886656+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:23.63058+00:00",
+          "updated_at": "2026-12-04T12:17:22.131152+00:00",
           "previous_odds": null
         }
       }
     },
     {
-      "event_id": "26b0f0b0-f0ac-4cda-b5b1-51f07907e7c3",
-      "event_start": "2026-12-04T14:30:00+00:00",
-      "event_name": "Valentino De Pellegrin - Noah Folkesson-Doudy",
-      "tournament_name": "UTR Pro Series Tigre",
-      "home_player": "Valentino De Pellegrin",
-      "away_player": "Noah Folkesson-Doudy",
+      "event_id": "c8a4ae08-e989-45da-856b-234cb8a359bd",
+      "event_start": "2026-12-04T14:00:00+00:00",
+      "event_name": "Pietro Gava - Nicolas Zanellato",
+      "tournament_name": "ITF Men - Barueri - Hard",
+      "home_player": "Pietro Gava",
+      "away_player": "Nicolas Zanellato",
       "odds": {
         "1": {
-          "odds": 1.47,
+          "odds": 10,
           "history": [
             {
-              "odds": 1.47,
-              "updated_at": "2026-12-04T10:53:11.464915+00:00"
+              "odds": 10,
+              "updated_at": "2026-12-04T10:53:09.441493+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:28.125893+00:00",
+          "updated_at": "2026-12-04T12:17:21.801229+00:00",
           "previous_odds": null
         },
         "2": {
-          "odds": 2.47,
+          "odds": 1.02,
           "history": [
             {
-              "odds": 2.47,
-              "updated_at": "2026-12-04T10:53:11.464915+00:00"
+              "odds": 1.02,
+              "updated_at": "2026-12-04T10:53:09.441493+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:28.125893+00:00",
+          "updated_at": "2026-12-04T12:17:21.801229+00:00",
           "previous_odds": null
         }
       }
     },
     {
-      "event_id": "14e8e3b7-01d6-447f-9ca0-d13b46f50144",
-      "event_start": "2026-12-04T14:30:00+00:00",
-      "event_name": "Luciano Carraro - Francisco Crosio",
-      "tournament_name": "UTR Pro Series Tigre",
-      "home_player": "Luciano Carraro",
-      "away_player": "Francisco Crosio",
+      "event_id": "f7932e3a-35e8-4af0-8c89-dffebc8a28f4",
+      "event_start": "2026-12-04T14:00:00+00:00",
+      "event_name": "Felix Felsmann - Lukas Palovic",
+      "tournament_name": "UTR Pro Tennis Series Miami",
+      "home_player": "Felix Felsmann",
+      "away_player": "Lukas Palovic",
       "odds": {
         "1": {
-          "odds": 1.03,
+          "odds": 8.75,
           "history": [
             {
-              "odds": 1.03,
-              "updated_at": "2026-12-04T10:53:11.614217+00:00"
+              "odds": 8.75,
+              "updated_at": "2026-12-04T11:19:32.292973+00:00"
+            },
+            {
+              "odds": 8.5,
+              "updated_at": "2026-12-04T10:53:10.208264+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:28.197289+00:00",
+          "updated_at": "2026-12-04T12:17:22.349346+00:00",
+          "previous_odds": 8.5
+        },
+        "2": {
+          "odds": 1.04,
+          "history": [
+            {
+              "odds": 1.04,
+              "updated_at": "2026-12-04T10:53:10.208264+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:17:22.349346+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "421dbf8c-e6f8-4f02-a0f4-6b40a9255df5",
+      "event_start": "2026-12-04T14:00:00+00:00",
+      "event_name": "Pepijn Bastiaansen - Jakub Kroslak",
+      "tournament_name": "UTR Pro Tennis Series Miami",
+      "home_player": "Pepijn Bastiaansen",
+      "away_player": "Jakub Kroslak",
+      "odds": {
+        "1": {
+          "odds": 1.52,
+          "history": [
+            {
+              "odds": 1.52,
+              "updated_at": "2026-12-04T10:53:10.36756+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:17:22.488237+00:00",
           "previous_odds": null
         },
         "2": {
-          "odds": 9.25,
+          "odds": 2.35,
           "history": [
             {
-              "odds": 9.25,
-              "updated_at": "2026-12-04T10:53:11.614217+00:00"
+              "odds": 2.35,
+              "updated_at": "2026-12-04T10:53:10.36756+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:28.197289+00:00",
+          "updated_at": "2026-12-04T12:17:22.488237+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "49bdabbc-aca6-4315-9ddf-97fd8064f1c5",
+      "event_start": "2026-12-04T14:00:00+00:00",
+      "event_name": "Enzo Camargo Lima - Rafael Tosetto",
+      "tournament_name": "ITF Men - Barueri - Hard",
+      "home_player": "Enzo Camargo Lima",
+      "away_player": "Rafael Tosetto",
+      "odds": {
+        "1": {
+          "odds": 4.9,
+          "history": [
+            {
+              "odds": 4.9,
+              "updated_at": "2026-12-04T10:53:08.448077+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:17:21.059141+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.14,
+          "history": [
+            {
+              "odds": 1.14,
+              "updated_at": "2026-12-04T10:53:08.448077+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:17:21.059141+00:00",
           "previous_odds": null
         }
       }
@@ -774,7 +678,7 @@
               "updated_at": "2026-12-04T10:53:10.544212+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:27.550943+00:00",
+          "updated_at": "2026-12-04T12:17:22.635092+00:00",
           "previous_odds": null
         },
         "2": {
@@ -785,7 +689,71 @@
               "updated_at": "2026-12-04T10:53:10.544212+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:27.550943+00:00",
+          "updated_at": "2026-12-04T12:17:22.635092+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "14e8e3b7-01d6-447f-9ca0-d13b46f50144",
+      "event_start": "2026-12-04T14:30:00+00:00",
+      "event_name": "Luciano Carraro - Francisco Crosio",
+      "tournament_name": "UTR Pro Series Tigre",
+      "home_player": "Luciano Carraro",
+      "away_player": "Francisco Crosio",
+      "odds": {
+        "1": {
+          "odds": 1.03,
+          "history": [
+            {
+              "odds": 1.03,
+              "updated_at": "2026-12-04T10:53:11.614217+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:17:47.440335+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 9.25,
+          "history": [
+            {
+              "odds": 9.25,
+              "updated_at": "2026-12-04T10:53:11.614217+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:17:47.440335+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "26b0f0b0-f0ac-4cda-b5b1-51f07907e7c3",
+      "event_start": "2026-12-04T14:30:00+00:00",
+      "event_name": "Valentino De Pellegrin - Noah Folkesson-Doudy",
+      "tournament_name": "UTR Pro Series Tigre",
+      "home_player": "Valentino De Pellegrin",
+      "away_player": "Noah Folkesson-Doudy",
+      "odds": {
+        "1": {
+          "odds": 1.47,
+          "history": [
+            {
+              "odds": 1.47,
+              "updated_at": "2026-12-04T10:53:11.464915+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:17:23.34048+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 2.47,
+          "history": [
+            {
+              "odds": 2.47,
+              "updated_at": "2026-12-04T10:53:11.464915+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:17:23.34048+00:00",
           "previous_odds": null
         }
       }
@@ -806,7 +774,7 @@
               "updated_at": "2026-12-04T10:53:11.78624+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:28.273589+00:00",
+          "updated_at": "2026-12-04T12:17:47.519214+00:00",
           "previous_odds": null
         },
         "2": {
@@ -817,7 +785,7 @@
               "updated_at": "2026-12-04T10:53:11.78624+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:28.273589+00:00",
+          "updated_at": "2026-12-04T12:17:47.519214+00:00",
           "previous_odds": null
         }
       }
@@ -842,7 +810,7 @@
               "updated_at": "2026-12-04T10:53:16.247577+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:31.28595+00:00",
+          "updated_at": "2026-12-04T12:17:50.545481+00:00",
           "previous_odds": 1.8
         },
         "2": {
@@ -857,7 +825,7 @@
               "updated_at": "2026-12-04T10:53:16.247577+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:31.28595+00:00",
+          "updated_at": "2026-12-04T12:17:50.545481+00:00",
           "previous_odds": 1.88
         }
       }
@@ -878,7 +846,7 @@
               "updated_at": "2026-12-04T11:19:47.677313+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:40.718014+00:00",
+          "updated_at": "2026-12-04T12:18:09.958355+00:00",
           "previous_odds": null
         },
         "2": {
@@ -889,7 +857,7 @@
               "updated_at": "2026-12-04T11:19:47.677313+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:40.718014+00:00",
+          "updated_at": "2026-12-04T12:18:09.958355+00:00",
           "previous_odds": null
         }
       }
@@ -910,7 +878,7 @@
               "updated_at": "2026-12-04T10:53:18.023817+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:32.645561+00:00",
+          "updated_at": "2026-12-04T12:17:51.90123+00:00",
           "previous_odds": null
         },
         "2": {
@@ -925,7 +893,7 @@
               "updated_at": "2026-12-04T10:53:18.023817+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:32.645561+00:00",
+          "updated_at": "2026-12-04T12:17:51.90123+00:00",
           "previous_odds": 3
         }
       }
@@ -946,7 +914,7 @@
               "updated_at": "2026-12-04T10:53:19.832331+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:34.061622+00:00",
+          "updated_at": "2026-12-04T12:17:53.152406+00:00",
           "previous_odds": null
         },
         "2": {
@@ -957,7 +925,7 @@
               "updated_at": "2026-12-04T10:53:19.832331+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:34.061622+00:00",
+          "updated_at": "2026-12-04T12:17:53.152406+00:00",
           "previous_odds": null
         }
       }
@@ -978,7 +946,7 @@
               "updated_at": "2026-12-04T11:19:42.63349+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:39.051135+00:00",
+          "updated_at": "2026-12-04T12:17:55.164209+00:00",
           "previous_odds": null
         },
         "2": {
@@ -989,7 +957,7 @@
               "updated_at": "2026-12-04T11:19:42.63349+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:39.051135+00:00",
+          "updated_at": "2026-12-04T12:17:55.164209+00:00",
           "previous_odds": null
         }
       }
@@ -1010,7 +978,7 @@
               "updated_at": "2026-12-04T10:53:13.151316+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:29.071032+00:00",
+          "updated_at": "2026-12-04T12:17:48.454417+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1021,7 +989,7 @@
               "updated_at": "2026-12-04T10:53:13.151316+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:29.071032+00:00",
+          "updated_at": "2026-12-04T12:17:48.454417+00:00",
           "previous_odds": null
         }
       }
@@ -1042,7 +1010,7 @@
               "updated_at": "2026-12-04T10:53:14.418545+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:29.903242+00:00",
+          "updated_at": "2026-12-04T12:17:49.283753+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1053,7 +1021,7 @@
               "updated_at": "2026-12-04T10:53:14.418545+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:29.903242+00:00",
+          "updated_at": "2026-12-04T12:17:49.283753+00:00",
           "previous_odds": null
         }
       }
@@ -1074,7 +1042,7 @@
               "updated_at": "2026-12-04T11:19:47.201308+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:40.354492+00:00",
+          "updated_at": "2026-12-04T12:17:56.101288+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1085,7 +1053,7 @@
               "updated_at": "2026-12-04T11:19:47.201308+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:40.354492+00:00",
+          "updated_at": "2026-12-04T12:17:56.101288+00:00",
           "previous_odds": null
         }
       }
@@ -1110,7 +1078,7 @@
               "updated_at": "2026-12-04T11:19:48.103119+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:41.097943+00:00",
+          "updated_at": "2026-12-04T12:18:10.245607+00:00",
           "previous_odds": 6.25
         },
         "2": {
@@ -1121,7 +1089,7 @@
               "updated_at": "2026-12-04T11:19:48.103119+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:41.097943+00:00",
+          "updated_at": "2026-12-04T12:18:10.245607+00:00",
           "previous_odds": null
         }
       }
@@ -1142,7 +1110,7 @@
               "updated_at": "2026-12-04T11:19:41.098212+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:34.688933+00:00",
+          "updated_at": "2026-12-04T12:17:53.821601+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1153,71 +1121,7 @@
               "updated_at": "2026-12-04T11:19:41.098212+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:34.688933+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "64dd92b6-7c43-4698-bc1e-4f2201c26235",
-      "event_start": "2026-12-04T15:05:00+00:00",
-      "event_name": "Jule Niemeier - Arantxa Rus",
-      "tournament_name": "ITF Kobiety - Punta Cana - korty ziemne",
-      "home_player": "Jule Niemeier",
-      "away_player": "Arantxa Rus",
-      "odds": {
-        "1": {
-          "odds": 3,
-          "history": [
-            {
-              "odds": 3,
-              "updated_at": "2026-12-04T11:19:48.6799+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:41.839941+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.33,
-          "history": [
-            {
-              "odds": 1.33,
-              "updated_at": "2026-12-04T11:19:48.6799+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:41.839941+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "89a764f0-aad1-4dc6-a8bd-c3dd81e6e461",
-      "event_start": "2026-12-04T15:05:00+00:00",
-      "event_name": "Andre Seydina - Luis Felipe Miguel",
-      "tournament_name": "ITF Mężczyźni - Tallahassee - Kort twardy",
-      "home_player": "Andre Seydina",
-      "away_player": "Luis Felipe Miguel",
-      "odds": {
-        "1": {
-          "odds": 2.8,
-          "history": [
-            {
-              "odds": 2.8,
-              "updated_at": "2026-12-04T11:19:49.935378+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:42.747481+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.38,
-          "history": [
-            {
-              "odds": 1.38,
-              "updated_at": "2026-12-04T11:19:49.935378+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:42.747481+00:00",
+          "updated_at": "2026-12-04T12:17:53.821601+00:00",
           "previous_odds": null
         }
       }
@@ -1255,6 +1159,70 @@
       }
     },
     {
+      "event_id": "64dd92b6-7c43-4698-bc1e-4f2201c26235",
+      "event_start": "2026-12-04T15:05:00+00:00",
+      "event_name": "Jule Niemeier - Arantxa Rus",
+      "tournament_name": "ITF Kobiety - Punta Cana - korty ziemne",
+      "home_player": "Jule Niemeier",
+      "away_player": "Arantxa Rus",
+      "odds": {
+        "1": {
+          "odds": 3,
+          "history": [
+            {
+              "odds": 3,
+              "updated_at": "2026-12-04T11:19:48.6799+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:10.789382+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.33,
+          "history": [
+            {
+              "odds": 1.33,
+              "updated_at": "2026-12-04T11:19:48.6799+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:10.789382+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "89a764f0-aad1-4dc6-a8bd-c3dd81e6e461",
+      "event_start": "2026-12-04T15:05:00+00:00",
+      "event_name": "Andre Seydina - Luis Felipe Miguel",
+      "tournament_name": "ITF Mężczyźni - Tallahassee - Kort twardy",
+      "home_player": "Andre Seydina",
+      "away_player": "Luis Felipe Miguel",
+      "odds": {
+        "1": {
+          "odds": 2.8,
+          "history": [
+            {
+              "odds": 2.8,
+              "updated_at": "2026-12-04T11:19:49.935378+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:11.597477+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.38,
+          "history": [
+            {
+              "odds": 1.38,
+              "updated_at": "2026-12-04T11:19:49.935378+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:11.597477+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
       "event_id": "83b4a442-a51c-4eb4-9a4a-f99429b00fb0",
       "event_start": "2026-12-04T15:30:00+00:00",
       "event_name": "Shihomi Li Xuan Leong - Marta Mariia Makarova",
@@ -1270,7 +1238,7 @@
               "updated_at": "2026-12-04T11:19:51.297278+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:44.179437+00:00",
+          "updated_at": "2026-12-04T12:18:12.679999+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1281,39 +1249,7 @@
               "updated_at": "2026-12-04T11:19:51.297278+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:44.179437+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "24069df7-cf01-401c-9fe6-720da6311512",
-      "event_start": "2026-12-04T15:30:00+00:00",
-      "event_name": "Valeriia Krokhotina - Jaquelyn Ogunwale",
-      "tournament_name": "UTR Pro Tennis Series Miami - Women",
-      "home_player": "Valeriia Krokhotina",
-      "away_player": "Jaquelyn Ogunwale",
-      "odds": {
-        "1": {
-          "odds": 2.17,
-          "history": [
-            {
-              "odds": 2.17,
-              "updated_at": "2026-12-04T11:19:51.480372+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:44.023078+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.6,
-          "history": [
-            {
-              "odds": 1.6,
-              "updated_at": "2026-12-04T11:19:51.480372+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:44.023078+00:00",
+          "updated_at": "2026-12-04T12:18:12.679999+00:00",
           "previous_odds": null
         }
       }
@@ -1334,7 +1270,7 @@
               "updated_at": "2026-12-04T11:19:51.151672+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:43.857213+00:00",
+          "updated_at": "2026-12-04T12:18:12.427423+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1345,7 +1281,39 @@
               "updated_at": "2026-12-04T11:19:51.151672+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:43.857213+00:00",
+          "updated_at": "2026-12-04T12:18:12.427423+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "24069df7-cf01-401c-9fe6-720da6311512",
+      "event_start": "2026-12-04T15:30:00+00:00",
+      "event_name": "Valeriia Krokhotina - Jaquelyn Ogunwale",
+      "tournament_name": "UTR Pro Tennis Series Miami - Women",
+      "home_player": "Valeriia Krokhotina",
+      "away_player": "Jaquelyn Ogunwale",
+      "odds": {
+        "1": {
+          "odds": 2.17,
+          "history": [
+            {
+              "odds": 2.17,
+              "updated_at": "2026-12-04T11:19:51.480372+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:12.55909+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.6,
+          "history": [
+            {
+              "odds": 1.6,
+              "updated_at": "2026-12-04T11:19:51.480372+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:12.55909+00:00",
           "previous_odds": null
         }
       }
@@ -1366,7 +1334,7 @@
               "updated_at": "2026-12-04T11:19:51.631882+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:44.320248+00:00",
+          "updated_at": "2026-12-04T12:18:12.801458+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1377,39 +1345,7 @@
               "updated_at": "2026-12-04T11:19:51.631882+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:44.320248+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "59888183-7d97-4c81-8e89-d5c12464e80c",
-      "event_start": "2026-12-04T16:00:00+00:00",
-      "event_name": "Lorenzo Gagliardo - Valentin Guadagno",
-      "tournament_name": "ITF Mężczyźni - Santa Cruz - korty ziemne",
-      "home_player": "Lorenzo Gagliardo",
-      "away_player": "Valentin Guadagno",
-      "odds": {
-        "1": {
-          "odds": 1.02,
-          "history": [
-            {
-              "odds": 1.02,
-              "updated_at": "2026-12-04T11:20:02.5235+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:58.056542+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 10.5,
-          "history": [
-            {
-              "odds": 10.5,
-              "updated_at": "2026-12-04T11:20:02.5235+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:58.056542+00:00",
+          "updated_at": "2026-12-04T12:18:12.801458+00:00",
           "previous_odds": null
         }
       }
@@ -1430,7 +1366,7 @@
               "updated_at": "2026-12-04T11:20:01.229228+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:56.088189+00:00",
+          "updated_at": "2026-12-04T12:18:21.223818+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1441,39 +1377,7 @@
               "updated_at": "2026-12-04T11:20:01.229228+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:56.088189+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "0dfcdb63-3514-44b5-b65d-76ba51d7e611",
-      "event_start": "2026-12-04T16:00:00+00:00",
-      "event_name": "Tristan McCormick - Garrett Johns",
-      "tournament_name": "WTT Men - Port St. Lucie - Clay",
-      "home_player": "Tristan McCormick",
-      "away_player": "Garrett Johns",
-      "odds": {
-        "1": {
-          "odds": 3.65,
-          "history": [
-            {
-              "odds": 3.65,
-              "updated_at": "2026-12-04T11:19:54.884592+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:50.052807+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.25,
-          "history": [
-            {
-              "odds": 1.25,
-              "updated_at": "2026-12-04T11:19:54.884592+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:50.052807+00:00",
+          "updated_at": "2026-12-04T12:18:21.223818+00:00",
           "previous_odds": null
         }
       }
@@ -1494,7 +1398,7 @@
               "updated_at": "2026-12-04T11:19:55.961624+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:51.255792+00:00",
+          "updated_at": "2026-12-04T12:18:13.727707+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1505,8 +1409,48 @@
               "updated_at": "2026-12-04T11:19:55.961624+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:51.255792+00:00",
+          "updated_at": "2026-12-04T12:18:13.727707+00:00",
           "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "59888183-7d97-4c81-8e89-d5c12464e80c",
+      "event_start": "2026-12-04T16:00:00+00:00",
+      "event_name": "Lorenzo Gagliardo - Valentin Guadagno",
+      "tournament_name": "ITF Mężczyźni - Santa Cruz - korty ziemne",
+      "home_player": "Lorenzo Gagliardo",
+      "away_player": "Valentin Guadagno",
+      "odds": {
+        "1": {
+          "odds": 1.01,
+          "history": [
+            {
+              "odds": 1.01,
+              "updated_at": "2026-12-04T12:18:22.854122+00:00"
+            },
+            {
+              "odds": 1.02,
+              "updated_at": "2026-12-04T11:20:02.5235+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:22.854122+00:00",
+          "previous_odds": 1.02
+        },
+        "2": {
+          "odds": 11,
+          "history": [
+            {
+              "odds": 11,
+              "updated_at": "2026-12-04T12:18:22.854122+00:00"
+            },
+            {
+              "odds": 10.5,
+              "updated_at": "2026-12-04T11:20:02.5235+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:22.854122+00:00",
+          "previous_odds": 10.5
         }
       }
     },
@@ -1530,7 +1474,7 @@
               "updated_at": "2026-12-04T11:19:59.755433+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:54.895028+00:00",
+          "updated_at": "2026-12-04T12:18:20.164261+00:00",
           "previous_odds": 1.65
         },
         "2": {
@@ -1541,7 +1485,7 @@
               "updated_at": "2026-12-04T11:19:59.755433+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:54.895028+00:00",
+          "updated_at": "2026-12-04T12:18:20.164261+00:00",
           "previous_odds": null
         }
       }
@@ -1562,7 +1506,7 @@
               "updated_at": "2026-12-04T11:19:56.892148+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:52.158564+00:00",
+          "updated_at": "2026-12-04T12:18:17.878146+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1573,7 +1517,7 @@
               "updated_at": "2026-12-04T11:19:56.892148+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:52.158564+00:00",
+          "updated_at": "2026-12-04T12:18:17.878146+00:00",
           "previous_odds": null
         }
       }
@@ -1594,7 +1538,7 @@
               "updated_at": "2026-12-04T11:19:58.514258+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:53.729121+00:00",
+          "updated_at": "2026-12-04T12:18:19.122957+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1605,39 +1549,7 @@
               "updated_at": "2026-12-04T11:19:58.514258+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:53.729121+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "bd733c13-806a-4f00-9896-56927817334b",
-      "event_start": "2026-12-04T16:00:00+00:00",
-      "event_name": "Mariella Thamm - Arina Bulatova",
-      "tournament_name": "ITF Women - Boca Raton - Clay",
-      "home_player": "Mariella Thamm",
-      "away_player": "Arina Bulatova",
-      "odds": {
-        "1": {
-          "odds": 1.06,
-          "history": [
-            {
-              "odds": 1.06,
-              "updated_at": "2026-12-04T11:19:56.421251+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:51.691429+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 7.25,
-          "history": [
-            {
-              "odds": 7.25,
-              "updated_at": "2026-12-04T11:19:56.421251+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:51.691429+00:00",
+          "updated_at": "2026-12-04T12:18:19.122957+00:00",
           "previous_odds": null
         }
       }
@@ -1658,7 +1570,7 @@
               "updated_at": "2026-12-04T11:20:14.996831+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:56.835963+00:00",
+          "updated_at": "2026-12-04T12:18:21.890872+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1669,7 +1581,71 @@
               "updated_at": "2026-12-04T11:20:14.996831+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:05:56.835963+00:00",
+          "updated_at": "2026-12-04T12:18:21.890872+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "bd733c13-806a-4f00-9896-56927817334b",
+      "event_start": "2026-12-04T16:00:00+00:00",
+      "event_name": "Mariella Thamm - Arina Bulatova",
+      "tournament_name": "ITF Women - Boca Raton - Clay",
+      "home_player": "Mariella Thamm",
+      "away_player": "Arina Bulatova",
+      "odds": {
+        "1": {
+          "odds": 1.06,
+          "history": [
+            {
+              "odds": 1.06,
+              "updated_at": "2026-12-04T11:19:56.421251+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:17.500077+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 7.25,
+          "history": [
+            {
+              "odds": 7.25,
+              "updated_at": "2026-12-04T11:19:56.421251+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:17.500077+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "0dfcdb63-3514-44b5-b65d-76ba51d7e611",
+      "event_start": "2026-12-04T16:00:00+00:00",
+      "event_name": "Tristan McCormick - Garrett Johns",
+      "tournament_name": "WTT Men - Port St. Lucie - Clay",
+      "home_player": "Tristan McCormick",
+      "away_player": "Garrett Johns",
+      "odds": {
+        "1": {
+          "odds": 3.65,
+          "history": [
+            {
+              "odds": 3.65,
+              "updated_at": "2026-12-04T11:19:54.884592+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:12.915842+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.25,
+          "history": [
+            {
+              "odds": 1.25,
+              "updated_at": "2026-12-04T11:19:54.884592+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:12.915842+00:00",
           "previous_odds": null
         }
       }
@@ -1694,7 +1670,7 @@
               "updated_at": "2026-12-04T11:20:09.733559+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:03.110278+00:00",
+          "updated_at": "2026-12-04T12:18:42.962549+00:00",
           "previous_odds": 1.42
         },
         "2": {
@@ -1709,8 +1685,72 @@
               "updated_at": "2026-12-04T11:20:09.733559+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:03.110278+00:00",
+          "updated_at": "2026-12-04T12:18:42.962549+00:00",
           "previous_odds": 2.65
+        }
+      }
+    },
+    {
+      "event_id": "c5a17155-6682-4d62-944e-3e22dd07bc70",
+      "event_start": "2026-12-04T16:05:00+00:00",
+      "event_name": "Tadeo Meneo - Nicolas Jara Lozano",
+      "tournament_name": "UTR Pro Series Tigre",
+      "home_player": "Tadeo Meneo",
+      "away_player": "Nicolas Jara Lozano",
+      "odds": {
+        "1": {
+          "odds": 5.05,
+          "history": [
+            {
+              "odds": 5.05,
+              "updated_at": "2026-12-04T11:20:03.122963+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:23.23243+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.13,
+          "history": [
+            {
+              "odds": 1.13,
+              "updated_at": "2026-12-04T11:20:03.122963+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:23.23243+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "22c4b0b4-4246-41f9-bdfa-5ab04a822abf",
+      "event_start": "2026-12-04T16:05:00+00:00",
+      "event_name": "Manuel Lanteri - Luciano Doria",
+      "tournament_name": "UTR Pro Series Tigre",
+      "home_player": "Manuel Lanteri",
+      "away_player": "Luciano Doria",
+      "odds": {
+        "1": {
+          "odds": 6.5,
+          "history": [
+            {
+              "odds": 6.5,
+              "updated_at": "2026-12-04T11:46:58.730933+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:24.287898+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.08,
+          "history": [
+            {
+              "odds": 1.08,
+              "updated_at": "2026-12-04T11:46:58.730933+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:24.287898+00:00",
+          "previous_odds": null
         }
       }
     },
@@ -1734,7 +1774,7 @@
               "updated_at": "2026-12-04T11:20:03.341122+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:01.702898+00:00",
+          "updated_at": "2026-12-04T12:18:23.350158+00:00",
           "previous_odds": 2
         },
         "2": {
@@ -1745,103 +1785,7 @@
               "updated_at": "2026-12-04T11:20:03.341122+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:01.702898+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "22c4b0b4-4246-41f9-bdfa-5ab04a822abf",
-      "event_start": "2026-12-04T16:05:00+00:00",
-      "event_name": "Manuel Lanteri - Luciano Doria",
-      "tournament_name": "UTR Pro Series Tigre",
-      "home_player": "Manuel Lanteri",
-      "away_player": "Luciano Doria",
-      "odds": {
-        "1": {
-          "odds": 6.5,
-          "history": [
-            {
-              "odds": 6.5,
-              "updated_at": "2026-12-04T11:46:58.730933+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:03.000557+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.08,
-          "history": [
-            {
-              "odds": 1.08,
-              "updated_at": "2026-12-04T11:46:58.730933+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:03.000557+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "c5a17155-6682-4d62-944e-3e22dd07bc70",
-      "event_start": "2026-12-04T16:05:00+00:00",
-      "event_name": "Tadeo Meneo - Nicolas Jara Lozano",
-      "tournament_name": "UTR Pro Series Tigre",
-      "home_player": "Tadeo Meneo",
-      "away_player": "Nicolas Jara Lozano",
-      "odds": {
-        "1": {
-          "odds": 5.05,
-          "history": [
-            {
-              "odds": 5.05,
-              "updated_at": "2026-12-04T11:20:03.122963+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:58.523458+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.13,
-          "history": [
-            {
-              "odds": 1.13,
-              "updated_at": "2026-12-04T11:20:03.122963+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:05:58.523458+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "e267b5c1-8f45-4c12-9d33-7764e5457ee2",
-      "event_start": "2026-12-04T16:30:00+00:00",
-      "event_name": "Heydi Doldan - Merlina Sarno",
-      "tournament_name": "UTR Pro Series Tigre - Women",
-      "home_player": "Heydi Doldan",
-      "away_player": "Merlina Sarno",
-      "odds": {
-        "1": {
-          "odds": 1.82,
-          "history": [
-            {
-              "odds": 1.82,
-              "updated_at": "2026-12-04T11:20:10.90181+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:04.396572+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.88,
-          "history": [
-            {
-              "odds": 1.88,
-              "updated_at": "2026-12-04T11:20:10.90181+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:04.396572+00:00",
+          "updated_at": "2026-12-04T12:18:23.350158+00:00",
           "previous_odds": null
         }
       }
@@ -1862,7 +1806,7 @@
               "updated_at": "2026-12-04T11:20:12.536679+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:05.89674+00:00",
+          "updated_at": "2026-12-04T12:18:44.752654+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1873,7 +1817,7 @@
               "updated_at": "2026-12-04T11:20:12.536679+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:05.89674+00:00",
+          "updated_at": "2026-12-04T12:18:44.752654+00:00",
           "previous_odds": null
         }
       }
@@ -1894,7 +1838,7 @@
               "updated_at": "2026-12-04T11:20:11.004763+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:04.505479+00:00",
+          "updated_at": "2026-12-04T12:18:43.859241+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1905,7 +1849,7 @@
               "updated_at": "2026-12-04T11:20:11.004763+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:04.505479+00:00",
+          "updated_at": "2026-12-04T12:18:43.859241+00:00",
           "previous_odds": null
         }
       }
@@ -1926,7 +1870,7 @@
               "updated_at": "2026-12-04T11:20:10.802845+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:04.297753+00:00",
+          "updated_at": "2026-12-04T12:18:43.697949+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1937,7 +1881,39 @@
               "updated_at": "2026-12-04T11:20:10.802845+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:04.297753+00:00",
+          "updated_at": "2026-12-04T12:18:43.697949+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "e267b5c1-8f45-4c12-9d33-7764e5457ee2",
+      "event_start": "2026-12-04T16:30:00+00:00",
+      "event_name": "Heydi Doldan - Merlina Sarno",
+      "tournament_name": "UTR Pro Series Tigre - Women",
+      "home_player": "Heydi Doldan",
+      "away_player": "Merlina Sarno",
+      "odds": {
+        "1": {
+          "odds": 1.82,
+          "history": [
+            {
+              "odds": 1.82,
+              "updated_at": "2026-12-04T11:20:10.90181+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:43.785759+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.88,
+          "history": [
+            {
+              "odds": 1.88,
+              "updated_at": "2026-12-04T11:20:10.90181+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:43.785759+00:00",
           "previous_odds": null
         }
       }
@@ -1958,7 +1934,7 @@
               "updated_at": "2026-12-04T11:20:14.197329+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:07.484801+00:00",
+          "updated_at": "2026-12-04T12:18:45.924085+00:00",
           "previous_odds": null
         },
         "2": {
@@ -1969,175 +1945,39 @@
               "updated_at": "2026-12-04T11:20:14.197329+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:07.484801+00:00",
+          "updated_at": "2026-12-04T12:18:45.924085+00:00",
           "previous_odds": null
         }
       }
     },
     {
-      "event_id": "12db7880-aa9e-4921-8bb6-ad8267611d71",
+      "event_id": "779ebc77-6eeb-4e68-87a9-d6db812b1bca",
       "event_start": "2026-12-04T17:00:00+00:00",
-      "event_name": "William McEwan - Colson Wells",
-      "tournament_name": "UTR Pro Tennis Series Miami",
-      "home_player": "William McEwan",
-      "away_player": "Colson Wells",
+      "event_name": "Bruno Kuzuhara - Jamie Mackenzie",
+      "tournament_name": "WTT Men - Port St. Lucie - Clay",
+      "home_player": "Bruno Kuzuhara",
+      "away_player": "Jamie Mackenzie",
       "odds": {
         "1": {
-          "odds": 2.35,
+          "odds": 2.1,
           "history": [
             {
-              "odds": 2.35,
-              "updated_at": "2026-12-04T11:20:22.339077+00:00"
+              "odds": 2.1,
+              "updated_at": "2026-12-04T11:47:06.351088+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:15.027039+00:00",
+          "updated_at": "2026-12-04T12:18:50.566662+00:00",
           "previous_odds": null
         },
         "2": {
-          "odds": 1.52,
+          "odds": 1.65,
           "history": [
             {
-              "odds": 1.52,
-              "updated_at": "2026-12-04T11:20:22.339077+00:00"
+              "odds": 1.65,
+              "updated_at": "2026-12-04T11:47:06.351088+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:15.027039+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "9718d27a-0c0e-4742-948b-ef72752e5e69",
-      "event_start": "2026-12-04T17:00:00+00:00",
-      "event_name": "Atakan Karahan - Richard Biagiotti",
-      "tournament_name": "UTR Pro Series Winston-Salem",
-      "home_player": "Atakan Karahan",
-      "away_player": "Richard Biagiotti",
-      "odds": {
-        "1": {
-          "odds": 1.77,
-          "history": [
-            {
-              "odds": 1.77,
-              "updated_at": "2026-12-04T11:20:22.668896+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:15.268677+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.92,
-          "history": [
-            {
-              "odds": 1.92,
-              "updated_at": "2026-12-04T11:20:22.668896+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:15.268677+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "6baf0da3-914c-4b21-9652-fb37f6e8f251",
-      "event_start": "2026-12-04T17:00:00+00:00",
-      "event_name": "Azariah Rusher - Mallory Richard",
-      "tournament_name": "UTR Pro Tennis Series Miami",
-      "home_player": "Azariah Rusher",
-      "away_player": "Mallory Richard",
-      "odds": {
-        "1": {
-          "odds": 1.25,
-          "history": [
-            {
-              "odds": 1.25,
-              "updated_at": "2026-12-04T12:06:15.142547+00:00"
-            },
-            {
-              "odds": 1.33,
-              "updated_at": "2026-12-04T11:20:22.513322+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:15.142547+00:00",
-          "previous_odds": 1.33
-        },
-        "2": {
-          "odds": 3.5,
-          "history": [
-            {
-              "odds": 3.5,
-              "updated_at": "2026-12-04T12:06:15.142547+00:00"
-            },
-            {
-              "odds": 3,
-              "updated_at": "2026-12-04T11:20:22.513322+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:15.142547+00:00",
-          "previous_odds": 3
-        }
-      }
-    },
-    {
-      "event_id": "3982d36d-110a-422a-ba36-0f22819d5bcb",
-      "event_start": "2026-12-04T17:00:00+00:00",
-      "event_name": "Esther Lovato - Ekua Youri",
-      "tournament_name": "UTR Pro Tennis Series Miami - Women",
-      "home_player": "Esther Lovato",
-      "away_player": "Ekua Youri",
-      "odds": {
-        "1": {
-          "odds": 5.75,
-          "history": [
-            {
-              "odds": 5.75,
-              "updated_at": "2026-12-04T11:20:16.363868+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:12.559277+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.1,
-          "history": [
-            {
-              "odds": 1.1,
-              "updated_at": "2026-12-04T11:20:16.363868+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:12.559277+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "e6bdbf41-21f7-4056-9e8a-331778a15c4a",
-      "event_start": "2026-12-04T17:00:00+00:00",
-      "event_name": "Vladyslav Orlov - Joao Pedro Didoni Bonini",
-      "tournament_name": "ITF Men - Barueri - Hard",
-      "home_player": "Vladyslav Orlov",
-      "away_player": "Joao Pedro Didoni Bonini",
-      "odds": {
-        "1": {
-          "odds": 1.35,
-          "history": [
-            {
-              "odds": 1.35,
-              "updated_at": "2026-12-04T11:20:22.827859+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:08.542459+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 2.9,
-          "history": [
-            {
-              "odds": 2.9,
-              "updated_at": "2026-12-04T11:20:22.827859+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:08.542459+00:00",
+          "updated_at": "2026-12-04T12:18:50.566662+00:00",
           "previous_odds": null
         }
       }
@@ -2158,7 +1998,7 @@
               "updated_at": "2026-12-04T11:20:16.466828+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:12.666358+00:00",
+          "updated_at": "2026-12-04T12:18:47.390866+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2169,7 +2009,135 @@
               "updated_at": "2026-12-04T11:20:16.466828+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:12.666358+00:00",
+          "updated_at": "2026-12-04T12:18:47.390866+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "25d72266-16bb-42ae-8874-b58398064be9",
+      "event_start": "2026-12-04T17:00:00+00:00",
+      "event_name": "Azuna Ichioka - Anna Perelman",
+      "tournament_name": "UTR Pro Tennis Series Miami - Women",
+      "home_player": "Azuna Ichioka",
+      "away_player": "Anna Perelman",
+      "odds": {
+        "1": {
+          "odds": 1.8,
+          "history": [
+            {
+              "odds": 1.8,
+              "updated_at": "2026-12-04T11:20:16.222751+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:46.507986+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.9,
+          "history": [
+            {
+              "odds": 1.9,
+              "updated_at": "2026-12-04T11:20:16.222751+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:46.507986+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "12db7880-aa9e-4921-8bb6-ad8267611d71",
+      "event_start": "2026-12-04T17:00:00+00:00",
+      "event_name": "William McEwan - Colson Wells",
+      "tournament_name": "UTR Pro Tennis Series Miami",
+      "home_player": "William McEwan",
+      "away_player": "Colson Wells",
+      "odds": {
+        "1": {
+          "odds": 2.35,
+          "history": [
+            {
+              "odds": 2.35,
+              "updated_at": "2026-12-04T11:20:22.339077+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:53.205167+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.52,
+          "history": [
+            {
+              "odds": 1.52,
+              "updated_at": "2026-12-04T11:20:22.339077+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:53.205167+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "9718d27a-0c0e-4742-948b-ef72752e5e69",
+      "event_start": "2026-12-04T17:00:00+00:00",
+      "event_name": "Atakan Karahan - Richard Biagiotti",
+      "tournament_name": "UTR Pro Series Winston-Salem",
+      "home_player": "Atakan Karahan",
+      "away_player": "Richard Biagiotti",
+      "odds": {
+        "1": {
+          "odds": 1.77,
+          "history": [
+            {
+              "odds": 1.77,
+              "updated_at": "2026-12-04T11:20:22.668896+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:53.507474+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.92,
+          "history": [
+            {
+              "odds": 1.92,
+              "updated_at": "2026-12-04T11:20:22.668896+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:53.507474+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "e6bdbf41-21f7-4056-9e8a-331778a15c4a",
+      "event_start": "2026-12-04T17:00:00+00:00",
+      "event_name": "Vladyslav Orlov - Joao Pedro Didoni Bonini",
+      "tournament_name": "ITF Men - Barueri - Hard",
+      "home_player": "Vladyslav Orlov",
+      "away_player": "Joao Pedro Didoni Bonini",
+      "odds": {
+        "1": {
+          "odds": 1.35,
+          "history": [
+            {
+              "odds": 1.35,
+              "updated_at": "2026-12-04T11:20:22.827859+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:46.619157+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 2.9,
+          "history": [
+            {
+              "odds": 2.9,
+              "updated_at": "2026-12-04T11:20:22.827859+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:46.619157+00:00",
           "previous_odds": null
         }
       }
@@ -2190,7 +2158,7 @@
               "updated_at": "2026-12-04T11:20:22.172985+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:14.907866+00:00",
+          "updated_at": "2026-12-04T12:18:53.064328+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2205,39 +2173,87 @@
               "updated_at": "2026-12-04T11:20:22.172985+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:14.907866+00:00",
+          "updated_at": "2026-12-04T12:18:53.064328+00:00",
           "previous_odds": 4.5
         }
       }
     },
     {
-      "event_id": "779ebc77-6eeb-4e68-87a9-d6db812b1bca",
+      "event_id": "6baf0da3-914c-4b21-9652-fb37f6e8f251",
       "event_start": "2026-12-04T17:00:00+00:00",
-      "event_name": "Bruno Kuzuhara - Jamie Mackenzie",
-      "tournament_name": "WTT Men - Port St. Lucie - Clay",
-      "home_player": "Bruno Kuzuhara",
-      "away_player": "Jamie Mackenzie",
+      "event_name": "Azariah Rusher - Mallory Richard",
+      "tournament_name": "UTR Pro Tennis Series Miami",
+      "home_player": "Azariah Rusher",
+      "away_player": "Mallory Richard",
       "odds": {
         "1": {
-          "odds": 2.1,
+          "odds": 1.22,
           "history": [
             {
-              "odds": 2.1,
-              "updated_at": "2026-12-04T11:47:06.351088+00:00"
+              "odds": 1.22,
+              "updated_at": "2026-12-04T12:18:53.343986+00:00"
+            },
+            {
+              "odds": 1.25,
+              "updated_at": "2026-12-04T12:06:15.142547+00:00"
+            },
+            {
+              "odds": 1.33,
+              "updated_at": "2026-12-04T11:20:22.513322+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:12.790629+00:00",
+          "updated_at": "2026-12-04T12:18:53.343986+00:00",
+          "previous_odds": 1.25
+        },
+        "2": {
+          "odds": 3.85,
+          "history": [
+            {
+              "odds": 3.85,
+              "updated_at": "2026-12-04T12:18:53.343986+00:00"
+            },
+            {
+              "odds": 3.5,
+              "updated_at": "2026-12-04T12:06:15.142547+00:00"
+            },
+            {
+              "odds": 3,
+              "updated_at": "2026-12-04T11:20:22.513322+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:53.343986+00:00",
+          "previous_odds": 3.5
+        }
+      }
+    },
+    {
+      "event_id": "3982d36d-110a-422a-ba36-0f22819d5bcb",
+      "event_start": "2026-12-04T17:00:00+00:00",
+      "event_name": "Esther Lovato - Ekua Youri",
+      "tournament_name": "UTR Pro Tennis Series Miami - Women",
+      "home_player": "Esther Lovato",
+      "away_player": "Ekua Youri",
+      "odds": {
+        "1": {
+          "odds": 5.75,
+          "history": [
+            {
+              "odds": 5.75,
+              "updated_at": "2026-12-04T11:20:16.363868+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:18:47.314835+00:00",
           "previous_odds": null
         },
         "2": {
-          "odds": 1.65,
+          "odds": 1.1,
           "history": [
             {
-              "odds": 1.65,
-              "updated_at": "2026-12-04T11:47:06.351088+00:00"
+              "odds": 1.1,
+              "updated_at": "2026-12-04T11:20:16.363868+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:12.790629+00:00",
+          "updated_at": "2026-12-04T12:18:47.314835+00:00",
           "previous_odds": null
         }
       }
@@ -2262,7 +2278,7 @@
               "updated_at": "2026-12-04T11:20:20.561401+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:13.760086+00:00",
+          "updated_at": "2026-12-04T12:18:51.791084+00:00",
           "previous_odds": 1.88
         },
         "2": {
@@ -2277,72 +2293,8 @@
               "updated_at": "2026-12-04T11:20:20.561401+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:13.760086+00:00",
+          "updated_at": "2026-12-04T12:18:51.791084+00:00",
           "previous_odds": 1.82
-        }
-      }
-    },
-    {
-      "event_id": "25d72266-16bb-42ae-8874-b58398064be9",
-      "event_start": "2026-12-04T17:00:00+00:00",
-      "event_name": "Azuna Ichioka - Anna Perelman",
-      "tournament_name": "UTR Pro Tennis Series Miami - Women",
-      "home_player": "Azuna Ichioka",
-      "away_player": "Anna Perelman",
-      "odds": {
-        "1": {
-          "odds": 1.8,
-          "history": [
-            {
-              "odds": 1.8,
-              "updated_at": "2026-12-04T11:20:16.222751+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:08.397012+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.9,
-          "history": [
-            {
-              "odds": 1.9,
-              "updated_at": "2026-12-04T11:20:16.222751+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:08.397012+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "04e660fe-97d9-44f3-bced-7e37e7ee9a40",
-      "event_start": "2026-12-04T17:30:00+00:00",
-      "event_name": "Fantino Alberca De Las Casas - Agustin Eduardo Cuellar Lorberg",
-      "tournament_name": "ITF Mężczyźni - Santa Cruz - korty ziemne",
-      "home_player": "Fantino Alberca De Las Casas",
-      "away_player": "Agustin Eduardo Cuellar Lorberg",
-      "odds": {
-        "1": {
-          "odds": 8.25,
-          "history": [
-            {
-              "odds": 8.25,
-              "updated_at": "2026-12-04T11:20:23.948817+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:15.384276+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.04,
-          "history": [
-            {
-              "odds": 1.04,
-              "updated_at": "2026-12-04T11:20:23.948817+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:15.384276+00:00",
-          "previous_odds": null
         }
       }
     },
@@ -2366,7 +2318,7 @@
               "updated_at": "2026-12-04T11:20:26.261059+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:21.474162+00:00",
+          "updated_at": "2026-12-04T12:18:55.923039+00:00",
           "previous_odds": 1.5
         },
         "2": {
@@ -2381,7 +2333,7 @@
               "updated_at": "2026-12-04T11:20:26.261059+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:21.474162+00:00",
+          "updated_at": "2026-12-04T12:18:55.923039+00:00",
           "previous_odds": 2.4
         }
       }
@@ -2402,7 +2354,7 @@
               "updated_at": "2026-12-04T11:20:24.494699+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:20.071004+00:00",
+          "updated_at": "2026-12-04T12:18:54.367142+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2413,7 +2365,7 @@
               "updated_at": "2026-12-04T11:20:24.494699+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:20.071004+00:00",
+          "updated_at": "2026-12-04T12:18:54.367142+00:00",
           "previous_odds": null
         }
       }
@@ -2434,7 +2386,7 @@
               "updated_at": "2026-12-04T11:20:28.574295+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:23.276151+00:00",
+          "updated_at": "2026-12-04T12:18:57.606517+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2445,39 +2397,43 @@
               "updated_at": "2026-12-04T11:20:28.574295+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:23.276151+00:00",
+          "updated_at": "2026-12-04T12:18:57.606517+00:00",
           "previous_odds": null
         }
       }
     },
     {
-      "event_id": "96d633f1-65ed-411d-9d86-7b28acf1217f",
-      "event_start": "2026-12-04T18:00:00+00:00",
-      "event_name": "Yuliana Lizarazo - Annabelle Xu",
-      "tournament_name": "ITF Women - Lima - Clay",
-      "home_player": "Yuliana Lizarazo",
-      "away_player": "Annabelle Xu",
+      "event_id": "04e660fe-97d9-44f3-bced-7e37e7ee9a40",
+      "event_start": "2026-12-04T17:30:00+00:00",
+      "event_name": "Fantino Alberca De Las Casas - Agustin Eduardo Cuellar Lorberg",
+      "tournament_name": "ITF Mężczyźni - Santa Cruz - korty ziemne",
+      "home_player": "Fantino Alberca De Las Casas",
+      "away_player": "Agustin Eduardo Cuellar Lorberg",
       "odds": {
         "1": {
-          "odds": 1.5,
+          "odds": 8.5,
           "history": [
             {
-              "odds": 1.5,
-              "updated_at": "2026-12-04T11:20:33.674413+00:00"
+              "odds": 8.5,
+              "updated_at": "2026-12-04T12:18:53.63708+00:00"
+            },
+            {
+              "odds": 8.25,
+              "updated_at": "2026-12-04T11:20:23.948817+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:25.197588+00:00",
-          "previous_odds": null
+          "updated_at": "2026-12-04T12:18:53.63708+00:00",
+          "previous_odds": 8.25
         },
         "2": {
-          "odds": 2.4,
+          "odds": 1.04,
           "history": [
             {
-              "odds": 2.4,
-              "updated_at": "2026-12-04T11:20:33.674413+00:00"
+              "odds": 1.04,
+              "updated_at": "2026-12-04T11:20:23.948817+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:25.197588+00:00",
+          "updated_at": "2026-12-04T12:18:53.63708+00:00",
           "previous_odds": null
         }
       }
@@ -2498,7 +2454,7 @@
               "updated_at": "2026-12-04T11:20:32.260762+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:23.966973+00:00",
+          "updated_at": "2026-12-04T12:19:02.764822+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2509,39 +2465,39 @@
               "updated_at": "2026-12-04T11:20:32.260762+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:23.966973+00:00",
+          "updated_at": "2026-12-04T12:19:02.764822+00:00",
           "previous_odds": null
         }
       }
     },
     {
-      "event_id": "6b91d7cc-0742-4613-92d4-cd13377e9fe0",
-      "event_start": "2026-12-04T18:05:00+00:00",
-      "event_name": "Katja Markus - Tiziana Rossini",
-      "tournament_name": "UTR Pro Series Tigre - Women",
-      "home_player": "Katja Markus",
-      "away_player": "Tiziana Rossini",
+      "event_id": "96d633f1-65ed-411d-9d86-7b28acf1217f",
+      "event_start": "2026-12-04T18:00:00+00:00",
+      "event_name": "Yuliana Lizarazo - Annabelle Xu",
+      "tournament_name": "ITF Women - Lima - Clay",
+      "home_player": "Yuliana Lizarazo",
+      "away_player": "Annabelle Xu",
       "odds": {
         "1": {
-          "odds": 2,
+          "odds": 1.5,
           "history": [
             {
-              "odds": 2,
-              "updated_at": "2026-12-04T11:20:34.614544+00:00"
+              "odds": 1.5,
+              "updated_at": "2026-12-04T11:20:33.674413+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:26.145195+00:00",
+          "updated_at": "2026-12-04T12:19:03.759347+00:00",
           "previous_odds": null
         },
         "2": {
-          "odds": 1.7,
+          "odds": 2.4,
           "history": [
             {
-              "odds": 1.7,
-              "updated_at": "2026-12-04T11:20:34.614544+00:00"
+              "odds": 2.4,
+              "updated_at": "2026-12-04T11:20:33.674413+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:26.145195+00:00",
+          "updated_at": "2026-12-04T12:19:03.759347+00:00",
           "previous_odds": null
         }
       }
@@ -2562,7 +2518,7 @@
               "updated_at": "2026-12-04T11:20:34.512239+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:26.055006+00:00",
+          "updated_at": "2026-12-04T12:19:04.502058+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2573,7 +2529,39 @@
               "updated_at": "2026-12-04T11:20:34.512239+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:26.055006+00:00",
+          "updated_at": "2026-12-04T12:19:04.502058+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "6b91d7cc-0742-4613-92d4-cd13377e9fe0",
+      "event_start": "2026-12-04T18:05:00+00:00",
+      "event_name": "Katja Markus - Tiziana Rossini",
+      "tournament_name": "UTR Pro Series Tigre - Women",
+      "home_player": "Katja Markus",
+      "away_player": "Tiziana Rossini",
+      "odds": {
+        "1": {
+          "odds": 2,
+          "history": [
+            {
+              "odds": 2,
+              "updated_at": "2026-12-04T11:20:34.614544+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:04.58995+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.7,
+          "history": [
+            {
+              "odds": 1.7,
+              "updated_at": "2026-12-04T11:20:34.614544+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:04.58995+00:00",
           "previous_odds": null
         }
       }
@@ -2594,7 +2582,7 @@
               "updated_at": "2026-12-04T11:20:34.799365+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:26.314441+00:00",
+          "updated_at": "2026-12-04T12:19:04.738461+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2605,167 +2593,7 @@
               "updated_at": "2026-12-04T11:20:34.799365+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:26.314441+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "486e03d7-6ab9-4e06-b284-5d9c9f6a32a9",
-      "event_start": "2026-12-04T18:30:00+00:00",
-      "event_name": "Cornelius Alexander Shalmi - Aryan Saleh",
-      "tournament_name": "UTR Pro Series Winston-Salem",
-      "home_player": "Cornelius Alexander Shalmi",
-      "away_player": "Aryan Saleh",
-      "odds": {
-        "1": {
-          "odds": 2,
-          "history": [
-            {
-              "odds": 2,
-              "updated_at": "2026-12-04T11:20:42.070923+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:36.378642+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.7,
-          "history": [
-            {
-              "odds": 1.7,
-              "updated_at": "2026-12-04T11:20:42.070923+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:36.378642+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "f58a03a7-f003-4be2-883f-2df27906008d",
-      "event_start": "2026-12-04T18:30:00+00:00",
-      "event_name": "Cyrus Mahjoob - Aleksandr Kalinin",
-      "tournament_name": "UTR Pro Tennis Series Miami",
-      "home_player": "Cyrus Mahjoob",
-      "away_player": "Aleksandr Kalinin",
-      "odds": {
-        "1": {
-          "odds": 2.4,
-          "history": [
-            {
-              "odds": 2.4,
-              "updated_at": "2026-12-04T11:20:35.191161+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:36.165553+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.5,
-          "history": [
-            {
-              "odds": 1.5,
-              "updated_at": "2026-12-04T11:20:35.191161+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:36.165553+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "c0ead931-96c3-4244-8b53-2ed702681831",
-      "event_start": "2026-12-04T18:30:00+00:00",
-      "event_name": "Louis Bowden - Salvador Price",
-      "tournament_name": "UTR Pro Tennis Series Miami",
-      "home_player": "Louis Bowden",
-      "away_player": "Salvador Price",
-      "odds": {
-        "1": {
-          "odds": 1.04,
-          "history": [
-            {
-              "odds": 1.04,
-              "updated_at": "2026-12-04T11:20:35.31591+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:36.252703+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 8.25,
-          "history": [
-            {
-              "odds": 8.25,
-              "updated_at": "2026-12-04T11:20:35.31591+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:36.252703+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "cc642a69-c570-4d23-a2c9-4c03159fddb7",
-      "event_start": "2026-12-04T18:30:00+00:00",
-      "event_name": "Sankavi Gownder - Karina Mohamed",
-      "tournament_name": "UTR Pro Series Winston-Salem - Women",
-      "home_player": "Sankavi Gownder",
-      "away_player": "Karina Mohamed",
-      "odds": {
-        "1": {
-          "odds": 1.18,
-          "history": [
-            {
-              "odds": 1.18,
-              "updated_at": "2026-12-04T11:20:34.936153+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:26.43287+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 4.1,
-          "history": [
-            {
-              "odds": 4.1,
-              "updated_at": "2026-12-04T11:20:34.936153+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:26.43287+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "a47397f5-80ed-46e1-b762-507ad45b238e",
-      "event_start": "2026-12-04T18:30:00+00:00",
-      "event_name": "Dmitry Kopilevich - Carlos Victor Ferreira Gonzales",
-      "tournament_name": "UTR Pro Series Winston-Salem",
-      "home_player": "Dmitry Kopilevich",
-      "away_player": "Carlos Victor Ferreira Gonzales",
-      "odds": {
-        "1": {
-          "odds": 1.4,
-          "history": [
-            {
-              "odds": 1.4,
-              "updated_at": "2026-12-04T11:20:42.241318+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:36.537672+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 2.7,
-          "history": [
-            {
-              "odds": 2.7,
-              "updated_at": "2026-12-04T11:20:42.241318+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:36.537672+00:00",
+          "updated_at": "2026-12-04T12:19:04.738461+00:00",
           "previous_odds": null
         }
       }
@@ -2786,7 +2614,7 @@
               "updated_at": "2026-12-04T11:20:34.701888+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:26.228168+00:00",
+          "updated_at": "2026-12-04T12:19:04.659778+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2797,7 +2625,167 @@
               "updated_at": "2026-12-04T11:20:34.701888+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:26.228168+00:00",
+          "updated_at": "2026-12-04T12:19:04.659778+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "a47397f5-80ed-46e1-b762-507ad45b238e",
+      "event_start": "2026-12-04T18:30:00+00:00",
+      "event_name": "Dmitry Kopilevich - Carlos Victor Ferreira Gonzales",
+      "tournament_name": "UTR Pro Series Winston-Salem",
+      "home_player": "Dmitry Kopilevich",
+      "away_player": "Carlos Victor Ferreira Gonzales",
+      "odds": {
+        "1": {
+          "odds": 1.4,
+          "history": [
+            {
+              "odds": 1.4,
+              "updated_at": "2026-12-04T11:20:42.241318+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:08.904018+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 2.7,
+          "history": [
+            {
+              "odds": 2.7,
+              "updated_at": "2026-12-04T11:20:42.241318+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:08.904018+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "c0ead931-96c3-4244-8b53-2ed702681831",
+      "event_start": "2026-12-04T18:30:00+00:00",
+      "event_name": "Louis Bowden - Salvador Price",
+      "tournament_name": "UTR Pro Tennis Series Miami",
+      "home_player": "Louis Bowden",
+      "away_player": "Salvador Price",
+      "odds": {
+        "1": {
+          "odds": 1.04,
+          "history": [
+            {
+              "odds": 1.04,
+              "updated_at": "2026-12-04T11:20:35.31591+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:05.158766+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 8.25,
+          "history": [
+            {
+              "odds": 8.25,
+              "updated_at": "2026-12-04T11:20:35.31591+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:05.158766+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "cc642a69-c570-4d23-a2c9-4c03159fddb7",
+      "event_start": "2026-12-04T18:30:00+00:00",
+      "event_name": "Sankavi Gownder - Karina Mohamed",
+      "tournament_name": "UTR Pro Series Winston-Salem - Women",
+      "home_player": "Sankavi Gownder",
+      "away_player": "Karina Mohamed",
+      "odds": {
+        "1": {
+          "odds": 1.18,
+          "history": [
+            {
+              "odds": 1.18,
+              "updated_at": "2026-12-04T11:20:34.936153+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:04.847068+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 4.1,
+          "history": [
+            {
+              "odds": 4.1,
+              "updated_at": "2026-12-04T11:20:34.936153+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:04.847068+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "f58a03a7-f003-4be2-883f-2df27906008d",
+      "event_start": "2026-12-04T18:30:00+00:00",
+      "event_name": "Cyrus Mahjoob - Aleksandr Kalinin",
+      "tournament_name": "UTR Pro Tennis Series Miami",
+      "home_player": "Cyrus Mahjoob",
+      "away_player": "Aleksandr Kalinin",
+      "odds": {
+        "1": {
+          "odds": 2.4,
+          "history": [
+            {
+              "odds": 2.4,
+              "updated_at": "2026-12-04T11:20:35.191161+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:05.066614+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.5,
+          "history": [
+            {
+              "odds": 1.5,
+              "updated_at": "2026-12-04T11:20:35.191161+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:05.066614+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "486e03d7-6ab9-4e06-b284-5d9c9f6a32a9",
+      "event_start": "2026-12-04T18:30:00+00:00",
+      "event_name": "Cornelius Alexander Shalmi - Aryan Saleh",
+      "tournament_name": "UTR Pro Series Winston-Salem",
+      "home_player": "Cornelius Alexander Shalmi",
+      "away_player": "Aryan Saleh",
+      "odds": {
+        "1": {
+          "odds": 2,
+          "history": [
+            {
+              "odds": 2,
+              "updated_at": "2026-12-04T11:20:42.070923+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:08.789109+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.7,
+          "history": [
+            {
+              "odds": 1.7,
+              "updated_at": "2026-12-04T11:20:42.070923+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:08.789109+00:00",
           "previous_odds": null
         }
       }
@@ -2818,7 +2806,7 @@
               "updated_at": "2026-12-04T11:20:35.066158+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:36.049694+00:00",
+          "updated_at": "2026-12-04T12:19:04.956531+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2829,7 +2817,7 @@
               "updated_at": "2026-12-04T11:20:35.066158+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:36.049694+00:00",
+          "updated_at": "2026-12-04T12:19:04.956531+00:00",
           "previous_odds": null
         }
       }
@@ -2850,7 +2838,7 @@
               "updated_at": "2026-12-04T11:20:42.420939+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:36.64712+00:00",
+          "updated_at": "2026-12-04T12:19:09.006386+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2861,8 +2849,48 @@
               "updated_at": "2026-12-04T11:20:42.420939+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:36.64712+00:00",
+          "updated_at": "2026-12-04T12:19:09.006386+00:00",
           "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "88fad724-7929-4687-96b9-65d101158d91",
+      "event_start": "2026-12-04T19:30:00+00:00",
+      "event_name": "Agustina Daniela Duarte - Melina Maria Maruca",
+      "tournament_name": "UTR Pro Series Tigre - Women",
+      "home_player": "Agustina Daniela Duarte",
+      "away_player": "Melina Maria Maruca",
+      "odds": {
+        "1": {
+          "odds": 1.3,
+          "history": [
+            {
+              "odds": 1.3,
+              "updated_at": "2026-12-04T12:19:10.237544+00:00"
+            },
+            {
+              "odds": 1.2,
+              "updated_at": "2026-12-04T11:20:44.205663+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:10.237544+00:00",
+          "previous_odds": 1.2
+        },
+        "2": {
+          "odds": 3.25,
+          "history": [
+            {
+              "odds": 3.25,
+              "updated_at": "2026-12-04T12:19:10.237544+00:00"
+            },
+            {
+              "odds": 3.9,
+              "updated_at": "2026-12-04T11:20:44.205663+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:10.237544+00:00",
+          "previous_odds": 3.9
         }
       }
     },
@@ -2886,7 +2914,7 @@
               "updated_at": "2026-12-04T11:20:46.088914+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:39.437347+00:00",
+          "updated_at": "2026-12-04T12:19:11.575788+00:00",
           "previous_odds": 1.72
         },
         "2": {
@@ -2897,39 +2925,7 @@
               "updated_at": "2026-12-04T11:20:46.088914+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:39.437347+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "88fad724-7929-4687-96b9-65d101158d91",
-      "event_start": "2026-12-04T19:30:00+00:00",
-      "event_name": "Agustina Daniela Duarte - Melina Maria Maruca",
-      "tournament_name": "UTR Pro Series Tigre - Women",
-      "home_player": "Agustina Daniela Duarte",
-      "away_player": "Melina Maria Maruca",
-      "odds": {
-        "1": {
-          "odds": 1.2,
-          "history": [
-            {
-              "odds": 1.2,
-              "updated_at": "2026-12-04T11:20:44.205663+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T11:47:24.95158+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 3.9,
-          "history": [
-            {
-              "odds": 3.9,
-              "updated_at": "2026-12-04T11:20:44.205663+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T11:47:24.95158+00:00",
+          "updated_at": "2026-12-04T12:19:11.575788+00:00",
           "previous_odds": null
         }
       }
@@ -2950,7 +2946,7 @@
               "updated_at": "2026-12-04T11:20:44.436636+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:38.180071+00:00",
+          "updated_at": "2026-12-04T12:19:10.398265+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2961,7 +2957,7 @@
               "updated_at": "2026-12-04T11:20:44.436636+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:38.180071+00:00",
+          "updated_at": "2026-12-04T12:19:10.398265+00:00",
           "previous_odds": null
         }
       }
@@ -2982,7 +2978,7 @@
               "updated_at": "2026-12-04T11:20:44.328955+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:38.078569+00:00",
+          "updated_at": "2026-12-04T12:19:10.320648+00:00",
           "previous_odds": null
         },
         "2": {
@@ -2993,39 +2989,7 @@
               "updated_at": "2026-12-04T11:20:44.328955+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:38.078569+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "aafb2e3a-f136-4a4a-a5d1-3cdda6477738",
-      "event_start": "2026-12-04T20:00:00+00:00",
-      "event_name": "Andrea Chacon - Kaiden Greer",
-      "tournament_name": "UTR Pro Series Winston-Salem - Women",
-      "home_player": "Andrea Chacon",
-      "away_player": "Kaiden Greer",
-      "odds": {
-        "1": {
-          "odds": 1.04,
-          "history": [
-            {
-              "odds": 1.04,
-              "updated_at": "2026-12-04T11:20:47.433424+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:40.598357+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 8.25,
-          "history": [
-            {
-              "odds": 8.25,
-              "updated_at": "2026-12-04T11:20:47.433424+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:40.598357+00:00",
+          "updated_at": "2026-12-04T12:19:10.320648+00:00",
           "previous_odds": null
         }
       }
@@ -3046,7 +3010,7 @@
               "updated_at": "2026-12-04T11:20:47.589541+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:43.857203+00:00",
+          "updated_at": "2026-12-04T12:19:12.60998+00:00",
           "previous_odds": null
         },
         "2": {
@@ -3057,7 +3021,39 @@
               "updated_at": "2026-12-04T11:20:47.589541+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:43.857203+00:00",
+          "updated_at": "2026-12-04T12:19:12.60998+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "aafb2e3a-f136-4a4a-a5d1-3cdda6477738",
+      "event_start": "2026-12-04T20:00:00+00:00",
+      "event_name": "Andrea Chacon - Kaiden Greer",
+      "tournament_name": "UTR Pro Series Winston-Salem - Women",
+      "home_player": "Andrea Chacon",
+      "away_player": "Kaiden Greer",
+      "odds": {
+        "1": {
+          "odds": 1.04,
+          "history": [
+            {
+              "odds": 1.04,
+              "updated_at": "2026-12-04T11:20:47.433424+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:12.514024+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 8.25,
+          "history": [
+            {
+              "odds": 8.25,
+              "updated_at": "2026-12-04T11:20:47.433424+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:12.514024+00:00",
           "previous_odds": null
         }
       }
@@ -3078,7 +3074,7 @@
               "updated_at": "2026-12-04T11:20:47.720099+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:43.99038+00:00",
+          "updated_at": "2026-12-04T12:19:12.700128+00:00",
           "previous_odds": null
         },
         "2": {
@@ -3089,39 +3085,7 @@
               "updated_at": "2026-12-04T11:20:47.720099+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:43.99038+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "a3680cb6-77f0-440a-b4c2-4ae6016d83b0",
-      "event_start": "2026-12-04T21:00:00+00:00",
-      "event_name": "Nicolas Oliveira - Henrique Ortenblad Nogueira",
-      "tournament_name": "ITF Men - Barueri - Hard",
-      "home_player": "Nicolas Oliveira",
-      "away_player": "Henrique Ortenblad Nogueira",
-      "odds": {
-        "1": {
-          "odds": 1.01,
-          "history": [
-            {
-              "odds": 1.01,
-              "updated_at": "2026-12-04T11:20:53.806683+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:44.128585+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 10.5,
-          "history": [
-            {
-              "odds": 10.5,
-              "updated_at": "2026-12-04T11:20:53.806683+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:44.128585+00:00",
+          "updated_at": "2026-12-04T12:19:12.700128+00:00",
           "previous_odds": null
         }
       }
@@ -3142,7 +3106,7 @@
               "updated_at": "2026-12-04T11:20:52.46311+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:44.442509+00:00",
+          "updated_at": "2026-12-04T12:19:16.901011+00:00",
           "previous_odds": null
         },
         "2": {
@@ -3153,7 +3117,39 @@
               "updated_at": "2026-12-04T11:20:52.46311+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:44.442509+00:00",
+          "updated_at": "2026-12-04T12:19:16.901011+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "a3680cb6-77f0-440a-b4c2-4ae6016d83b0",
+      "event_start": "2026-12-04T21:00:00+00:00",
+      "event_name": "Nicolas Oliveira - Henrique Ortenblad Nogueira",
+      "tournament_name": "ITF Men - Barueri - Hard",
+      "home_player": "Nicolas Oliveira",
+      "away_player": "Henrique Ortenblad Nogueira",
+      "odds": {
+        "1": {
+          "odds": 1.01,
+          "history": [
+            {
+              "odds": 1.01,
+              "updated_at": "2026-12-04T11:20:53.806683+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:16.661728+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 10.5,
+          "history": [
+            {
+              "odds": 10.5,
+              "updated_at": "2026-12-04T11:20:53.806683+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:16.661728+00:00",
           "previous_odds": null
         }
       }
@@ -3174,7 +3170,7 @@
               "updated_at": "2026-12-04T11:20:54.196378+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:45.645449+00:00",
+          "updated_at": "2026-12-04T12:19:17.704664+00:00",
           "previous_odds": null
         },
         "2": {
@@ -3185,7 +3181,7 @@
               "updated_at": "2026-12-04T11:20:54.196378+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:45.645449+00:00",
+          "updated_at": "2026-12-04T12:19:17.704664+00:00",
           "previous_odds": null
         }
       }
@@ -3206,7 +3202,7 @@
               "updated_at": "2026-12-04T11:20:54.35792+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:45.818783+00:00",
+          "updated_at": "2026-12-04T12:19:17.787688+00:00",
           "previous_odds": null
         },
         "2": {
@@ -3217,7 +3213,7 @@
               "updated_at": "2026-12-04T11:20:54.35792+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:45.818783+00:00",
+          "updated_at": "2026-12-04T12:19:17.787688+00:00",
           "previous_odds": null
         }
       }
@@ -3238,7 +3234,7 @@
               "updated_at": "2026-12-04T11:20:54.711152+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:46.218308+00:00",
+          "updated_at": "2026-12-04T12:19:17.956855+00:00",
           "previous_odds": null
         },
         "2": {
@@ -3249,7 +3245,7 @@
               "updated_at": "2026-12-04T11:20:54.711152+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:46.218308+00:00",
+          "updated_at": "2026-12-04T12:19:17.956855+00:00",
           "previous_odds": null
         }
       }
@@ -3270,7 +3266,7 @@
               "updated_at": "2026-12-04T11:20:54.54109+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:46.015402+00:00",
+          "updated_at": "2026-12-04T12:19:17.873822+00:00",
           "previous_odds": null
         },
         "2": {
@@ -3281,7 +3277,71 @@
               "updated_at": "2026-12-04T11:20:54.54109+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:46.015402+00:00",
+          "updated_at": "2026-12-04T12:19:17.873822+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "d99eeaa4-2848-4148-b41f-309387f259e1",
+      "event_start": "2026-12-04T23:00:00+00:00",
+      "event_name": "Jeremy Beale - Jonas Hahn",
+      "tournament_name": "UTR Pro Tennis Series Melbourne",
+      "home_player": "Jeremy Beale",
+      "away_player": "Jonas Hahn",
+      "odds": {
+        "1": {
+          "odds": 1.02,
+          "history": [
+            {
+              "odds": 1.02,
+              "updated_at": "2026-12-04T11:20:55.022278+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:18.142287+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 9.75,
+          "history": [
+            {
+              "odds": 9.75,
+              "updated_at": "2026-12-04T11:20:55.022278+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:18.142287+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "a76c0146-1d8d-476d-8ca0-c269923adbc9",
+      "event_start": "2026-12-04T23:00:00+00:00",
+      "event_name": "Harry Collins - Noah Brownrigg",
+      "tournament_name": "UTR Pro Tennis Series Melbourne",
+      "home_player": "Harry Collins",
+      "away_player": "Noah Brownrigg",
+      "odds": {
+        "1": {
+          "odds": 3.1,
+          "history": [
+            {
+              "odds": 3.1,
+              "updated_at": "2026-12-04T11:20:55.185962+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:18.232957+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.33,
+          "history": [
+            {
+              "odds": 1.33,
+              "updated_at": "2026-12-04T11:20:55.185962+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:18.232957+00:00",
           "previous_odds": null
         }
       }
@@ -3310,7 +3370,7 @@
               "updated_at": "2026-12-04T11:20:54.872357+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:46.353165+00:00",
+          "updated_at": "2026-12-04T12:19:18.052804+00:00",
           "previous_odds": 1.13
         },
         "2": {
@@ -3329,72 +3389,8 @@
               "updated_at": "2026-12-04T11:20:54.872357+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:46.353165+00:00",
+          "updated_at": "2026-12-04T12:19:18.052804+00:00",
           "previous_odds": 5.05
-        }
-      }
-    },
-    {
-      "event_id": "a76c0146-1d8d-476d-8ca0-c269923adbc9",
-      "event_start": "2026-12-04T23:00:00+00:00",
-      "event_name": "Harry Collins - Noah Brownrigg",
-      "tournament_name": "UTR Pro Tennis Series Melbourne",
-      "home_player": "Harry Collins",
-      "away_player": "Noah Brownrigg",
-      "odds": {
-        "1": {
-          "odds": 3.1,
-          "history": [
-            {
-              "odds": 3.1,
-              "updated_at": "2026-12-04T11:20:55.185962+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T11:47:39.458135+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.33,
-          "history": [
-            {
-              "odds": 1.33,
-              "updated_at": "2026-12-04T11:20:55.185962+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T11:47:39.458135+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "d99eeaa4-2848-4148-b41f-309387f259e1",
-      "event_start": "2026-12-04T23:00:00+00:00",
-      "event_name": "Jeremy Beale - Jonas Hahn",
-      "tournament_name": "UTR Pro Tennis Series Melbourne",
-      "home_player": "Jeremy Beale",
-      "away_player": "Jonas Hahn",
-      "odds": {
-        "1": {
-          "odds": 1.02,
-          "history": [
-            {
-              "odds": 1.02,
-              "updated_at": "2026-12-04T11:20:55.022278+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:46.506458+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 9.75,
-          "history": [
-            {
-              "odds": 9.75,
-              "updated_at": "2026-12-04T11:20:55.022278+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:46.506458+00:00",
-          "previous_odds": null
         }
       }
     },
@@ -3414,7 +3410,7 @@
               "updated_at": "2026-12-04T11:20:57.112765+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:48.760977+00:00",
+          "updated_at": "2026-12-04T12:19:32.820684+00:00",
           "previous_odds": null
         },
         "2": {
@@ -3425,7 +3421,7 @@
               "updated_at": "2026-12-04T11:20:57.112765+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:48.760977+00:00",
+          "updated_at": "2026-12-04T12:19:32.820684+00:00",
           "previous_odds": null
         }
       }
@@ -3450,7 +3446,7 @@
               "updated_at": "2026-12-04T11:20:57.252053+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:48.87473+00:00",
+          "updated_at": "2026-12-04T12:19:32.94176+00:00",
           "previous_odds": 2.9
         },
         "2": {
@@ -3465,7 +3461,7 @@
               "updated_at": "2026-12-04T11:20:57.252053+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:48.87473+00:00",
+          "updated_at": "2026-12-04T12:19:32.94176+00:00",
           "previous_odds": 1.35
         }
       }
@@ -3486,7 +3482,7 @@
               "updated_at": "2026-12-04T11:20:57.372245+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:48.9771+00:00",
+          "updated_at": "2026-12-04T12:19:33.050365+00:00",
           "previous_odds": null
         },
         "2": {
@@ -3497,39 +3493,7 @@
               "updated_at": "2026-12-04T11:20:57.372245+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:48.9771+00:00",
-          "previous_odds": null
-        }
-      }
-    },
-    {
-      "event_id": "e248de71-82b7-4779-b4df-66b9ac5382c7",
-      "event_start": "2026-12-05T18:35:00+00:00",
-      "event_name": "Sarah Delgado - Karina Elkot",
-      "tournament_name": "UTR Pro Series Winston-Salem - Women",
-      "home_player": "Sarah Delgado",
-      "away_player": "Karina Elkot",
-      "odds": {
-        "1": {
-          "odds": 2.55,
-          "history": [
-            {
-              "odds": 2.55,
-              "updated_at": "2026-12-04T11:20:57.46101+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:49.053193+00:00",
-          "previous_odds": null
-        },
-        "2": {
-          "odds": 1.45,
-          "history": [
-            {
-              "odds": 1.45,
-              "updated_at": "2026-12-04T11:20:57.46101+00:00"
-            }
-          ],
-          "updated_at": "2026-12-04T12:06:49.053193+00:00",
+          "updated_at": "2026-12-04T12:19:33.050365+00:00",
           "previous_odds": null
         }
       }
@@ -3550,7 +3514,7 @@
               "updated_at": "2026-12-04T11:20:57.548779+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:49.13423+00:00",
+          "updated_at": "2026-12-04T12:19:33.211875+00:00",
           "previous_odds": null
         },
         "2": {
@@ -3561,7 +3525,39 @@
               "updated_at": "2026-12-04T11:20:57.548779+00:00"
             }
           ],
-          "updated_at": "2026-12-04T12:06:49.13423+00:00",
+          "updated_at": "2026-12-04T12:19:33.211875+00:00",
+          "previous_odds": null
+        }
+      }
+    },
+    {
+      "event_id": "e248de71-82b7-4779-b4df-66b9ac5382c7",
+      "event_start": "2026-12-05T18:35:00+00:00",
+      "event_name": "Sarah Delgado - Karina Elkot",
+      "tournament_name": "UTR Pro Series Winston-Salem - Women",
+      "home_player": "Sarah Delgado",
+      "away_player": "Karina Elkot",
+      "odds": {
+        "1": {
+          "odds": 2.55,
+          "history": [
+            {
+              "odds": 2.55,
+              "updated_at": "2026-12-04T11:20:57.46101+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:33.130301+00:00",
+          "previous_odds": null
+        },
+        "2": {
+          "odds": 1.45,
+          "history": [
+            {
+              "odds": 1.45,
+              "updated_at": "2026-12-04T11:20:57.46101+00:00"
+            }
+          ],
+          "updated_at": "2026-12-04T12:19:33.130301+00:00",
           "previous_odds": null
         }
       }
