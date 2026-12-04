@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - "app.js"
-      - "duel.js"
       - "badminton.js"
       - "index.html"
       - ".github/workflows/dashboard-tests.yml"
@@ -32,5 +31,4 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
-          node --check duel.js
           if [ -f badminton.js ]; then node --check badminton.js; fi
