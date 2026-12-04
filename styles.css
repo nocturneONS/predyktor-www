@@ -1825,3 +1825,150 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#60a
 .sport-sidebar .sport-link.active,.sport-sidebar .sidebar-action.active{background:#eff6ff!important;border-color:#bfdbfe!important;color:#1d4ed8!important;box-shadow:inset 3px 0 0 #2563eb}
 .sport-sidebar .sport-link:not(.active),.sport-sidebar .sidebar-action:not(.active){box-shadow:none}
 @media(max-width:640px){.sport-sidebar{z-index:1000!important}}
+
+
+/* PREDYKTOR Light Mode — refined contrast palette */
+:root{
+ --bg:#f3f6fb;--panel:#ffffff;--panel2:#f8fafc;--line:#e1e8f0;
+ --text:#172033;--muted:#64748b;--blue:#2563eb;--green:#059669;--red:#dc2626;
+}
+
+/* Left navigation: deep navy anchor against the light workspace */
+.sport-sidebar,
+.sport-sidebar:hover:not(.is-collapsed),
+.sport-sidebar:focus-within:not(.is-collapsed),
+.sport-sidebar.is-expanded,
+.sport-sidebar.is-expanded:hover,
+.sport-sidebar.is-expanded:focus-within{
+ background:linear-gradient(180deg,#1b3153 0%,#142642 100%)!important;
+ border-right:1px solid #263f64!important;
+ box-shadow:8px 0 24px rgba(15,35,65,.14)!important;
+ color:#e7eef9!important;
+}
+.sport-sidebar .sidebar-heading{color:#91a9ca!important}
+.sport-sidebar .sidebar-heading-disciplines{border-color:#344b6b!important}
+.sport-sidebar .sport-link,
+.sport-sidebar .sidebar-action{color:#d5e0ef!important;border-color:transparent!important}
+.sport-sidebar .sport-link:hover,
+.sport-sidebar .sidebar-action:hover,
+.sport-sidebar .sport-sublink:hover{background:#263f64!important;color:#fff!important}
+.sport-sidebar .sport-link.active,
+.sport-sidebar .sidebar-action.active{
+ background:#315783!important;color:#fff!important;border-color:#4b78ad!important;
+ box-shadow:inset 3px 0 0 #72b7ff!important;
+}
+.sport-sidebar .sidebar-section-divider{background:#344b6b!important;opacity:1}
+.sport-sidebar .sport-subnav{background:#1b3153!important;border-color:#344b6b!important}
+.sport-sidebar .sport-sublink{color:#d5e0ef!important}
+.sport-sidebar .sidebar-expand-toggle{color:#d5e0ef!important}
+.sport-sidebar .sidebar-expand-toggle:hover{color:#8fc5ff!important}
+.sport-sidebar .sidebar-action-icon{filter:saturate(.9)}
+
+/* Light workspace and readable, neutral cards */
+body{background:#f3f6fb!important;color:#172033!important}
+.main-column{background:#f3f6fb!important;min-width:0}
+.main-column .wrap{background:transparent}
+.topbar{background:rgba(255,255,255,.96)!important;border-bottom-color:#e1e8f0!important}
+.metrics article,.panel,.intel-kpis article,.intel-block,.duel-stats>div,
+.duel-chart-wrap,.duel-stake-box,.type-card{
+ background:#fff!important;color:#172033!important;border-color:#e1e8f0!important;
+ box-shadow:0 3px 12px rgba(20,40,70,.045)!important;
+}
+.metrics small,.metrics span,.sub,.meta,.label,.hint{color:#64748b!important}
+.metrics strong,.panel h2,.section-title h2{color:#172033!important}
+.match,.match:hover,.match:focus,.match:focus-within,
+#predictions .match,#predictions .match:hover,#predictions .match:focus,#predictions .match:focus-within{
+ background:#fff!important;color:#172033!important;border:1px solid #e1e8f0!important;
+ box-shadow:0 3px 12px rgba(20,40,70,.045)!important;
+}
+.match-info,.match-info span,.match .player-name,.player,.player-name,
+#predictions .match-players .player-name{color:#24344c!important}
+.match-info b{color:#2563eb!important}
+.match .meta,.match-info .match-date-time,.match-header{color:#64748b!important}
+.prob,.prob-pair span{color:#24344c!important}
+.bar,.track{background:#e8eef6!important}
+.match .edge-column{border-color:#e8eef6!important}
+.match .odds,.odds,.bookmaker-odd{background:#f1f5f9!important;color:#172033!important;border-color:#dbe4ef!important}
+.odds-a{color:#075985!important;background:#e0f2fe!important;border-color:#bae6fd!important}
+.odds-b{color:#92400e!important;background:#fef3c7!important;border-color:#fde68a!important}
+.filters nav,.intel-filters,.sport-tabs{background:#e9eef5!important;border-color:#dbe4ef!important}
+.filters nav button,.intel-filters button,.sport-tabs button{color:#52627a!important}
+.filters nav button.active,.intel-filters button.active,.sport-tabs button.active{background:#fff!important;color:#1d4ed8!important;box-shadow:0 1px 3px #152b4814!important}
+.filters input[type=search],#search,#sport-tennis .main-tabs-search,.betfan-filters input,.duel-mode-select{background:#fff!important;color:#172033!important;border-color:#cbd5e1!important}
+.empty{color:#64748b!important;border-color:#cbd5e1!important}
+.outcomes div,.reason,.outcome-row,.score-tiles>div,.mistake-grid>div{background:#f8fafc!important;color:#172033!important;border-color:#e1e8f0!important}
+.disagree{background:#f1f5f9!important;border-color:#dbe4ef!important}
+.disagree span,.reason span{color:#64748b!important}
+table th{color:#64748b!important;border-color:#e1e8f0!important}
+table td{color:#334155!important;border-color:#edf1f6!important}
+
+/* Tennis match list: remove the leftover dark panels visible in the screenshot */
+#sport-tennis #tab-upcoming .betfan-tour-heading{
+ background:#e9f0f8!important;color:#24344c!important;border-left-color:#3b82f6!important;
+}
+#sport-tennis #tab-upcoming .betfan-tour-heading .betfan-tournament-count,
+#sport-tennis #tab-upcoming .betfan-tournament-count{color:#64748b!important}
+#sport-tennis #tab-upcoming .betfan-tournament,
+#sport-tennis #tab-upcoming .betfan-tournament:nth-child(even),
+#sport-tennis #tab-upcoming .betfan-match-group,
+#sport-tennis #tab-upcoming .betfan-match-group:nth-child(even){
+ background:#fff!important;border:1px solid #e1e8f0!important;border-radius:10px!important;
+ box-shadow:0 3px 12px rgba(20,40,70,.045)!important;
+}
+#sport-tennis #tab-upcoming .betfan-tournament>header,
+#sport-tennis #tab-upcoming .betfan-tournament-toggle{
+ background:#f1f5f9!important;color:#24344c!important;border-color:#e1e8f0!important;
+}
+#sport-tennis #tab-upcoming .betfan-tournament-toggle:hover{background:#e9f0f8!important}
+#sport-tennis #tab-upcoming .betfan-event-head{
+ background:#f8fafc!important;color:#64748b!important;border-color:#e8eef5!important;
+}
+#sport-tennis #tab-upcoming .betfan-event-row,
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row,
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-match-details,
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row:hover,
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row[aria-expanded="true"]{
+ background:transparent!important;color:#24344c!important;border-color:#edf1f6!important;
+}
+#sport-tennis #tab-upcoming .betfan-event-row time,
+#sport-tennis #tab-upcoming .betfan-event-date,
+#sport-tennis #tab-upcoming .betfan-event-start{color:#64748b!important}
+#sport-tennis #tab-upcoming .betfan-event-players,
+#sport-tennis #tab-upcoming .betfan-event-players b,
+#sport-tennis #tab-upcoming .betfan-event-players span,
+#sport-tennis #tab-upcoming .betfan-event-players-inline,
+#sport-tennis #tab-upcoming .betfan-event-players-inline>b,
+#sport-tennis #tab-upcoming .betfan-event-players-inline>span:not(.betfan-player-vs){color:#24344c!important}
+#sport-tennis #tab-upcoming .betfan-player-vs{color:#94a3b8!important}
+#sport-tennis #tab-upcoming .betfan-tournament-caret,
+#sport-tennis #tab-upcoming .betfan-details-toggle{color:#64748b!important}
+#sport-tennis #tab-upcoming .betfan-details-toggle[aria-expanded="true"]{color:#2563eb!important}
+#sport-tennis #tab-upcoming .betfan-odds,
+#sport-tennis #tab-upcoming .bookmaker-odd{
+ background:#f1f5f9!important;color:#172033!important;border:1px solid #e1e8f0!important;
+}
+#sport-tennis #tab-upcoming .betfan-tour-filters{border-color:#e1e8f0!important}
+#sport-tennis #tab-upcoming .betfan-tour-filter{
+ background:#fff!important;color:#52627a!important;border-color:#dbe4ef!important;
+}
+#sport-tennis #tab-upcoming .betfan-tour-filter:hover{background:#f8fafc!important;color:#1d4ed8!important}
+#sport-tennis #tab-upcoming .betfan-tour-filter.active{
+ background:#e8f1ff!important;color:#1d4ed8!important;border-color:#bfdbfe!important;
+ box-shadow:none!important;
+}
+#sport-tennis #tab-upcoming .betfan-tour-filter.polish-filter.active{
+ background:#fff1f2!important;color:#be123c!important;border-color:#fecdd3!important;
+}
+
+/* Coupon: darker slate-blue surface, clearly separated from the match feed */
+.coupon-sidebar{
+ background:linear-gradient(180deg,#e3eaf3 0%,#dce5f0 100%)!important;
+ border-left:1px solid #cbd6e4!important;
+ box-shadow:-8px 0 24px rgba(20,40,70,.07)!important;
+}
+.coupon-sidebar-heading{color:#344b6b!important}
+.coupon-sidebar-empty{
+ background:rgba(255,255,255,.48)!important;
+ border:1px dashed #b8c6d8!important;
+ color:#64748b!important;
+}
