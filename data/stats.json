@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T13:15:49.589892+00:00",
-  "total_predictions": 287,
-  "pending_count": 24,
+  "generated_at": "2026-12-04T13:22:44.150923+00:00",
+  "total_predictions": 289,
+  "pending_count": 26,
   "overall": {
     "settled": 263,
     "model_correct": 169,
@@ -122,8 +122,8 @@
       },
       "model_market_outcomes": {
         "both_correct": 17,
-        "both_wrong": 10,
         "model_only_correct": 4,
+        "both_wrong": 10,
         "market_only_correct": 4
       }
     },
@@ -282,8 +282,8 @@
           "three_set_rate": 0.32432432432432434,
           "scores": {
             "2:0": 35,
-            "2:1": 14,
             "0:2": 15,
+            "2:1": 14,
             "1:2": 10
           },
           "value_count": 0,
@@ -292,14 +292,14 @@
           "both_wrong_count": 25,
           "model_favorite_scores": {
             "2:0": 35,
-            "2:1": 14,
             "upset_0:2": 15,
+            "2:1": 14,
             "upset_1:2": 10
           },
           "market_favorite_scores": {
             "2:0": 35,
-            "2:1": 14,
             "upset_0:2": 15,
+            "2:1": 14,
             "upset_1:2": 10
           }
         },
@@ -765,8 +765,8 @@
             "three_set_rate": 0.30303030303030304,
             "scores": {
               "2:0": 32,
-              "2:1": 12,
               "0:2": 14,
+              "2:1": 12,
               "1:2": 8
             },
             "value_count": 0,
@@ -775,14 +775,14 @@
             "both_wrong_count": 22,
             "model_favorite_scores": {
               "2:0": 32,
-              "2:1": 12,
               "upset_0:2": 14,
+              "2:1": 12,
               "upset_1:2": 8
             },
             "market_favorite_scores": {
               "2:0": 32,
-              "2:1": 12,
               "upset_0:2": 14,
+              "2:1": 12,
               "upset_1:2": 8
             }
           },
@@ -872,10 +872,10 @@
     }
   },
   "unsettled": {
-    "count": 19,
+    "count": 11,
     "by_reason": {
-      "nonstandard_or_incomplete_result": 12,
-      "awaiting_result": 7
+      "nonstandard_or_incomplete_result": 7,
+      "awaiting_result": 4
     }
   }
 }
