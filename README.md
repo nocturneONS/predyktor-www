@@ -12,3 +12,8 @@ GitHub Pages is deployed automatically by the private repository's GitHub Action
 ### BETFAN odds
 
 Upcoming match odds are read from the backend `betfan_odds` export. MoviOdds market probabilities remain the basis for model-versus-market analysis. The `betfan-frontend-check` workflow validates JavaScript syntax.
+
+
+### LVBet odds
+
+Upcoming LVBet match-winner prices are published as `data/lvbet-upcoming.json`. The expanded tennis match panel displays LVBet alongside eFortuna, matching provider fixtures by player pair and scheduled time. Current prices and the recorded odds movement history are shown per player.

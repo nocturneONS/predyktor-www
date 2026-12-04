@@ -1781,3 +1781,11 @@ footer{justify-content:flex-end!important}
 #sport-tennis #tab-upcoming .betfan-match-group .betfan-match-details{
  background:transparent;
 }
+
+
+/* LVBet odds are shown alongside eFortuna in the expanded match row. */
+#sport-tennis #tab-upcoming .lvbet-bookmaker-pair{padding:0 0 8px}
+#sport-tennis #tab-upcoming .bookmaker-logo-text{
+ display:flex;align-items:center;justify-content:center;border-radius:4px;
+ background:#f2c94c;color:#142033;font-size:9px;font-weight:950;letter-spacing:.7px;
+}
