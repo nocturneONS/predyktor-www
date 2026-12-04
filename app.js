@@ -1,5 +1,5 @@
 "use strict";
-const S={betfanUpcoming:[],efortunaUpcoming:[],favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favorite-players")||"[]")),observed:new Set(JSON.parse(localStorage.getItem("predyktor-observed-matches")||"[]")),betfanTour:"ALL",sport:"TENNIS",betfanQuery:"",predictions:[],settled:[],stats:null,unsettled:null,strategy:null,tour:"ALL",date:"TODAY",analyticsTour:"overall",q:"",valueOnly:false,edgePlayer:"hades",predictionSort:null,openMatchId:null,openMatchTab:"h2h"};
+const S={betfanUpcoming:[],efortunaUpcoming:[],lvbetUpcoming:[],favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favorite-players")||"[]")),observed:new Set(JSON.parse(localStorage.getItem("predyktor-observed-matches")||"[]")),betfanTour:"ALL",sport:"TENNIS",betfanQuery:"",predictions:[],settled:[],stats:null,unsettled:null,strategy:null,tour:"ALL",date:"TODAY",analyticsTour:"overall",q:"",valueOnly:false,edgePlayer:"hades",predictionSort:null,openMatchId:null,openMatchTab:"h2h"};
 const $=id=>document.getElementById(id);
 const n=v=>v==null||v===""?null:Number(v);
 const pct=v=>v==null||!Number.isFinite(Number(v))?"—":(Number(v)*100).toFixed(1)+"%";
@@ -10,7 +10,7 @@ const day=v=>{if(!v)return"—";const d=new Date(String(v).slice(0,10)+"T12:00:0
 const reasons={awaiting_result:"Oczekiwanie na wynik",nonstandard_or_incomplete_result:"Wynik niepełny / walkower / krecz",player_pair_not_found:"Nie znaleziono pary",date_mismatch:"Niezgodna data",ambiguous_match:"Niejednoznaczne dopasowanie",score_missing:"Brak wyniku",score_unparseable:"Nieczytelny wynik",winner_identity_mismatch:"Niezgodność zwycięzcy",archive_not_available:"Brak archiwum"};
 const relations={both_correct:"Obaj trafili",model_only_correct:"Tylko model",market_only_correct:"Tylko rynek",both_wrong:"Obaj nietrafieni"};
 async function json(file,fallback){try{const r=await fetch("data/"+file+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)return fallback;return await r.json()}catch{return fallback}}
-async function load(){const bfPromise=Promise.all([json("betfan-upcoming.json",{events:[]}),json("efortuna-upcoming.json",{events:[]})]).then(([bf,ef])=>{S.betfanUpcoming=Array.isArray(bf.events)?bf.events:[];S.efortunaUpcoming=Array.isArray(ef.events)?ef.events:[];renderBetfanUpcoming();renderBetfanUpcoming("betfan-favorites-list",true);renderBetfanUpcoming("betfan-observed-list",false,true);const count=$("betfan-favorites-count");if(count)count.textContent=S.favorites.size+" zawodników";const observedCount=$("betfan-observed-count");if(observedCount)observedCount.textContent=S.observed.size+" meczów";return bf});const [p,s,u,h,strategy]=await Promise.all([json("predictions.json",{predictions:[]}),json("stats.json",null),json("unsettled.json",{count:0,by_reason:{},predictions:[]}),json("settled.json",{count:0,matches:[]}),json("strategies.json",{effective_from:"2026-11-30T23:00:00Z",unlimited_stakes:true,allocations:{},stats:{},bets:[]})]);await bfPromise;S.predictions=Array.isArray(p.predictions)?p.predictions:[];S.stats=s;S.unsettled=u;S.settled=Array.isArray(h.matches)?h.matches:[];S.strategy=strategy;window.__predyktorSettled=S.settled;window.__predyktorStrategy=S.strategy;window.__predyktorUpcomingAllocations=S.strategy&&S.strategy.allocations||{};$("footer-updated").textContent=(s&&s.generated_at||p.generated_at)?"Aktualizacja: "+dt(s&&s.generated_at||p.generated_at):"Aktualizacja: —";render()}
+async function load(){const bfPromise=Promise.all([json("betfan-upcoming.json",{events:[]}),json("efortuna-upcoming.json",{events:[]}),json("lvbet-upcoming.json",{events:[]})]).then(([bf,ef,lv])=>{S.betfanUpcoming=Array.isArray(bf.events)?bf.events:[];S.efortunaUpcoming=Array.isArray(ef.events)?ef.events:[];S.lvbetUpcoming=Array.isArray(lv.events)?lv.events:[];renderBetfanUpcoming();renderBetfanUpcoming("betfan-favorites-list",true);renderBetfanUpcoming("betfan-observed-list",false,true);const count=$("betfan-favorites-count");if(count)count.textContent=S.favorites.size+" zawodników";const observedCount=$("betfan-observed-count");if(observedCount)observedCount.textContent=S.observed.size+" meczów";return bf});const [p,s,u,h,strategy]=await Promise.all([json("predictions.json",{predictions:[]}),json("stats.json",null),json("unsettled.json",{count:0,by_reason:{},predictions:[]}),json("settled.json",{count:0,matches:[]}),json("strategies.json",{effective_from:"2026-11-30T23:00:00Z",unlimited_stakes:true,allocations:{},stats:{},bets:[]})]);await bfPromise;S.predictions=Array.isArray(p.predictions)?p.predictions:[];S.stats=s;S.unsettled=u;S.settled=Array.isArray(h.matches)?h.matches:[];S.strategy=strategy;window.__predyktorSettled=S.settled;window.__predyktorStrategy=S.strategy;window.__predyktorUpcomingAllocations=S.strategy&&S.strategy.allocations||{};$("footer-updated").textContent=(s&&s.generated_at||p.generated_at)?"Aktualizacja: "+dt(s&&s.generated_at||p.generated_at):"Aktualizacja: —";render()}
 
 function playerWatchKey(player){return "player:"+String(player??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim()}
 function eventPlayerNames(event){const source=Array.isArray(event.participants)&&event.participants.length?event.participants:[event.team1||event.player_a,event.team2||event.player_b];return source.map(player=>String(player??"").trim()).filter(Boolean).slice(0,2)}
@@ -92,6 +92,18 @@ function findEfortunaMatch(event){
   return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
  })||null;
 }
+function findLvbetMatch(event){
+ const players=eventPlayerNames(event);
+ if(players.length!==2)return null;
+ const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
+ if(!Number.isFinite(start))return null;
+ return S.lvbetUpcoming.find(candidate=>{
+  const sameOrder=tennisPlayersMatch(players[0],candidate.home_player)&&tennisPlayersMatch(players[1],candidate.away_player);
+  const reverseOrder=tennisPlayersMatch(players[0],candidate.away_player)&&tennisPlayersMatch(players[1],candidate.home_player);
+  const candidateStart=new Date(candidate.event_start||0).getTime();
+  return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
+ })||null;
+}
 function renderEfortunaOdds(candidate,player){
  if(!candidate)return '<span class="bookmaker-odd">—</span>';
  const quote=tennisPlayersMatch(player,candidate.home_player)?candidate.odds?.["1"]:candidate.odds?.["2"];
@@ -113,8 +125,8 @@ function renderEfortunaOdds(candidate,player){
 function renderUpcomingMatchDetails(event,id){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+encodeURIComponent(String(id));
  if(!open)return '<section class="betfan-match-details" id="'+esc(panelId)+'" hidden></section>';
- const players=eventPlayerNames(event),candidate=findEfortunaMatch(event);
- return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content"><div class="bookmaker-odds-pair efortuna-bookmaker-pair"><img class="bookmaker-logo" src="assets/fortuna.webp" alt="eFortuna" loading="lazy">'+renderEfortunaOdds(candidate,players[0])+renderEfortunaOdds(candidate,players[1])+'</div></div></section>';
+ const players=eventPlayerNames(event),candidate=findEfortunaMatch(event),lvbet=findLvbetMatch(event);
+ return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content"><div class="bookmaker-odds-pair efortuna-bookmaker-pair"><img class="bookmaker-logo" src="assets/fortuna.webp" alt="eFortuna" loading="lazy">'+renderEfortunaOdds(candidate,players[0])+renderEfortunaOdds(candidate,players[1])+'</div><div class="bookmaker-odds-pair lvbet-bookmaker-pair"><span class="bookmaker-logo bookmaker-logo-text" aria-label="LVBet">LV BET</span>'+renderEfortunaOdds(lvbet,players[0])+renderEfortunaOdds(lvbet,players[1])+'</div></div></section>';
 }
 
 function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=false,onlyObserved=false){
