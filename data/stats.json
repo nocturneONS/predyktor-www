@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T06:15:51.176369+00:00",
+  "generated_at": "2026-12-04T07:15:43.939788+00:00",
   "total_predictions": 287,
   "pending_count": 32,
   "overall": {
@@ -15,8 +15,8 @@
     "market_brier_score": 0.1998261213373998,
     "set_score_distribution": {
       "0:2": 93,
-      "2:0": 75,
       "2:1": 33,
+      "2:0": 75,
       "1:2": 54
     },
     "sets_played_distribution": {
@@ -26,8 +26,8 @@
     "set_score_by_relation": {
       "both_correct": {
         "0:2": 49,
-        "2:0": 34,
         "2:1": 14,
+        "2:0": 34,
         "1:2": 31
       },
       "model_only_correct": {
@@ -214,8 +214,8 @@
           "three_set_rate": 0.3515625,
           "scores": {
             "0:2": 49,
-            "2:0": 34,
             "2:1": 14,
+            "2:0": 34,
             "1:2": 31
           }
         },
@@ -255,8 +255,8 @@
       },
       "score_distribution": {
         "0:2": 93,
-        "2:0": 75,
         "2:1": 33,
+        "2:0": 75,
         "1:2": 54
       },
       "winner_score_distribution": {
@@ -281,8 +281,8 @@
           "three_set_count": 24,
           "three_set_rate": 0.3287671232876712,
           "scores": {
-            "2:0": 34,
             "2:1": 14,
+            "2:0": 34,
             "0:2": 15,
             "1:2": 10
           },
@@ -291,14 +291,14 @@
           "market_correct": 48,
           "both_wrong_count": 25,
           "model_favorite_scores": {
-            "2:0": 34,
             "2:1": 14,
+            "2:0": 34,
             "upset_0:2": 15,
             "upset_1:2": 10
           },
           "market_favorite_scores": {
-            "2:0": 34,
             "2:1": 14,
+            "2:0": 34,
             "upset_0:2": 15,
             "upset_1:2": 10
           }
