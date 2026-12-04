@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T15:16:00.914003+00:00",
-  "total_predictions": 289,
-  "pending_count": 25,
+  "generated_at": "2026-12-04T16:15:50.323100+00:00",
+  "total_predictions": 287,
+  "pending_count": 23,
   "overall": {
     "settled": 264,
     "model_correct": 169,
@@ -122,8 +122,8 @@
       },
       "model_market_outcomes": {
         "both_correct": 17,
-        "model_only_correct": 4,
         "both_wrong": 10,
+        "model_only_correct": 4,
         "market_only_correct": 4
       }
     },
@@ -872,10 +872,10 @@
     }
   },
   "unsettled": {
-    "count": 11,
+    "count": 9,
     "by_reason": {
-      "nonstandard_or_incomplete_result": 7,
-      "awaiting_result": 4
+      "nonstandard_or_incomplete_result": 6,
+      "awaiting_result": 3
     }
   }
 }
