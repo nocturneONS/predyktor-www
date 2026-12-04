@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T11:48:06.416197+00:00",
+  "generated_at": "2026-12-04T12:07:16.668448+00:00",
   "count": 21,
   "by_reason": {
     "awaiting_result": 10,
@@ -79,82 +79,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 18.3
-    },
-    {
-      "id": 292,
-      "provider": "moviodds",
-      "provider_match_id": "205547421",
-      "tour": "CHALLENGER",
-      "competition_level": "ATP_CHALLENGER",
-      "league": "Challenger Hersonissos",
-      "tourney_name": "Challenger Hersonissos",
-      "kickoff_utc": "2026-12-03T16:00:00+00:00",
-      "player_a": "Yshai Oliel",
-      "player_b": "Leo Raquillet",
-      "player_a_id": "O674",
-      "player_b_id": "R0HQ",
-      "surface": null,
-      "round": null,
-      "best_of": 3,
-      "odds_a": "2.7500",
-      "odds_b": "1.4000",
-      "model_probability_a": 0.09536159934285394,
-      "model_probability_b": 0.9046384006571461,
-      "market_probability_a": 0.3373493975903614,
-      "market_probability_b": 0.6626506024096386,
-      "edge_a": -0.2419877982475075,
-      "edge_b": 0.2419877982475075,
-      "model_favorite_side": "B",
-      "market_favorite_side": "B",
-      "market_analysis": {
-        "signal": "market_model_disagreement_model_stronger",
-        "profile": "model_more_confident",
-        "is_value": false,
-        "suggestions": [
-          {
-            "market": "total_sets",
-            "risk_tier": "medium",
-            "selection": "Total sets: 3"
-          },
-          {
-            "market": "set_handicap",
-            "risk_tier": "lower",
-            "selection": "Yshai Oliel +1.5 sets"
-          }
-        ],
-        "probability_gap": 0.2419877982475075,
-        "interpreted_side": "B",
-        "main_market_odds": 1.4,
-        "model_probability": 0.9046384006571461,
-        "interpreted_player": "Leo Raquillet",
-        "market_probability": 0.6626506024096386,
-        "model_favorite_band": "strong",
-        "model_favorite_side": "B",
-        "market_favorite_band": "mid",
-        "market_favorite_side": "B"
-      },
-      "status": "pending",
-      "match_date": null,
-      "winner_name": null,
-      "winner_side": null,
-      "score_raw": null,
-      "set_score_a": null,
-      "set_score_b": null,
-      "result_type": null,
-      "model_correct": null,
-      "market_correct": null,
-      "model_market_relation": null,
-      "settlement_attempts": 0,
-      "settlement_reason": null,
-      "last_checked_at": null,
-      "settled_at": null,
-      "created_at": "2026-12-03T14:53:33.015267+00:00",
-      "updated_at": "2026-12-03T14:53:33.015267+00:00",
-      "betfan_event_id": null,
-      "betfan_odds": {},
-      "betfan_updated_at": null,
-      "hours_since_kickoff": 19.8
+      "hours_since_kickoff": 18.6
     },
     {
       "id": 290,
@@ -270,7 +195,82 @@
         }
       },
       "betfan_updated_at": "2026-12-03T14:58:21.815257+00:00",
-      "hours_since_kickoff": 19.8
+      "hours_since_kickoff": 20.1
+    },
+    {
+      "id": 292,
+      "provider": "moviodds",
+      "provider_match_id": "205547421",
+      "tour": "CHALLENGER",
+      "competition_level": "ATP_CHALLENGER",
+      "league": "Challenger Hersonissos",
+      "tourney_name": "Challenger Hersonissos",
+      "kickoff_utc": "2026-12-03T16:00:00+00:00",
+      "player_a": "Yshai Oliel",
+      "player_b": "Leo Raquillet",
+      "player_a_id": "O674",
+      "player_b_id": "R0HQ",
+      "surface": null,
+      "round": null,
+      "best_of": 3,
+      "odds_a": "2.7500",
+      "odds_b": "1.4000",
+      "model_probability_a": 0.09536159934285394,
+      "model_probability_b": 0.9046384006571461,
+      "market_probability_a": 0.3373493975903614,
+      "market_probability_b": 0.6626506024096386,
+      "edge_a": -0.2419877982475075,
+      "edge_b": 0.2419877982475075,
+      "model_favorite_side": "B",
+      "market_favorite_side": "B",
+      "market_analysis": {
+        "signal": "market_model_disagreement_model_stronger",
+        "profile": "model_more_confident",
+        "is_value": false,
+        "suggestions": [
+          {
+            "market": "total_sets",
+            "risk_tier": "medium",
+            "selection": "Total sets: 3"
+          },
+          {
+            "market": "set_handicap",
+            "risk_tier": "lower",
+            "selection": "Yshai Oliel +1.5 sets"
+          }
+        ],
+        "probability_gap": 0.2419877982475075,
+        "interpreted_side": "B",
+        "main_market_odds": 1.4,
+        "model_probability": 0.9046384006571461,
+        "interpreted_player": "Leo Raquillet",
+        "market_probability": 0.6626506024096386,
+        "model_favorite_band": "strong",
+        "model_favorite_side": "B",
+        "market_favorite_band": "mid",
+        "market_favorite_side": "B"
+      },
+      "status": "pending",
+      "match_date": null,
+      "winner_name": null,
+      "winner_side": null,
+      "score_raw": null,
+      "set_score_a": null,
+      "set_score_b": null,
+      "result_type": null,
+      "model_correct": null,
+      "market_correct": null,
+      "model_market_relation": null,
+      "settlement_attempts": 0,
+      "settlement_reason": null,
+      "last_checked_at": null,
+      "settled_at": null,
+      "created_at": "2026-12-03T14:53:33.015267+00:00",
+      "updated_at": "2026-12-03T14:53:33.015267+00:00",
+      "betfan_event_id": null,
+      "betfan_odds": {},
+      "betfan_updated_at": null,
+      "hours_since_kickoff": 20.1
     },
     {
       "id": 282,
@@ -345,7 +345,7 @@
       "betfan_event_id": 43851029,
       "betfan_odds": {},
       "betfan_updated_at": "2026-12-03T11:19:51.311795+00:00",
-      "hours_since_kickoff": 22.8
+      "hours_since_kickoff": 23.1
     },
     {
       "id": 279,
@@ -466,7 +466,7 @@
         }
       },
       "betfan_updated_at": "2026-12-03T09:53:53.934995+00:00",
-      "hours_since_kickoff": 25.8
+      "hours_since_kickoff": 26.1
     },
     {
       "id": 271,
@@ -541,7 +541,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 27.8
+      "hours_since_kickoff": 28.1
     },
     {
       "id": 268,
@@ -611,7 +611,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 27.8
+      "hours_since_kickoff": 28.1
     },
     {
       "id": 273,
@@ -686,7 +686,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 27.8
+      "hours_since_kickoff": 28.1
     },
     {
       "id": 266,
@@ -756,7 +756,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 41.3
+      "hours_since_kickoff": 41.6
     },
     {
       "id": 256,
@@ -831,7 +831,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 46.8
+      "hours_since_kickoff": 47.1
     },
     {
       "id": 245,
@@ -901,7 +901,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 67.3
+      "hours_since_kickoff": 67.6
     },
     {
       "id": 210,
@@ -976,7 +976,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 68.8
+      "hours_since_kickoff": 69.1
     },
     {
       "id": 206,
@@ -1051,7 +1051,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 68.8
+      "hours_since_kickoff": 69.1
     },
     {
       "id": 228,
@@ -1126,7 +1126,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 74.8
+      "hours_since_kickoff": 75.1
     },
     {
       "id": 177,
@@ -1196,7 +1196,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 74.8
+      "hours_since_kickoff": 75.1
     },
     {
       "id": 173,
@@ -1271,7 +1271,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 74.8
+      "hours_since_kickoff": 75.1
     },
     {
       "id": 175,
@@ -1346,7 +1346,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 74.8
+      "hours_since_kickoff": 75.1
     },
     {
       "id": 169,
@@ -1421,7 +1421,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 75.8
+      "hours_since_kickoff": 76.1
     },
     {
       "id": 147,
@@ -1485,7 +1485,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 75.8
+      "hours_since_kickoff": 76.1
     },
     {
       "id": 197,
@@ -1560,7 +1560,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 75.8
+      "hours_since_kickoff": 76.1
     },
     {
       "id": 195,
@@ -1635,7 +1635,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 75.8
+      "hours_since_kickoff": 76.1
     }
   ]
 }
