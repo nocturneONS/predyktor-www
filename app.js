@@ -344,8 +344,20 @@ function render(){safeRenderSection("types",renderTypes);safeRenderSection("summ
 const sidebarNavButtons=document.querySelectorAll(".sport-sidebar [data-sport],.sport-sidebar [data-tab]");
 const setSidebarActive=button=>{sidebarNavButtons.forEach(item=>item.classList.toggle("active",item===button));};
 document.querySelectorAll("[data-bf-tour]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-bf-tour]").forEach(x=>x.classList.toggle("active",x===b));S.sport="TENNIS";const tennisButton=document.querySelector('.sport-sidebar [data-sport="TENNIS"]');if(tennisButton)setSidebarActive(tennisButton);S.betfanTour=b.dataset.bfTour;renderBetfanUpcoming()}));
-document.querySelectorAll(".sport-sidebar [data-sport]").forEach(b=>b.addEventListener("click",()=>{setSidebarActive(b);S.sport=b.dataset.sport;const supported=S.sport==="TENNIS";const list=$("betfan-upcoming-list");if(list){if(!supported)list.innerHTML='<div class="empty">Oferta tej dyscypliny zostanie podłączona w kolejnym etapie.</div>';else renderBetfanUpcoming()}}));
-document.querySelectorAll(".sport-sidebar [data-tab]").forEach(b=>b.addEventListener("click",()=>{setSidebarActive(b);document.querySelectorAll(".tab-content").forEach(x=>x.classList.toggle("active",x.id==="tab-"+b.dataset.tab));}));
+const setMainTab=tab=>{document.querySelectorAll(".tab-content").forEach(panel=>panel.classList.toggle("active",panel.id==="tab-"+tab));};
+document.querySelectorAll(".sport-sidebar [data-sport]").forEach(b=>b.addEventListener("click",()=>{
+ setSidebarActive(b);
+ S.sport=b.dataset.sport;
+ setMainTab("upcoming");
+ const list=$("betfan-upcoming-list");
+ if(!list)return;
+ if(S.sport==="TENNIS")renderBetfanUpcoming();
+ else list.innerHTML='<div class="empty">'+(S.sport==="FOOTBALL"?"Oferta piłkarska zostanie wyświetlona tutaj po podłączeniu źródła meczów.":"Oferta tej dyscypliny zostanie podłączona w kolejnym etapie.")+'</div>';
+}));
+document.querySelectorAll(".sport-sidebar [data-tab]").forEach(b=>b.addEventListener("click",()=>{
+ setSidebarActive(b);
+ setMainTab(b.dataset.tab);
+}));
 const sidebar=document.querySelector(".sport-sidebar");if(sidebar){const toggle=sidebar.querySelector(".sidebar-expand-toggle");const setExpanded=expanded=>{sidebar.classList.toggle("is-expanded",expanded);if(toggle){toggle.setAttribute("aria-expanded",String(expanded));toggle.setAttribute("aria-label",expanded?"Zwiń menu":"Rozwiń menu");toggle.title=expanded?"Zwiń menu":"Rozwiń menu";toggle.querySelector("span").textContent=expanded?"←":"→";}};if(toggle)toggle.addEventListener("click",event=>{event.stopPropagation();setExpanded(!sidebar.classList.contains("is-expanded"));});document.addEventListener("click",event=>{if(sidebar.classList.contains("is-expanded")&&!sidebar.contains(event.target))setExpanded(false);});sidebar.addEventListener("keydown",event=>{if(event.key==="Escape"&&sidebar.classList.contains("is-expanded"))setExpanded(false);});}
 function parseCSV(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];if(c==='"'&&quoted&&next==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===","&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&next==="\n")i++;row.push(cell);cell="";if(row.some(x=>x.trim()))rows.push(row);row=[]}else cell+=c}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);if(rows.length<2)return[];const h=rows[0].map(x=>x.trim().replace(/^\uFEFF/,""));return rows.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??""])))}
 async function importFile(file){const raw=await file.text();let rows=file.name.toLowerCase().endsWith(".json")?JSON.parse(raw):parseCSV(raw);if(!Array.isArray(rows))rows=rows.predictions||rows.matches||[];S.predictions=rows.map(r=>({...r,tour:String(r.tour||"").toUpperCase(),model_probability_a:n(r.model_probability_a),model_probability_b:n(r.model_probability_b),market_probability_a:n(r.market_probability_a),market_probability_b:n(r.market_probability_b)}));renderPredictions();$("pending-count").textContent=count(S.predictions.length)+" zaimportowanych"}
