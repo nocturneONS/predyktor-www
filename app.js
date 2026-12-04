@@ -166,7 +166,7 @@ function renderEfortunaOdds(candidate,player){
   return !date||!Number.isFinite(date.getTime())?"—":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(date);
  };
  const snapshots=Array.isArray(quote?.history)?quote.history.filter(item=>Number.isFinite(Number(item?.odds))&&Number(item.odds)>1&&item?.updated_at):[];
- const previousSnapshots=snapshots.filter((item,index)=>!(index===0&&Number(item.odds)===current)).slice(0,4);
+ const previousSnapshots=snapshots.filter((item,index)=>!(index===0&&Number(item.odds)===current));
  const history=[{odds:current,stamp:formatStamp(updatedAt),label:"Aktualny kurs"},...previousSnapshots.map(item=>({odds:Number(item.odds),stamp:formatStamp(item.updated_at),label:""}))];
  const tooltip=history.map(item=>'<span class="betfan-odds-history-row"><time>'+esc(item.stamp)+'</time><b>'+item.odds.toFixed(2)+'</b></span>').join("");
  return '<span class="bookmaker-odd betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian"><span>'+current.toFixed(2)+'</span>'+arrow+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
@@ -183,7 +183,7 @@ function renderSuperbetOdds(candidate,player){
   return !date||!Number.isFinite(date.getTime())?"—":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(date);
  };
  const snapshots=Array.isArray(quote?.history)?quote.history.filter(item=>Number.isFinite(Number(item?.odds))&&Number(item.odds)>1&&item?.updated_at):[];
- const previousSnapshots=snapshots.filter((item,index)=>!(index===0&&Number(item.odds)===current)).slice(0,4);
+ const previousSnapshots=snapshots.filter((item,index)=>!(index===0&&Number(item.odds)===current));
  const history=[{odds:current,stamp:formatStamp(quote?.updated_at||candidate.updated_at)},...previousSnapshots.map(item=>({odds:Number(item.odds),stamp:formatStamp(item.updated_at)}))];
  const tooltip=history.map(item=>'<span class="betfan-odds-history-row"><time>'+esc(item.stamp)+'</time><b>'+item.odds.toFixed(2)+'</b></span>').join("");
  return '<span class="bookmaker-odd betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian"><span>'+current.toFixed(2)+'</span>'+arrow+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
