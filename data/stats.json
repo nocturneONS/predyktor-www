@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T08:15:43.780801+00:00",
+  "generated_at": "2026-12-04T09:14:02.574258+00:00",
   "total_predictions": 287,
   "pending_count": 32,
   "overall": {
@@ -140,8 +140,8 @@
       "market_brier_score": 0.19609023622573868,
       "set_score_distribution": {
         "2:0": 65,
-        "2:1": 27,
         "0:2": 80,
+        "2:1": 27,
         "1:2": 48
       },
       "sets_played_distribution": {
@@ -265,14 +265,14 @@
       },
       "model_favorite_score_distribution": {
         "2:0": 107,
-        "2:1": 57,
         "upset_0:2": 61,
+        "2:1": 57,
         "upset_1:2": 30
       },
       "market_favorite_score_distribution": {
         "2:0": 110,
-        "2:1": 58,
         "upset_0:2": 58,
+        "2:1": 58,
         "upset_1:2": 29
       },
       "configurations": {
@@ -282,8 +282,8 @@
           "three_set_rate": 0.3287671232876712,
           "scores": {
             "2:0": 34,
-            "2:1": 14,
             "0:2": 15,
+            "2:1": 14,
             "1:2": 10
           },
           "value_count": 0,
@@ -292,14 +292,14 @@
           "both_wrong_count": 25,
           "model_favorite_scores": {
             "2:0": 34,
-            "2:1": 14,
             "upset_0:2": 15,
+            "2:1": 14,
             "upset_1:2": 10
           },
           "market_favorite_scores": {
             "2:0": 34,
-            "2:1": 14,
             "upset_0:2": 15,
+            "2:1": 14,
             "upset_1:2": 10
           }
         },
@@ -738,8 +738,8 @@
         },
         "score_distribution": {
           "2:0": 65,
-          "2:1": 27,
           "0:2": 80,
+          "2:1": 27,
           "1:2": 48
         },
         "winner_score_distribution": {
@@ -748,14 +748,14 @@
         },
         "model_favorite_score_distribution": {
           "2:0": 92,
-          "2:1": 51,
           "upset_0:2": 53,
+          "2:1": 51,
           "upset_1:2": 24
         },
         "market_favorite_score_distribution": {
           "2:0": 98,
-          "2:1": 49,
           "upset_0:2": 47,
+          "2:1": 49,
           "upset_1:2": 26
         },
         "configurations": {
@@ -765,8 +765,8 @@
             "three_set_rate": 0.3076923076923077,
             "scores": {
               "2:0": 31,
-              "2:1": 12,
               "0:2": 14,
+              "2:1": 12,
               "1:2": 8
             },
             "value_count": 0,
@@ -775,14 +775,14 @@
             "both_wrong_count": 22,
             "model_favorite_scores": {
               "2:0": 31,
-              "2:1": 12,
               "upset_0:2": 14,
+              "2:1": 12,
               "upset_1:2": 8
             },
             "market_favorite_scores": {
               "2:0": 31,
-              "2:1": 12,
               "upset_0:2": 14,
+              "2:1": 12,
               "upset_1:2": 8
             }
           },
