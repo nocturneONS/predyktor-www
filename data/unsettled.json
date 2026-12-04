@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T14:24:42.220389+00:00",
+  "generated_at": "2026-12-04T15:16:00.914003+00:00",
   "count": 11,
   "by_reason": {
     "nonstandard_or_incomplete_result": 7,
@@ -70,16 +70,16 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 3,
+      "settlement_attempts": 4,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-04T14:15:40.322854+00:00",
+      "last_checked_at": "2026-12-04T15:15:40.056978+00:00",
       "settled_at": null,
       "created_at": "2026-12-03T14:53:35.673697+00:00",
-      "updated_at": "2026-12-04T14:15:40.322854+00:00",
+      "updated_at": "2026-12-04T15:15:40.056978+00:00",
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 20.9
+      "hours_since_kickoff": 21.8
     },
     {
       "id": 292,
@@ -154,7 +154,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 22.4
+      "hours_since_kickoff": 23.3
     },
     {
       "id": 282,
@@ -229,7 +229,7 @@
       "betfan_event_id": 43851029,
       "betfan_odds": {},
       "betfan_updated_at": "2026-12-03T11:19:51.311795+00:00",
-      "hours_since_kickoff": 25.4
+      "hours_since_kickoff": 26.3
     },
     {
       "id": 279,
@@ -295,12 +295,12 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 24,
+      "settlement_attempts": 25,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-04T14:15:39.366541+00:00",
+      "last_checked_at": "2026-12-04T15:15:39.118987+00:00",
       "settled_at": null,
       "created_at": "2026-12-02T10:34:13.485607+00:00",
-      "updated_at": "2026-12-04T14:15:39.366541+00:00",
+      "updated_at": "2026-12-04T15:15:39.118987+00:00",
       "betfan_event_id": 43844027,
       "betfan_odds": {
         "hera": {
@@ -350,7 +350,7 @@
         }
       },
       "betfan_updated_at": "2026-12-03T09:53:53.934995+00:00",
-      "hours_since_kickoff": 28.4
+      "hours_since_kickoff": 29.3
     },
     {
       "id": 268,
@@ -411,16 +411,16 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 24,
+      "settlement_attempts": 25,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-04T14:15:38.728198+00:00",
+      "last_checked_at": "2026-12-04T15:15:38.493569+00:00",
       "settled_at": null,
       "created_at": "2026-12-02T10:33:59.857988+00:00",
-      "updated_at": "2026-12-04T14:15:38.728198+00:00",
+      "updated_at": "2026-12-04T15:15:38.493569+00:00",
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 30.4
+      "hours_since_kickoff": 31.3
     },
     {
       "id": 271,
@@ -495,7 +495,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 30.4
+      "hours_since_kickoff": 31.3
     },
     {
       "id": 266,
@@ -556,16 +556,16 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 24,
+      "settlement_attempts": 25,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-04T14:15:38.090044+00:00",
+      "last_checked_at": "2026-12-04T15:15:37.867995+00:00",
       "settled_at": null,
       "created_at": "2026-12-02T10:33:57.137086+00:00",
-      "updated_at": "2026-12-04T14:15:38.090044+00:00",
+      "updated_at": "2026-12-04T15:15:37.867995+00:00",
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 43.9
+      "hours_since_kickoff": 44.8
     },
     {
       "id": 256,
@@ -631,16 +631,16 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 24,
+      "settlement_attempts": 25,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-04T14:15:37.451611+00:00",
+      "last_checked_at": "2026-12-04T15:15:37.241750+00:00",
       "settled_at": null,
       "created_at": "2026-12-02T10:33:45.901467+00:00",
-      "updated_at": "2026-12-04T14:15:37.451611+00:00",
+      "updated_at": "2026-12-04T15:15:37.241750+00:00",
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 49.4
+      "hours_since_kickoff": 50.3
     },
     {
       "id": 245,
@@ -701,16 +701,16 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 27,
+      "settlement_attempts": 28,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-04T14:15:36.813558+00:00",
+      "last_checked_at": "2026-12-04T15:15:36.610525+00:00",
       "settled_at": null,
       "created_at": "2026-12-01T01:37:17.454893+00:00",
-      "updated_at": "2026-12-04T14:15:36.813558+00:00",
+      "updated_at": "2026-12-04T15:15:36.610525+00:00",
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 69.9
+      "hours_since_kickoff": 70.8
     },
     {
       "id": 206,
@@ -776,16 +776,16 @@
       "model_correct": null,
       "market_correct": null,
       "model_market_relation": null,
-      "settlement_attempts": 25,
+      "settlement_attempts": 26,
       "settlement_reason": "nonstandard_or_incomplete_result",
-      "last_checked_at": "2026-12-04T14:15:35.176139+00:00",
+      "last_checked_at": "2026-12-04T15:15:35.019697+00:00",
       "settled_at": null,
       "created_at": "2026-11-29T20:16:40.587536+00:00",
-      "updated_at": "2026-12-04T14:15:35.176139+00:00",
+      "updated_at": "2026-12-04T15:15:35.019697+00:00",
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 71.4
+      "hours_since_kickoff": 72.3
     },
     {
       "id": 210,
@@ -860,7 +860,7 @@
       "betfan_event_id": null,
       "betfan_odds": {},
       "betfan_updated_at": null,
-      "hours_since_kickoff": 71.4
+      "hours_since_kickoff": 72.3
     }
   ]
 }
