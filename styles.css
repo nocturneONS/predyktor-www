@@ -1816,3 +1816,12 @@ table th{color:#64748b;border-color:#e2e8f0}table td{color:#334155;border-color:
 .login-card{background:#fff;color:#172033;border-color:#e2e8f0;box-shadow:0 24px 70px rgba(15,23,42,.14)}
 .login-card p:not(.eyebrow){color:#64748b}.login-card label{color:#334155}.login-card input{background:#fff;color:#172033;border-color:#cbd5e1}
 button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#60a5fa}
+
+/* Sidebar fixes: reliable overlay, one active destination, clean arrow-only expander */
+.sport-sidebar{z-index:1000!important;isolation:isolate}
+.sport-sidebar .sidebar-expand-toggle{flex:0 0 42px;width:42px;height:42px;margin-top:auto;padding:0;display:flex;align-items:center;justify-content:center;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#64748b;font-size:27px;font-weight:400;line-height:1;cursor:pointer;transition:color .15s ease}
+.sport-sidebar .sidebar-expand-toggle:hover,.sport-sidebar .sidebar-expand-toggle:active{border:0!important;background:transparent!important;box-shadow:none!important;color:#2563eb}
+.sport-sidebar .sidebar-expand-toggle:focus-visible{outline:2px solid #93c5fd;outline-offset:2px;border-radius:4px!important}
+.sport-sidebar .sport-link.active,.sport-sidebar .sidebar-action.active{background:#eff6ff!important;border-color:#bfdbfe!important;color:#1d4ed8!important;box-shadow:inset 3px 0 0 #2563eb}
+.sport-sidebar .sport-link:not(.active),.sport-sidebar .sidebar-action:not(.active){box-shadow:none}
+@media(max-width:640px){.sport-sidebar{z-index:1000!important}}

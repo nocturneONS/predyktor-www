@@ -27,9 +27,9 @@
   <button class="sidebar-action" data-tab="ulubione"><span class="sidebar-action-icon" aria-hidden="true">☆</span><span class="sidebar-label">Ulubione</span></button>
   <button class="sidebar-action" data-tab="obserwowane"><span class="sidebar-action-icon" aria-hidden="true">◉</span><span class="sidebar-label">Obserwowane</span></button>
   <div class="sidebar-section-divider" aria-hidden="true"></div>
-  <button class="sport-link" data-sport="FOOTBALL"><span class="sport-icon">⚽</span><span class="sidebar-label">Piłka nożna</span></button>
+  <button class="sport-link active" data-sport="FOOTBALL"><span class="sport-icon">⚽</span><span class="sidebar-label">Piłka nożna</span></button>
   <div class="sport-group">
-    <button class="sport-link active" data-sport="TENNIS"><span class="sport-icon">🎾</span><span class="sidebar-label">Tenis</span></button>
+    <button class="sport-link" data-sport="TENNIS"><span class="sport-icon">🎾</span><span class="sidebar-label">Tenis</span></button>
   </div>
   <button class="sport-link" data-sport="BASKETBALL"><span class="sport-icon">🏀</span><span class="sidebar-label">Koszykówka</span></button>
   <button class="sport-link" data-sport="HOCKEY"><span class="sport-icon">🏒</span><span class="sidebar-label">Hokej</span></button>
@@ -68,7 +68,7 @@
     gate.hidden=true;
     if(!window.__predyktorScriptsLoaded){
       window.__predyktorScriptsLoaded=true;
-      const app=document.createElement("script");app.src="app.js?v=20261204-bookmaker-logos";app.onload=function(){const duel=document.createElement("script");duel.src="duel.js?v=persona-detail-panel-fix-20261201";document.body.appendChild(duel);};document.body.appendChild(app);
+      const app=document.createElement("script");app.src="app.js?v=sidebar-fix-20261204";app.onload=function(){const duel=document.createElement("script");duel.src="duel.js?v=persona-detail-panel-fix-20261201";document.body.appendChild(duel);};document.body.appendChild(app);
     }
   }
   if(sessionStorage.getItem(KEY)==="1")openDashboard();
