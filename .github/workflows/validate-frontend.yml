@@ -52,7 +52,11 @@ jobs:
           assert "return matches.length===1?matches[0]:null" in app
           assert "maxMinutes=90" in app
           assert "12*60*60*1000" not in app
-          assert "S.databaseUpcoming=mergePrimaryEvents(betfanEvents,databaseEvents)" in app
+          assert "const canonicalEvents=Array.isArray(live?.events)?live.events:[]" in app
+          assert "const hasCanonicalFeed=canonicalEvents.length>0" in app
+          assert "S.databaseUpcoming=hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents)" in app
+          assert "event?.bookmakers?.[provider]" in app
+          assert 'e.bookmakers?.betfan?.odds?.[idx===0?"1":"2"]' in app
           assert 'data-bf-segment="MECZE"' in index
           assert 'S.betfanSegment==="MECZE"?S.databaseUpcoming:S.betfanUpcoming' in app
           assert "betclicUpcoming:" in app
