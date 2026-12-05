@@ -154,21 +154,29 @@ function findSuperbetMatch(event){
   return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
  })||null;
 }
+function stsPlayerKey(value){
+ return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
+  .toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean).sort().join(" ");
+}
+function stsPlayersMatch(first,second){
+ const a=stsPlayerKey(first),b=stsPlayerKey(second);
+ return !!a&&a===b;
+}
 function findStsMatch(event){
  const players=eventPlayerNames(event);
  if(players.length!==2)return null;
  const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
  if(!Number.isFinite(start))return null;
  return S.stsUpcoming.find(candidate=>{
-  const sameOrder=tennisPlayersMatch(players[0],candidate.home_player)&&tennisPlayersMatch(players[1],candidate.away_player);
-  const reverseOrder=tennisPlayersMatch(players[0],candidate.away_player)&&tennisPlayersMatch(players[1],candidate.home_player);
+  const sameOrder=stsPlayersMatch(players[0],candidate.home_player)&&stsPlayersMatch(players[1],candidate.away_player);
+  const reverseOrder=stsPlayersMatch(players[0],candidate.away_player)&&stsPlayersMatch(players[1],candidate.home_player);
   const candidateStart=new Date(candidate.event_start||0).getTime();
   return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
  })||null;
 }
 function renderEfortunaOdds(candidate,player){
  if(!candidate)return '<span class="bookmaker-odd">—</span>';
- const quote=tennisPlayersMatch(player,candidate.home_player)?candidate.odds?.["1"]:candidate.odds?.["2"];
+ const quote=matcher(player,candidate.home_player)?candidate.odds?.["1"]:candidate.odds?.["2"];
  const current=Number(quote?.odds),previous=Number(quote?.previous_odds);
  if(!Number.isFinite(current)||current<=1)return '<span class="bookmaker-odd">—</span>';
  const direction=Number.isFinite(previous)&&previous>1?(current>previous?"up":current<previous?"down":""):"";
@@ -184,7 +192,7 @@ function renderEfortunaOdds(candidate,player){
  const tooltip=history.map(item=>'<span class="betfan-odds-history-row"><time>'+esc(item.stamp)+'</time><b>'+item.odds.toFixed(2)+'</b></span>').join("");
  return '<span class="bookmaker-odd betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian"><span>'+current.toFixed(2)+'</span>'+arrow+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
 }
-function renderSuperbetOdds(candidate,player){
+function renderSuperbetOdds(candidate,player,matcher=tennisPlayersMatch){
  if(!candidate)return '<span class="bookmaker-odd">—</span>';
  const quote=tennisPlayersMatch(player,candidate.home_player)?candidate.odds?.["1"]:candidate.odds?.["2"];
  const current=Number(quote?.odds),previous=Number(quote?.previous_odds);
@@ -205,7 +213,7 @@ function renderUpcomingMatchDetails(event,id){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+encodeURIComponent(String(id));
  if(!open)return '<section class="betfan-match-details" id="'+esc(panelId)+'" hidden></section>';
  const players=eventPlayerNames(event),candidate=findEfortunaMatch(event),lvbet=findLvbetMatch(event),superbet=findSuperbetMatch(event),sts=findStsMatch(event);
- return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content"><div class="bookmaker-odds-pair efortuna-bookmaker-pair"><img class="bookmaker-logo" src="assets/fortuna.webp" alt="eFortuna" loading="lazy">'+renderEfortunaOdds(candidate,players[0])+renderEfortunaOdds(candidate,players[1])+'</div><div class="bookmaker-odds-pair lvbet-bookmaker-pair"><img class="bookmaker-logo" src="assets/lvbet.webp" alt="LVBet" loading="lazy">'+renderEfortunaOdds(lvbet,players[0])+renderEfortunaOdds(lvbet,players[1])+'</div><div class="bookmaker-odds-pair superbet-bookmaker-pair"><img class="bookmaker-logo" src="assets/superbet.webp" alt="Superbet" loading="lazy">'+renderSuperbetOdds(superbet,players[0])+renderSuperbetOdds(superbet,players[1])+'</div><div class="bookmaker-odds-pair sts-bookmaker-pair"><img class="bookmaker-logo" src="assets/sts.webp" alt="STS" loading="lazy">'+renderSuperbetOdds(sts,players[0])+renderSuperbetOdds(sts,players[1])+'</div></div></section>';
+ return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content"><div class="bookmaker-odds-pair efortuna-bookmaker-pair"><img class="bookmaker-logo" src="assets/fortuna.webp" alt="eFortuna" loading="lazy">'+renderEfortunaOdds(candidate,players[0])+renderEfortunaOdds(candidate,players[1])+'</div><div class="bookmaker-odds-pair lvbet-bookmaker-pair"><img class="bookmaker-logo" src="assets/lvbet.webp" alt="LVBet" loading="lazy">'+renderEfortunaOdds(lvbet,players[0])+renderEfortunaOdds(lvbet,players[1])+'</div><div class="bookmaker-odds-pair superbet-bookmaker-pair"><img class="bookmaker-logo" src="assets/superbet.webp" alt="Superbet" loading="lazy">'+renderSuperbetOdds(superbet,players[0])+renderSuperbetOdds(superbet,players[1])+'</div><div class="bookmaker-odds-pair sts-bookmaker-pair"><img class="bookmaker-logo" src="assets/sts.webp" alt="STS" loading="lazy">'+renderSuperbetOdds(sts,players[0],stsPlayersMatch)+renderSuperbetOdds(sts,players[1],stsPlayersMatch)+'</div></div></section>';
 }
 
 function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=false,onlyObserved=false){
