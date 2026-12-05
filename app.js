@@ -165,6 +165,25 @@ function classifyTennisTour(event){
  if(/^atp( |$)/.test(tournament)||label==="atp")return "ATP";
  return null;
 }
+function databaseTournamentLocation(value){
+ const raw=String(value??"").trim();
+ if(!raw)return "Turniej";
+ let location=raw
+  .replace(/^m-atp-chall-/i,"")
+  .replace(/^k-wta-/i,"")
+  .replace(/-singiel$/i,"")
+  .replace(/-\\d+$/,"")
+  .replace(/^ATP Challenger\\s*/i,"")
+  .replace(/^ATP\\s*/i,"")
+  .replace(/^WTA(?:\\s*125K?)?\\s*/i,"")
+  .replace(/\\s*[-–]\\s*korty.*$/i,"")
+  .replace(/\\s*\\(Oglądaj na żywo!\\)/i,"")
+  .replace(/-/g," ")
+  .trim();
+ if(!location)return raw;
+ if(/^(m atp chall|k wta)/i.test(location))return raw;
+ return location.replace(/\\b\\w/g,char=>char.toUpperCase());
+}
 function tourCategoryId(tour){
  return tour==="CHALLENGER"?210:tour==="WTA_125"?1238:tour==="WTA"?399:tour==="ATP"?396:null;
 }
@@ -185,7 +204,7 @@ function buildDatabaseEventFeed(live){
     event_id:id,canonical_event_id:id,event_name:row.event_name||home+" - "+away,
     event_start:start,participants:[home,away],home_player:home,away_player:away,
     tour,category_name:tour,category_id:Number(row.category_id)||tourCategoryId(tour),
-    tournament_name:row.tournament_name||"Tenis",location:row.tournament_name||"",
+    tournament_name:row.tournament_name||"Tenis",location:databaseTournamentLocation(row.tournament_name),
     markets:[],source:"neondb"
    };
    if(!current||current.tour==="WTA"&&tour==="WTA_125")events.set(id,candidate);
