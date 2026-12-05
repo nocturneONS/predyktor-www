@@ -208,8 +208,9 @@ function mergePrimaryEvents(betfanEvents,databaseEvents){
     ...databaseEvent,...event,event_id:key,canonical_event_id:key,
     event_start:databaseEvent.event_start||event.event_start,
     participants:Array.isArray(event.participants)&&event.participants.length===2?event.participants:databaseEvent.participants,
-    tour:databaseEvent.tour||tour,category_id:databaseEvent.category_id||tourCategoryId(tour),
-    category_name:databaseEvent.category_name||tour
+    tour:databaseEvent.tour==="WTA_125"||tour==="WTA_125"?"WTA_125":databaseEvent.tour||tour,
+    category_id:databaseEvent.tour==="WTA_125"||tour==="WTA_125"?1238:databaseEvent.category_id||tourCategoryId(tour),
+    category_name:databaseEvent.tour==="WTA_125"||tour==="WTA_125"?"WTA_125":databaseEvent.category_name||tour
    });
   }else{
    merged.push({...event,tour,category_id:Number(event.category_id)||tourCategoryId(tour)});
