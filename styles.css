@@ -1997,3 +1997,31 @@ table td{color:#334155!important;border-color:#edf1f6!important}
  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{grid-template-columns:20px 58px 82px minmax(0,1fr) 145px 22px!important;gap:3px;padding:7px 6px!important;font-size:10px}
  #sport-tennis #tab-upcoming .betfan-event-tournament{font-size:9px}
 }
+
+
+/* Tennis list: zebra striping belongs to the row itself, never to card-like wrappers. */
+#sport-tennis #tab-upcoming .betfan-match-group,
+#sport-tennis #tab-upcoming .betfan-match-group:nth-child(even){
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{
+  border:0!important;
+  border-bottom:1px solid #edf1f6!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0;
+  background:#fff!important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group:nth-child(even) .betfan-event-row{
+  background:#f8fafc!important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row:hover{
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
