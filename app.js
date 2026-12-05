@@ -191,7 +191,8 @@ function findProviderMatch(event,candidates,matcher=tennisPlayersMatch,maxMinute
  const canonicalId=canonicalEventId(event);
  if(canonicalId){
   const exact=candidates.filter(candidate=>canonicalEventId(candidate)===canonicalId);
-  return exact.length===1?exact[0]:null;
+  if(exact.length===1)return exact[0];
+  if(exact.length>1)return null;
  }
  const players=eventPlayerNames(event);
  if(players.length!==2)return null;
@@ -199,7 +200,7 @@ function findProviderMatch(event,candidates,matcher=tennisPlayersMatch,maxMinute
  if(!Number.isFinite(start))return null;
  const matches=candidates.filter(candidate=>{
   const candidateId=canonicalEventId(candidate);
-  if(canonicalId&&candidateId)return candidateId===canonicalId;
+  if(canonicalId&&candidateId&&candidateId!==canonicalId)return false;
   const sameOrder=matcher(players[0],candidate.home_player)&&matcher(players[1],candidate.away_player);
   const reverseOrder=matcher(players[0],candidate.away_player)&&matcher(players[1],candidate.home_player);
   const candidateStart=new Date(candidate.event_start||candidate.start||0).getTime();
