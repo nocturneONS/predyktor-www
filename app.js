@@ -1,5 +1,5 @@
 "use strict";
-const S={betfanUpcoming:[],efortunaUpcoming:[],lvbetUpcoming:[],superbetUpcoming:[],stsUpcoming:[],favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favorite-players")||"[]")),observed:new Set(JSON.parse(localStorage.getItem("predyktor-observed-matches")||"[]")),betfanTour:"ALL",sport:"FOOTBALL",betfanQuery:"",predictions:[],settled:[],stats:null,unsettled:null,strategy:null,tour:"ALL",date:"TODAY",analyticsTour:"overall",q:"",valueOnly:false,edgePlayer:"hades",predictionSort:null,openMatchId:null,openMatchTab:"h2h"};
+const S={betfanUpcoming:[],efortunaUpcoming:[],lvbetUpcoming:[],superbetUpcoming:[],stsUpcoming:[],betclicUpcoming:[],favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favorite-players")||"[]")),observed:new Set(JSON.parse(localStorage.getItem("predyktor-observed-matches")||"[]")),betfanTour:"ALL",sport:"FOOTBALL",betfanQuery:"",predictions:[],settled:[],stats:null,unsettled:null,strategy:null,tour:"ALL",date:"TODAY",analyticsTour:"overall",q:"",valueOnly:false,edgePlayer:"hades",predictionSort:null,openMatchId:null,openMatchTab:"h2h"};
 const $=id=>document.getElementById(id);
 const n=v=>v==null||v===""?null:Number(v);
 const pct=v=>v==null||!Number.isFinite(Number(v))?"—":(Number(v)*100).toFixed(1)+"%";
@@ -24,6 +24,7 @@ async function load(){
   S.lvbetUpcoming=Array.isArray(live?.lvbet?.events)?live.lvbet.events:(Array.isArray(lv.events)?lv.events:[]);
   S.superbetUpcoming=Array.isArray(live?.superbet?.events)?live.superbet.events:[];
   S.stsUpcoming=Array.isArray(live?.sts?.events)?live.sts.events:[];
+   S.betclicUpcoming=Array.isArray(live?.betclic?.events)?live.betclic.events:[];
   S.betfanUpcoming=Array.isArray(bf.events)?bf.events:[];
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
@@ -155,6 +156,18 @@ function findSuperbetMatch(event){
   return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
  })||null;
 }
+function findBetclicMatch(event){
+ const players=eventPlayerNames(event);
+ if(players.length!==2)return null;
+ const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
+ if(!Number.isFinite(start))return null;
+ return S.betclicUpcoming.find(candidate=>{
+  const sameOrder=tennisPlayersMatch(players[0],candidate.home_player)&&tennisPlayersMatch(players[1],candidate.away_player);
+  const reverseOrder=tennisPlayersMatch(players[0],candidate.away_player)&&tennisPlayersMatch(players[1],candidate.home_player);
+  const candidateStart=new Date(candidate.event_start||0).getTime();
+  return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
+ })||null;
+}
 function stsPlayerKey(value){
  return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
   .toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean).sort().join(" ");
@@ -265,6 +278,7 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
    external("eFortuna","fortuna.webp","efortuna-bookmaker-pair",findEfortunaMatch(e),renderEfortunaOdds),
    external("LVBet","lvbet.webp","lvbet-bookmaker-pair",findLvbetMatch(e),renderEfortunaOdds),
    external("Superbet","superbet.webp","superbet-bookmaker-pair",findSuperbetMatch(e),renderSuperbetOdds),
+    external("Betclic","betclic.webp","betclic-bookmaker-pair",findBetclicMatch(e),renderSuperbetOdds),
    external("STS","sts.webp","sts-bookmaker-pair",findStsMatch(e),(candidate,player)=>renderSuperbetOdds(candidate,player,stsPlayersMatch),stsPlayersMatch)
   ];
   const score=item=>Math.max(-1,...item.values.filter(v=>Number.isFinite(v)));
