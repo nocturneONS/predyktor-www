@@ -209,11 +209,10 @@ function renderSuperbetOdds(candidate,player,matcher=tennisPlayersMatch){
  const tooltip=history.map(item=>'<span class="betfan-odds-history-row"><time>'+esc(item.stamp)+'</time><b>'+item.odds.toFixed(2)+'</b></span>').join("");
  return '<span class="bookmaker-odd betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian"><span>'+current.toFixed(2)+'</span>'+arrow+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
 }
-function renderUpcomingMatchDetails(event,id){
+function renderUpcomingMatchDetails(event,id,otherBookmakers=[]){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+encodeURIComponent(String(id));
  if(!open)return '<section class="betfan-match-details" id="'+esc(panelId)+'" hidden></section>';
- const players=eventPlayerNames(event),candidate=findEfortunaMatch(event),lvbet=findLvbetMatch(event),superbet=findSuperbetMatch(event),sts=findStsMatch(event);
- return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content"><div class="bookmaker-odds-pair efortuna-bookmaker-pair"><img class="bookmaker-logo" src="assets/fortuna.webp" alt="eFortuna" loading="lazy">'+renderEfortunaOdds(candidate,players[0])+renderEfortunaOdds(candidate,players[1])+'</div><div class="bookmaker-odds-pair lvbet-bookmaker-pair"><img class="bookmaker-logo" src="assets/lvbet.webp" alt="LVBet" loading="lazy">'+renderEfortunaOdds(lvbet,players[0])+renderEfortunaOdds(lvbet,players[1])+'</div><div class="bookmaker-odds-pair superbet-bookmaker-pair"><img class="bookmaker-logo" src="assets/superbet.webp" alt="Superbet" loading="lazy">'+renderSuperbetOdds(superbet,players[0])+renderSuperbetOdds(superbet,players[1])+'</div><div class="bookmaker-odds-pair sts-bookmaker-pair"><img class="bookmaker-logo" src="assets/sts.webp" alt="STS" loading="lazy">'+renderSuperbetOdds(sts,players[0],stsPlayersMatch)+renderSuperbetOdds(sts,players[1],stsPlayersMatch)+'</div></div></section>';
+ return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content">'+otherBookmakers.map(item=>item.html).join("")+'</div></section>';
 }
 
 function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=false,onlyObserved=false){
@@ -246,7 +245,32 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   const tooltip=entries.map(item=>{const rawDate=item.observed_at;const d=rawDate?new Date(rawDate):null;const stamp=!d||!Number.isFinite(d.getTime())||d.getTime()===0?"—":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(d);return '<span class="betfan-odds-history-row"><time>'+esc(stamp)+'</time><b>'+Number(item.odds).toFixed(2)+'</b></span>'}).join("");
   return '<span class="betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian">'+(side==="winner_a"?arrow:"")+'<span class="betfan-odds-value">'+current.toFixed(2)+'</span>'+(side==="winner_b"?arrow:"")+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
  };
- const matchRows=rows.map(e=>{const players=eventPlayerNames(e);const a=players[0]||"Zawodnik 1",b=players[1]||"Zawodnik 2";const id=eventId(e),active=S.observed.has(id),action=active?"Przestań obserwować mecz":"Obserwuj mecz";return '<div class="betfan-match-group"><article class="betfan-event-row"><button class="betfan-observed-toggle'+(active?" is-observed":"")+'" type="button" data-observed-match-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+eyeIcon(active)+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time><span class="betfan-event-tournament" title="'+esc(tournamentLabel(e))+'">'+esc(tournamentLabel(e))+'</span><div class="betfan-event-players betfan-event-players-inline">'+playerFavoriteButton(a)+'<b>'+esc(a)+'</b><span class="betfan-player-vs">vs.</span><span>'+esc(b)+'</span>'+playerFavoriteButton(b)+'</div><div class="bookmaker-odds-pair betfan-bookmaker-pair"><img class="bookmaker-logo" src="./assets/betfan.webp?v=20261204" alt="BETFAN" loading="lazy"><span class="betfan-odds">'+odds(e,"winner_a")+'</span><span class="betfan-odds">'+odds(e,"winner_b")+'</span></div><button class="betfan-details-toggle" type="button" data-match-details-toggle="'+esc(id)+'" aria-expanded="'+String(S.openMatchId===id)+'" aria-controls="betfan-details-'+encodeURIComponent(id)+'" aria-label="Rozwiń szczegóły meczu '+esc(a)+' – '+esc(b)+'">⌄</button></article>'+renderUpcomingMatchDetails(e,id)+'</div>'}).join("");
+ const matchRows=rows.map(e=>{
+  const players=eventPlayerNames(e),a=players[0]||"Zawodnik 1",b=players[1]||"Zawodnik 2";
+  const id=eventId(e),active=S.observed.has(id),action=active?"Przestań obserwować mecz":"Obserwuj mecz";
+  const betfanValues=["winner_a","winner_b"].map(side=>{
+   const idx=side==="winner_a"?0:1,player=(e.participants||[])[idx];
+   let quote=null;
+   for(const market of e.markets||[]){if(!/(zwycie|winner|match result|wynik meczu)/.test(norm(market.game_name)))continue;quote=(market.outcomes||[]).find(o=>norm(o.name)===norm(player));if(quote)break}
+   const value=Number(quote?.odds??e.main_odds?.[side]??e.odds?.[side]??e.winner_odds?.[side]);
+   return Number.isFinite(value)&&value>1?value:null;
+  });
+  const external=(name,logo,cls,candidate,renderer,matcher=tennisPlayersMatch)=>{
+   const values=players.slice(0,2).map(player=>{if(!candidate)return null;const q=candidate.odds?.[matcher(player,candidate.home_player)?"1":"2"];const v=Number(q?.odds);return Number.isFinite(v)&&v>1?v:null});
+   return {name,values,html:'<div class="bookmaker-odds-pair '+cls+'"><img class="bookmaker-logo" src="assets/'+logo+'" alt="'+name+'" loading="lazy">'+renderer(candidate,players[0])+renderer(candidate,players[1])+'</div>'};
+  };
+  const bookies=[
+   {name:"BETFAN",values:betfanValues,html:'<div class="bookmaker-odds-pair betfan-bookmaker-pair"><img class="bookmaker-logo" src="./assets/betfan.webp?v=20261204" alt="BETFAN" loading="lazy"><span class="betfan-odds">'+odds(e,"winner_a")+'</span><span class="betfan-odds">'+odds(e,"winner_b")+'</span></div>'},
+   external("eFortuna","fortuna.webp","efortuna-bookmaker-pair",findEfortunaMatch(e),renderEfortunaOdds),
+   external("LVBet","lvbet.webp","lvbet-bookmaker-pair",findLvbetMatch(e),renderEfortunaOdds),
+   external("Superbet","superbet.webp","superbet-bookmaker-pair",findSuperbetMatch(e),renderSuperbetOdds),
+   external("STS","sts.webp","sts-bookmaker-pair",findStsMatch(e),(candidate,player)=>renderSuperbetOdds(candidate,player,stsPlayersMatch),stsPlayersMatch)
+  ];
+  const score=item=>Math.max(-1,...item.values.filter(v=>Number.isFinite(v)));
+  bookies.sort((x,y)=>score(y)-score(x));
+  const top=bookies[0],rest=bookies.slice(1);
+  return '<div class="betfan-match-group"><article class="betfan-event-row"><button class="betfan-observed-toggle'+(active?" is-observed":"")+'" type="button" data-observed-match-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+eyeIcon(active)+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time><span class="betfan-event-tournament" title="'+esc(tournamentLabel(e))+'">'+esc(tournamentLabel(e))+'</span><div class="betfan-event-players betfan-event-players-inline">'+playerFavoriteButton(a)+'<b>'+esc(a)+'</b><span class="betfan-player-vs">vs.</span><span>'+esc(b)+'</span>'+playerFavoriteButton(b)+'</div>'+top.html+'<button class="betfan-details-toggle" type="button" data-match-details-toggle="'+esc(id)+'" aria-expanded="'+String(S.openMatchId===id)+'" aria-controls="betfan-details-'+encodeURIComponent(id)+'" aria-label="Rozwiń szczegóły meczu '+esc(a)+' – '+esc(b)+'">⌄</button></article>'+renderUpcomingMatchDetails(e,id,rest)+'</div>';
+ }).join("");
  root.innerHTML='<section class="betfan-tournament"><div class="betfan-tournament-content">'+matchRows+'</div></section>';
  root.querySelectorAll("[data-match-details-toggle]").forEach(button=>button.addEventListener("click",()=>{
   const id=String(button.dataset.matchDetailsToggle);
