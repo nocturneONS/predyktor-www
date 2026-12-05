@@ -26,6 +26,7 @@ async function load(){
   S.stsUpcoming=Array.isArray(live?.sts?.events)?live.sts.events:[];
   S.betfanUpcoming=Array.isArray(bf.events)?bf.events:[];
   renderBetfanUpcoming();
+  renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
   renderBetfanUpcoming("betfan-observed-list",false,true);
   const favoriteCount=$("betfan-favorites-count");
@@ -209,8 +210,8 @@ function renderSuperbetOdds(candidate,player,matcher=tennisPlayersMatch){
  const tooltip=history.map(item=>'<span class="betfan-odds-history-row"><time>'+esc(item.stamp)+'</time><b>'+item.odds.toFixed(2)+'</b></span>').join("");
  return '<span class="bookmaker-odd betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian"><span>'+current.toFixed(2)+'</span>'+arrow+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
 }
-function renderUpcomingMatchDetails(event,id,otherBookmakers=[]){
- const open=S.openMatchId===String(id),panelId="betfan-details-"+encodeURIComponent(String(id));
+function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan-upcoming-list"){
+ const open=S.openMatchId===String(id),panelId="betfan-details-"+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(String(id));
  if(!open)return '<section class="betfan-match-details" id="'+esc(panelId)+'" hidden></section>';
  return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content">'+otherBookmakers.map(item=>item.html).join("")+'</div></section>';
 }
@@ -269,7 +270,7 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   const score=item=>Math.max(-1,...item.values.filter(v=>Number.isFinite(v)));
   bookies.sort((x,y)=>score(y)-score(x));
   const top=bookies[0],rest=bookies.slice(1);
-  return '<div class="betfan-match-group"><article class="betfan-event-row"><button class="betfan-observed-toggle'+(active?" is-observed":"")+'" type="button" data-observed-match-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+eyeIcon(active)+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time><span class="betfan-event-tournament" title="'+esc(tournamentLabel(e))+'">'+esc(tournamentLabel(e))+'</span><div class="betfan-event-players betfan-event-players-inline">'+playerFavoriteButton(a)+'<b>'+esc(a)+'</b><span class="betfan-player-vs">vs.</span><span>'+esc(b)+'</span>'+playerFavoriteButton(b)+'</div>'+top.html+'<button class="betfan-details-toggle" type="button" data-match-details-toggle="'+esc(id)+'" aria-expanded="'+String(S.openMatchId===id)+'" aria-controls="betfan-details-'+encodeURIComponent(id)+'" aria-label="Rozwiń szczegóły meczu '+esc(a)+' – '+esc(b)+'">⌄</button></article>'+renderUpcomingMatchDetails(e,id,rest)+'</div>';
+  return '<div class="betfan-match-group"><article class="betfan-event-row"><button class="betfan-observed-toggle'+(active?" is-observed":"")+'" type="button" data-observed-match-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+eyeIcon(active)+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time><span class="betfan-event-tournament" title="'+esc(tournamentLabel(e))+'">'+esc(tournamentLabel(e))+'</span><div class="betfan-event-players betfan-event-players-inline">'+playerFavoriteButton(a)+'<b>'+esc(a)+'</b><span class="betfan-player-vs">vs.</span><span>'+esc(b)+'</span>'+playerFavoriteButton(b)+'</div>'+top.html+'<button class="betfan-details-toggle" type="button" data-match-details-toggle="'+esc(id)+'" aria-expanded="'+String(S.openMatchId===id)+'" aria-controls="betfan-details-'+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(id)+'" aria-label="Rozwiń szczegóły meczu '+esc(a)+' – '+esc(b)+'">⌄</button></article>'+renderUpcomingMatchDetails(e,id,rest,targetId)+'</div>';
  }).join("");
  root.innerHTML='<section class="betfan-tournament"><div class="betfan-tournament-content">'+matchRows+'</div></section>';
  root.querySelectorAll("[data-match-details-toggle]").forEach(button=>button.addEventListener("click",()=>{
@@ -278,8 +279,8 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   renderBetfanUpcoming(targetId,onlyFavorites,onlyObserved);
  }));
 
- root.querySelectorAll("[data-player-favorite-id]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.playerFavoriteId;if(S.favorites.has(key))S.favorites.delete(key);else S.favorites.add(key);localStorage.setItem("predyktor-favorite-players",JSON.stringify([...S.favorites]));renderBetfanUpcoming();renderBetfanUpcoming("betfan-favorites-list",true);renderBetfanUpcoming("betfan-observed-list",false,true);const count=$("betfan-favorites-count");if(count)count.textContent=S.favorites.size+" zawodników";}));
- root.querySelectorAll("[data-observed-match-id]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.observedMatchId;if(S.observed.has(id))S.observed.delete(id);else S.observed.add(id);localStorage.setItem("predyktor-observed-matches",JSON.stringify([...S.observed]));renderBetfanUpcoming();renderBetfanUpcoming("betfan-favorites-list",true);renderBetfanUpcoming("betfan-observed-list",false,true);const count=$("betfan-observed-count");if(count)count.textContent=S.observed.size+" meczów";}));
+ root.querySelectorAll("[data-player-favorite-id]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.playerFavoriteId;if(S.favorites.has(key))S.favorites.delete(key);else S.favorites.add(key);localStorage.setItem("predyktor-favorite-players",JSON.stringify([...S.favorites]));renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list");renderBetfanUpcoming("betfan-favorites-list",true);renderBetfanUpcoming("betfan-observed-list",false,true);const count=$("betfan-favorites-count");if(count)count.textContent=S.favorites.size+" zawodników";}));
+ root.querySelectorAll("[data-observed-match-id]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.observedMatchId;if(S.observed.has(id))S.observed.delete(id);else S.observed.add(id);localStorage.setItem("predyktor-observed-matches",JSON.stringify([...S.observed]));renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list");renderBetfanUpcoming("betfan-favorites-list",true);renderBetfanUpcoming("betfan-observed-list",false,true);const count=$("betfan-observed-count");if(count)count.textContent=S.observed.size+" meczów";}));
 }
 
 function value(r){return !!r.model_favorite_side&&!!r.market_favorite_side&&r.model_favorite_side!==r.market_favorite_side}
@@ -418,7 +419,7 @@ function safeRenderSection(name,fn){try{fn()}catch(error){console.error("[PREDYK
 function render(){safeRenderSection("types",renderTypes);safeRenderSection("summary",renderSummary);safeRenderSection("strategy-stats",renderEdgeOverview);safeRenderSection("predictions",renderPredictions);safeRenderSection("tours",renderTours);safeRenderSection("unsettled",renderUnsettled);safeRenderSection("history",renderHistory);if(typeof renderDuel==="function")safeRenderSection("duel",renderDuel)}
 const sidebarNavButtons=document.querySelectorAll(".sport-sidebar [data-sport],.sport-sidebar [data-tab]");
 const setSidebarActive=button=>{sidebarNavButtons.forEach(item=>item.classList.toggle("active",item===button));};
-document.querySelectorAll("[data-bf-tour]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-bf-tour]").forEach(x=>x.classList.toggle("active",x===b));S.sport="TENNIS";const tennisButton=document.querySelector('.sport-sidebar [data-sport="TENNIS"]');if(tennisButton)setSidebarActive(tennisButton);S.betfanTour=b.dataset.bfTour;renderBetfanUpcoming()}));
+document.querySelectorAll("[data-bf-tour]").forEach(b=>b.addEventListener("click",()=>{S.betfanTour=b.dataset.bfTour;document.querySelectorAll("[data-bf-tour]").forEach(x=>x.classList.toggle("active",x.dataset.bfTour===S.betfanTour));S.sport="TENNIS";const tennisButton=document.querySelector('.sport-sidebar [data-sport="TENNIS"]');if(tennisButton)setSidebarActive(tennisButton);renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list")}));
 const setMainTab=tab=>{document.querySelectorAll(".tab-content").forEach(panel=>panel.classList.toggle("active",panel.id==="tab-"+tab));};
 document.querySelectorAll(".sport-sidebar [data-sport]").forEach(b=>b.addEventListener("click",()=>{
  setSidebarActive(b);
@@ -426,14 +427,14 @@ document.querySelectorAll(".sport-sidebar [data-sport]").forEach(b=>b.addEventLi
  setMainTab("upcoming");
  const list=$("betfan-upcoming-list");
  if(!list)return;
- if(S.sport==="TENNIS")renderBetfanUpcoming();
+ if(S.sport==="TENNIS"){renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list");}
  else list.innerHTML='<div class="empty">'+(S.sport==="FOOTBALL"?"Oferta piłkarska zostanie wyświetlona tutaj po podłączeniu źródła meczów.":"Oferta tej dyscypliny zostanie podłączona w kolejnym etapie.")+'</div>';
 }));
 document.querySelectorAll(".sport-sidebar [data-tab]").forEach(b=>b.addEventListener("click",()=>{
  setSidebarActive(b);
  setMainTab(b.dataset.tab);
 }));
-document.querySelectorAll("[data-top-tab]").forEach(b=>b.addEventListener("click",()=>{setMainTab(b.dataset.topTab);document.querySelectorAll("[data-top-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("[data-bf-tour]").forEach(x=>x.classList.remove("active"));}));
+document.querySelectorAll("[data-top-tab]").forEach(b=>b.addEventListener("click",()=>{setMainTab(b.dataset.topTab);document.querySelectorAll("[data-top-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("[data-bf-tour]").forEach(x=>x.classList.toggle("active",x.dataset.bfTour===S.betfanTour));}));
 const sidebar=document.querySelector(".sport-sidebar");if(sidebar){const toggle=sidebar.querySelector(".sidebar-expand-toggle");const setExpanded=expanded=>{sidebar.classList.toggle("is-expanded",expanded);if(toggle){toggle.setAttribute("aria-expanded",String(expanded));toggle.setAttribute("aria-label",expanded?"Zwiń menu":"Rozwiń menu");toggle.title=expanded?"Zwiń menu":"Rozwiń menu";toggle.querySelector("span").textContent=expanded?"←":"→";}};if(toggle)toggle.addEventListener("click",event=>{event.stopPropagation();setExpanded(!sidebar.classList.contains("is-expanded"));});document.addEventListener("click",event=>{if(sidebar.classList.contains("is-expanded")&&!sidebar.contains(event.target))setExpanded(false);});sidebar.addEventListener("keydown",event=>{if(event.key==="Escape"&&sidebar.classList.contains("is-expanded"))setExpanded(false);});}
 function parseCSV(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];if(c==='"'&&quoted&&next==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===","&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&next==="\n")i++;row.push(cell);cell="";if(row.some(x=>x.trim()))rows.push(row);row=[]}else cell+=c}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);if(rows.length<2)return[];const h=rows[0].map(x=>x.trim().replace(/^\uFEFF/,""));return rows.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??""])))}
 async function importFile(file){const raw=await file.text();let rows=file.name.toLowerCase().endsWith(".json")?JSON.parse(raw):parseCSV(raw);if(!Array.isArray(rows))rows=rows.predictions||rows.matches||[];S.predictions=rows.map(r=>({...r,tour:String(r.tour||"").toUpperCase(),model_probability_a:n(r.model_probability_a),model_probability_b:n(r.model_probability_b),market_probability_a:n(r.market_probability_a),market_probability_b:n(r.market_probability_b)}));renderPredictions();$("pending-count").textContent=count(S.predictions.length)+" zaimportowanych"}
