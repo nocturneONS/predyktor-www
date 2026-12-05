@@ -2168,3 +2168,18 @@ body:not(.is-tennis) .right-sidebar{grid-column:3!important}
  }
  .sport-sidebar .sport-link,.sport-sidebar .sidebar-action{min-height:39px!important}
 }
+
+/* Restore alternating tennis match-row backgrounds in dark mode. */
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row,
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row[aria-expanded="true"]{
+  background:#191e29!important;
+  color:#edf2fa!important;
+  border-bottom-color:#30394a!important;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-match-group:nth-child(even) .betfan-event-row,
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-match-group:nth-child(even) .betfan-event-row[aria-expanded="true"]{
+  background:#242c3a!important;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row:hover{
+  background:#202838!important;
+}
