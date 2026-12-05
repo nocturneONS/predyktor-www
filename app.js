@@ -155,7 +155,7 @@ function classifyTennisTour(event){
  if(categoryId===1238)return "WTA_125";
  if(categoryId===396)return "ATP";
  if(categoryId===399)return "WTA";
- const normalize=value=>String(value??"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ const normalize=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
  const tournament=normalize(event?.tournament_name||event?.location||"");
  const label=normalize(event?.competition_label||event?.category_name||event?.tour||event?.category||"");
  if(tournament.includes("challenger")||tournament.startsWith("m atp chall")||label.includes("challenger"))return "CHALLENGER";
@@ -366,7 +366,7 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
  const tourLabel=e=>{const id=Number(e.category_id);if(id===396)return "ATP";if(id===399||id===1238)return "WTA";if(id===210)return "Challenger";const raw=String(e.tour||e.category_name||e.category||"Tenis").toUpperCase();return raw.includes("CHALLENGER")?"Challenger":raw.includes("WTA")?"WTA":raw.includes("ATP")?"ATP":raw};
  const tournamentLabel=e=>{const city=String(e.location||e.tournament_name||e.league||"Turniej").trim();return (Number(e.category_id)===1238?"WTA 125":tourLabel(e))+" "+city};
  const fmtDate=e=>{const d=new Date(e.event_start||e.start_at||e.kickoff_utc);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"2-digit",year:"numeric"}).format(d)};const fmtTime=e=>{const d=new Date(e.event_start||e.start_at||e.kickoff_utc);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit"}).format(d)};
- const norm=value=>String(value??"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
+ const norm=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
  const odds=(e,side)=>{const idx=side==="winner_a"?0:1;const player=(e.participants||[])[idx];let quote=null;
   for(const market of e.markets||[]){const marketName=norm(market.game_name);if(!/(zwycie|winner|match result|wynik meczu)/.test(marketName))continue;quote=(market.outcomes||[]).find(o=>norm(o.name)===norm(player));if(quote)break}
   const current=Number(quote?.odds??e.main_odds?.[side]??e.odds?.[side]??e.winner_odds?.[side]);
