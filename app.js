@@ -395,7 +395,8 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
  const norm=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
  const odds=(e,side)=>{const idx=side==="winner_a"?0:1;const player=(e.participants||[])[idx];let quote=null;
   for(const market of e.markets||[]){const marketName=norm(market.game_name);if(!/(zwycie|winner|match result|wynik meczu)/.test(marketName))continue;quote=(market.outcomes||[]).find(o=>norm(o.name)===norm(player));if(quote)break}
-  const groupedQuote=e.bookmakers?.betfan?.odds?.[idx===0?"1":"2"];\n  const current=Number(quote?.odds??groupedQuote?.odds??e.main_odds?.[side]??e.odds?.[side]??e.winner_odds?.[side]);
+  const groupedQuote=e.bookmakers?.betfan?.odds?.[idx===0?"1":"2"];
+  const current=Number(quote?.odds??groupedQuote?.odds??e.main_odds?.[side]??e.odds?.[side]??e.winner_odds?.[side]);
   if(!Number.isFinite(current)||current<=1)return '<span class="betfan-odds-wrap"><span class="betfan-odds-value">—</span></span>';
   const history=Array.isArray(quote?.history)?quote.history.slice():[];
   history.sort((x,y)=>new Date(y.observed_at||0)-new Date(x.observed_at||0));
@@ -414,7 +415,8 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
    const idx=side==="winner_a"?0:1,player=(e.participants||[])[idx];
    let quote=null;
    for(const market of e.markets||[]){if(!/(zwycie|winner|match result|wynik meczu)/.test(norm(market.game_name)))continue;quote=(market.outcomes||[]).find(o=>norm(o.name)===norm(player));if(quote)break}
-   const groupedQuote=e.bookmakers?.betfan?.odds?.[idx===0?"1":"2"];\n   const value=Number(quote?.odds??groupedQuote?.odds??e.main_odds?.[side]??e.odds?.[side]??e.winner_odds?.[side]);
+   const groupedQuote=e.bookmakers?.betfan?.odds?.[idx===0?"1":"2"];
+   const value=Number(quote?.odds??groupedQuote?.odds??e.main_odds?.[side]??e.odds?.[side]??e.winner_odds?.[side]);
    return Number.isFinite(value)&&value>1?value:null;
   });
   const external=(name,logo,cls,candidate,renderer,matcher=tennisPlayersMatch)=>{
