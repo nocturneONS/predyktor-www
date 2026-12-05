@@ -10,18 +10,6 @@
 </head>
 <body>
 <header class="topbar"><a class="brand" href="./"><span class="brand-icon">P</span><span><b>PREDYKTOR</b><small>INTELLIGENCE</small></span></a></header>
-<section id="login-gate" class="login-gate" aria-labelledby="login-title">
-  <form id="login-form" class="login-card">
-    <div class="login-mark">P</div>
-    <p class="eyebrow">PREDYKTOR · PRIVATE ANALYTICS</p>
-    <h1 id="login-title">Dostęp chroniony</h1>
-    <p>Wprowadź hasło, aby otworzyć dashboard.</p>
-    <label for="login-password">Hasło</label>
-    <input id="login-password" type="password" autocomplete="current-password" required autofocus>
-    <p id="login-error" class="login-error" role="alert" hidden>Nieprawidłowe hasło. Spróbuj ponownie.</p>
-    <button type="submit">Otwórz PREDYKTOR</button>
-  </form>
-</section>
 <div class="app-layout">
 <aside class="sport-sidebar" aria-label="Dyscypliny">
   <button class="sidebar-action" data-tab="ulubione"><span class="sidebar-action-icon" aria-hidden="true">☆</span><span class="sidebar-label">Ulubione</span></button>
@@ -55,32 +43,4 @@
 </div>
 <aside class="coupon-sidebar" aria-label="Kupon"><div class="coupon-sidebar-heading">KUPON</div><div class="coupon-sidebar-empty">Twój kupon jest pusty</div></aside>
 </div>
-<script src="config.js"></script>
-<script>
-(function(){
-  const KEY="predyktor-session";
-  const gate=document.getElementById("login-gate");
-  const form=document.getElementById("login-form");
-  const input=document.getElementById("login-password");
-  const error=document.getElementById("login-error");
-  function openDashboard(){
-    document.body.classList.add("authenticated");
-    gate.hidden=true;
-    if(!window.__predyktorScriptsLoaded){
-      window.__predyktorScriptsLoaded=true;
-      const app=document.createElement("script");app.src="app.js?v=predyktor-ui-fix-20261205-01";document.body.appendChild(app);
-    }
-  }
-  if(sessionStorage.getItem(KEY)==="1")openDashboard();
-  form.addEventListener("submit",function(event){
-    event.preventDefault();
-    if(input.value===window.PREDYKTOR_CONFIG.password){
-      sessionStorage.setItem(KEY,"1");error.hidden=true;openDashboard();
-    }else{
-      error.hidden=false;input.value="";input.focus();
-    }
-  });
-})();
-</script>
-</body></html>
-</body></html>
+<script src="app.js?v=predyktor-public-dashboard-20261205-03"></script></body></html>
