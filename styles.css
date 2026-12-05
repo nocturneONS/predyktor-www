@@ -1972,3 +1972,19 @@ table td{color:#334155!important;border-color:#edf1f6!important}
  border:1px dashed #b8c6d8!important;
  color:#64748b!important;
 }
+
+/* PREDYKTOR: make expanded bookmaker details occupy the full match width. */
+#sport-tennis #tab-upcoming .betfan-match-details{
+ display:block;
+ width:100%;
+ box-sizing:border-box;
+ padding:8px 14px 12px 126px;
+}
+#sport-tennis #tab-upcoming .betfan-details-content{
+ width:100%;
+ min-width:0;
+ padding:0;
+}
+@media(max-width:760px){
+ #sport-tennis #tab-upcoming .betfan-match-details{padding:8px 9px 12px}
+}
