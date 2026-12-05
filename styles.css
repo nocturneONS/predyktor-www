@@ -1978,3 +1978,22 @@ table td{color:#334155!important;border-color:#edf1f6!important}
  }
  #sport-tennis #tab-upcoming .betfan-details-content{grid-column:4}
 }
+
+
+/* Tennis upcoming: one shared match list with tournament as the second data column. */
+#sport-tennis #tab-upcoming .betfan-event-list{gap:0!important}
+#sport-tennis #tab-upcoming .betfan-tournament{margin:0!important;border:1px solid #e1e8f0!important;border-radius:10px!important;overflow:visible!important;background:#fff!important;box-shadow:0 3px 12px rgba(20,40,70,.045)!important}
+#sport-tennis #tab-upcoming .betfan-tournament-content{background:#fff!important;border-radius:10px;overflow:visible}
+#sport-tennis #tab-upcoming .betfan-match-group{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important}
+#sport-tennis #tab-upcoming .betfan-match-group:nth-child(even){background:#f8fafc!important}
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{grid-template-columns:30px 82px 150px minmax(0,1fr) 170px 28px!important;gap:8px;min-height:62px;padding:8px 12px!important;border:0!important;border-bottom:1px solid #edf1f6!important;border-radius:0!important;background:transparent!important}
+#sport-tennis #tab-upcoming .betfan-event-tournament{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#52647d!important;font-size:11px;font-weight:650}
+#sport-tennis #tab-upcoming .betfan-match-details{background:transparent!important;border:0!important}
+@media(max-width:760px){
+ #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{grid-template-columns:24px 66px 110px minmax(0,1fr) 170px 24px!important;gap:5px;padding:8px!important}
+ #sport-tennis #tab-upcoming .betfan-event-tournament{font-size:10px}
+}
+@media(max-width:420px){
+ #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{grid-template-columns:20px 58px 82px minmax(0,1fr) 145px 22px!important;gap:3px;padding:7px 6px!important;font-size:10px}
+ #sport-tennis #tab-upcoming .betfan-event-tournament{font-size:9px}
+}
