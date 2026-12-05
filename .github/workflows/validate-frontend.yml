@@ -53,8 +53,16 @@ jobs:
           assert "maxMinutes=90" in app
           assert "12*60*60*1000" not in app
           assert "S.databaseUpcoming=mergePrimaryEvents(betfanEvents,databaseEvents)" in app
-          assert 'data-bf-segment="MECZE"' in index
-          assert 'S.betfanSegment==="MECZE"?S.databaseUpcoming:S.betfanUpcoming' in app
+          assert 'data-bf-segment="MECZE"' not in index
+          assert 'data-bf-tour="ALL"' in index
+          assert 'data-bf-segment="ALL"' not in index
+          assert 'const eventFeed=S.databaseUpcoming;' in app
+          assert 'rows=rows.filter(isModelSelectedEvent)' in app
+          assert 'function isModelSelectedEvent(event)' in app
+          assert 'betfanSegment:value.version===2&&["ALL","VALUE"].includes(value.betfanSegment)?value.betfanSegment:"ALL"' in app
+          assert 'data-bf-segment="POLSKA"' in index
+          assert 'data-bf-segment="SPADKI" disabled' in index
+          assert 'data-bf-segment="POLSKA"' in index and 'disabled aria-disabled="true"' in index
           assert "betclicUpcoming:" in app
           assert 'external("Betclic","betclic.webp"' in app
           assert Path("assets/betclic.webp").is_file()
