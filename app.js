@@ -611,6 +611,7 @@ document.querySelectorAll(".sport-sidebar [data-tab]").forEach(b=>b.addEventList
 const restoredNavButton=document.querySelector(S.view==="upcoming"?'.sport-sidebar [data-sport="'+S.sport+'"]':'.sport-sidebar [data-tab="'+S.view+'"]');
 if(restoredNavButton)setSidebarActive(restoredNavButton);
 setMainTab(S.view);
+ document.body.classList.toggle("is-tennis",S.sport==="TENNIS");
 document.querySelectorAll("[data-bf-tour]").forEach(b=>b.classList.toggle("active",b.dataset.bfTour===S.betfanTour));
 document.querySelectorAll("[data-bf-segment]").forEach(b=>b.classList.toggle("active",b.dataset.bfSegment===S.betfanSegment));
 if(S.view==="upcoming"&&S.sport!=="TENNIS"){
