@@ -51,7 +51,13 @@ async function load(){
   S.superbetUpcoming=Array.isArray(live?.superbet?.events)?live.superbet.events:[];
   S.stsUpcoming=Array.isArray(live?.sts?.events)?live.sts.events:[];
    S.betclicUpcoming=Array.isArray(live?.betclic?.events)?live.betclic.events:[];
-  S.betfanUpcoming=addBetclicOnlyFixtures(Array.isArray(bf.events)?bf.events:[],S.betclicUpcoming);
+  const betfanMappings=new Map((Array.isArray(live?.betfan?.events)?live.betfan.events:[])
+   .map(mapping=>[String(mapping.provider_event_id),mapping]));
+  const betfanEvents=(Array.isArray(bf.events)?bf.events:[]).map(event=>{
+   const mapping=betfanMappings.get(String(event.event_id??event.eventId??event.id??""));
+   return mapping?{...event,canonical_event_id:mapping.canonical_event_id,event_start:mapping.event_start||event.event_start}:event;
+  });
+  S.betfanUpcoming=addBetclicOnlyFixtures(betfanEvents,S.betclicUpcoming);
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
@@ -148,14 +154,11 @@ function addBetclicOnlyFixtures(mainEvents,betclicEvents){
   const home=String(candidate.home_player||"").trim(),away=String(candidate.away_player||"").trim();
   const start=new Date(candidate.event_start||0).getTime();
   if(!home||!away||!Number.isFinite(start)||start<=Date.now())continue;
-  const exists=merged.some(event=>{
-   const players=eventPlayerNames(event);
-   if(players.length!==2)return false;
-   const same=tennisPlayersMatch(home,players[0])&&tennisPlayersMatch(away,players[1]);
-   const reverse=tennisPlayersMatch(home,players[1])&&tennisPlayersMatch(away,players[0]);
-   const eventStart=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
-   return (same||reverse)&&Number.isFinite(eventStart)&&Math.abs(eventStart-start)<=12*60*60*1000;
-  });
+  const exists=Boolean(findProviderMatch({
+   canonical_event_id:candidate.event_id,
+   event_start:candidate.event_start,
+   participants:[home,away]
+  },merged));
   if(exists)continue;
   const rawTournament=String(candidate.tournament_name||"Tenis").trim();
   let categoryId=null,tour="ITF",tournament=rawTournament;
@@ -166,6 +169,7 @@ function addBetclicOnlyFixtures(mainEvents,betclicEvents){
   else tournament=rawTournament.replace(/^ITF\s+/i,"");
   merged.push({
    event_id:"betclic:"+String(candidate.event_id),
+   canonical_event_id:String(candidate.event_id),
    event_name:candidate.event_name||home+" - "+away,
    event_start:candidate.event_start,
    category_id:categoryId,
@@ -184,53 +188,45 @@ function tennisPlayersMatch(first,second){
  const keys=tennisPlayerMatchKeys(first),other=tennisPlayerMatchKeys(second);
  return keys.some(key=>other.includes(key));
 }
-function findEfortunaMatch(event){
+function canonicalEventId(event){
+ const raw=String(event?.canonical_event_id||event?.event_id||event?.eventId||"").trim();
+ return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(raw)?raw.toLowerCase():"";
+}
+function findProviderMatch(event,candidates,matcher=tennisPlayersMatch,maxMinutes=90){
+ if(!event||!Array.isArray(candidates)||!candidates.length)return null;
+ const canonicalId=canonicalEventId(event);
+ if(canonicalId){
+  const exact=candidates.filter(candidate=>canonicalEventId(candidate)===canonicalId);
+  if(exact.length===1)return exact[0];
+  if(exact.length>1)return null;
+ }
  const players=eventPlayerNames(event);
  if(players.length!==2)return null;
  const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
  if(!Number.isFinite(start))return null;
- return S.efortunaUpcoming.find(candidate=>{
-  const sameOrder=tennisPlayersMatch(players[0],candidate.home_player)&&tennisPlayersMatch(players[1],candidate.away_player);
-  const reverseOrder=tennisPlayersMatch(players[0],candidate.away_player)&&tennisPlayersMatch(players[1],candidate.home_player);
-  const candidateStart=new Date(candidate.event_start||0).getTime();
-  return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
- })||null;
+ const matches=candidates.filter(candidate=>{
+  const candidateId=canonicalEventId(candidate);
+  if(canonicalId&&candidateId&&candidateId!==canonicalId)return false;
+  const sameOrder=matcher(players[0],candidate.home_player)&&matcher(players[1],candidate.away_player);
+  const reverseOrder=matcher(players[0],candidate.away_player)&&matcher(players[1],candidate.home_player);
+  const candidateStart=new Date(candidate.event_start||candidate.start||0).getTime();
+  return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)
+   &&Math.abs(candidateStart-start)<=maxMinutes*60*1000;
+ });
+ // Fail closed: never choose the first candidate when two fixtures are plausible.
+ return matches.length===1?matches[0]:null;
+}
+function findEfortunaMatch(event){
+ return findProviderMatch(event,S.efortunaUpcoming);
 }
 function findLvbetMatch(event){
- const players=eventPlayerNames(event);
- if(players.length!==2)return null;
- const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
- if(!Number.isFinite(start))return null;
- return S.lvbetUpcoming.find(candidate=>{
-  const sameOrder=tennisPlayersMatch(players[0],candidate.home_player)&&tennisPlayersMatch(players[1],candidate.away_player);
-  const reverseOrder=tennisPlayersMatch(players[0],candidate.away_player)&&tennisPlayersMatch(players[1],candidate.home_player);
-  const candidateStart=new Date(candidate.event_start||0).getTime();
-  return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
- })||null;
+ return findProviderMatch(event,S.lvbetUpcoming);
 }
 function findSuperbetMatch(event){
- const players=eventPlayerNames(event);
- if(players.length!==2)return null;
- const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
- if(!Number.isFinite(start))return null;
- return S.superbetUpcoming.find(candidate=>{
-  const sameOrder=tennisPlayersMatch(players[0],candidate.home_player)&&tennisPlayersMatch(players[1],candidate.away_player);
-  const reverseOrder=tennisPlayersMatch(players[0],candidate.away_player)&&tennisPlayersMatch(players[1],candidate.home_player);
-  const candidateStart=new Date(candidate.event_start||0).getTime();
-  return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
- })||null;
+ return findProviderMatch(event,S.superbetUpcoming);
 }
 function findBetclicMatch(event){
- const players=eventPlayerNames(event);
- if(players.length!==2)return null;
- const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
- if(!Number.isFinite(start))return null;
- return S.betclicUpcoming.find(candidate=>{
-  const sameOrder=tennisPlayersMatch(players[0],candidate.home_player)&&tennisPlayersMatch(players[1],candidate.away_player);
-  const reverseOrder=tennisPlayersMatch(players[0],candidate.away_player)&&tennisPlayersMatch(players[1],candidate.home_player);
-  const candidateStart=new Date(candidate.event_start||0).getTime();
-  return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
- })||null;
+ return findProviderMatch(event,S.betclicUpcoming);
 }
 function stsPlayerKey(value){
  return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
@@ -241,16 +237,7 @@ function stsPlayersMatch(first,second){
  return !!a&&a===b;
 }
 function findStsMatch(event){
- const players=eventPlayerNames(event);
- if(players.length!==2)return null;
- const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
- if(!Number.isFinite(start))return null;
- return S.stsUpcoming.find(candidate=>{
-  const sameOrder=stsPlayersMatch(players[0],candidate.home_player)&&stsPlayersMatch(players[1],candidate.away_player);
-  const reverseOrder=stsPlayersMatch(players[0],candidate.away_player)&&stsPlayersMatch(players[1],candidate.home_player);
-  const candidateStart=new Date(candidate.event_start||0).getTime();
-  return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
- })||null;
+ return findProviderMatch(event,S.stsUpcoming,stsPlayersMatch);
 }
 function renderEfortunaOdds(candidate,player){
  if(!candidate)return '<span class="bookmaker-odd">—</span>';
