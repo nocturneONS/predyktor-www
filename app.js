@@ -46,20 +46,38 @@ async function load(){
   json("lvbet-upcoming.json",{events:[]}),
   oddsApiPromise
  ]).then(([bf,ef,lv,live])=>{
-  S.efortunaUpcoming=Array.isArray(live?.efortuna?.events)?live.efortuna.events:(Array.isArray(ef.events)?ef.events:[]);
-  S.lvbetUpcoming=Array.isArray(live?.lvbet?.events)?live.lvbet.events:(Array.isArray(lv.events)?lv.events:[]);
-  S.superbetUpcoming=Array.isArray(live?.superbet?.events)?live.superbet.events:[];
-  S.stsUpcoming=Array.isArray(live?.sts?.events)?live.sts.events:[];
-   S.betclicUpcoming=Array.isArray(live?.betclic?.events)?live.betclic.events:[];
+  const canonicalEvents=Array.isArray(live?.events)?live.events:[];
+  const hasCanonicalFeed=canonicalEvents.length>0;
+  const providerNames=["betfan","efortuna","lvbet","superbet","betclic","sts"];
+  const providerFeeds=Object.fromEntries(providerNames.map(provider=>[provider,canonicalEvents.flatMap(event=>{
+   const market=event?.bookmakers?.[provider];
+   if(!market||!market.odds)return [];
+   return [{
+    event_id:event.event_id,canonical_event_id:event.event_id,event_start:event.event_start,
+    home_player:event.home_player,away_player:event.away_player,
+    tournament_name:event.tournament_name,competition_label:event.competition_label,
+    tour:event.tour,category_id:event.category_id,category_name:event.category_name,
+    odds:market.odds,updated_at:market.updated_at||null
+   }];
+  })]));
+  S.efortunaUpcoming=hasCanonicalFeed?providerFeeds.efortuna:(Array.isArray(live?.efortuna?.events)?live.efortuna.events:(Array.isArray(ef.events)?ef.events:[]));
+  S.lvbetUpcoming=hasCanonicalFeed?providerFeeds.lvbet:(Array.isArray(live?.lvbet?.events)?live.lvbet.events:(Array.isArray(lv.events)?lv.events:[]));
+  S.superbetUpcoming=hasCanonicalFeed?providerFeeds.superbet:(Array.isArray(live?.superbet?.events)?live.superbet.events:[]);
+  S.stsUpcoming=hasCanonicalFeed?providerFeeds.sts:(Array.isArray(live?.sts?.events)?live.sts.events:[]);
+  S.betclicUpcoming=hasCanonicalFeed?providerFeeds.betclic:(Array.isArray(live?.betclic?.events)?live.betclic.events:[]);
   const betfanMappings=new Map((Array.isArray(live?.betfan?.events)?live.betfan.events:[])
    .map(mapping=>[String(mapping.provider_event_id),mapping]));
   const betfanEvents=(Array.isArray(bf.events)?bf.events:[]).map(event=>{
    const mapping=betfanMappings.get(String(event.event_id??event.eventId??event.id??""));
    return mapping?{...event,canonical_event_id:mapping.canonical_event_id,event_start:mapping.event_start||event.event_start}:event;
   });
-  const databaseEvents=buildDatabaseEventFeed(live);
+  const databaseEvents=hasCanonicalFeed?canonicalEvents.map(event=>({
+   ...event,canonical_event_id:event.event_id,
+   participants:[event.home_player,event.away_player].filter(Boolean),
+   source:"neondb"
+  })):buildDatabaseEventFeed(live);
   S.betfanUpcoming=betfanEvents.filter(event=>Boolean(classifyTennisTour(event)));
-  S.databaseUpcoming=mergePrimaryEvents(betfanEvents,databaseEvents);
+  S.databaseUpcoming=hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents);
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
@@ -355,7 +373,8 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
  const norm=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
  const odds=(e,side)=>{const idx=side==="winner_a"?0:1;const player=(e.participants||[])[idx];let quote=null;
   for(const market of e.markets||[]){const marketName=norm(market.game_name);if(!/(zwycie|winner|match result|wynik meczu)/.test(marketName))continue;quote=(market.outcomes||[]).find(o=>norm(o.name)===norm(player));if(quote)break}
-  const current=Number(quote?.odds??e.main_odds?.[side]??e.odds?.[side]??e.winner_odds?.[side]);
+  const groupedQuote=e.bookmakers?.betfan?.odds?.[idx===0?"1":"2"];
+  const current=Number(quote?.odds??groupedQuote?.odds??e.main_odds?.[side]??e.odds?.[side]??e.winner_odds?.[side]);
   if(!Number.isFinite(current)||current<=1)return '<span class="betfan-odds-wrap"><span class="betfan-odds-value">—</span></span>';
   const history=Array.isArray(quote?.history)?quote.history.slice():[];
   history.sort((x,y)=>new Date(y.observed_at||0)-new Date(x.observed_at||0));
@@ -374,7 +393,8 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
    const idx=side==="winner_a"?0:1,player=(e.participants||[])[idx];
    let quote=null;
    for(const market of e.markets||[]){if(!/(zwycie|winner|match result|wynik meczu)/.test(norm(market.game_name)))continue;quote=(market.outcomes||[]).find(o=>norm(o.name)===norm(player));if(quote)break}
-   const value=Number(quote?.odds??e.main_odds?.[side]??e.odds?.[side]??e.winner_odds?.[side]);
+   const groupedQuote=e.bookmakers?.betfan?.odds?.[idx===0?"1":"2"];
+   const value=Number(quote?.odds??groupedQuote?.odds??e.main_odds?.[side]??e.odds?.[side]??e.winner_odds?.[side]);
    return Number.isFinite(value)&&value>1?value:null;
   });
   const external=(name,logo,cls,candidate,renderer,matcher=tennisPlayersMatch)=>{
