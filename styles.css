@@ -115,22 +115,6 @@
 .stake-direction.falling{color:#e2c0ff;background:#493957;border:1px solid #e0def5}
 @media(max-width:560px){.duel-stake-box{padding:10px 8px}.duel-stake-table th,.duel-stake-table td{padding:7px 5px;font-size:9px}.duel-stake-heading{align-items:flex-start;flex-direction:column}}
 
-/* Client-side convenience password gate; not a security boundary. */
-body:not(.authenticated) .topbar,body:not(.authenticated) .wrap{display:none}
-.login-gate{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:24px}
-.login-card{width:min(100%,390px);padding:30px;border:1px solid #cfd9e8;border-radius:16px;background:linear-gradient(145deg,#2c3849,#262c35);box-shadow:0 20px 70px #0008;display:flex;flex-direction:column;gap:12px}
-.login-mark{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:#324c62;color:#8fd0ff;font-size:24px;font-weight:800}
-.login-card h1{margin:0;color:#172033;font-size:25px}
-.login-card p{margin:0;color:#9aabc0;font-size:12px}
-.login-card label{margin-top:8px;color:#172033;font-size:11px}
-.login-card input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d3deee;border-radius:8px;background:#232a33;color:#172033;font:inherit}
-.login-card button{padding:12px;border:0;border-radius:8px;background:#5794bb;color:white;font-weight:700;cursor:pointer}
-.login-card button:hover{background:#60a6d1}
-.login-card .login-error{color:#ff8796}
-.login-card [hidden]{display:none}
-
-.login-gate[hidden]{display:none}
-
 /* Main navigation and page sections */
 .main-tabs{display:flex;gap:8px;margin:0 0 16px;padding:5px;background:#28303b;border:1px solid #cfd9e8;border-radius:11px;width:max-content;max-width:100%}
 .main-tabs button{border:0;border-radius:7px;padding:10px 22px;background:transparent;color:#9aabc0;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
@@ -1812,9 +1796,6 @@ table th{color:#64748b;border-color:#e2e8f0}table td{color:#334155;border-color:
 .duel-card.zeus{background:linear-gradient(130deg,#eff6ff,#fff);border-color:#bfdbfe}
 .duel-card.hera{background:linear-gradient(130deg,#fdf4ff,#fff);border-color:#f5d0fe}
 .type-selection{background:#ecfdf5;color:#166534;border-color:#bbf7d0}
-.login-gate{background:rgba(245,247,251,.96)}
-.login-card{background:#fff;color:#172033;border-color:#e2e8f0;box-shadow:0 24px 70px rgba(15,23,42,.14)}
-.login-card p:not(.eyebrow){color:#64748b}.login-card label{color:#334155}.login-card input{background:#fff;color:#172033;border-color:#cbd5e1}
 button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#60a5fa}
 
 /* Sidebar fixes: reliable overlay, one active destination, clean arrow-only expander */
