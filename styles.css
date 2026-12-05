@@ -2041,4 +2041,6 @@ table td{color:#334155!important;border-color:#edf1f6!important}
  #sport-tennis #tab-upcoming .betfan-tour-filter-group{gap:5px}
  #sport-tennis #tab-upcoming .betfan-tour-filter-group-right{margin-left:0}
 }
-\n.betfan-tour-filter:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.55)}\n.betfan-tour-filter:disabled:hover{border-color:#cfd9e7;color:#9eafc3}\n
+
+.betfan-tour-filter:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.55)}
+.betfan-tour-filter:disabled:hover{border-color:#cfd9e7;color:#9eafc3}\n
