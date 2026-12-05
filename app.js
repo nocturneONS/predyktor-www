@@ -159,11 +159,11 @@ function addBetclicOnlyFixtures(mainEvents,betclicEvents){
   if(exists)continue;
   const rawTournament=String(candidate.tournament_name||"Tenis").trim();
   let categoryId=null,tour="ITF",tournament=rawTournament;
-  if(/wta\\s*125/i.test(rawTournament)){categoryId=1238;tour="WTA_125";tournament=rawTournament.replace(/^WTA\\s*125\\s*/i,"");}
-  else if(/challenger/i.test(rawTournament)){categoryId=210;tour="CHALLENGER";tournament=rawTournament.replace(/\\s+Challenger$/i,"");}
-  else if(/wta/i.test(rawTournament)){categoryId=399;tour="WTA";tournament=rawTournament.replace(/^WTA\\s*/i,"");}
-  else if(/atp/i.test(rawTournament)){categoryId=396;tour="ATP";tournament=rawTournament.replace(/^ATP\\s*/i,"");}
-  else tournament=rawTournament.replace(/^ITF\\s+/i,"");
+  if(/wta\s*125/i.test(rawTournament)){categoryId=1238;tour="WTA_125";tournament=rawTournament.replace(/^WTA\s*125\s*/i,"");}
+  else if(/challenger/i.test(rawTournament)){categoryId=210;tour="CHALLENGER";tournament=rawTournament.replace(/\s+Challenger$/i,"");}
+  else if(/wta/i.test(rawTournament)){categoryId=399;tour="WTA";tournament=rawTournament.replace(/^WTA\s*/i,"");}
+  else if(/atp/i.test(rawTournament)){categoryId=396;tour="ATP";tournament=rawTournament.replace(/^ATP\s*/i,"");}
+  else tournament=rawTournament.replace(/^ITF\s+/i,"");
   merged.push({
    event_id:"betclic:"+String(candidate.event_id),
    event_name:candidate.event_name||home+" - "+away,
