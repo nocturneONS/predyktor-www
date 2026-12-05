@@ -38,6 +38,7 @@ jobs:
           app = Path("app.js").read_text()
           index = Path("index.html").read_text()
           styles = Path("styles.css").read_text()
+
           assert "live?.efortuna?.events" in app
           assert "live?.lvbet?.events" in app
           assert "live?.superbet?.events" in app
@@ -46,7 +47,7 @@ jobs:
           assert "findLvbetMatch(event)" in app
           assert "findSuperbetMatch(event)" in app
           assert "findBetclicMatch(event)" in app
-          assert "external(\"Betclic\",\"betclic.webp\"" in app
+          assert 'external("Betclic","betclic.webp"' in app
           assert Path("assets/betclic.webp").is_file()
           assert "iforbet" not in app.lower()
           assert "iforbet" not in index.lower()
