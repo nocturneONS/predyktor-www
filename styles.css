@@ -2122,3 +2122,11 @@ table td{color:#334155!important;border-color:#edf1f6!important}
 :root[data-theme="dark"] .panel,:root[data-theme="dark"] .metrics article,:root[data-theme="dark"] .type-card,:root[data-theme="dark"] .intel-block{background:#191e29!important;color:#edf2fa!important;border-color:#30394a!important}
 :root[data-theme="dark"] .empty{color:#9aa7ba!important}
 :root[data-theme="dark"] .coupon-sidebar-empty button{background:#ed0750}
+
+/* The competition rail belongs to the selected tennis sport only. */
+body:not(.is-tennis) .league-sidebar{display:none!important}
+body:not(.is-tennis) .app-layout{grid-template-columns:64px minmax(0,1fr) 300px!important}
+body:not(.is-tennis) .main-column{grid-column:2!important}
+body:not(.is-tennis) .right-sidebar{grid-column:3!important}
+@media(max-width:980px){body:not(.is-tennis) .app-layout{grid-template-columns:58px minmax(0,1fr)!important}body:not(.is-tennis) .right-sidebar{display:none}}
+@media(max-width:680px){body:not(.is-tennis) .app-layout{grid-template-columns:52px minmax(0,1fr)!important}body:not(.is-tennis) .main-column{grid-column:2!important}}
