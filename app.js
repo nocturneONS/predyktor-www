@@ -1,4 +1,7 @@
 "use strict";
+// Frontend-only theme preference; no backend dependency.
+(function(){const key="predyktor-theme";const root=document.documentElement;const saved=localStorage.getItem(key);const initial=saved==="dark"?"dark":"light";root.dataset.theme=initial;const button=document.getElementById("theme-toggle");const paint=theme=>{root.dataset.theme=theme;localStorage.setItem(key,theme);if(button){button.setAttribute("aria-label",theme==="dark"?"Przełącz na jasny motyw":"Przełącz na ciemny motyw");button.setAttribute("aria-pressed",String(theme==="dark"));}};if(button){paint(initial);button.addEventListener("click",()=>paint(root.dataset.theme==="dark"?"light":"dark"));}})();
+
 const SESSION_STATE_KEY="predyktor-session-state-v1";
 function readSessionState(){
  try{
