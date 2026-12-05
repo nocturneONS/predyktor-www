@@ -591,7 +591,7 @@ document.querySelectorAll("[data-bf-segment]").forEach(b=>b.addEventListener("cl
 const setMainTab=tab=>{document.querySelectorAll(".tab-content").forEach(panel=>panel.classList.toggle("active",panel.id==="tab-"+tab));};
 document.querySelectorAll(".sport-sidebar [data-sport]").forEach(b=>b.addEventListener("click",()=>{
  setSidebarActive(b);
- S.sport=b.dataset.sport;
+ S.sport=b.dataset.sport;document.body.classList.toggle("is-tennis",S.sport==="TENNIS");
  S.view="upcoming";
  setMainTab("upcoming");
  persistSessionState();
