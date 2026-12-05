@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T16:15:50.323100+00:00",
-  "total_predictions": 287,
-  "pending_count": 23,
+  "generated_at": "2026-12-05T07:08:58.614200+00:00",
+  "total_predictions": 300,
+  "pending_count": 36,
   "overall": {
     "settled": 264,
     "model_correct": 169,
@@ -50,8 +50,8 @@
       }
     },
     "model_market_outcomes": {
-      "both_correct": 133,
       "market_only_correct": 43,
+      "both_correct": 133,
       "both_wrong": 52,
       "model_only_correct": 36
     }
@@ -175,8 +175,8 @@
         }
       },
       "model_market_outcomes": {
-        "both_correct": 116,
         "market_only_correct": 39,
+        "both_correct": 116,
         "both_wrong": 42,
         "model_only_correct": 32
       }
@@ -264,8 +264,8 @@
         "2:1": 87
       },
       "model_favorite_score_distribution": {
-        "2:0": 112,
         "upset_0:2": 65,
+        "2:0": 112,
         "2:1": 57,
         "upset_1:2": 30
       },
@@ -747,8 +747,8 @@
           "2:1": 75
         },
         "model_favorite_score_distribution": {
-          "2:0": 97,
           "upset_0:2": 57,
+          "2:0": 97,
           "2:1": 51,
           "upset_1:2": 24
         },
@@ -765,8 +765,8 @@
             "three_set_rate": 0.30303030303030304,
             "scores": {
               "2:0": 32,
-              "2:1": 12,
               "0:2": 14,
+              "2:1": 12,
               "1:2": 8
             },
             "value_count": 0,
@@ -775,14 +775,14 @@
             "both_wrong_count": 22,
             "model_favorite_scores": {
               "2:0": 32,
-              "2:1": 12,
               "upset_0:2": 14,
+              "2:1": 12,
               "upset_1:2": 8
             },
             "market_favorite_scores": {
               "2:0": 32,
-              "2:1": 12,
               "upset_0:2": 14,
+              "2:1": 12,
               "upset_1:2": 8
             }
           },
@@ -872,10 +872,7 @@
     }
   },
   "unsettled": {
-    "count": 9,
-    "by_reason": {
-      "nonstandard_or_incomplete_result": 6,
-      "awaiting_result": 3
-    }
+    "count": 0,
+    "by_reason": {}
   }
 }

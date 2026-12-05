@@ -1,4 +1,96 @@
 {
-  "generated_at": "2026-12-04T16:28:53.966Z",
-  "allocations": {}
+  "generated_at": "2026-12-05T07:08:58.346981+00:00",
+  "allocations": {
+    "316": {
+      "zeus": {
+        "odds": 3.55,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-05T07:08:03.574480+00:00",
+        "market": "exact_score_2_0",
+        "selection": "2:0",
+        "edgeGap": 0.2182285604158351,
+        "modelProbability": 0.6416156571900287
+      },
+      "hera": {
+        "odds": 2.2,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-05T07:08:02.338861+00:00",
+        "market": "match_winner",
+        "selection": "Leo Raquillet",
+        "edgeGap": 0.2182285604158351,
+        "modelProbability": 0.6416156571900287
+      }
+    },
+    "323": {
+      "hera": {
+        "odds": 2.25,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-05T07:08:31.904061+00:00",
+        "market": "match_winner",
+        "selection": "Laura Pigossi",
+        "edgeGap": 0.0850116359821255,
+        "modelProbability": 0.5274895120883201
+      }
+    },
+    "324": {
+      "zeus": {
+        "odds": 4.7,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-05T07:08:37.578918+00:00",
+        "market": "exact_score_2_0",
+        "selection": "0:2",
+        "edgeGap": 0.1941234203850052,
+        "modelProbability": 0.5314728179753666
+      },
+      "hera": {
+        "odds": 2.7,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-05T07:08:36.343094+00:00",
+        "market": "match_winner",
+        "selection": "Gonzalo Villanueva",
+        "edgeGap": 0.1941234203850052,
+        "modelProbability": 0.5314728179753666
+      }
+    },
+    "325": {
+      "zeus": {
+        "odds": 4.45,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-05T07:08:42.321514+00:00",
+        "market": "exact_score_2_0",
+        "selection": "2:0",
+        "edgeGap": 0.24314125762858374,
+        "modelProbability": 0.5980900630893345
+      },
+      "hera": {
+        "odds": 2.6,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-05T07:08:41.085737+00:00",
+        "market": "match_winner",
+        "selection": "Carlos Maria Zarate",
+        "edgeGap": 0.24314125762858374,
+        "modelProbability": 0.5980900630893345
+      }
+    },
+    "326": {
+      "zeus": {
+        "odds": 4.4,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-05T07:08:47.073365+00:00",
+        "market": "exact_score_2_0",
+        "selection": "0:2",
+        "edgeGap": 0.22819802114695006,
+        "modelProbability": 0.6205221149635812
+      },
+      "hera": {
+        "odds": 2.45,
+        "oddsSource": "betfan",
+        "oddsUpdatedAt": "2026-12-05T07:08:45.837491+00:00",
+        "market": "match_winner",
+        "selection": "Valerio Aboian",
+        "edgeGap": 0.22819802114695006,
+        "modelProbability": 0.6205221149635812
+      }
+    }
+  }
 }
