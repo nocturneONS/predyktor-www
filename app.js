@@ -176,7 +176,7 @@ function findStsMatch(event){
 }
 function renderEfortunaOdds(candidate,player){
  if(!candidate)return '<span class="bookmaker-odd">—</span>';
- const quote=matcher(player,candidate.home_player)?candidate.odds?.["1"]:candidate.odds?.["2"];
+ const quote=tennisPlayersMatch(player,candidate.home_player)?candidate.odds?.["1"]:candidate.odds?.["2"];
  const current=Number(quote?.odds),previous=Number(quote?.previous_odds);
  if(!Number.isFinite(current)||current<=1)return '<span class="bookmaker-odd">—</span>';
  const direction=Number.isFinite(previous)&&previous>1?(current>previous?"up":current<previous?"down":""):"";
