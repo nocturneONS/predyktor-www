@@ -47,6 +47,11 @@ jobs:
           assert "findLvbetMatch(event)" in app
           assert "findSuperbetMatch(event)" in app
           assert "findBetclicMatch(event)" in app
+          assert "findProviderMatch(event,candidates" in app
+          assert "canonical_event_id" in app
+          assert "return matches.length===1?matches[0]:null" in app
+          assert "maxMinutes=90" in app
+          assert "12*60*60*1000" not in app
           assert "addBetclicOnlyFixtures" in app
           assert "betclic:" in app
           assert 'external("Betclic","betclic.webp"' in app
