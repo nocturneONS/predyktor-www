@@ -1,0 +1,68 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+function loadCatalogueRenderer() {
+  let source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  source = source.replace(/\nload\(\);\s*window\.setInterval\([\s\S]*?\);\s*$/, "\n");
+  source += "\nglobalThis.__renderCatalogueMarkets = renderCatalogueMarkets;";
+  const document = {
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: () => {},
+    visibilityState: "visible",
+  };
+  const storage = { getItem: () => null, setItem: () => {} };
+  const window = { setInterval: () => 0 };
+  const context = {
+    document, window, localStorage: storage, sessionStorage: storage,
+    console, Intl, Date, Set, Map, Object, Array, String, Number, Math,
+  };
+  vm.runInNewContext(source, context, { filename: "app.js" });
+  return context.__renderCatalogueMarkets;
+}
+
+test("catalogue panel renders approved markets independently for each bookmaker", () => {
+  const render = loadCatalogueRenderer();
+  const html = render({
+    bookmakers: {
+      betfan: { markets: [{
+        id: "tg-22.5", name: "Łączna liczba gemów", specifiers: { line: "22.5" },
+        outcomes: [{ name: "Over", odds: 1.85 }, { name: "Under", odds: 2.05 }],
+      }] },
+      sts: { markets: [{
+        id: "winner", name: "Match Winner",
+        outcomes: [{ name: "Player A", odds: 1.72 }, { name: "Player B", odds: 2.2 }],
+      }] },
+      efortuna: { markets: [] },
+    },
+  });
+  assert.match(html, /Pełna oferta bukmacherska/);
+  assert.match(html, /BETFAN/);
+  assert.match(html, /STS/);
+  assert.doesNotMatch(html, /eFortuna/);
+  assert.match(html, /22\.5/);
+  assert.match(html, /1\.85/);
+  assert.match(html, /2\.05/);
+  assert.match(html, /Player A/);
+});
+
+test("catalogue panel safely escapes provider, market and outcome labels", () => {
+  const render = loadCatalogueRenderer();
+  const html = render({
+    bookmakers: {
+      sts: { markets: [{
+        id: "score", name: "<img src=x onerror=alert(1)>",
+        outcomes: [{ name: "<script>alert(1)</script>", odds: 3.1 }],
+      }] },
+    },
+  });
+  assert.doesNotMatch(html, /<img src=x/);
+  assert.doesNotMatch(html, /<script>alert/);
+  assert.match(html, /&lt;img/);
+  assert.match(html, /&lt;script&gt;/);
+});
