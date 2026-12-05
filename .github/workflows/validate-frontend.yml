@@ -47,6 +47,8 @@ jobs:
           assert "findLvbetMatch(event)" in app
           assert "findSuperbetMatch(event)" in app
           assert "findBetclicMatch(event)" in app
+          assert "addBetclicOnlyFixtures" in app
+          assert "betclic:" in app
           assert 'external("Betclic","betclic.webp"' in app
           assert Path("assets/betclic.webp").is_file()
           assert "iforbet" not in app.lower()
