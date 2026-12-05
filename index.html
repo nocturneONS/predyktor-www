@@ -9,7 +9,12 @@
 <link rel="stylesheet" href="styles.css?v=predyktor-tournament-two-line-20261206-01">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="./"><span class="brand-icon">P</span><span><b>PREDYKTOR</b><small>INTELLIGENCE</small></span></a></header>
+<header class="topbar">
+ <a class="brand" href="./"><span class="brand-icon">P</span><span><b>PREDYKTOR</b><small>INTELLIGENCE</small></span></a>
+ <div class="topbar-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Szukaj zawodnika, turnieju, ligi…" disabled aria-label="Wyszukiwarka — w przygotowaniu"></div>
+ <nav class="topbar-nav" aria-label="Nawigacja główna"><button class="active" type="button">Mecze</button><button type="button" disabled title="W przygotowaniu">Typy</button><button type="button" disabled title="W przygotowaniu">Rankingi</button><button type="button" disabled title="W przygotowaniu">Turnieje</button><button type="button" disabled title="W przygotowaniu">Analizy</button><button type="button" disabled title="W przygotowaniu">Statystyki</button><button type="button" disabled title="W przygotowaniu">Newsy</button></nav>
+ <div class="topbar-tools"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Przełącz na ciemny motyw" title="Przełącz motyw"><span class="theme-sun">☀</span><span class="theme-moon">☾</span></button><button class="topbar-icon" type="button" disabled title="Powiadomienia — w przygotowaniu">♧</button><button class="topbar-icon" type="button" disabled title="Ulubione">☆</button></div>
+</header>
 <div class="app-layout">
 <aside class="sport-sidebar" aria-label="Dyscypliny">
   <button class="sidebar-action" data-tab="ulubione"><span class="sidebar-action-icon" aria-hidden="true">☆</span><span class="sidebar-label">Ulubione</span></button>
@@ -24,8 +29,9 @@
   
   <button class="sidebar-expand-toggle" type="button" aria-label="Rozwiń menu" aria-expanded="false" title="Rozwiń menu"><span aria-hidden="true">→</span></button>
 </aside>
+<aside class="league-sidebar" aria-label="Rozgrywki tenisowe"><div class="league-sidebar-heading"><span>☆</span><b>Tenis – rozgrywki</b></div><button type="button" class="league-link active" data-bf-tour="ALL"><span class="league-mark all">◎</span> Wszystkie</button><button type="button" class="league-link" data-bf-tour="ATP"><span class="league-mark atp">ATP</span> ATP</button><button type="button" class="league-link" data-bf-tour="WTA"><span class="league-mark wta">WTA</span> WTA</button><button type="button" class="league-link" data-bf-tour="CHALLENGER"><span class="league-mark challenger">C</span> Challenger</button><div class="league-sidebar-note">Wybierz rozgrywki, aby przefiltrować mecze</div></aside>
 <div class="main-column">
-<main class="wrap">
+<main class="wrap"><section class="welcome-hero"><span class="welcome-ball">◉</span><h1>PREDYKTOR</h1><p>Wybierz mecz z listy poniżej, aby zobaczyć szczegóły, statystyki i predykcję.</p></section>
 
 
 <div id="sport-tennis"><div class="tab-content active" id="tab-upcoming"><div class="betfan-tour-filters" role="group" aria-label="Filtry tenisowe"><div class="betfan-tour-filter-group betfan-tour-filter-group-left" role="group" aria-label="Rozgrywki"><button class="betfan-tour-filter active" type="button" data-bf-tour="ALL">WSZYSTKIE</button><button class="betfan-tour-filter" type="button" data-bf-tour="ATP">ATP</button><button class="betfan-tour-filter" type="button" data-bf-tour="WTA">WTA</button><button class="betfan-tour-filter" type="button" data-bf-tour="CHALLENGER">Challenger</button></div><div class="betfan-tour-filter-group betfan-tour-filter-group-right" role="group" aria-label="Typ meczów"><button class="betfan-tour-filter polish-filter" type="button" data-bf-segment="POLSKA" aria-label="Polska" title="W przygotowaniu" disabled aria-disabled="true">🇵🇱 POLSKA</button><button class="betfan-tour-filter" type="button" data-bf-segment="VALUE">Value</button><button class="betfan-tour-filter" type="button" data-bf-segment="SPADKI" disabled aria-disabled="true" title="W przygotowaniu">Spadki</button></div></div><div id="betfan-upcoming-list" class="betfan-event-list"><div class="empty">Ładowanie oferty BETFAN…</div></div></div><div class="tab-content" id="tab-ulubione"><section class="panel"><div class="section-title"><div><p class="eyebrow">FAVORITE PLAYERS</p><h2>Ulubieni zawodnicy</h2><p class="sub">Mecze zawodników oznaczonych gwiazdką. Kliknij gwiazdkę przy zawodniku, aby dodać go do ulubionych.</p></div><span class="pill" id="betfan-favorites-count">0 zawodników</span></div><div id="betfan-favorites-list" class="betfan-event-list"><div class="empty">Nie dodano jeszcze żadnych zawodników do ulubionych.</div></div></section></div><div class="tab-content" id="tab-obserwowane"><section class="panel"><div class="section-title"><div><p class="eyebrow">WATCHLIST</p><h2>Obserwowane mecze</h2><p class="sub">Mecze oznaczone ikoną oka. Kliknij oko przy spotkaniu, aby dodać je do obserwowanych.</p></div><span class="pill" id="betfan-observed-count">0 meczów</span></div><div id="betfan-observed-list" class="betfan-event-list"><div class="empty">Nie obserwujesz jeszcze żadnych meczów.</div></div></section></div><div class="tab-content" id="tab-stats"><section class="metrics">
@@ -38,6 +44,9 @@
 </div><footer><span class="footer-meta"><span>Model probabilities are estimates, not guarantees.</span><span id="footer-updated">Aktualizacja: —</span></span></footer>
 </main>
 </div>
-<aside class="coupon-sidebar" aria-label="Kupon"><div class="coupon-sidebar-heading">KUPON</div><div class="coupon-sidebar-empty">Twój kupon jest pusty</div></aside>
+<aside class="right-sidebar" aria-label="Panel boczny">
+ <section class="right-card coupon-sidebar"><div class="right-card-heading"><span>♧</span> Kupon</div><div class="coupon-sidebar-empty"><div><b>♧</b><strong>Twój kupon jest pusty</strong><small>Dodaj typy z listy meczów, aby zbudować kupon.</small><button type="button" disabled>Dodaj typy</button></div></div></section>
+ <section class="right-card news-sidebar"><div class="right-card-heading"><span>▤</span> Newsy <small>WKRÓTCE</small></div><div class="news-placeholder"><div class="news-thumb">🎾</div><div><b>Centrum wiadomości tenisowych</b><small>Aktualności, zapowiedzi i najważniejsze informacje ze świata tenisa.</small></div></div><div class="news-placeholder muted"><div class="news-thumb">◎</div><div><b>Personalizowany feed</b><small>Ta sekcja zostanie uruchomiona w kolejnym etapie.</small></div></div></section>
+</aside>
 </div>
 <script src="app.js?v=predyktor-tournament-two-line-20261206-01"></script></body></html>
