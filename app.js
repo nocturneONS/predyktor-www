@@ -51,7 +51,13 @@ async function load(){
   S.superbetUpcoming=Array.isArray(live?.superbet?.events)?live.superbet.events:[];
   S.stsUpcoming=Array.isArray(live?.sts?.events)?live.sts.events:[];
    S.betclicUpcoming=Array.isArray(live?.betclic?.events)?live.betclic.events:[];
-  S.betfanUpcoming=addBetclicOnlyFixtures(Array.isArray(bf.events)?bf.events:[],S.betclicUpcoming);
+  const betfanMappings=new Map((Array.isArray(live?.betfan?.events)?live.betfan.events:[])
+   .map(mapping=>[String(mapping.provider_event_id),mapping]));
+  const betfanEvents=(Array.isArray(bf.events)?bf.events:[]).map(event=>{
+   const mapping=betfanMappings.get(String(event.event_id??event.eventId??event.id??""));
+   return mapping?{...event,canonical_event_id:mapping.canonical_event_id,event_start:mapping.event_start||event.event_start}:event;
+  });
+  S.betfanUpcoming=addBetclicOnlyFixtures(betfanEvents,S.betclicUpcoming);
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
