@@ -155,8 +155,8 @@ function findSuperbetMatch(event){
  })||null;
 }
 function stsPlayerKey(value){
- return String(value??"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"")
-  .toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim().split(/\\s+/).filter(Boolean).sort().join(" ");
+ return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
+  .toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean).sort().join(" ");
 }
 function stsPlayersMatch(first,second){
  const a=stsPlayerKey(first),b=stsPlayerKey(second);
