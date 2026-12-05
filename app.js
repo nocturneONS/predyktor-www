@@ -230,16 +230,7 @@ function stsPlayersMatch(first,second){
  return !!a&&a===b;
 }
 function findStsMatch(event){
- const players=eventPlayerNames(event);
- if(players.length!==2)return null;
- const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
- if(!Number.isFinite(start))return null;
- return S.stsUpcoming.find(candidate=>{
-  const sameOrder=stsPlayersMatch(players[0],candidate.home_player)&&stsPlayersMatch(players[1],candidate.away_player);
-  const reverseOrder=stsPlayersMatch(players[0],candidate.away_player)&&stsPlayersMatch(players[1],candidate.home_player);
-  const candidateStart=new Date(candidate.event_start||0).getTime();
-  return (sameOrder||reverseOrder)&&Number.isFinite(candidateStart)&&Math.abs(candidateStart-start)<=12*60*60*1000;
- })||null;
+ return findProviderMatch(event,S.stsUpcoming,stsPlayersMatch);
 }
 function renderEfortunaOdds(candidate,player){
  if(!candidate)return '<span class="bookmaker-odd">—</span>';
