@@ -172,7 +172,7 @@ function isModelSelectedEvent(event){
  const predictions=S.predictions.filter(item=>!item.status||item.status==="pending");
  const eventIds=[event.betfan_event_id,event.provider_event_id,event.event_id,event.eventId,event.id].filter(value=>value!=null).map(String);
  if(predictions.some(item=>(item.betfan_event_id!=null&&eventIds.includes(String(item.betfan_event_id)))||(item.provider_match_id!=null&&eventIds.includes(String(item.provider_match_id)))))return true;
- const normalize=value=>String(value??"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
+ const normalize=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
  const players=eventPlayerNames(event).map(normalize);
  if(players.length!==2||!players[0]||!players[1])return false;
  const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
