@@ -30,18 +30,23 @@ jobs:
           node-version: "22"
       - name: Check JavaScript syntax
         run: node --check app.js
-      - name: Validate forBET logo and dashboard wiring
+      - name: Validate active bookmaker wiring
         run: |
           python3 - <<'PY'
-          import xml.etree.ElementTree as ET
           from pathlib import Path
 
-          ET.parse("assets/iforbet.svg")
           app = Path("app.js").read_text()
           index = Path("index.html").read_text()
-          assert "live?.iforbet?.events" in app
-          assert "assets/iforbet.svg" in app
-          assert "findIforbetMatch(event)" in app
-          assert "iforbet-odds-20261205" in index
-          print("forBET odds integration and SVG asset are present")
+          styles = Path("styles.css").read_text()
+          assert "live?.efortuna?.events" in app
+          assert "live?.lvbet?.events" in app
+          assert "live?.superbet?.events" in app
+          assert "findEfortunaMatch(event)" in app
+          assert "findLvbetMatch(event)" in app
+          assert "findSuperbetMatch(event)" in app
+          assert "iforbet" not in app.lower()
+          assert "iforbet" not in index.lower()
+          assert "iforbet" not in styles.lower()
+          assert not Path("assets/iforbet.svg").exists()
+          print("Active bookmaker wiring is present; iForBet is absent from the public dashboard")
           PY
