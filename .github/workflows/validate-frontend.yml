@@ -52,8 +52,10 @@ jobs:
           assert "return matches.length===1?matches[0]:null" in app
           assert "maxMinutes=90" in app
           assert "12*60*60*1000" not in app
-          assert "addBetclicOnlyFixtures" in app
-          assert "betclic:" in app
+          assert "S.databaseUpcoming=mergePrimaryEvents(betfanEvents,databaseEvents)" in app
+          assert 'data-bf-segment="MECZE"' in index
+          assert 'S.betfanSegment==="MECZE"?S.databaseUpcoming:S.betfanUpcoming' in app
+          assert "betclicUpcoming:" in app
           assert 'external("Betclic","betclic.webp"' in app
           assert Path("assets/betclic.webp").is_file()
           assert "iforbet" not in app.lower()
