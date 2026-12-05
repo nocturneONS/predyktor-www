@@ -57,7 +57,6 @@ jobs:
           assert "S.databaseUpcoming=hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents)" in app
           assert "event?.bookmakers?.[provider]" in app
           assert 'e.bookmakers?.betfan?.odds?.[idx===0?"1":"2"]' in app
-          assert "S.databaseUpcoming=mergePrimaryEvents(betfanEvents,databaseEvents)" in app
           assert 'data-bf-segment="MECZE"' not in index
           assert 'data-bf-tour="ALL"' in index
           assert 'data-bf-segment="ALL"' not in index
