@@ -172,17 +172,17 @@ function databaseTournamentLocation(value){
   .replace(/^m-atp-chall-/i,"")
   .replace(/^k-wta-/i,"")
   .replace(/-singiel$/i,"")
-  .replace(/-\\d+$/,"")
-  .replace(/^ATP Challenger\\s*/i,"")
-  .replace(/^ATP\\s*/i,"")
-  .replace(/^WTA(?:\\s*125K?)?\\s*/i,"")
-  .replace(/\\s*[-–]\\s*korty.*$/i,"")
-  .replace(/\\s*\\(Oglądaj na żywo!\\)/i,"")
+  .replace(/-[0-9]+$/,"")
+  .replace(/^ATP Challenger */i,"")
+  .replace(/^ATP */i,"")
+  .replace(/^WTA *(125K?)? */i,"")
+  .replace(/ *[-–] *korty.*$/i,"")
+  .replace(/ *[(]Oglądaj na żywo![)]/i,"")
   .replace(/-/g," ")
   .trim();
  if(!location)return raw;
  if(/^(m atp chall|k wta)/i.test(location))return raw;
- return location.replace(/\\b\\w/g,char=>char.toUpperCase());
+ return location.replace(/(^| )([a-z])/g,(_,space,char)=>space+char.toUpperCase());
 }
 function tourCategoryId(tour){
  return tour==="CHALLENGER"?210:tour==="WTA_125"?1238:tour==="WTA"?399:tour==="ATP"?396:null;
