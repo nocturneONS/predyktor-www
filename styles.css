@@ -2025,3 +2025,19 @@ table td{color:#334155!important;border-color:#edf1f6!important}
   box-shadow:none!important;
   filter:none!important;
 }
+
+
+/* Tennis filter bar: competition filters left, quick views right. */
+#sport-tennis #tab-upcoming .betfan-tour-filters{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;width:100%;flex-wrap:wrap;
+}
+#sport-tennis #tab-upcoming .betfan-tour-filter-group{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+#sport-tennis #tab-upcoming .betfan-tour-filter-group-right{margin-left:auto}
+@media(max-width:620px){
+ #sport-tennis #tab-upcoming .betfan-tour-filters{align-items:flex-start!important}
+ #sport-tennis #tab-upcoming .betfan-tour-filter-group{gap:5px}
+ #sport-tennis #tab-upcoming .betfan-tour-filter-group-right{margin-left:0}
+}
