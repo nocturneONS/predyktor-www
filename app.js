@@ -111,6 +111,18 @@ async function load(){
    participants:[event.home_player,event.away_player].filter(Boolean),
    source:"neondb"
   })):buildDatabaseEventFeed(live);
+  const canonicalIds=new Set(canonicalEvents.map(event=>String(event.event_id)));
+  const betclicStandaloneEvents=directBetclicMapped.filter(row=>!canonicalIds.has(String(row.canonical_event_id||row.event_id||""))).map(row=>{
+   const home=String(row.home_player||"").trim(),away=String(row.away_player||"").trim();
+   const tour=row.tour||classifyTennisTour(row);
+   if(!home||!away||!row.event_start||!["ATP","WTA","WTA_125","CHALLENGER"].includes(tour))return null;
+   return {...row,event_name:row.event_name||home+" - "+away,participants:[home,away],
+    category_name:row.category_name||tour,category_id:Number(row.category_id)||tourCategoryId(tour),
+    tournament_name:row.tournament_name||"Tenis",markets:row.markets||[],
+    bookmakers:{...(row.bookmakers||{}),betclic:{...(row.bookmakers?.betclic||{}),odds:row.odds,markets:row.markets||[]}},
+    source:"betclic-standalone"};
+  }).filter(Boolean);
+  databaseEvents.push(...betclicStandaloneEvents);
   S.betfanUpcoming=betfanEvents.filter(event=>Boolean(classifyTennisTour(event)));
   S.databaseUpcoming=dedupeTennisEvents(catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents)));
   renderBetfanUpcoming();
