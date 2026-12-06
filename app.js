@@ -124,7 +124,8 @@ async function load(){
   }).filter(Boolean);
   databaseEvents.push(...betclicStandaloneEvents);
   S.betfanUpcoming=betfanEvents.filter(event=>Boolean(classifyTennisTour(event)));
-  S.databaseUpcoming=dedupeTennisEvents(catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents)));
+  S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents));
+   S.databaseUpcoming=dedupeTennisEvents(S.databaseUpcoming);
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
