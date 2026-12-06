@@ -77,7 +77,7 @@ jobs:
           assert "function calculateOddsMovement(quote,currentValue)" in app
           assert "function getOddsDropSignals(event)" in app
           assert "movement.percent<=-5" in app
-          assert "signal.count>=3" in app
+          assert "if(drops.length<3)return []" in app
           assert "ODDS_DROP_PROVIDERS=[\"betfan\",\"efortuna\",\"lvbet\",\"superbet\",\"betclic\",\"sts\"]" in app
           assert "oddsMovementTooltip(quote,current)" in app
           assert 'data-bf-segment="POLSKA"' in index and 'disabled aria-disabled="true"' in index
