@@ -453,13 +453,13 @@ function renderCoupon(){
  const clear=card.querySelector(".coupon-clear");if(clear)clear.addEventListener("click",()=>{S.coupon=[];saveCoupon();renderCoupon();refreshCouponSelections()});
 }
 function refreshCouponSelections(){
- document.querySelectorAll("[data-coupon-match]").forEach(button=>{const selected=S.coupon.some(p=>p.matchId===button.dataset.couponMatch&&p.side===button.dataset.couponSide&&p.bookmaker===(button.dataset.couponBookmaker||"BETFAN"));button.classList.toggle("is-in-coupon",selected);button.setAttribute("aria-pressed",String(selected))});
+ document.querySelectorAll("[data-coupon-match]").forEach(button=>{const selected=S.coupon.some(p=>p.matchId===button.dataset.couponMatch&&p.side===button.dataset.couponSide&&p.bookmaker===(button.dataset.couponBookmaker||"Bukmacher"));button.classList.toggle("is-in-coupon",selected);button.setAttribute("aria-pressed",String(selected))});
 }
 function addCouponPick(button){
- const pick={matchId:button.dataset.couponMatch,side:button.dataset.couponSide,playerA:button.dataset.couponPlayerA,playerB:button.dataset.couponPlayerB,selection:button.dataset.couponSelection,tournament:button.dataset.couponTournament,bookmaker:button.dataset.couponBookmaker||"BETFAN",odds:Number(button.dataset.couponOdds)};
+ const pick={matchId:button.dataset.couponMatch,side:button.dataset.couponSide,playerA:button.dataset.couponPlayerA,playerB:button.dataset.couponPlayerB,selection:button.dataset.couponSelection,tournament:button.dataset.couponTournament,bookmaker:button.dataset.couponBookmaker||"Bukmacher",odds:Number(button.dataset.couponOdds)};
  if(!(pick.odds>1))return;
  const index=S.coupon.findIndex(item=>item.matchId===pick.matchId);
- if(index>=0&&S.coupon[index].side===pick.side&&S.coupon[index].bookmaker===(pick.bookmaker||"BETFAN"))S.coupon.splice(index,1);
+ if(index>=0&&S.coupon[index].side===pick.side&&S.coupon[index].bookmaker===(pick.bookmaker||"Bukmacher"))S.coupon.splice(index,1);
  else if(index>=0)S.coupon[index]=pick;
  else S.coupon.push(pick);
  saveCoupon();renderCoupon();refreshCouponSelections();
