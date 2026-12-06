@@ -10,7 +10,7 @@ function readSessionState(){
   const value=JSON.parse(raw);
   if(!value||typeof value!=="object")return {};
   return {
-   sport:["FOOTBALL","TENNIS","BASKETBALL","HOCKEY"].includes(value.sport)?value.sport:"FOOTBALL",
+   sport:["FOOTBALL","TENNIS","BASKETBALL","HOCKEY","VOLLEYBALL","DARTS","SNOOKER","CS2","LOL","BOXING","MMA"].includes(value.sport)?value.sport:"FOOTBALL",
    view:["upcoming","ulubione","obserwowane","typy"].includes(value.view)?value.view:"upcoming",
    betfanTour:["ALL","ATP","WTA","CHALLENGER"].includes(value.betfanTour)?value.betfanTour:"ALL",
    betfanSegment:value.version===2&&["ALL","VALUE"].includes(value.betfanSegment)?value.betfanSegment:"ALL"
