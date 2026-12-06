@@ -435,7 +435,7 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
    if(!text)return "";
    // Provider feeds sometimes expose internal tournament slugs instead of display names.
    text=text.replace(/^Challenger(?=m-atp-chall-|[-_])/i,"Challenger ")
-    .replace(/^Challenger\\s*m[-_]atp[-_]chall[-_]/i,"")
+    .replace(/^Challenger\s*m[-_]atp[-_]chall[-_]/i,"")
     .replace(/^m[-_]atp[-_]chall[-_]/i,"")
     .replace(/^k[-_]wta[-_]/i,"")
     .replace(/^atp[-_]challenger[-_]/i,"")
