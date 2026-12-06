@@ -2183,3 +2183,35 @@ body:not(.is-tennis) .right-sidebar{grid-column:3!important}
 :root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row:hover{
   background:#202838!important;
 }
+
+/* Tennis tour rail is a temporary drawer toggled by the tennis icon. */
+.league-sidebar{display:none!important}
+body.tennis-sidebar-open .league-sidebar{display:flex!important}
+body:not(.tennis-sidebar-open) .app-layout{grid-template-columns:64px minmax(0,1fr) 300px!important}
+body:not(.tennis-sidebar-open) .main-column{grid-column:2!important}
+body:not(.tennis-sidebar-open) .right-sidebar{grid-column:3!important}
+body.tennis-sidebar-open .app-layout{grid-template-columns:64px 220px minmax(0,1fr) 300px!important}
+body.tennis-sidebar-open .league-sidebar{grid-column:2;grid-row:1;position:sticky;top:68px;height:calc(100vh - 68px);min-height:450px;align-self:start}
+body.tennis-sidebar-open .main-column{grid-column:3!important}
+body.tennis-sidebar-open .right-sidebar{grid-column:4!important}
+@media(max-width:1250px){
+ body.tennis-sidebar-open .app-layout{grid-template-columns:58px 180px minmax(0,1fr) 260px!important}
+}
+@media(max-width:980px){
+ body:not(.tennis-sidebar-open) .app-layout{grid-template-columns:58px minmax(0,1fr)!important}
+ body:not(.tennis-sidebar-open) .main-column{grid-column:2!important}
+ body.tennis-sidebar-open .app-layout{grid-template-columns:58px 150px minmax(0,1fr)!important}
+ body.tennis-sidebar-open .league-sidebar{grid-column:2!important;grid-row:1!important}
+ body.tennis-sidebar-open .main-column{grid-column:3!important}
+ body.tennis-sidebar-open .right-sidebar{display:none}
+}
+@media(max-width:680px){
+ body:not(.tennis-sidebar-open) .app-layout{grid-template-columns:52px minmax(0,1fr)!important}
+ body:not(.tennis-sidebar-open) .main-column{grid-column:2!important}
+ body.tennis-sidebar-open .app-layout{grid-template-columns:52px minmax(0,1fr)!important}
+ body.tennis-sidebar-open .league-sidebar{grid-column:2!important;grid-row:1!important;position:relative;top:auto;width:auto;height:auto;min-height:0;padding:7px 8px;flex-direction:row;align-items:center;overflow-x:auto;border-right:0;border-bottom:1px solid #e1e8f0}
+ body.tennis-sidebar-open .league-sidebar-heading{display:none}
+ body.tennis-sidebar-open .league-link{width:auto;flex:0 0 auto;padding:8px 9px;font-size:10px}
+ body.tennis-sidebar-open .league-sidebar-note{display:none}
+ body.tennis-sidebar-open .main-column{grid-column:2!important;grid-row:2!important}
+}
