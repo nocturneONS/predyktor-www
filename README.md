@@ -9,10 +9,9 @@ The Hades, Zeus and Hera dashboard is powered by the backend-owned `data/strateg
 GitHub Pages is deployed automatically by the private repository's GitHub Actions workflow.
 
 
-### BETFAN odds
+### Fixtures and bookmaker odds
 
-Upcoming match odds are read from the backend `betfan_odds` export. MoviOdds market probabilities remain the basis for model-versus-market analysis. The `betfan-frontend-check` workflow validates JavaScript syntax.
-
+The tennis fixture catalogue and bookmaker odds are read from the read-only PREDYKTOR public API backed by NeonDB. The prediction model uses the immutable first two-way match-winner price pair selected in the backend (STS → eFortuna → Betclic). Current prices are displayed separately and do not trigger a new model prediction. BETFAN is not synchronized or used as a fixture/odds source.
 
 ### LVBet odds
 
