@@ -333,8 +333,7 @@ function dedupeTennisEvents(events){
    const otherTour=classifyTennisTour(group);
    if(other.length!==2||!Number.isFinite(otherStart)||Math.abs(otherStart-start)>30*60*1000)return -1;
    if(tour&&otherTour&&tour!==otherTour&&!(tour==="WTA"&&otherTour==="WTA_125")&&!(tour==="WTA_125"&&otherTour==="WTA"))return -1;
-   const same=(tennisPlayersMatch(players[0],other[0])&&tennisPlayersMatch(players[1],other[1]))||
-    (tennisPlayersMatch(players[0],other[1])&&tennisPlayersMatch(players[1],other[0]));
+   const same=tennisPlayersMatch(players[0],other[0])&&tennisPlayersMatch(players[1],other[1]);
    return same?index:-1;
   }).filter(index=>index>=0);
   if(matches.length!==1){groups.push(event);continue;}
