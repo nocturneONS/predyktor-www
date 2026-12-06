@@ -51,8 +51,9 @@ async function load(){
   oddsApiPromise,
   catalogueApiPromise
  ]).then(([bf,ef,lv,live,catalogue])=>{
-  const canonicalEvents=Array.isArray(live?.events)?live.events:[];
-  const hasCanonicalFeed=canonicalEvents.length>0;
+  const rawCanonicalEvents=Array.isArray(live?.events)?live.events:[];
+  const hasCanonicalFeed=rawCanonicalEvents.length>0;
+  const canonicalEvents=mergeCanonicalEvents(rawCanonicalEvents);
   const providerNames=["betfan","efortuna","lvbet","superbet","betclic","sts"];
   const providerFeeds=Object.fromEntries(providerNames.map(provider=>[provider,canonicalEvents.flatMap(event=>{
    const market=event?.bookmakers?.[provider];
@@ -178,13 +179,49 @@ function renderUpcomingDetailTab(event,tab){
  return "";
 }
 function tennisPlayerMatchKeys(value){
- const normalized=String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
+ const raw=String(value??"").trim();
+ const normalized=raw.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
  const parts=normalized.split(" ").filter(Boolean);
- if(parts.length<2)return [normalized];
- const first=parts[0],last=parts[parts.length-1];
- if(last.length===1&&first.length>1)return [last+"|"+first];
- if(first.length===1)return [first+"|"+last];
- return [first.slice(0,1)+"|"+last,last.slice(0,1)+"|"+first];
+ if(parts.length<2)return normalized?[normalized]:[];
+ const keys=[];
+ const reverseInitials=/(?:^|\s)(?:[A-Z]\.?){1,3}$/.test(raw)&&parts[0].length>2&&parts[parts.length-1].length<=3;
+ if(reverseInitials){
+  const surname=parts[0],initials=parts.slice(1).join("").replace(/[^a-z]/g,"");
+  if(initials)keys.push(initials+"|"+surname,initials[0]+"|"+surname);
+ }else{
+  const surname=parts[parts.length-1],initials=parts.slice(0,-1).map(part=>part[0]).join("");
+  if(initials)keys.push(initials+"|"+surname,initials[0]+"|"+surname);
+ }
+ return [...new Set(keys)];
+}
+function canonicalEventsAreSameMatch(first,second,maxMinutes=90){
+ const firstTour=classifyTennisTour(first),secondTour=classifyTennisTour(second);
+ if(firstTour&&secondTour&&firstTour!==secondTour&&!(firstTour==="WTA"&&secondTour==="WTA_125")&&!(firstTour==="WTA_125"&&secondTour==="WTA"))return false;
+ const a=[String(first?.home_player||""),String(first?.away_player||"")],b=[String(second?.home_player||""),String(second?.away_player||"")];
+ const direct=tennisPlayersMatch(a[0],b[0])&&tennisPlayersMatch(a[1],b[1]);
+ const reverse=tennisPlayersMatch(a[0],b[1])&&tennisPlayersMatch(a[1],b[0]);
+ if(!direct&&!reverse)return false;
+ const ta=Date.parse(String(first?.event_start||"")),tb=Date.parse(String(second?.event_start||""));
+ return Number.isFinite(ta)&&Number.isFinite(tb)&&Math.abs(ta-tb)<=maxMinutes*60*1000;
+}
+function mergeCanonicalEvents(events){
+ const groups=[];
+ for(const incoming of events){
+  const matches=groups.filter(group=>canonicalEventsAreSameMatch(group,incoming));
+  if(matches.length!==1){groups.push({...incoming,bookmakers:{...(incoming.bookmakers||{})}});continue;}
+  const group=matches[0],incomingBooks=incoming.bookmakers||{},groupBooks=group.bookmakers||{};
+  const groupNames=[group.home_player,group.away_player].join(" "),incomingNames=[incoming.home_player,incoming.away_player].join(" ");
+  const incomingIsBetter=Object.keys(incomingBooks).length>Object.keys(groupBooks).length||(Object.keys(incomingBooks).length===Object.keys(groupBooks).length&&incomingNames.length>groupNames.length);
+  const representative=incomingIsBetter?incoming:group,other=incomingIsBetter?group:incoming;
+  const sameOrder=tennisPlayersMatch(representative.home_player,other.home_player)&&tennisPlayersMatch(representative.away_player,other.away_player);
+  const mergedBooks={...(representative.bookmakers||{})};
+  for(const [provider,offer] of Object.entries(other.bookmakers||{})){
+   if(!sameOrder&&offer?.odds){mergedBooks[provider]={...offer,odds:{"1":offer.odds["2"],"2":offer.odds["1"]}};}
+   else if(!mergedBooks[provider]||Date.parse(offer?.updated_at||"")>Date.parse(mergedBooks[provider]?.updated_at||"")){mergedBooks[provider]=offer;}
+  }
+  Object.assign(group,representative,{bookmakers:mergedBooks});
+ }
+ return groups.sort((a,b)=>Date.parse(a.event_start||0)-Date.parse(b.event_start||0));
 }
 function classifyTennisTour(event){
  const categoryId=Number(event?.category_id);
