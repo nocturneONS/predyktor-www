@@ -41,6 +41,7 @@ const reasons={awaiting_result:"Oczekiwanie na wynik",nonstandard_or_incomplete_
 const relations={both_correct:"Obaj trafili",model_only_correct:"Tylko model",market_only_correct:"Tylko rynek",both_wrong:"Obaj nietrafieni"};
 async function json(file,fallback){try{const r=await fetch("data/"+file+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)return fallback;return await r.json()}catch{return fallback}}
 const ODDS_API_URL="https://predyktor-public-api.psz3ola4.workers.dev/odds";
+// BETFAN events and prices come from the canonical public API, not a static JSON feed.
 async function load(){
  const oddsApiPromise=fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds?v="+Date.now(),{cache:"no-store"})
   .then(async response=>response.ok?await response.json():null).catch(()=>null);
