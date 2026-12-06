@@ -222,8 +222,8 @@ function isModelSelectedEvent(event){
   return !eventTour||predictionTour===eventTour||(eventTour==="WTA"&&predictionTour==="WTA_125");
  });
 }
-const ODDS_DROP_PROVIDERS=["efortuna","lvbet","superbet","betclic","sts"];
-const ODDS_DROP_PROVIDER_LABELS={efortuna:"eFortuna",lvbet:"LVBet",superbet:"Superbet",betclic:"Betclic",sts:"STS"};
+const ODDS_DROP_PROVIDERS=["betfan","efortuna","lvbet","superbet","betclic","sts"];
+const ODDS_DROP_PROVIDER_LABELS={betfan:"BETFAN",efortuna:"eFortuna",lvbet:"LVBet",superbet:"Superbet",betclic:"Betclic",sts:"STS"};
 const oddsDropSignalCache=new WeakMap();
 function calculateOddsMovement(quote,currentValue){
  const current=Number(currentValue??quote?.odds);
