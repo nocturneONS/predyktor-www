@@ -2279,3 +2279,15 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
 :root[data-theme="dark"] .coupon-odds-button{background:#252d3b;border-color:#46536a;color:#edf2fa}
 :root[data-theme="dark"] .coupon-odds-button:hover{background:#3a2535;border-color:#ed0750}
 :root[data-theme="dark"] .coupon-odds-button.is-in-coupon{background:#ed0750;color:#fff}
+
+
+/* Provider-neutral approved odds catalogue */
+.catalogue-markets{margin-top:14px;padding-top:12px;border-top:1px solid var(--border,#2b3442);display:grid;gap:12px}
+.catalogue-markets h4{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#9aa6b5)}
+.catalogue-provider{display:grid;gap:8px}
+.catalogue-provider h5{margin:0;font-size:12px;font-weight:800;color:var(--text,#e8edf4)}
+.catalogue-market{padding:9px 10px;border:1px solid var(--border,#2b3442);border-radius:9px;background:rgba(255,255,255,.025);display:grid;gap:7px}
+.catalogue-market-title{font-size:12px;color:var(--text,#e8edf4)}
+.catalogue-outcomes{display:flex;flex-wrap:wrap;gap:7px}
+.catalogue-outcome{display:inline-flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.045);font-size:11px;color:var(--muted,#9aa6b5)}
+.catalogue-outcome b{color:var(--text,#e8edf4);font-variant-numeric:tabular-nums}

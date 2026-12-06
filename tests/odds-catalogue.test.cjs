@@ -66,3 +66,12 @@ test("catalogue panel safely escapes provider, market and outcome labels", () =>
   assert.match(html, /&lt;img/);
   assert.match(html, /&lt;script&gt;/);
 });
+
+test("stable dashboard keeps its coupon and loads the provider-neutral odds catalogue", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(source, /ODDS_CATALOGUE_API_URL|odds\/catalogue/);
+  assert.match(source, /catalogueApiPromise/);
+  assert.match(source, /renderCatalogueMarkets\(event\)/);
+  assert.match(source, /function renderCoupon\(/);
+  assert.match(source, /couponOddsButton\(/);
+});
