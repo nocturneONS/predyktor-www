@@ -10,6 +10,8 @@ function loadCatalogueRenderer() {
   source = source.replace(/\nload\(\);\s*window\.setInterval\([\s\S]*?\);\s*$/, "\n");
   source += "\nglobalThis.__renderCatalogueMarkets = renderCatalogueMarkets;";
   const document = {
+    documentElement: { dataset: {} },
+    body: { classList: { add: () => {}, remove: () => {}, toggle: () => {} } },
     getElementById: () => null,
     querySelector: () => null,
     querySelectorAll: () => [],
@@ -65,4 +67,13 @@ test("catalogue panel safely escapes provider, market and outcome labels", () =>
   assert.doesNotMatch(html, /<script>alert/);
   assert.match(html, /&lt;img/);
   assert.match(html, /&lt;script&gt;/);
+});
+
+test("stable dashboard keeps its coupon and loads the provider-neutral odds catalogue", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(source, /ODDS_CATALOGUE_API_URL|odds\/catalogue/);
+  assert.match(source, /catalogueApiPromise/);
+  assert.match(source, /renderCatalogueMarkets\(event\)/);
+  assert.match(source, /function renderCoupon\(/);
+  assert.match(source, /couponOddsButton\(/);
 });

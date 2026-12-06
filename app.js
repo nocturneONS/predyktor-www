@@ -44,12 +44,15 @@ const ODDS_API_URL="https://predyktor-public-api.psz3ola4.workers.dev/odds";
 async function load(){
  const oddsApiPromise=fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds?v="+Date.now(),{cache:"no-store"})
   .then(async response=>response.ok?await response.json():null).catch(()=>null);
+ const catalogueApiPromise=fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds/catalogue?v="+Date.now(),{cache:"no-store"})
+  .then(async response=>response.ok?await response.json():null).catch(()=>null);
  const bfPromise=Promise.all([
   json("betfan-upcoming.json",{events:[]}),
   json("efortuna-upcoming.json",{events:[]}),
   json("lvbet-upcoming.json",{events:[]}),
-  oddsApiPromise
- ]).then(([bf,ef,lv,live])=>{
+  oddsApiPromise,
+  catalogueApiPromise
+ ]).then(([bf,ef,lv,live,catalogue])=>{
   const canonicalEvents=Array.isArray(live?.events)?live.events:[];
   const hasCanonicalFeed=canonicalEvents.length>0;
   const providerNames=["betfan","efortuna","lvbet","superbet","betclic","sts"];
@@ -75,13 +78,26 @@ async function load(){
    const mapping=betfanMappings.get(String(event.event_id??event.eventId??event.id??""));
    return mapping?{...event,canonical_event_id:mapping.canonical_event_id,event_start:mapping.event_start||event.event_start}:event;
   });
-  const databaseEvents=hasCanonicalFeed?canonicalEvents.map(event=>({
+  const catalogueEvents=Array.isArray(catalogue?.events)?catalogue.events:[];
+  const quoteEventsById=new Map(canonicalEvents.map(event=>[String(event.event_id),event]));
+  const databaseEvents=catalogueEvents.length?catalogueEvents.map(event=>{
+   const quoteEvent=quoteEventsById.get(String(event.event_id));
+   const providers=new Set([...Object.keys(event.bookmakers||{}),...Object.keys(quoteEvent?.bookmakers||{})]);
+   const bookmakers=Object.fromEntries([...providers].map(provider=>[provider,{
+    ...(event.bookmakers?.[provider]||{}),
+    ...(quoteEvent?.bookmakers?.[provider]||{}),
+    markets:event.bookmakers?.[provider]?.markets||[]
+   }]));
+   return {...event,canonical_event_id:event.event_id,
+    participants:Array.isArray(event.participants)&&event.participants.length?event.participants:[event.home_player,event.away_player].filter(Boolean),
+    bookmakers,source:"neondb"};
+  }):hasCanonicalFeed?canonicalEvents.map(event=>({
    ...event,canonical_event_id:event.event_id,
    participants:[event.home_player,event.away_player].filter(Boolean),
    source:"neondb"
   })):buildDatabaseEventFeed(live);
   S.betfanUpcoming=betfanEvents.filter(event=>Boolean(classifyTennisTour(event)));
-  S.databaseUpcoming=hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents);
+  S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents));
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
@@ -379,10 +395,30 @@ function renderSuperbetOdds(candidate,player,event,bookmaker,matcher=tennisPlaye
  const tooltip=history.map(item=>'<span class="betfan-odds-history-row"><time>'+esc(item.stamp)+'</time><b>'+item.odds.toFixed(2)+'</b></span>').join("");
  return '<span class="bookmaker-odd betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian">'+couponOddsButton(event,player,current,bookmaker)+arrow+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
 }
+function renderCatalogueMarkets(event){
+ const providers=Object.entries(event.bookmakers||{}).filter(([,book])=>Array.isArray(book.markets)&&book.markets.length);
+ if(!providers.length)return "";
+ const labels={betfan:"BETFAN",efortuna:"eFortuna",lvbet:"LVBet",superbet:"Superbet",betclic:"Betclic",sts:"STS"};
+ const blocks=providers.map(([provider,book])=>{
+  const markets=book.markets.map(market=>{
+   const spec=market.specifiers||{};
+   const line=spec.line??spec.total??spec.special_bet_value??spec.line_value??spec.line_label??null;
+   const title=String(market.name||market.label||"Rynek")+(line!=null&&String(line).trim()? " · "+String(line):"");
+   const outcomes=(market.outcomes||[]).map(outcome=>{
+    const price=Number(outcome.odds);
+    return '<span class="catalogue-outcome"><span>'+esc(outcome.name||"—")+'</span><b>'+(Number.isFinite(price)&&price>1?price.toFixed(2):"—")+'</b></span>';
+   }).join("");
+   return '<div class="catalogue-market"><b class="catalogue-market-title">'+esc(title)+'</b><div class="catalogue-outcomes">'+outcomes+'</div></div>';
+  }).join("");
+  return '<section class="catalogue-provider"><h5>'+esc(labels[provider]||provider)+'</h5>'+markets+'</section>';
+ }).join("");
+ return '<section class="catalogue-markets"><h4>Pełna oferta bukmacherska</h4>'+blocks+'</section>';
+}
+
 function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan-upcoming-list"){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(String(id));
  if(!open)return '<section class="betfan-match-details" id="'+esc(panelId)+'" hidden></section>';
- return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content">'+otherBookmakers.map(item=>item.html).join("")+'</div></section>';
+ return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content">'+otherBookmakers.map(item=>item.html).join("")+renderCatalogueMarkets(event)+'</div></section>';
 }
 
 
