@@ -10,6 +10,8 @@ function loadCatalogueRenderer() {
   source = source.replace(/\nload\(\);\s*window\.setInterval\([\s\S]*?\);\s*$/, "\n");
   source += "\nglobalThis.__renderCatalogueMarkets = renderCatalogueMarkets;";
   const document = {
+    documentElement: { dataset: {} },
+    body: { classList: { add: () => {}, remove: () => {}, toggle: () => {} } },
     getElementById: () => null,
     querySelector: () => null,
     querySelectorAll: () => [],
