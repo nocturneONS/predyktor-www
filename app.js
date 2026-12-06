@@ -55,7 +55,7 @@ async function load(){
  ]).then(([bf,ef,lv,live,catalogue])=>{
   const canonicalEvents=Array.isArray(live?.events)?live.events:[];
   const hasCanonicalFeed=canonicalEvents.length>0;
-  const providerNames=["efortuna","lvbet","superbet","betclic","sts"];
+  const providerNames=["betfan","efortuna","lvbet","superbet","betclic","sts"];
   const providerFeeds=Object.fromEntries(providerNames.map(provider=>[provider,canonicalEvents.flatMap(event=>{
    const market=event?.bookmakers?.[provider];
    if(!market||!market.odds)return [];
@@ -96,7 +96,7 @@ async function load(){
    participants:[event.home_player,event.away_player].filter(Boolean),
    source:"neondb"
   })):buildDatabaseEventFeed(live);
-  S.betfanUpcoming=betfanEvents.filter(event=>Boolean(classifyTennisTour(event)));
+  S.betfanUpcoming=(hasCanonicalFeed?providerFeeds.betfan:betfanEvents).filter(event=>Boolean(classifyTennisTour(event)));
   S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents));
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
@@ -362,6 +362,9 @@ function findProviderMatch(event,candidates,matcher=tennisPlayersMatch,maxMinute
  // Fail closed: never choose the first candidate when two fixtures are plausible.
  return matches.length===1?matches[0]:null;
 }
+function findBetfanMatch(event){
+ return findProviderMatch(event,S.betfanUpcoming);
+}
 function findEfortunaMatch(event){
  return findProviderMatch(event,S.efortunaUpcoming);
 }
@@ -417,7 +420,7 @@ function renderSuperbetOdds(candidate,player,event,bookmaker,matcher=tennisPlaye
 function renderCatalogueMarkets(event){
  const providers=Object.entries(event.bookmakers||{}).filter(([,book])=>Array.isArray(book.markets)&&book.markets.length);
  if(!providers.length)return "";
- const labels={efortuna:"eFortuna",lvbet:"LVBet",superbet:"Superbet",betclic:"Betclic",sts:"STS"};
+ const labels={betfan:"BETFAN",efortuna:"eFortuna",lvbet:"LVBet",superbet:"Superbet",betclic:"Betclic",sts:"STS"};
  const blocks=providers.map(([provider,book])=>{
   const markets=book.markets.map(market=>{
    const spec=market.specifiers||{};
@@ -533,6 +536,7 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
    return {name,values,providerEvent:candidate,html:'<div class="bookmaker-odds-pair '+cls+'"><img class="bookmaker-logo" src="assets/'+logo+'" alt="'+name+'" loading="lazy">'+renderer(candidate,players[0],e,name)+renderer(candidate,players[1],e,name)+'</div>'};
   };
   const bookies=[
+   external("BETFAN","betfan.webp","betfan-bookmaker-pair",findBetfanMatch(e),renderEfortunaOdds),
    external("eFortuna","fortuna.webp","efortuna-bookmaker-pair",findEfortunaMatch(e),renderEfortunaOdds),
    external("LVBet","lvbet.webp","lvbet-bookmaker-pair",findLvbetMatch(e),renderEfortunaOdds),
    external("Superbet","superbet.webp","superbet-bookmaker-pair",findSuperbetMatch(e),renderSuperbetOdds),
