@@ -2291,3 +2291,7 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
 .catalogue-outcomes{display:flex;flex-wrap:wrap;gap:7px}
 .catalogue-outcome{display:inline-flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.045);font-size:11px;color:var(--muted,#9aa6b5)}
 .catalogue-outcome b{color:var(--text,#e8edf4);font-variant-numeric:tabular-nums}
+
+/* Sport category artwork: transparent WebP assets sized for the compact icon rail. */
+.sport-sidebar .sport-icon{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:0 0 24px;font-size:0;line-height:0}
+.sport-sidebar .sport-icon img{display:block;width:24px;height:24px;object-fit:contain}
