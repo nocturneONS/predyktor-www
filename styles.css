@@ -2633,3 +2633,28 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
     gap:3px!important;
   }
 }
+
+
+/* Compact top navigation: only the Typy destination and account controls. */
+.topbar{justify-content:space-between;gap:18px}
+.topbar-search{display:none!important}
+.topbar-nav{display:flex!important;flex:0 0 auto;justify-content:flex-end;height:auto;margin-left:auto}
+.topbar-nav .topbar-types-button{height:40px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 15px;border:1px solid #f1a0b9;border-radius:10px;background:var(--accent);color:#fff;font:750 12px system-ui;letter-spacing:.01em;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.topbar-nav .topbar-types-button svg{flex:0 0 auto}
+.topbar-nav .topbar-types-button:hover{background:#d9004b;border-color:#d9004b;transform:translateY(-1px)}
+.topbar-nav .topbar-types-button.active{background:#a9003b;border-color:#a9003b;color:#fff}
+.topbar-nav .topbar-types-button.active:after{display:none}
+.topbar-tools{gap:10px}
+.profile-avatar{width:38px;height:38px;display:grid;place-items:center;flex:0 0 auto;border:1px solid #d6deea;border-radius:50%;background:#f8fafc;color:#64748b;cursor:not-allowed;opacity:.9}
+.profile-avatar:disabled{opacity:.9}
+:root[data-theme="dark"] .topbar-nav .topbar-types-button{background:#c91b53;border-color:#e34c7b;color:#fff}
+:root[data-theme="dark"] .topbar-nav .topbar-types-button.active{background:#a91645;border-color:#d43d6b}
+:root[data-theme="dark"] .profile-avatar{background:#202633;border-color:#394356;color:#cbd5e1}
+@media(max-width:680px){
+ .topbar{gap:8px}
+ .topbar-nav{display:flex!important;margin-left:auto}
+ .topbar-nav .topbar-types-button{height:35px;padding:0 11px;font-size:11px;gap:7px}
+ .topbar-tools{gap:6px}
+ .theme-toggle{width:54px;height:34px}
+ .profile-avatar{width:34px;height:34px}
+}
