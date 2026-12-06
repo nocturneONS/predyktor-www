@@ -662,31 +662,15 @@ function renderUnsettled(){const u=S.unsettled||{},entries=Object.entries(u.by_r
 function renderHistory(){const rows=S.settled;if(!rows.length){$("history-rows").innerHTML='<tr><td colspan="7" class="empty">Brak historii.</td></tr>';return}$("history-rows").innerHTML=rows.slice(0,200).map(r=>'<tr><td><b>'+esc(r.player_a)+' vs '+esc(r.player_b)+'</b><br><span class="sub">'+day(r.match_date)+'</span></td><td>'+esc(r.tour)+'</td><td>'+esc(r.set_score_a)+':'+esc(r.set_score_b)+'</td><td>'+esc(r.winner_name||"—")+'</td><td class="'+(r.model_correct?"good":"bad")+'">'+(r.model_correct?"TRAFIONY":"BŁĘDNY")+'</td><td class="'+(r.market_correct?"good":"bad")+'">'+(r.market_correct?"TRAFIONY":"BŁĘDNY")+'</td><td>'+esc(relations[r.model_market_relation]||"—")+'</td></tr>').join("")}
 function renderTypes(){
  const root=$("types-grid");if(!root)return;
- const allocations=S.strategy&&S.strategy.allocations||{};
- const rows=[];
- for(const match of S.predictions){
-  if(match.status==="settled")continue;
-  const picks=allocations[String(match.id)]||{};
-  for(const key of ["hera"]){
-   const pick=picks[key];if(!pick)continue;
-   const odds=Number(pick.odds);if(!(odds>1))continue;
-   const kickoff=new Date(match.kickoff_utc),valid=Number.isFinite(kickoff.getTime());
-   const date=valid?new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"short"}).format(kickoff):"Termin nieznany";
-   const time=valid?new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit"}).format(kickoff):"";
-   const side=match.model_favorite_side==="B"?"B":"A";
-   const player=side==="A"?match.player_a:match.player_b;
-   const selection=key==="hades"?"Powyżej 2,5 seta":key==="zeus"?(player||"Faworyt modelu")+" 2:0":(player||"Faworyt modelu")+" · zwycięstwo";
-   rows.push({key,match,odds,date,time,selection});
-  }
- }
- rows.sort((a,b)=>new Date(a.match.kickoff_utc).getTime()-new Date(b.match.kickoff_utc).getTime());
+ const rows=buildTypeRows(S.predictions,S.strategy&&S.strategy.allocations||{});
  if(!rows.length){root.innerHTML='<div class="empty types-empty">Brak typów spełniających reguły strategii.</div>';return}
  root.innerHTML=rows.map(item=>{
-  const {key,match,odds,date,time,selection}=item;
+  const {key,match,odds,date,time,selection,oddsSource}=item;
   const tour=match.tour==="CHALLENGER"?"CHALLENGER":String(match.tour||"TENNIS").toUpperCase();
-  const tournament=String(match.tourney_name||match.league||"Turniej").replace(/^(?:(?:ATP|WTA)\s+|Challenger\s+)/i,"").trim();
+  const tournament=String(match.tourney_name||match.league||"Turniej").replace(/^(?:(?:ATP|WTA)\\s+|Challenger\\s+)/i,"").trim();
   const meta=[tour,tournament].filter(Boolean).join(" · ");
-  return '<article class="type-card type-card-'+key+'"><div class="type-card-top"><span class="type-date">'+esc(date)+(time?" · "+esc(time):"")+'</span><b>'+esc(edgeRules[key].label)+'</b></div><div class="type-odds-row"><div><strong>'+odds.toFixed(2)+'</strong><small>KURS '+esc(({sts:"STS",efortuna:"eFortuna",betclic:"Betclic"}[pick.oddsSource]||String(pick.oddsSource||"").toUpperCase()))+'</small></div></div><div class="type-card-divider"></div><div class="type-match"><span class="type-match-dot">·</span><b>'+esc(match.player_a)+' – '+esc(match.player_b)+'</b></div><div class="type-match-meta">'+esc(meta)+'</div><div class="type-selection">Typ: '+esc(selection)+'</div></article>';
+  const bookmaker=({sts:"STS",efortuna:"eFortuna",betclic:"Betclic"})[oddsSource]||String(oddsSource||"").toUpperCase()||"—";
+  return '<article class="type-card type-card-'+key+'"><div class="type-card-top"><span class="type-date">'+esc(date)+(time?" · "+esc(time):"")+'</span><b>'+esc(edgeRules[key].label)+'</b></div><div class="type-odds-row"><div><strong>'+odds.toFixed(2)+'</strong><small>KURS '+esc(bookmaker)+'</small></div></div><div class="type-card-divider"></div><div class="type-match"><span class="type-match-dot">·</span><b>'+esc(match.player_a)+' – '+esc(match.player_b)+'</b></div><div class="type-match-meta">'+esc(meta)+'</div><div class="type-selection">Typ: '+esc(selection)+'</div></article>';
  }).join("");
 }
 function safeRenderSection(name,fn){try{fn()}catch(error){console.error("[PREDYKTOR] render section failed:",name,error);if(name==="types"){const root=$("types-grid");if(root)root.innerHTML='<div class="empty types-empty">Nie udało się wyświetlić typów. Szczegóły zapisano w konsoli.</div>';}}}
