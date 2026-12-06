@@ -29,7 +29,7 @@ function persistSessionState(){
   }));
  }catch(error){console.warn("[PREDYKTOR] Nie udało się zapisać stanu sesji:",error)}
 }
-const S={betfanUpcoming:[],databaseUpcoming:[],efortunaUpcoming:[],lvbetUpcoming:[],superbetUpcoming:[],stsUpcoming:[],betclicUpcoming:[],favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favorite-players")||"[]")),observed:new Set(JSON.parse(localStorage.getItem("predyktor-observed-matches")||"[]")),betfanTour:restoredSessionState.betfanTour||"ALL",betfanSegment:restoredSessionState.betfanSegment||"ALL",sport:restoredSessionState.sport||"FOOTBALL",view:restoredSessionState.view||"upcoming",betfanQuery:"",predictions:[],settled:[],stats:null,unsettled:null,strategy:null,tour:"ALL",date:"TODAY",analyticsTour:"overall",q:"",valueOnly:false,edgePlayer:"hades",predictionSort:null,openMatchId:null,openMatchTab:"h2h"};
+const S={betfanUpcoming:[],databaseUpcoming:[],efortunaUpcoming:[],lvbetUpcoming:[],superbetUpcoming:[],stsUpcoming:[],betclicUpcoming:[],favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favorite-players")||"[]")),observed:new Set(JSON.parse(localStorage.getItem("predyktor-observed-matches")||"[]")),betfanTour:restoredSessionState.betfanTour||"ALL",betfanSegment:restoredSessionState.betfanSegment||"ALL",sport:restoredSessionState.sport||"FOOTBALL",view:restoredSessionState.view||"upcoming",betfanQuery:"",predictions:[],settled:[],stats:null,unsettled:null,strategy:null,tour:"ALL",date:"TODAY",analyticsTour:"overall",q:"",valueOnly:false,edgePlayer:"hades",predictionSort:null,openMatchId:null,openMatchTab:"h2h",coupon:JSON.parse(localStorage.getItem("predyktor-coupon-v1")||"[]"),couponStake:10};
 const $=id=>document.getElementById(id);
 const n=v=>v==null||v===""?null:Number(v);
 const pct=v=>v==null||!Number.isFinite(Number(v))?"—":(Number(v)*100).toFixed(1)+"%";
@@ -86,6 +86,7 @@ async function load(){
   renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
   renderBetfanUpcoming("betfan-observed-list",false,true);
+  renderCoupon();
   const favoriteCount=$("betfan-favorites-count");
   if(favoriteCount)favoriteCount.textContent=S.favorites.size+" zawodników";
   const observedCount=$("betfan-observed-count");
@@ -377,6 +378,32 @@ function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan
  return '<section class="betfan-match-details" id="'+esc(panelId)+'"><div class="betfan-details-content">'+otherBookmakers.map(item=>item.html).join("")+'</div></section>';
 }
 
+
+function saveCoupon(){try{localStorage.setItem("predyktor-coupon-v1",JSON.stringify(S.coupon))}catch{}}
+function couponTotal(){return S.coupon.reduce((total,pick)=>total*Number(pick.odds),1)}
+function renderCoupon(){
+ const card=document.querySelector(".coupon-sidebar");if(!card)return;
+ const total=couponTotal(),stake=Math.max(0,Number(S.couponStake)||0),potential=stake*total;
+ const body=S.coupon.length?'<div class="coupon-picks">'+S.coupon.map((pick,index)=>'<article class="coupon-pick"><div class="coupon-pick-main"><b>'+esc(pick.playerA)+' – '+esc(pick.playerB)+'</b><small>'+esc(pick.tournament||"Tenis")+' · '+esc(pick.selection)+' · BETFAN</small></div><strong class="coupon-pick-odds">'+Number(pick.odds).toFixed(2)+'</strong><button type="button" class="coupon-remove" data-coupon-remove="'+index+'" aria-label="Usuń typ">×</button></article>').join("")+'</div><div class="coupon-summary"><div><span>Kurs łączny</span><b>'+total.toFixed(2)+'</b></div><label>Stawka <span><input class="coupon-stake" type="number" min="0" step="0.01" value="'+stake.toFixed(2)+'"> zł</span></label><div class="coupon-potential"><span>Potencjalna wygrana</span><b>'+potential.toFixed(2)+' zł</b></div><small>Kwota orientacyjna, przed ewentualnymi podatkami.</small><button type="button" class="coupon-clear">Wyczyść kupon</button></div>':'<div class="coupon-sidebar-empty"><div><b>♧</b><strong>Twój kupon jest pusty</strong><small>Kliknij kurs przy wybranym meczu, aby dodać typ.</small></div></div>';
+ card.innerHTML='<div class="right-card-heading"><span>♧</span> Kupon <small>'+S.coupon.length+' '+(S.coupon.length===1?"TYP":S.coupon.length<5?"TYPY":"TYPÓW")+'</small></div>'+body;
+ card.querySelectorAll("[data-coupon-remove]").forEach(button=>button.addEventListener("click",()=>{S.coupon.splice(Number(button.dataset.couponRemove),1);saveCoupon();renderCoupon();refreshCouponSelections()}));
+ const stakeInput=card.querySelector(".coupon-stake");if(stakeInput)stakeInput.addEventListener("change",()=>{S.couponStake=Math.max(0,Number(stakeInput.value)||0);renderCoupon()});
+ const clear=card.querySelector(".coupon-clear");if(clear)clear.addEventListener("click",()=>{S.coupon=[];saveCoupon();renderCoupon();refreshCouponSelections()});
+}
+function refreshCouponSelections(){
+ document.querySelectorAll("[data-coupon-match]").forEach(button=>{const selected=S.coupon.some(p=>p.matchId===button.dataset.couponMatch&&p.side===button.dataset.couponSide);button.classList.toggle("is-in-coupon",selected);button.setAttribute("aria-pressed",String(selected))});
+}
+function addCouponPick(button){
+ const pick={matchId:button.dataset.couponMatch,side:button.dataset.couponSide,playerA:button.dataset.couponPlayerA,playerB:button.dataset.couponPlayerB,selection:button.dataset.couponSelection,tournament:button.dataset.couponTournament,odds:Number(button.dataset.couponOdds)};
+ if(!(pick.odds>1))return;
+ const index=S.coupon.findIndex(item=>item.matchId===pick.matchId);
+ if(index>=0&&S.coupon[index].side===pick.side)S.coupon.splice(index,1);
+ else if(index>=0)S.coupon[index]=pick;
+ else S.coupon.push(pick);
+ saveCoupon();renderCoupon();refreshCouponSelections();
+}
+document.addEventListener("click",event=>{const button=event.target.closest("[data-coupon-match]");if(button){event.preventDefault();event.stopPropagation();addCouponPick(button)}});
+
 function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=false,onlyObserved=false){
  const root=$(targetId);if(!root)return;
  if(targetId==="betfan-upcoming-list"&&S.sport!=="TENNIS"){root.innerHTML='<div class="empty">Oferta piłkarska zostanie wyświetlona tutaj po podłączeniu źródła meczów.</div>';return;}
@@ -409,7 +436,7 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   const arrow=direction==="up"?'<span class="betfan-odds-arrow up" aria-label="Kurs wzrósł">↑</span>':direction==="down"?'<span class="betfan-odds-arrow down" aria-label="Kurs spadł">↓</span>':"";
   const entries=history.length?(Number(history[0]?.odds)===current?history:[latest,...history]):[latest];
   const tooltip=entries.map(item=>{const rawDate=item.observed_at;const d=rawDate?new Date(rawDate):null;const stamp=!d||!Number.isFinite(d.getTime())||d.getTime()===0?"—":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(d);return '<span class="betfan-odds-history-row"><time>'+esc(stamp)+'</time><b>'+Number(item.odds).toFixed(2)+'</b></span>'}).join("");
-  return '<span class="betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian">'+(side==="winner_a"?arrow:"")+'<span class="betfan-odds-value">'+current.toFixed(2)+'</span>'+(side==="winner_b"?arrow:"")+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
+  const matchId=eventId(e),playerA=eventPlayerNames(e)[0]||"Zawodnik 1",playerB=eventPlayerNames(e)[1]||"Zawodnik 2",selection=side==="winner_a"?playerA:playerB,tournament=tournamentLabel(e).tour+" "+tournamentLabel(e).detail;const selected=S.coupon.some(p=>p.matchId===matchId&&p.side===side);return '<span class="betfan-odds-wrap" tabindex="0" aria-label="Kurs '+current.toFixed(2)+', historia zmian">' +(side==="winner_a"?arrow:"") + '<button type="button" class="betfan-odds-value coupon-odds-button'+(selected?" is-in-coupon":"")+'" data-coupon-match="'+esc(matchId)+'" data-coupon-side="'+side+'" data-coupon-player-a="'+esc(playerA)+'" data-coupon-player-b="'+esc(playerB)+'" data-coupon-selection="'+esc(selection)+'" data-coupon-tournament="'+esc(tournament)+'" data-coupon-odds="'+current.toFixed(2)+'" aria-pressed="'+String(selected)+'" title="Dodaj do kuponu">'+current.toFixed(2)+'</button>'+(side==="winner_b"?arrow:"") + '<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';'+(side==="winner_a"?arrow:"")+'<span class="betfan-odds-value">'+current.toFixed(2)+'</span>'+(side==="winner_b"?arrow:"")+'<span class="betfan-odds-tooltip"><b>Historia kursu</b>'+tooltip+'</span></span>';
  };
  const matchRows=rows.map(e=>{
   const players=eventPlayerNames(e),a=players[0]||"Zawodnik 1",b=players[1]||"Zawodnik 2";
@@ -583,7 +610,8 @@ function renderTypes(){
  }).join("");
 }
 function safeRenderSection(name,fn){try{fn()}catch(error){console.error("[PREDYKTOR] render section failed:",name,error);if(name==="types"){const root=$("types-grid");if(root)root.innerHTML='<div class="empty types-empty">Nie udało się wyświetlić typów. Szczegóły zapisano w konsoli.</div>';}}}
-function render(){safeRenderSection("types",renderTypes);safeRenderSection("summary",renderSummary);safeRenderSection("strategy-stats",renderEdgeOverview);safeRenderSection("predictions",renderPredictions);safeRenderSection("tours",renderTours);safeRenderSection("unsettled",renderUnsettled);safeRenderSection("history",renderHistory);if(typeof renderDuel==="function")safeRenderSection("duel",renderDuel)}
+function render(){
+ renderCoupon();safeRenderSection("types",renderTypes);safeRenderSection("summary",renderSummary);safeRenderSection("strategy-stats",renderEdgeOverview);safeRenderSection("predictions",renderPredictions);safeRenderSection("tours",renderTours);safeRenderSection("unsettled",renderUnsettled);safeRenderSection("history",renderHistory);if(typeof renderDuel==="function")safeRenderSection("duel",renderDuel)}
 const sidebarNavButtons=document.querySelectorAll(".sport-sidebar [data-sport],.sport-sidebar [data-tab]");
 const setSidebarActive=button=>{sidebarNavButtons.forEach(item=>item.classList.toggle("active",item===button));};
 document.querySelectorAll("[data-bf-tour]").forEach(b=>b.addEventListener("click",()=>{S.betfanTour=b.dataset.bfTour;document.querySelectorAll("[data-bf-tour]").forEach(x=>x.classList.toggle("active",x.dataset.bfTour===S.betfanTour));S.sport="TENNIS";document.body.classList.remove("tennis-sidebar-open");S.view="upcoming";const tennisButton=document.querySelector('.sport-sidebar [data-sport="TENNIS"]');if(tennisButton)setSidebarActive(tennisButton);setMainTab("upcoming");persistSessionState();renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list")}));
