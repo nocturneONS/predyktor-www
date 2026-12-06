@@ -2295,3 +2295,227 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
 /* Sport category artwork: transparent WebP assets sized for the compact icon rail. */
 .sport-sidebar .sport-icon{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:0 0 24px;font-size:0;line-height:0}
 .sport-sidebar .sport-icon img{display:block;width:24px;height:24px;object-fit:contain}
+
+
+/* PREDYKTOR — unified bookmaker odds board (light + dark themes). */
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{
+  font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+  font-variant-numeric:tabular-nums;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{
+  grid-template-columns:30px 82px 150px minmax(0,1fr) 170px 28px!important;
+  column-gap:10px!important;
+  align-items:center!important;
+  min-height:66px!important;
+  padding:9px 14px!important;
+}
+#sport-tennis #tab-upcoming .betfan-event-start,
+#sport-tennis #tab-upcoming .betfan-event-tournament,
+#sport-tennis #tab-upcoming .betfan-event-players-inline{
+  min-width:0!important;
+  align-self:center!important;
+}
+#sport-tennis #tab-upcoming .betfan-event-start{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+  gap:2px!important;white-space:nowrap!important;
+}
+#sport-tennis #tab-upcoming .betfan-event-start strong{font-size:12px!important;font-weight:750!important}
+#sport-tennis #tab-upcoming .betfan-event-tournament{gap:3px!important}
+#sport-tennis #tab-upcoming .betfan-event-tournament-category{font-size:11px!important;font-weight:800!important}
+#sport-tennis #tab-upcoming .betfan-event-tournament-detail{font-size:10px!important;line-height:1.25!important}
+#sport-tennis #tab-upcoming .betfan-event-players-inline{display:flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important}
+#sport-tennis #tab-upcoming .betfan-event-players-inline>b,
+#sport-tennis #tab-upcoming .betfan-event-players-inline>span:not(.betfan-player-vs){
+  min-width:0!important;font-size:12px!important;font-weight:700!important;line-height:1.3!important;
+}
+#sport-tennis #tab-upcoming .betfan-event-players-inline .betfan-player-vs{flex:0 0 auto!important;font-size:10px!important}
+#sport-tennis #tab-upcoming .betfan-match-favorite-toggle,
+#sport-tennis #tab-upcoming .betfan-details-toggle{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  align-self:center!important;width:26px!important;height:28px!important;margin:0!important;
+}
+#sport-tennis #tab-upcoming .bookmaker-odds-pair{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) 44px!important;
+  align-items:center!important;justify-items:stretch!important;
+  gap:7px!important;width:100%!important;min-width:0!important;
+  padding:5px 0!important;margin:0!important;
+}
+#sport-tennis #tab-upcoming .bookmaker-logo{
+  grid-column:3!important;grid-row:1!important;
+  display:block!important;width:42px!important;height:30px!important;
+  max-width:100%!important;justify-self:center!important;align-self:center!important;
+  object-fit:contain!important;object-position:center!important;
+  margin:0!important;padding:0!important;background:transparent!important;
+}
+#sport-tennis #tab-upcoming .bookmaker-odd,
+#sport-tennis #tab-upcoming .betfan-odds{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;min-height:34px!important;
+  box-sizing:border-box!important;padding:4px 3px!important;
+  border-radius:7px!important;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif!important;
+  font-size:12px!important;font-weight:750!important;line-height:1!important;
+  font-variant-numeric:tabular-nums!important;white-space:nowrap!important;
+}
+#sport-tennis #tab-upcoming .betfan-odds-wrap{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;min-height:34px!important;
+  gap:3px!important;box-sizing:border-box!important;
+}
+#sport-tennis #tab-upcoming .bookmaker-coupon-button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:1 1 auto!important;width:100%!important;min-width:0!important;min-height:32px!important;
+  padding:4px 2px!important;border-radius:6px!important;
+  font:750 12px/1 Inter,"Segoe UI",Roboto,Arial,sans-serif!important;
+  font-variant-numeric:tabular-nums!important;box-shadow:none!important;
+  transform:none!important;
+}
+#sport-tennis #tab-upcoming .bookmaker-coupon-button:hover{
+  transform:translateY(-1px)!important;
+}
+#sport-tennis #tab-upcoming .bookmaker-arrow{flex:0 0 auto!important;font-size:12px!important}
+#sport-tennis #tab-upcoming .betfan-match-details{
+  display:grid!important;
+  grid-template-columns:30px 82px 150px minmax(0,1fr) 170px 28px!important;
+  column-gap:10px!important;align-items:start!important;
+  box-sizing:border-box!important;width:100%!important;
+  padding:0 14px!important;margin:0!important;
+  background:transparent!important;border:0!important;
+}
+#sport-tennis #tab-upcoming .betfan-details-content{
+  grid-column:5!important;grid-row:1!important;
+  width:100%!important;min-width:0!important;padding:0!important;margin:0!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+}
+#sport-tennis #tab-upcoming .betfan-details-content .bookmaker-odds-pair{
+  min-height:42px!important;border-top:1px solid var(--odds-divider)!important;
+}
+#sport-tennis #tab-upcoming .betfan-match-details[hidden]{display:none!important}
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row:hover{
+  transition:background-color .15s ease,border-color .15s ease;
+}
+#sport-tennis #tab-upcoming .betfan-event-list{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif!important}
+#sport-tennis #tab-upcoming .betfan-event-row :focus-visible{
+  outline:2px solid var(--odds-focus)!important;outline-offset:2px!important;
+}
+
+:root:not([data-theme="dark"]){
+  --odds-surface:#f1f5f9;
+  --odds-surface-hover:#e8eef6;
+  --odds-border:#dbe4ef;
+  --odds-text:#172033;
+  --odds-muted:#64748b;
+  --odds-divider:#e8edf4;
+  --odds-focus:#60a5fa;
+}
+:root:not([data-theme="dark"]) #sport-tennis #tab-upcoming .betfan-odds,
+:root:not([data-theme="dark"]) #sport-tennis #tab-upcoming .bookmaker-odd{
+  background:var(--odds-surface)!important;color:var(--odds-text)!important;
+  border:1px solid var(--odds-border)!important;
+}
+:root:not([data-theme="dark"]) #sport-tennis #tab-upcoming .bookmaker-coupon-button:not(.is-in-coupon){
+  background:var(--odds-surface)!important;color:var(--odds-text)!important;
+  border:1px solid var(--odds-border)!important;
+}
+:root:not([data-theme="dark"]) #sport-tennis #tab-upcoming .bookmaker-coupon-button:not(.is-in-coupon):hover{
+  background:var(--odds-surface-hover)!important;border-color:#b9c9dc!important;
+}
+:root:not([data-theme="dark"]) #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{
+  color:#24344c!important;border-bottom-color:#e8edf4!important;
+}
+:root:not([data-theme="dark"]) #sport-tennis #tab-upcoming .betfan-match-group:nth-child(even) .betfan-event-row{
+  background:#f8fafc!important;
+}
+:root:not([data-theme="dark"]) #sport-tennis #tab-upcoming .betfan-details-content .bookmaker-odds-pair{
+  border-top-color:#e8edf4!important;
+}
+
+:root[data-theme="dark"]{
+  --odds-surface:#252d3b;
+  --odds-surface-hover:#303b4d;
+  --odds-border:#3b475b;
+  --odds-text:#edf2fa;
+  --odds-muted:#9aa7ba;
+  --odds-divider:#30394a;
+  --odds-focus:#8b7bff;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-odds,
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .bookmaker-odd{
+  background:var(--odds-surface)!important;color:var(--odds-text)!important;
+  border:1px solid var(--odds-border)!important;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .bookmaker-coupon-button:not(.is-in-coupon){
+  background:var(--odds-surface)!important;color:var(--odds-text)!important;
+  border:1px solid var(--odds-border)!important;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .bookmaker-coupon-button:not(.is-in-coupon):hover{
+  background:var(--odds-surface-hover)!important;border-color:#56647b!important;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{
+  color:#e7edf7!important;border-bottom-color:#30394a!important;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-match-group:nth-child(even) .betfan-event-row{
+  background:#1e2532!important;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-event-tournament-category,
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-event-players-inline>b,
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-event-players-inline>span:not(.betfan-player-vs){
+  color:#e7edf7!important;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-event-start,
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-event-tournament-detail,
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-player-vs{
+  color:#9aa7ba!important;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .betfan-details-content .bookmaker-odds-pair{
+  border-top-color:#30394a!important;
+}
+
+@media(max-width:760px){
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{
+    grid-template-columns:24px 66px 110px minmax(0,1fr) 170px 24px!important;
+    column-gap:6px!important;padding:8px!important;
+  }
+  #sport-tennis #tab-upcoming .betfan-match-details{
+    grid-template-columns:24px 66px 110px minmax(0,1fr) 170px 24px!important;
+    column-gap:6px!important;padding:0 8px!important;
+  }
+  #sport-tennis #tab-upcoming .betfan-details-content{grid-column:5!important}
+  #sport-tennis #tab-upcoming .bookmaker-odds-pair{
+    grid-template-columns:repeat(2,minmax(0,1fr)) 40px!important;gap:5px!important;
+  }
+  #sport-tennis #tab-upcoming .bookmaker-logo{width:38px!important;height:28px!important}
+}
+@media(max-width:560px){
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{
+    grid-template-columns:20px 58px minmax(76px,.65fr) minmax(110px,1fr) 142px 22px!important;
+    column-gap:4px!important;padding:8px 6px!important;
+  }
+  #sport-tennis #tab-upcoming .betfan-match-details{
+    grid-template-columns:20px 58px minmax(76px,.65fr) minmax(110px,1fr) 142px 22px!important;
+    column-gap:4px!important;padding:0 6px!important;
+  }
+  #sport-tennis #tab-upcoming .betfan-details-content{grid-column:5!important}
+  #sport-tennis #tab-upcoming .bookmaker-odds-pair{
+    grid-template-columns:repeat(2,minmax(0,1fr)) 34px!important;gap:4px!important;
+  }
+  #sport-tennis #tab-upcoming .bookmaker-logo{width:32px!important;height:25px!important}
+  #sport-tennis #tab-upcoming .bookmaker-odd,
+  #sport-tennis #tab-upcoming .betfan-odds{min-height:30px!important;font-size:10px!important}
+  #sport-tennis #tab-upcoming .bookmaker-coupon-button{min-height:28px!important;font-size:10px!important}
+}
+@media(max-width:390px){
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{
+    grid-template-columns:18px 52px minmax(68px,.55fr) minmax(90px,1fr) 126px 20px!important;
+    column-gap:3px!important;padding:7px 5px!important;
+  }
+  #sport-tennis #tab-upcoming .betfan-match-details{
+    grid-template-columns:18px 52px minmax(68px,.55fr) minmax(90px,1fr) 126px 20px!important;
+    column-gap:3px!important;padding:0 5px!important;
+  }
+  #sport-tennis #tab-upcoming .betfan-details-content{grid-column:5!important}
+  #sport-tennis #tab-upcoming .bookmaker-odds-pair{grid-template-columns:repeat(2,minmax(0,1fr)) 30px!important;gap:3px!important}
+  #sport-tennis #tab-upcoming .bookmaker-logo{width:28px!important;height:23px!important}
+}
