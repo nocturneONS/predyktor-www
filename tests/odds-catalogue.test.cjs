@@ -36,6 +36,10 @@ test("catalogue panel renders approved markets independently for each bookmaker"
         id: "tg-22.5", name: "Łączna liczba gemów", specifiers: { line: "22.5" },
         outcomes: [{ name: "Over", odds: 1.85 }, { name: "Under", odds: 2.05 }],
       }] },
+      superbet: { markets: [{
+        id: "winner", name: "Zwycięzca",
+        outcomes: [{ name: "Player A", odds: 1.7 }, { name: "Player B", odds: 2.1 }],
+      }] },
       sts: { markets: [{
         id: "winner", name: "Match Winner",
         outcomes: [{ name: "Player A", odds: 1.72 }, { name: "Player B", odds: 2.2 }],
@@ -45,6 +49,7 @@ test("catalogue panel renders approved markets independently for each bookmaker"
   });
   assert.match(html, /Pełna oferta bukmacherska/);
   assert.match(html, /BETFAN/i);
+  assert.match(html, /Superbet/i);
   assert.match(html, /STS/);
   assert.doesNotMatch(html, /eFortuna/);
   assert.match(html, /22\.5/);
