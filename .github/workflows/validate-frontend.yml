@@ -54,7 +54,9 @@ jobs:
           assert "12*60*60*1000" not in app
           assert "const canonicalEvents=Array.isArray(live?.events)?live.events:[]" in app
           assert "const hasCanonicalFeed=canonicalEvents.length>0" in app
-          assert "S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents))" in app
+          assert "S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:buildDatabaseEventFeed(live))" in app
+          assert "betfan-upcoming.json" not in app
+          assert not Path("data/betfan-upcoming.json").exists()
           assert "/odds/catalogue" in app
           assert "function renderCatalogueMarkets(event)" in app
           assert "renderCatalogueMarkets(event)" in app
@@ -75,7 +77,7 @@ jobs:
           assert "function calculateOddsMovement(quote,currentValue)" in app
           assert "function getOddsDropSignals(event)" in app
           assert "movement.percent<=-5" in app
-          assert "signal.count>=3" in app
+          assert "if(drops.length<3)return []" in app
           assert "ODDS_DROP_PROVIDERS=[\"betfan\",\"efortuna\",\"lvbet\",\"superbet\",\"betclic\",\"sts\"]" in app
           assert "oddsMovementTooltip(quote,current)" in app
           assert 'data-bf-segment="POLSKA"' in index and 'disabled aria-disabled="true"' in index
