@@ -2684,3 +2684,54 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
 :root[data-theme="dark"] .sidebar-stat{background:#1b2331;border-color:#30394a}
 :root[data-theme="dark"] .right-tab-panel.coupon-sidebar{background:#191e29!important}
 @media(max-width:980px){.right-sidebar{display:none}}
+
+
+/* Full-bleed right sidebar: panels use the entire sidebar area, not a floating card. */
+.right-sidebar{
+  min-width:0!important;
+  padding:0!important;
+  gap:0!important;
+  background:var(--panel)!important;
+  border-left:1px solid var(--line)!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+.right-sidebar>.right-tabs-card{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:var(--panel)!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+}
+.right-sidebar .right-tabs{
+  flex:0 0 auto!important;
+  width:100%!important;
+  border-radius:0!important;
+}
+.right-sidebar .right-tab-panel{
+  min-width:0!important;
+}
+.right-sidebar .right-tab-panel.coupon-sidebar{
+  flex:1 0 auto!important;
+  min-height:0!important;
+  width:100%!important;
+  border-radius:0!important;
+}
+.right-sidebar .right-tab-panel[data-right-panel="stats"],
+.right-sidebar .right-tab-panel[data-right-panel="news"]{
+  flex:1 0 auto!important;
+  width:100%!important;
+}
+:root[data-theme="dark"] .right-sidebar,
+:root[data-theme="dark"] .right-sidebar>.right-tabs-card{
+  background:#191e29!important;
+}
