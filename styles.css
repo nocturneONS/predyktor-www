@@ -2752,3 +2752,30 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
 #sport-tennis #tab-upcoming .favorite-match-filter{display:inline-flex;align-items:center;gap:5px}
 #sport-tennis #tab-upcoming .favorite-match-filter.active{background:#f4c95d!important;border-color:#e8bd54!important;color:#292313!important}
 :root[data-theme="dark"] #sport-tennis #tab-upcoming .favorite-match-filter.active{background:#f4c95d!important;border-color:#e8bd54!important;color:#292313!important}
+
+
+/* Account and authentication */
+.topbar-auth-button{border:1px solid #53657c;background:#303b49;color:#eaf1fa;border-radius:8px;padding:8px 13px;font:inherit;font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap}
+.topbar-auth-button:hover{border-color:#8ba8cf;background:#39485a}
+.auth-dialog[hidden],.auth-card [hidden]{display:none!important}
+.auth-dialog{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px}
+.auth-backdrop{position:absolute;inset:0;border:0;background:#0b1220c9;backdrop-filter:blur(5px);cursor:default}
+.auth-card{position:relative;z-index:1;width:min(100%,420px);max-height:calc(100vh - 40px);overflow:auto;padding:30px;background:#202a37;border:1px solid #506078;border-radius:18px;box-shadow:0 28px 90px #0009;color:#edf3fb}
+.auth-close{position:absolute;right:13px;top:10px;border:0;background:transparent;color:#9eafc5;font-size:27px;line-height:1;cursor:pointer}
+.auth-brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,#c4daff,#7a99c8);color:#29394d;font-size:25px;font-weight:900}
+.auth-eyebrow{margin:14px 0 4px;color:#91a9c8;font-size:9px;letter-spacing:.18em;font-weight:850}
+.auth-card h2{margin:0;font-size:25px;letter-spacing:-.04em}
+.auth-description{margin:7px 0 20px;color:#a6b5c9;font-size:12px}
+.auth-field{display:block;margin:13px 0;color:#dce7f5;font-size:11px;font-weight:750}
+.auth-field input{display:block;width:100%;margin-top:6px;padding:12px 13px;border:1px solid #46566b;border-radius:9px;background:#17212e;color:#f5f8fc;font:inherit;font-size:13px;outline:none}
+.auth-field input:focus{border-color:#82a8dc;box-shadow:0 0 0 3px #82a8dc22}
+.auth-submit{width:100%;margin-top:10px;padding:12px 15px;border:1px solid #91b5e5;border-radius:9px;background:#42668f;color:white;font:inherit;font-size:12px;font-weight:850;cursor:pointer}
+.auth-submit:disabled{opacity:.55;cursor:wait}
+.auth-mode-links{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.auth-mode-links button{border:0;background:transparent;color:#a9c9f3;font:inherit;font-size:10px;cursor:pointer;padding:4px 0}
+.auth-message{min-height:18px;margin:12px 0 0;color:#a9c9f3;font-size:11px;line-height:1.5}
+.auth-message.is-error{color:#ff9e9e}
+.auth-account-email{padding:12px;border:1px solid #46566b;border-radius:9px;background:#17212e;color:#dbeafe;font-size:13px;overflow-wrap:anywhere}
+.auth-signout{background:#303b49;border-color:#53657c}
+.auth-footnote{margin:19px 0 0;padding-top:13px;border-top:1px solid #3c4b60;color:#8496ad;font-size:9px;line-height:1.5}
+@media(max-width:760px){.topbar-auth-button{padding:7px 9px;font-size:10px}.auth-card{padding:25px 20px}}
