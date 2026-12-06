@@ -2735,3 +2735,12 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
 :root[data-theme="dark"] .right-sidebar>.right-tabs-card{
   background:#191e29!important;
 }
+
+
+/* Match list: compact, accessible tour and day dropdowns. */
+#sport-tennis #tab-upcoming .betfan-tour-filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#sport-tennis #tab-upcoming .match-list-dropdowns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#sport-tennis #tab-upcoming .match-filter-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:700}
+#sport-tennis #tab-upcoming .match-filter-select{min-width:138px;height:38px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:700 12px/1.2 inherit;cursor:pointer;outline:none}
+#sport-tennis #tab-upcoming .match-filter-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 14%,transparent)}
+@media(max-width:560px){#sport-tennis #tab-upcoming .betfan-tour-filters{align-items:flex-start}#sport-tennis #tab-upcoming .match-list-dropdowns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}#sport-tennis #tab-upcoming .match-filter-control{display:flex;align-items:flex-start;flex-direction:column;gap:4px;min-width:0}#sport-tennis #tab-upcoming .match-filter-select{width:100%;min-width:0}}
