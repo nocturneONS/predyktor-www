@@ -404,7 +404,7 @@ function addCouponPick(button){
  const pick={matchId:button.dataset.couponMatch,side:button.dataset.couponSide,playerA:button.dataset.couponPlayerA,playerB:button.dataset.couponPlayerB,selection:button.dataset.couponSelection,tournament:button.dataset.couponTournament,bookmaker:button.dataset.couponBookmaker||"BETFAN",odds:Number(button.dataset.couponOdds)};
  if(!(pick.odds>1))return;
  const index=S.coupon.findIndex(item=>item.matchId===pick.matchId);
- if(index>=0&&S.coupon[index].side===pick.side)S.coupon.splice(index,1);
+ if(index>=0&&S.coupon[index].side===pick.side&&S.coupon[index].bookmaker===(pick.bookmaker||"BETFAN"))S.coupon.splice(index,1);
  else if(index>=0)S.coupon[index]=pick;
  else S.coupon.push(pick);
  saveCoupon();renderCoupon();refreshCouponSelections();
