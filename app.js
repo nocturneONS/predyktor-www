@@ -427,24 +427,39 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
  rows.sort((a,b)=>new Date(a.event_start||a.start_at||0)-new Date(b.event_start||b.start_at||0));
  if(!rows.length){root.innerHTML='<div class="empty">Brak meczów dla wybranych filtrów. Sprawdź ponownie po kolejnej synchronizacji danych.</div>';return}
   const tourLabel=e=>{const id=Number(e.category_id);if(id===396)return "ATP";if(id===399)return "WTA";if(id===1238)return "WTA 125";if(id===210)return "Challenger";const raw=String(e.tour||e.category_name||e.category||"Tenis").toUpperCase();return raw.includes("CHALLENGER")?"Challenger":raw.includes("WTA 125")?"WTA 125":raw.includes("WTA")?"WTA":raw.includes("ATP")?"ATP":raw};
-  const tournamentNameFields=["tournament_name","competition_label","league","event_name","category_name","name"];
+  const tournamentNameFields=["tournament_name","location","competition_label","league","event_name","category_name","name"];
   const tournamentText=event=>tournamentNameFields.map(key=>event?.[key]).filter(value=>typeof value==="string"&&value.trim()).join(" ");
   const isQualificationEvent=event=>/\b(?:qualif(?:ication|ications|ying)?|qualy|quali|pre[- ]?qualif(?:ication)?|kwali(?:fikacje|fikacyjny|fikacyjna)?)\b/i.test(tournamentText(event));
-  const tournamentLabel=(e,providerEvents=[])=>{
-   const tour=tourLabel(e);
-   const candidates=[e,...providerEvents.filter(Boolean)];
-   const rawName=String(e.location||e.tournament_name||e.league||providerEvents.find(Boolean)?.tournament_name||providerEvents.find(Boolean)?.event_name||"Turniej").trim();
-   let detail=rawName
-    .replace(/^ATP\s+Challenger\s*/i,"")
-    .replace(/^Challenger\s*/i,"")
-    .replace(/^WTA\s*125(?:K)?\s*/i,"")
-    .replace(/^WTA\s*/i,"")
-    .replace(/^ATP\s*/i,"")
+  const normalizeTournamentCandidate=value=>{
+   let text=String(value??"").replace(/[_]+/g," ").trim();
+   if(!text)return "";
+   // Provider feeds sometimes expose internal tournament slugs instead of display names.
+   text=text.replace(/^Challenger(?=m-atp-chall-|[-_])/i,"Challenger ")
+    .replace(/^m[-_]atp[-_]chall[-_]/i,"")
+    .replace(/^k[-_]wta[-_]/i,"")
+    .replace(/^atp[-_]challenger[-_]/i,"")
+    .replace(/[-_](?:singie|singiel|singles?)$/i,"")
+    .replace(/[-_](?:qual(?:y|i|ifying)?|qualifications?)$/i,"")
+    .replace(/[-_]+/g," ")
+    .replace(/\s+/g," ").trim();
+   text=text.replace(/^ATP\s+Challenger\s*/i,"").replace(/^Challenger\s*/i,"")
+    .replace(/^WTA\s*125(?:K)?\s*/i,"").replace(/^WTA\s*/i,"").replace(/^ATP\s*/i,"")
     .replace(/\b(?:qualif(?:ication|ications|ying)?|qualy|quali|pre[- ]?qualif(?:ication)?|kwali(?:fikacje|fikacyjny|fikacyjna)?)\b/ig,"")
-    .replace(/[|,;–—-]+\s*$/,"")
-    .replace(/^[-–—:,]+\s*/,"")
-    .replace(/\s+/g," ").trim()||"Turniej";
-   return {tour,detail,qualification:candidates.some(isQualificationEvent)};
+    .replace(/[|,;–—-]+\s*$/,"").replace(/^[-–—:,]+\s*/,"").replace(/\s+/g," ").trim();
+   if(!text||/^(?:m atp chall|k wta)$/i.test(text))return "";
+   return text.replace(/(^|\s)([a-ząćęłńóśźż])/g,(_,space,char)=>space+char.toLocaleUpperCase("pl-PL"));
+  };
+  const tournamentLabel=(e,providerEvents=[])=>{
+   const tour=tourLabel(e),candidates=[e,...providerEvents.filter(Boolean)];
+   const names=candidates.flatMap(candidate=>tournamentNameFields.map(key=>candidate?.[key]).filter(value=>typeof value==="string"&&value.trim()));
+   const ranked=names.map(raw=>({raw:String(raw).trim(),detail:normalizeTournamentCandidate(raw)}))
+    .filter(item=>item.detail)
+    .sort((a,b)=>{
+     const score=item=>(/^(?:m-atp-chall|k-wta|atp[-_ ]challenger)/i.test(item.raw)?-5:0)+(item.raw.length>item.detail.length?1:0)+(item.detail.split(" ").length>1?2:0)+(/\d/.test(item.detail)?1:0);
+     return score(b)-score(a);
+    });
+   const detail=ranked[0]?.detail||"Turniej";
+   return {tour,detail,qualification:candidates.some(isQualificationEvent)||names.some(name=>/\b(?:qualif(?:ication|ications|ying)?|qualy|quali|kwali(?:fikacje|fikacyjny|fikacyjna)?)\b/i.test(name))};
   };
  const fmtDate=e=>{const d=new Date(e.event_start||e.start_at||e.kickoff_utc);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"2-digit",year:"numeric"}).format(d)};const fmtTime=e=>{const d=new Date(e.event_start||e.start_at||e.kickoff_utc);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit"}).format(d)};
  const norm=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
