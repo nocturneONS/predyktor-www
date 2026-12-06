@@ -2,6 +2,7 @@
 (() => {
   const SUPABASE_URL = "https://aruivojpzsotaenoppti.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq";
+  const USER_API_URL = "https://predyktor-user-api.psz3ola4.workers.dev";
   const clientFactory = window.supabase && window.supabase.createClient;
   const openButton = document.getElementById("auth-open-button");
   const dialog = document.getElementById("auth-dialog");
@@ -19,6 +20,7 @@
   const modeLinks = document.getElementById("auth-mode-links");
   const message = document.getElementById("auth-message");
   const accountEmail = document.getElementById("auth-account-email");
+  const accountRole = document.getElementById("auth-account-role");
   const accountMessage = document.getElementById("auth-account-message");
   const signOutButton = document.getElementById("auth-signout");
   if (!openButton || !dialog || !form || !clientFactory) {
@@ -31,6 +33,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
   });
   let currentUser = null;
+  let profileRequestSequence = 0;
   let mode = "login";
   const redirectUrl = new URL("./", window.location.href).href;
   const resetRedirectUrl = new URL(redirectUrl);
@@ -77,6 +80,10 @@
   }
   function renderUser(user) {
     currentUser = user || null;
+    if (!currentUser) {
+      profileRequestSequence += 1;
+      if (accountRole) accountRole.hidden = true;
+    }
     openButton.textContent = currentUser ? "Moje konto" : "Zaloguj się";
     openButton.setAttribute("aria-label", currentUser ? "Otwórz panel konta" : "Zaloguj się");
     if (currentUser && !dialog.hidden && accountPanel.hidden && mode !== "update") showAccount();
@@ -85,7 +92,35 @@
     formPanel.hidden = true;
     accountPanel.hidden = false;
     accountEmail.textContent = currentUser?.email || "Zalogowano";
+    if (accountRole && accountRole.hidden) {
+      accountRole.textContent = "Sprawdzanie uprawnień…";
+      accountRole.hidden = false;
+    }
     setAccountMessage("");
+  }
+  async function loadAccountProfile(session) {
+    const requestId = ++profileRequestSequence;
+    if (!session?.access_token || !accountRole) return;
+    accountRole.textContent = "Sprawdzanie uprawnień…";
+    accountRole.hidden = false;
+    try {
+      const response = await fetch(`${USER_API_URL}/me`, {
+        method: "GET",
+        headers: { authorization: `Bearer ${session.access_token}`, accept: "application/json" },
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("profile_unavailable");
+      const payload = await response.json();
+      if (requestId !== profileRequestSequence || !currentUser || currentUser.id !== session.user.id) return;
+      const role = payload?.profile?.role;
+      const labels = { admin: "Administrator", premium: "Premium", user: "Użytkownik standardowy" };
+      accountRole.textContent = labels[role] ? `Poziom dostępu: ${labels[role]}` : "Poziom dostępu: nieznany";
+      accountRole.dataset.role = labels[role] ? role : "unknown";
+    } catch {
+      if (requestId !== profileRequestSequence) return;
+      accountRole.textContent = "Poziom dostępu: niedostępny";
+      accountRole.dataset.role = "unknown";
+    }
   }
   function openDialog() {
     dialog.hidden = false;
@@ -170,6 +205,7 @@
 
   supabase.auth.onAuthStateChange((event, session) => {
     renderUser(session?.user || null);
+    if (session) loadAccountProfile(session);
     if (event === "PASSWORD_RECOVERY") {
       openDialog();
       setMode("update");
@@ -178,6 +214,7 @@
   supabase.auth.getSession().then(({ data, error }) => {
     if (error) console.warn("[PREDYKTOR Auth] Session restore failed.");
     renderUser(data?.session?.user || null);
+    if (data?.session) loadAccountProfile(data.session);
     if (new URL(window.location.href).searchParams.get("auth") === "reset-password" && data?.session) {
       openDialog();
       setMode("update");
