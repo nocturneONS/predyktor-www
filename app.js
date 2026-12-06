@@ -46,13 +46,12 @@ async function load(){
   .then(async response=>response.ok?await response.json():null).catch(()=>null);
  const catalogueApiPromise=fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds/catalogue?v="+Date.now(),{cache:"no-store"})
   .then(async response=>response.ok?await response.json():null).catch(()=>null);
- const bfPromise=Promise.all([
-  json("betfan-upcoming.json",{events:[]}),
+ const providerFeedPromise=Promise.all([
   json("efortuna-upcoming.json",{events:[]}),
   json("lvbet-upcoming.json",{events:[]}),
   oddsApiPromise,
   catalogueApiPromise
- ]).then(([bf,ef,lv,live,catalogue])=>{
+ ]).then(([ef,lv,live,catalogue])=>{
   const canonicalEvents=Array.isArray(live?.events)?live.events:[];
   const hasCanonicalFeed=canonicalEvents.length>0;
   const providerNames=["betfan","efortuna","lvbet","superbet","betclic","sts"];
@@ -72,12 +71,6 @@ async function load(){
   S.superbetUpcoming=hasCanonicalFeed?providerFeeds.superbet:(Array.isArray(live?.superbet?.events)?live.superbet.events:[]);
   S.stsUpcoming=hasCanonicalFeed?providerFeeds.sts:(Array.isArray(live?.sts?.events)?live.sts.events:[]);
   S.betclicUpcoming=hasCanonicalFeed?providerFeeds.betclic:(Array.isArray(live?.betclic?.events)?live.betclic.events:[]);
-  const betfanMappings=new Map((Array.isArray(live?.betfan?.events)?live.betfan.events:[])
-   .map(mapping=>[String(mapping.provider_event_id),mapping]));
-  const betfanEvents=(Array.isArray(bf.events)?bf.events:[]).map(event=>{
-   const mapping=betfanMappings.get(String(event.event_id??event.eventId??event.id??""));
-   return mapping?{...event,canonical_event_id:mapping.canonical_event_id,event_start:mapping.event_start||event.event_start}:event;
-  });
   const catalogueEvents=Array.isArray(catalogue?.events)?catalogue.events:[];
   const quoteEventsById=new Map(canonicalEvents.map(event=>[String(event.event_id),event]));
   const databaseEvents=catalogueEvents.length?catalogueEvents.map(event=>{
@@ -96,15 +89,14 @@ async function load(){
    participants:[event.home_player,event.away_player].filter(Boolean),
    source:"neondb"
   })):buildDatabaseEventFeed(live);
-  S.betfanUpcoming=(hasCanonicalFeed?providerFeeds.betfan:betfanEvents).filter(event=>Boolean(classifyTennisTour(event)));
-  S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents));
+  S.betfanUpcoming=providerFeeds.betfan.filter(event=>Boolean(classifyTennisTour(event)));
+  S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:buildDatabaseEventFeed(live));
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
   renderCoupon();
   const favoriteCount=$("betfan-favorites-count");
   if(favoriteCount)favoriteCount.textContent=S.favorites.size+" zawodników";
-  return bf;
  });
  const [p,s,u,h,strategy]=await Promise.all([
   json("predictions.json",{predictions:[]}),
@@ -113,7 +105,7 @@ async function load(){
   json("settled.json",{count:0,matches:[]}),
   json("strategies.json",{effective_from:"2026-11-30T23:00:00Z",unlimited_stakes:true,allocations:{},stats:{},bets:[]})
  ]);
- await bfPromise;
+ await providerFeedPromise;
  S.predictions=Array.isArray(p.predictions)?p.predictions:[];
  renderBetfanUpcoming();
  renderBetfanUpcoming("betfan-value-list");
@@ -308,32 +300,6 @@ function buildDatabaseEventFeed(live){
   }
  }
  return [...events.values()];
-}
-function mergePrimaryEvents(betfanEvents,databaseEvents){
- const dbById=new Map(databaseEvents.map(event=>[String(event.event_id),event]));
- const merged=[];
- for(const event of betfanEvents){
-  const tour=classifyTennisTour(event);
-  if(!tour)continue;
-  const canonical=String(event.canonical_event_id||"");
-  let databaseEvent=canonical?dbById.get(canonical):null;
-  if(!databaseEvent)databaseEvent=findProviderMatch(event,[...dbById.values()]);
-  if(databaseEvent){
-   const key=String(databaseEvent.event_id);
-   dbById.delete(key);
-   merged.push({
-    ...databaseEvent,...event,event_id:key,canonical_event_id:key,betfan_event_id:event.betfan_event_id??event.event_id,
-    event_start:databaseEvent.event_start||event.event_start,
-    participants:Array.isArray(event.participants)&&event.participants.length===2?event.participants:databaseEvent.participants,
-    tour:databaseEvent.tour==="WTA_125"||tour==="WTA_125"?"WTA_125":databaseEvent.tour||tour,
-    category_id:databaseEvent.tour==="WTA_125"||tour==="WTA_125"?1238:databaseEvent.category_id||tourCategoryId(tour),
-    category_name:databaseEvent.tour==="WTA_125"||tour==="WTA_125"?"WTA_125":databaseEvent.category_name||tour
-   });
-  }else{
-   merged.push({...event,tour,category_id:Number(event.category_id)||tourCategoryId(tour)});
-  }
- }
- return [...merged,...dbById.values()];
 }
 function tennisPlayersMatch(first,second){
  const keys=tennisPlayerMatchKeys(first),other=tennisPlayerMatchKeys(second);
