@@ -2748,3 +2748,7 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
 :root[data-theme="dark"] #sport-tennis #tab-upcoming .match-filter-select{background-color:#202633;border-color:#394356;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aab6c8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");color:#edf2fa}
 :root[data-theme="dark"] #sport-tennis #tab-upcoming .match-filter-select option{background:#202633;color:#edf2fa}
 @media(max-width:560px){#sport-tennis #tab-upcoming .betfan-tour-filters{align-items:flex-start}#sport-tennis #tab-upcoming .match-list-dropdowns{width:auto;display:flex;gap:8px}#sport-tennis #tab-upcoming .match-filter-select{width:auto;min-width:0;max-width:100%}}
+
+#sport-tennis #tab-upcoming .favorite-match-filter{display:inline-flex;align-items:center;gap:5px}
+#sport-tennis #tab-upcoming .favorite-match-filter.active{background:#f4c95d!important;border-color:#e8bd54!important;color:#292313!important}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .favorite-match-filter.active{background:#f4c95d!important;border-color:#e8bd54!important;color:#292313!important}
