@@ -67,9 +67,16 @@ jobs:
           assert 'const eventFeed=S.databaseUpcoming;' in app
           assert 'rows=rows.filter(isModelSelectedEvent)' in app
           assert 'function isModelSelectedEvent(event)' in app
-          assert 'betfanSegment:value.version===2&&["ALL","VALUE"].includes(value.betfanSegment)?value.betfanSegment:"ALL"' in app
+          assert 'betfanSegment:value.version===3&&["ALL","VALUE","SPADKI"].includes(value.betfanSegment)?value.betfanSegment:"ALL"' in app
           assert 'data-bf-segment="POLSKA"' in index
-          assert 'data-bf-segment="SPADKI" disabled' in index
+          assert 'data-bf-segment="SPADKI" title="Spadek co najmniej 5% u minimum 3 bukmacherów"' in index
+          assert 'data-bf-segment="SPADKI" disabled' not in index
+          assert "function calculateOddsMovement(quote,currentValue)" in app
+          assert "function getOddsDropSignals(event)" in app
+          assert "movement.percent<=-5" in app
+          assert "signal.count>=3" in app
+          assert "ODDS_DROP_PROVIDERS=[\"betfan\",\"efortuna\",\"lvbet\",\"superbet\",\"betclic\",\"sts\"]" in app
+          assert "oddsMovementTooltip(quote,current)" in app
           assert 'data-bf-segment="POLSKA"' in index and 'disabled aria-disabled="true"' in index
           assert "betclicUpcoming:" in app
           assert 'external("Betclic","betclic.webp"' in app
