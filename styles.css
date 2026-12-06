@@ -2639,7 +2639,7 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
 .topbar{justify-content:space-between;gap:18px}
 .topbar-search{display:none!important}
 .topbar-nav{display:flex!important;flex:0 0 auto;justify-content:flex-end;height:auto;margin-left:auto}
-.topbar-nav .topbar-types-button{height:40px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 15px;border:1px solid #f1a0b9;border-radius:10px;background:var(--accent);color:#fff;font:750 12px system-ui;letter-spacing:.01em;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.topbar-nav .topbar-types-button{height:40px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 15px;border:1px solid #f1a0b9;border-radius:999px;background:var(--accent);color:#fff;font:750 12px system-ui;letter-spacing:.01em;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}
 .topbar-nav .topbar-types-button svg{flex:0 0 auto}
 .topbar-nav .topbar-types-button:hover{background:#d9004b;border-color:#d9004b;transform:translateY(-1px)}
 .topbar-nav .topbar-types-button.active{background:#a9003b;border-color:#a9003b;color:#fff}
