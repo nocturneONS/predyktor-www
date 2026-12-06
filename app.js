@@ -726,16 +726,10 @@ document.querySelectorAll(".topbar-nav [data-main-tab]").forEach(button=>button.
 }));
 
 document.querySelectorAll(".sport-sidebar [data-sport]").forEach(b=>b.addEventListener("click",()=>{
- const wasTennis=S.sport==="TENNIS";
- const isTennisButton=b.dataset.sport==="TENNIS";
- if(isTennisButton&&wasTennis){
-  document.body.classList.toggle("tennis-sidebar-open");
-  setSidebarActive(b);
-  return;
- }
+ // Tennis selection no longer opens a secondary dropdown rail.
+ document.body.classList.remove("tennis-sidebar-open");
  setSidebarActive(b);
  S.sport=b.dataset.sport;
- document.body.classList.toggle("tennis-sidebar-open",isTennisButton);
  S.view="upcoming";
  setMainTab("upcoming");
  persistSessionState();
