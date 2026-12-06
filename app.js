@@ -726,7 +726,6 @@ document.querySelectorAll(".topbar-nav [data-main-tab]").forEach(button=>button.
 }));
 
 document.querySelectorAll(".sport-sidebar [data-sport]").forEach(b=>b.addEventListener("click",()=>{
- const isTennisButton=b.dataset.sport==="TENNIS";
  // Tennis selection no longer opens a secondary dropdown rail.
  document.body.classList.remove("tennis-sidebar-open");
  setSidebarActive(b);
