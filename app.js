@@ -11,7 +11,7 @@ function readSessionState(){
   if(!value||typeof value!=="object")return {};
   return {
    sport:["FOOTBALL","TENNIS","BASKETBALL","HOCKEY"].includes(value.sport)?value.sport:"FOOTBALL",
-   view:["upcoming","ulubione","obserwowane"].includes(value.view)?value.view:"upcoming",
+   view:["upcoming","ulubione","obserwowane","typy"].includes(value.view)?value.view:"upcoming",
    betfanTour:["ALL","ATP","WTA","CHALLENGER"].includes(value.betfanTour)?value.betfanTour:"ALL",
    betfanSegment:value.version===2&&["ALL","VALUE"].includes(value.betfanSegment)?value.betfanSegment:"ALL"
   };
@@ -672,7 +672,7 @@ function renderTypes(){
  for(const match of S.predictions){
   if(match.status==="settled")continue;
   const picks=allocations[String(match.id)]||{};
-  for(const key of ["hades","zeus","hera"]){
+  for(const key of ["hera"]){
    const pick=picks[key];if(!pick)continue;
    const odds=Number(pick.odds);if(!(odds>1))continue;
    const kickoff=new Date(match.kickoff_utc),valid=Number.isFinite(kickoff.getTime());
@@ -702,6 +702,14 @@ const setSidebarActive=button=>{sidebarNavButtons.forEach(item=>item.classList.t
 document.querySelectorAll("[data-bf-tour]").forEach(b=>b.addEventListener("click",()=>{S.betfanTour=b.dataset.bfTour;document.querySelectorAll("[data-bf-tour]").forEach(x=>x.classList.toggle("active",x.dataset.bfTour===S.betfanTour));S.sport="TENNIS";document.body.classList.remove("tennis-sidebar-open");S.view="upcoming";const tennisButton=document.querySelector('.sport-sidebar [data-sport="TENNIS"]');if(tennisButton)setSidebarActive(tennisButton);setMainTab("upcoming");persistSessionState();renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list")}));
 document.querySelectorAll("[data-bf-segment]").forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;S.betfanSegment=S.betfanSegment===b.dataset.bfSegment?"ALL":b.dataset.bfSegment;document.querySelectorAll("[data-bf-segment]").forEach(x=>x.classList.toggle("active",x.dataset.bfSegment===S.betfanSegment));S.sport="TENNIS";S.view="upcoming";const tennisButton=document.querySelector('.sport-sidebar [data-sport="TENNIS"]');if(tennisButton)setSidebarActive(tennisButton);setMainTab("upcoming");persistSessionState();renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list")}));
 const setMainTab=tab=>{document.querySelectorAll(".tab-content").forEach(panel=>panel.classList.toggle("active",panel.id==="tab-"+tab));};
+document.querySelectorAll(".topbar-nav [data-main-tab]").forEach(button=>button.addEventListener("click",()=>{
+ const tab=button.dataset.mainTab;
+ S.view=tab;
+ document.querySelectorAll(".topbar-nav [data-main-tab]").forEach(item=>item.classList.toggle("active",item===button));
+ setMainTab(tab);
+ persistSessionState();
+}));
+
 document.querySelectorAll(".sport-sidebar [data-sport]").forEach(b=>b.addEventListener("click",()=>{
  const wasTennis=S.sport==="TENNIS";
  const isTennisButton=b.dataset.sport==="TENNIS";
@@ -725,6 +733,7 @@ document.querySelectorAll(".sport-sidebar [data-tab]").forEach(b=>b.addEventList
  setSidebarActive(b);
  S.view=b.dataset.tab;
  setMainTab(S.view);
+document.querySelectorAll(".topbar-nav [data-main-tab]").forEach(button=>button.classList.toggle("active",button.dataset.mainTab===S.view));
  persistSessionState();
 }));
 
