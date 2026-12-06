@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "app.js"
+      - "auth.js"
       - "index.html"
       - "styles.css"
       - "assets/**"
@@ -30,10 +31,13 @@ jobs:
           node-version: "22"
       - name: Check JavaScript syntax
         run: node --check app.js
+      - name: Check authentication JavaScript syntax
+        run: node --check auth.js
       - name: Validate active bookmaker wiring
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
           app = Path("app.js").read_text()
           index = Path("index.html").read_text()
@@ -75,13 +79,17 @@ jobs:
           assert "function calculateOddsMovement(quote,currentValue)" in app
           assert "function getOddsDropSignals(event)" in app
           assert "movement.percent<=-5" in app
-          assert "signal.count>=3" in app
+          assert re.search(r"if\s*\(\s*drops\.length\s*<\s*3\s*\)\s*return\s*\[\s*\]", app), "Odds-drop confirmation must require at least three bookmakers"
           assert "ODDS_DROP_PROVIDERS=[\"betfan\",\"efortuna\",\"lvbet\",\"superbet\",\"betclic\",\"sts\"]" in app
           assert "oddsMovementTooltip(quote,current)" in app
           assert 'data-bf-segment="POLSKA"' in index and 'disabled aria-disabled="true"' in index
           assert "betclicUpcoming:" in app
           assert 'external("Betclic","betclic.webp"' in app
           assert Path("assets/betclic.webp").is_file()
+          assert "auth-open-button" in index
+          assert "auth-dialog" in index
+          assert "auth.js?v=auth-foundation-20261206-01" in index
+          assert "createClient" in Path("auth.js").read_text()
           assert "iforbet" not in app.lower()
           assert "iforbet" not in index.lower()
           assert "iforbet" not in styles.lower()
