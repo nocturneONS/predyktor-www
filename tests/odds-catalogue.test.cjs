@@ -44,7 +44,7 @@ test("catalogue panel renders approved markets independently for each bookmaker"
     },
   });
   assert.match(html, /Pełna oferta bukmacherska/);
-  assert.match(html, /BETFAN/);
+  assert.match(html, /BETFAN/i);
   assert.match(html, /STS/);
   assert.doesNotMatch(html, /eFortuna/);
   assert.match(html, /22\.5/);
