@@ -71,7 +71,22 @@ async function load(){
   S.lvbetUpcoming=hasCanonicalFeed?providerFeeds.lvbet:(Array.isArray(live?.lvbet?.events)?live.lvbet.events:(Array.isArray(lv.events)?lv.events:[]));
   S.superbetUpcoming=hasCanonicalFeed?providerFeeds.superbet:(Array.isArray(live?.superbet?.events)?live.superbet.events:[]);
   S.stsUpcoming=hasCanonicalFeed?providerFeeds.sts:(Array.isArray(live?.sts?.events)?live.sts.events:[]);
-  S.betclicUpcoming=hasCanonicalFeed?providerFeeds.betclic:(Array.isArray(live?.betclic?.events)?live.betclic.events:[]);
+  const canonicalBetclic=providerFeeds.betclic;
+   const directBetclic=Array.isArray(live?.betclic?.events)?live.betclic.events:[];
+   const directBetclicMapped=directBetclic.map(row=>{
+    const providerRow={...row,event_id:"provider:"+String(row.event_id||row.id||""),canonical_event_id:""};
+    const canonical=findProviderMatch(providerRow,canonicalEvents);
+    return canonical?{...providerRow,event_id:canonical.event_id,canonical_event_id:canonical.event_id,
+     home_player:row.home_player||canonical.home_player,away_player:row.away_player||canonical.away_player,
+     event_start:row.event_start||canonical.event_start}:providerRow;
+   });
+   const betclicById=new Map();
+   [...canonicalBetclic,...directBetclicMapped].forEach(row=>{
+    const key=String(row.canonical_event_id||row.event_id||"");
+    const previous=betclicById.get(key);
+    betclicById.set(key,previous?{...previous,...row,odds:row.odds||previous.odds}:row);
+   });
+   S.betclicUpcoming=[...betclicById.values()];
   const betfanMappings=new Map((Array.isArray(live?.betfan?.events)?live.betfan.events:[])
    .map(mapping=>[String(mapping.provider_event_id),mapping]));
   const betfanEvents=(Array.isArray(bf.events)?bf.events:[]).map(event=>{
@@ -97,7 +112,7 @@ async function load(){
    source:"neondb"
   })):buildDatabaseEventFeed(live);
   S.betfanUpcoming=betfanEvents.filter(event=>Boolean(classifyTennisTour(event)));
-  S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents));
+  S.databaseUpcoming=dedupeTennisEvents(catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents)));
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
@@ -305,6 +320,49 @@ function tennisPlayersMatch(first,second){
 function canonicalEventId(event){
  const raw=String(event?.canonical_event_id||event?.event_id||event?.eventId||"").trim();
  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(raw)?raw.toLowerCase():"";
+}
+function dedupeTennisEvents(events){
+ const groups=[];
+ for(const event of events||[]){
+  const players=eventPlayerNames(event);
+  const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
+  if(players.length!==2||!Number.isFinite(start)){groups.push(event);continue;}
+  const tour=classifyTennisTour(event);
+  const matches=groups.map((group,index)=>{
+   const other=eventPlayerNames(group),otherStart=new Date(group.event_start||group.start_at||group.kickoff_utc||0).getTime();
+   const otherTour=classifyTennisTour(group);
+   if(other.length!==2||!Number.isFinite(otherStart)||Math.abs(otherStart-start)>30*60*1000)return -1;
+   if(tour&&otherTour&&tour!==otherTour&&!(tour==="WTA"&&otherTour==="WTA_125")&&!(tour==="WTA_125"&&otherTour==="WTA"))return -1;
+   const same=(tennisPlayersMatch(players[0],other[0])&&tennisPlayersMatch(players[1],other[1]))||
+    (tennisPlayersMatch(players[0],other[1])&&tennisPlayersMatch(players[1],other[0]));
+   return same?index:-1;
+  }).filter(index=>index>=0);
+  if(matches.length!==1){groups.push(event);continue;}
+  const index=matches[0],previous=groups[index];
+  const previousProviders=Object.keys(previous.bookmakers||{}).length, nextProviders=Object.keys(event.bookmakers||{}).length;
+  const preferred=nextProviders>previousProviders?event:previous,secondary=preferred===event?previous:event;
+  const bookmakers={...(secondary.bookmakers||{}),...(preferred.bookmakers||{})};
+  for(const [provider,book] of Object.entries(secondary.bookmakers||{})){
+   const current=preferred.bookmakers?.[provider]||{};
+   bookmakers[provider]={...book,...current,
+    odds:current.odds||book.odds,
+    markets:Array.isArray(current.markets)&&current.markets.length?current.markets:(book.markets||[])};
+  }
+  const marketKey=market=>String(market.id||market.market_id||market.name||market.game_name||"")+"|"+JSON.stringify(market.specifiers||{});
+  const marketMap=new Map();
+  [...(secondary.markets||[]),...(preferred.markets||[])].forEach(market=>marketMap.set(marketKey(market),market));
+  groups[index]={...secondary,...preferred,
+   event_id:previous.event_id||event.event_id,
+   canonical_event_id:previous.canonical_event_id||event.canonical_event_id||previous.event_id||event.event_id,
+   home_player:players[0].length>=String(previous.home_player||"").length?players[0]:previous.home_player,
+   away_player:players[1].length>=String(previous.away_player||"").length?players[1]:previous.away_player,
+   participants:[players[0].length>=String(previous.home_player||"").length?players[0]:previous.home_player,
+    players[1].length>=String(previous.away_player||"").length?players[1]:previous.away_player],
+   bookmakers,markets:[...marketMap.values()],
+   source_event_ids:[...new Set([...(previous.source_event_ids||[previous.event_id]),...(event.source_event_ids||[event.event_id])].filter(Boolean))]
+  };
+ }
+ return groups;
 }
 function findProviderMatch(event,candidates,matcher=tennisPlayersMatch,maxMinutes=90){
  if(!event||!Array.isArray(candidates)||!candidates.length)return null;
