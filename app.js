@@ -427,7 +427,7 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
  rows.sort((a,b)=>new Date(a.event_start||a.start_at||0)-new Date(b.event_start||b.start_at||0));
  if(!rows.length){root.innerHTML='<div class="empty">Brak meczów dla wybranych filtrów. Sprawdź ponownie po kolejnej synchronizacji danych.</div>';return}
   const tourLabel=e=>{const id=Number(e.category_id);if(id===396)return "ATP";if(id===399)return "WTA";if(id===1238)return "WTA 125";if(id===210)return "Challenger";const raw=String(e.tour||e.category_name||e.category||"Tenis").toUpperCase();return raw.includes("CHALLENGER")?"Challenger":raw.includes("WTA 125")?"WTA 125":raw.includes("WTA")?"WTA":raw.includes("ATP")?"ATP":raw};
-  const tournamentNameFields=["tournament_name","location","competition_label","league","category_name"];
+  const tournamentNameFields=["tournament_name","tournament","tournament_city","city","venue","location","competition_name","competition_label","league","category_name"];
   const tournamentText=event=>tournamentNameFields.map(key=>event?.[key]).filter(value=>typeof value==="string"&&value.trim()).join(" ");
   const isQualificationEvent=event=>/\b(?:qualif(?:ication|ications|ying)?|qualy|quali|pre[- ]?qualif(?:ication)?|kwali(?:fikacje|fikacyjny|fikacyjna)?)\b/i.test(tournamentText(event));
   const normalizeTournamentCandidate=value=>{
@@ -456,6 +456,7 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
    const names=candidates.flatMap(candidate=>tournamentNameFields.map(key=>candidate?.[key]).filter(value=>{
     if(typeof value!=="string"||!value.trim())return false;
     const normalized=value.trim().toLocaleLowerCase("pl-PL");
+    if(normalized.length<3||/^(?:x|n\/?a|unknown|none|null|tennis|challenger|wta 125|atp)$/i.test(normalized))return false;
     return !playerNames.some(player=>normalized===player||normalized.includes(player));
    }));
    const ranked=names.map(raw=>({raw:String(raw).trim(),detail:normalizeTournamentCandidate(raw)}))
