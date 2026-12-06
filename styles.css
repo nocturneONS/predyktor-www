@@ -1409,9 +1409,10 @@ footer{justify-content:flex-end!important}
 .betfan-favorite-toggle:hover{color:#ffe28a;transform:translateY(-50%) scale(1.12)}
 @media(max-width:560px){.main-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 
-/* Obserwowane mecze */
-.betfan-observed-toggle{position:absolute;right:25px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#78b7ff;font-size:18px;line-height:1;cursor:pointer;padding:4px}
-.betfan-observed-toggle:hover{color:#b4d8ff;transform:translateY(-50%) scale(1.12)}
+/* Ulubione mecze */
+.betfan-match-favorite-toggle{position:absolute;right:25px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#8998aa;font-size:20px;line-height:1;cursor:pointer;padding:4px}
+.betfan-match-favorite-toggle.is-favorite{color:#e8bd54}
+.betfan-match-favorite-toggle:hover{color:#f5d477;transform:translateY(-50%) scale(1.12)}
 
 /* BETFAN main odds movement and price history */
 .betfan-odds-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:help;outline:none;vertical-align:middle}
@@ -1468,16 +1469,15 @@ footer{justify-content:flex-end!important}
  #sport-tennis .betfan-event-row{grid-template-columns:22px 76px minmax(0,1fr) 54px 54px;gap:5px;padding-left:8px;padding-right:8px}
  #sport-tennis .betfan-favorite-toggle{font-size:16px}
  #sport-tennis .betfan-player-line{gap:4px}
- #sport-tennis .betfan-observed-toggle{flex-basis:13px;width:13px;font-size:11px}
+ #sport-tennis .betfan-match-favorite-toggle{flex-basis:13px;width:13px;font-size:16px}
 }
 
-/* Player favorites use stars; match watchlist uses the eye control. */
+/* Player and match favorites use stars. */
 #sport-tennis .betfan-player-favorite-toggle{position:static;flex:0 0 16px;width:16px;height:17px;padding:0;border:0;background:transparent;color:#8998aa;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
 #sport-tennis .betfan-player-favorite-toggle.is-favorite{color:#e8bd54}
 #sport-tennis .betfan-player-favorite-toggle:hover{color:#f5d477;transform:scale(1.12)}
-#sport-tennis .betfan-observed-toggle{position:static;transform:none;flex:0 0 18px;width:18px;height:18px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:#8998aa;cursor:pointer}
-#sport-tennis .betfan-observed-toggle svg{display:block;width:16px;height:16px}
-#sport-tennis .betfan-observed-toggle.is-observed{color:#78b7ff}
+#sport-tennis .betfan-match-favorite-toggle{position:static;transform:none;flex:0 0 18px;width:18px;height:18px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:#8998aa;cursor:pointer;font-size:18px}
+#sport-tennis .betfan-match-favorite-toggle.is-favorite{color:#e8bd54}
 
 /* Saved views live above the sport navigation in the sidebar. */
 .sidebar-action{width:100%;display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#aab8ca;text-align:left;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
