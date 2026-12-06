@@ -16,7 +16,7 @@ Upcoming match odds are read from the backend `betfan_odds` export. MoviOdds mar
 
 ### LVBet odds
 
-Upcoming LVBet match-winner prices are published as `data/lvbet-upcoming.json`. The expanded tennis match panel displays LVBet alongside eFortuna, matching provider fixtures by player pair and scheduled time. Current prices and the recorded odds movement history are shown per player.
+Upcoming LVBet match-winner prices are published as `data/lvbet-upcoming.json`. The expanded tennis match panel displays LVBet alongside eFortuna, matching provider fixtures by player pair and scheduled time. Current prices and the movement from the first recorded price are shown per player (opening price → current price, including percentage change).
 
 ### Superbet odds
 
