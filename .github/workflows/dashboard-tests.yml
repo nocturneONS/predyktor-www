@@ -12,6 +12,8 @@ on:
     branches: [main, feature/badminton-dashboard]
     paths:
       - "app.js"
+      - "types.js"
+      - "tests/**"
       - "duel.js"
       - "index.html"
       - ".github/workflows/dashboard-tests.yml"
@@ -32,5 +34,6 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check types.js
           node --test tests/*.test.cjs
           if [ -f badminton.js ]; then node --check badminton.js; fi
