@@ -13,6 +13,7 @@ on:
     branches: [main]
     paths:
       - "app.js"
+      - "auth.js"
       - "index.html"
       - "styles.css"
       - "assets/**"
@@ -88,7 +89,9 @@ jobs:
           assert Path("assets/betclic.webp").is_file()
           assert "auth-open-button" in index
           assert "auth-dialog" in index
-          assert "auth.js?v=auth-foundation-20261206-01" in index
+          assert "auth.js?v=account-role-20261206-01" in index
+          assert "auth-account-role" in index
+          assert "USER_API_URL" in Path("auth.js").read_text()
           assert "createClient" in Path("auth.js").read_text()
           assert "iforbet" not in app.lower()
           assert "iforbet" not in index.lower()
