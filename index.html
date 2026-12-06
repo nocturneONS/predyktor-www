@@ -13,7 +13,7 @@
  <a class="brand" href="./"><span class="brand-icon">P</span><span><b>PREDYKTOR</b><small>INTELLIGENCE</small></span></a>
  
  <nav class="topbar-nav" aria-label="Nawigacja główna"><button class="topbar-types-button" type="button" data-main-tab="typy" aria-controls="tab-typy"><span>Typy</span><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M4 5.5h12M4 10h8M4 14.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m13 13 2 2 3-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav>
- <div class="topbar-tools"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Przełącz na ciemny motyw" title="Przełącz motyw"><span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">☾</span></button><button class="profile-avatar" type="button" disabled aria-label="Profil użytkownika — w przygotowaniu" title="Profil użytkownika — w przygotowaniu"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19c.5-3.1 2.8-4.8 6.5-4.8s6 1.7 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+ <div class="topbar-tools"><button class="topbar-auth-button" id="auth-open-button" type="button">Zaloguj się</button><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Przełącz na ciemny motyw" title="Przełącz motyw"><span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">☾</span></button><button class="profile-avatar" type="button" disabled aria-label="Profil użytkownika — w przygotowaniu" title="Profil użytkownika — w przygotowaniu"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19c.5-3.1 2.8-4.8 6.5-4.8s6 1.7 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
 </header>
 <div class="app-layout">
 <aside class="sport-sidebar" aria-label="Dyscypliny">
@@ -54,4 +54,37 @@
  <section class="right-card news-sidebar"><div class="right-card-heading"><span>▤</span> Newsy <small>WKRÓTCE</small></div><div class="news-placeholder"><div class="news-thumb">🎾</div><div><b>Centrum wiadomości tenisowych</b><small>Aktualności, zapowiedzi i najważniejsze informacje ze świata tenisa.</small></div></div><div class="news-placeholder muted"><div class="news-thumb">◎</div><div><b>Personalizowany feed</b><small>Ta sekcja zostanie uruchomiona w kolejnym etapie.</small></div></div></section>
 </aside>
 </div>
-<script src="types.js?v=types-renderer-20261206-01"></script><script src="app.js?v=types-renderer-20261206-01"></script></body></html>
+
+<div class="auth-dialog" id="auth-dialog" hidden>
+ <button class="auth-backdrop" type="button" data-auth-close aria-label="Zamknij okno logowania"></button>
+ <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+  <button class="auth-close" type="button" data-auth-close aria-label="Zamknij">×</button>
+  <div class="auth-brand-mark">P</div>
+  <p class="auth-eyebrow">PREDYKTOR INTELLIGENCE</p>
+  <div id="auth-form-panel">
+   <h2 id="auth-title">Zaloguj się</h2>
+   <p class="auth-description" id="auth-description">Zaloguj się, aby korzystać z funkcji konta i synchronizacji.</p>
+   <form id="auth-form" novalidate>
+    <label class="auth-field">Adres e-mail<input id="auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="twoj@email.com"></label>
+    <label class="auth-field" id="auth-password-field">Hasło<input id="auth-password" type="password" autocomplete="current-password" minlength="10" required placeholder="Co najmniej 10 znaków"></label>
+    <label class="auth-field" id="auth-confirm-field" hidden>Powtórz hasło<input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="10" placeholder="Powtórz hasło"></label>
+    <button class="auth-submit" id="auth-submit" type="submit">Zaloguj się</button>
+   </form>
+   <div class="auth-mode-links" id="auth-mode-links">
+    <button type="button" data-auth-mode="signup">Utwórz konto</button>
+    <button type="button" data-auth-mode="reset">Nie pamiętasz hasła?</button>
+   </div>
+   <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+  </div>
+  <div id="auth-account-panel" hidden>
+   <h2>Twoje konto</h2>
+   <p class="auth-description">Jesteś zalogowany jako:</p>
+   <p class="auth-account-email" id="auth-account-email"></p>
+   <p class="auth-message" id="auth-account-message" role="status" aria-live="polite"></p>
+   <button class="auth-submit auth-signout" id="auth-signout" type="button">Wyloguj się</button>
+  </div>
+  <p class="auth-footnote">Logowanie zabezpiecza Supabase Auth. Hasło nie jest przechowywane przez PREDYKTOR.</p>
+ </section>
+</div>
+
+<script src="types.js?v=types-renderer-20261206-01"></script><script src="app.js?v=types-renderer-20261206-01"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="auth.js?v=auth-foundation-20261206-01"></script></body></html>
