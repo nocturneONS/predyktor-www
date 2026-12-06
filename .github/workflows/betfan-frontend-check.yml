@@ -5,6 +5,7 @@ on:
     branches:
       - feature/betfan-tennis-odds
       - feature/dual-bookmaker-tennis-odds
+      - main
   pull_request:
     branches:
       - main
