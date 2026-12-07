@@ -576,7 +576,7 @@ function detailMarketGroups(event){
    }
   }
  }
- return ["sets","games","set-score","set-winner","other"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:(/^\d/.test(a.key)&&/^\d/.test(b.key)?Number(a.key)-Number(b.key):a.key.localeCompare(b.key,"pl")))}));
+ return ["winner","sets","games"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:(/^\d/.test(a.key)&&/^\d/.test(b.key)?Number(a.key)-Number(b.key):a.key.localeCompare(b.key,"pl")))}));
 }
 function renderMarketGroup(group,lineKey){
  if(!group)return '<div class="detail-market-empty">Brak dostępnych rynków w tej kategorii.</div>';
@@ -617,16 +617,16 @@ function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan
  const open=S.openMatchId===String(id),panelId="betfan-details-"+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(String(id));
  if(!open)return '<section class="betfan-match-details" id="'+esc(panelId)+'" hidden></section>';
  const groups=detailMarketGroups(event);
- const selected=S.openMatchMarket?.[String(id)]||groups[0]?.key||"";
- const active=groups.find(group=>group.key===selected)||groups[0];
+ const selected=S.openMatchMarket?.[String(id)]||"winner";
+ const active=groups.find(group=>group.key===selected);
  const selectedLine=S.openMatchLine?.[String(id)]||active?.lines[0]?.key||"all";
- const categories='<nav class="detail-market-categories" aria-label="Kategorie rynków">'+groups.map(group=>'<div class="detail-market-category-wrap"><button type="button" class="detail-market-category'+(group.key===active?.key?" is-active":"")+'" data-detail-market="'+esc(group.key)+'" data-match-id="'+esc(id)+'" aria-pressed="'+String(group.key===active?.key)+'"><span>'+esc(group.label)+'</span><small>'+group.lines.length+'</small></button>' +(group.key===active?.key&&group.lines[0]?.key!=="all"?'<div class="detail-market-lines" aria-label="Linia rynku">'+group.lines.map(line=>'<button type="button" class="detail-market-line'+(line.key===selectedLine?' is-active':'')+'" data-detail-line="'+esc(line.key)+'" data-market-category="'+esc(group.key)+'" data-match-id="'+esc(id)+'">'+esc(line.label)+'</button>').join("")+'</div>':"")+'</div>').join("")+'</nav>';
- const selectedMarkets='<div class="detail-market-selection" data-detail-market-content>'+renderMarketGroup(active,selectedLine)+'</div>';
- const gauge='<aside class="detail-model-column">'+renderModelGauge(event)+'</aside>';
- const detailLogoFiles={superbet:"superbet-detail.webp",sts:"sts-detail.webp",lvbet:"lvbet-detail.webp",efortuna:"fortuna-detail.webp",fortuna:"fortuna-detail.webp",betfan:"betfan-detail.webp",betclic:"betclic-detail.webp"};
- const mainOdds='<aside class="detail-main-odds">'+otherBookmakers.map(item=>{const provider=String(item.provider||"").toLowerCase().replace(/-bookmaker-pair$/,"").replace(/[^a-z]/g,"");const file=detailLogoFiles[provider];return file?(()=>{const html=item.html.replace('class="bookmaker-logo"','class="detail-bookmaker-logo"');const start=html.indexOf('src="');const end=html.indexOf('"',start+5);return start>=0&&end>start?html.slice(0,start)+'src="assets/bookmakers-detail/'+file+'"'+html.slice(end+1):html})():item.html}).join("")+'</aside>';
- const headings='<div class="detail-column-headings"><div>RYNKI</div><div>DOSTĘPNE KURSY</div><div>PREDYKCJA MODELU</div><div>ZWYCIĘZCA MECZU</div></div>';
- return '<section class="betfan-match-details detail-match-layout" id="'+esc(panelId)+'">'+headings+'<div class="detail-match-grid"><aside class="detail-category-column">'+categories+'</aside><section class="detail-markets-column">'+selectedMarkets+'</section>'+gauge+mainOdds+'</div></section>';
+ const tabs=[["winner","Zwycięzca meczu"],["sets","Liczba setów"],["games","Liczba gemów"]];
+ const categories='<nav class="detail-market-categories" aria-label="Rynki bukmacherskie">'+tabs.map(([key,label])=>'<button type="button" class="detail-market-category'+(key===selected?" is-active":"")+'" data-detail-market="'+key+'" data-match-id="'+esc(id)+'" aria-pressed="'+String(key===selected)+'">'+label+"</button>").join("")+"</nav>";
+ const lineTabs=active&&active.lines.length>1?'<div class="detail-market-lines" aria-label="Linia rynku">'+active.lines.map(line=>'<button type="button" class="detail-market-line'+(line.key===selectedLine?" is-active":"")+'" data-detail-line="'+esc(line.key)+'" data-market-category="'+esc(selected)+'" data-match-id="'+esc(id)+'">'+esc(line.label||"Wszystkie")+"</button>").join("")+"</div>":"";
+ const selectedMarkets='<div class="detail-market-selection" data-detail-market-content>'+renderMarketGroup(active,selectedLine)+"</div>";
+ const gauge='<aside class="detail-model-column"><h4 class="detail-column-heading">PREDYKCJA MODELU</h4>'+renderModelGauge(event)+"</aside>";
+ const odds='<section class="detail-odds-column"><h4 class="detail-column-heading">KURSY BUKMACHERÓW</h4>'+categories+lineTabs+selectedMarkets+"</section>";
+ return '<section class="betfan-match-details detail-match-layout" id="'+esc(panelId)+'"><div class="detail-match-grid">'+gauge+odds+"</div></section>";
 }
 
 function saveCoupon(){try{localStorage.setItem("predyktor-coupon-v1",JSON.stringify(S.coupon))}catch{}}
