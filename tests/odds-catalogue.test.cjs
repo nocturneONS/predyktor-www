@@ -155,3 +155,12 @@ test("winner details show canonical player labels and mapped odds", () => {
   assert.match(html, /2\.40/);
 });
 
+
+
+test("winner mapping normalizes Superbet suffixes and reversed provider name order", () => {
+  const { catalogueWinnerOutcome } = loadCatalogueRenderer();
+  const event = { home_player: "Seong Chan Hong", away_player: "Corban Crowther", participants: ["Seong Chan Hong", "Corban Crowther"] };
+  const market = { outcomes: [{ name: "Corban Crowther wygra", odds: 7.8 }, { name: "Hong Seongchan wygra", odds: 1.01 }] };
+  assert.equal(catalogueWinnerOutcome(event, market, "Seong Chan Hong", 0).odds, 1.01);
+  assert.equal(catalogueWinnerOutcome(event, market, "Corban Crowther", 1).odds, 7.8);
+});
