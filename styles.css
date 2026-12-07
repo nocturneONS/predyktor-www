@@ -3069,3 +3069,23 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
  #sport-tennis #tab-upcoming .detail-market-outcomes{grid-template-columns:repeat(2,minmax(0,1fr))}
  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row{grid-template-columns:20px 56px 74px minmax(0,1fr) 98px 20px!important;column-gap:4px!important;padding:7px 5px!important}
 }
+
+/* The separate odds-drop indicator remains in its own column in the SPADKI view. */
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki{
+ grid-template-columns:30px 82px 150px minmax(0,1fr) 126px 170px 28px!important;
+}
+@media(max-width:1050px){
+ #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki{
+  grid-template-columns:26px 72px 120px minmax(0,1fr) 110px 150px 26px!important;
+ }
+}
+@media(max-width:700px){
+ #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki{
+  grid-template-columns:22px 62px 90px minmax(0,1fr) 92px 120px 22px!important;
+ }
+}
+@media(max-width:430px){
+ #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki{
+  grid-template-columns:20px 56px 74px minmax(0,1fr) 78px 98px 20px!important;
+ }
+}
