@@ -2869,3 +2869,8 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
   border-color:#f8fafc!important;
   color:#172033!important;
 }
+
+
+/* Keep topbar controls stationary on hover. */
+.topbar-auth-button:hover,
+.theme-toggle:hover{transform:none!important}
