@@ -42,7 +42,7 @@ async function load(){
   json("strategies.json",{effective_from:"2026-11-30T23:00:00Z",unlimited_stakes:true,allocations:{},stats:{},bets:[]})
  ]);
  await bfPromise;
- S.predictions=Array.isArray(p.predictions)?p.predictions:[];
+ S.predictions=Array.isArray(p.predictions)?p.predictions:[];window.__predyktorPredictions=S.predictions;
  S.stats=s;S.unsettled=u;S.settled=Array.isArray(h.matches)?h.matches:[];S.strategy=strategy;
  window.__predyktorSettled=S.settled;window.__predyktorStrategy=S.strategy;
  window.__predyktorUpcomingAllocations=S.strategy&&S.strategy.allocations||{};
@@ -217,10 +217,12 @@ function detailMarketGroups(event){
  const labels={sets:"Liczba setów",games:"Liczba gemów", "player-games":"Gemy zawodników",score:"Wynik w setach",winner:"Zwycięzca meczu","set-winner":"Zwycięzca seta",other:"Pozostałe rynki"};
  const sources=[
   {name:"BETFAN",markets:event.markets||[]},
-  {name:"eFortuna",markets:[]},
-  {name:"LVBet",markets:[]},
-  {name:"STS",markets:[]},
-  {name:"Superbet",markets:[]}
+  ...[
+   ["eFortuna",event.eFortunaMarkets||event.efortuna_markets],
+   ["LVBet",event.lvbetMarkets||event.lvbet_markets],
+   ["STS",event.stsMarkets||event.sts_markets],
+   ["Superbet",event.superbetMarkets||event.superbet_markets]
+  ].map(([name,markets])=>({name,markets:Array.isArray(markets)?markets:[]}))
  ];
  for(const source of sources)for(const market of source.markets){
   const outcomes=(Array.isArray(market.outcomes)?market.outcomes:[]).filter(outcome=>Number.isFinite(Number(outcome.odds))&&Number(outcome.odds)>1);
@@ -236,7 +238,7 @@ function renderMarketGroup(group){
  if(!group)return '<div class="detail-market-empty">Wybierz kategorię rynku.</div>';
  return '<div class="detail-market-results">'+group.markets.map(market=>'<section class="detail-market-book"><div class="detail-market-book-head"><b>'+esc(market.name)+'</b><span>'+esc(market.bookmaker)+'</span></div><div class="detail-market-outcomes">'+market.outcomes.map(outcome=>'<div class="detail-market-outcome"><span>'+esc(outcome.name||"—")+'</span><strong>'+Number(outcome.odds).toFixed(2)+'</strong></div>').join("")+'</div></section>').join("")+'</div>';
 }
-function renderModelGauge(event){
+function renderModelGauge(modelEvent){
  const a=Number(event.model_probability_a??event.probability_a??event.model?.probability_a),b=Number(event.model_probability_b??event.probability_b??event.model?.probability_b);
  if(!Number.isFinite(a)||!Number.isFinite(b))return '<div class="detail-gauge-empty">Brak predykcji modelu</div>';
  const total=a+b||1,normalizedA=a/total,advantage=(normalizedA-.5)*200;
@@ -251,6 +253,9 @@ function renderUpcomingMatchDetails(event,id){
  if(!open)return '<section class="betfan-match-details" id="'+esc(panelId)+'" hidden></section>';
  const players=eventPlayerNames(event),candidate=findEfortunaMatch(event),lvbet=findLvbetMatch(event),superbet=findSuperbetMatch(event),sts=findStsMatch(event);
  const groups=detailMarketGroups(event);
+ const modelMatch=(window.__predyktorPredictions||[]).find(match=>String(match.provider_match_id??match.id)===String(event.event_id??event.eventId??event.id))||
+  (window.__predyktorPredictions||[]).find(match=>tennisPlayersMatch(players[0],match.player_a)&&tennisPlayersMatch(players[1],match.player_b)&&Math.abs(new Date(match.kickoff_utc).getTime()-new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime())<=12*60*60*1000);
+ const modelEvent={...event,model_probability_a:event.model_probability_a??modelMatch?.model_probability_a,model_probability_b:event.model_probability_b??modelMatch?.model_probability_b};
  const selected=S.openMatchMarket?.[String(id)]||groups[0]?.key||"";
  const active=groups.find(group=>group.key===selected)||groups[0];
  const categories='<nav class="detail-market-categories" aria-label="Kategorie rynków">'+groups.map(group=>'<button type="button" class="detail-market-category'+(group.key===active?.key?" is-active":"")+'" data-detail-market="'+esc(group.key)+'" data-match-id="'+esc(id)+'" aria-pressed="'+String(group.key===active?.key)+'"><span>'+esc(group.label)+'</span><small>'+group.markets.length+'</small></button>').join("")+'</nav>';
