@@ -58,13 +58,12 @@ async function load(){
  const valueList=$("betfan-value-list");
  const favouriteList=$("betfan-favorites-list");
  const typeGrid=$("types-grid");
- let matchLoadError=null;
+
  if(list&&S.databaseUpcoming.length===0)list.innerHTML='<div class="empty">Ładowanie meczów tenisowych z NeonDB…</div>';
  if(valueList&&S.databaseUpcoming.length===0)valueList.innerHTML='<div class="empty">Ładowanie meczów tenisowych…</div>';
  if(typeGrid&&S.predictions.length===0)typeGrid.innerHTML='<div class="empty">Ładowanie typów…</div>';
 
- // Static predictions and stats are independent of Neon/odds. Load and render them
- // first so a slow match catalogue cannot leave the Types tab in a permanent spinner.
+ // Static views never depend on the odds Worker or the Neon catalogue.
  const [p,s,u,h,strategy]=await Promise.all([
   json("predictions.json",{predictions:[]}),
   json("stats.json",null),
@@ -80,81 +79,81 @@ async function load(){
  if(footerUpdated)footerUpdated.textContent=(s&&s.generated_at||p.generated_at)?"Aktualizacja: "+dt(s&&s.generated_at||p.generated_at):"Aktualizacja: —";
  render();
 
- // Run the odds feeds with a hard timeout. A blocked Worker must not prevent
- // rendering of the already available Neon-independent sections.
- const oddsApiPromise=fetchJsonWithTimeout("https://predyktor-public-api.psz3ola4.workers.dev/odds?v="+Date.now(),12000)
-  .catch(error=>{matchLoadError=error;console.error("[PREDYKTOR] odds feed failed:",error);return null;});
- const catalogueApiPromise=fetchJsonWithTimeout("https://predyktor-public-api.psz3ola4.workers.dev/odds/catalogue?v="+Date.now(),15000)
-  .catch(error=>{matchLoadError=error;console.error("[PREDYKTOR] Neon catalogue failed:",error);return null;});
+ // The catalogue is the source of truth for the match list. Bookmaker quotes
+ // are optional enrichment and must never prevent catalogue events from rendering.
+ const cataloguePromise=fetchJsonWithTimeout(
+  "https://predyktor-public-api.psz3ola4.workers.dev/odds/catalogue?v="+Date.now(),15000
+ ).catch(error=>{
+  console.error("[PREDYKTOR] Neon catalogue request failed:",error);
+  return null;
+ });
+ const quotesPromise=fetchJsonWithTimeout(
+  "https://predyktor-public-api.psz3ola4.workers.dev/odds?v="+Date.now(),12000
+ ).catch(error=>{
+  console.warn("[PREDYKTOR] Optional bookmaker quotes unavailable:",error);
+  return null;
+ });
+
  try{
-  const [bf,ef,lv,live,catalogue]=await Promise.all([
+  const [bf,ef,lv,catalogue]=await Promise.all([
    json("betfan-upcoming.json",{events:[]}),
    json("efortuna-upcoming.json",{events:[]}),
    json("lvbet-upcoming.json",{events:[]}),
-   oddsApiPromise,
-   catalogueApiPromise
+   cataloguePromise
   ]);
-  const canonicalEvents=Array.isArray(live?.events)?live.events:[];
-  const providerNames=["betfan","efortuna","lvbet","superbet","betclic","sts"];
-  const hasCanonicalFeed=canonicalEvents.length>0;
-  const providerFeeds=Object.fromEntries(providerNames.map(provider=>[provider,canonicalEvents.flatMap(event=>{
-   const market=event?.bookmakers?.[provider];
-   if(!market||!market.odds)return [];
-   return [{
-    event_id:event.event_id,canonical_event_id:event.event_id,event_start:event.event_start,
-    home_player:event.home_player,away_player:event.away_player,
-    tournament_name:event.tournament_name,competition_label:event.competition_label,
-    tour:event.tour,category_id:event.category_id,category_name:event.category_name,
-    odds:market.odds,updated_at:market.updated_at||null
-   }];
-  })]));
-  S.efortunaUpcoming=hasCanonicalFeed?providerFeeds.efortuna:(Array.isArray(live?.efortuna?.events)?live.efortuna.events:(Array.isArray(ef.events)?ef.events:[]));
-  S.lvbetUpcoming=hasCanonicalFeed?providerFeeds.lvbet:(Array.isArray(live?.lvbet?.events)?live.lvbet.events:(Array.isArray(lv.events)?lv.events:[]));
-  S.superbetUpcoming=hasCanonicalFeed?providerFeeds.superbet:(Array.isArray(live?.superbet?.events)?live.superbet.events:[]);
-  S.stsUpcoming=hasCanonicalFeed?providerFeeds.sts:(Array.isArray(live?.sts?.events)?live.sts.events:[]);
-  S.betclicUpcoming=hasCanonicalFeed?providerFeeds.betclic:(Array.isArray(live?.betclic?.events)?live.betclic.events:[]);
-  const betfanMappings=new Map((Array.isArray(live?.betfan?.events)?live.betfan.events:[])
-   .map(mapping=>[String(mapping.provider_event_id),mapping]));
-  const betfanEvents=(Array.isArray(bf.events)?bf.events:[]).map(event=>{
-   const mapping=betfanMappings.get(String(event.event_id??event.eventId??event.id??""));
-   return mapping?{...event,canonical_event_id:mapping.canonical_event_id,event_start:mapping.event_start||event.event_start}:event;
-  });
+
   const catalogueEvents=Array.isArray(catalogue?.events)?catalogue.events:[];
-  const quoteEventsById=new Map(canonicalEvents.map(event=>[String(event.event_id),event]));
-  const databaseEvents=catalogueEvents.length?catalogueEvents.map(event=>{
-   const quoteEvent=quoteEventsById.get(String(event.event_id));
-   const providers=new Set([...Object.keys(event.bookmakers||{}),...Object.keys(quoteEvent?.bookmakers||{})]);
-   const bookmakers=Object.fromEntries([...providers].map(provider=>[provider,{
-    ...(event.bookmakers?.[provider]||{}),
-    ...(quoteEvent?.bookmakers?.[provider]||{}),
-    markets:event.bookmakers?.[provider]?.markets||[]
-   }]));
-   return {...event,canonical_event_id:event.event_id,
-    participants:Array.isArray(event.participants)&&event.participants.length?event.participants:[event.home_player,event.away_player].filter(Boolean),
-    bookmakers,source:"neondb"};
-  }):hasCanonicalFeed?canonicalEvents.map(event=>({
-   ...event,canonical_event_id:event.event_id,
-   participants:[event.home_player,event.away_player].filter(Boolean),
+  if(!catalogueEvents.length){
+   throw new Error(catalogue?.error||"Neon catalogue returned zero events");
+  }
+
+  // Render the catalogue immediately; a slow /odds route cannot block it.
+  S.databaseUpcoming=catalogueEvents.map(event=>({
+   ...event,
+   canonical_event_id:event.event_id,
+   participants:Array.isArray(event.participants)&&event.participants.length
+    ?event.participants:[event.home_player,event.away_player].filter(Boolean),
+   bookmakers:{...(event.bookmakers||{})},
    source:"neondb"
-  })):buildDatabaseEventFeed(live);
-  S.betfanUpcoming=(hasCanonicalFeed&&providerFeeds.betfan.length?providerFeeds.betfan:betfanEvents).filter(event=>Boolean(classifyTennisTour(event)));
-  S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents));
-  if(!catalogueEvents.length&&!hasCanonicalFeed&&!S.databaseUpcoming.length&&matchLoadError)throw matchLoadError;
+  }));
+  S.betfanUpcoming=(Array.isArray(bf.events)?bf.events:[]).filter(event=>Boolean(classifyTennisTour(event)));
+  S.efortunaUpcoming=Array.isArray(ef.events)?ef.events:[];
+  S.lvbetUpcoming=Array.isArray(lv.events)?lv.events:[];
+
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
   renderCoupon();
   const favoriteCount=$("betfan-favorites-count");
   if(favoriteCount)favoriteCount.textContent=S.favorites.size+" zawodników";
+
+  // Quotes only enrich existing catalogue events. Failure is non-fatal.
+  quotesPromise.then(live=>{
+   if(!live||!Array.isArray(live.events)||!live.events.length)return;
+   const byId=new Map(live.events.map(event=>[String(event.event_id),event]));
+   S.databaseUpcoming=S.databaseUpcoming.map(event=>{
+    const quote=byId.get(String(event.event_id));
+    if(!quote)return event;
+    const providers=new Set([...Object.keys(event.bookmakers||{}),...Object.keys(quote.bookmakers||{})]);
+    const bookmakers=Object.fromEntries([...providers].map(provider=>[provider,{
+     ...(event.bookmakers?.[provider]||{}),
+     ...(quote.bookmakers?.[provider]||{}),
+     markets:event.bookmakers?.[provider]?.markets||[]
+    }]));
+    return {...event,bookmakers};
+   });
+   renderBetfanUpcoming();
+   renderBetfanUpcoming("betfan-value-list");
+   renderBetfanUpcoming("betfan-favorites-list",true);
+  });
  }catch(error){
-  console.error("[PREDYKTOR] Match feed initialization failed:",error);
-  const message="Nie udało się pobrać meczów. Baza danych lub API chwilowo nie odpowiada.";
+  console.error("[PREDYKTOR] Required Neon catalogue failed:",error);
+  const message="Nie udało się pobrać katalogu meczów z NeonDB. Sprawdź połączenie API lub spróbuj ponownie.";
   for(const target of [list,valueList,favouriteList]){
    if(target)target.innerHTML='<div class="empty">'+esc(message)+' <button type="button" class="inline-retry" data-retry-matches>Spróbuj ponownie</button></div>';
   }
   document.querySelectorAll("[data-retry-matches]").forEach(button=>button.addEventListener("click",load,{once:true}));
  }
- // Always render predictions, summary and types, regardless of match-feed status.
  render();
  if(Date.now()-loadingStarted>20000)console.warn("[PREDYKTOR] Load completed after",Date.now()-loadingStarted,"ms");
 }
