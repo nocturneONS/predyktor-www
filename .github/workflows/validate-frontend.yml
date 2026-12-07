@@ -68,7 +68,12 @@ jobs:
           assert "12*60*60*1000" not in app
           assert "const canonicalEvents=Array.isArray(live?.events)?live.events:[]" in app
           assert "const hasCanonicalFeed=canonicalEvents.length>0" in app
-          assert "S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents))" in app
+          assert 'const cataloguePromise=fetchJsonWithTimeout(' in app
+          assert 'const quotesPromise=fetchJsonWithTimeout(' in app
+          assert 'S.databaseUpcoming=catalogueEvents.map(event=>' in app
+          assert 'quotesPromise.then(live=>' in app
+          assert 'source:"neondb"' in app
+          assert 'cataloguePromise' in app
           assert "/odds/catalogue" in app
           assert "function renderCatalogueMarkets(event)" in app
           assert "renderCatalogueMarkets(event)" in app
