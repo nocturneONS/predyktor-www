@@ -228,7 +228,7 @@ function findEventModelPrediction(event){
 function renderEventPrediction(event){
  const prediction=findEventModelPrediction(event)||event;
  const rawA=Number(prediction.model_probability_a),rawB=Number(prediction.model_probability_b);
- if(!Number.isFinite(rawA)||!Number.isFinite(rawB)||rawA<0||rawB<0||rawA+rawB<=0)return '<div class="model-prediction model-prediction-empty" aria-label="Brak predykcji modelu">—</div>';
+ if(prediction.model_probability_a==null||prediction.model_probability_b==null||prediction.model_probability_a===""||prediction.model_probability_b===""||!Number.isFinite(rawA)||!Number.isFinite(rawB)||rawA<0||rawB<0||rawA+rawB<=0)return '<div class="model-prediction model-prediction-empty" aria-label="Brak predykcji modelu">—</div>';
  const total=rawA+rawB,a=rawA/total,b=rawB/total;
  const percentA=Math.round(a*100),percentB=100-percentA;
  const eventPlayers=eventPlayerNames(event).map(value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim());
