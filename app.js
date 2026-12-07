@@ -512,7 +512,7 @@ function selectCatalogueWinnerMarket(book){
 }
 function catalogueWinnerOutcome(event,market,player,playerIndex){
  const outcomes=Array.isArray(market?.outcomes)?market.outcomes:[];
- const normalizeOutcome=value=>String(value??"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/\\s+wygra\\s*$/,"").replace(/\\s+/g," ").trim();
+ const normalizeOutcome=value=>String(value??"").replace(/\s+wygra\s*$/i,"").replace(/\s+/g," ").trim();
  const named=outcomes.find(outcome=>tennisPlayersMatch(player,normalizeOutcome(outcome.name||outcome.label||"")));
  if(named)return named;
  const side=outcomes.find(outcome=>{
