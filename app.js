@@ -10,11 +10,11 @@ function readSessionState(){
   const value=JSON.parse(raw);
   if(!value||typeof value!=="object")return {};
   return {
-   sport:["FOOTBALL","TENNIS","BASKETBALL","HOCKEY","VOLLEYBALL","SNOOKER","CS2"].includes(value.sport)?value.sport:"FOOTBALL",
+   sport:value.version===4&&["FOOTBALL","TENNIS","BASKETBALL","HOCKEY","VOLLEYBALL","SNOOKER","CS2"].includes(value.sport)?value.sport:"TENNIS",
    view:["upcoming","typy"].includes(value.view)?value.view:"upcoming",
    betfanTour:["ALL","ATP","WTA","CHALLENGER"].includes(value.betfanTour)?value.betfanTour:"ALL",
    matchDay:["YESTERDAY","TODAY","TOMORROW"].includes(value.matchDay)?value.matchDay:"TODAY",
-   betfanSegment:value.version===3&&["ALL","VALUE","SPADKI"].includes(value.betfanSegment)?value.betfanSegment:"ALL"
+   betfanSegment:["ALL","VALUE","SPADKI"].includes(value.betfanSegment)?value.betfanSegment:"ALL"
   };
  }catch{return {}}
 }
@@ -22,7 +22,7 @@ const restoredSessionState=readSessionState();
 function persistSessionState(){
  try{
   sessionStorage.setItem(SESSION_STATE_KEY,JSON.stringify({
-   version:3,
+   version:4,
    sport:S.sport,
    view:S.view||"upcoming",
    betfanTour:S.betfanTour,
@@ -31,7 +31,7 @@ function persistSessionState(){
   }));
  }catch(error){console.warn("[PREDYKTOR] Nie udało się zapisać stanu sesji:",error)}
 }
-const S={openMatchMarket:{},betfanUpcoming:[],databaseUpcoming:[],efortunaUpcoming:[],lvbetUpcoming:[],superbetUpcoming:[],stsUpcoming:[],betclicUpcoming:[],favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favorite-players")||"[]")),favoriteMatches:new Set(JSON.parse(localStorage.getItem("predyktor-favorite-matches")||"[]")),favoriteOnly:false,betfanTour:restoredSessionState.betfanTour||"ALL",matchDay:restoredSessionState.matchDay||"TODAY",betfanSegment:restoredSessionState.betfanSegment||"ALL",sport:restoredSessionState.sport||"FOOTBALL",view:restoredSessionState.view||"upcoming",betfanQuery:"",predictions:[],settled:[],stats:null,unsettled:null,strategy:null,tour:"ALL",date:"TODAY",analyticsTour:"overall",q:"",valueOnly:false,edgePlayer:"hades",predictionSort:null,openMatchId:null,openMatchTab:"h2h",coupon:JSON.parse(localStorage.getItem("predyktor-coupon-v1")||"[]"),couponStake:10};
+const S={openMatchMarket:{},betfanUpcoming:[],databaseUpcoming:[],efortunaUpcoming:[],lvbetUpcoming:[],superbetUpcoming:[],stsUpcoming:[],betclicUpcoming:[],favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favorite-players")||"[]")),favoriteMatches:new Set(JSON.parse(localStorage.getItem("predyktor-favorite-matches")||"[]")),favoriteOnly:false,betfanTour:restoredSessionState.betfanTour||"ALL",matchDay:restoredSessionState.matchDay||"TODAY",betfanSegment:restoredSessionState.betfanSegment||"ALL",sport:restoredSessionState.sport||"TENNIS",view:restoredSessionState.view||"upcoming",betfanQuery:"",predictions:[],settled:[],stats:null,unsettled:null,strategy:null,tour:"ALL",date:"TODAY",analyticsTour:"overall",q:"",valueOnly:false,edgePlayer:"hades",predictionSort:null,openMatchId:null,openMatchTab:"h2h",coupon:JSON.parse(localStorage.getItem("predyktor-coupon-v1")||"[]"),couponStake:10};
 const $=id=>document.getElementById(id);
 const n=v=>v==null||v===""?null:Number(v);
 const pct=v=>v==null||!Number.isFinite(Number(v))?"—":(Number(v)*100).toFixed(1)+"%";
