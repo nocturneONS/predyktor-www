@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-06T14:18:47.638630+00:00",
-  "total_predictions": 41,
-  "pending_count": 41,
+  "generated_at": "2026-12-07T06:30:20.719561+00:00",
+  "total_predictions": 70,
+  "pending_count": 70,
   "overall": {
     "settled": 0,
     "model_correct": 0,
