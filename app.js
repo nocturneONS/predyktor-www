@@ -493,9 +493,9 @@ function detailMarketCategory(name){
  if(/dokladny wynik|wynik w setach|correct score|set score/.test(value))return "set-score";
  if(/liczba setow|suma setow|total sets|sets total|number of sets|set handicap/.test(value))return "sets";
  if(/gemy zawodnika|gemow zawodnika|player.*games|games.*player/.test(value))return "player-games";
+ if(/(?:^|\s)[a-z]+(?:\s+[a-z]+){0,2}\s+(?:suma|liczba)\s+gemow/.test(value))return "player-games";
  if(/(?:^|\s)(?:mecz\s*[-:]\s*)?(?:laczna\s+liczba\s+gemow|liczba\s+gemow|suma\s+gemow|total\s+games|games\s+total|number\s+of\s+games|match\s+games)(?:\s|$)/.test(value))return "games";
  if(/zwyciezca meczu|wynik meczu|match winner|match result|winner/.test(value))return "winner";
- if(/(?:^|\s)[a-z]+(?:\s+[a-z]+){0,2}\s+(?:suma|liczba)\s+gemow/.test(value))return "player-games";
  return "other";
 }
 function detailMarketGroups(event){
