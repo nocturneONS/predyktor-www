@@ -108,6 +108,7 @@ jobs:
           assert "create-identity-player" in admin_js
           assert "/create-player" in admin_js
           assert 'p.match_type!=="stored"' in admin_js
+          assert 'p.match_type==="provider-id"' in admin_js
           assert "auth-open-button" in index
           assert "auth-dialog" in index
           assert "auth.js?v=guest-topbar-20261207-01" in index
