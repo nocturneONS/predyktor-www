@@ -1327,3 +1327,10 @@ body .sport-sidebar .sidebar-label {
   body:not(.tennis-sidebar-open) .sport-sidebar .sport-link,
   body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link { min-height:42px!important;padding:5px 8px!important;font-size:12px!important; }
 }
+
+
+/* Temporarily hide the large match-centre welcome banner until further notice.
+   Keep the markup and design intact so it can be restored by removing this rule. */
+body .welcome-hero {
+  display: none !important;
+}
