@@ -488,19 +488,21 @@ function renderCatalogueMarkets(event){
 }
 
 function detailMarketCategory(name){
- const value=String(name??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL");
+ const value=String(name??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[–—]/g,"-");
  if(/zwyciezca seta|set winner|winner of set/.test(value))return "set-winner";
  if(/dokladny wynik|wynik w setach|correct score|set score/.test(value))return "set-score";
  if(/liczba setow|suma setow|total sets|sets total|number of sets|set handicap/.test(value))return "sets";
  if(/gemy zawodnika|gemow zawodnika|player.*games|games.*player/.test(value))return "player-games";
- if(/liczba gemow|suma gemow|total games|games total|number of games|match games/.test(value))return "games";
+ if(/(?:^|\s)(?:mecz\s*[-:]\s*)?(?:laczna\s+liczba\s+gemow|liczba\s+gemow|suma\s+gemow|total\s+games|games\s+total|number\s+of\s+games|match\s+games)(?:\s|$)/.test(value))return "games";
  if(/zwyciezca meczu|wynik meczu|match winner|match result|winner/.test(value))return "winner";
+ if(/(?:^|\s)[a-z]+(?:\s+[a-z]+){0,2}\s+(?:suma|liczba)\s+gemow/.test(value))return "player-games";
  return "other";
 }
 function detailMarketGroups(event){
  const labels={sets:"Liczba setów",games:"Liczba gemów","player-games":"Gemy zawodników","set-score":"Wynik w setach","set-winner":"Zwycięzca seta",winner:"Zwycięzca meczu",other:"Pozostałe rynki"};
  const groups=new Map();
  const normalize=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL");
+ const canonicalScore=value=>{const match=String(value??"").match(/(?:^|\D)([0-2])\s*[-:–]\s*([0-2])(?:$|\D)/);return match?match[1]+"-"+match[2]:null;};
  for(const [provider,book] of Object.entries(event.bookmakers||{})){
   if(!Array.isArray(book?.markets))continue;
   for(const market of book.markets){
@@ -509,8 +511,22 @@ function detailMarketGroups(event){
    const spec=market.specifiers||{};
    const name=String(market.name||market.label||"Rynek");
    const key=detailMarketCategory(name);
+   if(key==="other"||key==="player-games")continue;
    let line=spec.line??spec.total??spec.special_bet_value??spec.line_value??spec.line_label??null;
    if(line==null){const match=name.match(/[·:]\s*(\d+(?:[.,]\d+)?)/);if(match)line=match[1].replace(",",".");}
+   if(key==="set-score"){
+    for(const outcome of outcomes){
+     const score=canonicalScore(outcome.name||outcome.label);
+     if(!score)continue;
+     if(!groups.has(key))groups.set(key,{key,label:labels[key],lines:new Map()});
+     const group=groups.get(key);
+     if(!group.lines.has(score))group.lines.set(score,{key:score,label:score,providers:new Map()});
+     const lineGroup=group.lines.get(score);
+     if(!lineGroup.providers.has(provider))lineGroup.providers.set(provider,{provider,outcomes:[],marketName:name});
+     lineGroup.providers.get(provider).outcomes.push({name:score,kind:"score",odds:Number(outcome.odds)});
+    }
+    continue;
+   }
    const lineKey=line!=null&&String(line).trim()?String(line).replace(",","."):"all";
    if(!groups.has(key))groups.set(key,{key,label:labels[key],lines:new Map()});
    const group=groups.get(key);
@@ -528,7 +544,7 @@ function detailMarketGroups(event){
    }
   }
  }
- return ["sets","games","player-games","set-score","set-winner","winner","other"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:Number(a.key)-Number(b.key))}));
+ return ["sets","games","set-score","set-winner","winner","other"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:(/^\d/.test(a.key)&&/^\d/.test(b.key)?Number(a.key)-Number(b.key):a.key.localeCompare(b.key,"pl")))}));
 }
 function renderMarketGroup(group,lineKey){
  if(!group)return '<div class="detail-market-empty">Brak dostępnych rynków w tej kategorii.</div>';
@@ -536,14 +552,16 @@ function renderMarketGroup(group,lineKey){
  if(!line)return '<div class="detail-market-empty">Brak dostępnych kursów dla tej linii.</div>';
  const logos={betfan:"betfan.webp",efortuna:"fortuna.webp",lvbet:"lvbet.webp",superbet:"superbet.webp",betclic:"betclic.webp",sts:"sts.webp"};
  const labels={betfan:"BETFAN",efortuna:"eFortuna",lvbet:"LVBet",superbet:"Superbet",betclic:"Betclic",sts:"STS"};
- const isTotal=["sets","games","player-games"].includes(group.key);
+ const isTotal=["sets","games"].includes(group.key);
+ const isScore=group.key==="set-score";
  const rows=[...line.providers.values()];
  if(!rows.length)return '<div class="detail-market-empty">Brak dostępnych kursów dla tej linii.</div>';
  return '<div class="detail-market-results">'+rows.map(market=>{
   let under=market.outcomes.find(item=>item.kind==="under"),over=market.outcomes.find(item=>item.kind==="over");
-  if(!under&&!over&&market.outcomes.length>=2){under=market.outcomes[0];over=market.outcomes[1];}
+  if(!under&&!over&&!isScore&&market.outcomes.length>=2){under=market.outcomes[0];over=market.outcomes[1];}
   const cell=(item,label)=>'<div class="detail-market-price"><span>'+esc(isTotal?label:(item?.name||label))+'</span><strong>'+(item?Number(item.odds).toFixed(2):"—")+'</strong></div>';
-  return '<section class="detail-market-book detail-market-provider-row"><div class="detail-market-provider-logo"><img src="assets/'+(logos[market.provider]||"")+'" alt="'+esc(labels[market.provider]||market.provider)+'" loading="lazy"></div><div class="detail-market-provider-prices">'+cell(under,isTotal?"Under":"1") + cell(over,isTotal?"Over":"2")+'</div></section>';
+  const prices=isScore?'<div class="detail-market-provider-prices detail-market-score-price">'+cell(market.outcomes[0],line.label)+'</div>':'<div class="detail-market-provider-prices">'+cell(under,isTotal?"Under":"1") + cell(over,isTotal?"Over":"2")+'</div>';
+  return '<section class="detail-market-book detail-market-provider-row"><div class="detail-market-provider-logo"><img src="assets/'+(logos[market.provider]||"")+'" alt="'+esc(labels[market.provider]||market.provider)+'" loading="lazy"></div>'+prices+'</section>';
  }).join("")+'</div>';
 }
 function renderModelGauge(event){
