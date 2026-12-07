@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#101827">
+<title>PREDYKTOR — Admin</title>
+<link rel="stylesheet" href="admin.css?v=20261207-01">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="admin.js?v=20261207-01"></script>
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="sidebar">
+    <a class="brand" href="./"><span class="brand-mark">P</span><span><b>PREDYKTOR</b><small>ADMIN CONSOLE</small></span></a>
+    <div class="sidebar-caption">ZARZĄDZANIE</div>
+    <nav id="admin-nav">
+      <button class="nav-item active" data-view="overview"><span>◫</span> Przegląd</button>
+      <button class="nav-item" data-view="players"><span>♙</span> Zawodnicy <i id="players-count">—</i></button>
+      <button class="nav-item" data-view="events"><span>⇄</span> Dopasowanie meczów</button>
+      <button class="nav-item" data-view="csv"><span>▤</span> Import CSV</button>
+      <button class="nav-item" data-view="picks"><span>⌁</span> Statystyki typów</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <span class="connection-dot"></span><span id="connection-label">Sprawdzanie połączenia</span>
+      <a href="./">← Powrót do PREDYKTOR</a>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">PREDYKTOR / CONTROL CENTER</div><h1 id="page-title">Przegląd</h1></div>
+      <div class="top-actions"><span id="admin-email">Niezalogowano</span><button id="refresh-button" class="button secondary" type="button">Odśwież</button><button id="logout-button" class="button ghost" type="button" hidden>Wyloguj</button></div>
+    </header>
+    <section id="login-panel" class="panel login-panel">
+      <div class="panel-kicker">STREFA ADMINISTRATORA</div><h2>Zaloguj się do panelu</h2>
+      <p>Panel jest dostępny wyłącznie dla kont z rolą administratora PREDYKTOR.</p>
+      <form id="login-form"><label>E-mail<input id="login-email" type="email" autocomplete="username" required></label><label>Hasło<input id="login-password" type="password" autocomplete="current-password" required></label><button class="button primary" type="submit">Zaloguj się</button><p id="login-error" class="error" role="alert"></p></form>
+    </section>
+    <div id="admin-content" hidden>
+      <section class="view active" id="view-overview">
+        <div class="section-intro"><div><h2>Stan systemu</h2><p>Najważniejsze kolejki i jakość danych w bazie produkcyjnej.</p></div><span class="updated" id="last-updated">—</span></div>
+        <div class="metric-grid" id="metrics"></div>
+        <div class="panel"><div class="panel-head"><div><h3>Ostatnie decyzje</h3><p>Historia operacji administratorów</p></div></div><div id="audit-list" class="empty-state">Brak danych historii.</div></div>
+      </section>
+      <section class="view" id="view-players">
+        <div class="section-intro"><div><h2>Weryfikacja tożsamości zawodników</h2><p>Zatwierdzenie zapisuje alias i — jeśli istnieje — identyfikator zawodnika u dostawcy.</p></div><select id="identity-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
+        <div id="identity-list" class="stack-list"></div>
+      </section>
+      <section class="view" id="view-events">
+        <div class="section-intro"><div><h2>Niedopasowane i podejrzane mecze</h2><p>System pokazuje pary zawodników występujące w wielu rekordach. To propozycje do kontroli, nie automatyczne scalenia.</p></div><span class="pill warning">Scalanie ręczne — zabezpieczone</span></div>
+        <div id="event-list" class="stack-list"></div>
+      </section>
+      <section class="view" id="view-csv">
+        <div class="section-intro"><div><h2>Import danych CSV</h2><p>Plik trafia do stagingu. Każdy rekord przechodzi walidację i wymaga decyzji administratora.</p></div></div>
+        <div class="csv-layout">
+          <div class="panel upload-panel"><div class="panel-kicker">NOWY IMPORT</div><h3>Dodaj archiwum</h3>
+            <form id="csv-form"><label>Źródło danych<select id="csv-tour" class="select"><option>ATP</option><option>WTA</option><option>CHALLENGER</option><option>QUALIFY</option><option>WTA125</option></select></label>
+              <label>Plik CSV<input id="csv-file" type="file" accept=".csv,text/csv" required></label>
+              <p class="hint">Oryginalny plik pozostaje niezmieniony. Obsługiwane są rekordy z nagłówkami zgodnymi z archiwum tenisowym.</p>
+              <button class="button primary" id="csv-upload" type="submit">Waliduj i dodaj do kolejki</button><p id="csv-message" class="message" aria-live="polite"></p>
+            </form>
+          </div>
+          <div class="panel"><div class="panel-head"><div><h3>Historia importów</h3><p>Wersjonowane paczki danych</p></div></div><div id="csv-batches" class="table-wrap"></div></div>
+        </div>
+        <div class="panel" id="csv-review-panel" hidden><div class="panel-head"><div><h3>Rekordy do zatwierdzenia</h3><p id="csv-review-subtitle"></p></div><div class="review-actions"><button id="reject-csv-batch" class="button secondary" type="button" hidden>Odrzuć paczkę</button><button id="approve-csv-batch" class="button primary" type="button" hidden>Zatwierdź paczkę</button><button id="close-csv-review" class="button ghost" type="button">Zamknij</button></div></div><div id="csv-rows" class="table-wrap"></div></div>
+      </section>
+      <section class="view" id="view-picks">
+        <div class="section-intro"><div><h2>Statystyki typów</h2><p>Rozliczone predykcje według rodzaju wyniku i skuteczności modelu.</p></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Skuteczność według typu</h3><p>Liczby pochodzą z rozliczonych predykcji.</p></div></div><div id="pick-stats" class="table-wrap"></div></div>
+      </section>
+    </div>
+    <div id="global-message" class="toast" role="status" hidden></div>
+  </main>
+</div>
+</body></html>

@@ -5,6 +5,9 @@ on:
     paths:
       - "app.js"
       - "auth.js"
+      - "admin.html"
+      - "admin.js"
+      - "admin.css"
       - "index.html"
       - "styles.css"
       - "assets/**"
@@ -34,6 +37,8 @@ jobs:
         run: node --check app.js
       - name: Check authentication JavaScript syntax
         run: node --check auth.js
+      - name: Check admin JavaScript syntax
+        run: node --check admin.js
       - name: Validate active bookmaker wiring
         run: |
           python3 - <<'PY'
@@ -89,7 +94,7 @@ jobs:
           assert Path("assets/betclic.webp").is_file()
           assert "auth-open-button" in index
           assert "auth-dialog" in index
-          assert "auth.js?v=account-role-20261206-01" in index
+          assert "auth.js?v=guest-topbar-20261207-01" in index
           assert "auth-account-role" in index
           assert "USER_API_URL" in Path("auth.js").read_text()
           assert "createClient" in Path("auth.js").read_text()
