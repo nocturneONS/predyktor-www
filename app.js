@@ -205,6 +205,44 @@ function classifyTennisTour(event){
  if(/^atp( |$)/.test(tournament)||label==="atp")return "ATP";
  return null;
 }
+
+function findEventModelPrediction(event){
+ const normalize=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
+ const players=eventPlayerNames(event).map(normalize);
+ const eventIds=[event.betfan_event_id,event.provider_event_id,event.event_id,event.eventId,event.id].filter(value=>value!=null).map(String);
+ const byId=S.predictions.find(item=>[item.betfan_event_id,item.provider_match_id,item.id].some(value=>value!=null&&eventIds.includes(String(value))));
+ if(byId)return byId;
+ if(players.length!==2||!players[0]||!players[1])return null;
+ const start=new Date(event.event_start||event.start_at||event.kickoff_utc||0).getTime();
+ if(!Number.isFinite(start))return null;
+ const eventTour=classifyTennisTour(event);
+ return S.predictions.find(item=>{
+  const pair=[normalize(item.player_a),normalize(item.player_b)];
+  if(!((players[0]===pair[0]&&players[1]===pair[1])||(players[0]===pair[1]&&players[1]===pair[0])))return false;
+  const predictedStart=new Date(item.kickoff_utc||0).getTime();
+  if(!Number.isFinite(predictedStart)||Math.abs(predictedStart-start)>90*60*1000)return false;
+  const predictionTour=String(item.tour||"").toUpperCase();
+  return !eventTour||predictionTour===eventTour||(eventTour==="WTA"&&predictionTour==="WTA_125");
+ })||null;
+}
+function renderEventPrediction(event){
+ const prediction=findEventModelPrediction(event)||event;
+ const rawA=Number(prediction.model_probability_a),rawB=Number(prediction.model_probability_b);
+ if(!Number.isFinite(rawA)||!Number.isFinite(rawB)||rawA<0||rawB<0||rawA+rawB<=0)return '<div class="model-prediction model-prediction-empty" aria-label="Brak predykcji modelu">—</div>';
+ const total=rawA+rawB,a=rawA/total,b=rawB/total;
+ const percentA=Math.round(a*100),percentB=100-percentA;
+ const eventPlayers=eventPlayerNames(event).map(value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim());
+ const predictionA=String(prediction.player_a??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
+ const predictionB=String(prediction.player_b??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
+ const reversed=eventPlayers[0]===predictionB&&eventPlayers[1]===predictionA;
+ const first=reversed?percentB:percentA,second=100-first;
+ return '<div class="model-prediction" aria-label="Predykcja modelu: '+first+'% do '+second+'%"><div class="model-prediction-bar"><span class="model-prediction-a" style="width:'+first+'%"></span><span class="model-prediction-b" style="width:'+second+'%"></span></div><div class="model-prediction-values"><b>'+first+'%</b><b>'+second+'%</b></div></div>';
+}
+function getOddsDropAggregate(event,side){
+ const drops=ODDS_DROP_PROVIDERS.map(provider=>calculateOddsMovement(event?.bookmakers?.[provider]?.odds?.[side])).filter(movement=>movement&&movement.percent<=-5);
+ return drops.length>=3?drops.reduce((total,movement)=>total+movement.percent,0):null;
+}
+
 function isModelSelectedEvent(event){
  const predictions=S.predictions.filter(item=>!item.status||item.status==="pending");
  const eventIds=[event.betfan_event_id,event.provider_event_id,event.event_id,event.eventId,event.id].filter(value=>value!=null).map(String);
@@ -581,11 +619,11 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   const dropSignal=S.betfanSegment==="SPADKI"?getOddsDropSignals(e)[0]:null;
   const top=dropSignal?(bookies.find(item=>item.provider===dropSignal.provider)||bookies[0]):bookies[0];
   const rest=S.betfanSegment==="SPADKI"?bookies:bookies.filter(item=>item!==top);
-  const dropBadge=dropSignal?'<span class="odds-drop-badge" title="Największy spadek kursu u '+esc(ODDS_DROP_PROVIDER_LABELS[dropSignal.provider]||dropSignal.provider)+'"><b>'+esc(dropSignal.side==="1"?a:b)+'</b><strong>−'+Math.abs(dropSignal.percent).toFixed(1)+'%</strong></span>':"";
-  const playersMarkup='<div class="betfan-event-players betfan-event-players-inline'+(dropSignal?" betfan-event-players-with-drop":"")+'"><div class="betfan-event-player-names"><b>'+esc(a)+'</b><span class="betfan-player-vs">vs.</span><span>'+esc(b)+'</span></div>'+dropBadge+'</div>';
+  const playersMarkup='<div class="betfan-event-players betfan-event-players-inline"><div class="betfan-event-player-names"><b>'+esc(a)+'</b><span class="betfan-player-vs">vs.</span><span>'+esc(b)+'</span></div></div>';
+  const predictionMarkup=S.betfanSegment==="SPADKI"?'<div class="model-prediction model-prediction-drop" aria-label="Suma spadków kursów"><b>'+(getOddsDropAggregate(e,dropSignal?.side)==null?"—":"−"+Math.abs(getOddsDropAggregate(e,dropSignal.side)).toFixed(1)+"%")+'</b></div>':renderEventPrediction(e);
   const detailsToggle='<button class="betfan-details-toggle" type="button" data-match-details-toggle="'+esc(id)+'" aria-expanded="'+String(S.openMatchId===id)+'" aria-controls="betfan-details-'+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(id)+'" aria-label="Rozwiń szczegóły meczu '+esc(a)+' – '+esc(b)+'">⌄</button>';
   const rowClass="betfan-event-row"+(dropSignal?" betfan-event-row-spadki":"");
-  return '<div class="betfan-match-group"><article class="'+rowClass+'"><button class="betfan-match-favorite-toggle'+(active?" is-favorite":"")+'" type="button" data-match-favorite-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+(active?"★":"☆")+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time><span class="betfan-event-tournament" title="'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).tour+' '+tournamentLabel(e,bookies.map(item=>item.providerEvent)).detail+(tournamentLabel(e,bookies.map(item=>item.providerEvent)).qualification?", kwalifikacje":""))+'"><strong class="betfan-event-tournament-category">'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).tour)+'</strong><span class="betfan-event-tournament-detail">'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).detail+(tournamentLabel(e,bookies.map(item=>item.providerEvent)).qualification?", kwalifikacje":""))+'</span></span>'+playersMarkup+top.html+detailsToggle+'</article>'+renderUpcomingMatchDetails(e,id,rest,targetId)+'</div>';
+  return '<div class="betfan-match-group"><article class="'+rowClass+'"><button class="betfan-match-favorite-toggle'+(active?" is-favorite":"")+'" type="button" data-match-favorite-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+(active?"★":"☆")+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time><span class="betfan-event-tournament" title="'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).tour+' '+tournamentLabel(e,bookies.map(item=>item.providerEvent)).detail+(tournamentLabel(e,bookies.map(item=>item.providerEvent)).qualification?", kwalifikacje":""))+'"><strong class="betfan-event-tournament-category">'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).tour)+'</strong><span class="betfan-event-tournament-detail">'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).detail+(tournamentLabel(e,bookies.map(item=>item.providerEvent)).qualification?", kwalifikacje":""))+'</span></span>'+playersMarkup+predictionMarkup+top.html+detailsToggle+'</article>'+renderUpcomingMatchDetails(e,id,rest,targetId)+'</div>';
  }).join("");
  root.innerHTML='<section class="betfan-tournament"><div class="betfan-tournament-content">'+matchRows+'</div></section>';
  root.querySelectorAll("[data-match-details-toggle]").forEach(button=>button.addEventListener("click",()=>{
