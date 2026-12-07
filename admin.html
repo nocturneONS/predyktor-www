@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#101827">
 <title>PREDYKTOR — Admin</title>
-<link rel="stylesheet" href="admin.css?v=20261207-01">
+<link rel="stylesheet" href="admin.css?v=20261207-02">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="admin.js?v=20261207-01"></script>
+<script defer src="admin.js?v=20261207-02"></script>
 </head>
 <body>
 <div class="admin-shell">
@@ -19,7 +19,7 @@
       <button class="nav-item active" data-view="overview"><span>◫</span> Przegląd</button>
       <button class="nav-item" data-view="players"><span>♙</span> Zawodnicy <i id="players-count">—</i></button>
       <button class="nav-item" data-view="events"><span>⇄</span> Dopasowanie meczów</button>
-      <button class="nav-item" data-view="csv"><span>▤</span> Import CSV</button>
+      <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie CSV <i id="archive-review-count">—</i></button>
       <button class="nav-item" data-view="picks"><span>⌁</span> Statystyki typów</button>
     </nav>
     <div class="sidebar-bottom">
@@ -52,18 +52,8 @@
         <div id="event-list" class="stack-list"></div>
       </section>
       <section class="view" id="view-csv">
-        <div class="section-intro"><div><h2>Import danych CSV</h2><p>Plik trafia do stagingu. Każdy rekord przechodzi walidację i wymaga decyzji administratora.</p></div></div>
-        <div class="csv-layout">
-          <div class="panel upload-panel"><div class="panel-kicker">NOWY IMPORT</div><h3>Dodaj archiwum</h3>
-            <form id="csv-form"><label>Źródło danych<select id="csv-tour" class="select"><option>ATP</option><option>WTA</option><option>CHALLENGER</option><option>QUALIFY</option><option>WTA125</option></select></label>
-              <label>Plik CSV<input id="csv-file" type="file" accept=".csv,text/csv" required></label>
-              <p class="hint">Oryginalny plik pozostaje niezmieniony. Obsługiwane są rekordy z nagłówkami zgodnymi z archiwum tenisowym.</p>
-              <button class="button primary" id="csv-upload" type="submit">Waliduj i dodaj do kolejki</button><p id="csv-message" class="message" aria-live="polite"></p>
-            </form>
-          </div>
-          <div class="panel"><div class="panel-head"><div><h3>Historia importów</h3><p>Wersjonowane paczki danych</p></div></div><div id="csv-batches" class="table-wrap"></div></div>
-        </div>
-        <div class="panel" id="csv-review-panel" hidden><div class="panel-head"><div><h3>Rekordy do zatwierdzenia</h3><p id="csv-review-subtitle"></p></div><div class="review-actions"><button id="reject-csv-batch" class="button secondary" type="button" hidden>Odrzuć paczkę</button><button id="approve-csv-batch" class="button primary" type="button" hidden>Zatwierdź paczkę</button><button id="close-csv-review" class="button ghost" type="button">Zamknij</button></div></div><div id="csv-rows" class="table-wrap"></div></div>
+        <div class="section-intro"><div><h2>Niedopasowani zawodnicy z archiwum CSV</h2><p>Ta kolejka jest zasilana automatycznie przez workflow predykcyjny. Zatwierdzenie zapisuje identyfikator z archiwum, który będzie użyty przy następnym przebiegu.</p></div><select id="archive-review-status" class="select"><option value="pending">Oczekujące</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="deferred">Odłożone</option></select></div>
+        <div id="archive-review-list" class="stack-list"><div class="empty-state">Ładowanie kolejki…</div></div>
       </section>
       <section class="view" id="view-picks">
         <div class="section-intro"><div><h2>Statystyki typów</h2><p>Rozliczone predykcje według rodzaju wyniku i skuteczności modelu.</p></div></div>
