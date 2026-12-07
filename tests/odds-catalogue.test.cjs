@@ -8,7 +8,7 @@ const vm = require("node:vm");
 function loadCatalogueRenderer() {
   let source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
   source = source.replace(/\nload\(\);\s*window\.setInterval\([\s\S]*?\);\s*$/, "\n");
-  source += "\nglobalThis.__catalogueHelpers = { renderCatalogueMarkets, selectCatalogueWinnerMarket, catalogueWinnerOutcome, detailMarketGroups };";
+  source += "\nglobalThis.__catalogueHelpers = { renderCatalogueMarkets, selectCatalogueWinnerMarket, catalogueWinnerOutcome, detailMarketGroups, renderMarketGroup };";
   const document = {
     documentElement: { dataset: {} },
     body: { classList: { add: () => {}, remove: () => {}, toggle: () => {} } },
@@ -25,11 +25,11 @@ function loadCatalogueRenderer() {
     console, Intl, Date, Set, Map, Object, Array, String, Number, Math,
   };
   vm.runInNewContext(source, context, { filename: "app.js" });
-  return context.__catalogueHelpers.renderCatalogueMarkets;
+  return context.__catalogueHelpers;
 }
 
 test("catalogue panel renders approved markets independently for each bookmaker", () => {
-  const render = loadCatalogueRenderer();
+  const render = loadCatalogueRenderer().renderCatalogueMarkets;
   const html = render({
     bookmakers: {
       betfan: { markets: [{
@@ -117,3 +117,41 @@ test("winner outcome values map to the corresponding event participant", () => {
   assert.match(source, /function renderCatalogueWinnerOdd\(/);
   assert.match(source, /catalogueWinnerOutcome\(e,catalogueMarket,player,index\)/);
 });
+
+
+test("canonical market kinds map to the four visible detail tabs", () => {
+  const { detailMarketGroups } = loadCatalogueRenderer();
+  const event = { participants: ["Player A", "Player B"], bookmakers: {
+    betclic: { markets: [
+      { id: "mw", kind: "match_winner", name: "Zwycięzca meczu", outcomes: [{ name: "Player A", odds: 1.5 }, { name: "Player B", odds: 2.5 }] },
+      { id: "ts", kind: "total_sets", name: "Set market", specifiers: { line: "2.5" }, outcomes: [{ name: "Over", odds: 2.1 }, { name: "Under", odds: 1.7 }] },
+      { id: "tg", kind: "total_games", name: "Games market", specifiers: { line: "22.5" }, outcomes: [{ name: "Over 22.5", odds: 1.9 }, { name: "Under 22.5", odds: 1.9 }] },
+      { id: "cs", kind: "correct_score", name: "Score market", outcomes: [{ name: "2 - 0", odds: 2.2 }, { name: "2 - 1", odds: 3.2 }] },
+      { id: "pt", kind: "total_games", source_market_kind: "player_total", name: "Player games", specifiers: { line: "5.5", player: "Player A" }, outcomes: [{ name: "Over", odds: 1.9 }, { name: "Under", odds: 1.9 }] }
+    ]}
+  }};
+  const keys = detailMarketGroups(event).map(group => group.key);
+  assert.deepEqual(keys, ["winner", "sets", "games", "set-score"]);
+});
+
+test("winner outcomes are aligned to canonical participant order, not provider outcome order", () => {
+  const { catalogueWinnerOutcome } = loadCatalogueRenderer();
+  const event = { home_player: "Player A", away_player: "Player B", participants: ["Player A", "Player B"] };
+  const market = { outcomes: [{ name: "2", odds: 2.4 }, { name: "1", odds: 1.6 }] };
+  assert.equal(catalogueWinnerOutcome(event, market, "Player A", 0).odds, 1.6);
+  assert.equal(catalogueWinnerOutcome(event, market, "Player B", 1).odds, 2.4);
+});
+
+test("winner details show canonical player labels and mapped odds", () => {
+  const { detailMarketGroups, renderMarketGroup } = loadCatalogueRenderer();
+  const event = { home_player: "Player A", away_player: "Player B", participants: ["Player A", "Player B"], bookmakers: {
+    sts: { markets: [{ kind: "match_winner", name: "Zwycięzca meczu", outcomes: [{ name: "2", odds: 2.4 }, { name: "1", odds: 1.6 }] }] }
+  }};
+  const group = detailMarketGroups(event).find(item => item.key === "winner");
+  const html = renderMarketGroup(group, "all", event);
+  assert.match(html, /Player A/);
+  assert.match(html, /Player B/);
+  assert.match(html, /1\.60/);
+  assert.match(html, /2\.40/);
+});
+
