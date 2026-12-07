@@ -488,38 +488,81 @@ function renderCatalogueMarkets(event){
 }
 
 function detailMarketCategory(name){
- const value=String(name??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL");
+ const value=String(name??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[–—]/g,"-");
  if(/zwyciezca seta|set winner|winner of set/.test(value))return "set-winner";
  if(/dokladny wynik|wynik w setach|correct score|set score/.test(value))return "set-score";
  if(/liczba setow|suma setow|total sets|sets total|number of sets|set handicap/.test(value))return "sets";
  if(/gemy zawodnika|gemow zawodnika|player.*games|games.*player/.test(value))return "player-games";
- if(/liczba gemow|suma gemow|total games|games total|number of games|match games/.test(value))return "games";
+ if(/(?:^|\s)[a-z]+(?:\s+[a-z]+){0,2}\s+(?:suma|liczba)\s+gemow/.test(value))return "player-games";
+ if(/(?:^|\s)(?:mecz\s*[-:]\s*)?(?:laczna\s+liczba\s+gemow|liczba\s+gemow|suma\s+gemow|total\s+games|games\s+total|number\s+of\s+games|match\s+games)(?:\s|$)/.test(value))return "games";
  if(/zwyciezca meczu|wynik meczu|match winner|match result|winner/.test(value))return "winner";
  return "other";
 }
 function detailMarketGroups(event){
  const labels={sets:"Liczba setów",games:"Liczba gemów","player-games":"Gemy zawodników","set-score":"Wynik w setach","set-winner":"Zwycięzca seta",winner:"Zwycięzca meczu",other:"Pozostałe rynki"};
  const groups=new Map();
+ const normalize=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL");
+ const canonicalScore=value=>{const match=String(value??"").match(/(?:^|\D)([0-2])\s*[-:–]\s*([0-2])(?:$|\D)/);return match?match[1]+"-"+match[2]:null;};
  for(const [provider,book] of Object.entries(event.bookmakers||{})){
   if(!Array.isArray(book?.markets))continue;
   for(const market of book.markets){
    const outcomes=(Array.isArray(market.outcomes)?market.outcomes:[]).filter(outcome=>Number.isFinite(Number(outcome.odds))&&Number(outcome.odds)>1);
    if(!outcomes.length)continue;
    const spec=market.specifiers||{};
-   const line=spec.line??spec.total??spec.special_bet_value??spec.line_value??spec.line_label??null;
    const name=String(market.name||market.label||"Rynek");
-   const title=name+(line!=null&&String(line).trim()?" · "+String(line):"");
    const key=detailMarketCategory(name);
-   if(!groups.has(key))groups.set(key,{key,label:labels[key],markets:[]});
-   groups.get(key).markets.push({provider,title,outcomes});
+   if(key==="other"||key==="player-games")continue;
+   let line=spec.line??spec.total??spec.special_bet_value??spec.line_value??spec.line_label??null;
+   if(line==null){const match=name.match(/[·:]\s*(\d+(?:[.,]\d+)?)/);if(match)line=match[1].replace(",",".");}
+   if(key==="set-score"){
+    for(const outcome of outcomes){
+     const score=canonicalScore(outcome.name||outcome.label);
+     if(!score)continue;
+     if(!groups.has(key))groups.set(key,{key,label:labels[key],lines:new Map()});
+     const group=groups.get(key);
+     if(!group.lines.has(score))group.lines.set(score,{key:score,label:score,providers:new Map()});
+     const lineGroup=group.lines.get(score);
+     if(!lineGroup.providers.has(provider))lineGroup.providers.set(provider,{provider,outcomes:[],marketName:name});
+     lineGroup.providers.get(provider).outcomes.push({name:score,kind:"score",odds:Number(outcome.odds)});
+    }
+    continue;
+   }
+   const lineKey=line!=null&&String(line).trim()?String(line).replace(",","."):"all";
+   if(!groups.has(key))groups.set(key,{key,label:labels[key],lines:new Map()});
+   const group=groups.get(key);
+   if(!group.lines.has(lineKey))group.lines.set(lineKey,{key:lineKey,label:lineKey==="all"?"":lineKey,providers:new Map()});
+   const lineGroup=group.lines.get(lineKey);
+   if(!lineGroup.providers.has(provider))lineGroup.providers.set(provider,{provider,outcomes:[],marketName:name});
+   const providerMarket=lineGroup.providers.get(provider);
+   for(const outcome of outcomes){
+    const outcomeName=String(outcome.name||outcome.label||"");
+    const side=normalize(outcomeName);
+    const kind=/\b(under|below|less|ponizej|mniej)\b/.test(side)?"under":/\b(over|above|more|powyzej|wiecej)\b/.test(side)?"over":null;
+    const existing=providerMarket.outcomes.find(item=>item.kind===kind&&kind);
+    if(existing){if(Number(outcome.odds)>1)existing.odds=Number(outcome.odds);}
+    else providerMarket.outcomes.push({name:outcomeName,kind,odds:Number(outcome.odds)});
+   }
   }
  }
- return ["sets","games","player-games","set-score","set-winner","winner","other"].map(key=>groups.get(key)).filter(Boolean);
+ return ["sets","games","set-score","set-winner","winner","other"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:(/^\d/.test(a.key)&&/^\d/.test(b.key)?Number(a.key)-Number(b.key):a.key.localeCompare(b.key,"pl")))}));
 }
-function renderMarketGroup(group){
+function renderMarketGroup(group,lineKey){
  if(!group)return '<div class="detail-market-empty">Brak dostępnych rynków w tej kategorii.</div>';
- const providerLabels={betfan:"BETFAN",efortuna:"eFortuna",lvbet:"LVBet",superbet:"Superbet",betclic:"Betclic",sts:"STS"};
- return '<div class="detail-market-results">'+group.markets.map(market=>'<section class="detail-market-book"><div class="detail-market-book-head"><b>'+esc(market.title)+'</b><span>'+esc(providerLabels[market.provider]||market.provider)+'</span></div><div class="detail-market-outcomes">'+market.outcomes.map(outcome=>'<div class="detail-market-outcome"><span>'+esc(outcome.name||"—")+'</span><strong>'+Number(outcome.odds).toFixed(2)+'</strong></div>').join("")+'</div></section>').join("")+'</div>';
+ const line=group.lines.find(item=>item.key===lineKey)||group.lines[0];
+ if(!line)return '<div class="detail-market-empty">Brak dostępnych kursów dla tej linii.</div>';
+ const logos={betfan:"betfan.webp",efortuna:"fortuna.webp",lvbet:"lvbet.webp",superbet:"superbet.webp",betclic:"betclic.webp",sts:"sts.webp"};
+ const labels={betfan:"BETFAN",efortuna:"eFortuna",lvbet:"LVBet",superbet:"Superbet",betclic:"Betclic",sts:"STS"};
+ const isTotal=["sets","games"].includes(group.key);
+ const isScore=group.key==="set-score";
+ const rows=[...line.providers.values()];
+ if(!rows.length)return '<div class="detail-market-empty">Brak dostępnych kursów dla tej linii.</div>';
+ return '<div class="detail-market-results">'+rows.map(market=>{
+  let under=market.outcomes.find(item=>item.kind==="under"),over=market.outcomes.find(item=>item.kind==="over");
+  if(!under&&!over&&!isScore&&market.outcomes.length>=2){under=market.outcomes[0];over=market.outcomes[1];}
+  const cell=(item,label)=>'<div class="detail-market-price"><span>'+esc(isTotal?label:(item?.name||label))+'</span><strong>'+(item?Number(item.odds).toFixed(2):"—")+'</strong></div>';
+  const prices=isScore?'<div class="detail-market-provider-prices detail-market-score-price">'+cell(market.outcomes[0],line.label)+'</div>':'<div class="detail-market-provider-prices">'+cell(under,isTotal?"Under":"1") + cell(over,isTotal?"Over":"2")+'</div>';
+  return '<section class="detail-market-book detail-market-provider-row"><div class="detail-market-provider-logo"><img src="assets/'+(logos[market.provider]||"")+'" alt="'+esc(labels[market.provider]||market.provider)+'" loading="lazy"></div>'+prices+'</section>';
+ }).join("")+'</div>';
 }
 function renderModelGauge(event){
  const prediction=findEventModelPrediction(event)||event;
@@ -532,9 +575,11 @@ function renderModelGauge(event){
  const advantage=Math.max(-100,Math.min(100,(probabilityA-(1-probabilityA))*100));
  const theta=(advantage/100)*(Math.PI/2)-Math.PI/2;
  const cx=100,cy=94,r=68,x=cx+r*Math.cos(theta),y=cy+r*Math.sin(theta);
- const value=(Math.abs(advantage)<0.05?0:advantage).toFixed(1);
+ const probability=Math.max(probabilityA,1-probabilityA)*100;
+ const value=probability.toFixed(1);
+ const favored=advantage>0?(players[0]||"zawodnika A"):(advantage<0?(players[1]||"zawodnika B"):"obu zawodników");
  const side=advantage>0?"is-a":advantage<0?"is-b":"is-neutral";
- return '<div class="detail-gauge" role="img" aria-label="Przewaga modelu '+(advantage>=0?"zawodnika A ":"zawodnika B ")+Math.abs(advantage).toFixed(1)+' punktów procentowych"><svg viewBox="0 0 200 112" aria-hidden="true"><path class="detail-gauge-track" d="M22 94 A78 78 0 0 1 178 94"/><path class="detail-gauge-left" d="M22 94 A78 78 0 0 1 100 16"/><path class="detail-gauge-right" d="M100 16 A78 78 0 0 1 178 94"/><line class="detail-gauge-needle" x1="100" y1="94" x2="'+x.toFixed(2)+'" y2="'+y.toFixed(2)+'"/><circle class="detail-gauge-hub" cx="100" cy="94" r="6"/></svg><div class="detail-gauge-value '+side+'">'+(advantage>0?"+":"")+value+' pp</div><div class="detail-gauge-scale"><span>−100</span><span>0</span><span>+100</span></div><div class="detail-gauge-players"><span>'+esc(players[1]||"Zawodnik B")+'</span><span>'+esc(players[0]||"Zawodnik A")+'</span></div></div>';
+ return '<div class="detail-gauge" role="img" aria-label="Predykcja modelu: '+value+'% dla '+esc(favored)+'"><svg viewBox="0 0 200 112" aria-hidden="true"><path class="detail-gauge-track" d="M22 94 A78 78 0 0 1 178 94"/><path class="detail-gauge-left" d="M22 94 A78 78 0 0 1 100 16"/><path class="detail-gauge-right" d="M100 16 A78 78 0 0 1 178 94"/><line class="detail-gauge-needle" x1="100" y1="94" x2="'+x.toFixed(2)+'" y2="'+y.toFixed(2)+'"/><circle class="detail-gauge-hub" cx="100" cy="94" r="6"/></svg><div class="detail-gauge-value '+side+'">'+value+'%</div></div>';
 }
 function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan-upcoming-list"){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(String(id));
@@ -542,10 +587,11 @@ function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan
  const groups=detailMarketGroups(event);
  const selected=S.openMatchMarket?.[String(id)]||groups[0]?.key||"";
  const active=groups.find(group=>group.key===selected)||groups[0];
- const categories='<nav class="detail-market-categories" aria-label="Kategorie rynków">'+groups.map(group=>'<button type="button" class="detail-market-category'+(group.key===active?.key?" is-active":"")+'" data-detail-market="'+esc(group.key)+'" data-match-id="'+esc(id)+'" aria-pressed="'+String(group.key===active?.key)+'"><span>'+esc(group.label)+'</span><small>'+group.markets.length+'</small></button>').join("")+'</nav>';
- const selectedMarkets='<div class="detail-market-selection" data-detail-market-content>'+renderMarketGroup(active)+'</div>';
- const gauge='<aside class="detail-model-column"><div class="detail-column-heading">PRZEWAGA MODELU</div>'+renderModelGauge(event)+'</aside>';
- const mainOdds='<aside class="detail-main-odds"><div class="detail-column-heading">KURSY GŁÓWNE</div>'+otherBookmakers.map(item=>item.html).join("")+'</aside>';
+ const selectedLine=S.openMatchLine?.[String(id)]||active?.lines[0]?.key||"all";
+ const categories='<nav class="detail-market-categories" aria-label="Kategorie rynków">'+groups.map(group=>'<div class="detail-market-category-wrap"><button type="button" class="detail-market-category'+(group.key===active?.key?" is-active":"")+'" data-detail-market="'+esc(group.key)+'" data-match-id="'+esc(id)+'" aria-pressed="'+String(group.key===active?.key)+'"><span>'+esc(group.label)+'</span><small>'+group.lines.length+'</small></button>' +(group.key===active?.key&&group.lines[0]?.key!=="all"?'<div class="detail-market-lines" aria-label="Linia rynku">'+group.lines.map(line=>'<button type="button" class="detail-market-line'+(line.key===selectedLine?' is-active':'')+'" data-detail-line="'+esc(line.key)+'" data-market-category="'+esc(group.key)+'" data-match-id="'+esc(id)+'">'+esc(line.label)+'</button>').join("")+'</div>':"")+'</div>').join("")+'</nav>';
+ const selectedMarkets='<div class="detail-market-selection" data-detail-market-content>'+renderMarketGroup(active,selectedLine)+'</div>';
+ const gauge='<aside class="detail-model-column"><div class="detail-column-heading">PREDYKCJA MODELU</div>'+renderModelGauge(event)+'</aside>';
+ const mainOdds='<aside class="detail-main-odds"><div class="detail-column-heading">ZWYCIĘZCA MECZU</div>'+otherBookmakers.map(item=>item.html).join("")+'</aside>';
  return '<section class="betfan-match-details detail-match-layout" id="'+esc(panelId)+'"><div class="detail-match-grid"><aside class="detail-category-column"><div class="detail-column-heading">RYNKI</div>'+categories+'</aside><section class="detail-markets-column"><div class="detail-column-heading">DOSTĘPNE KURSY</div>'+selectedMarkets+'</section>'+gauge+mainOdds+'</div></section>';
 }
 
@@ -694,7 +740,8 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   renderBetfanUpcoming(targetId,onlyFavorites);
  }));
 
- root.querySelectorAll("[data-detail-market]").forEach(button=>button.addEventListener("click",()=>{const matchId=String(button.dataset.matchId),marketKey=button.dataset.detailMarket;S.openMatchMarket=S.openMatchMarket||{};S.openMatchMarket[matchId]=marketKey;renderBetfanUpcoming(targetId,onlyFavorites);}));
+ root.querySelectorAll("[data-detail-market]").forEach(button=>button.addEventListener("click",()=>{const matchId=String(button.dataset.matchId),marketKey=button.dataset.detailMarket;S.openMatchMarket=S.openMatchMarket||{};S.openMatchLine=S.openMatchLine||{};S.openMatchMarket[matchId]=marketKey;const group=detailMarketGroups(rows.find(event=>String(eventId(event))===matchId)||{}).find(item=>item.key===marketKey);S.openMatchLine[matchId]=group?.lines[0]?.key||"all";renderBetfanUpcoming(targetId,onlyFavorites);}));
+ root.querySelectorAll("[data-detail-line]").forEach(button=>button.addEventListener("click",()=>{const matchId=String(button.dataset.matchId);S.openMatchLine=S.openMatchLine||{};S.openMatchLine[matchId]=button.dataset.detailLine;renderBetfanUpcoming(targetId,onlyFavorites);}));
  root.querySelectorAll("[data-player-favorite-id]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.playerFavoriteId;if(S.favorites.has(key))S.favorites.delete(key);else S.favorites.add(key);localStorage.setItem("predyktor-favorite-players",JSON.stringify([...S.favorites]));renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list");}));
  root.querySelectorAll("[data-match-favorite-id]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.matchFavoriteId;if(S.favoriteMatches.has(id))S.favoriteMatches.delete(id);else S.favoriteMatches.add(id);localStorage.setItem("predyktor-favorite-matches",JSON.stringify([...S.favoriteMatches]));renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list");renderBetfanUpcoming("betfan-favorites-list",true);const count=$("betfan-favorites-count");if(count)count.textContent=S.favoriteMatches.size+" meczów";}));
 }
