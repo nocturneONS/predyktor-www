@@ -859,7 +859,7 @@ body.tennis-sidebar-open .league-sidebar {
   width: 100% !important;
   min-height: 37px !important;
   padding: 0 15px !important;
-  background: var(--tournament) !important;
+  background: var(--tour) !important;
   border: 0 !important;
   border-bottom: 1px solid var(--line) !important;
   color: var(--text) !important;
