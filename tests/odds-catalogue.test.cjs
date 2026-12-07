@@ -164,3 +164,17 @@ test("winner mapping normalizes Superbet suffixes and reversed provider name ord
   assert.equal(catalogueWinnerOutcome(event, market, "Seong Chan Hong", 0).odds, 1.01);
   assert.equal(catalogueWinnerOutcome(event, market, "Corban Crowther", 1).odds, 7.8);
 });
+
+
+test("detail market grouping excludes LVBet player-specific totals", () => {
+  const { detailMarketGroups } = loadCatalogueRenderer();
+  const event = { bookmakers: { lvbet: { markets: [{
+    kind: "total_games",
+    source_market_kind: "Zakłady specjalne na zawodników",
+    name: "Gracz 2 - Suma gemów",
+    label: "player 2 total games",
+    specifiers: { line: 12.5 },
+    outcomes: [{ name: "Powyżej 12,5", odds: 1.8 }, { name: "Poniżej 12,5", odds: 1.9 }]
+  }] } } };
+  assert.equal(detailMarketGroups(event).length, 0);
+});
