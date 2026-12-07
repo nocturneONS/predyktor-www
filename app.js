@@ -733,9 +733,19 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   const predictionMarkup=S.betfanSegment==="SPADKI"?'<div class="model-prediction model-prediction-drop" title="'+esc(dropTitle)+'" aria-label="Największy potwierdzony spadek kursu"><b>'+(dropMovement?"−"+Math.abs(dropMovement.percent).toFixed(2)+"%":"—")+'</b></div>':"";
   const detailsToggle='<button class="betfan-details-toggle" type="button" data-match-details-toggle="'+esc(id)+'" aria-expanded="'+String(S.openMatchId===id)+'" aria-controls="betfan-details-'+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(id)+'" aria-label="Rozwiń szczegóły meczu '+esc(a)+' – '+esc(b)+'">⌄</button>';
   const rowClass="betfan-event-row"+(dropSignal?" betfan-event-row-spadki":"");
-  return '<div class="betfan-match-group"><article class="'+rowClass+'"><button class="betfan-match-favorite-toggle'+(active?" is-favorite":"")+'" type="button" data-match-favorite-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+(active?"★":"☆")+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time><span class="betfan-event-tournament" title="'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).tour+' '+tournamentLabel(e,bookies.map(item=>item.providerEvent)).detail+(tournamentLabel(e,bookies.map(item=>item.providerEvent)).qualification?", kwalifikacje":""))+'"><strong class="betfan-event-tournament-category">'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).tour)+'</strong><span class="betfan-event-tournament-detail">'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).detail+(tournamentLabel(e,bookies.map(item=>item.providerEvent)).qualification?", kwalifikacje":""))+'</span></span>'+playersMarkup+predictionMarkup+top.html+detailsToggle+'</article>'+renderUpcomingMatchDetails(e,id,bookies,targetId)+'</div>';
+  const tournament=tournamentLabel(e,bookies.map(item=>item.providerEvent));
+  const tournamentTitle=tournament.detail+(tournament.qualification?", kwalifikacje":"");
+  const tournamentKey=norm(tournament.tour+"|"+tournamentTitle)+(tournament.detail==="Turniej"?"|"+String(e.tournament_id||e.competition_id||e.league_id||id):"");
+  const markup='<div class="betfan-match-group"><article class="'+rowClass+'"><button class="betfan-match-favorite-toggle'+(active?" is-favorite":"")+'" type="button" data-match-favorite-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+(active?"★":"☆")+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time>'+playersMarkup+predictionMarkup+top.html+detailsToggle+'</article>'+renderUpcomingMatchDetails(e,id,bookies,targetId)+'</div>';
+  return {key:tournamentKey,title:tournamentTitle,tour:tournament.tour,markup};
  }).join("");
- root.innerHTML='<section class="betfan-tournament"><div class="betfan-tournament-content">'+matchRows+'</div></section>';
+ const groupedTournaments=new Map();
+ matchRows.forEach(match=>{
+  if(!groupedTournaments.has(match.key))groupedTournaments.set(match.key,{title:match.title,tour:match.tour,matches:[]});
+  groupedTournaments.get(match.key).matches.push(match.markup);
+ });
+ const tournamentMarkup=Array.from(groupedTournaments.values()).map(group=>'<section class="betfan-tournament-group"><header class="betfan-tournament-heading"><span class="betfan-tournament-heading-name"><span class="betfan-tournament-heading-icon" aria-hidden="true">◉</span><strong>'+esc(group.title)+'</strong></span><span class="betfan-tournament-heading-tour">'+esc(group.tour)+'</span></header>'+group.matches.join("")+'</section>').join("");
+ root.innerHTML='<section class="betfan-tournament"><div class="betfan-tournament-content">'+tournamentMarkup+'</div></section>';
  root.querySelectorAll("[data-match-details-toggle]").forEach(button=>button.addEventListener("click",()=>{
   const id=String(button.dataset.matchDetailsToggle);
   S.openMatchId=S.openMatchId===id?null:id;

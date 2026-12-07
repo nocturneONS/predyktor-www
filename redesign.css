@@ -692,25 +692,6 @@ td { color: var(--text) !important; border-color: var(--line) !important; }
 }
 
 
-/* Match board section heading */
-.match-board-heading {
-  display: flex; align-items: baseline; justify-content: space-between;
-  gap: 12px; margin: 0 0 12px; padding: 0 1px;
-}
-.match-board-heading h2 {
-  margin: 0; color: var(--text);
-  font: 700 31px/1.05 var(--font-display);
-}
-.match-board-heading>span {
-  color: var(--subtle); font: 500 10px/1.2 var(--font-mono);
-  letter-spacing: .04em;
-}
-.welcome-kicker {
-  position: relative; z-index: 1; display: block; margin-bottom: 10px;
-  color: #C3DAFF; font: 600 12px/1.3 var(--font-mono);
-  letter-spacing: .12em;
-}
-
 /* The tennis competitions drawer follows the new sidebar geometry. */
 body.tennis-sidebar-open .app-layout {
   grid-template-columns: 184px minmax(0,1fr) 290px !important;
@@ -795,5 +776,156 @@ body.tennis-sidebar-open .league-sidebar {
 @media (max-width: 735px) {
   #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
     grid-template-columns: 44px 52px 92px minmax(80px,1fr) 48px 104px 44px !important;
+  }
+}
+
+
+/* Left navigation — match the designer's grouped discipline / analysis rail. */
+.sport-sidebar .sidebar-heading {
+  display: block !important;
+  width: 100% !important;
+  padding: 0 9px 10px !important;
+  margin: 0 !important;
+  color: var(--subtle) !important;
+  font: 600 10px/1.2 var(--font-mono) !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase !important;
+}
+.sport-sidebar .sidebar-heading-disciplines { padding-top: 0 !important; }
+.sport-sidebar .sidebar-heading-analysis {
+  padding-top: 1px !important;
+  padding-bottom: 8px !important;
+  margin-top: 2px !important;
+}
+.sport-sidebar .sidebar-divider {
+  display: block !important;
+  flex: 0 0 1px !important;
+  width: calc(100% - 18px) !important;
+  height: 1px !important;
+  margin: 10px 9px 8px !important;
+  background: var(--line) !important;
+}
+.sport-sidebar .sport-link,
+.sport-sidebar .sport-link:hover,
+.sport-sidebar .sport-link:focus-visible {
+  min-height: 48px !important;
+  padding: 8px 10px !important;
+  gap: 10px !important;
+  border-radius: 8px !important;
+}
+.sport-sidebar .sport-link:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+.sport-sidebar .types-sidebar-link {
+  margin: 0 !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+}
+.sport-sidebar .sport-group { width: 100% !important; margin: 0 !important; }
+@media (max-width: 1010px) {
+  .sport-sidebar .sidebar-heading,
+  .sport-sidebar .sidebar-divider { display: none !important; }
+  .sport-sidebar .types-sidebar-link {
+    margin: 0 0 0 6px !important;
+    padding-left: 12px !important;
+    border-left: 1px solid var(--line) !important;
+    border-radius: 0 8px 8px 0 !important;
+  }
+}
+@media (max-width: 735px) {
+  .sport-sidebar .sport-link,
+  .sport-sidebar .sport-group .sport-link { min-height: 42px !important; }
+}
+
+
+/* Tournament grouping: each competition gets a full-width title bar above its matches. */
+#sport-tennis #tab-upcoming .betfan-tournament-group {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--panel) !important;
+}
+#sport-tennis #tab-upcoming .betfan-tournament-group + .betfan-tournament-group {
+  border-top: 1px solid var(--line) !important;
+}
+#sport-tennis #tab-upcoming .betfan-tournament-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-height: 37px !important;
+  padding: 0 15px !important;
+  background: var(--tour) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  color: var(--text) !important;
+}
+#sport-tennis #tab-upcoming .betfan-tournament-heading-name {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+  color: var(--text) !important;
+  font: 700 13px/1.2 var(--font-body) !important;
+}
+#sport-tennis #tab-upcoming .betfan-tournament-heading-name strong {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+#sport-tennis #tab-upcoming .betfan-tournament-heading-icon {
+  display: inline-flex !important;
+  flex: 0 0 15px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 15px !important;
+  color: var(--accent) !important;
+  font: 600 15px/1 var(--font-mono) !important;
+}
+#sport-tennis #tab-upcoming .betfan-tournament-heading-tour {
+  flex: 0 0 auto !important;
+  color: var(--muted) !important;
+  font: 500 11px/1.2 var(--font-mono) !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row {
+  grid-template-columns: 44px 59px minmax(0,1fr) 127px 44px !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+  grid-template-columns: 44px 59px minmax(0,1fr) 54px 127px 44px !important;
+}
+#sport-tennis #tab-upcoming .betfan-event-tournament,
+#sport-tennis #tab-upcoming .betfan-event-tournament-category,
+#sport-tennis #tab-upcoming .betfan-event-tournament-detail {
+  display: none !important;
+}
+@media (max-width: 1200px) {
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row {
+    grid-template-columns: 44px 59px minmax(0,1fr) 120px 44px !important;
+  }
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+    grid-template-columns: 44px 59px minmax(0,1fr) 54px 120px 44px !important;
+  }
+}
+@media (max-width: 735px) {
+  #sport-tennis #tab-upcoming .betfan-tournament-heading { padding: 0 12px !important; }
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row {
+    grid-template-columns: 44px 52px minmax(0,1fr) 104px 44px !important;
+  }
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+    grid-template-columns: 44px 52px minmax(0,1fr) 48px 104px 44px !important;
+  }
+}
+@media (max-width: 463px) {
+  #sport-tennis #tab-upcoming .betfan-tournament-heading-name { font-size: 12px !important; }
+  #sport-tennis #tab-upcoming .betfan-tournament-heading-tour { font-size: 9px !important; }
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row {
+    grid-template-columns: 44px 37px minmax(0,1fr) 78px 44px !important;
+  }
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+    grid-template-columns: 44px 37px minmax(0,1fr) 42px 78px 44px !important;
   }
 }
