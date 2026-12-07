@@ -82,7 +82,7 @@ jobs:
           assert 'const eventFeed=S.databaseUpcoming;' in app
           assert 'rows=rows.filter(isModelSelectedEvent)' in app
           assert 'function isModelSelectedEvent(event)' in app
-          assert 'betfanSegment:["ALL","VALUE","SPADKI"].includes(value.betfanSegment)?value.betfanSegment:"ALL"' in app
+          assert 'betfanSegment:value.version===3&&["ALL","VALUE","SPADKI"].includes(value.betfanSegment)?value.betfanSegment:"ALL"' in app
           assert 'data-bf-segment="SPADKI" title="Spadek co najmniej 5% u minimum 3 bukmacherów"' in index
           assert 'data-bf-segment="SPADKI" disabled' not in index
           assert "function calculateOddsMovement(quote,currentValue)" in app
