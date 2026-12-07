@@ -1,0 +1,799 @@
+/* PREDYKTOR Intelligence — visual redesign system
+   Presentation-only layer. Existing DOM, application state, API calls and event handlers stay intact. */
+
+:root {
+  color-scheme: light;
+  --bg: #F3F6FB;
+  --panel: #FFFFFF;
+  --surface: #F8FAFF;
+  --field: #FFFFFF;
+  --tour: #EAF0F9;
+  --line: #D5DFEF;
+  --text: #172033;
+  --muted: #435875;
+  --subtle: #506680;
+  --accent: #174FAD;
+  --accent-soft: #DBE8FF;
+  --accent-strong: #174FAD;
+  --rise: #12684D;
+  --fall: #9E294A;
+  --shadow: 0 8px 26px rgba(24, 45, 77, .055);
+  --radius: 12px;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Public Sans", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0D1421;
+  --panel: #121B2A;
+  --surface: #151F30;
+  --field: #101827;
+  --tour: #1C2B43;
+  --line: #26344A;
+  --text: #F2F6FF;
+  --muted: #A2B0C6;
+  --subtle: #8597B2;
+  --accent: #A1C1FF;
+  --accent-soft: #1D3765;
+  --accent-strong: #A1C1FF;
+  --rise: #7ADEBB;
+  --fall: #FF98A8;
+  --shadow: 0 12px 30px rgba(0, 0, 0, .14);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0 !important;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: var(--font-body) !important;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, select, textarea { font: inherit; }
+button, select { -webkit-tap-highlight-color: transparent; }
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky !important;
+  z-index: 120 !important;
+  top: 0 !important;
+  height: 74px !important;
+  min-height: 74px !important;
+  padding: 0 max(24px, calc((100vw - 1488px) / 2)) !important;
+  background: var(--panel) !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(16px);
+}
+.brand { gap: 12px !important; color: var(--text) !important; }
+.brand-icon {
+  width: 39px !important; height: 39px !important;
+  border-radius: 9px !important;
+  background: #FF4375 !important; color: #1B1021 !important;
+  font: 800 29px/1 var(--font-display) !important;
+}
+.brand b {
+  font: 800 17px/1.05 var(--font-body) !important;
+  letter-spacing: .12em !important;
+}
+.brand small {
+  margin-top: 4px;
+  color: var(--subtle) !important;
+  font: 500 10px/1 var(--font-mono) !important;
+  letter-spacing: .2em !important;
+}
+.topbar-tools { gap: 9px !important; }
+.topbar-tools button, .theme-toggle, .topbar-auth-button, .profile-avatar {
+  min-width: 44px !important; min-height: 44px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 9px !important;
+  background: var(--field) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+.topbar-tools button:hover { border-color: var(--accent) !important; background: var(--surface) !important; }
+.topbar-auth-button { display: grid; place-items: center; }
+
+/* Three-column desktop shell */
+.app-layout {
+  display: grid !important;
+  grid-template-columns: 184px minmax(0, 1fr) 290px !important;
+  gap: 23px !important;
+  align-items: stretch !important;
+  width: min(100%, 1488px) !important;
+  max-width: 1488px !important;
+  min-height: calc(100vh - 74px) !important;
+  margin: 0 auto !important;
+  padding: 25px 0 34px !important;
+}
+.sport-sidebar {
+  position: sticky !important;
+  top: 99px !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 184px !important;
+  height: calc(100vh - 124px) !important;
+  min-height: 480px !important;
+  max-height: 920px;
+  padding: 12px 0 !important;
+  overflow: visible auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.sport-sidebar:hover:not(.is-collapsed),
+.sport-sidebar:focus-within:not(.is-collapsed),
+.sport-sidebar.is-expanded,
+.sport-sidebar.is-expanded:hover,
+.sport-sidebar.is-expanded:focus-within {
+  width: 184px !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.sport-sidebar .sidebar-heading,
+.sport-sidebar .sidebar-foot,
+.sport-sidebar .sidebar-label,
+.sport-sidebar .sidebar-chevron,
+.sport-sidebar:hover:not(.is-collapsed) .sidebar-heading,
+.sport-sidebar:hover:not(.is-collapsed) .sidebar-foot,
+.sport-sidebar:hover:not(.is-collapsed) .sidebar-label,
+.sport-sidebar:hover:not(.is-collapsed) .sidebar-chevron,
+.sport-sidebar:focus-within:not(.is-collapsed) .sidebar-heading,
+.sport-sidebar:focus-within:not(.is-collapsed) .sidebar-foot,
+.sport-sidebar:focus-within:not(.is-collapsed) .sidebar-label,
+.sport-sidebar:focus-within:not(.is-collapsed) .sidebar-chevron,
+.sport-sidebar.is-expanded .sidebar-heading,
+.sport-sidebar.is-expanded .sidebar-foot,
+.sport-sidebar.is-expanded .sidebar-label,
+.sport-sidebar.is-expanded .sidebar-chevron {
+  opacity: 1 !important; visibility: visible !important;
+}
+.sport-sidebar .sidebar-heading {
+  height: auto !important;
+  padding: 0 9px 10px !important;
+  color: var(--subtle) !important;
+  font: 600 10px/1.2 var(--font-mono) !important;
+  letter-spacing: .12em !important;
+}
+.sport-sidebar .sidebar-heading-disciplines {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border: 0 !important;
+}
+.sport-link, .sport-sidebar .sport-link, .sport-sidebar .sidebar-action {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 48px !important;
+  padding: 8px 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font: 600 14px/1.2 var(--font-body) !important;
+  text-align: left !important;
+  box-shadow: none !important;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+.sport-link:hover, .sport-sidebar .sidebar-action:hover {
+  background: var(--surface) !important; color: var(--text) !important;
+}
+.sport-link.active, .sport-sidebar .sidebar-action.active {
+  background: var(--accent-soft) !important;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line)) !important;
+  color: var(--text) !important;
+  box-shadow: inset 3px 0 0 var(--accent-strong) !important;
+}
+.sport-icon, .sport-sidebar .sport-icon {
+  display: grid !important; place-items: center !important;
+  flex: 0 0 29px !important; width: 29px !important; height: 29px !important;
+}
+.sport-icon img, .sport-sidebar .sport-icon img {
+  width: 23px !important; height: 23px !important; object-fit: contain;
+}
+.sport-sidebar .types-sidebar-link {
+  margin: 0 0 8px !important;
+  padding-bottom: 10px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+}
+.sport-sidebar .sport-group { width: 100% !important; }
+.sport-sidebar .sport-subnav:not([hidden]) { display: flex !important; }
+.league-sidebar { z-index: 150 !important; }
+
+/* Main content */
+.main-column { grid-column: 2 !important; grid-row: 1 !important; min-width: 0 !important; }
+.main-column .wrap {
+  width: 100% !important; max-width: none !important;
+  margin: 0 !important; padding: 0 !important;
+}
+.welcome-hero {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  min-height: 236px !important; height: auto !important;
+  margin: 0 0 22px !important;
+  padding: 24px 29px 27px !important;
+  overflow: hidden !important;
+  text-align: left !important;
+  border: 1px solid #395C8A !important;
+  border-radius: 13px !important;
+  background: linear-gradient(112deg, #152C50 0%, #172F54 52%, #234E82 100%) !important;
+  box-shadow: inset 0 -3px 0 #749DEA30 !important;
+}
+.welcome-hero::before {
+  content: "";
+  position: absolute; inset: 0 0 0 auto; width: 47%;
+  opacity: .58; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 49.5%, #88B7FF35 50%, transparent 50.5%),
+    linear-gradient(0deg, transparent 49.5%, #88B7FF35 50%, transparent 50.5%),
+    repeating-linear-gradient(90deg, transparent 0 28px, #88B7FF14 29px 30px),
+    repeating-linear-gradient(0deg, transparent 0 28px, #88B7FF14 29px 30px);
+  mask-image: linear-gradient(90deg, transparent, #000 25%);
+}
+.welcome-hero::after {
+  content: "";
+  position: absolute; right: 8%; top: 12%; width: 34%; height: 72%;
+  border: 1px solid #A6C6FF75; transform: rotate(-13deg);
+  background:
+    linear-gradient(90deg, transparent 49.7%, #A6C6FF75 50%, transparent 50.3%),
+    linear-gradient(0deg, transparent 49.7%, #A6C6FF75 50%, transparent 50.3%);
+  pointer-events: none;
+}
+.welcome-ball { display: none !important; }
+.welcome-hero h1 {
+  position: relative; z-index: 1;
+  max-width: 72%;
+  margin: 0 0 5px !important;
+  color: #F4F7FF !important;
+  font: 800 clamp(51.2px, 6.1vw, 90.4px)/.94 var(--font-display) !important;
+  letter-spacing: -.025em !important;
+}
+.welcome-hero p {
+  position: relative; z-index: 1;
+  max-width: 460px !important;
+  margin: 8px 0 0 !important;
+  color: #E0EBFF !important;
+  font: 400 16px/1.55 var(--font-body) !important;
+}
+.welcome-hero .eyebrow {
+  color: #C3DAFF !important;
+  font: 600 12px/1.3 var(--font-mono) !important;
+}
+
+/* Shared panel and section typography */
+.panel, .right-card, .right-tabs-card, .types-panel {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow) !important;
+}
+.section-title h2, .right-card-heading, .sidebar-panel-title {
+  color: var(--text) !important;
+  font: 700 31px/1.05 var(--font-display) !important;
+  letter-spacing: 0 !important;
+}
+.section-title .eyebrow, .eyebrow {
+  color: var(--accent-strong) !important;
+  font: 600 10px/1.3 var(--font-mono) !important;
+  letter-spacing: .12em !important;
+}
+.sub, .section-title .sub { color: var(--muted) !important; font: 400 13px/1.5 var(--font-body) !important; }
+.metrics article, .reason, .outcomes div, .score-tiles>div, .mistake-grid>div {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text) !important;
+  border-radius: 9px !important;
+}
+.metrics small, .metrics span { color: var(--subtle) !important; font-family: var(--font-mono) !important; }
+.metrics strong { color: var(--text) !important; font: 700 28px/1.1 var(--font-mono) !important; }
+table { color: var(--text) !important; font: 400 13px/1.45 var(--font-body) !important; }
+th { color: var(--subtle) !important; font: 600 10px/1.3 var(--font-mono) !important; }
+td { color: var(--text) !important; border-color: var(--line) !important; }
+
+/* Match list filters */
+#sport-tennis #tab-upcoming .betfan-tour-filters {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 12px !important; flex-wrap: wrap !important;
+  margin: 0 0 14px !important; padding: 0 0 13px !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+#sport-tennis #tab-upcoming .match-list-dropdowns,
+#sport-tennis #tab-upcoming .betfan-tour-filter-group {
+  display: flex !important; align-items: center !important; gap: 7px !important; flex-wrap: wrap !important;
+}
+#sport-tennis #tab-upcoming .match-filter-select,
+#sport-tennis #tab-upcoming .betfan-tour-filter {
+  min-height: 44px !important;
+  padding: 0 13px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  background-color: var(--field) !important;
+  color: var(--muted) !important;
+  font: 600 13px/1.2 var(--font-body) !important;
+  box-shadow: none !important;
+}
+#sport-tennis #tab-upcoming .match-filter-select { min-width: 120px; }
+#sport-tennis #tab-upcoming .betfan-tour-filter { cursor: pointer; }
+#sport-tennis #tab-upcoming .betfan-tour-filter.active,
+#sport-tennis #tab-upcoming .betfan-tour-filter[aria-pressed="true"] {
+  background: var(--accent-soft) !important;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line)) !important;
+  color: var(--text) !important;
+}
+#sport-tennis #tab-upcoming .betfan-tour-filter:hover,
+#sport-tennis #tab-upcoming .match-filter-select:hover {
+  border-color: var(--accent) !important;
+}
+
+/* Fixtures */
+.betfan-event-list { display: flex !important; flex-direction: column !important; gap: 7px !important; }
+#sport-tennis #tab-upcoming .betfan-tournament {
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+#sport-tennis #tab-upcoming .betfan-tournament-content,
+#sport-tennis #tab-upcoming .betfan-match-group {
+  background: var(--panel) !important;
+  border-color: var(--line) !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group { border-bottom: 1px solid var(--line) !important; }
+#sport-tennis #tab-upcoming .betfan-match-group:last-child { border-bottom: 0 !important; }
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row {
+  display: grid !important;
+  grid-template-columns: 44px 59px 130px minmax(130px,1fr) 127px 44px !important;
+  align-items: center !important;
+  column-gap: 5px !important;
+  min-height: 65px !important;
+  padding: 8px 15px !important;
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: background .15s ease;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row:hover {
+  background: var(--surface) !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-favorite-toggle,
+#sport-tennis #tab-upcoming .betfan-details-toggle {
+  display: grid !important; place-items: center !important;
+  width: 44px !important; height: 44px !important;
+  border: 1px solid transparent !important; border-radius: 8px !important;
+  background: transparent !important; color: var(--subtle) !important;
+  font-size: 18px !important; cursor: pointer;
+}
+#sport-tennis #tab-upcoming .betfan-match-favorite-toggle:hover,
+#sport-tennis #tab-upcoming .betfan-details-toggle:hover {
+  background: var(--surface) !important; border-color: var(--line) !important; color: var(--accent-strong) !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-favorite-toggle.is-favorite { color: #E5A93D !important; }
+#sport-tennis #tab-upcoming .betfan-event-start {
+  display: flex !important; flex-direction: column !important; gap: 2px !important;
+  align-items: flex-start !important; color: var(--subtle) !important;
+  font: 500 12px/1.25 var(--font-mono) !important;
+  white-space: nowrap;
+}
+#sport-tennis #tab-upcoming .betfan-event-start strong {
+  color: var(--text) !important; font: 600 12px/1.25 var(--font-mono) !important;
+}
+#sport-tennis #tab-upcoming .betfan-event-date { font-size: 10px !important; color: var(--subtle) !important; }
+#sport-tennis #tab-upcoming .betfan-event-tournament {
+  display: flex !important; flex-direction: column !important; gap: 3px !important; min-width: 0;
+}
+#sport-tennis #tab-upcoming .betfan-event-tournament-category {
+  color: var(--accent-strong) !important; font: 600 11px/1.2 var(--font-mono) !important;
+}
+#sport-tennis #tab-upcoming .betfan-event-tournament-detail {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--subtle) !important; font: 400 11px/1.25 var(--font-body) !important;
+}
+#sport-tennis #tab-upcoming .betfan-event-players { min-width: 0 !important; }
+#sport-tennis #tab-upcoming .betfan-event-player-names {
+  display: flex !important; flex-direction: column !important; align-items: flex-start !important;
+  gap: 2px !important; min-width: 0;
+  color: var(--text) !important; font: 600 14px/1.3 var(--font-body) !important;
+}
+#sport-tennis #tab-upcoming .betfan-event-player-names b,
+#sport-tennis #tab-upcoming .betfan-event-player-names>span:not(.betfan-player-vs) {
+  display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text) !important; font: 600 14px/1.3 var(--font-body) !important;
+}
+#sport-tennis #tab-upcoming .betfan-player-vs { display: none !important; }
+#sport-tennis #tab-upcoming .model-prediction {
+  display: flex !important; flex-direction: column !important; gap: 6px !important;
+  min-width: 0; padding: 0 !important;
+}
+#sport-tennis #tab-upcoming .model-prediction-bar { height: 5px !important; border-radius: 9px !important; overflow: hidden; }
+#sport-tennis #tab-upcoming .model-prediction-values {
+  display: flex !important; justify-content: space-between !important;
+  color: var(--text) !important; font: 600 12px/1.2 var(--font-mono) !important;
+}
+#sport-tennis #tab-upcoming .model-prediction-drop {
+  align-items: center !important; justify-content: center !important;
+  color: var(--fall) !important; font: 600 13px/1 var(--font-mono) !important;
+}
+#sport-tennis #tab-upcoming .bookmaker-odds-pair,
+#sport-tennis #tab-upcoming .best-odds-pair {
+  display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 4px !important;
+  min-width: 0;
+}
+#sport-tennis #tab-upcoming .bookmaker-odd,
+#sport-tennis #tab-upcoming .bookmaker-coupon-button,
+#sport-tennis #tab-upcoming .coupon-odds-button {
+  min-width: 0 !important; min-height: 32px !important;
+  padding: 5px 8px !important;
+  border: 1px solid var(--line) !important; border-radius: 6px !important;
+  background: var(--field) !important; color: var(--text) !important;
+  font: 600 12px/1.2 var(--font-mono) !important;
+  text-align: center; white-space: nowrap;
+}
+#sport-tennis #tab-upcoming .bookmaker-coupon-button:hover,
+#sport-tennis #tab-upcoming .coupon-odds-button:hover {
+  border-color: var(--accent) !important; background: var(--accent-soft) !important;
+}
+#sport-tennis #tab-upcoming .bookmaker-arrow.up { color: var(--rise) !important; }
+#sport-tennis #tab-upcoming .bookmaker-arrow.down { color: var(--fall) !important; }
+#sport-tennis #tab-upcoming .betfan-event-row-spadki {
+  grid-template-columns: 44px 59px 130px minmax(100px,1fr) 60px 127px 44px !important;
+}
+#sport-tennis #tab-upcoming .betfan-event-row-spadki .model-prediction { color: var(--fall) !important; }
+
+/* Expanded match details */
+#sport-tennis #tab-upcoming .betfan-match-details.detail-match-layout {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important; padding: 15px !important;
+  background: var(--surface) !important;
+  border: 0 !important; border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+}
+#sport-tennis #tab-upcoming .detail-column-headings {
+  display: none !important;
+}
+#sport-tennis #tab-upcoming .detail-match-grid {
+  display: grid !important;
+  grid-template-columns: minmax(150px,.8fr) minmax(220px,1.3fr) minmax(170px,.8fr) minmax(250px,1.2fr) !important;
+  gap: 12px !important; align-items: start !important;
+}
+#sport-tennis #tab-upcoming .detail-category-column,
+#sport-tennis #tab-upcoming .detail-markets-column,
+#sport-tennis #tab-upcoming .detail-model-column,
+#sport-tennis #tab-upcoming .detail-main-odds {
+  min-width: 0 !important; width: 100% !important;
+  padding: 0 !important; border: 0 !important;
+}
+#sport-tennis #tab-upcoming .detail-market-categories { display: flex !important; flex-direction: column !important; gap: 5px !important; }
+#sport-tennis #tab-upcoming .detail-market-category {
+  min-height: 40px !important; padding: 8px 10px !important;
+  border: 1px solid var(--line) !important; border-radius: 7px !important;
+  background: var(--field) !important; color: var(--muted) !important;
+  font: 600 12px/1.2 var(--font-body) !important;
+}
+#sport-tennis #tab-upcoming .detail-market-category.is-active {
+  background: var(--accent-soft) !important; color: var(--text) !important; border-color: var(--accent) !important;
+}
+#sport-tennis #tab-upcoming .detail-market-lines { display: flex !important; flex-wrap: wrap; gap: 4px; padding: 5px 0 2px; }
+#sport-tennis #tab-upcoming .detail-market-line {
+  min-height: 30px !important; padding: 5px 8px !important;
+  border: 1px solid var(--line) !important; border-radius: 6px !important;
+  background: var(--field) !important; color: var(--muted) !important;
+  font: 500 11px/1.2 var(--font-mono) !important;
+}
+#sport-tennis #tab-upcoming .detail-market-line.is-active {
+  color: var(--text) !important; border-color: var(--accent) !important; background: var(--accent-soft) !important;
+}
+#sport-tennis #tab-upcoming .detail-market-results { display: grid !important; gap: 7px !important; }
+#sport-tennis #tab-upcoming .detail-market-provider,
+#sport-tennis #tab-upcoming .detail-market-row,
+#sport-tennis #tab-upcoming .detail-market-result {
+  background: var(--panel) !important; border-color: var(--line) !important; color: var(--text) !important;
+}
+#sport-tennis #tab-upcoming .detail-model-column {
+  padding: 11px 12px !important; border-radius: 8px !important;
+  background: var(--accent-soft) !important;
+}
+#sport-tennis #tab-upcoming .detail-main-odds { display: flex !important; flex-direction: column !important; gap: 7px !important; }
+#sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair {
+  display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 76px !important;
+  align-items: center !important; gap: 5px !important;
+  padding: 6px 8px !important; border-bottom: 1px solid var(--line) !important;
+}
+#sport-tennis #tab-upcoming .detail-main-odds .detail-bookmaker-logo {
+  width: 24px !important; height: 24px !important; object-fit: contain !important;
+}
+#sport-tennis #tab-upcoming .detail-main-odds .bookmaker-coupon-button,
+#sport-tennis #tab-upcoming .detail-main-odds .coupon-odds-button {
+  min-height: 44px !important; max-width: 95px !important; width: 100% !important;
+}
+
+/* Right utility panel */
+.right-sidebar {
+  display: block !important; grid-column: 3 !important; grid-row: 1 !important;
+  position: sticky !important; top: 99px !important;
+  width: 290px !important; height: calc(100vh - 124px) !important;
+  min-height: 360px !important; padding: 0 !important;
+  overflow: hidden auto !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+}
+.right-sidebar>.right-tabs-card {
+  display: flex !important; flex-direction: column !important;
+  width: 100% !important; min-height: 100% !important; margin: 0 !important;
+  overflow: hidden !important; background: var(--panel) !important;
+  border: 1px solid var(--line) !important; border-radius: 12px !important;
+  box-shadow: var(--shadow) !important;
+}
+.right-sidebar .right-tabs {
+  display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  min-height: 51px !important; border-bottom: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+}
+.right-sidebar .right-tab {
+  min-height: 51px !important; padding: 8px 5px !important;
+  border: 0 !important; border-bottom: 2px solid transparent !important;
+  background: transparent !important; color: var(--muted) !important;
+  font: 600 12px/1.2 var(--font-body) !important;
+}
+.right-sidebar .right-tab.active {
+  color: var(--accent-strong) !important;
+  border-bottom-color: var(--accent-strong) !important;
+  background: var(--panel) !important;
+}
+.right-sidebar .right-tab-panel { min-width: 0 !important; color: var(--text) !important; }
+.right-sidebar .right-tab-panel.coupon-sidebar {
+  display: flex !important; flex-direction: column !important; gap: 0 !important;
+  width: 100% !important; min-height: 0 !important; padding: 0 !important;
+  background: var(--panel) !important; border: 0 !important; box-shadow: none !important;
+}
+.coupon-sidebar-empty {
+  flex: 1; min-height: 220px !important;
+  display: grid !important; place-items: center !important;
+  padding: 18px !important; color: var(--muted) !important;
+  border: 0 !important; background: transparent !important; text-align: center;
+}
+.coupon-sidebar-empty strong { display: block; margin: 10px 0 5px; color: var(--text) !important; font: 700 29px/1.05 var(--font-display) !important; }
+.coupon-sidebar-empty small { display: block; color: var(--muted) !important; font: 400 13px/1.5 var(--font-body) !important; }
+.coupon-pick { border-color: var(--line) !important; padding: 12px 14px !important; }
+.coupon-pick-main b { color: var(--text) !important; font: 600 13px/1.35 var(--font-body) !important; }
+.coupon-pick-main small { color: var(--subtle) !important; font: 400 11px/1.4 var(--font-body) !important; }
+.coupon-pick-odds { color: var(--rise) !important; font: 600 13px/1 var(--font-mono) !important; }
+.coupon-remove { background: var(--surface) !important; color: var(--muted) !important; }
+.coupon-summary { padding: 16px !important; gap: 12px !important; }
+.coupon-summary>div, .coupon-summary>label { color: var(--muted) !important; font: 400 13px/1.4 var(--font-body) !important; }
+.coupon-summary>div b { color: var(--text) !important; font: 600 15px/1 var(--font-mono) !important; }
+.coupon-stake { border-color: var(--line) !important; background: var(--field) !important; color: var(--text) !important; font: 500 13px var(--font-mono) !important; }
+.coupon-summary .coupon-potential { border-color: var(--line) !important; }
+.coupon-summary .coupon-potential b { color: var(--rise) !important; }
+.coupon-summary>small { color: var(--subtle) !important; font: 400 10px/1.4 var(--font-body) !important; }
+.coupon-clear { min-height: 40px; border-color: var(--line) !important; background: var(--surface) !important; color: var(--muted) !important; }
+.sidebar-stats, .news-sidebar { padding: 16px !important; color: var(--text) !important; }
+.news-placeholder { border-color: var(--line) !important; color: var(--text) !important; }
+.news-placeholder b { color: var(--text) !important; font: 700 20px/1.1 var(--font-display) !important; }
+.news-placeholder small { color: var(--muted) !important; font: 400 12px/1.45 var(--font-body) !important; }
+
+/* Smaller screens: horizontal discipline rail, then stacked coupon */
+@media (max-width: 1200px) {
+  .app-layout { width: 100% !important; grid-template-columns: 150px minmax(0,1fr) 251px !important; gap: 14px !important; padding: 18px 18px 30px !important; }
+  .sport-sidebar, .sport-sidebar:hover:not(.is-collapsed), .sport-sidebar:focus-within:not(.is-collapsed), .sport-sidebar.is-expanded { width: 150px !important; }
+  .right-sidebar { width: 251px !important; }
+  .main-column .wrap { padding: 0 !important; }
+  .welcome-hero h1 { font-size: clamp(48px,5.5vw,72px) !important; }
+}
+@media (max-width: 1010px) {
+  .app-layout { grid-template-columns: minmax(0,1fr) 247px !important; gap: 14px !important; padding: 14px 18px 28px !important; }
+  .sport-sidebar {
+    position: sticky !important; top: 74px !important;
+    grid-column: 1/-1 !important; grid-row: 1 !important;
+    width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+    padding: 0 0 8px !important; flex-direction: row !important; align-items: center !important;
+    overflow-x: auto !important; overflow-y: hidden !important; gap: 4px !important;
+    border-bottom: 1px solid var(--line) !important;
+  }
+  .sport-sidebar .sidebar-heading, .sport-sidebar .sidebar-foot { display: none !important; }
+  .sport-sidebar .sport-link, .sport-sidebar .sidebar-action {
+    flex: 0 0 auto !important; width: auto !important; min-height: 44px !important; padding: 6px 10px !important;
+  }
+  .sport-sidebar .types-sidebar-link { margin: 0 5px 0 0 !important; border: 0 !important; }
+  .main-column { grid-column: 1 !important; grid-row: 2 !important; }
+  .right-sidebar { display: block !important; grid-column: 2 !important; grid-row: 2 !important; width: 247px !important; }
+  .welcome-hero { min-height: 205px !important; }
+}
+@media (max-width: 735px) {
+  .topbar { height: 60px !important; min-height: 60px !important; padding: 0 12px !important; }
+  .brand-icon { width: 35px !important; height: 35px !important; }
+  .app-layout { display: flex !important; flex-direction: column !important; gap: 14px !important; padding: 12px 12px 26px !important; }
+  .sport-sidebar {
+    position: sticky !important; top: 60px !important; z-index: 80 !important;
+    width: 100% !important; height: auto !important; min-height: 0 !important;
+    padding: 0 0 8px !important; flex-direction: row !important;
+    overflow-x: auto !important; overflow-y: hidden !important;
+    border-bottom: 1px solid var(--line) !important;
+  }
+  .sport-sidebar .sport-link, .sport-sidebar .sidebar-action { min-height: 42px !important; }
+  .main-column, .right-sidebar { width: 100% !important; grid-column: auto !important; grid-row: auto !important; }
+  .main-column .wrap { padding: 0 !important; }
+  .right-sidebar { position: static !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  .right-sidebar>.right-tabs-card { min-height: 240px !important; }
+  .welcome-hero { min-height: 195px !important; margin-bottom: 14px !important; padding: 20px 22px !important; }
+  .welcome-hero h1 { max-width: 100% !important; font-size: clamp(44.8px, 9vw, 59.2px) !important; }
+  .welcome-hero p { max-width: 78% !important; font-size: 14px !important; }
+  .right-sidebar .right-tabs { position: sticky; top: 60px; z-index: 5; }
+}
+@media (max-width: 463px) {
+  .topbar { padding: 0 10px !important; }
+  .brand b { font-size: 14px !important; }
+  .brand small { font-size: 9px !important; }
+  .topbar-tools { gap: 5px !important; }
+  .topbar-tools button { min-width: 40px !important; min-height: 40px !important; }
+  .app-layout { padding: 10px 10px 22px !important; gap: 12px !important; }
+  .sport-sidebar .sport-link, .sport-sidebar .sidebar-action { padding: 5px 8px !important; font-size: 12px !important; }
+  .sport-sidebar .sport-icon { flex-basis: 25px !important; width: 25px !important; height: 25px !important; }
+  .sport-sidebar .sport-icon img { width: 21px !important; height: 21px !important; }
+  .welcome-hero { min-height: 180px !important; padding: 18px 16px !important; }
+  .welcome-hero h1 { font-size: clamp(44.8px, 12vw, 54px) !important; }
+  .welcome-hero p { max-width: 88% !important; font-size: 13px !important; }
+  #sport-tennis #tab-upcoming .betfan-tour-filters { gap: 7px !important; }
+  #sport-tennis #tab-upcoming .match-list-dropdowns { width: 100% !important; gap: 5px !important; }
+  #sport-tennis #tab-upcoming .match-filter-select { min-width: 0 !important; width: auto !important; flex: 1 1 0 !important; padding: 0 8px !important; font-size: 11px !important; }
+  #sport-tennis #tab-upcoming .betfan-tour-filter-group-right { width: 100% !important; }
+  #sport-tennis #tab-upcoming .betfan-tour-filter { min-height: 40px !important; padding: 0 9px !important; font-size: 11px !important; }
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row {
+    grid-template-columns: 44px 37px 74px minmax(0,1fr) 78px 44px !important;
+    column-gap: 3px !important; padding: 6px 5px !important;
+  }
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row-spadki {
+    grid-template-columns: 44px 37px 74px minmax(0,1fr) 42px 78px 44px !important;
+  }
+  #sport-tennis #tab-upcoming .betfan-event-start { font-size: 10px !important; }
+  #sport-tennis #tab-upcoming .betfan-event-start strong { font-size: 11px !important; }
+  #sport-tennis #tab-upcoming .betfan-event-date { display: none !important; }
+  #sport-tennis #tab-upcoming .betfan-event-tournament-detail { font-size: 9px !important; }
+  #sport-tennis #tab-upcoming .betfan-event-player-names,
+  #sport-tennis #tab-upcoming .betfan-event-player-names b,
+  #sport-tennis #tab-upcoming .betfan-event-player-names>span:not(.betfan-player-vs) {
+    font-size: 11px !important; line-height: 1.3 !important;
+  }
+  #sport-tennis #tab-upcoming .bookmaker-coupon-button,
+  #sport-tennis #tab-upcoming .coupon-odds-button { padding: 5px 3px !important; font-size: 10px !important; }
+  #sport-tennis #tab-upcoming .betfan-match-favorite-toggle,
+  #sport-tennis #tab-upcoming .betfan-details-toggle { width: 44px !important; height: 44px !important; }
+  #sport-tennis #tab-upcoming .betfan-match-details.detail-match-layout { padding: 10px !important; }
+  #sport-tennis #tab-upcoming .detail-match-grid { grid-template-columns: 1fr !important; gap: 9px !important; }
+  #sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair { grid-template-columns: minmax(0,1fr) minmax(0,1fr) 62px !important; }
+  .section-title h2 { font-size: 28px !important; }
+  .right-sidebar .right-tabs { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+
+/* Match board section heading */
+.match-board-heading {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; margin: 0 0 12px; padding: 0 1px;
+}
+.match-board-heading h2 {
+  margin: 0; color: var(--text);
+  font: 700 31px/1.05 var(--font-display);
+}
+.match-board-heading>span {
+  color: var(--subtle); font: 500 10px/1.2 var(--font-mono);
+  letter-spacing: .04em;
+}
+.welcome-kicker {
+  position: relative; z-index: 1; display: block; margin-bottom: 10px;
+  color: #C3DAFF; font: 600 12px/1.3 var(--font-mono);
+  letter-spacing: .12em;
+}
+
+/* The tennis competitions drawer follows the new sidebar geometry. */
+body.tennis-sidebar-open .app-layout {
+  grid-template-columns: 184px minmax(0,1fr) 290px !important;
+  gap: 23px !important;
+}
+body.tennis-sidebar-open .main-column { grid-column: 2 !important; grid-row: 1 !important; }
+body.tennis-sidebar-open .right-sidebar { grid-column: 3 !important; grid-row: 1 !important; }
+body.tennis-sidebar-open .league-sidebar {
+  left: 184px !important; top: 99px !important;
+  width: 220px !important; max-width: min(220px,calc(100vw - 200px)) !important;
+  height: calc(100vh - 99px) !important;
+  background: var(--panel) !important; color: var(--text) !important;
+  border-color: var(--line) !important;
+  box-shadow: 12px 0 32px rgba(0,0,0,.2) !important;
+}
+@media (max-width: 1200px) {
+  body.tennis-sidebar-open .app-layout { grid-template-columns: 150px minmax(0,1fr) 251px !important; gap: 14px !important; }
+  body.tennis-sidebar-open .league-sidebar { left: 168px !important; top: 92px !important; }
+}
+@media (max-width: 1010px) {
+  body.tennis-sidebar-open .app-layout { grid-template-columns: minmax(0,1fr) 247px !important; }
+  body.tennis-sidebar-open .sport-sidebar { grid-column: 1/-1 !important; grid-row: 1 !important; }
+  body.tennis-sidebar-open .main-column { grid-column: 1 !important; grid-row: 2 !important; }
+  body.tennis-sidebar-open .right-sidebar { grid-column: 2 !important; grid-row: 2 !important; }
+  body.tennis-sidebar-open .league-sidebar { left: 18px !important; top: 150px !important; }
+}
+@media (max-width: 735px) {
+  body.tennis-sidebar-open .app-layout { display: flex !important; flex-direction: column !important; }
+  body.tennis-sidebar-open .league-sidebar { left: 12px !important; top: 112px !important; }
+}
+@media (max-width: 463px) {
+  .match-board-heading h2 { font-size: 28px; }
+  .match-board-heading>span { font-size: 9px; }
+}
+
+
+/* Bookmaker row: preserve the provider mark and two independent selectable odds. */
+#sport-tennis #tab-upcoming .betfan-match-group .bookmaker-odds-pair {
+  display: grid !important;
+  grid-template-columns: 24px minmax(0,1fr) minmax(0,1fr) !important;
+  align-items: center !important; gap: 4px !important;
+  min-width: 0 !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .bookmaker-logo {
+  display: block !important; width: 24px !important; height: 24px !important;
+  object-fit: contain !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .bookmaker-odd {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  min-width: 0 !important; padding: 0 !important;
+  border: 0 !important; background: transparent !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .coupon-odds-button {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 100% !important; min-width: 0 !important; min-height: 32px !important;
+  padding: 5px 4px !important; border: 1px solid var(--line) !important;
+  border-radius: 6px !important; background: var(--field) !important;
+  color: var(--text) !important; font: 600 12px/1.1 var(--font-mono) !important;
+}
+#sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair {
+  grid-template-columns: 24px minmax(0,1fr) minmax(0,1fr) !important;
+}
+#sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odd { min-width: 0 !important; }
+#sport-tennis #tab-upcoming .detail-main-odds .coupon-odds-button { max-width: 95px !important; }
+
+@media (max-width: 463px) {
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+    grid-template-columns: 44px 37px 74px minmax(0,1fr) 42px 78px 44px !important;
+  }
+}
+
+
+/* The SPADKI filter inserts an additional movement indicator column. */
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+  grid-template-columns: 44px 59px 130px minmax(100px,1fr) 60px 127px 44px !important;
+}
+@media (max-width: 1200px) {
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+    grid-template-columns: 44px 59px 112px minmax(90px,1fr) 54px 120px 44px !important;
+  }
+}
+@media (max-width: 735px) {
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+    grid-template-columns: 44px 52px 92px minmax(80px,1fr) 48px 104px 44px !important;
+  }
+}
