@@ -36,23 +36,18 @@ function renderTypesHtml(rows) {
 
 test("all current strategy allocations render with exact selection and bookmaker", () => {
   const html = renderTypesHtml();
-  assert.equal((html.match(/<article class="type-card/g) || []).length, 9);
-  const expected = [
-    ["Robert Strombachs to win", "1.90"],
-    ["Anton Shepp to win", "2.30"],
-    ["Petr Bar Biryukov to win", "1.90"],
-    ["Juan Cruz Martin Manzano to win", "2.70"],
-    ["Yannik Kelm to win", "1.85"],
-    ["Benjamin Willwerth to win", "3.00"],
-    ["Lorenzo Joaquin Rodriguez to win", "2.00"],
-    ["Pedro Sakamoto to win", "2.35"],
-    ["Juan Sebastian Osorio to win", "1.90"],
-  ];
-  for (const [selection, odds] of expected) {
-    assert.ok(html.includes(selection), "missing selection: " + selection);
-    assert.ok(html.includes("<strong>" + odds + "</strong>"), "missing odds: " + odds);
+  const expectedRows = buildTypeRows(predictions, strategy.allocations);
+  assert.equal((html.match(/<article class="type-card/g) || []).length, expectedRows.length);
+  assert.equal(expectedRows.length, 14, "fixture should contain the current 14 active strategy allocations");
+
+  const bookmakerLabels = { sts: "STS", efortuna: "eFortuna", betclic: "Betclic" };
+  for (const row of expectedRows) {
+    assert.ok(html.includes(row.selection), "missing selection: " + row.selection);
+    assert.ok(html.includes("<strong>" + row.odds.toFixed(2) + "</strong>"), "missing odds: " + row.odds);
+    const bookmaker = bookmakerLabels[row.oddsSource] || row.oddsSource.toUpperCase();
+    assert.ok(html.includes("KURS " + bookmaker), "missing bookmaker: " + bookmaker);
+    assert.ok(html.includes(row.match.player_a + " – " + row.match.player_b), "missing match: " + row.match.player_a);
   }
-  assert.equal((html.match(/KURS STS/g) || []).length, 9);
   assert.doesNotMatch(html, /Nie udało się wyświetlić typów/);
 });
 
