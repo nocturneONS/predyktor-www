@@ -116,8 +116,9 @@
       });
       const createPlayer=card.querySelector(".create-identity-player");
       if(createPlayer)createPlayer.addEventListener("click",async()=>{
-        const displayName=card.dataset.observedName||"";
-        if(!displayName || !window.confirm("Utworzyć nowy, niezweryfikowany profil zawodnika: "+displayName+"? System przypisze do niego identyfikator tego źródła."))return;
+        const observedName=card.dataset.observedName||"";
+        const displayName=window.prompt("Nazwa kanoniczna nowego zawodnika:",observedName);
+        if(!displayName || !window.confirm("Utworzyć nowy, niezweryfikowany profil zawodnika: "+displayName.trim()+"? System przypisze do niego identyfikator tego źródła."))return;
         createPlayer.disabled=true;
         try{
           await api("/admin/identity-review/"+card.dataset.reviewId+"/create-player",{method:"POST",body:JSON.stringify({display_name:displayName})});
