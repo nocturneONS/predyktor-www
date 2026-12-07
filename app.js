@@ -500,7 +500,7 @@ function detailMarketCategory(name){
 function detailMarketGroups(event){
  const labels={sets:"Liczba setów",games:"Liczba gemów","player-games":"Gemy zawodników","set-score":"Wynik w setach","set-winner":"Zwycięzca seta",winner:"Zwycięzca meczu",other:"Pozostałe rynki"};
  const groups=new Map();
- const normalize=value=>String(value??"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("pl-PL");
+ const normalize=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL");
  for(const [provider,book] of Object.entries(event.bookmakers||{})){
   if(!Array.isArray(book?.markets))continue;
   for(const market of book.markets){
@@ -510,7 +510,7 @@ function detailMarketGroups(event){
    const name=String(market.name||market.label||"Rynek");
    const key=detailMarketCategory(name);
    let line=spec.line??spec.total??spec.special_bet_value??spec.line_value??spec.line_label??null;
-   if(line==null){const match=name.match(/[·:]\\s*(\\d+(?:[.,]\\d+)?)/);if(match)line=match[1].replace(",",".");}
+   if(line==null){const match=name.match(/[·:]\s*(\d+(?:[.,]\d+)?)/);if(match)line=match[1].replace(",",".");}
    const lineKey=line!=null&&String(line).trim()?String(line).replace(",","."):"all";
    if(!groups.has(key))groups.set(key,{key,label:labels[key],lines:new Map()});
    const group=groups.get(key);
@@ -521,7 +521,7 @@ function detailMarketGroups(event){
    for(const outcome of outcomes){
     const outcomeName=String(outcome.name||outcome.label||"");
     const side=normalize(outcomeName);
-    const kind=/\\b(under|below|less|ponizej|mniej)\\b/.test(side)?"under":/\\b(over|above|more|powyzej|wiecej)\\b/.test(side)?"over":null;
+    const kind=/\b(under|below|less|ponizej|mniej)\b/.test(side)?"under":/\b(over|above|more|powyzej|wiecej)\b/.test(side)?"over":null;
     const existing=providerMarket.outcomes.find(item=>item.kind===kind&&kind);
     if(existing){if(Number(outcome.odds)>1)existing.odds=Number(outcome.odds);}
     else providerMarket.outcomes.push({name:outcomeName,kind,odds:Number(outcome.odds)});
