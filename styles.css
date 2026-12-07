@@ -3485,3 +3485,43 @@ body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link.active:active 
   body:not(.tennis-sidebar-open) .right-sidebar { width:100%!important;grid-column:auto!important;grid-row:auto!important; }
   body:not(.tennis-sidebar-open) .right-sidebar { position:static!important;height:auto!important;min-height:0!important;overflow:visible!important; }
 }
+
+
+/* Compact horizontal player matchup in prediction rows. */
+#predictions .match-players{
+ display:flex!important;align-items:center;justify-content:center;gap:clamp(5px,1vw,12px);
+ min-width:0;width:100%;overflow:hidden;
+}
+#predictions .match-player-card{
+ display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 0;
+}
+#predictions .match-player-card.player-a{justify-content:flex-end}
+#predictions .match-player-card.player-b{justify-content:flex-start}
+#predictions .match-player-avatar{
+ width:32px;height:32px;min-width:32px;flex:0 0 32px;
+ display:inline-flex;align-items:center;justify-content:center;
+ border-radius:50%;box-sizing:border-box;
+ background:linear-gradient(145deg,#263f5e,#17263b);
+ border:1px solid #6f91b8;color:#e8f2ff;
+ font-size:10px;font-weight:800;letter-spacing:.02em;
+ box-shadow:0 2px 7px rgba(0,0,0,.16);
+}
+#predictions .match-player-card.player-b .match-player-avatar{
+ background:linear-gradient(145deg,#59452e,#33291f);
+ border-color:#b58a54;color:#fff0d9;
+}
+#predictions .match-player-card .player-name{
+ display:block;min-width:0;max-width:100%;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap;
+ font-size:13px!important;font-weight:700!important;
+}
+#predictions .match-player-vs{
+ flex:0 0 auto;color:#8798ad;font-size:10px;font-weight:800;
+ letter-spacing:.04em;text-transform:lowercase;
+}
+#predictions .match-info .match-time{white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;color:#9eb4cf}
+@media(max-width:1250px){
+ #predictions .match-player-avatar{width:28px;height:28px;min-width:28px;flex-basis:28px}
+ #predictions .match-player-card{gap:5px}
+ #predictions .match-player-card .player-name{font-size:12px!important}
+}
