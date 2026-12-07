@@ -3237,3 +3237,12 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
  #sport-tennis #tab-upcoming .detail-main-odds .detail-bookmaker-logo{width:62px;height:27px}
  #sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 62px}
 }
+
+/* Branded bookmaker tile beside opening odds in the main match row. */
+:root{--match-columns:minmax(0,.82fr) minmax(0,1.42fr) minmax(112px,.95fr) minmax(0,2.24fr) minmax(0,.76fr) minmax(0,1.65fr)}
+#predictions .match-odds{display:grid;grid-template-columns:minmax(0,1fr) 76px;grid-template-rows:repeat(2,minmax(31px,auto));gap:4px 7px;align-items:center}
+#predictions .match-odds .player-line{grid-column:1;min-width:0}
+#predictions .match-row-bookmaker-logo{grid-column:2;grid-row:1 / span 2;display:block;width:74px;height:34px;object-fit:contain;object-position:center;background:#fff;border:1px solid #e1e6ed;border-radius:9px;padding:3px 5px;box-sizing:border-box}
+@media(min-width:1051px) and (max-width:1250px){
+ :root{--match-columns:minmax(0,.75fr) minmax(0,1.3fr) minmax(104px,.9fr) minmax(0,2.1fr) minmax(0,.7fr) minmax(0,1.45fr)}
+}
