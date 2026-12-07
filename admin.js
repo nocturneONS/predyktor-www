@@ -24,7 +24,7 @@
         ...(options.body?{"content-type":"application/json"}:{}),...(options.headers||{})}
     });
     const payload=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error((payload.message||payload.error||"Błąd API ("+response.status+")")+(payload.stage?" [etap: "+payload.stage+"]":"")+(payload.request_id?" [ID: "+payload.request_id+"]":""));
+    if(!response.ok) throw new Error((payload.message||payload.error||"Błąd API ("+response.status+")")+(payload.stage?" [etap: "+payload.stage+"]":"")+(payload.error_code?" [kod: "+payload.error_code+"]":"")+(payload.request_id?" [ID: "+payload.request_id+"]":""));
     return payload;
   }
   function showView(name) {
