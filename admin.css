@@ -3,3 +3,39 @@
 
 /* Archive identity review cards */
 .review-card label{display:grid;gap:7px;margin:12px 0;color:var(--muted);font-size:13px}.review-card .empty-state{margin:12px 0;padding:12px}
+
+
+/* Admin review workflow improvements */
+.identity-candidate-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.2fr);
+  gap: 10px;
+  width: 100%;
+}
+.event-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.event-pair-side {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border, #29364b);
+  border-radius: 12px;
+  background: rgba(255,255,255,.02);
+}
+.event-pair-side > b { display:block; margin-bottom:6px; }
+.survivor-label {
+  display: grid;
+  gap: 6px;
+  min-width: min(100%, 360px);
+  color: var(--muted, #aab6c8);
+  font-size: 12px;
+}
+.event-merge-actions { align-items: end; }
+@media (max-width: 760px) {
+  .identity-candidate-row, .event-pair-grid { grid-template-columns: 1fr; }
+  .event-merge-actions { align-items: stretch; flex-direction: column; }
+  .survivor-label { min-width: 0; width: 100%; }
+}

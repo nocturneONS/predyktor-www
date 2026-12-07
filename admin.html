@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#101827">
 <title>PREDYKTOR — Admin</title>
-<link rel="stylesheet" href="admin.css?v=20261207-02">
+<link rel="stylesheet" href="admin.css?v=20261207-03">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="admin.js?v=20261207-02"></script>
+<script defer src="admin.js?v=20261207-03"></script>
 </head>
 <body>
 <div class="admin-shell">
@@ -19,7 +19,7 @@
       <button class="nav-item active" data-view="overview"><span>◫</span> Przegląd</button>
       <button class="nav-item" data-view="players"><span>♙</span> Zawodnicy <i id="players-count">—</i></button>
       <button class="nav-item" data-view="events"><span>⇄</span> Dopasowanie meczów</button>
-      <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie CSV <i id="archive-review-count">—</i></button>
+      <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie archiwum <i id="archive-review-count">—</i></button>
       <button class="nav-item" data-view="picks"><span>⌁</span> Statystyki typów</button>
     </nav>
     <div class="sidebar-bottom">
@@ -52,7 +52,7 @@
         <div id="event-list" class="stack-list"></div>
       </section>
       <section class="view" id="view-csv">
-        <div class="section-intro"><div><h2>Niedopasowani zawodnicy z archiwum CSV</h2><p>Ta kolejka jest zasilana automatycznie przez workflow predykcyjny. Zatwierdzenie zapisuje identyfikator z archiwum, który będzie użyty przy następnym przebiegu.</p></div><select id="archive-review-status" class="select"><option value="pending">Oczekujące</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="deferred">Odłożone</option></select></div>
+        <div class="section-intro"><div><h2>Dopasowanie zawodników z archiwum</h2><p>Kolejka łączy profile zawodników z historycznymi identyfikatorami w archiwum tenisowym. Nie służy do przesyłania plików CSV.</p></div><select id="archive-review-status" class="select"><option value="pending">Oczekujące</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="deferred">Odłożone</option></select></div>
         <div id="archive-review-list" class="stack-list"><div class="empty-state">Ładowanie kolejki…</div></div>
       </section>
       <section class="view" id="view-picks">

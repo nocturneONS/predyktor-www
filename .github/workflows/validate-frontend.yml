@@ -97,6 +97,12 @@ jobs:
           assert "function uploadCsv(" not in admin_js
           assert "/admin/csv/batches" not in admin_js
           assert "loadArchiveReviews" in admin_js
+          assert "Dopasowanie archiwum" in admin
+          assert "Dopasowanie CSV" not in admin
+          assert "Wyszukaj zawodnika ręcznie" in admin_js
+          assert "match_type" in admin_js
+          assert "/admin/events/" in admin_js and "/merge" in admin_js
+          assert "Scal i zachowaj wybrany" in admin_js
           assert "auth-open-button" in index
           assert "auth-dialog" in index
           assert "auth.js?v=guest-topbar-20261207-01" in index
