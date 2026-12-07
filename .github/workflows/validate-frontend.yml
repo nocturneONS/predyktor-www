@@ -48,6 +48,8 @@ jobs:
           app = Path("app.js").read_text()
           index = Path("index.html").read_text()
           styles = Path("styles.css").read_text()
+          admin = Path("admin.html").read_text()
+          admin_js = Path("admin.js").read_text()
 
           assert "live?.efortuna?.events" in app
           assert "live?.lvbet?.events" in app
@@ -91,6 +93,10 @@ jobs:
           assert "betclicUpcoming:" in app
           assert 'external("Betclic","betclic.webp"' in app
           assert Path("assets/betclic.webp").is_file()
+          assert 'id="csv-file"' not in admin
+          assert "function uploadCsv(" not in admin_js
+          assert "/admin/csv/batches" not in admin_js
+          assert "loadArchiveReviews" in admin_js
           assert "auth-open-button" in index
           assert "auth-dialog" in index
           assert "auth.js?v=guest-topbar-20261207-01" in index
