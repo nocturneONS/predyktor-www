@@ -3196,7 +3196,7 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
  text-transform:uppercase;
 }
 :root[data-theme="dark"] #sport-tennis #tab-upcoming .detail-column-headings{
- background:#202633;
+ background:#111722;
  border-color:#394356;
 }
 #sport-tennis #tab-upcoming .detail-column-heading{display:none!important}
