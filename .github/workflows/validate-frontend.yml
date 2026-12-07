@@ -76,7 +76,7 @@ jobs:
           assert "function renderCatalogueMarkets(event)" in app
           assert "renderCatalogueMarkets(event)" in app
           assert "function renderCoupon(" in app
-          assert "event?.bookmakers?.[provider]" in app
+          assert "e.bookmakers?.[provider]" in app or "event?.bookmakers?.[provider]" in app
           assert "findBetfanMatch(event)" in app
           assert 'external("BETFAN","betfan.webp"' in app
           assert 'data-bf-segment="MECZE"' not in index
