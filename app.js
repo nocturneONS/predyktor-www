@@ -239,8 +239,13 @@ function renderEventPrediction(event){
  return '<div class="model-prediction" aria-label="Predykcja modelu: '+first+'% do '+second+'%"><div class="model-prediction-bar"><span class="model-prediction-a" style="width:'+first+'%"></span><span class="model-prediction-b" style="width:'+second+'%"></span></div><div class="model-prediction-values"><b>'+first+'%</b><b>'+second+'%</b></div></div>';
 }
 function getOddsDropAggregate(event,side){
- const drops=ODDS_DROP_PROVIDERS.map(provider=>calculateOddsMovement(event?.bookmakers?.[provider]?.odds?.[side])).filter(movement=>movement&&movement.percent<=-5);
- return drops.length>=3?drops.reduce((total,movement)=>total+movement.percent,0):null;
+ const drops=ODDS_DROP_PROVIDERS.flatMap(provider=>{
+  const quote=event?.bookmakers?.[provider]?.odds?.[side];
+  const movement=calculateOddsMovement(quote);
+  return movement&&movement.percent<=-5?[{provider,percent:movement.percent,opening:movement.opening,current:movement.current}]:[];
+ });
+ if(drops.length<3)return null;
+ return drops.sort((left,right)=>left.percent-right.percent)[0];
 }
 
 function isModelSelectedEvent(event){
@@ -620,7 +625,9 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   const top=dropSignal?(bookies.find(item=>item.provider===dropSignal.provider)||bookies[0]):bookies[0];
   const rest=S.betfanSegment==="SPADKI"?bookies:bookies.filter(item=>item!==top);
   const playersMarkup='<div class="betfan-event-players betfan-event-players-inline"><div class="betfan-event-player-names"><b>'+esc(a)+'</b><span class="betfan-player-vs">vs.</span><span>'+esc(b)+'</span></div></div>';
-  const predictionMarkup=S.betfanSegment==="SPADKI"?'<div class="model-prediction model-prediction-drop" aria-label="Suma spadków kursów"><b>'+(getOddsDropAggregate(e,dropSignal?.side)==null?"—":"−"+Math.abs(getOddsDropAggregate(e,dropSignal.side)).toFixed(1)+"%")+'</b></div>':renderEventPrediction(e);
+  const dropMovement=S.betfanSegment==="SPADKI"&&dropSignal?getOddsDropAggregate(e,dropSignal.side):null;
+  const dropTitle=dropMovement?(ODDS_DROP_PROVIDER_LABELS[dropMovement.provider]||dropMovement.provider)+": "+dropMovement.opening.toFixed(2)+" → "+dropMovement.current.toFixed(2):"Brak potwierdzonego spadku";
+  const predictionMarkup=S.betfanSegment==="SPADKI"?'<div class="model-prediction model-prediction-drop" title="'+esc(dropTitle)+'" aria-label="Największy potwierdzony spadek kursu"><b>'+(dropMovement?"−"+Math.abs(dropMovement.percent).toFixed(2)+"%":"—")+'</b></div>':renderEventPrediction(e);
   const detailsToggle='<button class="betfan-details-toggle" type="button" data-match-details-toggle="'+esc(id)+'" aria-expanded="'+String(S.openMatchId===id)+'" aria-controls="betfan-details-'+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(id)+'" aria-label="Rozwiń szczegóły meczu '+esc(a)+' – '+esc(b)+'">⌄</button>';
   const rowClass="betfan-event-row"+(dropSignal?" betfan-event-row-spadki":"");
   return '<div class="betfan-match-group"><article class="'+rowClass+'"><button class="betfan-match-favorite-toggle'+(active?" is-favorite":"")+'" type="button" data-match-favorite-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+(active?"★":"☆")+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time><span class="betfan-event-tournament" title="'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).tour+' '+tournamentLabel(e,bookies.map(item=>item.providerEvent)).detail+(tournamentLabel(e,bookies.map(item=>item.providerEvent)).qualification?", kwalifikacje":""))+'"><strong class="betfan-event-tournament-category">'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).tour)+'</strong><span class="betfan-event-tournament-detail">'+esc(tournamentLabel(e,bookies.map(item=>item.providerEvent)).detail+(tournamentLabel(e,bookies.map(item=>item.providerEvent)).qualification?", kwalifikacje":""))+'</span></span>'+playersMarkup+predictionMarkup+top.html+detailsToggle+'</article>'+renderUpcomingMatchDetails(e,id,rest,targetId)+'</div>';
