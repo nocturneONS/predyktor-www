@@ -3618,7 +3618,9 @@ body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link.active:active 
   padding:12px 4px 10px!important;
  }
  .sport-sidebar .sidebar-heading,.sport-sidebar .sidebar-label,.sport-sidebar .sidebar-chevron,
- .sport-sidebar .tennis-tour-subnav{display:none!important}
+ .sport-sidebar .tennis-tour-subnav .sport-sublabel{display:none!important}
+ .sport-sidebar .tennis-tour-subnav{display:flex!important;flex-direction:column;gap:2px;margin:2px 0 8px!important;padding:3px 0!important;border:0!important}
+ .sport-sidebar .tennis-tour-subnav .sport-sublink{justify-content:center;gap:0;padding:5px 0;min-height:29px}
  .sport-sidebar .sport-link,.sport-sidebar .sidebar-action{justify-content:center!important;gap:0!important;padding:9px 0!important}
  .match-day-tab{min-width:0;padding:0 10px;font-size:11px}
  .country-filter-control{padding-bottom:5px}
