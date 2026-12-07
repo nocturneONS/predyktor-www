@@ -7,7 +7,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const $ = (id) => document.getElementById(id);
-  const state = { session: null, overview: null, batches: [], currentBatch: null };
+  const state = { session: null, overview: null };
   const labels = {
     overview: "Przegląd", players: "Zawodnicy", events: "Dopasowanie meczów",
     csv: "Dopasowanie CSV", picks: "Statystyki typów"
@@ -167,92 +167,6 @@
         return '<article class="review-card"><div class="review-top"><div><div class="review-title">'+escapeHtml(e.player_a)+' — '+escapeHtml(e.player_b)+'</div><div class="review-meta">'+new Date(e.scheduled_at).toLocaleString("pl-PL")+' · '+escapeHtml(e.tournament_name||"Turniej nieznany")+'</div></div><span class="pill warning">'+(e.review_reason==="same_day_duplicate"?"Duplikat tego samego dnia":"Powtórzenie między dniami")+'</span></div><div class="candidate-row">'+providers+'</div><div class="review-meta">ID: '+escapeHtml(e.event_id)+'</div></article>';
       }).join(""):'<div class="empty-state">Nie znaleziono kandydatów w badanym oknie 14 dni.</div>';
     } catch(e) {$("event-list").innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>';}
-  }
-  async function loadBatches() {
-    try {
-      const data=await api("/admin/csv/batches");state.batches=data.batches||[];
-      $("csv-batches").innerHTML=state.batches.length?'<table><thead><tr><th>Plik</th><th>Tour</th><th>Rekordy</th><th>Status</th><th></th></tr></thead><tbody>'+
-        state.batches.map(b=>'<tr><td>'+escapeHtml(b.original_filename)+'<br><small>'+new Date(b.created_at).toLocaleString("pl-PL")+'</small></td><td>'+escapeHtml(b.source_tour)+'</td><td>'+b.total_rows+'</td><td class="status '+escapeHtml(b.status)+'">'+escapeHtml(b.status)+'</td><td><button class="button secondary open-batch" data-id="'+escapeHtml(b.id)+'">Rekordy</button></td></tr>').join("")+
-        '</tbody></table>':'<div class="empty-state">Nie dodano jeszcze plików CSV.</div>';
-      document.querySelectorAll(".open-batch").forEach(btn=>btn.addEventListener("click",()=>loadCsvRows(btn.dataset.id)));
-    } catch(e){$("csv-batches").innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>';}
-  }
-  async function loadCsvRows(batchId) {
-    try {
-      const batch=state.batches.find(b=>b.id===batchId);state.currentBatch=batchId;
-      const data=await api("/admin/csv/batches/"+batchId+"/rows");
-      $("csv-review-panel").hidden=false;
-      $("csv-review-subtitle").textContent=(batch?.original_filename||"CSV")+" · "+(data.rows||[]).length+" rekordów";
-      const rows=data.rows||[];
-      $("csv-rows").innerHTML=rows.length?'<table><thead><tr><th>#</th><th>Zawodnicy</th><th>Wynik</th><th>Walidacja</th><th>Decyzja</th><th></th></tr></thead><tbody>'+
-        rows.map(r=>{
-          const x=r.normalized_record||r.source_record||{};
-          return '<tr><td>'+r.row_number+'</td><td>'+escapeHtml(x.winner_name||"—")+'<br>'+escapeHtml(x.loser_name||"—")+'</td><td>'+escapeHtml(x.score||"—")+'</td><td class="status '+escapeHtml(r.validation_status)+'">'+escapeHtml(r.validation_status)+'<br><small>'+escapeHtml((r.validation_errors||[]).join("; "))+'</small></td><td class="status '+escapeHtml(r.approval_status)+'">'+escapeHtml(r.approval_status)+'</td><td>'+(r.approval_status==="pending"?'<button class="button secondary row-reject" data-id="'+r.id+'">Odrzuć</button> <button class="button primary row-approve" data-id="'+r.id+'" '+(r.validation_status==="valid"?"":"disabled")+'>Zatwierdź</button>':"")+'</td></tr>';
-        }).join("")+'</tbody></table>':'<div class="empty-state">Brak rekordów w paczce.</div>';
-      const pendingRows=rows.filter(r=>r.approval_status==="pending").length;
-      const batchDecisionReady=batch?.status==="review" && pendingRows===0 && rows.length>0;
-      $("approve-csv-batch").hidden=!batchDecisionReady;
-      $("reject-csv-batch").hidden=!batchDecisionReady;
-      $("csv-rows").querySelectorAll(".row-approve,.row-reject").forEach(btn=>btn.addEventListener("click",async()=>{
-        const action=btn.classList.contains("row-approve")?"approve":"reject";btn.disabled=true;
-        try{await api("/admin/csv/batches/"+batchId+"/rows/"+btn.dataset.id,{method:"PATCH",body:JSON.stringify({action})});await loadCsvRows(batchId);await loadBatches();}
-        catch(e){toast(e.message,true);btn.disabled=false;}
-      }));
-      for(const [buttonId,action] of [["approve-csv-batch","approve"],["reject-csv-batch","reject"]]){
-        const button=$(buttonId);button.onclick=async()=>{button.disabled=true;try{
-          await api("/admin/csv/batches/"+batchId+"/decision",{method:"POST",body:JSON.stringify({action})});
-          toast(action==="approve"?"Paczka zatwierdzona do dalszego przetwarzania.":"Paczka odrzucona.");
-          await loadBatches();await loadCsvRows(batchId);
-        }catch(e){toast(e.message,true);button.disabled=false;}};
-      }
-    }catch(e){toast(e.message,true);}
-  }
-  function parseCsv(text) {
-    const rows=[];let row=[],field="",quoted=false;
-    for(let i=0;i<text.length;i++){
-      const ch=text[i],next=text[i+1];
-      if(quoted){if(ch==='"'&&next==='"'){field+='"';i++;}else if(ch==='"'){quoted=false;}else field+=ch;}
-      else if(ch==='"')quoted=true;
-      else if(ch===","){row.push(field);field="";}
-      else if(ch==="\n"){row.push(field);rows.push(row);row=[];field="";}
-      else if(ch!=="\r")field+=ch;
-    }
-    if(field.length||row.length){row.push(field);rows.push(row);}
-    return rows.filter(r=>r.some(v=>String(v).trim()!==""));
-  }
-  async function uploadCsv(event) {
-    event.preventDefault();
-    const file=$("csv-file").files[0];if(!file)return;
-    const button=$("csv-upload");button.disabled=true;$("csv-message").textContent="Odczyt i walidacja pliku…";
-    try{
-      const text=await file.text();const parsed=parseCsv(text);
-      if(parsed.length<2)throw new Error("Plik nie zawiera rekordów.");
-      const headers=parsed[0].map((h,i)=>String(h).replace(/^\uFEFF/,"").trim());
-      const required=["winner_name","loser_name","score","tourney_date"];
-      const missing=required.filter(h=>!headers.includes(h));
-      if(missing.length)throw new Error("Brak wymaganych kolumn: "+missing.join(", "));
-      const sourceRows=parsed.slice(1).map((cells,index)=>{
-        const source={};headers.forEach((h,i)=>source[h]=cells[i]??"");
-        const errors=[];if(!source.winner_name.trim())errors.push("winner_name pusty");
-        if(!source.loser_name.trim())errors.push("loser_name pusty");
-        if(!source.score.trim())errors.push("score pusty");
-        if(!/^\d{8}$/.test(source.tourney_date.trim()))errors.push("tourney_date powinien mieć format YYYYMMDD");
-        return {row_number:index+2,source_record:source,normalized_record:source,validation_status:errors.length?"invalid":"valid",validation_errors:errors};
-      });
-      const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
-      const hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
-      const batch=await api("/admin/csv/batches",{method:"POST",body:JSON.stringify({
-        original_filename:file.name,source_tour:$("csv-tour").value,file_sha256:hash,schema_version:"tennis-csv-v1",total_rows:sourceRows.length,
-        metadata:{file_size:file.size,header:headers,delimiter:",",source:"admin_upload"}
-      })});
-      for(let i=0;i<sourceRows.length;i+=3){
-        await api("/admin/csv/batches/"+batch.batch.id+"/rows",{method:"POST",body:JSON.stringify({rows:sourceRows.slice(i,i+3)})});
-        $("csv-message").textContent="Wysłano "+Math.min(i+3,sourceRows.length)+" / "+sourceRows.length+" rekordów…";
-      }
-      $("csv-message").textContent="Paczka dodana do kolejki. Rekordy są w stagingu — nie zostały dodane do zbioru treningowego.";
-      $("csv-file").value="";await loadBatches();await loadOverview();
-    }catch(e){$("csv-message").textContent=e.message;toast(e.message,true);}
-    finally{button.disabled=false;}
   }
   async function authenticateSession(session) {
     state.session=session;
