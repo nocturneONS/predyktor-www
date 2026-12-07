@@ -2819,3 +2819,53 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
 .sport-sidebar .types-sidebar-link:hover{background:#323f50;color:#fff}
 .sport-sidebar.is-expanded .types-sidebar-link{justify-content:flex-start}
 @media(max-width:640px){.sport-sidebar .types-sidebar-link{margin:0 5px 0 0;padding:10px 12px;border:1px solid #536174;border-radius:8px;flex:0 0 auto}}
+
+
+/* Topbar controls: outlined in both themes, filled only on hover. */
+.topbar-auth-button,
+.theme-toggle{
+  background:transparent!important;
+  box-shadow:none!important;
+  border:1px solid currentColor!important;
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .16s ease;
+}
+.topbar-auth-button{
+  color:#d9004b!important;
+  border-color:#d9004b!important;
+}
+.topbar-auth-button svg{color:#172033!important;stroke:currentColor}
+.theme-toggle{
+  color:#202633!important;
+  border-color:#202633!important;
+}
+.theme-toggle svg{color:currentColor!important;stroke:currentColor}
+.topbar-auth-button:hover{
+  background:#d9004b!important;
+  border-color:#d9004b!important;
+}
+.topbar-auth-button:hover svg{color:#fff!important;stroke:currentColor}
+.theme-toggle:hover{
+  background:#202633!important;
+  border-color:#202633!important;
+  color:#fff!important;
+}
+:root[data-theme="dark"] .topbar-auth-button{
+  color:#d9004b!important;
+  border-color:#d9004b!important;
+}
+:root[data-theme="dark"] .topbar-auth-button svg{color:#f8fafc!important;stroke:currentColor}
+:root[data-theme="dark"] .topbar-auth-button:hover{
+  background:#d9004b!important;
+  border-color:#d9004b!important;
+}
+:root[data-theme="dark"] .topbar-auth-button:hover svg{color:#172033!important}
+:root[data-theme="dark"] .theme-toggle{
+  background:transparent!important;
+  color:#f8fafc!important;
+  border-color:#f8fafc!important;
+}
+:root[data-theme="dark"] .theme-toggle:hover{
+  background:#f8fafc!important;
+  border-color:#f8fafc!important;
+  color:#172033!important;
+}
