@@ -532,9 +532,11 @@ function renderModelGauge(event){
  const advantage=Math.max(-100,Math.min(100,(probabilityA-(1-probabilityA))*100));
  const theta=(advantage/100)*(Math.PI/2)-Math.PI/2;
  const cx=100,cy=94,r=68,x=cx+r*Math.cos(theta),y=cy+r*Math.sin(theta);
- const value=(Math.abs(advantage)<0.05?0:advantage).toFixed(1);
+ const probability=Math.max(probabilityA,1-probabilityA)*100;
+ const value=probability.toFixed(1);
+ const favored=advantage>0?(players[0]||"zawodnika A"):(advantage<0?(players[1]||"zawodnika B"):"obu zawodników");
  const side=advantage>0?"is-a":advantage<0?"is-b":"is-neutral";
- return '<div class="detail-gauge" role="img" aria-label="Przewaga modelu '+(advantage>=0?"zawodnika A ":"zawodnika B ")+Math.abs(advantage).toFixed(1)+' punktów procentowych"><svg viewBox="0 0 200 112" aria-hidden="true"><path class="detail-gauge-track" d="M22 94 A78 78 0 0 1 178 94"/><path class="detail-gauge-left" d="M22 94 A78 78 0 0 1 100 16"/><path class="detail-gauge-right" d="M100 16 A78 78 0 0 1 178 94"/><line class="detail-gauge-needle" x1="100" y1="94" x2="'+x.toFixed(2)+'" y2="'+y.toFixed(2)+'"/><circle class="detail-gauge-hub" cx="100" cy="94" r="6"/></svg><div class="detail-gauge-value '+side+'">'+(advantage>0?"+":"")+value+' pp</div><div class="detail-gauge-scale"><span>−100</span><span>0</span><span>+100</span></div><div class="detail-gauge-players"><span>'+esc(players[1]||"Zawodnik B")+'</span><span>'+esc(players[0]||"Zawodnik A")+'</span></div></div>';
+ return '<div class="detail-gauge" role="img" aria-label="Predykcja modelu: '+value+'% dla '+esc(favored)+'"><svg viewBox="0 0 200 112" aria-hidden="true"><path class="detail-gauge-track" d="M22 94 A78 78 0 0 1 178 94"/><path class="detail-gauge-left" d="M22 94 A78 78 0 0 1 100 16"/><path class="detail-gauge-right" d="M100 16 A78 78 0 0 1 178 94"/><line class="detail-gauge-needle" x1="100" y1="94" x2="'+x.toFixed(2)+'" y2="'+y.toFixed(2)+'"/><circle class="detail-gauge-hub" cx="100" cy="94" r="6"/></svg><div class="detail-gauge-value '+side+'">'+value+'%</div></div>';
 }
 function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan-upcoming-list"){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(String(id));
@@ -544,8 +546,8 @@ function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan
  const active=groups.find(group=>group.key===selected)||groups[0];
  const categories='<nav class="detail-market-categories" aria-label="Kategorie rynków">'+groups.map(group=>'<button type="button" class="detail-market-category'+(group.key===active?.key?" is-active":"")+'" data-detail-market="'+esc(group.key)+'" data-match-id="'+esc(id)+'" aria-pressed="'+String(group.key===active?.key)+'"><span>'+esc(group.label)+'</span><small>'+group.markets.length+'</small></button>').join("")+'</nav>';
  const selectedMarkets='<div class="detail-market-selection" data-detail-market-content>'+renderMarketGroup(active)+'</div>';
- const gauge='<aside class="detail-model-column"><div class="detail-column-heading">PRZEWAGA MODELU</div>'+renderModelGauge(event)+'</aside>';
- const mainOdds='<aside class="detail-main-odds"><div class="detail-column-heading">KURSY GŁÓWNE</div>'+otherBookmakers.map(item=>item.html).join("")+'</aside>';
+ const gauge='<aside class="detail-model-column"><div class="detail-column-heading">PREDYKCJA MODELU</div>'+renderModelGauge(event)+'</aside>';
+ const mainOdds='<aside class="detail-main-odds"><div class="detail-column-heading">ZWYCIĘZCA MECZU</div>'+otherBookmakers.map(item=>item.html).join("")+'</aside>';
  return '<section class="betfan-match-details detail-match-layout" id="'+esc(panelId)+'"><div class="detail-match-grid"><aside class="detail-category-column"><div class="detail-column-heading">RYNKI</div>'+categories+'</aside><section class="detail-markets-column"><div class="detail-column-heading">DOSTĘPNE KURSY</div>'+selectedMarkets+'</section>'+gauge+mainOdds+'</div></section>';
 }
 
