@@ -661,17 +661,20 @@ function renderModelGauge(event){
 function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan-upcoming-list"){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(String(id));
  if(!open)return '<section class="betfan-match-details" id="'+esc(panelId)+'" hidden></section>';
+ const players=eventPlayerNames(event),playerA=players[0]||"Zawodnik 1",playerB=players[1]||"Zawodnik 2";
+ const tournament=tournamentLabel(event,otherBookmakers.map(item=>item.providerEvent));
+ const tournamentTitle=tournament.detail+(tournament.qualification?", kwalifikacje":"");
  const groups=detailMarketGroups(event);
  const selected=S.openMatchMarket?.[String(id)]||"winner";
  const active=groups.find(group=>group.key===selected);
  const selectedLine=S.openMatchLine?.[String(id)]||active?.lines[0]?.key||"all";
- const tabs=[["winner","Zwycięzca meczu"],["sets","Liczba setów"],["games","Liczba gemów"]];
+ const tabs=[["winner","Zwycięzca meczu"],["sets","Liczba setów"],["games","Liczba gemów"],["set-score","Wynik w setach"]];
  const categories='<nav class="detail-market-categories" aria-label="Rynki bukmacherskie">'+tabs.map(([key,label])=>'<button type="button" class="detail-market-category'+(key===selected?" is-active":"")+'" data-detail-market="'+key+'" data-match-id="'+esc(id)+'" aria-pressed="'+String(key===selected)+'">'+label+"</button>").join("")+"</nav>";
  const lineTabs=active&&active.lines.length>1?'<div class="detail-market-lines" aria-label="Linia rynku">'+active.lines.map(line=>'<button type="button" class="detail-market-line'+(line.key===selectedLine?" is-active":"")+'" data-detail-line="'+esc(line.key)+'" data-market-category="'+esc(selected)+'" data-match-id="'+esc(id)+'">'+esc(line.label||"Wszystkie")+"</button>").join("")+"</div>":"";
- const selectedMarkets='<div class="detail-market-selection" data-detail-market-content>'+renderMarketGroup(active,selectedLine)+"</div>";
- const gauge='<aside class="detail-model-column"><h4 class="detail-column-heading">PREDYKCJA MODELU</h4>'+renderModelGauge(event)+"</aside>";
- const odds='<section class="detail-odds-column"><h4 class="detail-column-heading">KURSY BUKMACHERÓW</h4>'+categories+lineTabs+selectedMarkets+"</section>";
- return '<section class="betfan-match-details detail-match-layout" id="'+esc(panelId)+'"><div class="detail-match-grid">'+gauge+odds+"</div></section>";
+ const table=renderMarketGroup(active,selectedLine);
+ const prediction='<section class="detail-prediction-card"><h4 class="detail-section-title"><span class="detail-prediction-pulse" aria-hidden="true">⌁</span>Predykcja modelu</h4>'+renderModelGauge(event)+'</section>';
+ const odds='<section class="detail-odds-section"><h3 class="detail-section-title">Porównanie kursów</h3>'+categories+lineTabs+'<div class="detail-market-selection" data-detail-market-content>'+table+'</div></section>';
+ return '<section class="betfan-match-details detail-match-layout" id="'+esc(panelId)+'"><header class="detail-match-heading"><h2>Szczegóły meczu</h2><span>'+esc(tournamentTitle)+'</span></header>'+prediction+odds+'</section>';
 }
 
 function saveCoupon(){try{localStorage.setItem("predyktor-coupon-v1",JSON.stringify(S.coupon))}catch{}}
