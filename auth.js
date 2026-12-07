@@ -5,6 +5,7 @@
   const USER_API_URL = "https://predyktor-user-api.psz3ola4.workers.dev";
   const clientFactory = window.supabase && window.supabase.createClient;
   const openButton = document.getElementById("auth-open-button");
+  const topbar = document.querySelector(".topbar");
   const dialog = document.getElementById("auth-dialog");
   const formPanel = document.getElementById("auth-form-panel");
   const accountPanel = document.getElementById("auth-account-panel");
@@ -84,8 +85,9 @@
       profileRequestSequence += 1;
       if (accountRole) accountRole.hidden = true;
     }
-    openButton.textContent = currentUser ? "Moje konto" : "Zaloguj się";
+    if (topbar) topbar.dataset.authenticated = String(Boolean(currentUser));
     openButton.setAttribute("aria-label", currentUser ? "Otwórz panel konta" : "Zaloguj się");
+    openButton.title = currentUser ? "Moje konto" : "Zaloguj się";
     if (currentUser && !dialog.hidden && accountPanel.hidden && mode !== "update") showAccount();
   }
   function showAccount() {
