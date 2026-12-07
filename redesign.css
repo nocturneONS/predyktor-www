@@ -1362,3 +1362,83 @@ body .welcome-hero {
 #sport-tennis #tab-upcoming .detail-market-empty{min-height:90px!important;display:grid!important;place-items:center!important;padding:18px!important;border:1px dashed var(--line)!important;border-radius:9px!important;color:var(--muted)!important;text-align:center!important}
 @media(max-width:760px){#sport-tennis #tab-upcoming .detail-match-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}#sport-tennis #tab-upcoming .detail-model-column{min-height:0!important}#sport-tennis #tab-upcoming .detail-model-column .detail-gauge{max-width:230px!important}#sport-tennis #tab-upcoming .detail-market-results{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:430px){#sport-tennis #tab-upcoming .betfan-match-details.detail-match-layout{padding:12px 9px!important}#sport-tennis #tab-upcoming .detail-market-category{min-height:44px!important;padding:6px 4px!important;font-size:10px!important}#sport-tennis #tab-upcoming .detail-market-provider-row{grid-template-columns:48px minmax(0,1fr)!important;gap:6px!important}#sport-tennis #tab-upcoming .detail-market-provider-logo{min-height:44px!important}#sport-tennis #tab-upcoming .detail-market-provider-logo img{height:34px!important}}
+
+/* PREDYKTOR 2026-12-07: deterministic tennis sidebar and compact match feed. */
+.sport-sidebar .tennis-sport-group{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important}
+.sport-sidebar .tennis-tour-subnav,
+.sport-sidebar .tennis-tour-subnav:not([hidden]){
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ position:static!important;inset:auto!important;transform:none!important;
+ flex-direction:column!important;align-items:stretch!important;
+ width:auto!important;height:auto!important;max-height:none!important;
+ overflow:visible!important;gap:3px!important;
+ margin:3px 0 9px 34px!important;padding:4px 0 4px 9px!important;
+ border-left:1px solid #43536b!important;background:transparent!important;
+}
+.sport-sidebar .tennis-tour-subnav .sport-sublink{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ align-items:center!important;justify-content:flex-start!important;gap:8px!important;
+ width:100%!important;min-height:32px!important;padding:6px 8px!important;
+ color:#d5e0ef!important;background:transparent!important;border:0!important;
+ text-align:left!important;white-space:nowrap!important;
+}
+.sport-sidebar .tennis-tour-subnav .sport-sublink.active,
+.sport-sidebar .tennis-tour-subnav .sport-sublink:hover{background:#263f64!important;color:#fff!important}
+.sport-sidebar .tennis-tour-subnav .sport-sublabel{display:inline!important;visibility:visible!important}
+.sport-sidebar .tennis-tour-subnav .league-mark{display:grid!important;flex:0 0 22px!important;width:22px!important}
+.betfan-event-row{
+ display:grid!important;
+ grid-template-columns:34px 58px minmax(210px,1fr) minmax(130px,190px) 34px!important;
+ align-items:center!important;column-gap:12px!important;
+ min-height:66px!important;padding:8px 13px!important;
+ background:var(--panel)!important;color:var(--text)!important;
+ border:0!important;border-bottom:1px solid var(--line)!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+.betfan-event-row .betfan-event-date{display:none!important}
+.betfan-event-row .betfan-event-start{display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+.betfan-event-row .betfan-event-start strong{font:700 12px/1.2 "IBM Plex Mono",monospace!important;color:var(--muted)!important}
+.betfan-event-players-inline{display:flex!important;align-items:center!important;min-width:0!important;width:100%!important}
+.betfan-event-player-names{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;width:100%!important}
+.betfan-event-player-names>b,.betfan-event-player-name-b{
+ display:block!important;min-width:0!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;white-space:nowrap!important;
+ color:var(--text)!important;font-size:13px!important;font-weight:700!important;
+}
+.betfan-event-player-names>b{margin-right:auto!important}
+.betfan-event-player-name-b{margin-right:auto!important}
+.betfan-player-vs{flex:0 0 auto!important;color:var(--muted)!important;font-size:10px!important;font-weight:700!important}
+.betfan-player-avatar{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 30px!important;width:30px!important;height:30px!important;
+ border-radius:50%!important;border:1px solid #6f91b8!important;
+ background:linear-gradient(145deg,#263f5e,#17263b)!important;
+ color:#e8f2ff!important;font-size:9px!important;font-weight:800!important;
+}
+.betfan-player-avatar-b{background:linear-gradient(145deg,#59452e,#33291f)!important;border-color:#b58a54!important;color:#fff0d9!important}
+.betfan-event-row .bookmaker-odds-pair{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:7px!important;min-width:0!important}
+.betfan-event-row .bookmaker-logo{width:42px!important;height:27px!important;object-fit:contain!important}
+.betfan-event-row .betfan-details-toggle{width:32px!important;height:32px!important}
+.betfan-event-row:hover{background:var(--surface)!important}
+@media(max-width:900px){
+ .betfan-event-row{grid-template-columns:30px 52px minmax(150px,1fr) minmax(105px,145px) 30px!important;column-gap:7px!important;padding:8px!important}
+ .betfan-player-avatar{flex-basis:26px!important;width:26px!important;height:26px!important}
+ .betfan-event-player-names{gap:5px!important}
+ .betfan-event-player-names>b,.betfan-event-player-name-b{font-size:11px!important}
+}
+@media(max-width:680px){
+ .app-layout{grid-template-columns:168px minmax(0,1fr)!important}
+ .sport-sidebar,.sport-sidebar:hover,.sport-sidebar:focus-within,.sport-sidebar.is-expanded{
+  width:168px!important;min-width:168px!important;max-width:168px!important;padding:12px 7px!important;
+ }
+ .sport-sidebar .sidebar-heading,.sport-sidebar .sidebar-label,.sport-sidebar .sidebar-chevron,
+ .sport-sidebar .tennis-tour-subnav .sport-sublabel{display:block!important;visibility:visible!important}
+ .sport-sidebar .tennis-tour-subnav{margin-left:24px!important}
+}
+@media(max-width:560px){
+ .betfan-event-row{grid-template-columns:26px 45px minmax(0,1fr) 30px!important;column-gap:5px!important}
+ .betfan-event-row .bookmaker-odds-pair{display:none!important}
+ .betfan-event-player-names{gap:4px!important}
+ .betfan-player-avatar{flex-basis:23px!important;width:23px!important;height:23px!important;font-size:8px!important}
+ .betfan-event-player-names>b,.betfan-event-player-name-b{font-size:10px!important}
+}
