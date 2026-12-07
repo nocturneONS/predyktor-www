@@ -80,7 +80,7 @@
           '<div class="candidate-row identity-candidate-row">'+
             '<input class="player-search" placeholder="Wyszukaj zawodnika ręcznie (min. 2 znaki)" aria-label="Wyszukaj zawodnika">'+
             '<select class="select player-choice" aria-label="Wybierz sugerowanego zawodnika" '+(candidates.length?"":"disabled")+'>'+
-              (candidates.length?'<option value="">Wybierz propozycję…</option>'+candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.match_type!=="stored"?" · propozycja systemu ("+escapeHtml(p.match_score)+")":" · zapisany kandydat")+'</option>').join(""):'<option value="">Brak propozycji — wyszukaj ręcznie</option>')+
+              (candidates.length?'<option value="">Wybierz propozycję…</option>'+candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.match_type==="provider-id"?" · ID źródła już przypisane":p.match_type!=="stored"?" · propozycja systemu ("+escapeHtml(p.match_score)+")":" · zapisany kandydat")+'</option>').join(""):'<option value="">Brak propozycji — wyszukaj ręcznie</option>')+
             '</select></div>'+
           (status==="pending"?'<div class="review-actions"><button class="button secondary reject-identity">Odrzuć</button><button class="button secondary create-identity-player">Utwórz nowy profil</button><button class="button primary approve-identity" '+"disabled"+'>Zatwierdź alias</button></div>':"")+
         '</article>';
