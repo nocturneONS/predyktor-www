@@ -82,7 +82,7 @@
             '<select class="select player-choice" aria-label="Wybierz sugerowanego zawodnika" '+(candidates.length?"":"disabled")+'>'+
               (candidates.length?'<option value="">Wybierz propozycję…</option>'+candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.match_type==="suggested"?" · propozycja systemu ("+escapeHtml(p.match_score)+")":" · zapisany kandydat")+'</option>').join(""):'<option value="">Brak propozycji — wyszukaj ręcznie</option>')+
             '</select></div>'+
-          (status==="pending"?'<div class="review-actions"><button class="button secondary reject-identity">Odrzuć</button><button class="button primary approve-identity" '+(candidates.length?"": "disabled")+'>Zatwierdź alias</button></div>':"")+
+          (status==="pending"?'<div class="review-actions"><button class="button secondary reject-identity">Odrzuć</button><button class="button primary approve-identity" '+"disabled"+'>Zatwierdź alias</button></div>':"")+
         '</article>';
       }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce.</div>';
       bindIdentityCards();
