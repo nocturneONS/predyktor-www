@@ -3218,3 +3218,22 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
   gap:0;
  }
 }
+
+
+/* Dedicated bookmaker logo artwork in the match-winner odds column only. */
+#sport-tennis #tab-upcoming .detail-main-odds .detail-bookmaker-logo{
+ display:block;
+ width:72px;
+ height:31px;
+ max-width:100%;
+ object-fit:contain;
+ border-radius:7px;
+}
+#sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair{
+ grid-template-columns:minmax(0,1fr) 72px;
+ align-items:center;
+}
+@media(max-width:700px){
+ #sport-tennis #tab-upcoming .detail-main-odds .detail-bookmaker-logo{width:62px;height:27px}
+ #sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair{grid-template-columns:minmax(0,1fr) 62px}
+}
