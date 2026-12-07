@@ -745,3 +745,39 @@ body.tennis-sidebar-open .league-sidebar {
   .match-board-heading h2 { font-size: 28px; }
   .match-board-heading>span { font-size: 9px; }
 }
+
+
+/* Bookmaker row: preserve the provider mark and two independent selectable odds. */
+#sport-tennis #tab-upcoming .betfan-match-group .bookmaker-odds-pair {
+  display: grid !important;
+  grid-template-columns: 24px minmax(0,1fr) minmax(0,1fr) !important;
+  align-items: center !important; gap: 4px !important;
+  min-width: 0 !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .bookmaker-logo {
+  display: block !important; width: 24px !important; height: 24px !important;
+  object-fit: contain !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .bookmaker-odd {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  min-width: 0 !important; padding: 0 !important;
+  border: 0 !important; background: transparent !important;
+}
+#sport-tennis #tab-upcoming .betfan-match-group .coupon-odds-button {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 100% !important; min-width: 0 !important; min-height: 32px !important;
+  padding: 5px 4px !important; border: 1px solid var(--line) !important;
+  border-radius: 6px !important; background: var(--field) !important;
+  color: var(--text) !important; font: 600 12px/1.1 var(--font-mono) !important;
+}
+#sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair {
+  grid-template-columns: 24px minmax(0,1fr) minmax(0,1fr) !important;
+}
+#sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odd { min-width: 0 !important; }
+#sport-tennis #tab-upcoming .detail-main-odds .coupon-odds-button { max-width: 95px !important; }
+
+@media (max-width: 463px) {
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+    grid-template-columns: 44px 37px 74px minmax(0,1fr) 42px 78px 44px !important;
+  }
+}
