@@ -21,6 +21,7 @@
 </header>
 <div class="app-layout">
 <aside class="sport-sidebar" aria-label="Nawigacja główna">
+  <button class="sidebar-action" type="button" data-favorite-filter aria-pressed="false" title="Pokaż ulubione mecze"><span class="sidebar-action-icon" aria-hidden="true">☆</span><span class="sidebar-label">Ulubione</span></button>
   <div class="sidebar-heading sidebar-heading-disciplines">DYSCYPLINY</div>
   <div class="sport-group">
     <button class="sport-link active" data-sport="TENNIS"><span class="sport-icon"><img src="assets/sport-tennis.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="sidebar-label">Tenis</span></button>
@@ -33,6 +34,9 @@
   <div class="sidebar-divider" aria-hidden="true"></div>
   <div class="sidebar-heading sidebar-heading-analysis">ANALIZY</div>
   <button class="sport-link types-sidebar-link" type="button" data-tab="typy" aria-controls="tab-typy" aria-label="Typy" title="Typy"><span class="sport-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h12M8 12h12M8 19h12"/><path d="m3 5 1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg></span><span class="sidebar-label">Typy</span></button>
+  <div class="sidebar-section-divider" aria-hidden="true"></div>
+  <button class="sidebar-action" type="button" data-tab="valuebety" aria-controls="tab-valuebety" title="Value"><span class="sidebar-action-icon" aria-hidden="true">↗</span><span class="sidebar-label">Value</span></button>
+  <button class="sidebar-action" type="button" data-tab="spadajace" aria-controls="tab-spadajace" title="Spadki"><span class="sidebar-action-icon" aria-hidden="true">↓</span><span class="sidebar-label">Spadki</span></button>
 </aside>
 <aside class="league-sidebar" aria-label="Rozgrywki tenisowe"><div class="league-sidebar-heading"><span>☆</span><b>Tenis – rozgrywki</b></div><button type="button" class="league-link active" data-bf-tour="ALL"><span class="league-mark all">◎</span> Wszystkie</button><button type="button" class="league-link" data-bf-tour="ATP"><span class="league-mark atp">ATP</span> ATP</button><button type="button" class="league-link" data-bf-tour="WTA"><span class="league-mark wta">WTA</span> WTA</button><button type="button" class="league-link" data-bf-tour="CHALLENGER"><span class="league-mark challenger">C</span> Challenger</button><div class="league-sidebar-note">Wybierz rozgrywki, aby przefiltrować mecze</div></aside>
 <div class="main-column">
