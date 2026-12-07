@@ -781,3 +781,19 @@ body.tennis-sidebar-open .league-sidebar {
     grid-template-columns: 44px 37px 74px minmax(0,1fr) 42px 78px 44px !important;
   }
 }
+
+
+/* The SPADKI filter inserts an additional movement indicator column. */
+#sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+  grid-template-columns: 44px 59px 130px minmax(100px,1fr) 60px 127px 44px !important;
+}
+@media (max-width: 1200px) {
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+    grid-template-columns: 44px 59px 112px minmax(90px,1fr) 54px 120px 44px !important;
+  }
+}
+@media (max-width: 735px) {
+  #sport-tennis #tab-upcoming .betfan-match-group .betfan-event-row.betfan-event-row-spadki {
+    grid-template-columns: 44px 52px 92px minmax(80px,1fr) 48px 104px 44px !important;
+  }
+}
