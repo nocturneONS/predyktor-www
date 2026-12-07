@@ -1038,3 +1038,125 @@ body.tennis-sidebar-open .league-sidebar {
     top: 60px !important;
   }
 }
+
+
+/* FINAL SIDEBAR + SHELL FIX
+   Override the legacy high-specificity 52/64px icon-rail layout. */
+body:not(.is-tennis):not(.tennis-sidebar-open) .app-layout,
+body:not(.tennis-sidebar-open) .app-layout {
+  display:grid!important;grid-template-columns:184px minmax(0,1fr) 290px!important;
+  gap:23px!important;align-items:stretch!important;width:min(calc(100% - 64px),1488px)!important;box-sizing:border-box!important;
+  max-width:1488px!important;margin:0 auto!important;padding:25px 0 34px!important;
+}
+body:not(.tennis-sidebar-open) .sport-sidebar {
+  position:sticky!important;inset:auto!important;top:99px!important;grid-column:1!important;grid-row:1!important;
+  width:184px!important;min-width:184px!important;max-width:184px!important;height:calc(100vh - 124px)!important;
+  min-height:480px!important;max-height:920px!important;padding:12px 0!important;margin:0!important;
+  overflow-x:visible!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;gap:4px!important;transform:none!important;transition:none!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+body:not(.tennis-sidebar-open) .sport-sidebar .sidebar-heading,
+body:not(.tennis-sidebar-open) .sport-sidebar .sidebar-label,
+body:not(.tennis-sidebar-open) .sport-sidebar .sidebar-foot,
+body:not(.tennis-sidebar-open) .sport-sidebar .sidebar-chevron {
+  display:block!important;height:auto!important;overflow:visible!important;opacity:1!important;
+  visibility:visible!important;white-space:nowrap!important;
+}
+body:not(.tennis-sidebar-open) .sport-sidebar .sidebar-heading {
+  padding:0 9px 10px!important;color:var(--subtle)!important;
+  font:600 10px/1.2 var(--font-mono)!important;letter-spacing:.12em!important;
+}
+body:not(.tennis-sidebar-open) .sport-sidebar .sidebar-divider {
+  display:block!important;flex:0 0 1px!important;width:calc(100% - 18px)!important;height:1px!important;
+  margin:10px 9px 8px!important;background:var(--line)!important;
+}
+body:not(.tennis-sidebar-open) .sport-sidebar .sport-group {
+  display:block!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;
+}
+body:not(.tennis-sidebar-open) .sport-sidebar .sport-link,
+body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link {
+  display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-start!important;
+  gap:10px!important;width:100%!important;min-width:0!important;min-height:48px!important;margin:0!important;
+  padding:8px 10px!important;overflow:visible!important;border:1px solid transparent!important;border-radius:8px!important;
+  background:transparent!important;color:var(--muted)!important;box-shadow:none!important;transform:none!important;
+  transition:none!important;white-space:nowrap!important;text-align:left!important;
+}
+body:not(.tennis-sidebar-open) .sport-sidebar .sport-link:hover:not(.active),
+body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link:hover:not(.active) {
+  background:transparent!important;border-color:transparent!important;color:var(--muted)!important;
+}
+body:not(.tennis-sidebar-open) .sport-sidebar .sport-link.active,
+body:not(.tennis-sidebar-open) .sport-sidebar .sport-link.active:hover,
+body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link.active,
+body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link.active:hover {
+  background:var(--accent-soft)!important;border-color:color-mix(in srgb,var(--accent) 35%,var(--line))!important;
+  color:var(--text)!important;box-shadow:inset 3px 0 0 var(--accent-strong)!important;
+}
+body:not(.tennis-sidebar-open) .sport-sidebar .sport-icon {
+  display:grid!important;flex:0 0 29px!important;align-items:center!important;justify-content:center!important;
+  width:29px!important;height:29px!important;margin:0!important;
+}
+body:not(.tennis-sidebar-open) .sport-sidebar .sport-icon img {
+  display:block!important;width:23px!important;height:23px!important;object-fit:contain!important;
+}
+body:not(.tennis-sidebar-open) .main-column {grid-column:2!important;grid-row:1!important;min-width:0!important}
+body:not(.tennis-sidebar-open) .right-sidebar {grid-column:3!important;grid-row:1!important;width:290px!important}
+
+@media(max-width:1200px) and (min-width:1011px) {
+  body:not(.tennis-sidebar-open) .app-layout {
+    grid-template-columns:150px minmax(0,1fr) 251px!important;gap:14px!important;
+    width:calc(100% - 36px)!important;max-width:none!important;box-sizing:border-box!important;padding:18px 0 30px!important;
+  }
+  body:not(.tennis-sidebar-open) .sport-sidebar {width:150px!important;min-width:150px!important;max-width:150px!important}
+  body:not(.tennis-sidebar-open) .right-sidebar {width:251px!important}
+}
+@media(max-width:1010px) {
+  body:not(.tennis-sidebar-open) .app-layout {
+    grid-template-columns:minmax(0,1fr) 247px!important;gap:14px!important;
+    width:calc(100% - 36px)!important;max-width:none!important;box-sizing:border-box!important;padding:14px 0 28px!important;
+  }
+  body:not(.tennis-sidebar-open) .sport-sidebar {
+    position:relative!important;top:auto!important;left:auto!important;grid-column:1/-1!important;grid-row:1!important;
+    width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;
+    max-height:none!important;padding:0 0 8px!important;overflow-x:auto!important;overflow-y:hidden!important;
+    flex-direction:row!important;align-items:center!important;gap:4px!important;border-bottom:1px solid var(--line)!important;
+  }
+  body:not(.tennis-sidebar-open) .sport-sidebar .sidebar-heading,
+  body:not(.tennis-sidebar-open) .sport-sidebar .sidebar-divider {display:none!important}
+  body:not(.tennis-sidebar-open) .sport-sidebar .sport-group {display:flex!important;flex:0 0 auto!important;width:auto!important}
+  body:not(.tennis-sidebar-open) .sport-sidebar .sport-link,
+  body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link {
+    display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+    min-height:44px!important;padding:6px 10px!important;
+  }
+  body:not(.tennis-sidebar-open) .main-column {grid-column:1!important;grid-row:2!important}
+  body:not(.tennis-sidebar-open) .right-sidebar {
+    display:block!important;grid-column:2!important;grid-row:2!important;width:247px!important;
+  }
+}
+@media(max-width:735px) {
+  body:not(.tennis-sidebar-open) .app-layout {
+    display:flex!important;flex-direction:column!important;width:calc(100% - 24px)!important;box-sizing:border-box!important;gap:14px!important;padding:12px 0 26px!important;
+  }
+  body:not(.tennis-sidebar-open) .sport-sidebar {
+    position:relative!important;top:auto!important;width:100%!important;min-width:0!important;max-width:none!important;
+    height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important;padding:0 0 8px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;flex-direction:row!important;align-items:center!important;
+    border-bottom:1px solid var(--line)!important;
+  }
+  body:not(.tennis-sidebar-open) .sport-sidebar .sidebar-heading,
+  body:not(.tennis-sidebar-open) .sport-sidebar .sidebar-divider {display:none!important}
+  body:not(.tennis-sidebar-open) .sport-sidebar .sport-link,
+  body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link {min-height:42px!important;padding:5px 9px!important}
+  body:not(.tennis-sidebar-open) .main-column,
+  body:not(.tennis-sidebar-open) .right-sidebar {
+    display:block!important;width:100%!important;grid-column:auto!important;grid-row:auto!important;
+  }
+  body:not(.tennis-sidebar-open) .right-sidebar {position:static!important}
+}
+@media(max-width:463px) {
+  body:not(.tennis-sidebar-open) .app-layout {width:calc(100% - 24px)!important;padding:10px 0 22px!important;gap:12px!important}
+  body:not(.tennis-sidebar-open) .sport-sidebar .sport-link,
+  body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link {min-height:42px!important;padding:5px 8px!important;font-size:12px!important}
+}
