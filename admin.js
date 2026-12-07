@@ -50,7 +50,7 @@
       metric("Rozliczone predykcje",state.overview.settled_predictions,"zakończone typy"),
       metric("Nierozliczone predykcje",state.overview.unsettled_predictions,"oczekujące wyniki"),
       metric("Poprawne predykcje",state.overview.model_correct,"model"),
-      metric("Paczki CSV w kolejce",state.overview.csv_batches_in_review,"staging / review")
+      metric("Niedopasowani CSV",state.overview.pending_archive_identity_reviews,"oczekujące dopasowania")
     ].join("");
     $("players-count").textContent=String(state.overview.pending_identity_reviews||0);
     $("last-updated").textContent="Odczyt: "+new Date().toLocaleTimeString("pl-PL");

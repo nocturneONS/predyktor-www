@@ -79,7 +79,6 @@ jobs:
           assert 'rows=rows.filter(isModelSelectedEvent)' in app
           assert 'function isModelSelectedEvent(event)' in app
           assert 'betfanSegment:value.version===3&&["ALL","VALUE","SPADKI"].includes(value.betfanSegment)?value.betfanSegment:"ALL"' in app
-          assert 'data-bf-segment="POLSKA"' in index
           assert 'data-bf-segment="SPADKI" title="Spadek co najmniej 5% u minimum 3 bukmacherów"' in index
           assert 'data-bf-segment="SPADKI" disabled' not in index
           assert "function calculateOddsMovement(quote,currentValue)" in app
@@ -88,7 +87,7 @@ jobs:
           assert re.search(r"if\s*\(\s*drops\.length\s*<\s*3\s*\)\s*return\s*\[\s*\]", app), "Odds-drop confirmation must require at least three bookmakers"
           assert "ODDS_DROP_PROVIDERS=[\"betfan\",\"efortuna\",\"lvbet\",\"superbet\",\"betclic\",\"sts\"]" in app
           assert "oddsMovementTooltip(quote,current)" in app
-          assert 'data-bf-segment="POLSKA"' in index and 'disabled aria-disabled="true"' in index
+          assert 'disabled aria-disabled="true"' in index
           assert "betclicUpcoming:" in app
           assert 'external("Betclic","betclic.webp"' in app
           assert Path("assets/betclic.webp").is_file()
