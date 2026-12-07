@@ -612,7 +612,7 @@ function detailMarketGroups(event){
    const group=groups.get(key);
    if(!group.lines.has(lineKey))group.lines.set(lineKey,{key:lineKey,label:lineKey==="all"?"":lineKey,providers:new Map()});
    const lineGroup=group.lines.get(lineKey);
-   if(!lineGroup.providers.has(provider))lineGroup.providers.set(provider,{provider,outcomes:[],marketName:name});
+   if(!lineGroup.providers.has(provider))lineGroup.providers.set(provider,{provider,outcomes:[],marketName:name,market});
    const providerMarket=lineGroup.providers.get(provider);
    for(const outcome of outcomes){
     const outcomeName=String(outcome.name||outcome.label||"");
