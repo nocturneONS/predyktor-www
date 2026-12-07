@@ -131,7 +131,7 @@ test("canonical market kinds map to the four visible detail tabs", () => {
     ]}
   }};
   const keys = detailMarketGroups(event).map(group => group.key);
-  assert.deepEqual(keys, ["winner", "sets", "games", "set-score"]);
+  assert.equal(keys.join(","), "winner,sets,games,set-score");
 });
 
 test("winner outcomes are aligned to canonical participant order, not provider outcome order", () => {
