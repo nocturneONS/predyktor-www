@@ -74,10 +74,15 @@ test("catalogue panel safely escapes provider, market and outcome labels", () =>
   assert.match(html, /&lt;script&gt;/);
 });
 
-test("stable dashboard keeps its coupon and loads the provider-neutral odds catalogue", () => {
+test("match list depends on Neon catalogue while bookmaker quotes are optional enrichment", () => {
   const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-  assert.match(source, /ODDS_CATALOGUE_API_URL|odds\/catalogue/);
-  assert.match(source, /catalogueApiPromise/);
+  assert.match(source, /fetchJsonWithTimeout\(/);
+  assert.match(source, /odds\/catalogue/);
+  assert.match(source, /const cataloguePromise=/);
+  assert.match(source, /const quotesPromise=/);
+  assert.match(source, /S\.databaseUpcoming=catalogueEvents\.map\(event=>/);
+  assert.match(source, /quotesPromise\.then\(live=>/);
+  assert.match(source, /source:"neondb"/);
   assert.match(source, /renderCatalogueMarkets\(event\)/);
   assert.match(source, /function renderCoupon\(/);
   assert.match(source, /couponOddsButton\(/);
