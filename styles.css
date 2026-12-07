@@ -1973,3 +1973,99 @@ table td{color:#334155!important;border-color:#edf1f6!important}
  border:1px dashed #b8c6d8!important;
  color:#64748b!important;
 }
+
+
+/* Expanded tennis match: market categories, selected market, model gauge and main odds. */
+#sport-tennis #tab-upcoming .betfan-match-details.detail-match-layout{
+ display:block!important;padding:14px 14px 16px!important;margin:0!important;
+ background:#f8fafc!important;border-top:1px solid #e1e8f0!important;
+}
+#sport-tennis #tab-upcoming .detail-match-grid{
+ display:grid;grid-template-columns:minmax(145px,.8fr) minmax(230px,1.35fr) minmax(190px,1fr) minmax(220px,1.2fr);
+ gap:14px;align-items:start;min-width:0;
+}
+#sport-tennis #tab-upcoming .detail-column-heading{
+ margin:0 0 9px;color:#64748b;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+}
+#sport-tennis #tab-upcoming .detail-market-categories{display:grid;gap:6px}
+#sport-tennis #tab-upcoming .detail-market-category{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;
+ padding:8px 10px;border:1px solid #dce5ef;border-radius:8px;background:#fff;color:#334155;
+ text-align:left;font:650 11px/1.3 inherit;cursor:pointer;transition:background .15s,border-color .15s,color .15s;
+}
+#sport-tennis #tab-upcoming .detail-market-category small{
+ display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:6px;
+ background:#f1f5f9;color:#64748b;font-size:10px;font-weight:800;
+}
+#sport-tennis #tab-upcoming .detail-market-category:hover{border-color:#93c5fd;background:#eff6ff}
+#sport-tennis #tab-upcoming .detail-market-category.is-active{
+ border-color:#60a5fa;background:#eaf3ff;color:#1d4ed8;box-shadow:inset 3px 0 #3b82f6;
+}
+#sport-tennis #tab-upcoming .detail-market-results{display:grid;gap:9px}
+#sport-tennis #tab-upcoming .detail-market-book{
+ overflow:hidden;border:1px solid #e1e8f0;border-radius:9px;background:#fff;
+}
+#sport-tennis #tab-upcoming .detail-market-book-head{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;
+ background:#f1f5f9;border-bottom:1px solid #e1e8f0;
+}
+#sport-tennis #tab-upcoming .detail-market-book-head b{font-size:11px;color:#334155}
+#sport-tennis #tab-upcoming .detail-market-book-head span{font-size:10px;color:#64748b}
+#sport-tennis #tab-upcoming .detail-market-outcomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}
+#sport-tennis #tab-upcoming .detail-market-outcome{
+ display:flex;justify-content:space-between;align-items:center;gap:7px;min-width:0;padding:7px 8px;
+ border:1px solid #e5eaf1;border-radius:7px;background:#f8fafc;
+}
+#sport-tennis #tab-upcoming .detail-market-outcome span{font-size:10px;color:#475569;overflow-wrap:anywhere}
+#sport-tennis #tab-upcoming .detail-market-outcome strong{font-size:12px;color:#0f172a;font-variant-numeric:tabular-nums}
+#sport-tennis #tab-upcoming .detail-market-empty{padding:18px 10px;color:#64748b;font-size:11px;text-align:center;border:1px dashed #cbd5e1;border-radius:9px}
+#sport-tennis #tab-upcoming .detail-model-column{min-width:0;padding:0 8px;text-align:center}
+#sport-tennis #tab-upcoming .detail-gauge{max-width:230px;margin:6px auto 0}
+#sport-tennis #tab-upcoming .detail-gauge svg{display:block;width:100%;overflow:visible}
+#sport-tennis #tab-upcoming .detail-gauge-track{fill:none;stroke:#e2e8f0;stroke-width:11;stroke-linecap:round}
+#sport-tennis #tab-upcoming .detail-gauge-left{fill:none;stroke:#f59e0b;stroke-width:7;stroke-linecap:round;opacity:.8}
+#sport-tennis #tab-upcoming .detail-gauge-right{fill:none;stroke:#22c55e;stroke-width:7;stroke-linecap:round;opacity:.8}
+#sport-tennis #tab-upcoming .detail-gauge-needle{stroke:#172033;stroke-width:3.5;stroke-linecap:round}
+#sport-tennis #tab-upcoming .detail-gauge-hub{fill:#fff;stroke:#172033;stroke-width:2}
+#sport-tennis #tab-upcoming .detail-gauge-value{font-size:21px;font-weight:850;font-variant-numeric:tabular-nums;color:#475569;line-height:1.1}
+#sport-tennis #tab-upcoming .detail-gauge-value.is-a{color:#15803d}
+#sport-tennis #tab-upcoming .detail-gauge-value.is-b{color:#b45309}
+#sport-tennis #tab-upcoming .detail-gauge-scale{display:flex;justify-content:space-between;padding:0 7px;margin-top:5px;color:#94a3b8;font-size:9px;font-weight:700}
+#sport-tennis #tab-upcoming .detail-gauge-players{display:flex;justify-content:space-between;gap:8px;margin-top:7px;color:#64748b;font-size:9px}
+#sport-tennis #tab-upcoming .detail-gauge-empty{padding:18px 6px;color:#94a3b8;font-size:11px}
+#sport-tennis #tab-upcoming .detail-main-odds{min-width:0}
+#sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair{
+ display:grid;grid-template-columns:46px repeat(2,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:7px;
+}
+#sport-tennis #tab-upcoming .detail-main-odds .bookmaker-logo{width:44px;height:30px}
+#sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odd{
+ min-width:0;min-height:30px;display:flex;align-items:center;justify-content:center;gap:3px;
+ padding:5px 3px;border:1px solid #e1e8f0;border-radius:6px;background:#fff;color:#172033;
+ font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;
+}
+@media(max-width:1050px){
+ #sport-tennis #tab-upcoming .detail-match-grid{grid-template-columns:minmax(125px,.75fr) minmax(220px,1.25fr) minmax(170px,.9fr)}
+ #sport-tennis #tab-upcoming .detail-main-odds{grid-column:2/4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+ #sport-tennis #tab-upcoming .detail-main-odds>.detail-column-heading{grid-column:1/-1}
+}
+@media(max-width:700px){
+ #sport-tennis #tab-upcoming .betfan-match-details.detail-match-layout{padding:12px 9px!important}
+ #sport-tennis #tab-upcoming .detail-match-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px}
+ #sport-tennis #tab-upcoming .detail-category-column{grid-column:1}
+ #sport-tennis #tab-upcoming .detail-markets-column{grid-column:2;grid-row:1/3}
+ #sport-tennis #tab-upcoming .detail-model-column{grid-column:1;grid-row:2}
+ #sport-tennis #tab-upcoming .detail-main-odds{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+ #sport-tennis #tab-upcoming .detail-main-odds>.detail-column-heading{grid-column:1/-1}
+ #sport-tennis #tab-upcoming .detail-market-outcomes{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ #sport-tennis #tab-upcoming .detail-match-grid{grid-template-columns:minmax(0,1fr)}
+ #sport-tennis #tab-upcoming .detail-category-column,
+ #sport-tennis #tab-upcoming .detail-markets-column,
+ #sport-tennis #tab-upcoming .detail-model-column,
+ #sport-tennis #tab-upcoming .detail-main-odds{grid-column:1!important;grid-row:auto!important}
+ #sport-tennis #tab-upcoming .detail-market-categories{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sport-tennis #tab-upcoming .detail-market-category{font-size:10px;padding:7px}
+ #sport-tennis #tab-upcoming .detail-main-odds{grid-template-columns:1fr}
+ #sport-tennis #tab-upcoming .detail-market-outcomes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
