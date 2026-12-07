@@ -544,7 +544,7 @@ function detailMarketGroups(event){
    }
   }
  }
- return ["sets","games","set-score","set-winner","winner","other"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:(/^\d/.test(a.key)&&/^\d/.test(b.key)?Number(a.key)-Number(b.key):a.key.localeCompare(b.key,"pl")))}));
+ return ["sets","games","set-score","set-winner","other"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:(/^\d/.test(a.key)&&/^\d/.test(b.key)?Number(a.key)-Number(b.key):a.key.localeCompare(b.key,"pl")))}));
 }
 function renderMarketGroup(group,lineKey){
  if(!group)return '<div class="detail-market-empty">Brak dostępnych rynków w tej kategorii.</div>';
@@ -590,9 +590,10 @@ function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan
  const selectedLine=S.openMatchLine?.[String(id)]||active?.lines[0]?.key||"all";
  const categories='<nav class="detail-market-categories" aria-label="Kategorie rynków">'+groups.map(group=>'<div class="detail-market-category-wrap"><button type="button" class="detail-market-category'+(group.key===active?.key?" is-active":"")+'" data-detail-market="'+esc(group.key)+'" data-match-id="'+esc(id)+'" aria-pressed="'+String(group.key===active?.key)+'"><span>'+esc(group.label)+'</span><small>'+group.lines.length+'</small></button>' +(group.key===active?.key&&group.lines[0]?.key!=="all"?'<div class="detail-market-lines" aria-label="Linia rynku">'+group.lines.map(line=>'<button type="button" class="detail-market-line'+(line.key===selectedLine?' is-active':'')+'" data-detail-line="'+esc(line.key)+'" data-market-category="'+esc(group.key)+'" data-match-id="'+esc(id)+'">'+esc(line.label)+'</button>').join("")+'</div>':"")+'</div>').join("")+'</nav>';
  const selectedMarkets='<div class="detail-market-selection" data-detail-market-content>'+renderMarketGroup(active,selectedLine)+'</div>';
- const gauge='<aside class="detail-model-column"><div class="detail-column-heading">PREDYKCJA MODELU</div>'+renderModelGauge(event)+'</aside>';
- const mainOdds='<aside class="detail-main-odds"><div class="detail-column-heading">ZWYCIĘZCA MECZU</div>'+otherBookmakers.map(item=>item.html).join("")+'</aside>';
- return '<section class="betfan-match-details detail-match-layout" id="'+esc(panelId)+'"><div class="detail-match-grid"><aside class="detail-category-column"><div class="detail-column-heading">RYNKI</div>'+categories+'</aside><section class="detail-markets-column"><div class="detail-column-heading">DOSTĘPNE KURSY</div>'+selectedMarkets+'</section>'+gauge+mainOdds+'</div></section>';
+ const gauge='<aside class="detail-model-column">'+renderModelGauge(event)+'</aside>';
+ const mainOdds='<aside class="detail-main-odds">'+otherBookmakers.map(item=>item.html).join("")+'</aside>';
+ const headings='<div class="detail-column-headings"><div>RYNKI</div><div>DOSTĘPNE KURSY</div><div>PREDYKCJA MODELU</div><div>ZWYCIĘZCA MECZU</div></div>';
+ return '<section class="betfan-match-details detail-match-layout" id="'+esc(panelId)+'">'+headings+'<div class="detail-match-grid"><aside class="detail-category-column">'+categories+'</aside><section class="detail-markets-column">'+selectedMarkets+'</section>'+gauge+mainOdds+'</div></section>';
 }
 
 function saveCoupon(){try{localStorage.setItem("predyktor-coupon-v1",JSON.stringify(S.coupon))}catch{}}
