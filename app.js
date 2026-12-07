@@ -56,8 +56,10 @@ async function load(){
   catalogueApiPromise
  ]).then(([bf,ef,lv,live,catalogue])=>{
   const canonicalEvents=Array.isArray(live?.events)?live.events:[];
-  const hasCanonicalFeed=canonicalEvents.length>0;
   const providerNames=["betfan","efortuna","lvbet","superbet","betclic","sts"];
+  // An empty live feed is not proof that the catalogue is empty. Continue with the
+  // Neon catalogue instead of selecting six empty provider feeds.
+  const hasCanonicalFeed=canonicalEvents.length>0;
   const providerFeeds=Object.fromEntries(providerNames.map(provider=>[provider,canonicalEvents.flatMap(event=>{
    const market=event?.bookmakers?.[provider];
    if(!market||!market.odds)return [];
@@ -98,7 +100,7 @@ async function load(){
    participants:[event.home_player,event.away_player].filter(Boolean),
    source:"neondb"
   })):buildDatabaseEventFeed(live);
-  S.betfanUpcoming=(hasCanonicalFeed?providerFeeds.betfan:betfanEvents).filter(event=>Boolean(classifyTennisTour(event)));
+  S.betfanUpcoming=(hasCanonicalFeed&&providerFeeds.betfan.length?providerFeeds.betfan:betfanEvents).filter(event=>Boolean(classifyTennisTour(event)));
   S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents));
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
