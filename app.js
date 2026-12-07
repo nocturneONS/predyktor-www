@@ -589,7 +589,8 @@ function detailMarketGroups(event){
    const spec=market.specifiers||{};
    const name=String(market.name||market.label||"Rynek");
    const sourceKind=String(market.source_market_kind||"").toLowerCase();
-   if(sourceKind==="player_total"||sourceKind.includes("player total")||spec.player!=null)continue;
+   const marketDescriptor=(sourceKind+" "+name+" "+String(market.label||"")).normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+   if(sourceKind.includes("player_total")||sourceKind.includes("player total")||marketDescriptor.includes("zaklady specjalne na zawodnikow")||/(?:gracz|player|zawodnik)\\s*[12]\\b/.test(marketDescriptor)||spec.player!=null)continue;
    const marketKind=String(market.kind||"");
    const key=marketKind==="match_winner"?"winner":marketKind==="total_sets"?"sets":marketKind==="total_games"?"games":marketKind==="correct_score"?"set-score":detailMarketCategory(name);
    if(key==="other"||key==="player-games"||key==="set-winner")continue;
