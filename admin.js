@@ -91,6 +91,7 @@
   function bindIdentityCards() {
     document.querySelectorAll(".review-card[data-review-id]").forEach(card=>{
       const search=card.querySelector(".player-search"), select=card.querySelector(".player-choice");
+      if(select)select.dataset.manualSearch="false";
       if(search) {
         let debounce;
         search.addEventListener("input",()=>{
@@ -101,6 +102,7 @@
               const data=await api("/admin/players/search?q="+encodeURIComponent(search.value.trim()));
               select.innerHTML='<option value="">Wybierz zawodnika…</option>'+(data.players||[]).map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+'</option>').join("");
               select.disabled=!(data.players||[]).length;
+              select.dataset.manualSearch="true";
               card.querySelector(".approve-identity").disabled=!select.value || select.disabled;
             } catch(e){toast(e.message,true);}
           },250);
@@ -111,7 +113,7 @@
       if(approve)approve.addEventListener("click",async()=>{
         if(!select.value)return;
         approve.disabled=true;
-        try{await api("/admin/identity-review/"+card.dataset.reviewId+"/decision",{method:"POST",body:JSON.stringify({action:"approve",player_id:select.value})});toast("Alias zatwierdzony i zapisany w rejestrze zawodników.");await loadIdentity();await loadOverview();}
+        try{await api("/admin/identity-review/"+card.dataset.reviewId+"/decision",{method:"POST",body:JSON.stringify({action:"approve",player_id:select.value,manual:select.dataset.manualSearch==="true"})});toast("Alias zatwierdzony i zapisany w rejestrze zawodników.");await loadIdentity();await loadOverview();}
         catch(e){toast(e.message,true);approve.disabled=false;}
       });
       const createPlayer=card.querySelector(".create-identity-player");
