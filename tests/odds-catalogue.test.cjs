@@ -87,3 +87,17 @@ test("match list depends on Neon catalogue while bookmaker quotes are optional e
   assert.match(source, /function renderCoupon\(/);
   assert.match(source, /couponOddsButton\(/);
 });
+
+
+test("match catalogue renderer keeps mapped rows as an array before grouping", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(source, /const matchRows=rows\.map\(e=>\{/);
+  assert.match(source, /const groupedTournaments=new Map\(\);\s*matchRows\.forEach\(match=>\{/);
+  assert.doesNotMatch(source, /const matchRows=rows\.map\(e=>\{[\s\S]*?\}\)\.join\(" "\);\s*\n\s*const groupedTournaments/);
+});
+
+test("redesign-removed summary and predictions containers do not abort rendering", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(source, /const setText=\(id,value\)=>\{const node=\$\(id\);if\(node\)node\.textContent=value\}/);
+  assert.match(source, /function renderPredictions\(\)\{\s*const predictionsRoot=\$\("predictions"\);if\(!predictionsRoot\)return;/);
+});
