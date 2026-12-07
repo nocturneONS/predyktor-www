@@ -2809,3 +2809,13 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
  .topbar-tools{gap:8px}
  .topbar-auth-button,.theme-toggle{width:36px;height:36px;min-width:36px;flex-basis:36px}
 }
+
+
+/* The Typy destination lives in the left rail and is available to signed-in users only. */
+.topbar[data-authenticated="false"] .sport-sidebar .types-sidebar-link{display:none!important}
+.sport-sidebar .types-sidebar-link{margin-bottom:9px;padding-bottom:13px;border-bottom:1px solid #536174;border-radius:8px 8px 0 0}
+.sport-sidebar .types-sidebar-link .sport-icon{display:grid;place-items:center}
+.sport-sidebar .types-sidebar-link.active{background:#394f67;border-color:#d2dff0;color:#fff}
+.sport-sidebar .types-sidebar-link:hover{background:#323f50;color:#fff}
+.sport-sidebar.is-expanded .types-sidebar-link{justify-content:flex-start}
+@media(max-width:640px){.sport-sidebar .types-sidebar-link{margin:0 5px 0 0;padding:10px 12px;border:1px solid #536174;border-radius:8px;flex:0 0 auto}}
