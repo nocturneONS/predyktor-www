@@ -929,3 +929,112 @@ body.tennis-sidebar-open .league-sidebar {
     grid-template-columns: 44px 37px minmax(0,1fr) 42px 78px 44px !important;
   }
 }
+
+
+/* Sidebar correction: persistent full-width navigation, no hover expansion or hover recoloring. */
+.sport-sidebar,
+.sport-sidebar:hover,
+.sport-sidebar:focus-within,
+.sport-sidebar.is-expanded,
+.sport-sidebar.is-expanded:hover,
+.sport-sidebar.is-expanded:focus-within {
+  position: sticky !important;
+  top: 99px !important;
+  width: 184px !important;
+  min-width: 184px !important;
+  max-width: 184px !important;
+  flex: 0 0 184px !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.sport-sidebar .sidebar-heading,
+.sport-sidebar .sidebar-label,
+.sport-sidebar .sidebar-foot,
+.sport-sidebar .sidebar-chevron,
+.sport-sidebar:hover .sidebar-heading,
+.sport-sidebar:hover .sidebar-label,
+.sport-sidebar:hover .sidebar-foot,
+.sport-sidebar:hover .sidebar-chevron,
+.sport-sidebar:focus-within .sidebar-heading,
+.sport-sidebar:focus-within .sidebar-label,
+.sport-sidebar:focus-within .sidebar-foot,
+.sport-sidebar:focus-within .sidebar-chevron {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.sport-sidebar .sidebar-heading {
+  height: auto !important;
+  overflow: visible !important;
+}
+.sport-sidebar .sport-link,
+.sport-sidebar .sport-link:not(.active):hover,
+.sport-sidebar .sport-link:not(.active):focus,
+.sport-sidebar .sport-link:not(.active):active {
+  transform: none !important;
+  transition: none !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--muted) !important;
+  box-shadow: none !important;
+}
+.sport-sidebar .sport-link.active,
+.sport-sidebar .sport-link.active:hover,
+.sport-sidebar .sport-link.active:focus,
+.sport-sidebar .sport-link.active:active {
+  transform: none !important;
+  transition: none !important;
+  background: var(--accent-soft) !important;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line)) !important;
+  color: var(--text) !important;
+  box-shadow: inset 3px 0 0 var(--accent-strong) !important;
+}
+@media (max-width: 1200px) and (min-width: 1011px) {
+  .sport-sidebar,
+  .sport-sidebar:hover,
+  .sport-sidebar:focus-within,
+  .sport-sidebar.is-expanded,
+  .sport-sidebar.is-expanded:hover,
+  .sport-sidebar.is-expanded:focus-within {
+    width: 150px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+    flex-basis: 150px !important;
+  }
+}
+@media (max-width: 1010px) {
+  .sport-sidebar,
+  .sport-sidebar:hover,
+  .sport-sidebar:focus-within,
+  .sport-sidebar.is-expanded,
+  .sport-sidebar.is-expanded:hover,
+  .sport-sidebar.is-expanded:focus-within {
+    position: sticky !important;
+    top: 74px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    padding: 0 0 8px !important;
+    transform: none !important;
+  }
+  .sport-sidebar .sport-link,
+  .sport-sidebar .sport-link:not(.active):hover,
+  .sport-sidebar .sport-link.active,
+  .sport-sidebar .sport-link.active:hover {
+    min-width: max-content !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+  }
+}
+@media (max-width: 735px) {
+  .sport-sidebar,
+  .sport-sidebar:hover,
+  .sport-sidebar:focus-within,
+  .sport-sidebar.is-expanded,
+  .sport-sidebar.is-expanded:hover,
+  .sport-sidebar.is-expanded:focus-within {
+    top: 60px !important;
+  }
+}
