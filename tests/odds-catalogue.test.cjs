@@ -8,7 +8,7 @@ const vm = require("node:vm");
 function loadCatalogueRenderer() {
   let source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
   source = source.replace(/\nload\(\);\s*window\.setInterval\([\s\S]*?\);\s*$/, "\n");
-  source += "\nglobalThis.__renderCatalogueMarkets = renderCatalogueMarkets;";
+  source += "\nglobalThis.__catalogueHelpers = { renderCatalogueMarkets, selectCatalogueWinnerMarket, catalogueWinnerOutcome, detailMarketGroups };";
   const document = {
     documentElement: { dataset: {} },
     body: { classList: { add: () => {}, remove: () => {}, toggle: () => {} } },
@@ -25,7 +25,7 @@ function loadCatalogueRenderer() {
     console, Intl, Date, Set, Map, Object, Array, String, Number, Math,
   };
   vm.runInNewContext(source, context, { filename: "app.js" });
-  return context.__renderCatalogueMarkets;
+  return context.__catalogueHelpers.renderCatalogueMarkets;
 }
 
 test("catalogue panel renders approved markets independently for each bookmaker", () => {
@@ -100,4 +100,20 @@ test("redesign-removed summary and predictions containers do not abort rendering
   const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
   assert.match(source, /const setText=\(id,value\)=>\{const node=\$\(id\);if\(node\)node\.textContent=value\}/);
   assert.match(source, /function renderPredictions\(\)\{\s*const predictionsRoot=\$\("predictions"\);if\(!predictionsRoot\)return;/);
+});
+
+test("main winner market is selected from catalogue and exposed as a detail category", () => {
+  const render = loadCatalogueRenderer;
+  const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(source, /const catalogueMarket=selectCatalogueWinnerMarket\(e\.bookmakers\?\.\[provider\]\)/);
+  assert.match(source, /market\.kind==="match_winner"\?"winner":detailMarketCategory\(name\)/);
+  assert.match(source, /return \["winner","sets","games"\]/);
+});
+
+test("winner outcome values map to the corresponding event participant", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(source, /function catalogueWinnerOutcome\(event,market,player,playerIndex\)/);
+  assert.match(source, /playerIndex===0\?/);
+  assert.match(source, /function renderCatalogueWinnerOdd\(/);
+  assert.match(source, /catalogueWinnerOutcome\(e,catalogueMarket,player,index\)/);
 });
