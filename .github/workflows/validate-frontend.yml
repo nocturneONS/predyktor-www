@@ -5,6 +5,9 @@ on:
     paths:
       - "app.js"
       - "auth.js"
+      - "admin.html"
+      - "admin.js"
+      - "admin.css"
       - "index.html"
       - "styles.css"
       - "assets/**"
@@ -34,6 +37,8 @@ jobs:
         run: node --check app.js
       - name: Check authentication JavaScript syntax
         run: node --check auth.js
+      - name: Check admin JavaScript syntax
+        run: node --check admin.js
       - name: Validate active bookmaker wiring
         run: |
           python3 - <<'PY'
