@@ -101,7 +101,7 @@
               const data=await api("/admin/players/search?q="+encodeURIComponent(search.value.trim()));
               select.innerHTML='<option value="">Wybierz zawodnika…</option>'+(data.players||[]).map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+'</option>').join("");
               select.disabled=!(data.players||[]).length;
-              card.querySelector(".approve-identity").disabled=select.disabled;
+              card.querySelector(".approve-identity").disabled=!select.value || select.disabled;
             } catch(e){toast(e.message,true);}
           },250);
         });
