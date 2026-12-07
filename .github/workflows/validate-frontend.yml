@@ -53,10 +53,10 @@ jobs:
           admin = Path("admin.html").read_text()
           admin_js = Path("admin.js").read_text()
 
-          assert "live?.efortuna?.events" in app
-          assert "live?.lvbet?.events" in app
-          assert "live?.superbet?.events" in app
-          assert "live?.betclic?.events" in app
+          assert 'const cataloguePromise=fetchJsonWithTimeout(' in app
+          assert 'S.databaseUpcoming=catalogueEvents.map(event=>' in app
+          assert 'quotesPromise.then(live=>' in app
+          assert 'const providers=new Set([...Object.keys(event.bookmakers||{}),...Object.keys(quote.bookmakers||{})])' in app
           assert "findEfortunaMatch(event)" in app
           assert "findLvbetMatch(event)" in app
           assert "findSuperbetMatch(event)" in app
@@ -66,9 +66,12 @@ jobs:
           assert "return matches.length===1?matches[0]:null" in app
           assert "maxMinutes=90" in app
           assert "12*60*60*1000" not in app
-          assert "const canonicalEvents=Array.isArray(live?.events)?live.events:[]" in app
-          assert "const hasCanonicalFeed=canonicalEvents.length>0" in app
-          assert "S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents))" in app
+          assert 'const cataloguePromise=fetchJsonWithTimeout(' in app
+          assert 'const quotesPromise=fetchJsonWithTimeout(' in app
+          assert 'S.databaseUpcoming=catalogueEvents.map(event=>' in app
+          assert 'quotesPromise.then(live=>' in app
+          assert 'source:"neondb"' in app
+          assert 'cataloguePromise' in app
           assert "/odds/catalogue" in app
           assert "function renderCatalogueMarkets(event)" in app
           assert "renderCatalogueMarkets(event)" in app
