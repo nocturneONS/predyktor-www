@@ -74,15 +74,15 @@
         const context=r.source_context||{};
         const candidates=r.candidates||[];
         const options=candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+'</option>').join("");
-        return '<article class="review-card" data-review-id="'+r.id+'">'+
+        return '<article class="review-card" data-review-id="'+r.id+'" data-observed-name="'+escapeHtml(r.observed_name)+'">'+
           '<div class="review-top"><div><div class="review-title">'+escapeHtml(r.observed_name)+'</div><div class="review-meta">'+escapeHtml(r.provider)+' · ID: '+escapeHtml(r.provider_player_id||"brak")+' · '+new Date(r.created_at).toLocaleString("pl-PL")+'</div></div><span class="pill">'+escapeHtml(r.status)+'</span></div>'+
           '<div class="review-meta">Powód: '+escapeHtml(context.reason||context.resolution_note||"brak opisu")+'</div>'+
           '<div class="candidate-row identity-candidate-row">'+
             '<input class="player-search" placeholder="Wyszukaj zawodnika ręcznie (min. 2 znaki)" aria-label="Wyszukaj zawodnika">'+
             '<select class="select player-choice" aria-label="Wybierz sugerowanego zawodnika" '+(candidates.length?"":"disabled")+'>'+
-              (candidates.length?'<option value="">Wybierz propozycję…</option>'+candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.match_type==="suggested"?" · propozycja systemu ("+escapeHtml(p.match_score)+")":" · zapisany kandydat")+'</option>').join(""):'<option value="">Brak propozycji — wyszukaj ręcznie</option>')+
+              (candidates.length?'<option value="">Wybierz propozycję…</option>'+candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.match_type==="provider-id"?" · ID źródła już przypisane":p.match_type!=="stored"?" · propozycja systemu ("+escapeHtml(p.match_score)+")":" · zapisany kandydat")+'</option>').join(""):'<option value="">Brak propozycji — wyszukaj ręcznie</option>')+
             '</select></div>'+
-          (status==="pending"?'<div class="review-actions"><button class="button secondary reject-identity">Odrzuć</button><button class="button primary approve-identity" '+"disabled"+'>Zatwierdź alias</button></div>':"")+
+          (status==="pending"?'<div class="review-actions"><button class="button secondary reject-identity">Odrzuć</button><button class="button secondary create-identity-player">Utwórz nowy profil</button><button class="button primary approve-identity" '+"disabled"+'>Zatwierdź alias</button></div>':"")+
         '</article>';
       }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce.</div>';
       bindIdentityCards();
@@ -91,6 +91,7 @@
   function bindIdentityCards() {
     document.querySelectorAll(".review-card[data-review-id]").forEach(card=>{
       const search=card.querySelector(".player-search"), select=card.querySelector(".player-choice");
+      if(select)select.dataset.manualSearch="false";
       if(search) {
         let debounce;
         search.addEventListener("input",()=>{
@@ -101,6 +102,7 @@
               const data=await api("/admin/players/search?q="+encodeURIComponent(search.value.trim()));
               select.innerHTML='<option value="">Wybierz zawodnika…</option>'+(data.players||[]).map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+'</option>').join("");
               select.disabled=!(data.players||[]).length;
+              select.dataset.manualSearch="true";
               card.querySelector(".approve-identity").disabled=!select.value || select.disabled;
             } catch(e){toast(e.message,true);}
           },250);
@@ -111,8 +113,20 @@
       if(approve)approve.addEventListener("click",async()=>{
         if(!select.value)return;
         approve.disabled=true;
-        try{await api("/admin/identity-review/"+card.dataset.reviewId+"/decision",{method:"POST",body:JSON.stringify({action:"approve",player_id:select.value})});toast("Alias zatwierdzony i zapisany w rejestrze zawodników.");await loadIdentity();await loadOverview();}
+        try{await api("/admin/identity-review/"+card.dataset.reviewId+"/decision",{method:"POST",body:JSON.stringify({action:"approve",player_id:select.value,manual:select.dataset.manualSearch==="true"})});toast("Alias zatwierdzony i zapisany w rejestrze zawodników.");await loadIdentity();await loadOverview();}
         catch(e){toast(e.message,true);approve.disabled=false;}
+      });
+      const createPlayer=card.querySelector(".create-identity-player");
+      if(createPlayer)createPlayer.addEventListener("click",async()=>{
+        const observedName=card.dataset.observedName||"";
+        const displayName=window.prompt("Nazwa kanoniczna nowego zawodnika:",observedName);
+        if(!displayName || !window.confirm("Utworzyć nowy, niezweryfikowany profil zawodnika: "+displayName.trim()+"? System przypisze do niego identyfikator tego źródła."))return;
+        createPlayer.disabled=true;
+        try{
+          await api("/admin/identity-review/"+card.dataset.reviewId+"/create-player",{method:"POST",body:JSON.stringify({display_name:displayName})});
+          toast("Utworzono profil kanoniczny. Weryfikacja pozostaje ręczna.");
+          await loadIdentity();await loadOverview();
+        }catch(e){toast(e.message,true);createPlayer.disabled=false;}
       });
       const reject=card.querySelector(".reject-identity");
       if(reject)reject.addEventListener("click",async()=>{
