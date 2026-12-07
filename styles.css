@@ -2784,3 +2784,28 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
 .auth-account-role[data-role="admin"]{border-color:#9c8060;background:#493a2a;color:#f4d7a8}
 .auth-account-role[data-role="premium"]{border-color:#8c78b4;background:#3e3554;color:#e0d4ff}
 .auth-account-role[data-role="user"]{border-color:#536a84;background:#293b50;color:#c7ddf7}
+
+
+/* Compact circular controls for the top navigation. */
+.topbar-tools{gap:10px}
+.topbar-auth-button,.theme-toggle{width:40px;height:40px;min-width:40px;padding:0;display:grid;place-items:center;border-radius:50%;border:0;box-shadow:none;flex:0 0 40px;transition:transform .16s ease,background-color .16s ease,color .16s ease}
+.topbar-auth-button{background:#d9004b;color:#111827}
+.topbar-auth-button:hover{background:#c40043;color:#111827;transform:translateY(-1px)}
+.topbar-auth-button svg{display:block}
+.theme-toggle{background:#202633;color:#f8fafc;cursor:pointer}
+.theme-toggle:hover{background:#30394a;transform:translateY(-1px)}
+.theme-toggle .theme-sun{display:none}
+.theme-toggle .theme-moon{display:block}
+:root[data-theme="dark"] .theme-toggle{background:#f8fafc!important;border-color:#e2e8f0!important;color:#172033!important}
+:root[data-theme="dark"] .theme-toggle:hover{background:#e8edf5!important}
+:root[data-theme="dark"] .theme-toggle .theme-sun{display:block;color:#172033}
+:root[data-theme="dark"] .theme-toggle .theme-moon{display:none}
+:root[data-theme="dark"] .topbar-auth-button{background:#d9004b;color:#fff}
+:root[data-theme="dark"] .topbar-auth-button:hover{background:#c40043;color:#fff}
+.topbar[data-authenticated="false"] .topbar-nav,
+.topbar[data-authenticated="false"] .profile-avatar{display:none!important}
+.topbar-auth-button:focus-visible,.theme-toggle:focus-visible{outline:2px solid var(--accent,#d9004b);outline-offset:3px}
+@media(max-width:680px){
+ .topbar-tools{gap:8px}
+ .topbar-auth-button,.theme-toggle{width:36px;height:36px;min-width:36px;flex-basis:36px}
+}
