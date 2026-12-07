@@ -3418,3 +3418,70 @@ body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link.active:active 
     top: 60px !important;
   }
 }
+
+
+/* Mobile/desktop dashboard shell must follow the expanded discipline rail.
+   Older styles.css versions still contained a fixed 64px overlay rail and a
+   340px coupon column; these final rules restore the designer's grid. */
+@media (min-width: 1011px) {
+  body:not(.tennis-sidebar-open) .app-layout {
+    display: grid !important;
+    grid-template-columns: 184px minmax(0,1fr) 290px !important;
+    gap: 23px !important;
+    width: min(100%,1488px) !important;
+    max-width: 1488px !important;
+    margin: 0 auto !important;
+    padding: 25px 0 34px !important;
+    min-height: calc(100vh - 74px) !important;
+    align-items: stretch !important;
+  }
+  body:not(.tennis-sidebar-open) .sport-sidebar {
+    grid-column: 1 !important; grid-row: 1 !important;
+    left: auto !important; z-index: auto !important;
+  }
+  body:not(.tennis-sidebar-open) .main-column { grid-column: 2 !important; grid-row: 1 !important; }
+  body:not(.tennis-sidebar-open) .right-sidebar { grid-column: 3 !important; grid-row: 1 !important; width: 290px !important; }
+}
+@media (max-width: 1200px) and (min-width: 1011px) {
+  body:not(.tennis-sidebar-open) .app-layout {
+    grid-template-columns: 150px minmax(0,1fr) 251px !important;
+    gap: 14px !important; padding: 18px !important;
+  }
+  body:not(.tennis-sidebar-open) .sport-sidebar { width:150px!important;min-width:150px!important;max-width:150px!important; }
+  body:not(.tennis-sidebar-open) .right-sidebar { width:251px!important; }
+}
+@media (max-width: 1010px) and (min-width: 736px) {
+  body:not(.tennis-sidebar-open) .app-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) 247px !important;
+    gap: 14px !important;
+    width: 100% !important;
+    padding: 14px 18px 28px !important;
+  }
+  body:not(.tennis-sidebar-open) .sport-sidebar {
+    position: sticky !important; top: 74px !important;
+    grid-column: 1/-1 !important; grid-row: 1 !important;
+    width: 100% !important; height: auto !important; min-height: 0 !important;
+    max-height: none !important; flex-direction: row !important;
+    overflow-x: auto !important; overflow-y: hidden !important;
+  }
+  body:not(.tennis-sidebar-open) .sport-sidebar .sport-link,
+  body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link { width:auto!important;flex:0 0 auto!important; }
+  body:not(.tennis-sidebar-open) .main-column { grid-column:1!important;grid-row:2!important; }
+  body:not(.tennis-sidebar-open) .right-sidebar { display:block!important;grid-column:2!important;grid-row:2!important;width:247px!important; }
+}
+@media (max-width: 735px) {
+  body:not(.tennis-sidebar-open) .app-layout {
+    display: flex !important; flex-direction: column !important;
+    gap: 14px !important; padding: 12px 12px 26px !important;
+    width:100% !important;
+  }
+  body:not(.tennis-sidebar-open) .sport-sidebar {
+    position: sticky !important; top:60px!important; z-index:80!important;
+    width:100%!important;height:auto!important;min-height:0!important;
+    flex-direction:row!important;overflow-x:auto!important;overflow-y:hidden!important;
+  }
+  body:not(.tennis-sidebar-open) .main-column,
+  body:not(.tennis-sidebar-open) .right-sidebar { width:100%!important;grid-column:auto!important;grid-row:auto!important; }
+  body:not(.tennis-sidebar-open) .right-sidebar { position:static!important;height:auto!important;min-height:0!important;overflow:visible!important; }
+}
