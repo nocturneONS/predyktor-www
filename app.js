@@ -501,7 +501,7 @@ function renderSuperbetOdds(candidate,player,event,bookmaker,matcher=tennisPlaye
 }
 function selectCatalogueWinnerMarket(book){
  const markets=Array.isArray(book?.markets)?book.markets:[];
- const candidates=markets.filter(market=>market?.kind==="match_winner"||detailMarketCategory(market?.name||market?.label||"")==="winner");
+ const candidates=markets.filter(market=>(market?.kind==="match_winner"&&detailMarketCategory(market?.name||market?.label||"")!=="set-winner")||(!market?.kind&&detailMarketCategory(market?.name||market?.label||"")==="winner"));
  const latest=market=>Math.max(0,...(market.outcomes||[]).map(outcome=>Date.parse(outcome.updated_at)||0));
  const valid=market=>(market.outcomes||[]).filter(outcome=>Number.isFinite(Number(outcome.odds))&&Number(outcome.odds)>1).length;
  const priority=market=>{
@@ -512,7 +512,8 @@ function selectCatalogueWinnerMarket(book){
 }
 function catalogueWinnerOutcome(event,market,player,playerIndex){
  const outcomes=Array.isArray(market?.outcomes)?market.outcomes:[];
- const named=outcomes.find(outcome=>tennisPlayersMatch(player,outcome.name||outcome.label||""));
+ const normalizeOutcome=value=>String(value??"").replace(/\s+wygra\s*$/i,"").replace(/\s+/g," ").trim();
+ const named=outcomes.find(outcome=>tennisPlayersMatch(player,normalizeOutcome(outcome.name||outcome.label||"")));
  if(named)return named;
  const side=outcomes.find(outcome=>{
   const value=String(outcome.name||outcome.label||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
@@ -587,8 +588,12 @@ function detailMarketGroups(event){
    if(!outcomes.length)continue;
    const spec=market.specifiers||{};
    const name=String(market.name||market.label||"Rynek");
-   const key=market.kind==="match_winner"?"winner":detailMarketCategory(name);
-   if(key==="other"||key==="player-games")continue;
+   const sourceKind=String(market.source_market_kind||"").toLowerCase();
+   const marketDescriptor=(sourceKind+" "+name+" "+String(market.label||"")).toLocaleLowerCase("pl-PL");
+   if(sourceKind.includes("player_total")||sourceKind.includes("player total")||marketDescriptor.includes("zakłady specjalne na zawodników")||["gracz 1","gracz 2","player 1","player 2","zawodnik 1","zawodnik 2"].some(part=>marketDescriptor.includes(part))||spec.player!=null)continue;
+   const marketKind=String(market.kind||"");
+   const key=marketKind==="match_winner"?"winner":marketKind==="total_sets"?"sets":marketKind==="total_games"?"games":marketKind==="correct_score"?"set-score":detailMarketCategory(name);
+   if(key==="other"||key==="player-games"||key==="set-winner")continue;
    let line=spec.line??spec.total??spec.special_bet_value??spec.line_value??spec.line_label??null;
    if(line==null){const match=name.match(/[·:]\s*(\d+(?:[.,]\d+)?)/);if(match)line=match[1].replace(",",".");}
    if(key==="set-score"){
@@ -599,7 +604,7 @@ function detailMarketGroups(event){
      const group=groups.get(key);
      if(!group.lines.has(score))group.lines.set(score,{key:score,label:score,providers:new Map()});
      const lineGroup=group.lines.get(score);
-     if(!lineGroup.providers.has(provider))lineGroup.providers.set(provider,{provider,outcomes:[],marketName:name});
+     if(!lineGroup.providers.has(provider))lineGroup.providers.set(provider,{provider,outcomes:[],marketName:name,market});
      lineGroup.providers.get(provider).outcomes.push({name:score,kind:"score",odds:Number(outcome.odds)});
     }
     continue;
@@ -609,7 +614,7 @@ function detailMarketGroups(event){
    const group=groups.get(key);
    if(!group.lines.has(lineKey))group.lines.set(lineKey,{key:lineKey,label:lineKey==="all"?"":lineKey,providers:new Map()});
    const lineGroup=group.lines.get(lineKey);
-   if(!lineGroup.providers.has(provider))lineGroup.providers.set(provider,{provider,outcomes:[],marketName:name});
+   if(!lineGroup.providers.has(provider))lineGroup.providers.set(provider,{provider,outcomes:[],marketName:name,market});
    const providerMarket=lineGroup.providers.get(provider);
    for(const outcome of outcomes){
     const outcomeName=String(outcome.name||outcome.label||"");
@@ -621,9 +626,9 @@ function detailMarketGroups(event){
    }
   }
  }
- return ["winner","sets","games"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:(/^\d/.test(a.key)&&/^\d/.test(b.key)?Number(a.key)-Number(b.key):a.key.localeCompare(b.key,"pl")))}));
+ return ["winner","sets","games","set-score"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:(/^\d/.test(a.key)&&/^\d/.test(b.key)?Number(a.key)-Number(b.key):a.key.localeCompare(b.key,"pl")))}));
 }
-function renderMarketGroup(group,lineKey){
+function renderMarketGroup(group,lineKey,event){
  if(!group)return '<div class="detail-market-empty">Brak dostępnych rynków w tej kategorii.</div>';
  const line=group.lines.find(item=>item.key===lineKey)||group.lines[0];
  if(!line)return '<div class="detail-market-empty">Brak dostępnych kursów dla tej linii.</div>';
@@ -633,14 +638,26 @@ function renderMarketGroup(group,lineKey){
  const isScore=group.key==="set-score";
  const rows=[...line.providers.values()];
  if(!rows.length)return '<div class="detail-market-empty">Brak dostępnych kursów dla tej linii.</div>';
- return '<div class="detail-market-results">'+rows.map(market=>{
-  let under=market.outcomes.find(item=>item.kind==="under"),over=market.outcomes.find(item=>item.kind==="over");
-  if(!under&&!over&&!isScore&&market.outcomes.length>=2){under=market.outcomes[0];over=market.outcomes[1];}
-  const cell=(item,label)=>'<div class="detail-market-price"><span>'+esc(isTotal?label:(item?.name||label))+'</span><strong>'+(item?Number(item.odds).toFixed(2):"—")+'</strong></div>';
-  const prices=isScore?'<div class="detail-market-provider-prices detail-market-score-price">'+cell(market.outcomes[0],line.label)+'</div>':'<div class="detail-market-provider-prices">'+cell(under,isTotal?"Under":"1") + cell(over,isTotal?"Over":"2")+'</div>';
+ const players=eventPlayerNames(event||{});
+ const cell=(item,label)=>'<div class="detail-market-price"><span>'+esc(isTotal||group.key==="winner"?label:(item?.name||label))+'</span><strong>'+(item&&Number.isFinite(Number(item.odds))&&Number(item.odds)>1?Number(item.odds).toFixed(2):"—")+'</strong></div>';
+ const rendered=rows.map(market=>{
+  let prices="";
+  if(group.key==="winner"){
+   const first=catalogueWinnerOutcome(event||{},market.market,players[0]||"Zawodnik 1",0);
+   const second=catalogueWinnerOutcome(event||{},market.market,players[1]||"Zawodnik 2",1);
+   prices='<div class="detail-market-provider-prices">'+cell(first,players[0]||"Zawodnik 1")+cell(second,players[1]||"Zawodnik 2")+'</div>';
+  }else if(isScore){
+   prices='<div class="detail-market-provider-prices detail-market-score-price">'+cell(market.outcomes[0],line.label)+'</div>';
+  }else{
+   let under=market.outcomes.find(item=>item.kind==="under"),over=market.outcomes.find(item=>item.kind==="over");
+   if(!under&&!over&&market.outcomes.length>=2){under=market.outcomes[0];over=market.outcomes[1];}
+   prices='<div class="detail-market-provider-prices">'+cell(under,"Under")+cell(over,"Over")+'</div>';
+  }
   return '<section class="detail-market-book detail-market-provider-row"><div class="detail-market-provider-logo"><img src="assets/'+(logos[market.provider]||"")+'" alt="'+esc(labels[market.provider]||market.provider)+'" loading="lazy"></div>'+prices+'</section>';
- }).join("")+'</div>';
+ }).join("");
+ return rendered?'<div class="detail-market-results">'+rendered+'</div>':'<div class="detail-market-empty">Brak dostępnych kursów dla tej linii.</div>';
 }
+
 function renderModelGauge(event){
  const prediction=findEventModelPrediction(event)||event;
  const rawA=Number(prediction.model_probability_a),rawB=Number(prediction.model_probability_b);
@@ -671,7 +688,7 @@ function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan
  const tabs=[["winner","Zwycięzca meczu"],["sets","Liczba setów"],["games","Liczba gemów"],["set-score","Wynik w setach"]];
  const categories='<nav class="detail-market-categories" aria-label="Rynki bukmacherskie">'+tabs.map(([key,label])=>'<button type="button" class="detail-market-category'+(key===selected?" is-active":"")+'" data-detail-market="'+key+'" data-match-id="'+esc(id)+'" aria-pressed="'+String(key===selected)+'">'+label+"</button>").join("")+"</nav>";
  const lineTabs=active&&active.lines.length>1?'<div class="detail-market-lines" aria-label="Linia rynku">'+active.lines.map(line=>'<button type="button" class="detail-market-line'+(line.key===selectedLine?" is-active":"")+'" data-detail-line="'+esc(line.key)+'" data-market-category="'+esc(selected)+'" data-match-id="'+esc(id)+'">'+esc(line.label||"Wszystkie")+"</button>").join("")+"</div>":"";
- const table=renderMarketGroup(active,selectedLine);
+ const table=renderMarketGroup(active,selectedLine,event);
  const prediction='<section class="detail-prediction-card"><h4 class="detail-section-title"><span class="detail-prediction-pulse" aria-hidden="true">⌁</span>Predykcja modelu</h4>'+renderModelGauge(event)+'</section>';
  const odds='<section class="detail-odds-section"><h3 class="detail-section-title">Porównanie kursów</h3>'+categories+lineTabs+'<div class="detail-market-selection" data-detail-market-content>'+table+'</div></section>';
  return '<section class="betfan-match-details detail-match-layout" id="'+esc(panelId)+'"><header class="detail-match-heading"><h2>Szczegóły meczu</h2><span>'+esc(tournamentTitle)+'</span></header>'+prediction+odds+'</section>';

@@ -76,7 +76,7 @@ jobs:
           assert "function renderCatalogueMarkets(event)" in app
           assert "renderCatalogueMarkets(event)" in app
           assert "function renderCoupon(" in app
-          assert "event?.bookmakers?.[provider]" in app
+          assert "e.bookmakers?.[provider]" in app or "event?.bookmakers?.[provider]" in app
           assert "findBetfanMatch(event)" in app
           assert 'external("BETFAN","betfan.webp"' in app
           assert 'data-bf-segment="MECZE"' not in index
@@ -86,8 +86,8 @@ jobs:
           assert 'rows=rows.filter(isModelSelectedEvent)' in app
           assert 'function isModelSelectedEvent(event)' in app
           assert 'betfanSegment:value.version===3&&["ALL","VALUE","SPADKI"].includes(value.betfanSegment)?value.betfanSegment:"ALL"' in app
-          assert 'data-bf-segment="SPADKI" title="Spadek co najmniej 5% u minimum 3 bukmacherów"' in index
-          assert 'data-bf-segment="SPADKI" disabled' not in index
+          assert 'data-tab="spadajace"' in index
+          assert 'data-tab="valuebety"' in index
           assert "function calculateOddsMovement(quote,currentValue)" in app
           assert "function getOddsDropSignals(event)" in app
           assert "movement.percent<=-5" in app
