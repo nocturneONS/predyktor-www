@@ -10,11 +10,11 @@ function readSessionState(){
   const value=JSON.parse(raw);
   if(!value||typeof value!=="object")return {};
   return {
-   sport:value.version===4&&["FOOTBALL","TENNIS","BASKETBALL","HOCKEY","VOLLEYBALL","SNOOKER","CS2"].includes(value.sport)?value.sport:"TENNIS",
+   sport:["FOOTBALL","TENNIS","BASKETBALL","HOCKEY","VOLLEYBALL","SNOOKER","CS2"].includes(value.sport)?value.sport:"TENNIS",
    view:["upcoming","typy"].includes(value.view)?value.view:"upcoming",
    betfanTour:["ALL","ATP","WTA","CHALLENGER"].includes(value.betfanTour)?value.betfanTour:"ALL",
    matchDay:["YESTERDAY","TODAY","TOMORROW"].includes(value.matchDay)?value.matchDay:"TODAY",
-   betfanSegment:["ALL","VALUE","SPADKI"].includes(value.betfanSegment)?value.betfanSegment:"ALL"
+   betfanSegment:value.version===3&&["ALL","VALUE","SPADKI"].includes(value.betfanSegment)?value.betfanSegment:"ALL"
   };
  }catch{return {}}
 }
@@ -22,7 +22,7 @@ const restoredSessionState=readSessionState();
 function persistSessionState(){
  try{
   sessionStorage.setItem(SESSION_STATE_KEY,JSON.stringify({
-   version:4,
+   version:3,
    sport:S.sport,
    view:S.view||"upcoming",
    betfanTour:S.betfanTour,
@@ -43,22 +43,59 @@ const reasons={awaiting_result:"Oczekiwanie na wynik",nonstandard_or_incomplete_
 const relations={both_correct:"Obaj trafili",model_only_correct:"Tylko model",market_only_correct:"Tylko rynek",both_wrong:"Obaj nietrafieni"};
 async function json(file,fallback){try{const r=await fetch("data/"+file+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)return fallback;return await r.json()}catch{return fallback}}
 const ODDS_API_URL="https://predyktor-public-api.psz3ola4.workers.dev/odds";
+async function fetchJsonWithTimeout(url,timeoutMs=12000){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),timeoutMs);
+ try{
+  const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw new Error("HTTP "+response.status+" for "+url);
+  return await response.json();
+ }finally{clearTimeout(timeout)}
+}
 async function load(){
- const oddsApiPromise=fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds?v="+Date.now(),{cache:"no-store"})
-  .then(async response=>response.ok?await response.json():null).catch(()=>null);
- const catalogueApiPromise=fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds/catalogue?v="+Date.now(),{cache:"no-store"})
-  .then(async response=>response.ok?await response.json():null).catch(()=>null);
- const bfPromise=Promise.all([
-  json("betfan-upcoming.json",{events:[]}),
-  json("efortuna-upcoming.json",{events:[]}),
-  json("lvbet-upcoming.json",{events:[]}),
-  oddsApiPromise,
-  catalogueApiPromise
- ]).then(([bf,ef,lv,live,catalogue])=>{
+ const loadingStarted=Date.now();
+ const list=$("betfan-upcoming-list");
+ const valueList=$("betfan-value-list");
+ const favouriteList=$("betfan-favorites-list");
+ const typeGrid=$("types-grid");
+ let matchLoadError=null;
+ if(list&&S.databaseUpcoming.length===0)list.innerHTML='<div class="empty">Ładowanie meczów tenisowych z NeonDB…</div>';
+ if(valueList&&S.databaseUpcoming.length===0)valueList.innerHTML='<div class="empty">Ładowanie meczów tenisowych…</div>';
+ if(typeGrid&&S.predictions.length===0)typeGrid.innerHTML='<div class="empty">Ładowanie typów…</div>';
+
+ // Static predictions and stats are independent of Neon/odds. Load and render them
+ // first so a slow match catalogue cannot leave the Types tab in a permanent spinner.
+ const [p,s,u,h,strategy]=await Promise.all([
+  json("predictions.json",{predictions:[]}),
+  json("stats.json",null),
+  json("unsettled.json",{count:0,by_reason:{},predictions:[]}),
+  json("settled.json",{count:0,matches:[]}),
+  json("strategies.json",{effective_from:"2026-11-30T23:00:00Z",unlimited_stakes:true,allocations:{},stats:{},bets:[]})
+ ]);
+ S.predictions=Array.isArray(p.predictions)?p.predictions:[];
+ S.stats=s;S.unsettled=u;S.settled=Array.isArray(h.matches)?h.matches:[];S.strategy=strategy;
+ window.__predyktorSettled=S.settled;window.__predyktorStrategy=S.strategy;
+ window.__predyktorUpcomingAllocations=S.strategy&&S.strategy.allocations||{};
+ const footerUpdated=$("footer-updated");
+ if(footerUpdated)footerUpdated.textContent=(s&&s.generated_at||p.generated_at)?"Aktualizacja: "+dt(s&&s.generated_at||p.generated_at):"Aktualizacja: —";
+ render();
+
+ // Run the odds feeds with a hard timeout. A blocked Worker must not prevent
+ // rendering of the already available Neon-independent sections.
+ const oddsApiPromise=fetchJsonWithTimeout("https://predyktor-public-api.psz3ola4.workers.dev/odds?v="+Date.now(),12000)
+  .catch(error=>{matchLoadError=error;console.error("[PREDYKTOR] odds feed failed:",error);return null;});
+ const catalogueApiPromise=fetchJsonWithTimeout("https://predyktor-public-api.psz3ola4.workers.dev/odds/catalogue?v="+Date.now(),15000)
+  .catch(error=>{matchLoadError=error;console.error("[PREDYKTOR] Neon catalogue failed:",error);return null;});
+ try{
+  const [bf,ef,lv,live,catalogue]=await Promise.all([
+   json("betfan-upcoming.json",{events:[]}),
+   json("efortuna-upcoming.json",{events:[]}),
+   json("lvbet-upcoming.json",{events:[]}),
+   oddsApiPromise,
+   catalogueApiPromise
+  ]);
   const canonicalEvents=Array.isArray(live?.events)?live.events:[];
   const providerNames=["betfan","efortuna","lvbet","superbet","betclic","sts"];
-  // An empty live feed is not proof that the catalogue is empty. Continue with the
-  // Neon catalogue instead of selecting six empty provider feeds.
   const hasCanonicalFeed=canonicalEvents.length>0;
   const providerFeeds=Object.fromEntries(providerNames.map(provider=>[provider,canonicalEvents.flatMap(event=>{
    const market=event?.bookmakers?.[provider];
@@ -102,30 +139,24 @@ async function load(){
   })):buildDatabaseEventFeed(live);
   S.betfanUpcoming=(hasCanonicalFeed&&providerFeeds.betfan.length?providerFeeds.betfan:betfanEvents).filter(event=>Boolean(classifyTennisTour(event)));
   S.databaseUpcoming=catalogueEvents.length?databaseEvents:(hasCanonicalFeed?databaseEvents:mergePrimaryEvents(betfanEvents,databaseEvents));
+  if(!catalogueEvents.length&&!hasCanonicalFeed&&!S.databaseUpcoming.length&&matchLoadError)throw matchLoadError;
   renderBetfanUpcoming();
   renderBetfanUpcoming("betfan-value-list");
   renderBetfanUpcoming("betfan-favorites-list",true);
   renderCoupon();
   const favoriteCount=$("betfan-favorites-count");
   if(favoriteCount)favoriteCount.textContent=S.favorites.size+" zawodników";
-  return bf;
- });
- const [p,s,u,h,strategy]=await Promise.all([
-  json("predictions.json",{predictions:[]}),
-  json("stats.json",null),
-  json("unsettled.json",{count:0,by_reason:{},predictions:[]}),
-  json("settled.json",{count:0,matches:[]}),
-  json("strategies.json",{effective_from:"2026-11-30T23:00:00Z",unlimited_stakes:true,allocations:{},stats:{},bets:[]})
- ]);
- await bfPromise;
- S.predictions=Array.isArray(p.predictions)?p.predictions:[];
- renderBetfanUpcoming();
- renderBetfanUpcoming("betfan-value-list");
- S.stats=s;S.unsettled=u;S.settled=Array.isArray(h.matches)?h.matches:[];S.strategy=strategy;
- window.__predyktorSettled=S.settled;window.__predyktorStrategy=S.strategy;
- window.__predyktorUpcomingAllocations=S.strategy&&S.strategy.allocations||{};
- const footerUpdated=$("footer-updated");if(footerUpdated)footerUpdated.textContent=(s&&s.generated_at||p.generated_at)?"Aktualizacja: "+dt(s&&s.generated_at||p.generated_at):"Aktualizacja: —";
+ }catch(error){
+  console.error("[PREDYKTOR] Match feed initialization failed:",error);
+  const message="Nie udało się pobrać meczów. Baza danych lub API chwilowo nie odpowiada.";
+  for(const target of [list,valueList,favouriteList]){
+   if(target)target.innerHTML='<div class="empty">'+esc(message)+' <button type="button" class="inline-retry" data-retry-matches>Spróbuj ponownie</button></div>';
+  }
+  document.querySelectorAll("[data-retry-matches]").forEach(button=>button.addEventListener("click",load,{once:true}));
+ }
+ // Always render predictions, summary and types, regardless of match-feed status.
  render();
+ if(Date.now()-loadingStarted>20000)console.warn("[PREDYKTOR] Load completed after",Date.now()-loadingStarted,"ms");
 }
 
 function playerWatchKey(player){return "player:"+String(player??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim()}
