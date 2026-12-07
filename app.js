@@ -770,7 +770,7 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
   const tournamentKey=norm(tournament.tour+"|"+tournamentTitle)+(tournament.detail==="Turniej"?"|"+String(e.tournament_id||e.competition_id||e.league_id||id):"");
   const markup='<div class="betfan-match-group"><article class="'+rowClass+'"><button class="betfan-match-favorite-toggle'+(active?" is-favorite":"")+'" type="button" data-match-favorite-id="'+esc(id)+'" aria-pressed="'+String(active)+'" aria-label="'+action+'" title="'+action+'">'+(active?"★":"☆")+'</button><time class="betfan-event-start"><span class="betfan-event-date">'+fmtDate(e)+'</span><strong>'+fmtTime(e)+'</strong></time>'+playersMarkup+predictionMarkup+top.html+detailsToggle+'</article>'+renderUpcomingMatchDetails(e,id,bookies,targetId)+'</div>';
   return {key:tournamentKey,title:tournamentTitle,tour:tournament.tour,markup};
- }).join("");
+ });
  const groupedTournaments=new Map();
  matchRows.forEach(match=>{
   if(!groupedTournaments.has(match.key))groupedTournaments.set(match.key,{title:match.title,tour:match.tour,matches:[]});
@@ -791,7 +791,19 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
 }
 
 function value(r){return !!r.model_favorite_side&&!!r.market_favorite_side&&r.model_favorite_side!==r.market_favorite_side}
-function renderSummary(){const o=S.stats&&S.stats.overall||{};$("total").textContent=count(S.stats&&S.stats.total_predictions!=null?S.stats.total_predictions:S.predictions.length+Number(o.settled||0));$("settled").textContent=count(o.settled||0);$("model-acc").textContent=pct(o.model_accuracy);$("market-acc").textContent=pct(o.market_accuracy);$("model-correct").textContent=count(o.model_correct||0)+" trafnych wskazań";$("unsettled").textContent=count(S.unsettled&&S.unsettled.count||0);$("pending-count").textContent=count(S.predictions.length)+" spotkań";$("unsettled-pill").textContent=count(S.unsettled&&S.unsettled.count||0);$("history-count").textContent=count(S.settled.length)}
+function renderSummary(){
+ const o=S.stats&&S.stats.overall||{};
+ const setText=(id,value)=>{const node=$(id);if(node)node.textContent=value};
+ setText("total",count(S.stats&&S.stats.total_predictions!=null?S.stats.total_predictions:S.predictions.length+Number(o.settled||0)));
+ setText("settled",count(o.settled||0));
+ setText("model-acc",pct(o.model_accuracy));
+ setText("market-acc",pct(o.market_accuracy));
+ setText("model-correct",count(o.model_correct||0)+" trafnych wskazań");
+ setText("unsettled",count(S.unsettled&&S.unsettled.count||0));
+ setText("pending-count",count(S.predictions.length)+" spotkań");
+ setText("unsettled-pill",count(S.unsettled&&S.unsettled.count||0));
+ setText("history-count",count(S.settled.length));
+}
 function playerLabel(name,days){const safe=esc(name);if(days==null||!Number.isFinite(Number(days)))return safe;const d=Number(days),when=d===0?"dzisiaj":d===1?"1 dzień temu":d+" dni temu";return '<span class="mto-flag" title="MTO: '+when+'" aria-label="MTO: '+when+'">✚</span> '+safe}
 
 const edgeRules={
@@ -828,6 +840,7 @@ function warsawDayOffset(instant){
  return Math.round((Date.UTC(get("year"),get("month")-1,get("day"))-Date.UTC(now("year"),now("month")-1,now("day")))/86400000);
 }
 function renderPredictions(){
+ const predictionsRoot=$("predictions");if(!predictionsRoot)return;
  window.__predyktorUpcomingAllocations=S.strategy&&S.strategy.allocations||{};
  const seenDaily=new Set();const dailySource=(S.date==="YESTERDAY"||S.date==="ALL"?[...S.settled,...S.predictions]:S.predictions).filter(r=>{const key=r.provider&&r.provider_match_id?String(r.provider)+":"+String(r.provider_match_id):String(r.id??[r.player_a,r.player_b,r.kickoff_utc].join("|"));if(seenDaily.has(key))return false;seenDaily.add(key);return true});
  let rows=dailySource.filter(r=>(S.tour==="ALL"||r.tour===S.tour)&&(S.date==="ALL"||warsawDayOffset(r.kickoff_utc)===(S.date==="YESTERDAY"?-1:S.date==="TODAY"?0:1))&&(!S.valueOnly||value(r))&&Math.max(Math.abs(Number(r.edge_a)||0),Math.abs(Number(r.edge_b)||0))>=0.05&&(!S.q||[r.player_a,r.player_b,r.league,r.tourney_name].join(" ").toLocaleLowerCase("pl-PL").includes(S.q)));
@@ -851,12 +864,12 @@ function renderPredictions(){
   el.dataset.sortDirection=active?S.predictionSort.direction:"";
   el.classList.toggle("sort-active",active);
  });
- if(!rows.length){$("predictions").innerHTML='<div class="empty">Brak spotkań spełniających wybrane kryteria.</div>';return}
+ if(!rows.length){predictionsRoot.innerHTML='<div class="empty">Brak spotkań spełniających wybrane kryteria.</div>';return}
  const width=v=>Math.max(0,Math.min(100,Number(v||0)*100)),odds=v=>{const x=Number(v);return Number.isFinite(x)&&x>0?x.toFixed(2):"—"};
  const split=(a,b,muted=false,kind="market")=>{const pa=Math.max(0,Number(a||0)),pb=Math.max(0,Number(b||0)),total=pa+pb||1,left=pa/total*100,right=pb/total*100,side=pa>=pb?"a":"b",best=Math.max(pa,pb),label=pct(best),name=kind==="market"?"RYNEK":"MODEL";return '<div class="prob-progress prob-progress-'+kind+(muted?' market-muted':'')+'"><div class="prob-progress-track"><div class="prob-progress-fill winner-a" style="width:'+left+'%"></div><div class="prob-progress-fill winner-b" style="width:'+right+'%"></div><span class="prob-progress-label prob-progress-label-'+side+'">'+label+'</span><span class="prob-progress-name prob-progress-name-'+side+'">'+name+'</span></div></div>'};
  const personas=["hades","zeus","hera"];
  const proposal=(key,pick,r)=>{const quote=Number(pick.odds);if(!(quote>1))return "";const side=r.model_favorite_side==="B"?"b":"a",full=side==="a"?r.player_a:r.player_b,name=full?String(full).trim().split(/\s+/).filter(Boolean).at(-1):"Faworyt";const type=key==="hades"?"Over 2.5":key==="zeus"?"2:0":name;return '<div class="edge-pick-mini edge-pick-'+key+'" tabindex="0" role="img" aria-label="'+esc(type+" · kurs "+({sts:"STS",efortuna:"eFortuna",betclic:"Betclic"}[pick.oddsSource]||String(pick.oddsSource||""))+" "+odds(quote))+'"><div class="edge-pick-flip"><div class="edge-pick-face edge-pick-front"><img src="data/'+key+'.png" alt="" loading="lazy"></div><div class="edge-pick-face edge-pick-back"><span class="edge-pick-type '+(key==="zeus"?"edge-pick-score player-"+side:key==="hera"?"edge-pick-name player-"+side:"")+'">'+esc(type+" @ "+odds(quote))+'</span></div></div></div>'};
- $("predictions").innerHTML=rows.map(r=>{const a=Number(r.edge_a||0),b=Number(r.edge_b||0),best=Math.max(a,b);
+ predictionsRoot.innerHTML=rows.map(r=>{const a=Number(r.edge_a||0),b=Number(r.edge_b||0),best=Math.max(a,b);
  const settled=r.status==="settled";const picks=settled?"":personas.map(key=>proposal(key,edgePick(r,key),r)).filter(Boolean).join("");
  const proposals='<div class="strategy-proposals">'+picks+'</div>';
  const kickoff=new Date(r.kickoff_utc),validKickoff=!Number.isNaN(kickoff.getTime()),warsaw={timeZone:"Europe/Warsaw"},dateParts=validKickoff?new Intl.DateTimeFormat("en-CA",{...warsaw,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(kickoff):[],datePart=k=>dateParts.find(p=>p.type===k)?.value,currentParts=new Intl.DateTimeFormat("en-CA",{...warsaw,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),currentPart=k=>currentParts.find(p=>p.type===k)?.value,matchDay=validKickoff?Date.UTC(Number(datePart("year")),Number(datePart("month"))-1,Number(datePart("day"))):NaN,today=Date.UTC(Number(currentPart("year")),Number(currentPart("month"))-1,Number(currentPart("day"))),dayDiff=Math.round((matchDay-today)/86400000),dateLabel=!validKickoff?"—":dayDiff===-1?"Wczoraj":dayDiff===0?"Dzisiaj":dayDiff===1?"Jutro":new Intl.DateTimeFormat("pl-PL",{...warsaw,day:"numeric",month:"short",year:"numeric"}).format(kickoff),timeLabel=validKickoff?new Intl.DateTimeFormat("pl-PL",{...warsaw,hour:"2-digit",minute:"2-digit"}).format(kickoff):"—",rawTournament=r.tourney_name||r.league||"—",tournamentLabel=String(rawTournament).replace(/^(?:(?:ATP|WTA)\s+|Challenger\s+)/i,"").trim()||rawTournament;
