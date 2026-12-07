@@ -59,7 +59,7 @@ test("catalogue panel renders approved markets independently for each bookmaker"
 });
 
 test("catalogue panel safely escapes provider, market and outcome labels", () => {
-  const render = loadCatalogueRenderer();
+  const render = loadCatalogueRenderer().renderCatalogueMarkets;
   const html = render({
     bookmakers: {
       sts: { markets: [{
@@ -106,8 +106,8 @@ test("main winner market is selected from catalogue and exposed as a detail cate
   const render = loadCatalogueRenderer;
   const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
   assert.match(source, /const catalogueMarket=selectCatalogueWinnerMarket\(e\.bookmakers\?\.\[provider\]\)/);
-  assert.match(source, /market\.kind==="match_winner"\?"winner":detailMarketCategory\(name\)/);
-  assert.match(source, /return \["winner","sets","games"\]/);
+  assert.match(source, /marketKind==="match_winner"\?"winner":marketKind==="total_sets"\?"sets":marketKind==="total_games"\?"games":marketKind==="correct_score"\?"set-score"/);
+  assert.match(source, /return \["winner","sets","games","set-score"\]/);
 });
 
 test("winner outcome values map to the corresponding event participant", () => {
