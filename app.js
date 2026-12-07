@@ -122,7 +122,7 @@ async function load(){
  S.stats=s;S.unsettled=u;S.settled=Array.isArray(h.matches)?h.matches:[];S.strategy=strategy;
  window.__predyktorSettled=S.settled;window.__predyktorStrategy=S.strategy;
  window.__predyktorUpcomingAllocations=S.strategy&&S.strategy.allocations||{};
- $("footer-updated").textContent=(s&&s.generated_at||p.generated_at)?"Aktualizacja: "+dt(s&&s.generated_at||p.generated_at):"Aktualizacja: —";
+ const footerUpdated=$("footer-updated");if(footerUpdated)footerUpdated.textContent=(s&&s.generated_at||p.generated_at)?"Aktualizacja: "+dt(s&&s.generated_at||p.generated_at):"Aktualizacja: —";
  render();
 }
 
