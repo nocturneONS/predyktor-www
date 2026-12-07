@@ -10,7 +10,7 @@
   const state = { session: null, overview: null, batches: [], currentBatch: null };
   const labels = {
     overview: "Przegląd", players: "Zawodnicy", events: "Dopasowanie meczów",
-    csv: "Import CSV", picks: "Statystyki typów"
+    csv: "Dopasowanie CSV", picks: "Statystyki typów"
   };
   function toast(message, error=false) {
     const node=$("global-message"); node.textContent=message; node.hidden=false;
@@ -24,7 +24,7 @@
         ...(options.body?{"content-type":"application/json"}:{}),...(options.headers||{})}
     });
     const payload=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(payload.message||payload.error||"Błąd API ("+response.status+")");
+    if(!response.ok) throw new Error((payload.message||payload.error||"Błąd API ("+response.status+")")+(payload.stage?" [etap: "+payload.stage+"]":"")+(payload.request_id?" [ID: "+payload.request_id+"]":""));
     return payload;
   }
   function showView(name) {
@@ -33,7 +33,7 @@
     $("page-title").textContent=labels[name]||"Admin";
     if(name==="players") loadIdentity();
     if(name==="events") loadEvents();
-    if(name==="csv") loadBatches();
+    if(name==="csv") loadArchiveReviews();
     if(name==="picks") loadOverview().then(renderPicks);
   }
   function metric(label,value,detail) {
@@ -117,6 +117,45 @@
         catch(e){toast(e.message,true);reject.disabled=false;}
       });
     });
+  }
+  async function loadArchiveReviews() {
+    const host=$("archive-review-list");
+    host.innerHTML='<div class="empty-state">Ładowanie kolejki…</div>';
+    try {
+      const status=$("archive-review-status").value;
+      const data=await api("/admin/archive-identity-review?status="+encodeURIComponent(status));
+      const rows=data.reviews||[];
+      $("archive-review-count").textContent=String(rows.filter(r=>r.status==="pending").length);
+      host.innerHTML=rows.length?rows.map(r=>{
+        const candidates=Array.isArray(r.candidate_archive_ids)?r.candidate_archive_ids:[];
+        const options=candidates.map(c=>'<option value="'+escapeHtml(c.archive_player_id)+'">'+escapeHtml(c.archive_player_id)+' · '+escapeHtml((c.archive_names||[]).join(" / "))+'</option>').join("");
+        const context=r.source_context||{};
+        return '<article class="review-card" data-archive-review="'+r.id+'">'+
+          '<div class="review-top"><div><div class="review-title">'+escapeHtml(r.observed_name)+' <span class="pill">'+escapeHtml(r.tour)+'</span></div>'+
+          '<div class="review-meta">Profil: '+escapeHtml(r.canonical_player_name)+' · przeciwnik: '+escapeHtml(r.opponent_name||"—")+'</div>'+
+          '<div class="review-meta">'+escapeHtml(r.tournament_name||context.tournament||"Turniej nieznany")+' · '+(r.scheduled_at?new Date(r.scheduled_at).toLocaleString("pl-PL"):"—")+'</div></div>'+
+          '<span class="pill '+(r.status==="pending"?"warning":"")+'">'+escapeHtml(r.status)+'</span></div>'+
+          '<div class="review-meta">Powód: '+(candidates.length>1?"kilku kandydatów":candidates.length===1?"wymaga ręcznego potwierdzenia":"brak kandydata w archiwum")+'</div>'+
+          (candidates.length?'<label>Identyfikator z archiwum<select class="select archive-choice">'+options+'</select></label>':'<div class="empty-state">Nie znaleziono propozycji w archiwum. Ten przypadek wymaga rozszerzenia wyszukiwania lub odłożenia.</div>')+
+          (status==="pending"?'<div class="review-actions"><button class="button secondary archive-defer">Odłóż</button><button class="button secondary archive-reject">Odrzuć</button><button class="button primary archive-approve" '+(candidates.length?"":"disabled")+'>Potwierdź dopasowanie</button></div>':"")+
+        '</article>';
+      }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce. Nowe przypadki pojawią się po uruchomieniu workflow predykcyjnego.</div>';
+      host.querySelectorAll("[data-archive-review]").forEach(card=>{
+        for(const [selector,action] of [[".archive-approve","approve"],[".archive-reject","reject"],[".archive-defer","defer"]]){
+          const button=card.querySelector(selector);if(!button)continue;
+          button.addEventListener("click",async()=>{
+            const choice=card.querySelector(".archive-choice");
+            if(action==="approve"&&!choice?.value)return;
+            button.disabled=true;
+            try{
+              await api("/admin/archive-identity-review/"+card.dataset.archiveReview+"/decision",{method:"POST",body:JSON.stringify({action,...(action==="approve"?{archive_player_id:choice.value}:{})})});
+              toast(action==="approve"?"Powiązanie archiwum zapisane. Workflow wykorzysta je przy kolejnym przebiegu.":action==="reject"?"Rekord odrzucony.":"Rekord odłożony.");
+              await loadArchiveReviews();await loadOverview();
+            }catch(e){toast(e.message,true);button.disabled=false;}
+          });
+        }
+      });
+    }catch(e){host.innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>';}
   }
   async function loadEvents() {
     $("event-list").innerHTML='<div class="empty-state">Ładowanie kandydatów…</div>';
@@ -239,11 +278,11 @@
     await authenticateSession(data.session);
   });
   $("logout-button").addEventListener("click",async()=>{await supabase.auth.signOut();state.session=null;await authenticateSession(null);});
-  $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="csv")await loadBatches();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
+  $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="csv")await loadArchiveReviews();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
   document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
   $("identity-status").addEventListener("change",loadIdentity);
-  $("csv-form").addEventListener("submit",uploadCsv);
-  $("close-csv-review").addEventListener("click",()=>$("csv-review-panel").hidden=true);
+  if($("archive-review-status")) $("archive-review-status").addEventListener("change",loadArchiveReviews);
+
   supabase.auth.onAuthStateChange((_event,session)=>{state.session=session;});
   supabase.auth.getSession().then(({data})=>authenticateSession(data.session));
 })();
