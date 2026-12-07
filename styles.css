@@ -3230,10 +3230,10 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
  border-radius:7px;
 }
 #sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair{
- grid-template-columns:minmax(0,1fr) 72px;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr) 72px;
  align-items:center;
 }
 @media(max-width:700px){
  #sport-tennis #tab-upcoming .detail-main-odds .detail-bookmaker-logo{width:62px;height:27px}
- #sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair{grid-template-columns:minmax(0,1fr) 62px}
+ #sport-tennis #tab-upcoming .detail-main-odds .bookmaker-odds-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 62px}
 }
