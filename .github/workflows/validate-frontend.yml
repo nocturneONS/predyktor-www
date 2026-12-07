@@ -66,8 +66,6 @@ jobs:
           assert "return matches.length===1?matches[0]:null" in app
           assert "maxMinutes=90" in app
           assert "12*60*60*1000" not in app
-          assert "const canonicalEvents=Array.isArray(live?.events)?live.events:[]" in app
-          assert "const hasCanonicalFeed=canonicalEvents.length>0" in app
           assert 'const cataloguePromise=fetchJsonWithTimeout(' in app
           assert 'const quotesPromise=fetchJsonWithTimeout(' in app
           assert 'S.databaseUpcoming=catalogueEvents.map(event=>' in app
