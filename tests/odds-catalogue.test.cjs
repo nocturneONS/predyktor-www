@@ -8,7 +8,7 @@ const vm = require("node:vm");
 function loadCatalogueRenderer() {
   let source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
   source = source.replace(/\nload\(\);\s*window\.setInterval\([\s\S]*?\);\s*$/, "\n");
-  source += "\nglobalThis.__catalogueHelpers = { renderCatalogueMarkets, selectCatalogueWinnerMarket, catalogueWinnerOutcome, detailMarketGroups, renderMarketGroup };";
+  source += "\nglobalThis.__catalogueHelpers = { renderCatalogueMarkets, selectCatalogueWinnerMarket, catalogueWinnerOutcome, detailMarketGroups, renderMarketGroup, findEventModelPrediction, setPredictions: items => { S.predictions = items; } };";
   const document = {
     documentElement: { dataset: {} },
     body: { classList: { add: () => {}, remove: () => {}, toggle: () => {} } },
@@ -177,4 +177,27 @@ test("detail market grouping excludes LVBet player-specific totals", () => {
     outcomes: [{ name: "Powyżej 12,5", odds: 1.8 }, { name: "Poniżej 12,5", odds: 1.9 }]
   }] } } };
   assert.equal(detailMarketGroups(event).length, 0);
+});
+
+
+test("model prediction links by canonical event UUID before comparing player names", () => {
+  const { findEventModelPrediction, setPredictions } = loadCatalogueRenderer();
+  const prediction = {
+    id: 501,
+    provider: "tennis_events",
+    provider_match_id: "canonical-event-uuid",
+    player_a: "Different source spelling A",
+    player_b: "Different source spelling B",
+    kickoff_utc: "2026-12-08T10:00:00Z",
+    model_probability_a: 0.41,
+    model_probability_b: 0.59,
+  };
+  setPredictions([prediction]);
+  const event = {
+    event_id: "canonical-event-uuid",
+    home_player: "Canonical Player A",
+    away_player: "Canonical Player B",
+    event_start: "2026-12-08T10:00:00Z",
+  };
+  assert.equal(findEventModelPrediction(event).id, 501);
 });
