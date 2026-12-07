@@ -3163,3 +3163,58 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
  #sport-tennis #tab-upcoming .detail-market-provider-prices{gap:5px}
  #sport-tennis #tab-upcoming .detail-market-price{padding:7px 5px}
 }
+
+
+/* Match details follow the expanded match row background; column titles form one shared header strip. */
+#sport-tennis #tab-upcoming .betfan-match-details.detail-match-layout{
+ background:inherit!important;
+}
+#sport-tennis #tab-upcoming .detail-column-headings{
+ display:grid;
+ grid-template-columns:minmax(145px,.8fr) minmax(230px,1.35fr) minmax(185px,1fr) minmax(230px,1.25fr);
+ gap:14px;
+ align-items:center;
+ min-height:38px;
+ margin:0 0 12px;
+ padding:0 8px;
+ border-top:1px solid var(--line);
+ border-bottom:1px solid var(--line);
+ background:#e8edf3;
+ color:var(--muted);
+}
+#sport-tennis #tab-upcoming .detail-column-headings>div{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-width:0;
+ padding:9px 5px;
+ text-align:center;
+ font-size:10px;
+ font-weight:850;
+ letter-spacing:.08em;
+ line-height:1.2;
+ text-transform:uppercase;
+}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .detail-column-headings{
+ background:#202633;
+ border-color:#394356;
+}
+#sport-tennis #tab-upcoming .detail-column-heading{display:none!important}
+@media(max-width:1050px){
+ #sport-tennis #tab-upcoming .detail-column-headings{
+  grid-template-columns:minmax(135px,.8fr) minmax(220px,1.2fr);
+  gap:14px;
+ }
+}
+@media(max-width:700px){
+ #sport-tennis #tab-upcoming .detail-column-headings{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:12px;
+ }
+}
+@media(max-width:430px){
+ #sport-tennis #tab-upcoming .detail-column-headings{
+  grid-template-columns:minmax(0,1fr);
+  gap:0;
+ }
+}
