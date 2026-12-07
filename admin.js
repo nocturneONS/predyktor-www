@@ -150,11 +150,22 @@
           const x=r.normalized_record||r.source_record||{};
           return '<tr><td>'+r.row_number+'</td><td>'+escapeHtml(x.winner_name||"—")+'<br>'+escapeHtml(x.loser_name||"—")+'</td><td>'+escapeHtml(x.score||"—")+'</td><td class="status '+escapeHtml(r.validation_status)+'">'+escapeHtml(r.validation_status)+'<br><small>'+escapeHtml((r.validation_errors||[]).join("; "))+'</small></td><td class="status '+escapeHtml(r.approval_status)+'">'+escapeHtml(r.approval_status)+'</td><td>'+(r.approval_status==="pending"?'<button class="button secondary row-reject" data-id="'+r.id+'">Odrzuć</button> <button class="button primary row-approve" data-id="'+r.id+'" '+(r.validation_status==="valid"?"":"disabled")+'>Zatwierdź</button>':"")+'</td></tr>';
         }).join("")+'</tbody></table>':'<div class="empty-state">Brak rekordów w paczce.</div>';
+      const pendingRows=rows.filter(r=>r.approval_status==="pending").length;
+      const batchDecisionReady=batch?.status==="review" && pendingRows===0 && rows.length>0;
+      $("approve-csv-batch").hidden=!batchDecisionReady;
+      $("reject-csv-batch").hidden=!batchDecisionReady;
       $("csv-rows").querySelectorAll(".row-approve,.row-reject").forEach(btn=>btn.addEventListener("click",async()=>{
         const action=btn.classList.contains("row-approve")?"approve":"reject";btn.disabled=true;
         try{await api("/admin/csv/batches/"+batchId+"/rows/"+btn.dataset.id,{method:"PATCH",body:JSON.stringify({action})});await loadCsvRows(batchId);await loadBatches();}
         catch(e){toast(e.message,true);btn.disabled=false;}
       }));
+      for(const [buttonId,action] of [["approve-csv-batch","approve"],["reject-csv-batch","reject"]]){
+        const button=$(buttonId);button.onclick=async()=>{button.disabled=true;try{
+          await api("/admin/csv/batches/"+batchId+"/decision",{method:"POST",body:JSON.stringify({action})});
+          toast(action==="approve"?"Paczka zatwierdzona do dalszego przetwarzania.":"Paczka odrzucona.");
+          await loadBatches();await loadCsvRows(batchId);
+        }catch(e){toast(e.message,true);button.disabled=false;}};
+      }
     }catch(e){toast(e.message,true);}
   }
   function parseCsv(text) {
@@ -195,9 +206,9 @@
         original_filename:file.name,source_tour:$("csv-tour").value,file_sha256:hash,schema_version:"tennis-csv-v1",total_rows:sourceRows.length,
         metadata:{file_size:file.size,header:headers,delimiter:",",source:"admin_upload"}
       })});
-      for(let i=0;i<sourceRows.length;i+=15){
-        await api("/admin/csv/batches/"+batch.batch.id+"/rows",{method:"POST",body:JSON.stringify({rows:sourceRows.slice(i,i+15)})});
-        $("csv-message").textContent="Wysłano "+Math.min(i+15,sourceRows.length)+" / "+sourceRows.length+" rekordów…";
+      for(let i=0;i<sourceRows.length;i+=3){
+        await api("/admin/csv/batches/"+batch.batch.id+"/rows",{method:"POST",body:JSON.stringify({rows:sourceRows.slice(i,i+3)})});
+        $("csv-message").textContent="Wysłano "+Math.min(i+3,sourceRows.length)+" / "+sourceRows.length+" rekordów…";
       }
       $("csv-message").textContent="Paczka dodana do kolejki. Rekordy są w stagingu — nie zostały dodane do zbioru treningowego.";
       $("csv-file").value="";await loadBatches();await loadOverview();
