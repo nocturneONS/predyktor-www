@@ -10,7 +10,7 @@
   const state = { session: null, overview: null };
   const labels = {
     overview: "Przegląd", players: "Zawodnicy", events: "Dopasowanie meczów",
-    csv: "Dopasowanie CSV", picks: "Statystyki typów"
+    csv: "Dopasowanie archiwum", picks: "Statystyki typów"
   };
   function toast(message, error=false) {
     const node=$("global-message"); node.textContent=message; node.hidden=false;
@@ -77,7 +77,11 @@
         return '<article class="review-card" data-review-id="'+r.id+'">'+
           '<div class="review-top"><div><div class="review-title">'+escapeHtml(r.observed_name)+'</div><div class="review-meta">'+escapeHtml(r.provider)+' · ID: '+escapeHtml(r.provider_player_id||"brak")+' · '+new Date(r.created_at).toLocaleString("pl-PL")+'</div></div><span class="pill">'+escapeHtml(r.status)+'</span></div>'+
           '<div class="review-meta">Powód: '+escapeHtml(context.reason||context.resolution_note||"brak opisu")+'</div>'+
-          '<div class="candidate-row">'+(candidates.length?'<select class="select player-choice">'+options+'</select>':'<input class="player-search" placeholder="Wyszukaj zawodnika (min. 2 znaki)" aria-label="Wyszukaj zawodnika"><select class="select player-choice" aria-label="Wybierz zawodnika" disabled><option value="">Najpierw wyszukaj…</option></select>')+'</div>'+
+          '<div class="candidate-row identity-candidate-row">'+
+            '<input class="player-search" placeholder="Wyszukaj zawodnika ręcznie (min. 2 znaki)" aria-label="Wyszukaj zawodnika">'+
+            '<select class="select player-choice" aria-label="Wybierz sugerowanego zawodnika" '+(candidates.length?"":"disabled")+'>'+
+              (candidates.length?'<option value="">Wybierz propozycję…</option>'+candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.match_type==="suggested"?" · propozycja systemu ("+escapeHtml(p.match_score)+")":" · zapisany kandydat")+'</option>').join(""):'<option value="">Brak propozycji — wyszukaj ręcznie</option>')+
+            '</select></div>'+
           (status==="pending"?'<div class="review-actions"><button class="button secondary reject-identity">Odrzuć</button><button class="button primary approve-identity" '+(candidates.length?"": "disabled")+'>Zatwierdź alias</button></div>':"")+
         '</article>';
       }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce.</div>';
@@ -158,14 +162,44 @@
     }catch(e){host.innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>';}
   }
   async function loadEvents() {
-    $("event-list").innerHTML='<div class="empty-state">Ładowanie kandydatów…</div>';
+    $("event-list").innerHTML='<div class="empty-state">Ładowanie par do kontroli…</div>';
     try {
       const data=await api("/admin/events/review");
       const rows=data.events||[];
+      const renderProviders=(items)=>Array.isArray(items)&&items.length?items.map(p=>'<span class="pill">'+escapeHtml(p.provider)+' · '+escapeHtml(p.mapping_method||"mapping")+'</span>').join(" "):'<span class="review-meta">Brak mapowania dostawcy</span>';
       $("event-list").innerHTML=rows.length?rows.map(e=>{
-        const providers=(e.providers||[]).map(p=>'<span class="pill">'+escapeHtml(p.provider)+' · '+escapeHtml(p.mapping_method)+'</span>').join(" ");
-        return '<article class="review-card"><div class="review-top"><div><div class="review-title">'+escapeHtml(e.player_a)+' — '+escapeHtml(e.player_b)+'</div><div class="review-meta">'+new Date(e.scheduled_at).toLocaleString("pl-PL")+' · '+escapeHtml(e.tournament_name||"Turniej nieznany")+'</div></div><span class="pill warning">'+(e.review_reason==="same_day_duplicate"?"Duplikat tego samego dnia":"Powtórzenie między dniami")+'</span></div><div class="candidate-row">'+providers+'</div><div class="review-meta">ID: '+escapeHtml(e.event_id)+'</div></article>';
-      }).join(""):'<div class="empty-state">Nie znaleziono kandydatów w badanym oknie 14 dni.</div>';
+        const aTime=new Date(e.scheduled_a).toLocaleString("pl-PL");
+        const bTime=new Date(e.scheduled_b).toLocaleString("pl-PL");
+        const defaultA=e.suggested_survivor_id===e.event_a_id;
+        return '<article class="review-card event-merge-card" data-event-a="'+escapeHtml(e.event_a_id)+'" data-event-b="'+escapeHtml(e.event_b_id)+'">'+
+          '<div class="review-top"><div><div class="review-title">'+escapeHtml(e.player_a)+' — '+escapeHtml(e.player_b)+'</div>'+
+          '<div class="review-meta">'+escapeHtml(e.tournament_name)+' · różnica '+Math.round(Number(e.time_delta_seconds||0)/60)+' min</div></div><span class="pill warning">Kandydat do scalenia</span></div>'+
+          '<div class="event-pair-grid">'+
+            '<div class="event-pair-side"><b>Rekord A</b><div class="review-meta">'+aTime+'</div><div class="review-meta">ID: '+escapeHtml(e.event_a_id)+'</div><div class="candidate-row">'+renderProviders(e.providers_a)+'</div></div>'+
+            '<div class="event-pair-side"><b>Rekord B</b><div class="review-meta">'+bTime+'</div><div class="review-meta">ID: '+escapeHtml(e.event_b_id)+'</div><div class="candidate-row">'+renderProviders(e.providers_b)+'</div></div>'+
+          '</div>'+
+          '<div class="review-actions event-merge-actions"><label class="survivor-label">Zachowaj rekord<select class="select event-survivor">'+
+            '<option value="'+escapeHtml(e.event_a_id)+'" '+(defaultA?"selected":"")+'>'+escapeHtml(e.player_a)+' / A · '+aTime+'</option>'+
+            '<option value="'+escapeHtml(e.event_b_id)+'" '+(!defaultA?"selected":"")+'>'+escapeHtml(e.player_a)+' / B · '+bTime+'</option>'+
+          '</select></label><button class="button primary merge-event">Scal i zachowaj wybrany</button></div>'+
+          '<div class="review-meta">Scalenie przenosi mapowania dostawców, zapisuje pełny snapshot w audycie i usuwa wyłącznie rekord-duplikat. Operacja jest ponownie sprawdzana w bazie.</div>'+
+        '</article>';
+      }).join(""):'<div class="empty-state">Nie znaleziono par spełniających bezpieczne kryteria scalenia (ten sam mecz, turniej, dzień i maks. 35 minut różnicy).</div>';
+      document.querySelectorAll(".event-merge-card").forEach(card=>{
+        const button=card.querySelector(".merge-event");
+        button?.addEventListener("click",async()=>{
+          const a=card.dataset.eventA,b=card.dataset.eventB,survivor=card.querySelector(".event-survivor")?.value;
+          const duplicate=survivor===a?b:a;
+          if(!survivor||!duplicate)return;
+          if(!window.confirm("Scalić te dwa rekordy? Mapowania dostawców zostaną przeniesione do rekordu zachowywanego. Operacja zostanie zapisana w audycie."))return;
+          button.disabled=true;
+          try{
+            await api("/admin/events/"+encodeURIComponent(survivor)+"/merge",{method:"POST",body:JSON.stringify({survivor_event_id:survivor,duplicate_event_id:duplicate})});
+            toast("Mecz scalony. Snapshot i decyzja zapisane w audycie.");
+            await loadEvents();await loadOverview();
+          }catch(e){toast(e.message,true);button.disabled=false;}
+        });
+      });
     } catch(e) {$("event-list").innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>';}
   }
   async function authenticateSession(session) {
