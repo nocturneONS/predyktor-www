@@ -3089,3 +3089,35 @@ body.tennis-sidebar-open .right-sidebar{grid-column:3!important;grid-row:1!impor
   grid-template-columns:20px 56px 74px minmax(0,1fr) 78px 98px 20px!important;
  }
 }
+
+
+/* Match detail polish: quiet, centered column headers and a cleaner probability gauge. */
+#sport-tennis #tab-upcoming .detail-column-heading{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-height:32px!important;
+ margin:0 0 10px!important;
+ padding:7px 8px!important;
+ border:1px solid var(--line)!important;
+ border-radius:7px!important;
+ background:var(--surface)!important;
+ color:var(--muted)!important;
+ text-align:center!important;
+ font-size:10px!important;
+ font-weight:800!important;
+ letter-spacing:.07em!important;
+ line-height:1.2!important;
+}
+#sport-tennis #tab-upcoming .detail-gauge-value{
+ margin-top:1px!important;
+ font-size:22px!important;
+ font-weight:850!important;
+ line-height:1.15!important;
+}
+#sport-tennis #tab-upcoming .detail-gauge-scale,
+#sport-tennis #tab-upcoming .detail-gauge-players{display:none!important}
+:root[data-theme="dark"] #sport-tennis #tab-upcoming .detail-column-heading{
+ background:#202633!important;
+ border-color:#394356!important;
+}
