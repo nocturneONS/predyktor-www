@@ -797,3 +797,64 @@ body.tennis-sidebar-open .league-sidebar {
     grid-template-columns: 44px 52px 92px minmax(80px,1fr) 48px 104px 44px !important;
   }
 }
+
+
+/* Left navigation — match the designer's grouped discipline / analysis rail. */
+.sport-sidebar .sidebar-heading {
+  display: block !important;
+  width: 100% !important;
+  padding: 0 9px 10px !important;
+  margin: 0 !important;
+  color: var(--subtle) !important;
+  font: 600 10px/1.2 var(--font-mono) !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase !important;
+}
+.sport-sidebar .sidebar-heading-disciplines { padding-top: 0 !important; }
+.sport-sidebar .sidebar-heading-analysis {
+  padding-top: 1px !important;
+  padding-bottom: 8px !important;
+  margin-top: 2px !important;
+}
+.sport-sidebar .sidebar-divider {
+  display: block !important;
+  flex: 0 0 1px !important;
+  width: calc(100% - 18px) !important;
+  height: 1px !important;
+  margin: 10px 9px 8px !important;
+  background: var(--line) !important;
+}
+.sport-sidebar .sport-link,
+.sport-sidebar .sport-link:hover,
+.sport-sidebar .sport-link:focus-visible {
+  min-height: 48px !important;
+  padding: 8px 10px !important;
+  gap: 10px !important;
+  border-radius: 8px !important;
+}
+.sport-sidebar .sport-link:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+.sport-sidebar .types-sidebar-link {
+  margin: 0 !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+}
+.sport-sidebar .sport-group { width: 100% !important; margin: 0 !important; }
+@media (max-width: 1010px) {
+  .sport-sidebar .sidebar-heading,
+  .sport-sidebar .sidebar-divider { display: none !important; }
+  .sport-sidebar .types-sidebar-link {
+    margin: 0 0 0 6px !important;
+    padding-left: 12px !important;
+    border-left: 1px solid var(--line) !important;
+    border-radius: 0 8px 8px 0 !important;
+  }
+}
+@media (max-width: 735px) {
+  .sport-sidebar .sport-link,
+  .sport-sidebar .sport-group .sport-link { min-height: 42px !important; }
+}
