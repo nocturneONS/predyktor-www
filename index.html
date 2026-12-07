@@ -20,22 +20,19 @@
  <div class="topbar-tools"><button class="topbar-auth-button" id="auth-open-button" type="button" aria-label="Zaloguj się" title="Zaloguj się"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 19c.5-3.1 2.8-4.8 6.5-4.8s6 1.7 6.5 4.8"/></svg></button><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Przełącz na ciemny motyw" title="Przełącz motyw"><svg class="theme-sun" aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-moon" aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg></button><button class="profile-avatar" type="button" disabled aria-label="Profil użytkownika — w przygotowaniu" title="Profil użytkownika — w przygotowaniu"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19c.5-3.1 2.8-4.8 6.5-4.8s6 1.7 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
 </header>
 <div class="app-layout">
-<aside class="sport-sidebar" aria-label="Dyscypliny">
-  <button class="sport-link types-sidebar-link" type="button" data-tab="typy" aria-controls="tab-typy" aria-label="Typy" title="Typy"><span class="sport-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h12M8 12h12M8 19h12"/><path d="m3 5 1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg></span><span class="sidebar-label">Typy</span></button>
-  <button class="sport-link active" data-sport="FOOTBALL"><span class="sport-icon"><img src="assets/sport-football.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="sidebar-label">Piłka nożna</span></button>
+<aside class="sport-sidebar" aria-label="Nawigacja główna">
+  <div class="sidebar-heading sidebar-heading-disciplines">DYSCYPLINY</div>
   <div class="sport-group">
     <button class="sport-link" data-sport="TENNIS"><span class="sport-icon"><img src="assets/sport-tennis.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="sidebar-label">Tenis</span></button>
   </div>
+  <button class="sport-link active" data-sport="FOOTBALL"><span class="sport-icon"><img src="assets/sport-football.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="sidebar-label">Piłka nożna</span></button>
   <button class="sport-link" data-sport="BASKETBALL"><span class="sport-icon"><img src="assets/sport-basketball.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="sidebar-label">Koszykówka</span></button>
   <button class="sport-link" data-sport="HOCKEY"><span class="sport-icon"><img src="assets/sport-hockey.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="sidebar-label">Hokej</span></button>
   <button class="sport-link" data-sport="VOLLEYBALL"><span class="sport-icon"><img src="assets/sport-volleyball.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="sidebar-label">Siatkówka</span></button>
-
   <button class="sport-link" data-sport="CS2"><span class="sport-icon"><img src="assets/sport-cs2.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="sidebar-label">CS2</span></button>
-  
-  
-  
-  
-  
+  <div class="sidebar-divider" aria-hidden="true"></div>
+  <div class="sidebar-heading sidebar-heading-analysis">ANALIZY</div>
+  <button class="sport-link types-sidebar-link" type="button" data-tab="typy" aria-controls="tab-typy" aria-label="Typy" title="Typy"><span class="sport-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h12M8 12h12M8 19h12"/><path d="m3 5 1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg></span><span class="sidebar-label">Typy</span></button>
 </aside>
 <aside class="league-sidebar" aria-label="Rozgrywki tenisowe"><div class="league-sidebar-heading"><span>☆</span><b>Tenis – rozgrywki</b></div><button type="button" class="league-link active" data-bf-tour="ALL"><span class="league-mark all">◎</span> Wszystkie</button><button type="button" class="league-link" data-bf-tour="ATP"><span class="league-mark atp">ATP</span> ATP</button><button type="button" class="league-link" data-bf-tour="WTA"><span class="league-mark wta">WTA</span> WTA</button><button type="button" class="league-link" data-bf-tour="CHALLENGER"><span class="league-mark challenger">C</span> Challenger</button><div class="league-sidebar-note">Wybierz rozgrywki, aby przefiltrować mecze</div></aside>
 <div class="main-column">
