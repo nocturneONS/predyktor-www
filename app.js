@@ -533,19 +533,22 @@ function detailMarketCategory(name){
 function detailMarketGroups(event){
  const labels={sets:"Liczba setów",games:"Liczba gemów","player-games":"Gemy zawodników","set-score":"Wynik w setach","set-winner":"Zwycięzca seta",winner:"Zwycięzca meczu",other:"Pozostałe rynki"};
  const groups=new Map();
- const normalize=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL");
- const canonicalScore=value=>{const match=String(value??"").match(/(?:^|\D)([0-2])\s*[-:–]\s*([0-2])(?:$|\D)/);return match?match[1]+"-"+match[2]:null;};
- for(const [provider,book] of Object.entries(event.bookmakers||{})){
-  if(!Array.isArray(book?.markets))continue;
-  for(const market of book.markets){
-   const outcomes=(Array.isArray(market.outcomes)?market.outcomes:[]).filter(outcome=>Number.isFinite(Number(outcome.odds))&&Number(outcome.odds)>1);
-   if(!outcomes.length)continue;
+ const normalize=value=>String(value??"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("pl-PL");
+ const canonicalScore=value=>{const match=String(value??"").match(/(?:^|\\D)([0-2])\\s*[-:–]\\s*([0-2])(?:$|\\D)/);return match?match[1]+"-"+match[2]:null;};
+ const providerEntries=Object.entries(event.bookmakers||{});
+ for(const [provider,book] of providerEntries){
+  const markets=Array.isArray(book?.markets)?book.markets:[];
+  for(const market of markets){
+   const allOutcomes=Array.isArray(market.outcomes)?market.outcomes:[];
    const spec=market.specifiers||{};
    const name=String(market.name||market.label||"Rynek");
-   const key=detailMarketCategory(name);
+   const key=market.kind==="match_winner"?"winner":detailMarketCategory(name);
    if(key==="other"||key==="player-games")continue;
+   const outcomes=allOutcomes.filter(outcome=>Number.isFinite(Number(outcome.odds))&&Number(outcome.odds)>1);
+   // Show a winner row even when one or both selections are temporarily suspended.
+   if(!outcomes.length&&key!=="winner")continue;
    let line=spec.line??spec.total??spec.special_bet_value??spec.line_value??spec.line_label??null;
-   if(line==null){const match=name.match(/[·:]\s*(\d+(?:[.,]\d+)?)/);if(match)line=match[1].replace(",",".");}
+   if(line==null){const match=name.match(/[·:]\\s*(\\d+(?:[.,]\\d+)?)/);if(match)line=match[1].replace(",",".");}
    if(key==="set-score"){
     for(const outcome of outcomes){
      const score=canonicalScore(outcome.name||outcome.label);
@@ -559,7 +562,7 @@ function detailMarketGroups(event){
     }
     continue;
    }
-   const lineKey=line!=null&&String(line).trim()?String(line).replace(",","."):"all";
+   const lineKey=key==="winner"?"all":(line!=null&&String(line).trim()?String(line).replace(",","."):"all");
    if(!groups.has(key))groups.set(key,{key,label:labels[key],lines:new Map()});
    const group=groups.get(key);
    if(!group.lines.has(lineKey))group.lines.set(lineKey,{key:lineKey,label:lineKey==="all"?"":lineKey,providers:new Map()});
@@ -569,14 +572,14 @@ function detailMarketGroups(event){
    for(const outcome of outcomes){
     const outcomeName=String(outcome.name||outcome.label||"");
     const side=normalize(outcomeName);
-    const kind=/\b(under|below|less|ponizej|mniej)\b/.test(side)?"under":/\b(over|above|more|powyzej|wiecej)\b/.test(side)?"over":null;
+    const kind=key==="winner"?(/^(?:1|home|player 1)$/.test(side)?"side-a":/^(?:2|away|player 2)$/.test(side)?"side-b":null):(/\\b(under|below|less|ponizej|mniej)\\b/.test(side)?"under":/\\b(over|above|more|powyzej|wiecej)\\b/.test(side)?"over":null);
     const existing=providerMarket.outcomes.find(item=>item.kind===kind&&kind);
     if(existing){if(Number(outcome.odds)>1)existing.odds=Number(outcome.odds);}
     else providerMarket.outcomes.push({name:outcomeName,kind,odds:Number(outcome.odds)});
    }
   }
  }
- return ["sets","games","set-score","set-winner","other"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:(/^\d/.test(a.key)&&/^\d/.test(b.key)?Number(a.key)-Number(b.key):a.key.localeCompare(b.key,"pl")))}));
+ return ["winner","sets","games","set-score","set-winner","other"].map(key=>groups.get(key)).filter(Boolean).map(group=>({...group,lines:[...group.lines.values()].sort((a,b)=>a.key==="all"?-1:b.key==="all"?1:(/^\\d/.test(a.key)&&/^\\d/.test(b.key)?Number(a.key)-Number(b.key):a.key.localeCompare(b.key,"pl")))}));
 }
 function renderMarketGroup(group,lineKey){
  if(!group)return '<div class="detail-market-empty">Brak dostępnych rynków w tej kategorii.</div>';
