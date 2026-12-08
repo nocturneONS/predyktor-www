@@ -2,21 +2,10 @@ name: Dashboard syntax checks
 
 on:
   pull_request:
-    paths:
-      - "app.js"
-      - "tests/**"
-      - "badminton.js"
-      - "index.html"
-      - ".github/workflows/dashboard-tests.yml"
+    paths: ["app.js", "tests/**", "badminton.js", "index.html", "src/**", ".github/workflows/dashboard-tests.yml"]
   push:
     branches: [main, feature/badminton-dashboard]
-    paths:
-      - "app.js"
-      - "types.js"
-      - "tests/**"
-      - "duel.js"
-      - "index.html"
-      - ".github/workflows/dashboard-tests.yml"
+    paths: ["app.js", "types.js", "tests/**", "duel.js", "index.html", "src/**", ".github/workflows/dashboard-tests.yml"]
 
 permissions:
   contents: read
@@ -25,15 +14,16 @@ jobs:
   syntax:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Check JavaScript syntax
+      - name: Check JavaScript syntax and run tests
         run: |
           node --check app.js
           node --check types.js
+          node --check src/api.js
+          node --check src/app.js
+          node --check src/auth.js
           node --test tests/*.test.cjs
           if [ -f badminton.js ]; then node --check badminton.js; fi
