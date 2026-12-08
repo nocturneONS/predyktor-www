@@ -17,7 +17,86 @@ function card(e){let key=eid(e),[a,b]=players(e),d=date(e),x=best(e,"a"),y=best(
 function detail(e,model){let [a,b]=players(e),pa=Number(model?.model_probability_a),pb=Number(model?.model_probability_b);let rows=books.map(([k,n,img])=>{let q=quote(e,k);return `<tr><th><span class="book"><img src="${img}" alt="">${n}</span></th><td>${odd(e,a,q.a,k,"a")}</td><td>${odd(e,b,q.b,k,"b")}</td></tr>`}).join("");return `<section class="details"><div class="details-head"><strong>${esc(a)} vs ${esc(b)}</strong><span class="probs">${Number.isFinite(pa)?(pa*100).toFixed(1)+"%":"—"}　/　${Number.isFinite(pb)?(pb*100).toFixed(1)+"%":"—"}</span></div><div class="panel-title">KURSY · ZWYCIĘZCA MECZU</div><table class="odds-table"><thead><tr><th>Bukmacher</th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${rows}</tbody></table></section>`}
 function odd(e,p,v,k,s){if(!v)return"—";let picked=state.coupon.some(x=>x.event===eid(e)&&x.side===s&&x.provider===k);return `<button class="odd ${picked?"picked":""}" data-pick="${esc(eid(e))}" data-player="${esc(p)}" data-price="${v}" data-provider="${k}" data-side="${s}">${v.toFixed(2)}</button>`}
 function coupon(){let root=$("#coupon-items");$("#coupon-count").textContent=state.coupon.length;if(!state.coupon.length){root.className="coupon-empty";root.textContent="Wybierz kurs w szczegółach meczu, aby dodać go do kuponu.";return}root.className="";root.innerHTML=state.coupon.map(x=>`<div class="coupon-item"><button data-remove="${esc(x.key)}">×</button><b>${esc(x.player)}</b><small>${esc(x.book)} · ${x.price.toFixed(2)}</small></div>`).join("")}
-async function load(){ $("#load-state").className="status";$("#load-state").textContent="Ładowanie katalogu spotkań…";try{let d=await window.PredyktorAPI.load();if(d.catalogue.error)throw Error(d.catalogue.error);let quotes=new Map((d.quotes.events||[]).map(e=>[String(e.event_id),e]));state.events=(d.catalogue.events||[]).map(e=>{let q=quotes.get(String(e.event_id));if(!q)return e;const bookmakers={...(e.bookmakers||{})};for(const [provider,live] of Object.entries(q.bookmakers||{})){bookmakers[provider]={...(bookmakers[provider]||{}),...live}}return{...e,bookmakers}});if(!state.events.length)throw Error("API zwróciło pusty katalog spotkań.");state.predictions=d.predictions;state.stats=d.stats;render();}catch(e){$("#load-state").className="status error";$("#load-state").textContent="Nie udało się pobrać danych: "+e.message;$("#match-list").innerHTML='<div class="empty">API nie zwróciło katalogu. Odśwież dane za chwilę.</div>';console.error("[PREDYKTOR]",e)}}
+async function load(){
+  const setError = message => {
+    $("#load-state").className = "status error";
+    $("#load-state").textContent = message;
+  };
+  $("#load-state").className = "status";
+  $("#load-state").textContent = "Ładowanie katalogu spotkań…";
+
+  // The catalogue is the source of truth. Render it immediately, independent
+  // of optional live-odds and static prediction requests.
+  const cataloguePromise = fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds/catalogue?v="+Date.now(), {
+    cache: "no-store", headers: { accept: "application/json" }
+  }).then(async response => {
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return response.json();
+  });
+
+  const quotesPromise = fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds?v="+Date.now(), {
+    cache: "no-store", headers: { accept: "application/json" }
+  }).then(async response => {
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return response.json();
+  }).catch(error => {
+    console.warn("[PREDYKTOR] Optional odds enrichment unavailable:", error);
+    return null;
+  });
+
+  const predictionsPromise = fetch("data/predictions.json?v="+Date.now(), { cache: "no-store" })
+    .then(response => response.ok ? response.json() : { predictions: [] })
+    .catch(error => {
+      console.warn("[PREDYKTOR] Optional predictions unavailable:", error);
+      return { predictions: [] };
+    });
+  const statsPromise = fetch("data/stats.json?v="+Date.now(), { cache: "no-store" })
+    .then(response => response.ok ? response.json() : null)
+    .catch(error => {
+      console.warn("[PREDYKTOR] Optional stats unavailable:", error);
+      return null;
+    });
+
+  try {
+    const catalogue = await cataloguePromise;
+    if (catalogue.error) throw new Error(catalogue.error);
+    if (!Array.isArray(catalogue.events)) throw new Error("Nieprawidłowy format katalogu wydarzeń.");
+
+    state.events = catalogue.events.map(event => ({
+      ...event,
+      participants: Array.isArray(event.participants) && event.participants.length
+        ? event.participants
+        : [event.home_player, event.away_player].filter(Boolean),
+      bookmakers: { ...(event.bookmakers || {}) }
+    }));
+    render();
+
+    const [quotes, predictions, stats] = await Promise.all([
+      quotesPromise, predictionsPromise, statsPromise
+    ]);
+    state.predictions = Array.isArray(predictions.predictions) ? predictions.predictions : [];
+    state.stats = stats;
+
+    if (quotes && Array.isArray(quotes.events)) {
+      const byId = new Map(quotes.events.map(event => [String(event.event_id), event]));
+      state.events = state.events.map(event => {
+        const live = byId.get(String(event.event_id));
+        if (!live) return event;
+        const bookmakers = { ...(event.bookmakers || {}) };
+        for (const [provider, offer] of Object.entries(live.bookmakers || {})) {
+          bookmakers[provider] = { ...(bookmakers[provider] || {}), ...offer };
+        }
+        return { ...event, bookmakers };
+      });
+    }
+    render();
+  } catch (error) {
+    console.error("[PREDYKTOR] Required catalogue request failed:", error);
+    setError("Nie udało się pobrać katalogu wydarzeń: " + error.message);
+    $("#match-list").innerHTML = '<div class="empty">Nie udało się pobrać listy meczów. Spróbuj ponownie później.</div>';
+    return;
+  }
+}
 $("#today-label").textContent=new Intl.DateTimeFormat("pl-PL",{weekday:"long",day:"numeric",month:"long"}).format(new Date());const themeButton=$("#theme-toggle");function applyTheme(theme){const dark=theme==="dark";document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("predyktor-theme",dark?"dark":"light");themeButton.textContent=dark?"☼ Jasny":"☾ Ciemny";themeButton.setAttribute("aria-label",dark?"Włącz jasny motyw":"Włącz ciemny motyw");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?"#17171c":"#f5f5f7"}applyTheme(localStorage.getItem("predyktor-theme")==="dark"?"dark":"light");themeButton.onclick=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 $$("[data-day]").forEach(b=>b.onclick=()=>{$$("[data-day]").forEach(x=>x.classList.toggle("active",x===b));state.day=+b.dataset.day;render()});
 $("#search").oninput=e=>{state.query=e.target.value;render()};$("[data-tour]").forEach(b=>b.onclick=()=>{$("[data-tour]").forEach(x=>x.classList.toggle("active",x===b));state.tour=b.dataset.tour;render()});$("[data-segment]").forEach(b=>b.onclick=()=>{$("[data-segment]").forEach(x=>x.classList.toggle("active",x===b));state.segment=b.dataset.segment;render()});

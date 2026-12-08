@@ -65,7 +65,6 @@ test("dashboard renderer supports filtering, details, favorites and coupon actio
   }
   assert.match(app, /predyktor-favs/);
   assert.match(app, /predyktor-coupon/);
-  assert.match(app, /bookmakers\[provider\]=\{\.\.\.\(bookmakers\[provider\]\|\|\{\}\),\.\.\.live\}/);
 });
 
 test("Supabase auth is connected to the new login, signup and recovery controls", () => {
@@ -80,4 +79,15 @@ test("all clean frontend JavaScript modules pass Node syntax validation", () => 
     const result = spawnSync(process.execPath, ["--check", path.join(root, file)], { encoding: "utf8" });
     assert.equal(result.status, 0, file + ": " + result.stderr);
   }
+});
+
+test("match catalogue renders independently of optional odds and static data", () => {
+  const app = read("src/app.js");
+  assert.ok(app.includes("/odds/catalogue?v="));
+  assert.match(app, /const catalogue = await cataloguePromise/);
+  assert.ok(app.includes("state.events = catalogue.events.map"));
+  assert.match(app, /Optional odds enrichment unavailable/);
+  assert.match(app, /Optional predictions unavailable/);
+  assert.match(app, /Optional stats unavailable/);
+  assert.doesNotMatch(app, /window\\.PredyktorAPI\\.load\\(\\)/);
 });
