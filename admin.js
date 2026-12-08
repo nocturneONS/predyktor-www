@@ -304,7 +304,8 @@
         const hint=card.querySelector(".fixture-approval-hint");
         const refreshApprove=()=>{
           const selected=selects.map(s=>s.selectedOptions[0]);
-          const distinct=selects[0]?.value&&selects[1]?.value&&selects[0].value!==selects[1].value;
+          const samePlayer=Boolean(selects[0]?.value&&selects[1]?.value&&selects[0].value===selects[1].value);
+          const distinct=selects[0]?.value&&selects[1]?.value&&!samePlayer;
           const archiveReady=selected.every(o=>o&&o.dataset.archive==="true");
           if(approve)approve.disabled=!(distinct&&archiveReady);
           if(hint)hint.textContent=!distinct?"Wybierz dwóch różnych zawodników.":!archiveReady?"Nie można zatwierdzić: co najmniej jeden wybrany profil nie ma potwierdzonej historii archiwalnej.":"Oba profile mają historię archiwalną. Sprawdź jeszcze zgodność zawodników i godziny meczu.";
