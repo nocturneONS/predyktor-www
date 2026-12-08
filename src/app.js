@@ -82,7 +82,13 @@ async function load(){
     ]);
     state.predictions = Array.isArray(predictions.predictions) ? predictions.predictions : [];
     state.stats = stats;
-    state.rankings = new Map();\n    for (const snapshot of rankingSnapshots) {\n      for (const row of snapshot?.players || []) {\n        const key = norm(row.name);\n        if (key && Number.isInteger(Number(row.rank))) state.rankings.set(key, Number(row.rank));\n      }\n    }
+    state.rankings = new Map();
+    for (const snapshot of rankingSnapshots) {
+      for (const row of snapshot?.players || []) {
+        const key = norm(row.name);
+        if (key && Number.isInteger(Number(row.rank))) state.rankings.set(key, Number(row.rank));
+      }
+    }
 
     if (quotes && Array.isArray(quotes.events)) {
       const byId = new Map(quotes.events.map(event => [String(event.event_id), event]));
