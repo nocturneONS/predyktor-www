@@ -103,7 +103,7 @@
           debounce=window.setTimeout(async()=>{
             if(search.value.trim().length<2)return;
             try {
-              const data=await api("/admin/players/search?q="+encodeURIComponent(search.value.trim()));
+              const data=await api("/admin/players/search?q="+encodeURIComponent(search.value.trim())+"&archive_only=1");
               select.innerHTML='<option value="">Wybierz zawodnika…</option>'+(data.players||[]).map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+'</option>').join("");
               select.disabled=!(data.players||[]).length;
               select.dataset.manualSearch="true";
@@ -189,7 +189,7 @@
             debounce=window.setTimeout(async()=>{
               if(search.value.trim().length<2)return;
               try{
-                const result=await api("/admin/players/search?q="+encodeURIComponent(search.value.trim()));
+                const result=await api("/admin/players/search?q="+encodeURIComponent(search.value.trim())+"&archive_only=1");
                 const select=card.querySelector('.fixture-player-choice[data-side="'+search.dataset.side+'"]');
                 const options=(result.players||[]).map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+'</option>').join("");
                 select.innerHTML='<option value="">Wybierz kanonicznego zawodnika…</option>'+options;
