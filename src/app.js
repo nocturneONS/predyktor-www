@@ -93,8 +93,8 @@ async function load(){
           state.rankings.set(key, rank);
           const tokenKey = rankingTokenKey(row.name);
           if (tokenKey) {
-            if (!rankingTokenCandidates.has(tokenKey)) rankingTokenCandidates.set(tokenKey, new Set());
-            rankingTokenCandidates.get(tokenKey).add(rank);
+            if (!rankingTokenCandidates.has(tokenKey)) rankingTokenCandidates.set(tokenKey, []);
+            rankingTokenCandidates.get(tokenKey).push({ tour: snapshot?.tour || "", name: row.name, rank });
           }
         }
       }
@@ -102,8 +102,8 @@ async function load(){
     // Safe fallback for catalogue names with reversed token order (e.g. "Surname First").
     // Only keep signatures that resolve to exactly one ranking position.
     state.rankingTokenFallback = new Map(
-      [...rankingTokenCandidates.entries()].filter(([, ranks]) => ranks.size === 1)
-        .map(([key, ranks]) => [key, [...ranks][0]])
+      [...rankingTokenCandidates.entries()].filter(([, candidates]) => candidates.length === 1)
+        .map(([key, candidates]) => [key, candidates[0].rank])
     );
 
     if (quotes && Array.isArray(quotes.events)) {
