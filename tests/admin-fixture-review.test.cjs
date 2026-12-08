@@ -32,7 +32,9 @@ test("reopened pending reviews are fetched and rendered with their updated fixtu
 
 test("manual fixture approval requires two different archive-backed canonical players", () => {
   const admin = read("admin.js");
-  assert.match(admin, /archive_only=1/);
+  assert.match(admin, /archive_only=0/);
+  assert.match(admin, /data-archive/);
+  assert.match(admin, /archiveReady/);
   assert.match(admin, /selects\[0\]\.value===selects\[1\]\.value/);
   assert.match(admin, /player_a_id:selects\[0\]\.value,player_b_id:selects\[1\]\.value/);
   assert.match(admin, /action:"approve"/);
