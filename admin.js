@@ -73,8 +73,22 @@
       const status=$("identity-status").value;
       const data=await api("/admin/identity-review?status="+encodeURIComponent(status));
       const rows=data.reviews||[];
+      const relatedIdentities=new Map();
+      rows.forEach(r=>{
+        const key=r.normalized_name||r.observed_name;
+        if(!relatedIdentities.has(key))relatedIdentities.set(key,{count:0,providers:new Set()});
+        const group=relatedIdentities.get(key);group.count+=1;group.providers.add(r.provider);
+      });
       $("identity-list").innerHTML=rows.length?rows.map(r=>{
         const context=r.source_context||{};
+        const related=relatedIdentities.get(r.normalized_name||r.observed_name);
+        const relatedInfo=related&&related.count>1
+          ? '<div class="review-meta">Powiązane wpisy: '+related.count+' rekordów z '+escapeHtml([...related.providers].join(", "))+'. To może być ta sama osoba, a nie niezależne potwierdzenia.</div>'
+          : "";
+        const opponentInfo=context.known_opponent_name
+          ? '<div class="review-meta">Kontekst przeciwnika: '+escapeHtml(context.known_opponent_name)+
+            (context.candidate_canonical_opponent?' · kandydat kanoniczny: '+escapeHtml(context.candidate_canonical_opponent):"")+'</div>'
+          : "";
         const fixtureContext=context.fixture&&typeof context.fixture==="object"?context.fixture:{};
         const fixtureInfo=fixtureContext.participant_a_name
           ? '<div class="review-meta">Mecz: '+escapeHtml(fixtureContext.participant_a_name)+' vs '+escapeHtml(fixtureContext.participant_b_name||"—")+
@@ -87,12 +101,12 @@
         const options=candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+'</option>').join("");
         return '<article class="review-card" data-review-id="'+r.id+'" data-observed-name="'+escapeHtml(r.observed_name)+'">'+
           '<div class="review-top"><div><div class="review-title">'+escapeHtml(r.observed_name)+'</div><div class="review-meta">'+escapeHtml(r.provider)+' · ID: '+escapeHtml(r.provider_player_id||"brak")+' · '+new Date(r.created_at).toLocaleString("pl-PL")+'</div></div><span class="pill">'+escapeHtml(r.status)+'</span></div>'+
-          '<div class="review-meta">Powód: '+escapeHtml(context.reason||context.resolution_note||"brak opisu")+'</div>'+fixtureInfo+
-          '<div class="review-meta">Nie tworzymy profili na podstawie nazw bukmacherów. Wskaż istniejącego zawodnika z archiwum albo pozostaw sprawę nierozwiązaną.</div>'+
+          '<div class="review-meta">Powód: '+escapeHtml(context.reason||context.resolution_note||"brak opisu")+'</div>'+relatedInfo+opponentInfo+fixtureInfo+
+          '<div class="review-meta">Podpowiedzi systemowe nie są potwierdzeniem tożsamości. Aby zatwierdzić, wykonaj ręczne wyszukiwanie i wybierz istniejący profil z archiwum. Nie tworzymy profili na podstawie nazw bukmacherów.</div>'+
           '<div class="candidate-row identity-candidate-row">'+
             '<input class="player-search" placeholder="Wyszukaj zawodnika ręcznie (min. 2 znaki)" aria-label="Wyszukaj zawodnika">'+
             '<select class="select player-choice" aria-label="Wybierz sugerowanego zawodnika" '+(candidates.length?"":"disabled")+'>'+
-              (candidates.length?'<option value="">Wybierz propozycję…</option>'+candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.match_type==="provider-id"?" · ID źródła już przypisane":p.match_type!=="stored"?" · propozycja systemu ("+escapeHtml(p.match_score)+")":" · zapisany kandydat")+'</option>').join(""):'<option value="">Brak propozycji — wyszukaj ręcznie</option>')+
+              (candidates.length?'<option value="">Wybierz propozycję…</option>'+candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.match_type==="provider-id"?" · ID źródła już przypisane":p.match_type==="stored"?" · zapisany kandydat":p.match_type==="exact"?" · dokładna nazwa":p.match_type==="confirmed-alias"?" · potwierdzony alias + imię":" · zgodność imienia i nazwiska")+'</option>').join(""):'<option value="">Brak propozycji — wyszukaj ręcznie</option>')+
             '</select></div>'+
           (status==="pending"?'<div class="review-actions"><button class="button secondary reject-identity">Odrzuć</button><button class="button primary approve-identity" '+"disabled"+'>Zatwierdź alias</button></div>':"")+
         '</article>';
@@ -107,6 +121,9 @@
       if(search) {
         let debounce;
         search.addEventListener("input",()=>{
+          if(select)select.dataset.manualSearch="false";
+          const approveButton=card.querySelector(".approve-identity");
+          if(approveButton)approveButton.disabled=true;
           clearTimeout(debounce);
           debounce=window.setTimeout(async()=>{
             if(search.value.trim().length<2)return;
@@ -120,7 +137,7 @@
           },250);
         });
       }
-      if(select)select.addEventListener("change",()=>{const btn=card.querySelector(".approve-identity");if(btn)btn.disabled=!select.value;});
+      if(select)select.addEventListener("change",()=>{const btn=card.querySelector(".approve-identity");if(btn)btn.disabled=!select.value||select.dataset.manualSearch!=="true";});
       const approve=card.querySelector(".approve-identity");
       if(approve)approve.addEventListener("click",async()=>{
         if(!select.value)return;
