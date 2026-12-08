@@ -910,7 +910,7 @@ function edgePick(r,key){
  const shortName=name=>name?String(name).trim().split(/\s+/).filter(Boolean).at(-1):null;
  const model=shortName(modelFull);
  const line=allocation.selection||((model||"Faworyt rynku")+" WIN");
- return {line,odds:allocation.odds,edgeGap:gap,selectionSide:allocation.selectionSide,oddsSource:allocation.oddsSource};
+ return {line,selection:allocation.selection,odds:allocation.odds,edgeGap:gap,selectionSide:allocation.selectionSide,oddsSource:allocation.oddsSource};
 }
 function renderEdgeOverview(){
  const root=$("edge-persona-stats");if(!root)return;
