@@ -333,7 +333,7 @@
     try{
       const me=await api("/me");
       if(me.profile?.role!=="admin")throw new Error("To konto nie ma uprawnień administratora.");
-      $("login-panel").hidden=true;$("admin-content").hidden=false;$("logout-button").hidden=false;$("publish-snapshot-button").hidden=false;
+      $("login-panel").hidden=true;$("admin-content").hidden=false;$("logout-button").hidden=false;$("publish-snapshot-button").hidden=true;
       $("admin-email").textContent=me.profile.display_name||me.profile.email||"Administrator";
       $("connection-label").textContent="API połączone";
       await loadOverview();
