@@ -78,13 +78,14 @@
       const rows=data.reviews||[];
       const relatedIdentities=new Map();
       rows.forEach(r=>{
-        const key=r.normalized_name||r.observed_name;
+        const key=String(r.normalized_name||r.observed_name).split(/\s+/).filter(Boolean).sort().join(" ");
         if(!relatedIdentities.has(key))relatedIdentities.set(key,{count:0,providers:new Set()});
         const group=relatedIdentities.get(key);group.count+=1;group.providers.add(r.provider);
       });
       $("identity-list").innerHTML=rows.length?rows.map(r=>{
         const context=r.source_context||{};
-        const related=relatedIdentities.get(r.normalized_name||r.observed_name);
+        const relatedKey=String(r.normalized_name||r.observed_name).split(/\s+/).filter(Boolean).sort().join(" ");
+        const related=relatedIdentities.get(relatedKey);
         const relatedInfo=related&&related.count>1
           ? '<div class="review-meta">Powiązane wpisy: '+related.count+' rekordów z '+escapeHtml([...related.providers].join(", "))+'. To może być ta sama osoba, a nie niezależne potwierdzenia.</div>'
           : "";
