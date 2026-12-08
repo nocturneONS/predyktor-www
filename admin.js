@@ -183,7 +183,7 @@
             '<div class="fixture-participant"><label>Strona B · '+escapeHtml(nameB)+'<input class="fixture-player-search" data-side="b" placeholder="Wyszukaj kanonicznego zawodnika"></label>'+
               '<select class="select fixture-player-choice" data-side="b" '+(playerMaps.b.size?"":"disabled")+'><option value="">Wybierz zawodnika B…</option>'+playerOptions.b+'</select></div>'+
           '</div>'+
-          '<div class="fixture-candidate-list"><div class="review-meta">Powód: '+escapeHtml(fixture.reason||"brak jednoznacznego dopasowania")+'</div>'+candidateHtml+'</div>'+
+          '<div class="fixture-candidate-list"><div class="review-meta">Powód: '+escapeHtml(reasonLabel)+'</div>'+candidateHtml+'</div>'+
           (actionable?'<div class="review-actions"><button class="button secondary fixture-reject">Odrzuć</button><button class="button secondary fixture-no-candidate">Brak właściwego kandydata</button><button class="button primary fixture-approve" disabled>Zatwierdź dopasowanie</button></div>':"")+
         '</article>';
       }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce.</div>';
