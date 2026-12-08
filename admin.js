@@ -75,11 +75,18 @@
       const rows=data.reviews||[];
       $("identity-list").innerHTML=rows.length?rows.map(r=>{
         const context=r.source_context||{};
+        const fixtureContext=context.fixture&&typeof context.fixture==="object"?context.fixture:{};
+        const fixtureInfo=fixtureContext.participant_a_name
+          ? '<div class="review-meta">Mecz: '+escapeHtml(fixtureContext.participant_a_name)+' vs '+escapeHtml(fixtureContext.participant_b_name||"—")+
+            ' · '+escapeHtml(fixtureContext.tournament_name||"turniej nieznany")+
+            ' · '+(fixtureContext.scheduled_at?new Date(fixtureContext.scheduled_at).toLocaleString("pl-PL"):"data nieznana")+
+            (context.provider_event_id?' · ID wydarzenia: '+escapeHtml(context.provider_event_id):"")+'</div>'
+          : "";
         const candidates=r.candidates||[];
         const options=candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+'</option>').join("");
         return '<article class="review-card" data-review-id="'+r.id+'" data-observed-name="'+escapeHtml(r.observed_name)+'">'+
           '<div class="review-top"><div><div class="review-title">'+escapeHtml(r.observed_name)+'</div><div class="review-meta">'+escapeHtml(r.provider)+' · ID: '+escapeHtml(r.provider_player_id||"brak")+' · '+new Date(r.created_at).toLocaleString("pl-PL")+'</div></div><span class="pill">'+escapeHtml(r.status)+'</span></div>'+
-          '<div class="review-meta">Powód: '+escapeHtml(context.reason||context.resolution_note||"brak opisu")+'</div>'+
+          '<div class="review-meta">Powód: '+escapeHtml(context.reason||context.resolution_note||"brak opisu")+'</div>'+fixtureInfo+
           '<div class="review-meta">Nie tworzymy profili na podstawie nazw bukmacherów. Wskaż istniejącego zawodnika z archiwum albo pozostaw sprawę nierozwiązaną.</div>'+
           '<div class="candidate-row identity-candidate-row">'+
             '<input class="player-search" placeholder="Wyszukaj zawodnika ręcznie (min. 2 znaki)" aria-label="Wyszukaj zawodnika">'+
