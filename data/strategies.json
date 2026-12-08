@@ -1,49 +1,5 @@
 {
-  "generated_at": "2026-12-08T01:23:43.009756+00:00",
-  "allocations": {
-    "66": {
-      "hera": {
-        "odds": 2.0,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-08T00:08:24.569155+00:00",
-        "market": "match_winner",
-        "selection": "Koki Matsuda to win",
-        "edgeGap": 0.16257942306233,
-        "modelProbability": 0.6220388825217895
-      }
-    },
-    "72": {
-      "hera": {
-        "odds": 1.7,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-08T00:08:19.034443+00:00",
-        "market": "match_winner",
-        "selection": "Peliwo Filip to win",
-        "edgeGap": 0.145923608714942,
-        "modelProbability": 0.6324100952014284
-      }
-    },
-    "80": {
-      "hera": {
-        "odds": 2.3,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-08T00:08:32.442751+00:00",
-        "market": "match_winner",
-        "selection": "Jack Loge to win",
-        "edgeGap": 0.1587342891494738,
-        "modelProbability": 0.566629025991579
-      }
-    },
-    "85": {
-      "hera": {
-        "odds": 2.25,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-08T00:08:36.967305+00:00",
-        "market": "match_winner",
-        "selection": "Sebastian Gima to win",
-        "edgeGap": 0.1011004707511207,
-        "modelProbability": 0.508995207593226
-      }
-    }
-  }
+  "generated_at": "2026-12-08T00:00:00+00:00",
+  "strategies": ["zeus"],
+  "allocations": {}
 }

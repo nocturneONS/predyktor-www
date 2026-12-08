@@ -2,7 +2,7 @@
 
 function buildTypeRows(predictions, allocations) {
   const rows = [];
-  const strategyKeys = ["hera", "hades", "zeus"];
+  const strategyKeys = ["zeus", "zeus_score"];
   for (const match of Array.isArray(predictions) ? predictions : []) {
     if (!match || match.status === "settled") continue;
     const picks = allocations && allocations[String(match.id)] || {};
@@ -19,15 +19,11 @@ function buildTypeRows(predictions, allocations) {
       const time = valid
         ? new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" }).format(kickoff)
         : "";
-      const side = match.model_favorite_side === "B" ? "B" : "A";
+      const side = pick.selectionSide === "B" ? "B" : "A";
       const player = side === "A" ? match.player_a : match.player_b;
-      const fallbackSelection = key === "hades"
-        ? "Powyżej 2,5 seta"
-        : key === "zeus"
-          ? (player || "Faworyt modelu") + " 2:0"
-          : (player || "Faworyt modelu") + " · zwycięstwo";
+      const fallbackSelection = (player || "Faworyt rynku") + " WIN";
       rows.push({
-        key, match, odds, date, time,
+        key: "zeus", strategyKey: key, match, odds, date, time,
         selection: String(pick.selection || fallbackSelection),
         oddsSource: String(pick.oddsSource || match.odds_bookmaker || "").toLowerCase()
       });

@@ -21,7 +21,7 @@
       <button class="nav-item" data-view="events"><span>⇄</span> Dopasowanie meczów</button>
       <button class="nav-item" data-view="fixtures"><span>⌕</span> Nierozpoznane mecze <i id="fixture-review-count">—</i></button>
       <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie archiwum <i id="archive-review-count">—</i></button>
-      <button class="nav-item" data-view="picks"><span>⌁</span> Statystyki typów</button>
+      <button class="nav-item" data-view="picks"><span>⌁</span> Historia typów</button>
     </nav>
     <div class="sidebar-bottom">
       <span class="connection-dot"></span><span id="connection-label">Sprawdzanie połączenia</span>
@@ -61,8 +61,8 @@
         <div id="archive-review-list" class="stack-list"><div class="empty-state">Ładowanie kolejki…</div></div>
       </section>
       <section class="view" id="view-picks">
-        <div class="section-intro"><div><h2>Statystyki typów</h2><p>Rozliczone predykcje według rodzaju wyniku i skuteczności modelu.</p></div></div>
-        <div class="panel"><div class="panel-head"><div><h3>Skuteczność według typu</h3><p>Liczby pochodzą z rozliczonych predykcji.</p></div></div><div id="pick-stats" class="table-wrap"></div></div>
+        <div class="section-intro"><div><h2>Historia typów Zeusa</h2><p>Pełna lista opublikowanych selekcji i kursów. Skuteczność oraz rozliczanie nie są jeszcze podłączone.</p></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Opublikowane typy</h3><p>Każdy wiersz to osobny typ: zwycięzca lub dokładny wynik 2:0.</p></div></div><div id="zeus-history" class="table-wrap"><div class="empty-state">Historia zostanie wczytana po otwarciu zakładki.</div></div></div>
       </section>
     </div>
     <div id="global-message" class="toast" role="status" hidden></div>

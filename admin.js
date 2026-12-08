@@ -10,7 +10,7 @@
   const state = { session: null, overview: null };
   const labels = {
     overview: "Przegląd", players: "Zawodnicy", events: "Dopasowanie meczów",
-    fixtures: "Nierozpoznane mecze", csv: "Dopasowanie archiwum", picks: "Statystyki typów"
+    fixtures: "Nierozpoznane mecze", csv: "Dopasowanie archiwum", picks: "Historia typów"
   };
   function toast(message, error=false) {
     const node=$("global-message"); node.textContent=message; node.hidden=false;
@@ -35,7 +35,7 @@
     if(name==="events") loadEvents();
     if(name==="fixtures") loadEventMatchReviews();
     if(name==="csv") loadArchiveReviews();
-    if(name==="picks") loadOverview().then(renderPicks);
+    if(name==="picks") loadZeusHistory();
   }
   function metric(label,value,detail) {
     return '<article class="metric"><span>'+label+'</span><strong>'+Number(value||0).toLocaleString("pl-PL")+'</strong><small>'+detail+'</small></article>';
@@ -57,14 +57,33 @@
     $("players-count").textContent=String(state.overview.pending_identity_reviews||0);
     $("fixture-review-count").textContent=String(state.overview.pending_event_match_reviews||0);
     $("last-updated").textContent="Odczyt: "+new Date().toLocaleTimeString("pl-PL");
-    renderPicks(data);
     $("audit-list").textContent="Dziennik operacji jest zapisywany po każdej decyzji. Widok historii zostanie rozszerzony w kolejnym etapie.";
   }
-  function renderPicks(data=state.overview||{}) {
-    const rows=data.pick_stats||[];
-    $("pick-stats").innerHTML=rows.length?'<table><thead><tr><th>Typ wyniku</th><th>Rozliczone</th><th>Trafione</th><th>Nietrafione</th><th>Skuteczność</th></tr></thead><tbody>'+
-      rows.map(r=>'<tr><td>'+escapeHtml(r.result_type)+'</td><td>'+r.total+'</td><td class="status valid">'+r.correct+'</td><td class="status invalid">'+r.incorrect+'</td><td>'+((r.total?100*r.correct/r.total:0).toFixed(1))+'%</td></tr>').join("")+
-      '</tbody></table>':'<div class="empty-state">Brak rozliczonych typów.</div>';
+  async function loadZeusHistory() {
+    const host=$("zeus-history");
+    host.innerHTML='<div class="empty-state">Ładowanie historii Zeusa…</div>';
+    try {
+      const data=await api("/admin/strategy-picks");
+      const rows=data.picks||[];
+      host.innerHTML=rows.length
+        ? '<table><thead><tr><th>Publikacja</th><th>Mecz</th><th>Rozgrywki</th><th>Typ</th><th>Selekcja</th><th>Bukmacher</th><th>Kurs</th><th>Decyzja</th></tr></thead><tbody>'+
+          rows.map(r=>{
+            const published=r.created_at?new Date(r.created_at).toLocaleString("pl-PL"):"—";
+            const kickoff=r.kickoff_utc?new Date(r.kickoff_utc).toLocaleString("pl-PL"):"—";
+            const bookmaker=({sts:"STS",efortuna:"eFortuna",betclic:"Betclic",lvbet:"LVBet",superbet:"Superbet",betfan:"BETFAN"})[String(r.bookmaker||"").toLowerCase()]||String(r.bookmaker||"—");
+            const type=r.pick_type==="correct_score"?"Dokładny wynik":"Zwycięzca";
+            const decision=r.decision_reason==="underdog_drop_3plus"
+              ?"Underdog — spadek kursu u "+Number(r.underdog_drop_count||0)+" bukmacherów"
+              :"Faworyt rynku — domyślny typ";
+            return '<tr><td>'+escapeHtml(published)+'<div class="review-meta">'+escapeHtml(kickoff)+'</div></td>'+
+              '<td><b>'+escapeHtml(r.player_a)+' – '+escapeHtml(r.player_b)+'</b><div class="review-meta">'+escapeHtml(r.tourney_name||"")+'</div></td>'+
+              '<td>'+escapeHtml(r.tour||"—")+'</td><td>'+type+'</td><td>'+escapeHtml(r.selection||"—")+'</td>'+
+              '<td>'+escapeHtml(bookmaker)+'</td><td><b>'+Number(r.odds).toFixed(2)+'</b></td><td>'+escapeHtml(decision)+'</td></tr>';
+          }).join("")+'</tbody></table>'
+        : '<div class="empty-state">Brak opublikowanych typów Zeusa.</div>';
+    } catch(e) {
+      host.innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>';
+    }
   }
   function escapeHtml(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   async function loadIdentity() {
@@ -378,7 +397,7 @@
     }catch(e){toast("Nie udało się opublikować danych: "+e.message,true);}
     finally{button.disabled=false;button.textContent=previousLabel;}
   });
-  $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="csv")await loadArchiveReviews();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
+  $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="csv")await loadArchiveReviews();if(active==="picks")await loadZeusHistory();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
   document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
   $("identity-status").addEventListener("change",loadIdentity);
   $("fixture-review-status").addEventListener("change",loadEventMatchReviews);
