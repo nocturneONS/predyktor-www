@@ -43,7 +43,7 @@ jobs:
           missing = sorted(path for path in referenced if not Path(path).is_file())
           assert not missing, f"Missing referenced assets: {missing}"
 
-          assert "predyktor-public-api.psz3ola4.workers.dev/odds" in api
+          assert "predyktor-public-api.psz3ola4.workers.dev/snapshot/odds" in api
           assert "/catalogue" in api
           assert "createClient" in auth
           assert "signInWithPassword" in auth

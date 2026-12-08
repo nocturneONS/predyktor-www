@@ -27,15 +27,15 @@ async function load(){
 
   // The catalogue is the source of truth. Render it immediately, independent
   // of optional live-odds and static prediction requests.
-  const cataloguePromise = fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds/catalogue?v="+Date.now(), {
-    cache: "no-store", headers: { accept: "application/json" }
+  const cataloguePromise = fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/odds/catalogue", {
+    cache: "default", headers: { accept: "application/json" }
   }).then(async response => {
     if (!response.ok) throw new Error("HTTP " + response.status);
     return response.json();
   });
 
-  const quotesPromise = fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds?v="+Date.now(), {
-    cache: "no-store", headers: { accept: "application/json" }
+  const quotesPromise = fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/odds", {
+    cache: "default", headers: { accept: "application/json" }
   }).then(async response => {
     if (!response.ok) throw new Error("HTTP " + response.status);
     return response.json();

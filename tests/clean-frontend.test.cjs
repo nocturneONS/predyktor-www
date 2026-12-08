@@ -48,10 +48,10 @@ test("theme switch applies, labels and persists the selected mode", () => {
   assert.match(app, /Włącz ciemny motyw/);
 });
 
-test("API client reads catalogue, live odds and static model supplements", () => {
+test("API client reads published snapshots and static model supplements", () => {
   const api = read("src/api.js");
   assert.match(api, /\/catalogue/);
-  assert.match(api, /const BASE="https:\/\/predyktor-public-api\.psz3ola4\.workers\.dev\/odds"/);
+  assert.match(api, /const BASE="https:\/\/predyktor-public-api\.psz3ola4\.workers\.dev\/snapshot\/odds"/);
   assert.match(api, /get\(BASE\)/);
   assert.match(api, /predictions\.json/);
   assert.match(api, /stats\.json/);
@@ -81,9 +81,9 @@ test("all clean frontend JavaScript modules pass Node syntax validation", () => 
   }
 });
 
-test("match catalogue renders independently of optional odds and static data", () => {
+test("match catalogue renders from published snapshots independently of optional model data", () => {
   const app = read("src/app.js");
-  assert.ok(app.includes("/odds/catalogue?v="));
+  assert.ok(app.includes("/snapshot/odds/catalogue"));
   assert.match(app, /const catalogue = await cataloguePromise/);
   assert.ok(app.includes("state.events = catalogue.events.map"));
   assert.match(app, /Optional odds enrichment unavailable/);
