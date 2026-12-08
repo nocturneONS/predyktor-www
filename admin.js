@@ -382,6 +382,20 @@
     }
     return archiveIndexPromise;
   }
+  function archiveEditDistanceAtMostOne(left,right){
+    if(left===right)return true;
+    if(Math.abs(left.length-right.length)>1)return false;
+    let i=0,j=0,edits=0;
+    while(i<left.length&&j<right.length){
+      if(left[i]===right[j]){i++;j++;continue;}
+      if(++edits>1)return false;
+      if(left.length>right.length)i++;
+      else if(right.length>left.length)j++;
+      else{i++;j++;}
+    }
+    if(i<left.length||j<right.length)edits++;
+    return edits<=1;
+  }
   function normalizeArchiveQuery(value){
     return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
   }
@@ -397,10 +411,15 @@
       const tokens=q.split(" ");
       const results=index.players.filter(player=>{
         if(player.tour!==targetTour)return false;
-        return (player.normalized_names||[]).some(name=>name.includes(q)||tokens.every(token=>name.split(" ").some(part=>part.startsWith(token))));
+        return (player.normalized_names||[]).some(name=>{
+          if(name.includes(q))return true;
+          const nameTokens=name.split(" ");
+          return tokens.every(token=>nameTokens.some(part=>part.startsWith(token)||(token.length>=5&&archiveEditDistanceAtMostOne(token,part))));
+        });
       }).map(player=>{
         const names=player.normalized_names||[];
-        const best=names.some(name=>name===q)?0:names.some(name=>name.startsWith(q))?1:2;
+        const best=names.some(name=>name===q)?0:names.some(name=>name.includes(q))?1:
+          names.some(name=>tokens.every(token=>name.split(" ").some(part=>part.startsWith(token))))?2:3;
         return {player,best};
       }).sort((a,b)=>a.best-b.best||a.player.names[0].localeCompare(b.player.names[0],"pl")||a.player.archive_player_id.localeCompare(b.player.archive_player_id)).slice(0,15).map(x=>x.player);
       if(!results.length){host.innerHTML='<div class="review-meta">Brak wyników w indeksie. Sprawdź pisownię lub wybierz właściwy tour.</div>';return;}
