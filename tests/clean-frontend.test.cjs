@@ -95,7 +95,7 @@ test("match catalogue renders from published snapshots independently of optional
 test("dashboard startup binds multi-element selectors and tolerates optional count badges", () => {
   const app = read("src/app.js");
   for (const selector of ["[data-tour]", "[data-segment]", "[data-sport]"]) {
-    assert.ok(app.includes('$$("' + selector + '").forEach'), "missing multi-element binding for " + selector);
+    assert.ok(app.includes('Array.from(document.querySelectorAll("' + selector + '")).forEach'), "missing multi-element binding for " + selector);
     assert.ok(!app.includes('$("' + selector + '").forEach'), "single-element selector used for " + selector);
   }
   assert.match(app, /const matchCount=\$\("#match-count"\);if\(matchCount\)/);
