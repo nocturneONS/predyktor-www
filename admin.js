@@ -80,6 +80,7 @@
           ? '<div class="review-meta">Mecz: '+escapeHtml(fixtureContext.participant_a_name)+' vs '+escapeHtml(fixtureContext.participant_b_name||"—")+
             ' · '+escapeHtml(fixtureContext.tournament_name||"turniej nieznany")+
             ' · '+(fixtureContext.scheduled_at?new Date(fixtureContext.scheduled_at).toLocaleString("pl-PL"):"data nieznana")+
+            (fixtureContext.fixture_name?' · Nazwa wydarzenia: '+escapeHtml(fixtureContext.fixture_name):"")+
             (context.provider_event_id?' · ID wydarzenia: '+escapeHtml(context.provider_event_id):"")+'</div>'
           : "";
         const candidates=r.candidates||[];
