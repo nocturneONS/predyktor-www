@@ -65,6 +65,7 @@ test("dashboard renderer supports filtering, details, favorites and coupon actio
   }
   assert.match(app, /predyktor-favs/);
   assert.match(app, /predyktor-coupon/);
+  assert.match(app, /bookmakers\[provider\]=\{\.\.\.\(bookmakers\[provider\]\|\|\{\}\),\.\.\.live\}/);
 });
 
 test("Supabase auth is connected to the new login, signup and recovery controls", () => {
