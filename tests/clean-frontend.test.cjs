@@ -81,3 +81,14 @@ test("all clean frontend JavaScript modules pass Node syntax validation", () => 
     assert.equal(result.status, 0, file + ": " + result.stderr);
   }
 });
+
+test("match catalogue renders independently of optional odds and static data", () => {
+  const app = read("src/app.js");
+  assert.match(app, /odds\\/catalogue\\?v=/);
+  assert.match(app, /const catalogue = await cataloguePromise/);
+  assert.match(app, /state\\.events = catalogue\\.events\\.map/);
+  assert.match(app, /Optional odds enrichment unavailable/);
+  assert.match(app, /Optional predictions unavailable/);
+  assert.match(app, /Optional stats unavailable/);
+  assert.doesNotMatch(app, /window\\.PredyktorAPI\\.load\\(\\)/);
+});
