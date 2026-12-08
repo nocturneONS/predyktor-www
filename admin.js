@@ -515,7 +515,7 @@
               const result=await api("/admin/archive-identity-review/"+card.dataset.archiveReview+"/merge-duplicate",{
                 method:"POST",body:JSON.stringify({archive_player_id:choice.value})
               });
-              toast("Profile scalone. Profil główny: "+(result.survivor_player_id||"zachowany profil archiwalny")+". Teraz możesz potwierdzić alias.");
+              toast("Profile scalone, a dopasowanie archiwum zatwierdzone. Profil główny: "+(result.survivor_player_id||"zachowany profil archiwalny")+".");
               await loadArchiveReviews();await loadOverview();
             }catch(error){toast(error.message,true);mergeButton.disabled=false;}
           });
