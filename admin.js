@@ -218,17 +218,17 @@
   }
   async function authenticateSession(session) {
     state.session=session;
-    if(!session){$("login-panel").hidden=false;$("admin-content").hidden=true;$("logout-button").hidden=true;$("admin-email").textContent="Niezalogowano";return;}
+    if(!session){$("login-panel").hidden=false;$("admin-content").hidden=true;$("logout-button").hidden=true;$("publish-snapshot-button").hidden=true;$("admin-email").textContent="Niezalogowano";return;}
     $("login-error").textContent="";
     try{
       const me=await api("/me");
       if(me.profile?.role!=="admin")throw new Error("To konto nie ma uprawnień administratora.");
-      $("login-panel").hidden=true;$("admin-content").hidden=false;$("logout-button").hidden=false;
+      $("login-panel").hidden=true;$("admin-content").hidden=false;$("logout-button").hidden=false;$("publish-snapshot-button").hidden=false;
       $("admin-email").textContent=me.profile.display_name||me.profile.email||"Administrator";
       $("connection-label").textContent="API połączone";
       await loadOverview();
     }catch(e){
-      $("login-panel").hidden=false;$("admin-content").hidden=true;$("login-error").textContent=e.message;
+      $("login-panel").hidden=false;$("admin-content").hidden=true;$("publish-snapshot-button").hidden=true;$("login-error").textContent=e.message;
       $("connection-label").textContent="Brak dostępu";
     }
   }
@@ -240,6 +240,19 @@
     await authenticateSession(data.session);
   });
   $("logout-button").addEventListener("click",async()=>{await supabase.auth.signOut();state.session=null;await authenticateSession(null);});
+  $("publish-snapshot-button").addEventListener("click",async()=>{
+    const button=$("publish-snapshot-button");
+    if(!window.confirm("Opublikować aktualne mecze i kursy z bazy na publicznej stronie PREDYKTOR? Ta operacja nie uruchamia ponownie bukmacherów; publikuje stan po ręcznych korektach w panelu."))return;
+    button.disabled=true;
+    const previousLabel=button.textContent;
+    button.textContent="Publikowanie…";
+    try{
+      const data=await api("/admin/snapshot/publish",{method:"POST",body:JSON.stringify({})});
+      const snapshot=data.snapshot||{};
+      toast("Dane opublikowane. Mecze: "+Number(snapshot.event_count||0).toLocaleString("pl-PL")+", mecze z kursami: "+Number(snapshot.odds_event_count||0).toLocaleString("pl-PL")+". Odśwież stronę PREDYKTOR, aby wczytać nowy snapshot.");
+    }catch(e){toast("Nie udało się opublikować danych: "+e.message,true);}
+    finally{button.disabled=false;button.textContent=previousLabel;}
+  });
   $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="csv")await loadArchiveReviews();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
   document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
   $("identity-status").addEventListener("change",loadIdentity);
