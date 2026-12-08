@@ -22,6 +22,7 @@
       <button class="nav-item" data-view="fixtures"><span>⌕</span> Nierozpoznane mecze <i id="fixture-review-count">—</i></button>
       <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie archiwum <i id="archive-review-count">—</i></button>
       <button class="nav-item" data-view="picks"><span>⌁</span> Historia typów</button>
+      <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
     </nav>
     <div class="sidebar-bottom">
       <span class="connection-dot"></span><span id="connection-label">Sprawdzanie połączenia</span>
@@ -59,6 +60,10 @@
       <section class="view" id="view-csv">
         <div class="section-intro"><div><h2>Dopasowanie zawodników z archiwum</h2><p>Kolejka łączy profile zawodników z historycznymi identyfikatorami w archiwum tenisowym. Nie służy do przesyłania plików CSV.</p></div><select id="archive-review-status" class="select"><option value="pending">Oczekujące</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="deferred">Odłożone</option></select></div>
         <div id="archive-review-list" class="stack-list"><div class="empty-state">Ładowanie kolejki…</div></div>
+      </section>
+      <section class="view" id="view-rankings">
+        <div class="section-intro"><div><h2>Zatwierdzanie rankingu ATP / WTA</h2><p>Przypadki, w których nazwa z oficjalnego PDF pasuje do więcej niż jednego profilu. Zatwierdzenie aktualizuje istniejącego zawodnika — nie tworzy nowego.</p></div><select id="ranking-review-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
+        <div id="ranking-review-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać kolejkę.</div></div>
       </section>
       <section class="view" id="view-picks">
         <div class="section-intro"><div><h2>Historia typów Zeusa</h2><p>Pełna lista opublikowanych selekcji i kursów. Skuteczność oraz rozliczanie nie są jeszcze podłączone.</p></div></div>
