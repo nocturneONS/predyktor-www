@@ -51,3 +51,14 @@
 .fixture-candidate .pill{white-space:nowrap}
 .fixture-review-card .review-actions{flex-wrap:wrap}
 @media(max-width:700px){.fixture-participants{grid-template-columns:1fr}.fixture-candidate{align-items:flex-start;flex-direction:column}.fixture-review-card .review-actions{justify-content:flex-start}}
+
+
+/* Dynamic search in the compact CSV archive index */
+.archive-manual-search{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(255,255,255,.015)}
+.archive-manual-search>label{margin:0 0 8px}
+.archive-search-results{display:grid;gap:8px;margin-top:8px}
+.archive-search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#0d1828}
+.archive-search-result>div{min-width:0}
+.archive-search-result b{font-size:12px;color:var(--text)}
+.archive-search-result .button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:700px){.archive-search-result{align-items:flex-start;flex-direction:column}.archive-search-result .button{width:100%}}
