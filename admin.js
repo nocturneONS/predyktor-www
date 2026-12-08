@@ -397,7 +397,7 @@
     return edits<=1;
   }
   function normalizeArchiveQuery(value){
-    return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+    return String(value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
   }
   async function runArchiveSearch(card,query){
     const host=card.querySelector(".archive-search-results");
