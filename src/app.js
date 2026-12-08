@@ -1,6 +1,6 @@
 "use strict";
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const state={events:[],predictions:[],stats:null,rankings:new Map(),day:0,tour:"all",query:"",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),limit:30};
+const state={events:[],predictions:[],stats:null,rankings:new Map(),rankingTokenFallback:new Map(),day:0,tour:"all",query:"",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),limit:30};
 const books=[["sts","STS","assets/sts.webp"],["efortuna","eFortuna","assets/fortuna.webp"],["betclic","Betclic","assets/betclic.webp"],["lvbet","LV BET","assets/lvbet.webp"],["superbet","Superbet","assets/superbet.webp"]];
 const norm=x=>String(x??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const players=e=>Array.isArray(e.participants)&&e.participants.length?e.participants.slice(0,2):[e.player_a||e.home_player||e.team1,e.player_b||e.away_player||e.team2].filter(Boolean);
@@ -17,7 +17,8 @@ function tournamentBase(e){const canonicalId=String(e.calendar_tournament_id||""
 function tournamentGroups(events){const map=new Map();for(const e of events){const calendarId=String(e.calendar_tournament_id||"").trim();const key=calendarId?"calendar:"+calendarId:"unmapped:"+((norm(tournamentBase(e)))||"turniej");if(!map.has(key))map.set(key,[]);map.get(key).push(e)}return [...map.values()].map(items=>{const first=items[0],calendarId=String(first.calendar_tournament_id||"").trim();return{name:calendarId?cleanTournamentName(first.calendar_tournament_name||first.calendar_city||"Turniej"):tournamentBase(first),events:items}})}
 function render(){let es=state.events.filter(e=>{let d=date(e),[a,b]=players(e);if(!Number.isFinite(d.getTime())||offset(d)!==state.day||(state.day===0&&d.getTime()<=Date.now()))return false;if(state.tour!=="all"&&tour(e)!==state.tour)return false;if(state.query&&!norm([a,b,e.calendar_tournament_name,e.calendar_city,e.tournament_name,e.location].join(" ")).includes(norm(state.query)))return false;if(state.segment==="favorites"&&!state.favorites.has(norm(a))&&!state.favorites.has(norm(b)))return false;if(state.segment==="types"&&!state.predictions.some(p=>String(p.provider_match_id)===String(e.event_id)))return false;if(state.segment==="value"){let p=state.predictions.find(p=>String(p.provider_match_id)===String(e.event_id));if(!p||Math.max(Number(p.edge_a)||0,Number(p.edge_b)||0)<=0)return false}if(state.segment==="drops"&&!books.some(([k])=>["a","b"].some(s=>{let q=quote(e,k)[s],raw=(e.bookmakers||{})[k]||{};let open=Number(raw.opening_odds??raw.opening??raw.first_odds);return q&&open>q&&((q-open)/open*100)<=-5})))return false;return true});
 es.sort((a,b)=>date(a)-date(b));const matchCount=$("#match-count");if(matchCount)matchCount.textContent=es.length;$("#load-state").className="status";$("#load-state").textContent=es.length?es.length+" spotkań · katalog kursów":"Brak spotkań dla wybranych filtrów";const visible=es.slice(0,state.limit),groups=tournamentGroups(visible);$("#match-list").innerHTML=es.length?groups.map(g=>`<section class="tournament-group"><header class="tournament-heading">${esc(g.name)}</header>${g.events.map(card).join("")}</section>`).join(""):'<div class="empty">Brak spotkań spełniających wybrane filtry.</div>';$("#load-more").hidden=es.length<=state.limit;$("#updated-at").textContent="Odświeżono "+fmt(new Date())}
-function playerDisplay(p){const key=norm(p);const rank=state.rankings.get(key);return esc(p)+(rank?` <span class="player-ranking">(${rank})</span>`:"")}
+function rankingTokenKey(value){const tokens=norm(value).split(" ").filter(token=>token.length>=2).sort();return tokens.length>=2?tokens.join(" "):""}
+function playerDisplay(p){const key=norm(p);const rank=state.rankings.get(key)??state.rankingTokenFallback.get(rankingTokenKey(p));return esc(p)+(rank?` <span class="player-ranking">(${rank})</span>`:"")}
 function card(e){let key=eid(e),[a,b]=players(e),d=date(e),x=best(e,"a"),y=best(e,"b"),open=state.expanded.has(key),model=state.predictions.find(p=>String(p.provider_match_id)===String(e.event_id));return `<article class="match-card"><div class="match-row"><div class="time">${fmt(d)}</div><div class="players">${[a,b].map(p=>`<div class="player"><span>${playerDisplay(p)}</span><button class="${state.favorites.has(norm(p))?"fav":""}" data-fav="${esc(p)}">${state.favorites.has(norm(p))?"★":"☆"}</button></div>`).join("")}</div><div class="best"><div>${x.value?.toFixed(2)||"—"}<small>${x.name||"Kurs 1"}</small></div><div>${y.value?.toFixed(2)||"—"}<small>${y.name||"Kurs 2"}</small></div></div><button class="expand" data-expand="${esc(key)}">${open?"⌃":"⌄"}</button></div>${open?detail(e,model):""}</article>`}
 function detail(e,model){let [a,b]=players(e),pa=Number(model?.model_probability_a),pb=Number(model?.model_probability_b),valid=Number.isFinite(pa)&&Number.isFinite(pb)&&pa>=0&&pb>=0&&(pa+pb)>0,pctA=valid?pa/(pa+pb)*100:null,pctB=valid?100-pctA:null;let rows=books.map(([k,n,img])=>{let q=quote(e,k);return `<tr><th><span class="book"><img src="${img}" alt="">${n}</span></th><td>${odd(e,a,q.a,k,"a")}</td><td>${odd(e,b,q.b,k,"b")}</td></tr>`}).join("");return `<section class="details"><div class="prediction-bar-wrap"><div class="prediction-label"><span>PROGNOZA MODELU</span><b>${valid?pctA.toFixed(0)+"%  /  "+pctB.toFixed(0)+"%":"Brak prognozy"}</b></div>${valid?`<div class="prediction-bar" role="img" aria-label="Prognoza: ${pctA.toFixed(0)} procent dla ${esc(a)}, ${pctB.toFixed(0)} procent dla ${esc(b)}"><span style="width:${pctA}%"></span><span style="width:${pctB}%"></span></div><div class="prediction-players"><span>${esc(a)}</span><span>${esc(b)}</span></div>`:""}</div><div class="panel-title">KURSY · ZWYCIĘZCA MECZU</div><table class="odds-table"><thead><tr><th>Bukmacher</th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${rows}</tbody></table></section>`}
 function odd(e,p,v,k,s){if(!v)return"—";let picked=state.coupon.some(x=>x.event===eid(e)&&x.side===s&&x.provider===k);return `<button class="odd ${picked?"picked":""}" data-pick="${esc(eid(e))}" data-player="${esc(p)}" data-price="${v}" data-provider="${k}" data-side="${s}">${v.toFixed(2)}</button>`}
@@ -83,12 +84,27 @@ async function load(){
     state.predictions = Array.isArray(predictions.predictions) ? predictions.predictions : [];
     state.stats = stats;
     state.rankings = new Map();
+    const rankingTokenCandidates = new Map();
     for (const snapshot of rankingSnapshots) {
       for (const row of snapshot?.players || []) {
         const key = norm(row.name);
-        if (key && Number.isInteger(Number(row.rank))) state.rankings.set(key, Number(row.rank));
+        const rank = Number(row.rank);
+        if (key && Number.isInteger(rank)) {
+          state.rankings.set(key, rank);
+          const tokenKey = rankingTokenKey(row.name);
+          if (tokenKey) {
+            if (!rankingTokenCandidates.has(tokenKey)) rankingTokenCandidates.set(tokenKey, new Set());
+            rankingTokenCandidates.get(tokenKey).add(rank);
+          }
+        }
       }
     }
+    // Safe fallback for catalogue names with reversed token order (e.g. "Surname First").
+    // Only keep signatures that resolve to exactly one ranking position.
+    state.rankingTokenFallback = new Map(
+      [...rankingTokenCandidates.entries()].filter(([, ranks]) => ranks.size === 1)
+        .map(([key, ranks]) => [key, [...ranks][0]])
+    );
 
     if (quotes && Array.isArray(quotes.events)) {
       const byId = new Map(quotes.events.map(event => [String(event.event_id), event]));
