@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#101827">
 <title>PREDYKTOR — Admin</title>
-<link rel="stylesheet" href="admin.css?v=20261208-01">
+<link rel="stylesheet" href="admin.css?v=20261208-02">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="admin.js?v=20261208-01"></script>
+<script defer src="admin.js?v=20261208-02"></script>
 </head>
 <body>
 <div class="admin-shell">
@@ -19,6 +19,7 @@
       <button class="nav-item active" data-view="overview"><span>◫</span> Przegląd</button>
       <button class="nav-item" data-view="players"><span>♙</span> Zawodnicy <i id="players-count">—</i></button>
       <button class="nav-item" data-view="events"><span>⇄</span> Dopasowanie meczów</button>
+      <button class="nav-item" data-view="fixtures"><span>⌕</span> Nierozpoznane mecze <i id="fixture-review-count">—</i></button>
       <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie archiwum <i id="archive-review-count">—</i></button>
       <button class="nav-item" data-view="picks"><span>⌁</span> Statystyki typów</button>
     </nav>
@@ -50,6 +51,10 @@
       <section class="view" id="view-events">
         <div class="section-intro"><div><h2>Niedopasowane i podejrzane mecze</h2><p>System pokazuje pary zawodników występujące w wielu rekordach. To propozycje do kontroli, nie automatyczne scalenia.</p></div><span class="pill warning">Scalanie ręczne — zabezpieczone</span></div>
         <div id="event-list" class="stack-list"></div>
+      </section>
+      <section class="view" id="view-fixtures">
+        <div class="section-intro"><div><h2>Nierozpoznane mecze bukmacherów</h2><p>Każdy przypadek wymaga ręcznego wskazania obu kanonicznych zawodników. Zatwierdzenie zapisuje aliasy i mapowanie wydarzenia.</p></div><select id="fixture-review-status" class="select"><option value="pending">Oczekujące</option><option value="deferred">Odłożone</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
+        <div id="fixture-review-list" class="stack-list"><div class="empty-state">Ładowanie kolejki…</div></div>
       </section>
       <section class="view" id="view-csv">
         <div class="section-intro"><div><h2>Dopasowanie zawodników z archiwum</h2><p>Kolejka łączy profile zawodników z historycznymi identyfikatorami w archiwum tenisowym. Nie służy do przesyłania plików CSV.</p></div><select id="archive-review-status" class="select"><option value="pending">Oczekujące</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="deferred">Odłożone</option></select></div>
