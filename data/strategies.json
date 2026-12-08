@@ -1,158 +1,48 @@
 {
-  "generated_at": "2026-12-07T06:30:20.719471+00:00",
+  "generated_at": "2026-12-08T01:23:43.009756+00:00",
   "allocations": {
-    "10": {
-      "hera": {
-        "odds": 2.5,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:55.489448+00:00",
-        "market": "match_winner",
-        "selection": "Anton Shepp to win",
-        "edgeGap": 0.1577890503392886,
-        "modelProbability": 0.5603864529366912
-      }
-    },
-    "16": {
-      "hera": {
-        "odds": 1.8,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:35.289926+00:00",
-        "market": "match_winner",
-        "selection": "Petr Bar Biryukov to win",
-        "edgeGap": 0.0887719877604319,
-        "modelProbability": 0.5682240425549524
-      }
-    },
-    "20": {
-      "hera": {
-        "odds": 2.8,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:25:21.618117+00:00",
-        "market": "match_winner",
-        "selection": "Juan Cruz Martin Manzano to win",
-        "edgeGap": 0.1774740128504453,
-        "modelProbability": 0.5189374274845916
-      }
-    },
-    "21": {
-      "hera": {
-        "odds": 2.0,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:25:21.510687+00:00",
-        "market": "match_winner",
-        "selection": "Yannik Kelm to win",
-        "edgeGap": 0.20277021673002585,
-        "modelProbability": 0.6959209016615326
-      }
-    },
-    "22": {
-      "hera": {
-        "odds": 3.0,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:45.059212+00:00",
-        "market": "match_winner",
-        "selection": "Benjamin Willwerth to win",
-        "edgeGap": 0.2269038043355175,
-        "modelProbability": 0.5340631576842473
-      }
-    },
-    "51": {
-      "hera": {
-        "odds": 2.1,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:21.362072+00:00",
-        "market": "match_winner",
-        "selection": "Nikolai Barsukov to win",
-        "edgeGap": 0.1443519514327055,
-        "modelProbability": 0.6308384379191919
-      }
-    },
-    "52": {
-      "hera": {
-        "odds": 2.35,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:21.454130+00:00",
-        "market": "match_winner",
-        "selection": "Iiro Vasa to win",
-        "edgeGap": 0.1933491503931487,
-        "modelProbability": 0.5779645350085333
-      }
-    },
-    "58": {
-      "hera": {
-        "odds": 1.7,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:29.893959+00:00",
-        "market": "match_winner",
-        "selection": "Jelle Sels to win",
-        "edgeGap": 0.23088568078640972,
-        "modelProbability": 0.7103377355809304
-      }
-    },
-    "28": {
-      "hera": {
-        "odds": 2.35,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:58.904313+00:00",
-        "market": "match_winner",
-        "selection": "Lorenzo Joaquin Rodriguez to win",
-        "edgeGap": 0.19739944216047814,
-        "modelProbability": 0.6494542366810261
-      }
-    },
-    "29": {
-      "hera": {
-        "odds": 2.15,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:55.634286+00:00",
-        "market": "match_winner",
-        "selection": "Pedro Sakamoto to win",
-        "edgeGap": 0.1777384921367754,
-        "modelProbability": 0.567348881747165
-      }
-    },
-    "62": {
-      "hera": {
-        "odds": 2.3,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:38.678293+00:00",
-        "market": "match_winner",
-        "selection": "Filip Jeff Planinsek to win",
-        "edgeGap": 0.1248346408098807,
-        "modelProbability": 0.5768894353304287
-      }
-    },
-    "63": {
-      "hera": {
-        "odds": 1.9,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:35.379985+00:00",
-        "market": "match_winner",
-        "selection": "Milos Karol to win",
-        "edgeGap": 0.16419635328529206,
-        "modelProbability": 0.5538067428956817
-      }
-    },
-    "33": {
-      "hera": {
-        "odds": 2.2,
-        "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:24:58.815026+00:00",
-        "market": "match_winner",
-        "selection": "Juan Sebastian Osorio to win",
-        "edgeGap": 0.1389587366891237,
-        "modelProbability": 0.6254452231756102
-      }
-    },
     "66": {
       "hera": {
         "odds": 2.0,
         "oddsSource": "sts",
-        "oddsUpdatedAt": "2026-12-07T04:25:03.490651+00:00",
+        "oddsUpdatedAt": "2026-12-08T00:08:24.569155+00:00",
         "market": "match_winner",
         "selection": "Koki Matsuda to win",
         "edgeGap": 0.16257942306233,
         "modelProbability": 0.6220388825217895
+      }
+    },
+    "72": {
+      "hera": {
+        "odds": 1.7,
+        "oddsSource": "sts",
+        "oddsUpdatedAt": "2026-12-08T00:08:19.034443+00:00",
+        "market": "match_winner",
+        "selection": "Peliwo Filip to win",
+        "edgeGap": 0.145923608714942,
+        "modelProbability": 0.6324100952014284
+      }
+    },
+    "80": {
+      "hera": {
+        "odds": 2.3,
+        "oddsSource": "sts",
+        "oddsUpdatedAt": "2026-12-08T00:08:32.442751+00:00",
+        "market": "match_winner",
+        "selection": "Jack Loge to win",
+        "edgeGap": 0.1587342891494738,
+        "modelProbability": 0.566629025991579
+      }
+    },
+    "85": {
+      "hera": {
+        "odds": 2.25,
+        "oddsSource": "sts",
+        "oddsUpdatedAt": "2026-12-08T00:08:36.967305+00:00",
+        "market": "match_winner",
+        "selection": "Sebastian Gima to win",
+        "edgeGap": 0.1011004707511207,
+        "modelProbability": 0.508995207593226
       }
     }
   }
