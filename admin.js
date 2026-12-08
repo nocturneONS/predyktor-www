@@ -10,7 +10,7 @@
   const state = { session: null, overview: null };
   const labels = {
     overview: "Przegląd", players: "Zawodnicy", events: "Dopasowanie meczów",
-    fixtures: "Nierozpoznane mecze", csv: "Dopasowanie archiwum", picks: "Historia typów"
+    fixtures: "Nierozpoznane mecze", csv: "Dopasowanie archiwum", picks: "Historia typów", rankings: "Zatwierdzanie rankingu"
   };
   function toast(message, error=false) {
     const node=$("global-message"); node.textContent=message; node.hidden=false;
@@ -36,6 +36,7 @@
     if(name==="fixtures") loadEventMatchReviews();
     if(name==="csv") loadArchiveReviews();
     if(name==="picks") loadZeusHistory();
+    if(name==="rankings") loadRankingReviews();
   }
   function metric(label,value,detail) {
     return '<article class="metric"><span>'+label+'</span><strong>'+Number(value||0).toLocaleString("pl-PL")+'</strong><small>'+detail+'</small></article>';
@@ -59,6 +60,53 @@
     $("last-updated").textContent="Odczyt: "+new Date().toLocaleTimeString("pl-PL");
     $("audit-list").textContent="Dziennik operacji jest zapisywany po każdej decyzji. Widok historii zostanie rozszerzony w kolejnym etapie.";
   }
+
+  async function loadRankingReviews() {
+    const host=$("ranking-review-list");
+    host.innerHTML='<div class="empty-state">Ładowanie kolejki rankingowej…</div>';
+    try {
+      const status=$("ranking-review-status").value;
+      const data=await api("/admin/ranking-review?status="+encodeURIComponent(status));
+      const rows=data.reviews||[];
+      $("ranking-review-count").textContent=String(rows.filter(r=>r.status==="pending").length);
+      host.innerHTML=rows.length?rows.map(r=>{
+        const candidates=r.candidates||[];
+        const options=candidates.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?' · '+escapeHtml(p.country_code):'')+'</option>').join("");
+        const prior=r.raw_entry?.previous_ranking;
+        return '<article class="review-card" data-ranking-review-id="'+r.id+'">'+
+          '<div class="review-top"><div><div class="review-title">'+escapeHtml(r.observed_name)+'</div>'+
+          '<div class="review-meta">'+escapeHtml(r.tour)+' · ranking z '+new Date(r.ranking_date).toLocaleDateString("pl-PL")+' · pozycja '+Number(r.ranking_position)+'</div></div>'+
+          '<span class="pill">'+escapeHtml(r.status)+'</span></div>'+
+          '<div class="review-meta">Kraj: '+escapeHtml(r.country_code||"brak w PDF")+' · Punkty: '+Number(r.points||0).toLocaleString("pl-PL")+(prior?' · Poprzednia pozycja: '+Number(prior):'')+'</div>'+
+          '<div class="review-meta">Kandydaci: '+candidates.length+'</div>'+
+          (status==="pending"?
+            '<div class="candidate-row"><select class="select ranking-player-choice"><option value="">Wybierz właściwego zawodnika…</option>'+options+'</select></div>'+
+            '<div class="review-actions"><button class="button secondary reject-ranking">Odrzuć</button><button class="button primary approve-ranking" disabled>Zatwierdź i przypisz ranking</button></div>'
+            :'<div class="review-meta">'+(r.resolved_player_id?'Przypisano do profilu '+escapeHtml(r.resolved_player_id):'')+'</div>')+
+          '</article>';
+      }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce.</div>';
+      host.querySelectorAll("[data-ranking-review-id]").forEach(card=>{
+        const select=card.querySelector(".ranking-player-choice");
+        const approve=card.querySelector(".approve-ranking");
+        if(select&&approve)select.addEventListener("change",()=>approve.disabled=!select.value);
+        if(approve)approve.addEventListener("click",async()=>{
+          if(!select.value)return;
+          approve.disabled=true;
+          try{
+            await api("/admin/ranking-review/"+card.dataset.rankingReviewId+"/decision",{method:"POST",body:JSON.stringify({action:"approve",player_id:select.value})});
+            toast("Ranking przypisany do istniejącego zawodnika.");await loadRankingReviews();
+          }catch(e){toast(e.message,true);approve.disabled=false;}
+        });
+        const reject=card.querySelector(".reject-ranking");
+        if(reject)reject.addEventListener("click",async()=>{
+          reject.disabled=true;
+          try{await api("/admin/ranking-review/"+card.dataset.rankingReviewId+"/decision",{method:"POST",body:JSON.stringify({action:"reject"})});toast("Przypadek odrzucony.");await loadRankingReviews();}
+          catch(e){toast(e.message,true);reject.disabled=false;}
+        });
+      });
+    } catch(e) { host.innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>'; }
+  }
+
   async function loadZeusHistory() {
     const host=$("zeus-history");
     host.innerHTML='<div class="empty-state">Ładowanie historii Zeusa…</div>';
@@ -397,11 +445,12 @@
     }catch(e){toast("Nie udało się opublikować danych: "+e.message,true);}
     finally{button.disabled=false;button.textContent=previousLabel;}
   });
-  $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="csv")await loadArchiveReviews();if(active==="picks")await loadZeusHistory();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
+  $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="csv")await loadArchiveReviews();if(active==="picks")await loadZeusHistory();if(active==="rankings")await loadRankingReviews();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
   document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
   $("identity-status").addEventListener("change",loadIdentity);
   $("fixture-review-status").addEventListener("change",loadEventMatchReviews);
   if($("archive-review-status")) $("archive-review-status").addEventListener("change",loadArchiveReviews);
+  if($("ranking-review-status")) $("ranking-review-status").addEventListener("change",loadRankingReviews);
 
   supabase.auth.onAuthStateChange((_event,session)=>{state.session=session;});
   supabase.auth.getSession().then(({data})=>authenticateSession(data.session));

@@ -1,0 +1,27 @@
+name: Frontend ranking validation
+
+on:
+  push:
+    branches: [feature/weekly-atp-wta-rankings]
+  pull_request:
+    paths:
+      - "src/app.js"
+      - "src/styles.css"
+      - "index.html"
+      - "admin.html"
+      - "admin.js"
+      - ".github/workflows/frontend-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --check src/app.js
+      - run: node --check admin.js
