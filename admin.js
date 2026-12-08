@@ -381,16 +381,27 @@
         const candidates=Array.isArray(r.candidate_archive_ids)?r.candidate_archive_ids:[];
         const options=candidates.map(c=>'<option value="'+escapeHtml(c.archive_player_id)+'">'+escapeHtml(c.archive_player_id)+' · '+escapeHtml((c.archive_names||[]).join(" / "))+'</option>').join("");
         const context=r.source_context||{};
+        const aliases=Array.isArray(r.canonical_aliases)?r.canonical_aliases:[];
+        const providerIds=Array.isArray(r.existing_provider_ids)?r.existing_provider_ids:[];
+        const sourceOpponent=r.observed_opponent_name||context.opponent_name||"";
+        const archiveIds=providerIds.filter(x=>x.provider==="predyktor_archive");
+        const aliasText=aliases.slice(0,5).map(x=>x.alias+" ["+(x.provider||"bez źródła")+"]").join(" · ");
+        const reason=!candidates.length
+          ?"Workflow nie znalazł kandydata w archiwum — obecnie nie da się zatwierdzić ID."
+          :candidates.length===1?"Jeden kandydat wymaga ręcznego potwierdzenia.":"Kilku kandydatów wymaga ręcznego rozstrzygnięcia.";
         return '<article class="review-card" data-archive-review="'+r.id+'">'+
           '<div class="review-top"><div><div class="review-title">'+escapeHtml(r.observed_name)+' <span class="pill">'+escapeHtml(r.tour)+'</span></div>'+
-          '<div class="review-meta">Profil: '+escapeHtml(r.canonical_player_name)+' · przeciwnik: '+escapeHtml(r.opponent_name||"—")+'</div>'+
+          '<div class="review-meta">Profil kanoniczny: '+escapeHtml(r.canonical_player_name)+' · przeciwnik meczu: '+escapeHtml(r.opponent_name||"—")+'</div>'+
+          '<div class="review-meta">Nazwa przeciwnika ze źródła: '+escapeHtml(sourceOpponent||"—")+'</div>'+
           '<div class="review-meta">'+escapeHtml(r.tournament_name||context.tournament||"Turniej nieznany")+' · '+(r.scheduled_at?new Date(r.scheduled_at).toLocaleString("pl-PL"):"—")+'</div></div>'+
           '<span class="pill '+(r.status==="pending"?"warning":"")+'">'+escapeHtml(r.status)+'</span></div>'+
-          '<div class="review-meta">Powód: '+(candidates.length>1?"kilku kandydatów":candidates.length===1?"wymaga ręcznego potwierdzenia":"brak kandydata w archiwum")+'</div>'+
-          (candidates.length?'<label>Identyfikator z archiwum<select class="select archive-choice">'+options+'</select></label>':'<div class="empty-state">Nie znaleziono propozycji w archiwum. Ten przypadek wymaga rozszerzenia wyszukiwania lub odłożenia.</div>')+
+          '<div class="review-meta">Powód: '+escapeHtml(reason)+'</div>'+
+          '<div class="review-meta">Istniejące aliasy: '+escapeHtml(aliasText||"brak")+'</div>'+
+          '<div class="review-meta">ID archiwum już przypisane: '+escapeHtml(archiveIds.map(x=>x.provider_player_id).join(", ")||"brak")+'</div>'+
+          (candidates.length?'<label>Identyfikator z archiwum<select class="select archive-choice">'+options+'</select></label>':'<div class="empty-state">Brak zapisanych kandydatów. Nie zatwierdzaj tego wpisu na siłę; wymagane jest ponowne wyszukanie w archiwum i utworzenie propozycji.</div>')+
           (status==="pending"?'<div class="review-actions"><button class="button secondary archive-defer">Odłóż</button><button class="button secondary archive-reject">Odrzuć</button><button class="button primary archive-approve" '+(candidates.length?"":"disabled")+'>Potwierdź dopasowanie</button></div>':"")+
         '</article>';
-      }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce. Nowe przypadki pojawią się po uruchomieniu workflow predykcyjnego.</div>';
+      }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce.</div>';
       host.querySelectorAll("[data-archive-review]").forEach(card=>{
         for(const [selector,action] of [[".archive-approve","approve"],[".archive-reject","reject"],[".archive-defer","defer"]]){
           const button=card.querySelector(selector);if(!button)continue;
@@ -408,6 +419,7 @@
       });
     }catch(e){host.innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>';}
   }
+
   async function loadEvents() {
     $("event-list").innerHTML='<div class="empty-state">Ładowanie par do kontroli…</div>';
     try {
