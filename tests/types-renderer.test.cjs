@@ -51,20 +51,19 @@ test.skip("legacy dashboard strategy fixture (not part of clean frontend)", () =
   assert.doesNotMatch(html, /Nie udało się wyświetlić typów/);
 });
 
-test("row builder supports all strategy types and skips settled or invalid allocations", () => {
+test("row builder supports Zeus WIN and exact-score picks and skips settled or invalid allocations", () => {
   const rows = buildTypeRows([
-    { id: 1, status: "pending", kickoff_utc: "2026-12-08T12:00:00Z", player_a: "Player A", player_b: "Player B", model_favorite_side: "B" },
+    { id: 1, status: "pending", kickoff_utc: "2026-12-08T12:00:00Z", player_a: "Player A", player_b: "Player B", market_favorite_side: "B" },
     { id: 2, status: "settled", kickoff_utc: "2026-12-08T13:00:00Z", player_a: "Player C", player_b: "Player D" },
   ], {
     "1": {
-      hera: { odds: 1.9, oddsSource: "sts", selection: "Player B to win" },
-      hades: { odds: 2.1, oddsSource: "efortuna", selection: "Total sets: 3" },
-      zeus: { odds: 3.2, oddsSource: "betclic", selection: "Player B 2:0" },
+      zeus: { odds: 3.2, oddsSource: "betclic", selection: "Player B WIN", selectionSide: "B" },
+      zeus_score: { odds: 2.1, oddsSource: "sts", selection: "Player B 2:0", selectionSide: "B" },
     },
-    "2": { hera: { odds: 2.0, oddsSource: "sts", selection: "Settled pick" } },
+    "2": { zeus: { odds: 2.0, oddsSource: "sts", selection: "Settled pick" } },
   });
-  assert.deepEqual(rows.map(row => row.key).sort(), ["hades", "hera", "zeus"]);
-  assert.deepEqual(rows.map(row => row.oddsSource).sort(), ["betclic", "efortuna", "sts"]);
-  assert.equal(rows.find(row => row.key === "hera").selection, "Player B to win");
-  assert.equal(rows.find(row => row.key === "hades").selection, "Total sets: 3");
+  assert.deepEqual(rows.map(row => row.strategyKey).sort(), ["zeus", "zeus_score"]);
+  assert.deepEqual(rows.map(row => row.oddsSource).sort(), ["betclic", "sts"]);
+  assert.equal(rows.find(row => row.strategyKey === "zeus").selection, "Player B WIN");
+  assert.equal(rows.find(row => row.strategyKey === "zeus_score").selection, "Player B 2:0");
 });
