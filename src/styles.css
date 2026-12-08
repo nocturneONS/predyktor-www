@@ -19,3 +19,6 @@
 .flag-picker-menu button{width:36px;height:34px;background:var(--panel2);border:1px solid transparent;border-radius:6px;font-size:19px}
 .flag-picker-menu button:hover{border-color:var(--accent-line);background:var(--accent-soft)}
 @media(max-width:720px){.topbar{height:56px;padding:0 13px}.layout{min-height:calc(100vh - 56px)}.sidebar{top:56px}.flag-picker{order:2}.flag-picker-button{width:37px}#search{order:3;flex:1 1 0;min-width:100px}.day-tabs{order:1;width:auto}.toolbar{flex-wrap:nowrap}.meta{padding-left:57px}.rightbar #right-coupon{padding:12px}}
+
+/* Official ATP/WTA singles ranking next to player names */
+.player-ranking{color:var(--muted,#8994a5);font-size:.88em;font-variant-numeric:tabular-nums;white-space:nowrap}
