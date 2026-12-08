@@ -1,5 +1,168 @@
 {
-  "generated_at": "2026-12-08T00:00:00+00:00",
-  "strategies": ["zeus"],
-  "allocations": {}
+  "generated_at": "2026-12-08T23:12:22.170400+00:00",
+  "strategies": [
+    "zeus"
+  ],
+  "allocations": {
+    "102": {
+      "zeus": {
+        "odds": 1.42,
+        "oddsSource": "betfan",
+        "selection": "Hong Seongchan WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:56:17.964976+00:00"
+      }
+    },
+    "103": {
+      "zeus_score": {
+        "odds": 1.78,
+        "oddsSource": "betclic",
+        "selection": "Borisiouk Martin 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:57:42.296801+00:00"
+      },
+      "zeus": {
+        "odds": 1.32,
+        "oddsSource": "betfan",
+        "selection": "Borisiouk Martin WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:57:00.610638+00:00"
+      }
+    },
+    "109": {
+      "zeus_score": {
+        "odds": 2.85,
+        "oddsSource": "betclic",
+        "selection": "Paldanius Oskari 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:57:57.123463+00:00"
+      },
+      "zeus": {
+        "odds": 1.85,
+        "oddsSource": "betfan",
+        "selection": "Paldanius Oskari WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:57:04.136621+00:00"
+      }
+    },
+    "115": {
+      "zeus_score": {
+        "odds": 2.8,
+        "oddsSource": "betclic",
+        "selection": "Ivanov Ivan 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:58:05.051241+00:00"
+      },
+      "zeus": {
+        "odds": 1.91,
+        "oddsSource": "efortuna",
+        "selection": "Ivanov Ivan WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:54:45.232347+00:00"
+      }
+    },
+    "117": {
+      "zeus_score": {
+        "odds": 1.33,
+        "oddsSource": "betclic",
+        "selection": "Lucas Andrade da Silva 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:58:12.925879+00:00"
+      },
+      "zeus": {
+        "odds": 1.11,
+        "oddsSource": "superbet",
+        "selection": "Lucas Andrade da Silva WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:55:47.042492+00:00"
+      }
+    },
+    "122": {
+      "zeus_score": {
+        "odds": 1.96,
+        "oddsSource": "betclic",
+        "selection": "Cui Jie 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:58:19.295354+00:00"
+      },
+      "zeus": {
+        "odds": 1.4,
+        "oddsSource": "betfan",
+        "selection": "Cui Jie WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:56:28.966436+00:00"
+      }
+    },
+    "123": {
+      "zeus_score": {
+        "odds": 1.2,
+        "oddsSource": "betclic",
+        "selection": "Cazaux Arthur 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:58:19.865706+00:00"
+      },
+      "zeus": {
+        "odds": 1.04,
+        "oddsSource": "betfan",
+        "selection": "Cazaux Arthur WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:56:49.446271+00:00"
+      }
+    },
+    "124": {
+      "zeus_score": {
+        "odds": 1.9,
+        "oddsSource": "betclic",
+        "selection": "Aidan McHugh 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:58:24.573157+00:00"
+      },
+      "zeus": {
+        "odds": 1.37,
+        "oddsSource": "betfan",
+        "selection": "Aidan McHugh WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:57:06.386279+00:00"
+      }
+    },
+    "125": {
+      "zeus_score": {
+        "odds": 1.72,
+        "oddsSource": "betclic",
+        "selection": "Duje Ajdukovic 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:58:24.414856+00:00"
+      },
+      "zeus": {
+        "odds": 1.28,
+        "oddsSource": "betfan",
+        "selection": "Duje Ajdukovic WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:56:38.016533+00:00"
+      }
+    },
+    "126": {
+      "zeus_score": {
+        "odds": 2.2,
+        "oddsSource": "betclic",
+        "selection": "Carboni Lorenzo 2:0",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-08T20:58:20.035656+00:00"
+      },
+      "zeus": {
+        "odds": 1.53,
+        "oddsSource": "betfan",
+        "selection": "Carboni Lorenzo WIN",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-08T20:56:36.572514+00:00"
+      }
+    }
+  },
+  "processing": {
+    "eligible": 12,
+    "waiting": 2,
+    "published": 10,
+    "winner_picks": 10,
+    "score_picks": 9
+  }
 }
