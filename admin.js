@@ -369,6 +369,78 @@
     }catch(e){host.innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>';}
   }
 
+  let archiveIndexPromise=null;
+  async function getArchiveSearchIndex(){
+    if(!archiveIndexPromise){
+      archiveIndexPromise=fetch("./data/archive-player-index.json?v=20261208-01",{cache:"force-cache"})
+        .then(async response=>{
+          if(!response.ok)throw new Error("Nie udało się pobrać indeksu archiwum ("+response.status+").");
+          const payload=await response.json();
+          if(!payload.complete||!Array.isArray(payload.players))throw new Error("Indeks archiwum jest niekompletny.");
+          return payload;
+        }).catch(error=>{archiveIndexPromise=null;throw error;});
+    }
+    return archiveIndexPromise;
+  }
+  function normalizeArchiveQuery(value){
+    return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+  }
+  async function runArchiveSearch(card,query){
+    const host=card.querySelector(".archive-search-results");
+    const q=normalizeArchiveQuery(query);
+    if(q.length<2){host.innerHTML='<div class="review-meta">Wpisz co najmniej 2 znaki.</div>';return;}
+    host.innerHTML='<div class="review-meta">Przeszukiwanie archiwum ATP / Challenger / WTA…</div>';
+    try{
+      const index=await getArchiveSearchIndex();
+      const reviewTour=String(card.dataset.archiveTour||"ATP").toUpperCase();
+      const targetTour=reviewTour==="WTA"?"WTA":"ATP";
+      const tokens=q.split(" ");
+      const results=index.players.filter(player=>{
+        if(player.tour!==targetTour)return false;
+        return (player.normalized_names||[]).some(name=>name.includes(q)||tokens.every(token=>name.split(" ").some(part=>part.startsWith(token))));
+      }).map(player=>{
+        const names=player.normalized_names||[];
+        const best=names.some(name=>name===q)?0:names.some(name=>name.startsWith(q))?1:2;
+        return {player,best};
+      }).sort((a,b)=>a.best-b.best||a.player.names[0].localeCompare(b.player.names[0],"pl")||a.player.archive_player_id.localeCompare(b.player.archive_player_id)).slice(0,15).map(x=>x.player);
+      if(!results.length){host.innerHTML='<div class="review-meta">Brak wyników w indeksie. Sprawdź pisownię lub wybierz właściwy tour.</div>';return;}
+      host.innerHTML=results.map((player,i)=>{
+        const example=player.examples?.[0]||{};
+        const names=player.names.join(" · ");
+        const sources=player.sources.join(" / ");
+        const seasons=player.seasons.join(", ");
+        const exampleLabel=[example.tourney_name,example.tourney_date,example.opponent?"vs "+example.opponent:""].filter(Boolean).join(" · ");
+        return '<article class="archive-search-result"><div><b>'+escapeHtml(names)+'</b>'+
+          '<div class="review-meta">ID: '+escapeHtml(player.archive_player_id)+' · '+escapeHtml(sources)+' · sezony: '+escapeHtml(seasons)+'</div>'+
+          '<div class="review-meta">Wystąpienia: '+Number(player.occurrences||0).toLocaleString("pl-PL")+(exampleLabel?' · Przykład: '+escapeHtml(exampleLabel):"")+'</div></div>'+
+          '<button class="button secondary archive-add-candidate" type="button" data-result-index="'+i+'">Dodaj kandydata</button></article>';
+      }).join("");
+      host.querySelectorAll(".archive-add-candidate").forEach(button=>{
+        button.addEventListener("click",async()=>{
+          const player=results[Number(button.dataset.resultIndex)];
+          const example=player.examples?.[0]||{};
+          if(!example.source||!example.season||!example.source_file){toast("Brak informacji o pochodzeniu rekordu.",true);return;}
+          button.disabled=true;
+          try{
+            await api("/admin/archive-identity-review/"+card.dataset.archiveReview+"/candidate",{
+              method:"POST",
+              body:JSON.stringify({
+                archive_player_id:player.archive_player_id,
+                archive_name:player.names[0],
+                source:example.source,
+                season:example.season,
+                source_file:example.source_file,
+                occurrences:player.occurrences
+              })
+            });
+            toast("Dodano kandydata z archiwum. Możesz teraz zatwierdzić przypisanie.");
+            await loadArchiveReviews();
+          }catch(error){toast(error.message,true);button.disabled=false;}
+        });
+      });
+    }catch(error){host.innerHTML='<div class="review-meta">'+escapeHtml(error.message)+'</div>';}
+  }
+
   async function loadArchiveReviews() {
     const host=$("archive-review-list");
     host.innerHTML='<div class="empty-state">Ładowanie kolejki…</div>';
@@ -379,7 +451,7 @@
       $("archive-review-count").textContent=String(rows.filter(r=>r.status==="pending").length);
       host.innerHTML=rows.length?rows.map(r=>{
         const candidates=Array.isArray(r.candidate_archive_ids)?r.candidate_archive_ids:[];
-        const options=candidates.map(c=>'<option value="'+escapeHtml(c.archive_player_id)+'">'+escapeHtml(c.archive_player_id)+' · '+escapeHtml((c.archive_names||[]).join(" / "))+'</option>').join("");
+        const options=candidates.map(c=>'<option value="'+escapeHtml(c.archive_player_id)+'">'+escapeHtml(c.archive_player_id)+' · '+escapeHtml((c.archive_names||[]).join(" / "))+(c.manual_search?" · ręcznie znaleziony":"")+'</option>').join("");
         const context=r.source_context||{};
         const aliases=Array.isArray(r.canonical_aliases)?r.canonical_aliases:[];
         const providerIds=Array.isArray(r.existing_provider_ids)?r.existing_provider_ids:[];
@@ -387,9 +459,9 @@
         const archiveIds=providerIds.filter(x=>x.provider==="predyktor_archive");
         const aliasText=aliases.slice(0,5).map(x=>x.alias+" ["+(x.provider||"bez źródła")+"]").join(" · ");
         const reason=!candidates.length
-          ?"Workflow nie znalazł kandydata w archiwum — obecnie nie da się zatwierdzić ID."
+          ?"Brak automatycznej propozycji — wyszukaj zawodnika ręcznie w archiwum poniżej."
           :candidates.length===1?"Jeden kandydat wymaga ręcznego potwierdzenia.":"Kilku kandydatów wymaga ręcznego rozstrzygnięcia.";
-        return '<article class="review-card" data-archive-review="'+r.id+'">'+
+        return '<article class="review-card" data-archive-review="'+r.id+'" data-archive-tour="'+escapeHtml(r.tour)+'">'+
           '<div class="review-top"><div><div class="review-title">'+escapeHtml(r.observed_name)+' <span class="pill">'+escapeHtml(r.tour)+'</span></div>'+
           '<div class="review-meta">Profil kanoniczny: '+escapeHtml(r.canonical_player_name)+' · przeciwnik meczu: '+escapeHtml(r.opponent_name||"—")+'</div>'+
           '<div class="review-meta">Nazwa przeciwnika ze źródła: '+escapeHtml(sourceOpponent||"—")+'</div>'+
@@ -398,11 +470,21 @@
           '<div class="review-meta">Powód: '+escapeHtml(reason)+'</div>'+
           '<div class="review-meta">Istniejące aliasy: '+escapeHtml(aliasText||"brak")+'</div>'+
           '<div class="review-meta">ID archiwum już przypisane: '+escapeHtml(archiveIds.map(x=>x.provider_player_id).join(", ")||"brak")+'</div>'+
-          (candidates.length?'<label>Identyfikator z archiwum<select class="select archive-choice">'+options+'</select></label>':'<div class="empty-state">Brak zapisanych kandydatów. Nie zatwierdzaj tego wpisu na siłę; wymagane jest ponowne wyszukanie w archiwum i utworzenie propozycji.</div>')+
+          (candidates.length?'<label>Identyfikator z archiwum<select class="select archive-choice">'+options+'</select></label>':'')+
+          (status==="pending"?'<div class="archive-manual-search"><label>Ręczne wyszukiwanie w archiwum (ATP + Challenger lub WTA)<input class="input archive-search-input" type="search" placeholder="Wpisz nazwisko, np. Moeller…" autocomplete="off"></label><div class="archive-search-results review-search-results"><div class="review-meta">Wpisz co najmniej 2 znaki. CSV nie są importowane do NeonDB.</div></div></div>':"")+
           (status==="pending"?'<div class="review-actions"><button class="button secondary archive-defer">Odłóż</button><button class="button secondary archive-reject">Odrzuć</button><button class="button primary archive-approve" '+(candidates.length?"":"disabled")+'>Potwierdź dopasowanie</button></div>':"")+
         '</article>';
       }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce.</div>';
       host.querySelectorAll("[data-archive-review]").forEach(card=>{
+        const searchInput=card.querySelector(".archive-search-input");
+        if(searchInput){
+          let debounce=null;
+          searchInput.addEventListener("input",()=>{
+            window.clearTimeout(debounce);
+            const value=searchInput.value;
+            debounce=window.setTimeout(()=>runArchiveSearch(card,value),250);
+          });
+        }
         for(const [selector,action] of [[".archive-approve","approve"],[".archive-reject","reject"],[".archive-defer","defer"]]){
           const button=card.querySelector(selector);if(!button)continue;
           button.addEventListener("click",async()=>{
