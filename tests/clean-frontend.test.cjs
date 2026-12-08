@@ -84,7 +84,7 @@ test("all clean frontend JavaScript modules pass Node syntax validation", () => 
 
 test("match catalogue renders independently of optional odds and static data", () => {
   const app = read("src/app.js");
-  assert.match(app, /odds\\/catalogue\\?v=/);
+  assert.ok(app.includes("/odds/catalogue?v="));
   assert.match(app, /const catalogue = await cataloguePromise/);
   assert.match(app, /state\\.events = catalogue\\.events\\.map/);
   assert.match(app, /Optional odds enrichment unavailable/);
