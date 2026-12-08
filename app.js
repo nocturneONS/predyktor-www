@@ -653,7 +653,7 @@ function renderMarketGroup(group,lineKey,event){
    if(!under&&!over&&market.outcomes.length>=2){under=market.outcomes[0];over=market.outcomes[1];}
    prices='<div class="detail-market-provider-prices">'+cell(under,"Under")+cell(over,"Over")+'</div>';
   }
-  return '<section class="detail-market-book detail-market-provider-row"><div class="detail-market-provider-logo"><img src="assets/'+(logos[market.provider]||"")+'" alt="'+esc(labels[market.provider]||market.provider)+'" loading="lazy"></div>'+prices+'</section>';
+  return '<section class="detail-market-book detail-market-provider-row"><div class="detail-market-provider-logo"><img src="assets/'+(logos[market.provider]||"")+'" alt="" aria-hidden="true" loading="lazy"><span>'+esc(labels[market.provider]||market.provider)+'</span></div>'+prices+'</section>';
  }).join("");
  const header=group.key==="winner"?'<div class="detail-market-table-head"><span>Bukmacher</span><span>'+esc(players[0]||"Zawodnik 1")+'</span><span>'+esc(players[1]||"Zawodnik 2")+'</span></div>':"";
  return rendered?'<div class="detail-market-results">'+header+rendered+'</div>':'<div class="detail-market-empty">Brak dostępnych kursów dla tej linii.</div>';
@@ -664,7 +664,7 @@ function renderModelGauge(event){
  const rawA=Number(prediction.model_probability_a),rawB=Number(prediction.model_probability_b);
  if(prediction.model_probability_a==null||prediction.model_probability_b==null||prediction.model_probability_a===""||prediction.model_probability_b===""||!Number.isFinite(rawA)||!Number.isFinite(rawB)||rawA<0||rawB<0||rawA+rawB<=0)return '<div class="detail-gauge-empty">Brak predykcji modelu</div>';
  const players=eventPlayerNames(event);
- const normalize=value=>String(value??"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
+ const normalize=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
  const reversed=normalize(players[0])===normalize(prediction.player_b)&&normalize(players[1])===normalize(prediction.player_a);
  const probabilityA=(reversed?rawB:rawA)/(rawA+rawB);
  const percentA=Math.round(probabilityA*100),percentB=100-percentA;
