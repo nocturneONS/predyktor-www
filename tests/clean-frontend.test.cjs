@@ -50,7 +50,8 @@ test("theme switch applies, labels and persists the selected mode", () => {
 
 test("API client reads catalogue, live odds and static model supplements", () => {
   const api = read("src/api.js");
-  assert.match(api, /\/odds\/catalogue/);
+  assert.match(api, /\/catalogue/);
+  assert.match(api, /const BASE="https:\/\/predyktor-public-api\.psz3ola4\.workers\.dev\/odds"/);
   assert.match(api, /get\(BASE\)/);
   assert.match(api, /predictions\.json/);
   assert.match(api, /stats\.json/);
