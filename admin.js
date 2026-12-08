@@ -265,7 +265,7 @@
           if(e.player_b_id)playerMap.set(e.player_b_id,{id:e.player_b_id,name:e.player_b,archive:e.player_b_archive===true});
         });
         const playerList=[...playerMap.values()];
-        const options=playerList.map(p=>'<option value="'+escapeHtml(p.id)+'" data-archive="'+String(p.archive)+'">'+escapeHtml(p.name)+(p.archive?' · archiwum OK':' · brak historii archiwalnej')+'</option>').join("");
+        const options=playerList.map(p=>'<option value="'+escapeHtml(p.id)+'" data-name="'+escapeHtml(p.name)+'" data-archive="'+String(p.archive)+'">'+escapeHtml(p.name)+(p.archive?' · archiwum OK':' · brak historii archiwalnej')+'</option>').join("");
         const candidateHtml=candidateEvents.length?candidateEvents.map(e=>
           '<div class="fixture-candidate"><div><b>'+escapeHtml(e.player_a)+' — '+escapeHtml(e.player_b)+'</b>'+
           '<div class="review-meta">'+escapeHtml(e.tournament_name||"Turniej nieznany")+' · '+(e.scheduled_at?new Date(e.scheduled_at).toLocaleString("pl-PL"):"data nieznana")+
@@ -281,7 +281,7 @@
           tournament_context_mismatch:"Zawodnicy pasują, ale nazwa turnieju jest sprzeczna"
         };
         const reasonLabel=reasonLabels[fixture.reason]||fixture.reason||"Brak jednoznacznego dopasowania";
-        return '<article class="review-card fixture-review-card" data-fixture-review="'+escapeHtml(r.id)+'">'+
+        return '<article class="review-card fixture-review-card" data-fixture-review="'+escapeHtml(r.id)+'" data-observed-a="'+escapeHtml(nameA)+'" data-observed-b="'+escapeHtml(nameB)+'">'+
           '<div class="review-top"><div><div class="review-title">'+escapeHtml(fixtureName)+'</div>'+
           '<div class="review-meta">'+escapeHtml(r.provider)+' · ID wydarzenia: '+escapeHtml(r.provider_event_id)+'</div>'+
           '<div class="review-meta">'+escapeHtml(fixture.tournament_name||"Turniej nieznany")+' · '+escapeHtml(fixture.competition_label||"Kategoria nieznana")+' · '+scheduled+'</div></div>'+
@@ -309,13 +309,13 @@
           if(approve)approve.disabled=!(distinct&&archiveReady);
           if(hint)hint.textContent=!distinct?"Wybierz dwóch różnych zawodników.":!archiveReady?"Nie można zatwierdzić: co najmniej jeden wybrany profil nie ma potwierdzonej historii archiwalnej.":"Oba profile mają historię archiwalną. Sprawdź jeszcze zgodność zawodników i godziny meczu.";
         };
-        const playerList=[...new Map([...selects].flatMap(s=>[...s.options].filter(o=>o.value).map(o=>[o.value,{id:o.value,name:o.textContent,archive:o.dataset.archive==="true"}]))).values()];
+        const playerList=[...new Map([...selects].flatMap(s=>[...s.options].filter(o=>o.value).map(o=>[o.value,{id:o.value,name:o.dataset.name||o.textContent,archive:o.dataset.archive==="true"}]))).values()];
         const autoSelect=(side,observed)=>{
           const matches=playerList.filter(p=>abbreviatedPlayerMatch(observed,p.name));
           if(matches.length===1){const select=card.querySelector('.fixture-player-choice[data-side="'+side+'"]');select.value=matches[0].id;}
         };
-        autoSelect("a",card.querySelector('.fixture-player-search[data-side="a"]')?.parentElement?.textContent?.split("Wyszukaj")[0]?.replace(/^Strona A · /,"")||"");
-        autoSelect("b",card.querySelector('.fixture-player-search[data-side="b"]')?.parentElement?.textContent?.split("Wyszukaj")[0]?.replace(/^Strona B · /,"")||"");
+        autoSelect("a",card.dataset.observedA||"");
+        autoSelect("b",card.dataset.observedB||"");
         selects.forEach(select=>select.addEventListener("change",refreshApprove));
         refreshApprove();
         card.querySelectorAll(".fixture-player-search").forEach(search=>{
@@ -327,7 +327,7 @@
               try{
                 const result=await api("/admin/players/search?q="+encodeURIComponent(search.value.trim())+"&archive_only=0");
                 const select=card.querySelector('.fixture-player-choice[data-side="'+search.dataset.side+'"]');
-                const options=(result.players||[]).map(p=>'<option value="'+escapeHtml(p.id)+'" data-archive="'+String(p.has_archive_identity===true)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.has_archive_identity?" · archiwum OK":" · brak historii archiwalnej")+'</option>').join("");
+                const options=(result.players||[]).map(p=>'<option value="'+escapeHtml(p.id)+'" data-name="'+escapeHtml(p.display_name)+'" data-archive="'+String(p.has_archive_identity===true)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.has_archive_identity?" · archiwum OK":" · brak historii archiwalnej")+'</option>').join("");
                 select.innerHTML='<option value="">Wybierz kanonicznego zawodnika…</option>'+options;
                 select.disabled=!(result.players||[]).length;
                 refreshApprove();
