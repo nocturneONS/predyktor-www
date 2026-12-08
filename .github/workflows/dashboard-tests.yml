@@ -2,7 +2,7 @@ name: Dashboard syntax checks
 
 on:
   pull_request:
-    paths: ["app.js", "tests/**", "badminton.js", "index.html", "src/**", "admin.html", "admin.js", "admin.css", ".github/workflows/dashboard-tests.yml"]
+    paths: ["app.js", "tests/**", "badminton.js", "index.html", "src/**", "admin.html", "admin.js", "admin.css", "staging/**", ".github/workflows/dashboard-tests.yml"]
   push:
     branches: [main, feature/badminton-dashboard]
     paths: ["app.js", "types.js", "tests/**", "duel.js", "index.html", "src/**", "admin.html", "admin.js", "admin.css", ".github/workflows/dashboard-tests.yml"]
