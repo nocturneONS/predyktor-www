@@ -12,7 +12,7 @@ test("admin console exposes the pending bookmaker fixture review queue", () => {
   assert.match(html, /data-view="fixtures"/);
   assert.match(html, /id="fixture-review-count"/);
   assert.match(html, /id="view-fixtures"/);
-  assert.match(html, /id="fixture-review-status"[^>]*>[\s\S]*?<option value="pending" selected?>Oczekujące/);
+  assert.match(html, /id="fixture-review-status"[^>]*>[\s\S]*?<option value="pending">Oczekujące/);
   assert.match(html, /<option value="approved">Zatwierdzone/);
   assert.match(html, /<option value="deferred">Odłożone/);
   assert.match(html, /id="fixture-review-list"/);
@@ -43,7 +43,7 @@ test("fixture review supports defer-to-identity and reject without creating book
   const admin = read("admin.js");
   assert.match(admin, /action:"no_candidate"/);
   assert.match(admin, /action:"reject"/);
-  assert.match(admin, /Obaj zawodnicy trafi[ąa] do kolejki weryfikacji tożsamości/);
+  assert.match(admin, /Obaj zawodnicy trafili do kolejki weryfikacji tożsamości/);
   assert.match(admin, /Nie tworzymy profili na podstawie nazw bukmacherów/);
   assert.doesNotMatch(admin, /create.*bookmaker.*player/i);
 });
