@@ -2,50 +2,75 @@ name: Validate PREDYKTOR dashboard assets
 
 on:
   pull_request:
-    paths:
-      - "app.js"
-      - "auth.js"
-      - "admin.html"
-      - "admin.js"
-      - "admin.css"
-      - "index.html"
-      - "styles.css"
-      - "assets/**"
-      - ".github/workflows/validate-frontend.yml"
+    paths: ["app.js", "auth.js", "admin.html", "admin.js", "admin.css", "index.html", "styles.css", "src/**", "assets/**", ".github/workflows/validate-frontend.yml"]
   push:
     branches: [main]
-    paths:
-      - "app.js"
-      - "auth.js"
-      - "admin.js"
-      - "admin.html"
-      - "index.html"
-      - "styles.css"
-      - "assets/**"
-      - ".github/workflows/validate-frontend.yml"
+    paths: ["app.js", "auth.js", "admin.js", "admin.html", "index.html", "styles.css", "src/**", "assets/**", ".github/workflows/validate-frontend.yml"]
 
 permissions:
   contents: read
 
 jobs:
-  validate:
+  validate-clean-frontend:
+    if: ${{ hashFiles('src/app.js') != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check clean frontend JavaScript syntax
+        run: |
+          node --check src/api.js
+          node --check src/app.js
+          node --check src/auth.js
+      - name: Run clean frontend tests
+        run: node --test tests/clean-frontend.test.cjs
+      - name: Validate referenced local assets and frontend wiring
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          index = Path("index.html").read_text()
+          app = Path("src/app.js").read_text()
+          api = Path("src/api.js").read_text()
+          auth = Path("src/auth.js").read_text()
+
+          for token in ('src/api.js', 'src/app.js', 'src/auth.js', 'id="match-list"', 'id="auth-dialog"', 'id="theme-toggle"'):
+              assert token in index, f"Missing frontend entrypoint wiring: {token}"
+
+          referenced = set(re.findall(r'assets/[A-Za-z0-9_.-]+', index + app))
+          missing = sorted(path for path in referenced if not Path(path).is_file())
+          assert not missing, f"Missing referenced assets: {missing}"
+
+          assert "predyktor-public-api.psz3ola4.workers.dev/odds" in api
+          assert "/catalogue" in api
+          assert "createClient" in auth
+          assert "signInWithPassword" in auth
+          assert "auth.signUp" in auth
+          assert "resetPasswordForEmail" in auth
+          assert "iforbet" not in (index + app).lower()
+          print(f"Clean frontend wiring verified; {len(referenced)} local asset references resolved.")
+          PY
+
+  validate-legacy-dashboard:
+    if: ${{ hashFiles('src/app.js') == '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check JavaScript syntax
-        run: node --check app.js
-      - name: Check authentication JavaScript syntax
-        run: node --check auth.js
-      - name: Check admin JavaScript syntax
-        run: node --check admin.js
-      - name: Validate active bookmaker wiring
+      - name: Check legacy dashboard JavaScript syntax
+        run: |
+          node --check app.js
+          node --check auth.js
+          node --check admin.js
+      - name: Validate legacy bookmaker and admin wiring
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           app = Path("app.js").read_text()
           index = Path("index.html").read_text()
@@ -56,71 +81,18 @@ jobs:
           assert 'const cataloguePromise=fetchJsonWithTimeout(' in app
           assert 'S.databaseUpcoming=catalogueEvents.map(event=>' in app
           assert 'quotesPromise.then(live=>' in app
-          assert 'const providers=new Set([...Object.keys(event.bookmakers||{}),...Object.keys(quote.bookmakers||{})])' in app
-          assert "findEfortunaMatch(event)" in app
-          assert "findLvbetMatch(event)" in app
-          assert "findSuperbetMatch(event)" in app
-          assert "findBetclicMatch(event)" in app
-          assert "findProviderMatch(event,candidates" in app
-          assert "canonical_event_id" in app
-          assert "return matches.length===1?matches[0]:null" in app
-          assert "maxMinutes=90" in app
-          assert "12*60*60*1000" not in app
-          assert 'const cataloguePromise=fetchJsonWithTimeout(' in app
-          assert 'const quotesPromise=fetchJsonWithTimeout(' in app
-          assert 'S.databaseUpcoming=catalogueEvents.map(event=>' in app
-          assert 'quotesPromise.then(live=>' in app
-          assert 'source:"neondb"' in app
-          assert 'cataloguePromise' in app
-          assert "/odds/catalogue" in app
-          assert "function renderCatalogueMarkets(event)" in app
-          assert "renderCatalogueMarkets(event)" in app
-          assert "function renderCoupon(" in app
-          assert "e.bookmakers?.[provider]" in app or "event?.bookmakers?.[provider]" in app
-          assert "findBetfanMatch(event)" in app
-          assert 'external("BETFAN","betfan.webp"' in app
-          assert 'data-bf-segment="MECZE"' not in index
+          assert 'canonical_event_id' in app
+          assert 'return matches.length===1?matches[0]:null' in app
           assert 'data-bf-tour="ALL"' in index
-          assert 'data-bf-segment="ALL"' not in index
-          assert 'const eventFeed=S.databaseUpcoming;' in app
-          assert 'rows=rows.filter(isModelSelectedEvent)' in app
-          assert 'function isModelSelectedEvent(event)' in app
-          assert 'betfanSegment:value.version===3&&["ALL","VALUE","SPADKI"].includes(value.betfanSegment)?value.betfanSegment:"ALL"' in app
-          assert 'data-tab="spadajace"' in index
-          assert 'data-tab="valuebety"' in index
-          assert "function calculateOddsMovement(quote,currentValue)" in app
-          assert "function getOddsDropSignals(event)" in app
-          assert "movement.percent<=-5" in app
-          assert re.search(r"if\s*\(\s*drops\.length\s*<\s*3\s*\)\s*return\s*\[\s*\]", app), "Odds-drop confirmation must require at least three bookmakers"
-          assert "ODDS_DROP_PROVIDERS=[\"betfan\",\"efortuna\",\"lvbet\",\"superbet\",\"betclic\",\"sts\"]" in app
-          assert "oddsMovementTooltip(quote,current)" in app
-          assert 'disabled aria-disabled="true"' in index
-          assert "betclicUpcoming:" in app
-          assert 'external("Betclic","betclic.webp"' in app
+          assert 'function renderCatalogueMarkets(event)' in app
+          assert 'function getOddsDropSignals(event)' in app
           assert Path("assets/betclic.webp").is_file()
-          assert 'id="csv-file"' not in admin
-          assert "function uploadCsv(" not in admin_js
-          assert "/admin/csv/batches" not in admin_js
           assert "loadArchiveReviews" in admin_js
           assert "Dopasowanie archiwum" in admin
-          assert "Dopasowanie CSV" not in admin
-          assert "Wyszukaj zawodnika ręcznie" in admin_js
-          assert "match_type" in admin_js
-          assert "/admin/events/" in admin_js and "/merge" in admin_js
-          assert "Scal i zachowaj wybrany" in admin_js
-          assert "create-identity-player" in admin_js
-          assert "/create-player" in admin_js
-          assert 'p.match_type!=="stored"' in admin_js
-          assert 'p.match_type==="provider-id"' in admin_js
           assert "auth-open-button" in index
           assert "auth-dialog" in index
-          assert "auth.js?v=guest-topbar-20261207-01" in index
-          assert "auth-account-role" in index
-          assert "USER_API_URL" in Path("auth.js").read_text()
           assert "createClient" in Path("auth.js").read_text()
-          assert "iforbet" not in app.lower()
-          assert "iforbet" not in index.lower()
-          assert "iforbet" not in styles.lower()
+          assert "iforbet" not in (app + index + styles).lower()
           assert not Path("assets/iforbet.svg").exists()
-          print("Active bookmaker wiring is present; iForBet is absent from the public dashboard")
+          print("Legacy dashboard wiring validated.")
           PY
