@@ -77,8 +77,8 @@ async function load(){
     }));
     render();
 
-    const [quotes, predictions, stats] = await Promise.all([
-      quotesPromise, predictionsPromise, statsPromise
+    const [quotes, predictions, stats, rankingSnapshots] = await Promise.all([
+      quotesPromise, predictionsPromise, statsPromise, rankingsPromise
     ]);
     state.predictions = Array.isArray(predictions.predictions) ? predictions.predictions : [];
     state.stats = stats;
