@@ -1,18 +1,17 @@
-name: Validate PREDYKTOR dashboard assets
+name: Validate PREDYKTOR clean frontend
 
 on:
   pull_request:
-    paths: ["app.js", "auth.js", "admin.html", "admin.js", "admin.css", "index.html", "styles.css", "src/**", "assets/**", ".github/workflows/validate-frontend.yml"]
+    paths: ["index.html", "src/**", "assets/**", "tests/**", ".github/workflows/validate-frontend.yml"]
   push:
     branches: [main]
-    paths: ["app.js", "auth.js", "admin.js", "admin.html", "index.html", "styles.css", "src/**", "assets/**", ".github/workflows/validate-frontend.yml"]
+    paths: ["index.html", "src/**", "assets/**", "tests/**", ".github/workflows/validate-frontend.yml"]
 
 permissions:
   contents: read
 
 jobs:
-  validate-clean-frontend:
-    if: ${{ hashFiles('src/app.js') != '' }}
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,47 +51,4 @@ jobs:
           assert "resetPasswordForEmail" in auth
           assert "iforbet" not in (index + app).lower()
           print(f"Clean frontend wiring verified; {len(referenced)} local asset references resolved.")
-          PY
-
-  validate-legacy-dashboard:
-    if: ${{ hashFiles('src/app.js') == '' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Check legacy dashboard JavaScript syntax
-        run: |
-          node --check app.js
-          node --check auth.js
-          node --check admin.js
-      - name: Validate legacy bookmaker and admin wiring
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          app = Path("app.js").read_text()
-          index = Path("index.html").read_text()
-          styles = Path("styles.css").read_text()
-          admin = Path("admin.html").read_text()
-          admin_js = Path("admin.js").read_text()
-
-          assert 'const cataloguePromise=fetchJsonWithTimeout(' in app
-          assert 'S.databaseUpcoming=catalogueEvents.map(event=>' in app
-          assert 'quotesPromise.then(live=>' in app
-          assert 'canonical_event_id' in app
-          assert 'return matches.length===1?matches[0]:null' in app
-          assert 'data-bf-tour="ALL"' in index
-          assert 'function renderCatalogueMarkets(event)' in app
-          assert 'function getOddsDropSignals(event)' in app
-          assert Path("assets/betclic.webp").is_file()
-          assert "loadArchiveReviews" in admin_js
-          assert "Dopasowanie archiwum" in admin
-          assert "auth-open-button" in index
-          assert "auth-dialog" in index
-          assert "createClient" in Path("auth.js").read_text()
-          assert "iforbet" not in (app + index + styles).lower()
-          assert not Path("assets/iforbet.svg").exists()
-          print("Legacy dashboard wiring validated.")
           PY
