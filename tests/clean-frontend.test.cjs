@@ -86,7 +86,7 @@ test("match catalogue renders independently of optional odds and static data", (
   const app = read("src/app.js");
   assert.ok(app.includes("/odds/catalogue?v="));
   assert.match(app, /const catalogue = await cataloguePromise/);
-  assert.match(app, /state\\.events = catalogue\\.events\\.map/);
+  assert.ok(app.includes("state.events = catalogue.events.map"));
   assert.match(app, /Optional odds enrichment unavailable/);
   assert.match(app, /Optional predictions unavailable/);
   assert.match(app, /Optional stats unavailable/);
