@@ -938,7 +938,7 @@ function renderPredictions(){
    const ta=new Date(a.kickoff_utc).getTime(),tb=new Date(b.kickoff_utc).getTime();
    return (Number.isFinite(ta)?ta:Infinity)-(Number.isFinite(tb)?tb:Infinity);
   };
- const hasTypes=r=>Number((edgePick(r,"zeus")||{}).odds)>1;
+ const hasTypes=r=>Number((edgePick(r,"zeus")||{}).odds)>1||Number((edgePick(r,"zeus_score")||{}).odds)>1;
  const edgeValue=r=>Math.max(Math.abs(Number(r.edge_a)||0),Math.abs(Number(r.edge_b)||0));
  rows.sort((a,b)=>{
   const groupOrder=Number(hasTypes(b))-Number(hasTypes(a));
@@ -957,8 +957,8 @@ function renderPredictions(){
  if(!rows.length){predictionsRoot.innerHTML='<div class="empty">Brak spotkań spełniających wybrane kryteria.</div>';return}
  const width=v=>Math.max(0,Math.min(100,Number(v||0)*100)),odds=v=>{const x=Number(v);return Number.isFinite(x)&&x>0?x.toFixed(2):"—"};
  const split=(a,b,muted=false,kind="market")=>{const pa=Math.max(0,Number(a||0)),pb=Math.max(0,Number(b||0)),total=pa+pb||1,left=pa/total*100,right=pb/total*100,side=pa>=pb?"a":"b",best=Math.max(pa,pb),label=pct(best),name=kind==="market"?"RYNEK":"MODEL";return '<div class="prob-progress prob-progress-'+kind+(muted?' market-muted':'')+'"><div class="prob-progress-track"><div class="prob-progress-fill winner-a" style="width:'+left+'%"></div><div class="prob-progress-fill winner-b" style="width:'+right+'%"></div><span class="prob-progress-label prob-progress-label-'+side+'">'+label+'</span><span class="prob-progress-name prob-progress-name-'+side+'">'+name+'</span></div></div>'};
- const personas=["zeus"];
- const proposal=(key,pick,r)=>{const quote=Number(pick.odds);if(!(quote>1))return "";const side=(pick.selectionSide||r.market_favorite_side)==="B"?"b":"a";const type=pick.selection||"WIN";return '<div class="edge-pick-mini edge-pick-'+key+'" tabindex="0" role="img" aria-label="'+esc(type+" · kurs "+({sts:"STS",efortuna:"eFortuna",betclic:"Betclic",lvbet:"LVBet",superbet:"Superbet",betfan:"BETFAN"}[pick.oddsSource]||String(pick.oddsSource||""))+" "+odds(quote))+'"><div class="edge-pick-flip"><div class="edge-pick-face edge-pick-front"><img src="data/'+key+'.png" alt="" loading="lazy"></div><div class="edge-pick-face edge-pick-back"><span class="edge-pick-type edge-pick-name player-'+side+'">'+esc(type+" @ "+odds(quote))+'</span></div></div></div>'};
+ const personas=["zeus","zeus_score"];
+ const proposal=(key,pick,r)=>{const quote=Number(pick.odds);if(!(quote>1))return "";const side=(pick.selectionSide||r.market_favorite_side)==="B"?"b":"a";const type=pick.selection||"WIN",assetKey="zeus";return '<div class="edge-pick-mini edge-pick-'+assetKey+'" tabindex="0" role="img" aria-label="'+esc(type+" · kurs "+({sts:"STS",efortuna:"eFortuna",betclic:"Betclic",lvbet:"LVBet",superbet:"Superbet",betfan:"BETFAN"}[pick.oddsSource]||String(pick.oddsSource||""))+" "+odds(quote))+'"><div class="edge-pick-flip"><div class="edge-pick-face edge-pick-front"><img src="data/'+assetKey+'.png" alt="" loading="lazy"></div><div class="edge-pick-face edge-pick-back"><span class="edge-pick-type edge-pick-name player-'+side+'">'+esc(type+" @ "+odds(quote))+'</span></div></div></div>'};
  predictionsRoot.innerHTML=rows.map(r=>{const a=Number(r.edge_a||0),b=Number(r.edge_b||0),best=Math.max(a,b);
  const settled=r.status==="settled";const picks=settled?"":personas.map(key=>proposal(key,edgePick(r,key),r)).filter(Boolean).join("");
  const proposals='<div class="strategy-proposals">'+picks+'</div>';
