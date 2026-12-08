@@ -165,6 +165,13 @@
           '<span class="pill">częściowa zgodność</span></div>'
         ).join(""):'<div class="empty-state">Nie znaleziono meczu-kandydata. Użyj wyszukiwania kanonicznych zawodników po obu stronach.</div>';
         const actionable=status==="pending"||status==="deferred";
+        const reasonLabels={
+          no_corroborated_event_candidates:"Brak potwierdzonego wydarzenia w katalogu kanonicznym",
+          no_two_sided_name_match:"Nie udało się niezależnie potwierdzić obu zawodników",
+          multiple_same_day_pair_matches:"Kilka wydarzeń pasuje do tej samej pary i daty",
+          tournament_context_mismatch:"Zawodnicy pasują, ale nazwa turnieju jest sprzeczna"
+        };
+        const reasonLabel=reasonLabels[fixture.reason]||fixture.reason||"Brak jednoznacznego dopasowania";
         return '<article class="review-card fixture-review-card" data-fixture-review="'+escapeHtml(r.id)+'">'+
           '<div class="review-top"><div><div class="review-title">'+escapeHtml(fixtureName)+'</div>'+
           '<div class="review-meta">'+escapeHtml(r.provider)+' · ID wydarzenia: '+escapeHtml(r.provider_event_id)+'</div>'+
