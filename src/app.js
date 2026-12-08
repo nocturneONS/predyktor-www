@@ -1,6 +1,6 @@
 "use strict";
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const state={events:[],predictions:[],stats:null,rankings:new Map(),rankingTokenFallback:new Map(),day:0,tour:"all",query:"",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),limit:30};
+const state={events:[],predictions:[],stats:null,rankings:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),limit:30};
 const books=[["sts","STS","assets/sts.webp"],["efortuna","eFortuna","assets/fortuna.webp"],["betclic","Betclic","assets/betclic.webp"],["lvbet","LV BET","assets/lvbet.webp"],["superbet","Superbet","assets/superbet.webp"]];
 const norm=x=>String(x??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const players=e=>Array.isArray(e.participants)&&e.participants.length?e.participants.slice(0,2):[e.player_a||e.home_player||e.team1,e.player_b||e.away_player||e.team2].filter(Boolean);
@@ -17,9 +17,12 @@ function tournamentBase(e){const canonicalId=String(e.calendar_tournament_id||""
 function tournamentGroups(events){const map=new Map();for(const e of events){const calendarId=String(e.calendar_tournament_id||"").trim();const key=calendarId?"calendar:"+calendarId:"unmapped:"+((norm(tournamentBase(e)))||"turniej");if(!map.has(key))map.set(key,[]);map.get(key).push(e)}return [...map.values()].map(items=>{const first=items[0],calendarId=String(first.calendar_tournament_id||"").trim();return{name:calendarId?cleanTournamentName(first.calendar_tournament_name||first.calendar_city||"Turniej"):tournamentBase(first),events:items}})}
 function render(){let es=state.events.filter(e=>{let d=date(e),[a,b]=players(e);if(!Number.isFinite(d.getTime())||offset(d)!==state.day||(state.day===0&&d.getTime()<=Date.now()))return false;if(state.tour!=="all"&&tour(e)!==state.tour)return false;if(state.query&&!norm([a,b,e.calendar_tournament_name,e.calendar_city,e.tournament_name,e.location].join(" ")).includes(norm(state.query)))return false;if(state.segment==="favorites"&&!state.favorites.has(norm(a))&&!state.favorites.has(norm(b)))return false;if(state.segment==="types"&&!state.predictions.some(p=>String(p.provider_match_id)===String(e.event_id)))return false;if(state.segment==="value"){let p=state.predictions.find(p=>String(p.provider_match_id)===String(e.event_id));if(!p||Math.max(Number(p.edge_a)||0,Number(p.edge_b)||0)<=0)return false}if(state.segment==="drops"&&!books.some(([k])=>["a","b"].some(s=>{let q=quote(e,k)[s],raw=(e.bookmakers||{})[k]||{};let open=Number(raw.opening_odds??raw.opening??raw.first_odds);return q&&open>q&&((q-open)/open*100)<=-5})))return false;return true});
 es.sort((a,b)=>date(a)-date(b));const matchCount=$("#match-count");if(matchCount)matchCount.textContent=es.length;$("#load-state").className="status";$("#load-state").textContent=es.length?es.length+" spotkań · katalog kursów":"Brak spotkań dla wybranych filtrów";const visible=es.slice(0,state.limit),groups=tournamentGroups(visible);$("#match-list").innerHTML=es.length?groups.map(g=>`<section class="tournament-group"><header class="tournament-heading">${esc(g.name)}</header>${g.events.map(card).join("")}</section>`).join(""):'<div class="empty">Brak spotkań spełniających wybrane filtry.</div>';$("#load-more").hidden=es.length<=state.limit;$("#updated-at").textContent="Odświeżono "+fmt(new Date())}
-function rankingTokenKey(value){const tokens=norm(value).split(" ").filter(token=>token.length>=2).sort();return tokens.length>=2?tokens.join(" "):""}
-function playerDisplay(p){const key=norm(p);const rank=state.rankings.get(key)??state.rankingTokenFallback.get(rankingTokenKey(p));return esc(p)+(rank?` <span class="player-ranking">(${rank})</span>`:"")}
-function card(e){let key=eid(e),[a,b]=players(e),d=date(e),x=best(e,"a"),y=best(e,"b"),open=state.expanded.has(key),model=state.predictions.find(p=>String(p.provider_match_id)===String(e.event_id));return `<article class="match-card"><div class="match-row"><div class="time">${fmt(d)}</div><div class="players">${[a,b].map(p=>`<div class="player"><span>${playerDisplay(p)}</span><button class="${state.favorites.has(norm(p))?"fav":""}" data-fav="${esc(p)}">${state.favorites.has(norm(p))?"★":"☆"}</button></div>`).join("")}</div><div class="best"><div>${x.value?.toFixed(2)||"—"}<small>${x.name||"Kurs 1"}</small></div><div>${y.value?.toFixed(2)||"—"}<small>${y.name||"Kurs 2"}</small></div></div><button class="expand" data-expand="${esc(key)}">${open?"⌃":"⌄"}</button></div>${open?detail(e,model):""}</article>`}
+const RANKING_NAME_ALIASES=new Map([["luis carlos alvarez valdes","luis carlos alvarez"]]);
+function rankingNameFold(value){return norm(value).replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u")}
+function rankingTokenKey(value){const tokens=rankingNameFold(value).split(" ").filter(token=>token.length>=2).sort();return tokens.length>=2?tokens.join(" "):""}
+function rankingInitialParts(value){const tokens=rankingNameFold(value).split(" ").filter(Boolean);const initials=tokens.filter(token=>token.length===1);const surname=tokens.filter(token=>token.length>=2);return initials.length&&surname.length?{surname:surname.join(" "),initials:initials.join("")}:null}
+function playerDisplay(p,eventTour){const rankTour=eventTour==="WTA"?"WTA":"ATP";const key=norm(p);const aliasKey=RANKING_NAME_ALIASES.get(key)||key;let rank=state.rankings.get(rankTour+":"+key)??state.rankings.get(rankTour+":"+aliasKey)??state.rankingTokenFallback.get(rankTour+":"+rankingTokenKey(p));if(!rank){const parts=rankingInitialParts(p);if(parts){const candidates=state.rankingInitialFallback.get(rankTour+":"+parts.surname)||[];const matches=candidates.filter(item=>parts.initials.startsWith(item.initials)||item.initials.startsWith(parts.initials));const unique=[...new Map(matches.map(item=>[item.rank,item])).values()];if(unique.length===1)rank=unique[0].rank;}}return esc(p)+(rank?` <span class="player-ranking">(${rank})</span>`:"")}
+function card(e){let key=eid(e),[a,b]=players(e),d=date(e),x=best(e,"a"),y=best(e,"b"),open=state.expanded.has(key),model=state.predictions.find(p=>String(p.provider_match_id)===String(e.event_id));return `<article class="match-card"><div class="match-row"><div class="time">${fmt(d)}</div><div class="players">${[a,b].map(p=>`<div class="player"><span>${playerDisplay(p,tour(e))}</span><button class="${state.favorites.has(norm(p))?"fav":""}" data-fav="${esc(p)}">${state.favorites.has(norm(p))?"★":"☆"}</button></div>`).join("")}</div><div class="best"><div>${x.value?.toFixed(2)||"—"}<small>${x.name||"Kurs 1"}</small></div><div>${y.value?.toFixed(2)||"—"}<small>${y.name||"Kurs 2"}</small></div></div><button class="expand" data-expand="${esc(key)}">${open?"⌃":"⌄"}</button></div>${open?detail(e,model):""}</article>`}
 function detail(e,model){let [a,b]=players(e),pa=Number(model?.model_probability_a),pb=Number(model?.model_probability_b),valid=Number.isFinite(pa)&&Number.isFinite(pb)&&pa>=0&&pb>=0&&(pa+pb)>0,pctA=valid?pa/(pa+pb)*100:null,pctB=valid?100-pctA:null;let rows=books.map(([k,n,img])=>{let q=quote(e,k);return `<tr><th><span class="book"><img src="${img}" alt="">${n}</span></th><td>${odd(e,a,q.a,k,"a")}</td><td>${odd(e,b,q.b,k,"b")}</td></tr>`}).join("");return `<section class="details"><div class="prediction-bar-wrap"><div class="prediction-label"><span>PROGNOZA MODELU</span><b>${valid?pctA.toFixed(0)+"%  /  "+pctB.toFixed(0)+"%":"Brak prognozy"}</b></div>${valid?`<div class="prediction-bar" role="img" aria-label="Prognoza: ${pctA.toFixed(0)} procent dla ${esc(a)}, ${pctB.toFixed(0)} procent dla ${esc(b)}"><span style="width:${pctA}%"></span><span style="width:${pctB}%"></span></div><div class="prediction-players"><span>${esc(a)}</span><span>${esc(b)}</span></div>`:""}</div><div class="panel-title">KURSY · ZWYCIĘZCA MECZU</div><table class="odds-table"><thead><tr><th>Bukmacher</th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${rows}</tbody></table></section>`}
 function odd(e,p,v,k,s){if(!v)return"—";let picked=state.coupon.some(x=>x.event===eid(e)&&x.side===s&&x.provider===k);return `<button class="odd ${picked?"picked":""}" data-pick="${esc(eid(e))}" data-player="${esc(p)}" data-price="${v}" data-provider="${k}" data-side="${s}">${v.toFixed(2)}</button>`}
 function coupon(){let root=$("#coupon-items");const couponCount=$("#coupon-count");if(couponCount)couponCount.textContent=state.coupon.length;if(!root)return;if(!state.coupon.length){root.className="coupon-empty";root.textContent="Wybierz kurs w szczegółach meczu, aby dodać go do kuponu.";return}root.className="";root.innerHTML=state.coupon.map(x=>`<div class="coupon-item"><button data-remove="${esc(x.key)}">×</button><b>${esc(x.player)}</b><small>${esc(x.book)} · ${x.price.toFixed(2)}</small></div>`).join("")}
@@ -85,26 +88,39 @@ async function load(){
     state.stats = stats;
     state.rankings = new Map();
     const rankingTokenCandidates = new Map();
+    const rankingInitialCandidates = new Map();
     for (const snapshot of rankingSnapshots) {
+      const rankingTour = String(snapshot?.tour||"").toUpperCase()==="WTA"?"WTA":"ATP";
       for (const row of snapshot?.players || []) {
         const key = norm(row.name);
         const rank = Number(row.rank);
-        if (key && Number.isInteger(rank)) {
-          state.rankings.set(key, rank);
+        if (key && Number.isInteger(rank) && rank>0) {
+          state.rankings.set(rankingTour+":"+key, rank);
           const tokenKey = rankingTokenKey(row.name);
           if (tokenKey) {
-            if (!rankingTokenCandidates.has(tokenKey)) rankingTokenCandidates.set(tokenKey, []);
-            rankingTokenCandidates.get(tokenKey).push({ tour: snapshot?.tour || "", name: row.name, rank });
+            const fullKey=rankingTour+":"+tokenKey;
+            if (!rankingTokenCandidates.has(fullKey)) rankingTokenCandidates.set(fullKey, []);
+            rankingTokenCandidates.get(fullKey).push({ name: row.name, rank });
+          }
+          const fullTokens=rankingNameFold(row.name).split(" ").filter(Boolean);
+          if(fullTokens.length>=2){
+            const surname=fullTokens[fullTokens.length-1];
+            const initials=fullTokens.slice(0,-1).map(token=>token[0]).join("");
+            const initialKey=rankingTour+":"+surname;
+            if(!rankingInitialCandidates.has(initialKey))rankingInitialCandidates.set(initialKey,[]);
+            rankingInitialCandidates.get(initialKey).push({name:row.name,initials,rank});
           }
         }
       }
     }
-    // Safe fallback for catalogue names with reversed token order (e.g. "Surname First").
-    // Only keep signatures that resolve to exactly one ranking position.
+    // Name-order fallback remains tour-specific and is used only when unique.
     state.rankingTokenFallback = new Map(
       [...rankingTokenCandidates.entries()].filter(([, candidates]) => candidates.length === 1)
         .map(([key, candidates]) => [key, candidates[0].rank])
     );
+    // Initial-only provider names (e.g. "Uchiyama Y.") are resolved only when
+    // surname + compatible given-name initials identify exactly one ranked player.
+    state.rankingInitialFallback = new Map(rankingInitialCandidates);
 
     if (quotes && Array.isArray(quotes.events)) {
       const byId = new Map(quotes.events.map(event => [String(event.event_id), event]));
