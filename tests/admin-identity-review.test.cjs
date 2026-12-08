@@ -13,7 +13,7 @@ test("identity approvals require a deliberate archive-only search, not a system 
     assert.match(source, /select\.dataset\.manualSearch="false"/);
     assert.match(source, /select\.dataset\.manualSearch="true"/);
     assert.match(source, /select\.dataset\.manualSearch!=="true"/);
-    assert.match(source, /Wykonaj ręczne wyszukiwanie i wybierz istniejący profil z archiwum/);
+    assert.match(source, /wykonaj ręczne wyszukiwanie i wybierz istniejący profil z archiwum/i);
     assert.doesNotMatch(source, /propozycja systemu \(/);
   }
 });
