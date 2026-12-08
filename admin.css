@@ -39,3 +39,15 @@
   .event-merge-actions { align-items: stretch; flex-direction: column; }
   .survivor-label { min-width: 0; width: 100%; }
 }
+
+
+/* Unresolved bookmaker fixture review */
+.fixture-participants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fixture-participant{min-width:0;background:#101b2c;border:1px solid var(--line);border-radius:9px;padding:12px;display:grid;gap:8px}
+.fixture-participant label{display:grid;gap:8px}
+.fixture-participant .select{min-width:0}
+.fixture-candidate-list{display:grid;gap:8px}
+.fixture-candidate{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#101b2c;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.fixture-candidate .pill{white-space:nowrap}
+.fixture-review-card .review-actions{flex-wrap:wrap}
+@media(max-width:700px){.fixture-participants{grid-template-columns:1fr}.fixture-candidate{align-items:flex-start;flex-direction:column}.fixture-review-card .review-actions{justify-content:flex-start}}

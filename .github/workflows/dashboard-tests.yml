@@ -2,10 +2,10 @@ name: Dashboard syntax checks
 
 on:
   pull_request:
-    paths: ["app.js", "tests/**", "badminton.js", "index.html", "src/**", ".github/workflows/dashboard-tests.yml"]
+    paths: ["app.js", "tests/**", "badminton.js", "index.html", "src/**", "admin.html", "admin.js", "admin.css", "staging/**", ".github/workflows/dashboard-tests.yml"]
   push:
     branches: [main, feature/badminton-dashboard]
-    paths: ["app.js", "types.js", "tests/**", "duel.js", "index.html", "src/**", ".github/workflows/dashboard-tests.yml"]
+    paths: ["app.js", "types.js", "tests/**", "duel.js", "index.html", "src/**", "admin.html", "admin.js", "admin.css", ".github/workflows/dashboard-tests.yml"]
 
 permissions:
   contents: read
@@ -25,5 +25,6 @@ jobs:
           node --check src/api.js
           node --check src/app.js
           node --check src/auth.js
+          if [ -f admin.js ]; then node --check admin.js; fi
           node --test tests/*.test.cjs
           if [ -f badminton.js ]; then node --check badminton.js; fi
