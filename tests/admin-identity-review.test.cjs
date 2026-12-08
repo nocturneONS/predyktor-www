@@ -30,6 +30,7 @@ test("identity cards expose available opponent context and group repeated provid
   for (const source of [admin, staging]) {
     assert.match(source, /context\.known_opponent_name/);
     assert.match(source, /relatedIdentities/);
+    assert.match(source, /split\(\/\\s\+\/\)\.filter\(Boolean\)\.sort\(\)\.join\(" "\)/);
     assert.match(source, /To może być ta sama osoba, a nie niezależne potwierdzenia/);
   }
 });
