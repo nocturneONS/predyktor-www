@@ -491,7 +491,7 @@
           '<div class="review-meta">ID archiwum już przypisane: '+escapeHtml(archiveIds.map(x=>x.provider_player_id).join(", ")||"brak")+'</div>'+
           (candidates.length?'<label>Identyfikator z archiwum<select class="select archive-choice">'+options+'</select></label>':'')+
           (status==="pending"?'<div class="archive-manual-search"><label>Ręczne wyszukiwanie w archiwum (ATP + Challenger lub WTA)<input class="input archive-search-input" type="search" placeholder="Wpisz nazwisko, np. Moeller…" autocomplete="off"></label><div class="archive-search-results review-search-results"><div class="review-meta">Wpisz co najmniej 2 znaki. CSV nie są importowane do NeonDB.</div></div></div>':"")+
-          (status==="pending"?'<div class="review-actions"><button class="button secondary archive-defer">Odłóż</button><button class="button secondary archive-reject">Odrzuć</button><button class="button primary archive-approve" '+(candidates.length?"":"disabled")+'>Potwierdź dopasowanie</button></div>':"")+
+          (status==="pending"?'<div class="review-actions"><button class="button secondary archive-defer">Odłóż</button><button class="button secondary archive-reject">Odrzuć</button><button class="button secondary archive-merge" '+(candidates.length?"":"disabled")+'>Scal z profilem posiadającym ID</button><button class="button primary archive-approve" '+(candidates.length?"":"disabled")+'>Potwierdź dopasowanie</button></div>':"")+
         '</article>';
       }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce.</div>';
       host.querySelectorAll("[data-archive-review]").forEach(card=>{
@@ -502,6 +502,22 @@
             window.clearTimeout(debounce);
             const value=searchInput.value;
             debounce=window.setTimeout(()=>runArchiveSearch(card,value),250);
+          });
+        }
+        const mergeButton=card.querySelector(".archive-merge");
+        if(mergeButton){
+          mergeButton.addEventListener("click",async()=>{
+            const choice=card.querySelector(".archive-choice");
+            if(!choice?.value){toast("Najpierw wybierz ID archiwalne.",true);return;}
+            if(!window.confirm("Scalić profil tego zgłoszenia z profilem, do którego przypisano wybrane ID archiwalne? Wszystkie mecze, aliasy i identyfikatory zostaną przeniesione."))return;
+            mergeButton.disabled=true;
+            try{
+              const result=await api("/admin/archive-identity-review/"+card.dataset.archiveReview+"/merge-duplicate",{
+                method:"POST",body:JSON.stringify({archive_player_id:choice.value})
+              });
+              toast("Profile scalone. Profil główny: "+(result.survivor_player_id||"zachowany profil archiwalny")+". Teraz możesz potwierdzić alias.");
+              await loadArchiveReviews();await loadOverview();
+            }catch(error){toast(error.message,true);mergeButton.disabled=false;}
           });
         }
         for(const [selector,action] of [[".archive-approve","approve"],[".archive-reject","reject"],[".archive-defer","defer"]]){
