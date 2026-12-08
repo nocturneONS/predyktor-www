@@ -150,12 +150,15 @@
         const fixtureName=fixture.fixture_name||nameA+" vs "+nameB;
         const scheduled=fixture.scheduled_at?new Date(fixture.scheduled_at).toLocaleString("pl-PL"):"Data nieznana";
         const candidateEvents=Array.isArray(r.candidate_events)?r.candidate_events:[];
-        const playerMap=new Map();
+        const playerMaps={a:new Map(),b:new Map()};
         candidateEvents.forEach(e=>{
-          if(e.player_a_id)playerMap.set(e.player_a_id,{id:e.player_a_id,name:e.player_a});
-          if(e.player_b_id)playerMap.set(e.player_b_id,{id:e.player_b_id,name:e.player_b});
+          if(e.player_a_id)playerMaps.a.set(e.player_a_id,{id:e.player_a_id,name:e.player_a});
+          if(e.player_b_id)playerMaps.b.set(e.player_b_id,{id:e.player_b_id,name:e.player_b});
         });
-        const playerOptions=[...playerMap.values()].map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+' · kandydat z meczu</option>').join("");
+        const playerOptions={
+          a:[...playerMaps.a.values()].map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+' · kandydat strony A</option>').join(""),
+          b:[...playerMaps.b.values()].map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+' · kandydat strony B</option>').join("")
+        };
         const candidateHtml=candidateEvents.length?candidateEvents.map(e=>
           '<div class="fixture-candidate"><div><b>'+escapeHtml(e.player_a)+' — '+escapeHtml(e.player_b)+'</b>'+
           '<div class="review-meta">'+escapeHtml(e.tournament_name||"Turniej nieznany")+' · '+(e.scheduled_at?new Date(e.scheduled_at).toLocaleString("pl-PL"):"data nieznana")+'</div></div>'+
@@ -176,9 +179,9 @@
           '<span class="pill '+(status==="pending"?"warning":"")+'">'+escapeHtml(r.status)+'</span></div>'+
           '<div class="fixture-participants">'+
             '<div class="fixture-participant"><label>Strona A · '+escapeHtml(nameA)+'<input class="fixture-player-search" data-side="a" placeholder="Wyszukaj kanonicznego zawodnika"></label>'+
-              '<select class="select fixture-player-choice" data-side="a" '+(playerMap.size?"":"disabled")+'><option value="">Wybierz zawodnika A…</option>'+playerOptions+'</select></div>'+
+              '<select class="select fixture-player-choice" data-side="a" '+(playerMaps.a.size?"":"disabled")+'><option value="">Wybierz zawodnika A…</option>'+playerOptions.a+'</select></div>'+
             '<div class="fixture-participant"><label>Strona B · '+escapeHtml(nameB)+'<input class="fixture-player-search" data-side="b" placeholder="Wyszukaj kanonicznego zawodnika"></label>'+
-              '<select class="select fixture-player-choice" data-side="b" '+(playerMap.size?"":"disabled")+'><option value="">Wybierz zawodnika B…</option>'+playerOptions+'</select></div>'+
+              '<select class="select fixture-player-choice" data-side="b" '+(playerMaps.b.size?"":"disabled")+'><option value="">Wybierz zawodnika B…</option>'+playerOptions.b+'</select></div>'+
           '</div>'+
           '<div class="fixture-candidate-list"><div class="review-meta">Powód: '+escapeHtml(fixture.reason||"brak jednoznacznego dopasowania")+'</div>'+candidateHtml+'</div>'+
           (actionable?'<div class="review-actions"><button class="button secondary fixture-reject">Odrzuć</button><button class="button secondary fixture-no-candidate">Brak właściwego kandydata</button><button class="button primary fixture-approve" disabled>Zatwierdź dopasowanie</button></div>':"")+
