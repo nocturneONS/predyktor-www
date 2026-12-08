@@ -218,7 +218,7 @@
   }
   async function authenticateSession(session) {
     state.session=session;
-    if(!session){$("login-panel").hidden=false;$("admin-content").hidden=true;$("logout-button").hidden=true;$("admin-email").textContent="Niezalogowano";return;}
+    if(!session){$("login-panel").hidden=false;$("admin-content").hidden=true;$("logout-button").hidden=true;$("publish-snapshot-button").hidden=true;$("admin-email").textContent="Niezalogowano";return;}
     $("login-error").textContent="";
     try{
       const me=await api("/me");
@@ -228,7 +228,7 @@
       $("connection-label").textContent="API połączone";
       await loadOverview();
     }catch(e){
-      $("login-panel").hidden=false;$("admin-content").hidden=true;$("login-error").textContent=e.message;
+      $("login-panel").hidden=false;$("admin-content").hidden=true;$("publish-snapshot-button").hidden=true;$("login-error").textContent=e.message;
       $("connection-label").textContent="Brak dostępu";
     }
   }
