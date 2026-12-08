@@ -221,6 +221,30 @@
       });
     });
   }
+  function foldedPlayerTokens(value) {
+    return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"")
+      .toLowerCase().replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u")
+      .replace(/[^a-z0-9]+/g," ").trim().split(/\\s+/).filter(Boolean);
+  }
+  function abbreviatedPlayerMatch(observed, canonical) {
+    const o=foldedPlayerTokens(observed), c=foldedPlayerTokens(canonical);
+    if(!o.length||!c.length)return false;
+    if(o.join(" ")===c.join(" ")||o.join(" ")===c.slice().reverse().join(" "))return true;
+    const initials=o.filter(t=>t.length===1), surname=o.filter(t=>t.length>1);
+    if(!initials.length||!surname.length)return false;
+    const surnameKey=surname.join(" "), observedInitials=initials.join("");
+    for(let n=1;n<=c.length-surname.length;n++){
+      for(let offset=0;offset<=c.length-surname.length;offset++){
+        const part=c.slice(offset,offset+surname.length);
+        if(part.join(" ")!==surnameKey)continue;
+        if(offset!==0&&offset+surname.length!==c.length)continue;
+        const given=offset===0?c.slice(surname.length):c.slice(0,offset);
+        const canonicalInitials=given.map(t=>t[0]).join("");
+        if(canonicalInitials&&(observedInitials.startsWith(canonicalInitials)||canonicalInitials.startsWith(observedInitials)))return true;
+      }
+    }
+    return false;
+  }
   async function loadEventMatchReviews() {
     const host=$("fixture-review-list");
     host.innerHTML='<div class="empty-state">Ładowanie nierozpoznanych meczów…</div>';
@@ -235,19 +259,19 @@
         const fixtureName=fixture.fixture_name||nameA+" vs "+nameB;
         const scheduled=fixture.scheduled_at?new Date(fixture.scheduled_at).toLocaleString("pl-PL"):"Data nieznana";
         const candidateEvents=Array.isArray(r.candidate_events)?r.candidate_events:[];
-        const playerMaps={a:new Map(),b:new Map()};
+        const playerMap=new Map();
         candidateEvents.forEach(e=>{
-          if(e.player_a_id)playerMaps.a.set(e.player_a_id,{id:e.player_a_id,name:e.player_a});
-          if(e.player_b_id)playerMaps.b.set(e.player_b_id,{id:e.player_b_id,name:e.player_b});
+          if(e.player_a_id)playerMap.set(e.player_a_id,{id:e.player_a_id,name:e.player_a,archive:e.player_a_archive===true});
+          if(e.player_b_id)playerMap.set(e.player_b_id,{id:e.player_b_id,name:e.player_b,archive:e.player_b_archive===true});
         });
-        const playerOptions={
-          a:[...playerMaps.a.values()].map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+' · kandydat strony A</option>').join(""),
-          b:[...playerMaps.b.values()].map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+' · kandydat strony B</option>').join("")
-        };
+        const playerList=[...playerMap.values()];
+        const options=playerList.map(p=>'<option value="'+escapeHtml(p.id)+'" data-archive="'+String(p.archive)+'">'+escapeHtml(p.name)+(p.archive?' · archiwum OK':' · brak historii archiwalnej')+'</option>').join("");
         const candidateHtml=candidateEvents.length?candidateEvents.map(e=>
           '<div class="fixture-candidate"><div><b>'+escapeHtml(e.player_a)+' — '+escapeHtml(e.player_b)+'</b>'+
-          '<div class="review-meta">'+escapeHtml(e.tournament_name||"Turniej nieznany")+' · '+(e.scheduled_at?new Date(e.scheduled_at).toLocaleString("pl-PL"):"data nieznana")+'</div></div>'+
-          '<span class="pill">częściowa zgodność</span></div>'
+          '<div class="review-meta">'+escapeHtml(e.tournament_name||"Turniej nieznany")+' · '+(e.scheduled_at?new Date(e.scheduled_at).toLocaleString("pl-PL"):"data nieznana")+
+          (Number.isFinite(Number(e.time_delta_minutes))?' · różnica czasu: '+Number(e.time_delta_minutes)+' min':'')+
+          ' · archiwum: '+(e.player_a_archive&&e.player_b_archive?'obaj zawodnicy':'brak historii u co najmniej jednego zawodnika')+'</div></div>'+
+          '<span class="pill">'+(e.player_a_archive&&e.player_b_archive?'gotowy do weryfikacji':'brak archiwum')+'</span></div>'
         ).join(""):'<div class="empty-state">Nie znaleziono meczu-kandydata. Użyj wyszukiwania kanonicznych zawodników po obu stronach.</div>';
         const actionable=status==="pending"||status==="deferred";
         const reasonLabels={
@@ -264,11 +288,12 @@
           '<span class="pill '+(status==="pending"?"warning":"")+'">'+escapeHtml(r.status)+'</span></div>'+
           '<div class="fixture-participants">'+
             '<div class="fixture-participant"><label>Strona A · '+escapeHtml(nameA)+'<input class="fixture-player-search" data-side="a" placeholder="Wyszukaj kanonicznego zawodnika"></label>'+
-              '<select class="select fixture-player-choice" data-side="a" '+(playerMaps.a.size?"":"disabled")+'><option value="">Wybierz zawodnika A…</option>'+playerOptions.a+'</select></div>'+
+              '<select class="select fixture-player-choice" data-side="a"><option value="">Wybierz zawodnika A…</option>'+options+'</select></div>'+
             '<div class="fixture-participant"><label>Strona B · '+escapeHtml(nameB)+'<input class="fixture-player-search" data-side="b" placeholder="Wyszukaj kanonicznego zawodnika"></label>'+
-              '<select class="select fixture-player-choice" data-side="b" '+(playerMaps.b.size?"":"disabled")+'><option value="">Wybierz zawodnika B…</option>'+playerOptions.b+'</select></div>'+
+              '<select class="select fixture-player-choice" data-side="b"><option value="">Wybierz zawodnika B…</option>'+options+'</select></div>'+
           '</div>'+
           '<div class="fixture-candidate-list"><div class="review-meta">Powód: '+escapeHtml(reasonLabel)+'</div>'+candidateHtml+'</div>'+
+          '<div class="review-meta fixture-approval-hint"></div>'+
           (actionable?'<div class="review-actions"><button class="button secondary fixture-reject">Odrzuć</button><button class="button secondary fixture-no-candidate">Brak właściwego kandydata</button><button class="button primary fixture-approve" disabled>Zatwierdź dopasowanie</button></div>':"")+
         '</article>';
       }).join(""):'<div class="empty-state">Brak rekordów w tej kolejce.</div>';
@@ -276,8 +301,23 @@
       host.querySelectorAll(".fixture-review-card").forEach(card=>{
         const selects=[...card.querySelectorAll(".fixture-player-choice")];
         const approve=card.querySelector(".fixture-approve");
-        const refreshApprove=()=>{if(approve)approve.disabled=!selects[0]?.value||!selects[1]?.value||selects[0].value===selects[1].value;};
+        const hint=card.querySelector(".fixture-approval-hint");
+        const refreshApprove=()=>{
+          const selected=selects.map(s=>s.selectedOptions[0]);
+          const distinct=selects[0]?.value&&selects[1]?.value&&selects[0].value!==selects[1].value;
+          const archiveReady=selected.every(o=>o&&o.dataset.archive==="true");
+          if(approve)approve.disabled=!(distinct&&archiveReady);
+          if(hint)hint.textContent=!distinct?"Wybierz dwóch różnych zawodników.":!archiveReady?"Nie można zatwierdzić: co najmniej jeden wybrany profil nie ma potwierdzonej historii archiwalnej.":"Oba profile mają historię archiwalną. Sprawdź jeszcze zgodność zawodników i godziny meczu.";
+        };
+        const playerList=[...new Map([...selects].flatMap(s=>[...s.options].filter(o=>o.value).map(o=>[o.value,{id:o.value,name:o.textContent,archive:o.dataset.archive==="true"}]))).values()];
+        const autoSelect=(side,observed)=>{
+          const matches=playerList.filter(p=>abbreviatedPlayerMatch(observed,p.name));
+          if(matches.length===1){const select=card.querySelector('.fixture-player-choice[data-side="'+side+'"]');select.value=matches[0].id;}
+        };
+        autoSelect("a",card.querySelector('.fixture-player-search[data-side="a"]')?.parentElement?.textContent?.split("Wyszukaj")[0]?.replace(/^Strona A · /,"")||"");
+        autoSelect("b",card.querySelector('.fixture-player-search[data-side="b"]')?.parentElement?.textContent?.split("Wyszukaj")[0]?.replace(/^Strona B · /,"")||"");
         selects.forEach(select=>select.addEventListener("change",refreshApprove));
+        refreshApprove();
         card.querySelectorAll(".fixture-player-search").forEach(search=>{
           let debounce;
           search.addEventListener("input",()=>{
@@ -285,9 +325,9 @@
             debounce=window.setTimeout(async()=>{
               if(search.value.trim().length<2)return;
               try{
-                const result=await api("/admin/players/search?q="+encodeURIComponent(search.value.trim())+"&archive_only=1");
+                const result=await api("/admin/players/search?q="+encodeURIComponent(search.value.trim())+"&archive_only=0");
                 const select=card.querySelector('.fixture-player-choice[data-side="'+search.dataset.side+'"]');
-                const options=(result.players||[]).map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+'</option>').join("");
+                const options=(result.players||[]).map(p=>'<option value="'+escapeHtml(p.id)+'" data-archive="'+String(p.has_archive_identity===true)+'">'+escapeHtml(p.display_name)+(p.country_code?" · "+escapeHtml(p.country_code):"")+(p.has_archive_identity?" · archiwum OK":" · brak historii archiwalnej")+'</option>').join("");
                 select.innerHTML='<option value="">Wybierz kanonicznego zawodnika…</option>'+options;
                 select.disabled=!(result.players||[]).length;
                 refreshApprove();
