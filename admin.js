@@ -390,6 +390,20 @@
       .toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
   }
 
+  function archiveTokenDistanceAtMostOne(a,b) {
+    if (a===b) return true;
+    if (Math.abs(a.length-b.length)>1 || Math.min(a.length,b.length)<5) return false;
+    let i=0,j=0,differences=0;
+    while(i<a.length&&j<b.length){
+      if(a[i]===b[j]){i++;j++;continue;}
+      if(++differences>1)return false;
+      if(a.length>b.length)i++;
+      else if(b.length>a.length)j++;
+      else {i++;j++;}
+    }
+    return differences+(i<a.length||j<b.length?1:0)<=1;
+  }
+
   function searchArchiveEntries(query, reviewTour) {
     const normalized = normalizeArchiveSearch(query);
     if (normalized.length < 2 || !state.archiveSearchIndex) return [];
@@ -398,16 +412,18 @@
     const scored = [];
     for (const entry of state.archiveSearchIndex.entries) {
       if (entry.tour !== allowedTour) continue;
+      if (reviewTour === "CHALLENGER" && entry.source !== "Challanger") continue;
       const name = entry.normalized_name || normalizeArchiveSearch(entry.name);
+      const nameTokens = name.split(" ");
       const id = String(entry.archive_player_id||"").toLowerCase();
       let score = 0;
       if (name === normalized) score = 100;
       else if (name.startsWith(normalized)) score = 85;
       else if (name.includes(normalized)) score = 70;
-      else if (tokens.every(token => name.split(" ").includes(token))) score = 60;
+      else if (tokens.every(token => nameTokens.includes(token))) score = 60;
+      else if (tokens.every(token => nameTokens.some(part=>archiveTokenDistanceAtMostOne(token,part)))) score = 42;
       else if (id && id.includes(normalized.replace(/ /g,""))) score = 50;
       if (!score) continue;
-      if (reviewTour === "CHALLENGER" && entry.source === "Challanger") score += 4;
       scored.push({ entry, score });
     }
     scored.sort((a,b) => b.score-a.score ||
