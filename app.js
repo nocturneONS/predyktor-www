@@ -653,9 +653,10 @@ function renderMarketGroup(group,lineKey,event){
    if(!under&&!over&&market.outcomes.length>=2){under=market.outcomes[0];over=market.outcomes[1];}
    prices='<div class="detail-market-provider-prices">'+cell(under,"Under")+cell(over,"Over")+'</div>';
   }
-  return '<section class="detail-market-book detail-market-provider-row"><div class="detail-market-provider-logo"><img src="assets/'+(logos[market.provider]||"")+'" alt="'+esc(labels[market.provider]||market.provider)+'" loading="lazy"></div>'+prices+'</section>';
+  return '<section class="detail-market-book detail-market-provider-row"><div class="detail-market-provider-logo"><img src="assets/'+(logos[market.provider]||"")+'" alt="" aria-hidden="true" loading="lazy"><span>'+esc(labels[market.provider]||market.provider)+'</span></div>'+prices+'</section>';
  }).join("");
- return rendered?'<div class="detail-market-results">'+rendered+'</div>':'<div class="detail-market-empty">Brak dostępnych kursów dla tej linii.</div>';
+ const header=group.key==="winner"?'<div class="detail-market-table-head"><span>Bukmacher</span><span>'+esc(players[0]||"Zawodnik 1")+'</span><span>'+esc(players[1]||"Zawodnik 2")+'</span></div>':"";
+ return rendered?'<div class="detail-market-results">'+header+rendered+'</div>':'<div class="detail-market-empty">Brak dostępnych kursów dla tej linii.</div>';
 }
 
 function renderModelGauge(event){
@@ -666,14 +667,9 @@ function renderModelGauge(event){
  const normalize=value=>String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pl-PL").replace(/[^a-z0-9]+/g," ").trim();
  const reversed=normalize(players[0])===normalize(prediction.player_b)&&normalize(players[1])===normalize(prediction.player_a);
  const probabilityA=(reversed?rawB:rawA)/(rawA+rawB);
- const advantage=Math.max(-100,Math.min(100,(probabilityA-(1-probabilityA))*100));
- const theta=(advantage/100)*(Math.PI/2)-Math.PI/2;
- const cx=100,cy=94,r=68,x=cx+r*Math.cos(theta),y=cy+r*Math.sin(theta);
- const probability=Math.max(probabilityA,1-probabilityA)*100;
- const value=probability.toFixed(1);
- const favored=advantage>0?(players[0]||"zawodnika A"):(advantage<0?(players[1]||"zawodnika B"):"obu zawodników");
- const side=advantage>0?"is-a":advantage<0?"is-b":"is-neutral";
- return '<div class="detail-gauge" role="img" aria-label="Predykcja modelu: '+value+'% dla '+esc(favored)+'"><svg viewBox="0 0 200 112" aria-hidden="true"><path class="detail-gauge-track" d="M22 94 A78 78 0 0 1 178 94"/><path class="detail-gauge-left" d="M22 94 A78 78 0 0 1 100 16"/><path class="detail-gauge-right" d="M100 16 A78 78 0 0 1 178 94"/><line class="detail-gauge-needle" x1="100" y1="94" x2="'+x.toFixed(2)+'" y2="'+y.toFixed(2)+'"/><circle class="detail-gauge-hub" cx="100" cy="94" r="6"/></svg><div class="detail-gauge-value '+side+'">'+value+'%</div></div>';
+ const percentA=Math.round(probabilityA*100),percentB=100-percentA;
+ const favored=percentA>=percentB?(players[0]||"zawodnika A"):(players[1]||"zawodnika B");
+ return '<div class="detail-gauge detail-gauge-horizontal" role="img" aria-label="Predykcja modelu: '+percentA+'% dla '+esc(players[0]||"zawodnika A")+' i '+percentB+'% dla '+esc(players[1]||"zawodnika B")+'"><div class="detail-gauge-values"><div><strong class="is-a">'+percentA+'%</strong><span>'+esc(players[0]||"Zawodnik 1")+'</span></div><div><strong class="is-b">'+percentB+'%</strong><span>'+esc(players[1]||"Zawodnik 2")+'</span></div></div><div class="detail-gauge-bar" aria-hidden="true"><span class="detail-gauge-bar-a" style="width:'+percentA+'%"></span><span class="detail-gauge-bar-b" style="width:'+percentB+'%"></span></div></div>';
 }
 function renderUpcomingMatchDetails(event,id,otherBookmakers=[],targetId="betfan-upcoming-list"){
  const open=S.openMatchId===String(id),panelId="betfan-details-"+(targetId==="betfan-value-list"?"value-":"")+encodeURIComponent(String(id));
@@ -853,14 +849,35 @@ function renderBetfanUpcoming(targetId="betfan-upcoming-list",onlyFavorites=fals
  });
  const tournamentMarkup=Array.from(groupedTournaments.values()).map(group=>'<section class="betfan-tournament-group"><header class="betfan-tournament-heading"><span class="betfan-tournament-heading-name"><span class="betfan-tournament-heading-icon" aria-hidden="true">◉</span><strong>'+esc(group.title)+'</strong></span><span class="betfan-tournament-heading-tour">'+esc(group.tour)+'</span></header>'+group.matches.join("")+'</section>').join("");
  root.innerHTML='<section class="betfan-tournament"><div class="betfan-tournament-content">'+tournamentMarkup+'</div></section>';
- root.querySelectorAll("[data-match-details-toggle]").forEach(button=>button.addEventListener("click",()=>{
-  const id=String(button.dataset.matchDetailsToggle);
-  S.openMatchId=S.openMatchId===id?null:id;
-  renderBetfanUpcoming(targetId,onlyFavorites);
- }));
-
- root.querySelectorAll("[data-detail-market]").forEach(button=>button.addEventListener("click",()=>{const matchId=String(button.dataset.matchId),marketKey=button.dataset.detailMarket;S.openMatchMarket=S.openMatchMarket||{};S.openMatchLine=S.openMatchLine||{};S.openMatchMarket[matchId]=marketKey;const group=detailMarketGroups(rows.find(event=>String(eventId(event))===matchId)||{}).find(item=>item.key===marketKey);S.openMatchLine[matchId]=group?.lines[0]?.key||"all";renderBetfanUpcoming(targetId,onlyFavorites);}));
- root.querySelectorAll("[data-detail-line]").forEach(button=>button.addEventListener("click",()=>{const matchId=String(button.dataset.matchId);S.openMatchLine=S.openMatchLine||{};S.openMatchLine[matchId]=button.dataset.detailLine;renderBetfanUpcoming(targetId,onlyFavorites);}));
+ root.onclick=event=>{
+  const toggle=event.target.closest("[data-match-details-toggle]");
+  if(toggle&&root.contains(toggle)){
+   event.preventDefault();event.stopPropagation();
+   const id=String(toggle.dataset.matchDetailsToggle);
+   S.openMatchId=S.openMatchId===id?null:id;
+   renderBetfanUpcoming(targetId,onlyFavorites);
+   return;
+  }
+  const market=event.target.closest("[data-detail-market]");
+  if(market&&root.contains(market)){
+   event.preventDefault();event.stopPropagation();
+   const matchId=String(market.dataset.matchId),marketKey=market.dataset.detailMarket;
+   S.openMatchMarket=S.openMatchMarket||{};S.openMatchLine=S.openMatchLine||{};
+   S.openMatchMarket[matchId]=marketKey;
+   const group=detailMarketGroups(rows.find(event=>String(eventId(event))===matchId)||{}).find(item=>item.key===marketKey);
+   S.openMatchLine[matchId]=group?.lines[0]?.key||"all";
+   renderBetfanUpcoming(targetId,onlyFavorites);
+   return;
+  }
+  const line=event.target.closest("[data-detail-line]");
+  if(line&&root.contains(line)){
+   event.preventDefault();event.stopPropagation();
+   const matchId=String(line.dataset.matchId);
+   S.openMatchLine=S.openMatchLine||{};
+   S.openMatchLine[matchId]=line.dataset.detailLine;
+   renderBetfanUpcoming(targetId,onlyFavorites);
+  }
+ };
  root.querySelectorAll("[data-player-favorite-id]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.playerFavoriteId;if(S.favorites.has(key))S.favorites.delete(key);else S.favorites.add(key);localStorage.setItem("predyktor-favorite-players",JSON.stringify([...S.favorites]));renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list");}));
  root.querySelectorAll("[data-match-favorite-id]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.matchFavoriteId;if(S.favoriteMatches.has(id))S.favoriteMatches.delete(id);else S.favoriteMatches.add(id);localStorage.setItem("predyktor-favorite-matches",JSON.stringify([...S.favoriteMatches]));renderBetfanUpcoming();renderBetfanUpcoming("betfan-value-list");renderBetfanUpcoming("betfan-favorites-list",true);const count=$("betfan-favorites-count");if(count)count.textContent=S.favoriteMatches.size+" meczów";}));
 }
