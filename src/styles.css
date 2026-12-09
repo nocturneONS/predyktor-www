@@ -131,3 +131,7 @@
 .tiebreak-score{font:9px var(--mono);color:var(--muted);letter-spacing:0;vertical-align:baseline}
 @media(max-width:720px){.set-games-list{gap:6px}.tiebreak-score{font-size:7px}}
 @media(max-width:400px){.set-games-list{gap:4px}.tiebreak-score{font-size:6px}}
+
+/* Center both bookmaker odds rows as one block beside the two-row match identity. */
+.match-row .best{grid-row:1/3;align-self:center;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.match-row .odds-line{width:100%;box-sizing:border-box}
