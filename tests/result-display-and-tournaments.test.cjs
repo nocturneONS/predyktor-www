@@ -40,7 +40,7 @@ test("tie-break points are parsed only for 7-6 or 6-7 sets and shown smaller bes
   assert.match(app, /set\.tieBreak\[0\]/);
   assert.doesNotMatch(app, /set\.tieBreak\[0\].*set\.tieBreak\[1\]/);
   assert.match(app, /set-games-list/);
-  assert.match(css, /\.tiebreak-score\{font:9px/);
+  assert.match(css, /\.tiebreak-score\{font:7px/);
 });
 
 test("yesterday cards hide details and standalone tie-break tokens are consumed", () => {
