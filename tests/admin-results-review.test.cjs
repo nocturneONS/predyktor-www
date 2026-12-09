@@ -1,0 +1,34 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const admin = fs.readFileSync(path.join(root, "admin.js"), "utf8");
+const html = fs.readFileSync(path.join(root, "admin.html"), "utf8");
+
+test("admin exposes a dedicated official event result review queue", () => {
+  assert.match(html, /data-view="results"/);
+  assert.match(html, /id="view-results"/);
+  assert.match(html, /id="result-review-date"/);
+  assert.match(html, /id="result-review-status"/);
+  assert.match(admin, /async function loadEventResultsReview/);
+  assert.match(admin, /\/admin\/event-results-review\?date=/);
+});
+
+test("result review shows source candidate, score and winner before a deliberate approval", () => {
+  assert.match(admin, /candidate\.source_url/);
+  assert.match(admin, /candidate\.score_raw/);
+  assert.match(admin, /candidate\.winner_name/);
+  assert.match(admin, /input\[type="radio"\]:checked/);
+  assert.match(admin, /Zatwierdzić oficjalny wynik/);
+  assert.match(admin, /source_match_id:candidate\.source_match_id/);
+});
+
+test("records without a safe candidate remain unresolved and can be deferred or rejected", () => {
+  assert.match(admin, /Brak bezpiecznej propozycji dopasowania/);
+  assert.match(admin, /result-defer/);
+  assert.match(admin, /result-reject/);
+  assert.match(admin, /Brak propozycji — wymaga dalszego wyszukania/);
+});
