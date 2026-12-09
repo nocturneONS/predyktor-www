@@ -93,12 +93,12 @@ async function loadUserCouponData(){
  const statsBox=$("#user-coupon-stats"),historyBox=$("#user-coupon-history"),historyList=$("#user-coupon-history-list");
  if(!state.user){state.profileReady=false;state.userCoupons=[];state.userStats=null;if(statsBox)statsBox.hidden=true;if(historyBox)historyBox.hidden=true;coupon();return}
  try{
-  await userApi("/me");
+  await userApi("/me");state.profileReady=true;coupon();
   const [stats,coupons]=await Promise.all([userApi("/stats"),userApi("/coupons?limit=30")]);
   state.profileReady=true;state.userStats=stats.stats||{};state.userCoupons=Array.isArray(coupons.coupons)?coupons.coupons:[];
   if(statsBox){const x=state.userStats;statsBox.hidden=false;statsBox.innerHTML='<div class="coupon-user-stats"><b>Twoje statystyki</b><span>ROI <strong>'+Number(x.roi||0).toFixed(1)+'%</strong></span><span>Bilans <strong>'+Number(x.net_profit||0).toFixed(2)+' J</strong></span><span>Trafione typy <strong>'+Number(x.hit_legs||0)+'/'+Number(x.settled_legs||0)+'</strong></span><span>Kupony <strong>'+Number(x.won_coupons||0)+'W / '+Number(x.lost_coupons||0)+'L</strong></span></div>'}
   if(historyBox&&historyList){historyBox.hidden=false;historyList.innerHTML=state.userCoupons.length?state.userCoupons.map(c=>'<article class="coupon-history-item"><header><b>'+(c.coupon_type==='single'?'SINGLE':'AKO')+' · '+Number(c.stake).toLocaleString('pl-PL')+' J</b><span class="coupon-status '+esc(c.status)+'">'+({pending:'Oczekuje',won:'Wygrany',lost:'Przegrany',void:'Zwrot',unresolved:'Weryfikacja'}[c.status]||c.status)+'</span></header><small>'+new Date(c.placed_at).toLocaleString('pl-PL')+' · kurs '+Number(c.total_odds).toFixed(2)+'</small><div>'+((c.legs||[]).map(l=>'<p>'+esc(l.player_a)+' – '+esc(l.player_b)+'<br><small>'+esc(l.selection)+' @ '+Number(l.odds).toFixed(2)+' · '+esc(books.find(b=>b[0]===l.bookmaker)?.[1]||l.bookmaker)+' · '+esc(l.result_status)+'</small></p>').join(''))+'</div>'+(c.profit!=null?'<strong>Wynik: '+Number(c.profit).toFixed(2)+' J</strong>':'')+'</article>').join(''):'<p class="note">Nie masz jeszcze zagranych kuponów.</p>'}
- }catch(error){state.profileReady=false;couponMessage(error.message,true)}
+ }catch(error){couponMessage(error.message,true)}
  coupon();
 }
 async function placeCoupon(){
