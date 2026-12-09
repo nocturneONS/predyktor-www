@@ -32,3 +32,12 @@ test("records without a safe candidate remain unresolved and can be deferred or 
   assert.match(admin, /result-reject/);
   assert.match(admin, /Nie znaleziono propozycji — wymaga dalszego wyszukania/);
 });
+
+test("admin supports manual official TDI search and guarded result confirmation", () => {
+  assert.match(admin, /manual-result-search-button/);
+  assert.match(admin, /\/admin\/event-results-review\/.*\/search\?q=/);
+  assert.match(admin, /manual-result-winner/);
+  assert.match(admin, /manual-result-score/);
+  assert.match(admin, /manual_result:/);
+  assert.match(admin, /Zatwierdź ręcznie wybrany wynik/);
+});
