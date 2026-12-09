@@ -25,7 +25,7 @@ jobs:
           node --check src/auth.js
           node --check admin.js
       - name: Run clean frontend tests
-        run: node --test tests/clean-frontend.test.cjs tests/admin-results-review.test.cjs
+        run: node --test tests/clean-frontend.test.cjs tests/admin-results-review.test.cjs tests/result-display-and-tournaments.test.cjs
       - name: Validate referenced local assets and frontend wiring
         run: |
           python3 - <<'PY'
