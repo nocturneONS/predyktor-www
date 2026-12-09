@@ -572,7 +572,7 @@
           }catch(error){manualResults.innerHTML='<div class="empty-state">'+escapeHtml(error.message)+'</div>';manualConfirm.hidden=true;}
           finally{manualSearchButton.disabled=false;}
         });
-        [manualWinner,manualScore,manualType].forEach(input=>input?.addEventListener("input",refreshManualApproval));
+        [manualWinner,manualScore,manualType].forEach(input=>{input?.addEventListener("input",refreshManualApproval);input?.addEventListener("change",refreshManualApproval)});
         manualApprove?.addEventListener("click",async()=>{
           const selected=manualResults?.querySelector('input[type="radio"]:checked');
           const match=selected?manualMatches[Number(selected.value)]:null;
