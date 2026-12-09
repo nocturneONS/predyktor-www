@@ -62,3 +62,18 @@
 .archive-search-result b{font-size:12px;color:var(--text)}
 .archive-search-result .button{flex:0 0 auto;white-space:nowrap}
 @media(max-width:700px){.archive-search-result{align-items:flex-start;flex-direction:column}.archive-search-result .button{width:100%}}
+
+/* Official match result review */
+.result-review-filters{display:flex;align-items:end;gap:10px;min-width:min(100%,420px)}
+.result-review-filters label{min-width:160px}
+.result-candidate-list{display:grid;gap:8px}
+.result-candidate{display:flex;align-items:flex-start;gap:10px;margin:0!important;padding:12px;border:1px solid var(--line);border-radius:9px;background:#101b2c;cursor:pointer}
+.result-candidate:has(input:checked){border-color:var(--accent);background:#14243a}
+.result-candidate input{width:16px;height:16px;flex:0 0 auto;margin:3px 0 0;accent-color:var(--accent)}
+.result-candidate-main{display:grid;gap:4px;min-width:0}
+.result-candidate-main b{font-size:12px;color:var(--text)}
+.result-candidate-main small{font-size:11px;color:var(--muted)}
+.result-candidate-main strong{font-size:12px;color:#b9d8ff}
+.result-candidate-main a{font-size:11px;color:var(--accent);width:max-content}
+.result-review-card .review-actions{flex-wrap:wrap}
+@media(max-width:700px){.result-review-filters{width:100%;min-width:0;flex-direction:column;align-items:stretch}.result-review-filters label{min-width:0}.result-review-card .review-actions{justify-content:flex-start}}
