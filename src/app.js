@@ -85,10 +85,10 @@ function rankingTokenKey(value){const tokens=rankingNameFold(value).split(" ").f
 function rankingInitialParts(value){const tokens=rankingNameFold(value).split(" ").filter(Boolean);const initials=tokens.filter(token=>token.length===1);const surname=tokens.filter(token=>token.length>=2);return initials.length&&surname.length?{surname:surname.join(" "),initials:initials.join("")}:null}
 function playerDisplay(p,eventTour){const rankTour=eventTour==="WTA"?"WTA":"ATP";const key=norm(p);const aliasKey=RANKING_NAME_ALIASES.get(key)||key;let rank=state.rankings.get(rankTour+":"+key)??state.rankings.get(rankTour+":"+aliasKey)??state.rankingTokenFallback.get(rankTour+":"+rankingTokenKey(p));if(!rank){const parts=rankingInitialParts(p);if(parts){const candidates=state.rankingInitialFallback.get(rankTour+":"+parts.surname)||[];const matches=candidates.filter(item=>parts.initials.startsWith(item.initials)||item.initials.startsWith(parts.initials));const unique=[...new Map(matches.map(item=>[item.rank,item])).values()];if(unique.length===1)rank=unique[0].rank;}}return esc(p)+(rank?` <span class="player-ranking">(${rank})</span>`:"")}
 function parseMatchSetScore(raw){
- const pairs=[...String(raw||"").matchAll(/(\d+)\s*[-:]\s*(\d+)(?:\s*\(\d+\))?/g)].map(m=>[Number(m[1]),Number(m[2])]).filter(p=>p.every(Number.isFinite));
+ const pairs=[...String(raw||"").matchAll(/(\\d+)\\s*[-:]\\s*(\\d+)(?:\\s*\\(\\s*(\\d+)\\s*[-:]\\s*(\\d+)\\s*\\))?/g)].map(m=>({a:Number(m[1]),b:Number(m[2]),tbA:m[3]==null?null:Number(m[3]),tbB:m[4]==null?null:Number(m[4])})).filter(p=>[p.a,p.b].every(Number.isFinite));
  if(!pairs.length)return null;
- const wonA=pairs.filter(([a,b])=>a>b).length,wonB=pairs.filter(([a,b])=>b>a).length;
- return {a:{sets:wonA,games:pairs.map(p=>p[0])},b:{sets:wonB,games:pairs.map(p=>p[1])}};
+ const wonA=pairs.filter(p=>p.a>p.b).length,wonB=pairs.filter(p=>p.b>p.a).length;
+ return {a:{sets:wonA,games:pairs.map(p=>({games:p.a,tieBreak:(p.a===7&&p.b===6||p.a===6&&p.b===7)&&p.tbA!=null?[p.tbA,p.tbB]:null}))},b:{sets:wonB,games:pairs.map(p=>({games:p.b,tieBreak:(p.a===7&&p.b===6||p.a===6&&p.b===7)&&p.tbA!=null?[p.tbB,p.tbA]:null}))}};
 }
 function card(e){
  let key=eid(e),[a,b]=players(e),d=date(e),x=best(e,"a"),y=best(e,"b"),open=state.expanded.has(key),model=predictionFor(e),drop=state.segment==="drops"?dropConsensus(e):null;
@@ -99,7 +99,7 @@ function card(e){
  const isFinished=!!result&&!!winnerSide;
  const matchFavorite=state.favorites.has(norm(a))&&state.favorites.has(norm(b));
  const parsedScore=isFinished?parseMatchSetScore(result.score_raw):null;
- const scoreLine=(side)=>{const s=parsedScore?.[side];return '<div class="score-line"><b class="sets-won">'+(isFinished&&parsedScore?s.sets:"")+'</b><span class="set-games">'+(isFinished&&parsedScore?s.games.join("  "):"")+'</span></div>'};
+ const scoreLine=(side)=>{const s=parsedScore?.[side];const sets=s?.games?.map(set=>'<span class="set-cell"><span class="set-games">'+set.games+'</span>'+(set.tieBreak?'<small class="tiebreak-score">('+set.tieBreak[0]+'-'+set.tieBreak[1]+')</small>':'')+'</span>').join("");return '<div class="score-line"><b class="sets-won">'+(isFinished&&parsedScore?s.sets:"")+'</b><span class="set-games-list">'+(isFinished&&parsedScore?sets:"")+'</span></div>'};
  const playerMarkup=(player,side)=>'<div class="player '+(winnerSide===side?'winner':winnerSide?'loser':'')+'"><span>'+playerDisplay(player,tour(e))+'</span></div>';
  const oddsLine=(q)=>'<div class="odds-line"><span>'+ (q.value?.toFixed(2)||"—") +'</span><small>'+esc(q.name||"Kurs")+'</small></div>';
  const statusLabel=isFinished?"Zakończony":fmt(d);
