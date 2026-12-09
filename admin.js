@@ -510,8 +510,8 @@
           '<div class="review-meta">ID wydarzenia: '+escapeHtml(r.event_id)+' · status meczu: '+escapeHtml(r.event_status||"scheduled")+'</div></div>'+
           '<span class="pill '+(actionable?'warning':'')+'">'+escapeHtml(reviewStatus)+'</span></div>'+
           '<div class="review-meta">Powód: '+escapeHtml(reasonLabels[review.reason]||review.reason||"Brak jednoznacznego dopasowania")+' · źródło: '+escapeHtml(review.source||r.tour)+'</div>'+
-          (candidateCards?'<div class="result-candidate-list">'+candidateCards+'</div>':'<div class="empty-state">Brak bezpiecznej propozycji dopasowania. Rekord pozostaje nierozliczony — nie wybieramy wyniku na podstawie samego podobieństwa daty.</div>')+
-          (actionable?'<label class="remember-provider-aliases"><input type="checkbox" class="remember-provider-aliases-check" checked> Zapamiętaj aliasy zawodników i turnieju dla dostawcy wyników</label><div class="review-actions"><button class="button secondary result-defer">Odłóż</button><button class="button secondary result-reject">Odrzuć propozycje</button><button class="button primary result-approve" '+'disabled'+'>Zatwierdź wybrany wynik</button></div>':
+          (candidateCards?'<div class="result-candidate-list">'+candidateCards+'</div>':'<div class="empty-state">Brak automatycznej propozycji. Możesz ręcznie wyszukać oficjalny rekord TDI poniżej.</div>')+
+          (actionable?'<section class="manual-result-search"><div class="manual-result-search-head"><b>Ręczne wyszukiwanie w oficjalnym TDI</b><small>Wyszukiwanie po nazwisku i dokładnej dacie meczu. Otwórz rekord źródłowy, zweryfikuj przeciwników i wynik.</small></div><div class="manual-result-search-controls"><input class="manual-result-query" type="search" placeholder="Nazwisko zawodnika, np. Hoole"><button class="button secondary manual-result-search-button">Szukaj w TDI</button></div><div class="manual-result-search-results"></div><div class="manual-result-confirm" hidden><label>Zwycięzca<select class="manual-result-winner"><option value="">Wybierz zwycięzcę…</option><option value="A">'+escapeHtml(r.player_a)+'</option><option value="B">'+escapeHtml(r.player_b)+'</option></select></label><label>Wynik setów<input class="manual-result-score" type="text" placeholder="np. 3-6 7-5 6-4"></label><label>Typ wyniku<select class="manual-result-type"><option value="regular">Regularny</option><option value="walkover">Walkower</option><option value="retirement">Krecz</option></select></label><button class="button primary manual-result-approve" disabled>Zatwierdź ręcznie wybrany wynik</button></div></section><label class="remember-provider-aliases"><input type="checkbox" class="remember-provider-aliases-check" checked> Zapamiętaj aliasy zawodników i turnieju dla dostawcy wyników</label><div class="review-actions"><button class="button secondary result-defer">Odłóż</button><button class="button secondary result-reject">Odrzuć propozycje</button><button class="button primary result-approve" '+'disabled'+'>Zatwierdź wybrany wynik</button></div>':
             '<div class="review-meta">'+(review.decision_note?escapeHtml(review.decision_note):"Decyzja: "+escapeHtml(reviewStatus))+'</div>')+
           '</article>';
       }).join(""):'<div class="empty-state">Brak rekordów dla wybranej daty i statusu.</div>';
@@ -544,6 +544,50 @@
             toast("Wynik zatwierdzony. Zapisano aliasy dostawcy: "+(approval.aliases_saved??0)+".");
             await loadEventResultsReview();await loadOverview();
           }catch(e){toast(e.message,true);approve.disabled=false;}
+        });
+        const manualQuery=card.querySelector(".manual-result-query");
+        const manualSearchButton=card.querySelector(".manual-result-search-button");
+        const manualResults=card.querySelector(".manual-result-search-results");
+        const manualConfirm=card.querySelector(".manual-result-confirm");
+        const manualWinner=card.querySelector(".manual-result-winner");
+        const manualScore=card.querySelector(".manual-result-score");
+        const manualType=card.querySelector(".manual-result-type");
+        const manualApprove=card.querySelector(".manual-result-approve");
+        let manualMatches=[];
+        const refreshManualApproval=()=>{
+          const selected=manualResults?.querySelector('input[name="manual-result-'+card.dataset.resultEvent+'"]:checked');
+          if(manualApprove)manualApprove.disabled=!(selected&&manualWinner?.value&&(manualType?.value!=="regular"||/^\\d{1,2}-\\d{1,2}(?:\\s+\\d{1,2}-\\d{1,2}){1,4}$/.test(manualScore?.value.trim()||"")));
+        };
+        manualSearchButton?.addEventListener("click",async()=>{
+          const query=manualQuery?.value.trim()||"";
+          if(query.length<2){toast("Wpisz co najmniej 2 znaki nazwiska.",true);return;}
+          manualSearchButton.disabled=true;manualResults.innerHTML='<div class="empty-state">Przeszukiwanie oficjalnego indeksu TDI…</div>';
+          try{
+            const data=await api("/admin/event-results-review/"+encodeURIComponent(card.dataset.resultEvent)+"/search?q="+encodeURIComponent(query));
+            manualMatches=data.results||[];
+            manualResults.innerHTML=manualMatches.length?manualMatches.map((match,index)=>'<label class="manual-result-match"><input type="radio" name="manual-result-'+escapeHtml(card.dataset.resultEvent)+'" value="'+index+'"><span><b>'+escapeHtml(match.source_label)+'</b><small>'+escapeHtml(match.match_date)+' · TDI</small></span><a href="'+escapeHtml(match.source_url)+'" target="_blank" rel="noopener noreferrer">Otwórz rekord</a></label>').join(""):'<div class="empty-state">Brak rekordów TDI dla tego nazwiska i daty. Spróbuj drugiego nazwiska.</div>';
+            manualConfirm.hidden=!manualMatches.length;
+            manualResults.querySelectorAll('input[type="radio"]').forEach(radio=>radio.addEventListener("change",refreshManualApproval));
+            refreshManualApproval();
+          }catch(error){manualResults.innerHTML='<div class="empty-state">'+escapeHtml(error.message)+'</div>';manualConfirm.hidden=true;}
+          finally{manualSearchButton.disabled=false;}
+        });
+        [manualWinner,manualScore,manualType].forEach(input=>input?.addEventListener("input",refreshManualApproval));
+        manualApprove?.addEventListener("click",async()=>{
+          const selected=manualResults?.querySelector('input[type="radio"]:checked');
+          const match=selected?manualMatches[Number(selected.value)]:null;
+          if(!match||!manualWinner.value)return;
+          const score=manualScore.value.trim(),type=manualType.value;
+          if(type==="regular"&&!/^\\d{1,2}-\\d{1,2}(?:\\s+\\d{1,2}-\\d{1,2}){1,4}$/.test(score)){toast("Podaj wynik setów, np. 3-6 7-5 6-4.",true);return;}
+          if(!window.confirm("Ręcznie zatwierdzić rekord TDI? Sprawdź wcześniej zawodników i wynik w oficjalnym źródle."))return;
+          manualApprove.disabled=true;
+          try{
+            const approval=await api("/admin/event-results-review/"+encodeURIComponent(card.dataset.resultEvent)+"/decision",{
+              method:"POST",body:JSON.stringify({action:"approve",manual_result:{...match,winner_side:manualWinner.value,score_raw:score,result_type:type}})
+            });
+            toast("Ręcznie zatwierdzono wynik z TDI. Zapisano wynik: "+(approval.result?.score_raw||type)+".");
+            await loadEventResultsReview();await loadOverview();
+          }catch(error){toast(error.message,true);manualApprove.disabled=false;}
         });
         for(const [selector,action,question] of [
           [".result-defer","defer","Odłożyć ten rekord do późniejszej weryfikacji?"],
