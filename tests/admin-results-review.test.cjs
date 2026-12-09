@@ -30,5 +30,5 @@ test("records without a safe candidate remain unresolved and can be deferred or 
   assert.match(admin, /Brak bezpiecznej propozycji dopasowania/);
   assert.match(admin, /result-defer/);
   assert.match(admin, /result-reject/);
-  assert.match(admin, /Brak propozycji — wymaga dalszego wyszukania/);
+  assert.match(admin, /Nie znaleziono propozycji — wymaga dalszego wyszukania/);
 });
