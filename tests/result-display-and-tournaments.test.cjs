@@ -16,12 +16,15 @@ test("tournament headers ignore generic tour labels and map known event names", 
   assert.match(app, /calendarId&&calendarName\?"calendar:"/);
 });
 
-test("settled matches bold the winner and highlight only the winner's odds", () => {
-  assert.match(app, /winnerSide=result\?\.winner_side/);
-  assert.match(app, /playerMarkup\(a,"A"\)/);
-  assert.match(app, /is-winner/);
+test("match rows use favorite, time/status, players, score and normal odds columns", () => {
+  assert.match(app, /winnerSide=result/);
+  assert.match(app, /data-fav-match/);
+  assert.match(app, /Zakończony/);
+  assert.match(app, /match-score/);
+  assert.match(css, /grid-template-columns:25px 92px/);
+  assert.match(css, /\.match-score/);
   assert.match(css, /\.player\.winner/);
   assert.match(css, /\.player\.loser/);
-  assert.match(css, /\.best div\.is-winner/);
-  assert.match(css, /\.event-result/);
+  assert.doesNotMatch(app, /is-winner/);
+  assert.doesNotMatch(app, /event-result/);
 });
