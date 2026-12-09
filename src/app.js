@@ -85,13 +85,21 @@ function rankingTokenKey(value){const tokens=rankingNameFold(value).split(" ").f
 function rankingInitialParts(value){const tokens=rankingNameFold(value).split(" ").filter(Boolean);const initials=tokens.filter(token=>token.length===1);const surname=tokens.filter(token=>token.length>=2);return initials.length&&surname.length?{surname:surname.join(" "),initials:initials.join("")}:null}
 function playerDisplay(p,eventTour){const rankTour=eventTour==="WTA"?"WTA":"ATP";const key=norm(p);const aliasKey=RANKING_NAME_ALIASES.get(key)||key;let rank=state.rankings.get(rankTour+":"+key)??state.rankings.get(rankTour+":"+aliasKey)??state.rankingTokenFallback.get(rankTour+":"+rankingTokenKey(p));if(!rank){const parts=rankingInitialParts(p);if(parts){const candidates=state.rankingInitialFallback.get(rankTour+":"+parts.surname)||[];const matches=candidates.filter(item=>parts.initials.startsWith(item.initials)||item.initials.startsWith(parts.initials));const unique=[...new Map(matches.map(item=>[item.rank,item])).values()];if(unique.length===1)rank=unique[0].rank;}}return esc(p)+(rank?` <span class="player-ranking">(${rank})</span>`:"")}
 function parseMatchSetScore(raw){
- const pairs=[...String(raw||"").matchAll(/(\d+)\s*[-:]\s*(\d+)(?:\s*\(\s*(\d+)\s*[-:]\s*(\d+)\s*\))?/g)].map(m=>({a:Number(m[1]),b:Number(m[2]),tbA:m[3]==null?null:Number(m[3]),tbB:m[4]==null?null:Number(m[4])})).filter(p=>[p.a,p.b].every(Number.isFinite));
- if(!pairs.length)return null;
- const wonA=pairs.filter(p=>p.a>p.b).length,wonB=pairs.filter(p=>p.b>p.a).length;
- return {a:{sets:wonA,games:pairs.map(p=>({games:p.a,tieBreak:(p.a===7&&p.b===6||p.a===6&&p.b===7)&&p.tbA!=null?[p.tbA,p.tbB]:null}))},b:{sets:wonB,games:pairs.map(p=>({games:p.b,tieBreak:(p.a===7&&p.b===6||p.a===6&&p.b===7)&&p.tbA!=null?[p.tbB,p.tbA]:null}))}};
+ const matches=[...String(raw||"").matchAll(/(\d+)\s*[-:]\s*(\d+)(?:\s*\(\s*(\d+)\s*[-:]\s*(\d+)\s*\))?/g)];
+ const pairs=[];
+ for(let i=0;i<matches.length;i++){
+  const m=matches[i],pair={a:Number(m[1]),b:Number(m[2]),tbA:m[3]==null?null:Number(m[3]),tbB:m[4]==null?null:Number(m[4])};
+  const isTieBreakSet=(pair.a===7&&pair.b===6)||(pair.a===6&&pair.b===7);
+  if(isTieBreakSet&&pair.tbA==null&&matches[i+1]){pair.tbA=Number(matches[i+1][1]);pair.tbB=Number(matches[i+1][2]);i++;}
+  pairs.push(pair);
+ }
+ const valid=pairs.filter(p=>Number.isFinite(p.a)&&Number.isFinite(p.b));
+ if(!valid.length)return null;
+ const wonA=valid.filter(p=>p.a>p.b).length,wonB=valid.filter(p=>p.b>p.a).length;
+ return {a:{sets:wonA,games:valid.map(p=>({games:p.a,tieBreak:((p.a===7&&p.b===6)||(p.a===6&&p.b===7))&&p.tbA!=null?[p.tbA,p.tbB]:null}))},b:{sets:wonB,games:valid.map(p=>({games:p.b,tieBreak:((p.a===7&&p.b===6)||(p.a===6&&p.b===7))&&p.tbA!=null?[p.tbB,p.tbA]:null}))}};
 }
 function card(e){
- let key=eid(e),[a,b]=players(e),d=date(e),x=best(e,"a"),y=best(e,"b"),open=state.expanded.has(key),model=predictionFor(e),drop=state.segment==="drops"?dropConsensus(e):null;
+ let key=eid(e),[a,b]=players(e),d=date(e),x=best(e,"a"),y=best(e,"b"),canExpand=state.day!==-1,open=canExpand&&state.expanded.has(key),model=predictionFor(e),drop=state.segment==="drops"?dropConsensus(e):null;
  const picks=state.segment==="types"?strategyMarkup(model):"";
  const dropMarkup=drop?'<div class="drop-consensus"><b>SPADEK POTWIERDZONY</b><span>'+drop.count+'/'+drop.total+' bukmacherów · '+esc(drop.strongest.name)+'</span><strong>−'+Math.abs(drop.strongest.percent).toFixed(2)+'%</strong><small>'+drop.strongest.opening.toFixed(2)+' → '+drop.strongest.current.toFixed(2)+'</small></div>':"";
  const result=e.metadata?.result;
@@ -103,7 +111,7 @@ function card(e){
  const playerMarkup=(player,side)=>'<div class="player '+(winnerSide===side?'winner':winnerSide?'loser':'')+'"><span>'+playerDisplay(player,tour(e))+'</span></div>';
  const oddsLine=(q)=>'<div class="odds-line"><span>'+ (q.value?.toFixed(2)||"—") +'</span><small>'+esc(q.name||"Kurs")+'</small></div>';
  const statusLabel=isFinished?"Zakończony":fmt(d);
- return `<article class="match-card"><div class="match-row"><button class="match-favorite ${matchFavorite?"fav":""}" data-fav-match="${esc(a)}|${esc(b)}" aria-label="Dodaj mecz do ulubionych">${matchFavorite?"★":"☆"}</button><div class="time-cell"><span class="time ${isFinished?"finished":""}">${esc(statusLabel)}</span><button class="expand" data-expand="${esc(key)}" aria-label="Pokaż szczegóły">${open?"⌃":"⌄"}</button></div><div class="players">${playerMarkup(a,"A")}${playerMarkup(b,"B")}</div><div class="match-score">${scoreLine("a")}${scoreLine("b")}</div><div class="best">${oddsLine(x)}${oddsLine(y)}</div></div>${picks}${dropMarkup}${open?detail(e,model):""}</article>`;
+ return `<article class="match-card"><div class="match-row"><button class="match-favorite ${matchFavorite?"fav":""}" data-fav-match="${esc(a)}|${esc(b)}" aria-label="Dodaj mecz do ulubionych">${matchFavorite?"★":"☆"}</button><div class="time-cell"><span class="time ${isFinished?"finished":""}">${esc(statusLabel)}</span>${canExpand?'<button class="expand" data-expand="'+esc(key)+'" aria-label="Pokaż szczegóły">'+(open?"⌃":"⌄")+'</button>':""}</div><div class="players">${playerMarkup(a,"A")}${playerMarkup(b,"B")}</div><div class="match-score">${scoreLine("a")}${scoreLine("b")}</div><div class="best">${oddsLine(x)}${oddsLine(y)}</div></div>${picks}${dropMarkup}${open?detail(e,model):""}</article>`;
 }
 function detail(e,model){let [a,b]=players(e),pa=Number(model?.model_probability_a),pb=Number(model?.model_probability_b),valid=Number.isFinite(pa)&&Number.isFinite(pb)&&pa>=0&&pb>=0&&(pa+pb)>0,pctA=valid?pa/(pa+pb)*100:null,pctB=valid?100-pctA:null;let rows=books.map(([k,n,img])=>{let q=quote(e,k);return `<tr><th><span class="book"><img src="${img}" alt="">${n}</span></th><td>${odd(e,a,q.a,k,"a")}</td><td>${odd(e,b,q.b,k,"b")}</td></tr>`}).join("");return `<section class="details"><div class="prediction-bar-wrap"><div class="prediction-label"><span>PROGNOZA MODELU</span><b>${valid?pctA.toFixed(0)+"%  /  "+pctB.toFixed(0)+"%":"Brak prognozy"}</b></div>${valid?`<div class="prediction-bar" role="img" aria-label="Prognoza: ${pctA.toFixed(0)} procent dla ${esc(a)}, ${pctB.toFixed(0)} procent dla ${esc(b)}"><span style="width:${pctA}%"></span><span style="width:${pctB}%"></span></div><div class="prediction-players"><span>${esc(a)}</span><span>${esc(b)}</span></div>`:""}</div><div class="panel-title">KURSY · ZWYCIĘZCA MECZU</div><table class="odds-table"><thead><tr><th>Bukmacher</th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${rows}</tbody></table></section>`}
 function odd(e,p,v,k,s){if(!v)return"—";let picked=state.coupon.some(x=>x.event===eid(e)&&x.side===s&&x.provider===k);return `<button class="odd ${picked?"picked":""}" data-pick="${esc(eid(e))}" data-player="${esc(p)}" data-price="${v}" data-provider="${k}" data-side="${s}">${v.toFixed(2)}</button>`}
