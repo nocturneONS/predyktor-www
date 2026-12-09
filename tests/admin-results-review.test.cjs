@@ -41,3 +41,8 @@ test("admin supports manual official TDI search and guarded result confirmation"
   assert.match(admin, /manual_result:/);
   assert.match(admin, /Zatwierdź ręcznie wybrany wynik/);
 });
+
+test("manual score is explicitly entered in canonical PREDYKTOR A-B order", () => {
+  assert.match(admin, /Wynik setów \(A–B\)/);
+  assert.match(admin, /Wpisz wynik w kolejności zawodników PREDYKTORA/);
+});
