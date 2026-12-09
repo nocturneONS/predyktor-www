@@ -135,7 +135,7 @@ async function load(){
 
   // The catalogue is the source of truth. Render it immediately, independent
   // of optional live-odds and static prediction requests.
-  const cataloguePromise = fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/odds/catalogue", {
+  const cataloguePromise = fetch("https://predyktor-public-api.psz3ola4.workers.dev/odds/catalogue", {
     cache: "default", headers: { accept: "application/json" }
   }).then(async response => {
     if (!response.ok) throw new Error("HTTP " + response.status);
