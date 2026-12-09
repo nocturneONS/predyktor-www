@@ -39,3 +39,40 @@
 .drop-consensus>strong{color:var(--red);font:700 12px var(--mono)}
 .drop-consensus>small{font-family:var(--mono)}
 @media(max-width:720px){.strategy-picks-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.strategy-pick{min-height:118px;padding:10px}.strategy-pick>b{font-size:11px}}
+
+
+/* User coupons: stake, irreversible placement, personal results and public leaderboard. */
+#right-coupon .coupon-stake-label{display:block;margin:14px 0 5px;color:var(--muted);font-size:11px;font-weight:700}
+#right-coupon #coupon-stake{width:100%;min-height:36px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:600 13px "IBM Plex Sans",sans-serif}
+#right-coupon #coupon-summary{display:grid;gap:7px;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+#right-coupon #coupon-summary>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+#right-coupon #coupon-summary b{color:var(--text);font-family:"IBM Plex Mono",monospace;font-size:12px}
+#right-coupon #place-coupon{width:100%;min-height:39px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:800;cursor:pointer}
+#right-coupon #place-coupon:disabled{opacity:.45;cursor:not-allowed}
+#right-coupon .coupon-item{position:relative;display:grid;gap:4px;padding:10px 27px 10px 10px;margin:7px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+#right-coupon .coupon-item>button{position:absolute;right:7px;top:7px;width:22px;height:22px;border:0;border-radius:5px;background:transparent;color:var(--muted);cursor:pointer}
+#right-coupon .coupon-item>b{font-size:12px;color:var(--text)}
+#right-coupon .coupon-item>small{font-size:10px;color:var(--muted)}
+#right-coupon #coupon-message{min-height:24px;line-height:1.45}
+#right-coupon #coupon-message.is-error{color:#e06b76}
+#right-coupon #user-coupon-stats{margin:13px 0;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+#right-coupon .coupon-user-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#right-coupon .coupon-user-stats>b{grid-column:1/-1;font-size:12px}
+#right-coupon .coupon-user-stats>span{display:grid;gap:3px;color:var(--muted);font-size:10px}
+#right-coupon .coupon-user-stats strong{color:var(--text);font:700 12px "IBM Plex Mono",monospace}
+#right-coupon #user-coupon-history{margin:12px 0;color:var(--text);font-size:12px}
+#right-coupon #user-coupon-history summary{padding:9px 0;cursor:pointer;font-weight:700}
+#right-coupon .coupon-history-item{padding:9px 0;border-top:1px solid var(--line)}
+#right-coupon .coupon-history-item header{display:flex;justify-content:space-between;gap:6px;font-size:11px}
+#right-coupon .coupon-history-item small{color:var(--muted);font-size:10px}
+#right-coupon .coupon-history-item p{margin:7px 0;font-size:11px}
+#right-coupon .coupon-status{font-size:10px;color:var(--muted)}
+#right-coupon .coupon-status.won{color:#35a879}
+#right-coupon .coupon-status.lost{color:#d66b75}
+#right-coupon #show-leaderboard,#right-coupon #close-leaderboard{width:100%;margin-top:12px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-size:11px;font-weight:700;cursor:pointer}
+#right-coupon #leaderboard-panel{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#right-coupon #leaderboard-panel .panel-title{display:flex;justify-content:space-between;align-items:center}
+#right-coupon #close-leaderboard{width:auto;margin:0;padding:5px 8px}
+#right-coupon .leaderboard-row{display:grid;grid-template-columns:1fr auto;gap:4px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}
+#right-coupon .leaderboard-row>strong{font-family:"IBM Plex Mono",monospace;color:#35a879}
+#right-coupon .leaderboard-row>small{grid-column:1/-1;color:var(--muted);font-size:10px}
