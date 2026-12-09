@@ -27,7 +27,7 @@ test("result review shows source candidate, score and winner before a deliberate
 });
 
 test("records without a safe candidate remain unresolved and can be deferred or rejected", () => {
-  assert.match(admin, /Brak bezpiecznej propozycji dopasowania/);
+  assert.match(admin, /Brak automatycznej propozycji/);
   assert.match(admin, /result-defer/);
   assert.match(admin, /result-reject/);
   assert.match(admin, /Nie znaleziono propozycji — wymaga dalszego wyszukania/);
