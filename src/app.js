@@ -75,7 +75,7 @@ function coupon(){
   const totalOdds=state.coupon.reduce((total,x)=>total*Number(x.price),1),stakeValue=state.couponStake||1;
   if(summary)summary.innerHTML='<div><span>'+state.coupon.length+' '+(state.coupon.length===1?'typ · SINGLE':'typy · AKO')+'</span><b>Kurs łączny '+totalOdds.toFixed(2)+'</b></div><div><span>Potencjalna wypłata</span><b>'+ (stakeValue*totalOdds).toFixed(2)+' J</b></div>';
  }
- if(place)place.disabled=!state.coupon.length||!state.user;
+ if(place){place.disabled=!state.coupon.length;place.textContent=state.user?"Zagraj kupon":"Zaloguj się i zagraj"}
 }
 const USER_API="https://predyktor-user-api.psz3ola4.workers.dev";
 function couponMessage(text,isError=false){const node=$("#coupon-message");if(node){node.textContent=text;node.classList.toggle("is-error",isError)}}
