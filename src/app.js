@@ -66,17 +66,18 @@ function coupon(){
  const root=$("#coupon-items"),controls=$("#coupon-controls"),summary=$("#coupon-summary"),stake=$("#coupon-stake"),place=$("#place-coupon");
  const couponCount=$("#coupon-count");if(couponCount)couponCount.textContent=state.coupon.length;
  if(!root)return;
+ const clear=$("#clear-coupon");if(clear)clear.disabled=Boolean(state.couponRequestKey);
  if(stake)state.couponStake=Number(stake.value)||state.couponStake||1;
  if(!state.coupon.length){
   root.className="coupon-empty";root.textContent="Wybierz kurs w szczegółach meczu, aby zbudować kupon.";
   if(controls)controls.hidden=true;
  }else{
   root.className="";if(controls)controls.hidden=false;
-  root.innerHTML=state.coupon.map(x=>'<div class="coupon-item"><button type="button" data-remove="'+esc(x.key)+'" aria-label="Usuń typ">×</button><b>'+esc(x.player)+'</b><small>'+esc(x.book)+' · '+Number(x.price).toFixed(2)+'</small></div>').join("");
+  root.innerHTML=state.coupon.map(x=>'<div class="coupon-item"><button type="button" data-remove="'+esc(x.key)+'" aria-label="Usuń typ" '+(state.couponRequestKey?"disabled":"")+'>×</button><b>'+esc(x.player)+'</b><small>'+esc(x.book)+' · '+Number(x.price).toFixed(2)+'</small></div>').join("");
   const totalOdds=state.coupon.reduce((total,x)=>total*Number(x.price),1),stakeValue=state.couponStake||1;
   if(summary)summary.innerHTML='<div><span>'+state.coupon.length+' '+(state.coupon.length===1?'typ · SINGLE':'typy · AKO')+'</span><b>Kurs łączny '+totalOdds.toFixed(2)+'</b></div><div><span>Potencjalna wypłata</span><b>'+ (stakeValue*totalOdds).toFixed(2)+' J</b></div>';
  }
- if(place){place.disabled=!state.coupon.length;place.textContent=state.user?"Zagraj kupon":"Zaloguj się i zagraj"}
+ if(place){place.disabled=!state.coupon.length;place.textContent=state.couponRequestKey?"Ponów zatwierdzenie":state.user?"Zagraj kupon":"Zaloguj się i zagraj"}
 }
 const USER_API="https://predyktor-user-api.psz3ola4.workers.dev";
 function couponMessage(text,isError=false){const node=$("#coupon-message");if(node){node.textContent=text;node.classList.toggle("is-error",isError)}}
@@ -85,7 +86,7 @@ async function userApi(path,options={}){
  if(!session?.access_token)throw new Error("Zaloguj się, aby korzystać z kuponów.");
  const response=await fetch(USER_API+path,{...options,headers:{accept:"application/json","content-type":"application/json",...(options.headers||{}),authorization:"Bearer "+session.access_token},cache:"no-store"});
  const payload=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(payload.message||"Nie udało się wykonać operacji.");
+ if(!response.ok){const error=new Error(payload.message||"Nie udało się wykonać operacji.");error.status=response.status;throw error;}
  return payload;
 }
 async function loadUserCouponData(){
@@ -104,7 +105,7 @@ async function placeCoupon(){
  if(!state.user){couponMessage("Zaloguj się, aby nieodwracalnie zatwierdzić kupon.");$("#auth-open-button")?.click();return}
  const button=$("#place-coupon");if(button)button.disabled=true;
  try{
-  const requestKey=state.couponRequestKey||(state.couponRequestKey=crypto.randomUUID());localStorage.setItem("predyktor-coupon-request-key",requestKey);
+  const requestKey=state.couponRequestKey||(state.couponRequestKey=crypto.randomUUID());localStorage.setItem("predyktor-coupon-request-key",requestKey);coupon();
   const result=await userApi("/coupons",{method:"POST",body:JSON.stringify({
    request_key:requestKey,coupon_type:state.coupon.length===1?"single":"ako",stake:state.couponStake||1,
    legs:state.coupon.map(x=>({event_id:x.event,selection_side:String(x.side).toUpperCase(),odds:Number(x.price),bookmaker:x.book}))
@@ -112,7 +113,7 @@ async function placeCoupon(){
   state.coupon=[];state.couponRequestKey=null;localStorage.setItem("predyktor-coupon","[]");localStorage.removeItem("predyktor-coupon-request-key");coupon();
   couponMessage("Kupon został nieodwracalnie zagrany. Identyfikator: "+result.coupon.coupon_id);
   await loadUserCouponData();
- }catch(error){couponMessage(error.message,true);if(button)button.disabled=false}
+ }catch(error){if([400,401,403,409].includes(error.status)){state.couponRequestKey=null;localStorage.removeItem("predyktor-coupon-request-key")}couponMessage(error.message,true);if(button)button.disabled=false;coupon()}
 }
 async function loadLeaderboard(){
  const panel=$("#leaderboard-panel"),list=$("#leaderboard-list");if(!panel||!list)return;
@@ -246,6 +247,6 @@ const flagPicker=$("#flag-picker"),flagButton=$("#flag-picker-button"),flagMenu=
 Array.from(document.querySelectorAll("[data-tour]")).forEach(b=>b.onclick=()=>{Array.from(document.querySelectorAll("[data-tour]")).forEach(x=>x.classList.toggle("active",x===b));state.tour=b.dataset.tour;render()});Array.from(document.querySelectorAll("[data-segment]")).forEach(b=>b.onclick=()=>{Array.from(document.querySelectorAll("[data-segment]")).forEach(x=>x.classList.toggle("active",x===b));state.segment=b.dataset.segment;render()});
 Array.from(document.querySelectorAll("[data-sport]")).forEach(b=>b.onclick=()=>{Array.from(document.querySelectorAll("[data-sport]")).forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.sport==="TENNIS"){render()}else{$("#load-state").className="status";$("#load-state").textContent="Źródło danych tej dyscypliny nie jest jeszcze podłączone.";$("#match-list").innerHTML='<div class="empty">Aktywny katalog: tenis.</div>'}});
 
-$("#load-more").onclick=()=>{state.limit+=30;render()};$("#match-list").onclick=e=>{let b=e.target.closest("[data-expand]");if(b){let k=b.dataset.expand;state.expanded.has(k)?state.expanded.delete(k):state.expanded.add(k);render();return}b=e.target.closest("[data-fav]");if(b){let k=norm(b.dataset.fav);state.favorites.has(k)?state.favorites.delete(k):state.favorites.add(k);localStorage.setItem("predyktor-favs",JSON.stringify([...state.favorites]));render();return}b=e.target.closest("[data-pick]");if(b){let x={key:b.dataset.pick+"|"+b.dataset.side+"|"+b.dataset.provider,event:b.dataset.pick,player:b.dataset.player,price:+b.dataset.price,provider:b.dataset.provider,book:books.find(x=>x[0]===b.dataset.provider)?.[1]||b.dataset.provider,side:b.dataset.side};let i=state.coupon.findIndex(x=>x.event===b.dataset.pick);if(i>=0&&state.coupon[i].key===x.key)state.coupon.splice(i,1);else if(i>=0)state.coupon[i]=x;else state.coupon.push(x);localStorage.setItem("predyktor-coupon",JSON.stringify(state.coupon));coupon();render()}};
+$("#load-more").onclick=()=>{state.limit+=30;render()};$("#match-list").onclick=e=>{let b=e.target.closest("[data-expand]");if(b){let k=b.dataset.expand;state.expanded.has(k)?state.expanded.delete(k):state.expanded.add(k);render();return}b=e.target.closest("[data-fav]");if(b){let k=norm(b.dataset.fav);state.favorites.has(k)?state.favorites.delete(k):state.favorites.add(k);localStorage.setItem("predyktor-favs",JSON.stringify([...state.favorites]));render();return}b=e.target.closest("[data-pick]");if(b){if(state.couponRequestKey){couponMessage("Kupon ma nierozstrzygnięte potwierdzenie. Ponów zatwierdzenie przed zmianą typów.",true);return}let x={key:b.dataset.pick+"|"+b.dataset.side+"|"+b.dataset.provider,event:b.dataset.pick,player:b.dataset.player,price:+b.dataset.price,provider:b.dataset.provider,book:books.find(x=>x[0]===b.dataset.provider)?.[1]||b.dataset.provider,side:b.dataset.side};let i=state.coupon.findIndex(x=>x.event===b.dataset.pick);if(i>=0&&state.coupon[i].key===x.key)state.coupon.splice(i,1);else if(i>=0)state.coupon[i]=x;else state.coupon.push(x);localStorage.setItem("predyktor-coupon",JSON.stringify(state.coupon));coupon();render()}};
 $("#coupon-items").onclick=e=>{let b=e.target.closest("[data-remove]");if(b){state.coupon=state.coupon.filter(x=>x.key!==b.dataset.remove);localStorage.setItem("predyktor-coupon",JSON.stringify(state.coupon));coupon()}};$("#clear-coupon").onclick=()=>{state.coupon=[];state.couponRequestKey=null;localStorage.setItem("predyktor-coupon","[]");localStorage.removeItem("predyktor-coupon-request-key");coupon()};$("#coupon-stake").onchange=e=>{state.couponStake=Number(e.target.value)||1;coupon()};$("#place-coupon").onclick=placeCoupon;$("#show-leaderboard").onclick=loadLeaderboard;$("#close-leaderboard").onclick=()=>{$("#leaderboard-panel").hidden=true};window.addEventListener("predyktor:auth",event=>{state.user=event.detail?.user||null;coupon();loadUserCouponData()});coupon();load();setInterval(()=>{if(state.day===0)render()},30000);
 })();
