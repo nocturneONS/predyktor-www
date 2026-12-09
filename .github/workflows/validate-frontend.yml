@@ -2,7 +2,7 @@ name: Validate PREDYKTOR clean frontend
 
 on:
   pull_request:
-    paths: ["index.html", "src/**", "assets/**", "tests/**", ".github/workflows/validate-frontend.yml"]
+    paths: ["index.html", "src/**", "assets/**", "tests/**", "admin.html", "admin.js", "admin.css", ".github/workflows/validate-frontend.yml"]
   push:
     branches: [main]
     paths: ["index.html", "src/**", "assets/**", "tests/**", ".github/workflows/validate-frontend.yml"]
@@ -23,6 +23,7 @@ jobs:
           node --check src/api.js
           node --check src/app.js
           node --check src/auth.js
+          node --check admin.js
       - name: Run clean frontend tests
         run: node --test tests/clean-frontend.test.cjs
       - name: Validate referenced local assets and frontend wiring
