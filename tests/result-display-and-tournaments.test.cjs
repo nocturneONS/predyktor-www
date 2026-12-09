@@ -11,6 +11,8 @@ test("tournament headers ignore generic tour labels and map known event names", 
   assert.match(app, /TOURNAMENT_NAME_ALIASES/);
   assert.match(app, /\["kjobenhavn open","Copenhagen Challenger"\]/);
   assert.match(app, /\["bangkok open 3","Nonthaburi Challenger"\]/);
+  assert.match(app, /\["nonthaburi 3 challenger","Nonthaburi Challenger"\]/);
+  assert.match(app, /\["atp challenger kopenhaga","Copenhagen Challenger"\]/);
   assert.match(app, /calendarId&&calendarName\?"calendar:"/);
 });
 
