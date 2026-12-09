@@ -76,3 +76,7 @@
 #right-coupon .leaderboard-row{display:grid;grid-template-columns:1fr auto;gap:4px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}
 #right-coupon .leaderboard-row>strong{font-family:"IBM Plex Mono",monospace;color:#35a879}
 #right-coupon .leaderboard-row>small{grid-column:1/-1;color:var(--muted);font-size:10px}
+
+
+/* Official final result attached to the canonical event. */
+.event-result{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 2px;padding:8px 11px;border-left:3px solid var(--accent,#16a085);border-radius:5px;background:rgba(22,160,133,.08);font-size:12px}.event-result span{font-size:10px;font-weight:700;letter-spacing:.06em;opacity:.72}.event-result b{font-weight:700}.event-result strong{margin-left:auto;font-variant-numeric:tabular-nums}
