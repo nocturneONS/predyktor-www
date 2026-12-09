@@ -225,7 +225,7 @@
   function foldedPlayerTokens(value) {
     return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"")
       .toLowerCase().replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u")
-      .replace(/[^a-z0-9]+/g," ").trim().split(/\\s+/).filter(Boolean);
+      .replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean);
   }
   function abbreviatedPlayerMatch(observed, canonical) {
     const o=foldedPlayerTokens(observed), c=foldedPlayerTokens(canonical);
@@ -556,7 +556,7 @@
         let manualMatches=[];
         const refreshManualApproval=()=>{
           const selected=manualResults?.querySelector('input[name="manual-result-'+card.dataset.resultEvent+'"]:checked');
-          if(manualApprove)manualApprove.disabled=!(selected&&manualWinner?.value&&(manualType?.value!=="regular"||/^\\d{1,2}-\\d{1,2}(?:\\s+\\d{1,2}-\\d{1,2}){1,4}$/.test(manualScore?.value.trim()||"")));
+          if(manualApprove)manualApprove.disabled=!(selected&&manualWinner?.value&&(manualType?.value!=="regular"||/^\d{1,2}-\d{1,2}(?:\s+\d{1,2}-\d{1,2}){1,4}$/.test(manualScore?.value.trim()||"")));
         };
         manualSearchButton?.addEventListener("click",async()=>{
           const query=manualQuery?.value.trim()||"";
@@ -578,7 +578,7 @@
           const match=selected?manualMatches[Number(selected.value)]:null;
           if(!match||!manualWinner.value)return;
           const score=manualScore.value.trim(),type=manualType.value;
-          if(type==="regular"&&!/^\\d{1,2}-\\d{1,2}(?:\\s+\\d{1,2}-\\d{1,2}){1,4}$/.test(score)){toast("Podaj wynik setów, np. 3-6 7-5 6-4.",true);return;}
+          if(type==="regular"&&!/^\d{1,2}-\d{1,2}(?:\s+\d{1,2}-\d{1,2}){1,4}$/.test(score)){toast("Podaj wynik setów, np. 3-6 7-5 6-4.",true);return;}
           if(!window.confirm("Ręcznie zatwierdzić rekord TDI? Sprawdź wcześniej zawodników i wynik w oficjalnym źródle."))return;
           manualApprove.disabled=true;
           try{
