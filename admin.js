@@ -538,10 +538,10 @@
               const canonicalTournament=r.tournament_name||r.competition_label;
               if(candidate.tournament&&canonicalTournament)aliases.push({alias_type:"tournament",alias_value:candidate.tournament,canonical_value:canonicalTournament});
             }
-            await api("/admin/event-results-review/"+encodeURIComponent(card.dataset.resultEvent)+"/decision",{
+            const approval=await api("/admin/event-results-review/"+encodeURIComponent(card.dataset.resultEvent)+"/decision",{
               method:"POST",body:JSON.stringify({action:"approve",source_match_id:candidate.source_match_id,aliases})
             });
-            toast("Wynik zatwierdzony. Zapisano aliasy dostawcy: "+(aliases.length||0)+".");
+            toast("Wynik zatwierdzony. Zapisano aliasy dostawcy: "+(approval.aliases_saved??0)+".");
             await loadEventResultsReview();await loadOverview();
           }catch(e){toast(e.message,true);approve.disabled=false;}
         });
