@@ -30,3 +30,12 @@ test("match rows show two player-aligned rows with set count and per-set games",
   assert.match(css, /\.player\.loser/);
   assert.doesNotMatch(app, /is-winner|event-result/);
 });
+
+test("tie-break points are parsed only for 7-6 or 6-7 sets and shown smaller beside that set", () => {
+  assert.match(app, /tbA/);
+  assert.match(app, /tbB/);
+  assert.match(app, /p\.a===7&&p\.b===6\|\|p\.a===6&&p\.b===7/);
+  assert.match(app, /tiebreak-score/);
+  assert.match(app, /set-games-list/);
+  assert.match(css, /\.tiebreak-score\{font:9px/);
+});
