@@ -1,6 +1,6 @@
 "use strict";
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const state={events:[],predictions:[],stats:null,rankings:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),limit:30};
+const state={events:[],predictions:[],stats:null,rankings:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),couponStake:1,user:null,userCoupons:[],userStats:null,limit:30};
 const books=[["sts","STS","assets/sts.webp"],["efortuna","eFortuna","assets/fortuna.webp"],["betclic","Betclic","assets/betclic.webp"],["lvbet","LV BET","assets/lvbet.webp"],["superbet","Superbet","assets/superbet.webp"]];
 const norm=x=>String(x??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const players=e=>Array.isArray(e.participants)&&e.participants.length?e.participants.slice(0,2):[e.player_a||e.home_player||e.team1,e.player_b||e.away_player||e.team2].filter(Boolean);
@@ -62,7 +62,66 @@ function playerDisplay(p,eventTour){const rankTour=eventTour==="WTA"?"WTA":"ATP"
 function card(e){let key=eid(e),[a,b]=players(e),d=date(e),x=best(e,"a"),y=best(e,"b"),open=state.expanded.has(key),model=predictionFor(e),drop=state.segment==="drops"?dropConsensus(e):null;const picks=state.segment==="types"?strategyMarkup(model):"";const dropMarkup=drop?'<div class="drop-consensus"><b>SPADEK POTWIERDZONY</b><span>'+drop.count+'/'+drop.total+' bukmacherów · '+esc(drop.strongest.name)+'</span><strong>−'+Math.abs(drop.strongest.percent).toFixed(2)+'%</strong><small>'+drop.strongest.opening.toFixed(2)+' → '+drop.strongest.current.toFixed(2)+'</small></div>':"";return `<article class="match-card"><div class="match-row"><div class="time">${fmt(d)}</div><div class="players">${[a,b].map(p=>`<div class="player"><span>${playerDisplay(p,tour(e))}</span><button class="${state.favorites.has(norm(p))?"fav":""}" data-fav="${esc(p)}">${state.favorites.has(norm(p))?"★":"☆"}</button></div>`).join("")}</div><div class="best"><div>${x.value?.toFixed(2)||"—"}<small>${x.name||"Kurs 1"}</small></div><div>${y.value?.toFixed(2)||"—"}<small>${y.name||"Kurs 2"}</small></div></div><button class="expand" data-expand="${esc(key)}">${open?"⌃":"⌄"}</button></div>${picks}${dropMarkup}${open?detail(e,model):""}</article>`}
 function detail(e,model){let [a,b]=players(e),pa=Number(model?.model_probability_a),pb=Number(model?.model_probability_b),valid=Number.isFinite(pa)&&Number.isFinite(pb)&&pa>=0&&pb>=0&&(pa+pb)>0,pctA=valid?pa/(pa+pb)*100:null,pctB=valid?100-pctA:null;let rows=books.map(([k,n,img])=>{let q=quote(e,k);return `<tr><th><span class="book"><img src="${img}" alt="">${n}</span></th><td>${odd(e,a,q.a,k,"a")}</td><td>${odd(e,b,q.b,k,"b")}</td></tr>`}).join("");return `<section class="details"><div class="prediction-bar-wrap"><div class="prediction-label"><span>PROGNOZA MODELU</span><b>${valid?pctA.toFixed(0)+"%  /  "+pctB.toFixed(0)+"%":"Brak prognozy"}</b></div>${valid?`<div class="prediction-bar" role="img" aria-label="Prognoza: ${pctA.toFixed(0)} procent dla ${esc(a)}, ${pctB.toFixed(0)} procent dla ${esc(b)}"><span style="width:${pctA}%"></span><span style="width:${pctB}%"></span></div><div class="prediction-players"><span>${esc(a)}</span><span>${esc(b)}</span></div>`:""}</div><div class="panel-title">KURSY · ZWYCIĘZCA MECZU</div><table class="odds-table"><thead><tr><th>Bukmacher</th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${rows}</tbody></table></section>`}
 function odd(e,p,v,k,s){if(!v)return"—";let picked=state.coupon.some(x=>x.event===eid(e)&&x.side===s&&x.provider===k);return `<button class="odd ${picked?"picked":""}" data-pick="${esc(eid(e))}" data-player="${esc(p)}" data-price="${v}" data-provider="${k}" data-side="${s}">${v.toFixed(2)}</button>`}
-function coupon(){let root=$("#coupon-items");const couponCount=$("#coupon-count");if(couponCount)couponCount.textContent=state.coupon.length;if(!root)return;if(!state.coupon.length){root.className="coupon-empty";root.textContent="Wybierz kurs w szczegółach meczu, aby dodać go do kuponu.";return}root.className="";root.innerHTML=state.coupon.map(x=>`<div class="coupon-item"><button data-remove="${esc(x.key)}">×</button><b>${esc(x.player)}</b><small>${esc(x.book)} · ${x.price.toFixed(2)}</small></div>`).join("")}
+function coupon(){
+ const root=$("#coupon-items"),controls=$("#coupon-controls"),summary=$("#coupon-summary"),stake=$("#coupon-stake"),place=$("#place-coupon");
+ if(!root)return;
+ if(stake)state.couponStake=Number(stake.value)||state.couponStake||1;
+ if(!state.coupon.length){
+  root.className="coupon-empty";root.textContent="Wybierz kurs w szczegółach meczu, aby zbudować kupon.";
+  if(controls)controls.hidden=true;
+ }else{
+  root.className="";if(controls)controls.hidden=false;
+  root.innerHTML=state.coupon.map(x=>'<div class="coupon-item"><button type="button" data-remove="'+esc(x.key)+'" aria-label="Usuń typ">×</button><b>'+esc(x.player)+'</b><small>'+esc(x.book)+' · '+Number(x.price).toFixed(2)+'</small></div>').join("");
+  const totalOdds=state.coupon.reduce((total,x)=>total*Number(x.price),1),stakeValue=state.couponStake||1;
+  if(summary)summary.innerHTML='<div><span>'+state.coupon.length+' '+(state.coupon.length===1?'typ · SINGLE':'typy · AKO')+'</span><b>Kurs łączny '+totalOdds.toFixed(2)+'</b></div><div><span>Potencjalna wypłata</span><b>'+ (stakeValue*totalOdds).toFixed(2)+' J</b></div>';
+ }
+ if(place)place.disabled=!state.coupon.length||!state.user;
+}
+const USER_API="https://predyktor-user-api.psz3ola4.workers.dev";
+function couponMessage(text,isError=false){const node=$("#coupon-message");if(node){node.textContent=text;node.classList.toggle("is-error",isError)}}
+async function userApi(path,options={}){
+ const session=await window.PredyktorAuth?.getSession?.();
+ if(!session?.access_token)throw new Error("Zaloguj się, aby korzystać z kuponów.");
+ const response=await fetch(USER_API+path,{...options,headers:{accept:"application/json","content-type":"application/json",...(options.headers||{}),authorization:"Bearer "+session.access_token},cache:"no-store"});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.message||"Nie udało się wykonać operacji.");
+ return payload;
+}
+async function loadUserCouponData(){
+ const statsBox=$("#user-coupon-stats"),historyBox=$("#user-coupon-history"),historyList=$("#user-coupon-history-list");
+ if(!state.user){state.userCoupons=[];state.userStats=null;if(statsBox)statsBox.hidden=true;if(historyBox)historyBox.hidden=true;coupon();return}
+ try{
+  const [stats,coupons]=await Promise.all([userApi("/stats"),userApi("/coupons?limit=30")]);
+  state.userStats=stats.stats||{};state.userCoupons=Array.isArray(coupons.coupons)?coupons.coupons:[];
+  if(statsBox){const x=state.userStats;statsBox.hidden=false;statsBox.innerHTML='<div class="coupon-user-stats"><b>Twoje statystyki</b><span>ROI <strong>'+Number(x.roi||0).toFixed(1)+'%</strong></span><span>Bilans <strong>'+Number(x.net_profit||0).toFixed(2)+' J</strong></span><span>Trafione typy <strong>'+Number(x.hit_legs||0)+'/'+Number(x.settled_legs||0)+'</strong></span><span>Kupony <strong>'+Number(x.won_coupons||0)+'W / '+Number(x.lost_coupons||0)+'L</strong></span></div>'}
+  if(historyBox&&historyList){historyBox.hidden=false;historyList.innerHTML=state.userCoupons.length?state.userCoupons.map(c=>'<article class="coupon-history-item"><header><b>'+(c.coupon_type==='single'?'SINGLE':'AKO')+' · '+Number(c.stake).toLocaleString('pl-PL')+' J</b><span class="coupon-status '+esc(c.status)+'">'+({pending:'Oczekuje',won:'Wygrany',lost:'Przegrany',void:'Zwrot',unresolved:'Weryfikacja'}[c.status]||c.status)+'</span></header><small>'+new Date(c.placed_at).toLocaleString('pl-PL')+' · kurs '+Number(c.total_odds).toFixed(2)+'</small><div>'+((c.legs||[]).map(l=>'<p>'+esc(l.player_a)+' – '+esc(l.player_b)+'<br><small>'+esc(l.selection)+' @ '+Number(l.odds).toFixed(2)+' · '+esc(l.result_status)+'</small></p>').join(''))+'</div>'+(c.profit!=null?'<strong>Wynik: '+Number(c.profit).toFixed(2)+' J</strong>':'')+'</article>').join(''):'<p class="note">Nie masz jeszcze zagranych kuponów.</p>'}
+ }catch(error){couponMessage(error.message,true)}
+ coupon();
+}
+async function placeCoupon(){
+ if(!state.coupon.length)return;
+ if(!state.user){couponMessage("Zaloguj się, aby nieodwracalnie zatwierdzić kupon.");$("#auth-open-button")?.click();return}
+ const button=$("#place-coupon");if(button)button.disabled=true;
+ try{
+  const requestKey=crypto.randomUUID();
+  const result=await userApi("/coupons",{method:"POST",body:JSON.stringify({
+   request_key:requestKey,coupon_type:state.coupon.length===1?"single":"ako",stake:state.couponStake||1,
+   legs:state.coupon.map(x=>({event_id:x.event,selection_side:String(x.side).toUpperCase(),odds:Number(x.price),bookmaker:x.book}))
+  })});
+  state.coupon=[];localStorage.setItem("predyktor-coupon","[]");coupon();
+  couponMessage("Kupon został nieodwracalnie zagrany. Identyfikator: "+result.coupon.coupon_id);
+  await loadUserCouponData();
+ }catch(error){couponMessage(error.message,true);if(button)button.disabled=false}
+}
+async function loadLeaderboard(){
+ const panel=$("#leaderboard-panel"),list=$("#leaderboard-list");if(!panel||!list)return;
+ panel.hidden=false;list.innerHTML='<p class="note">Ładowanie rankingu…</p>';
+ try{
+  const response=await fetch(USER_API+"/leaderboard?limit=50",{cache:"no-store"});
+  const data=await response.json();if(!response.ok)throw new Error(data.message||"Ranking niedostępny");
+  list.innerHTML=(data.leaderboard||[]).length?data.leaderboard.map(row=>'<article class="leaderboard-row"><b>#'+row.rank+' '+esc(row.display_name)+'</b><strong>'+Number(row.roi).toFixed(1)+'% ROI</strong><small>'+Number(row.hit_legs)+'/'+Number(row.settled_legs)+' trafionych typów · '+Number(row.settled_coupons)+' rozliczonych kuponów</small><small>Bilans '+Number(row.net_profit).toFixed(2)+' J</small></article>').join(''):'<p class="note">Ranking pojawi się po rozliczeniu pierwszych kuponów.</p>';
+ }catch(error){list.textContent=error.message}
+}
 async function load(){
   const setError = message => {
     $("#load-state").className = "status error";
@@ -186,6 +245,6 @@ const flagPicker=$("#flag-picker"),flagButton=$("#flag-picker-button"),flagMenu=
 Array.from(document.querySelectorAll("[data-tour]")).forEach(b=>b.onclick=()=>{Array.from(document.querySelectorAll("[data-tour]")).forEach(x=>x.classList.toggle("active",x===b));state.tour=b.dataset.tour;render()});Array.from(document.querySelectorAll("[data-segment]")).forEach(b=>b.onclick=()=>{Array.from(document.querySelectorAll("[data-segment]")).forEach(x=>x.classList.toggle("active",x===b));state.segment=b.dataset.segment;render()});
 Array.from(document.querySelectorAll("[data-sport]")).forEach(b=>b.onclick=()=>{Array.from(document.querySelectorAll("[data-sport]")).forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.sport==="TENNIS"){render()}else{$("#load-state").className="status";$("#load-state").textContent="Źródło danych tej dyscypliny nie jest jeszcze podłączone.";$("#match-list").innerHTML='<div class="empty">Aktywny katalog: tenis.</div>'}});
 
-$("#load-more").onclick=()=>{state.limit+=30;render()};$("#match-list").onclick=e=>{let b=e.target.closest("[data-expand]");if(b){let k=b.dataset.expand;state.expanded.has(k)?state.expanded.delete(k):state.expanded.add(k);render();return}b=e.target.closest("[data-fav]");if(b){let k=norm(b.dataset.fav);state.favorites.has(k)?state.favorites.delete(k):state.favorites.add(k);localStorage.setItem("predyktor-favs",JSON.stringify([...state.favorites]));render();return}b=e.target.closest("[data-pick]");if(b){let x={key:b.dataset.pick+"|"+b.dataset.side+"|"+b.dataset.provider,event:b.dataset.pick,player:b.dataset.player,price:+b.dataset.price,provider:b.dataset.provider,book:books.find(x=>x[0]===b.dataset.provider)?.[1]||b.dataset.provider,side:b.dataset.side};let i=state.coupon.findIndex(x=>x.key===b.dataset.pick+"|"+b.dataset.side+"|"+b.dataset.provider);i>=0?state.coupon.splice(i,1):state.coupon.push(x);localStorage.setItem("predyktor-coupon",JSON.stringify(state.coupon));coupon();render()}};
-$("#coupon-items").onclick=e=>{let b=e.target.closest("[data-remove]");if(b){state.coupon=state.coupon.filter(x=>x.key!==b.dataset.remove);localStorage.setItem("predyktor-coupon",JSON.stringify(state.coupon));coupon()}};$("#clear-coupon").onclick=()=>{state.coupon=[];localStorage.setItem("predyktor-coupon","[]");coupon()};coupon();load();setInterval(()=>{if(state.day===0)render()},30000);
+$("#load-more").onclick=()=>{state.limit+=30;render()};$("#match-list").onclick=e=>{let b=e.target.closest("[data-expand]");if(b){let k=b.dataset.expand;state.expanded.has(k)?state.expanded.delete(k):state.expanded.add(k);render();return}b=e.target.closest("[data-fav]");if(b){let k=norm(b.dataset.fav);state.favorites.has(k)?state.favorites.delete(k):state.favorites.add(k);localStorage.setItem("predyktor-favs",JSON.stringify([...state.favorites]));render();return}b=e.target.closest("[data-pick]");if(b){let x={key:b.dataset.pick+"|"+b.dataset.side+"|"+b.dataset.provider,event:b.dataset.pick,player:b.dataset.player,price:+b.dataset.price,provider:b.dataset.provider,book:books.find(x=>x[0]===b.dataset.provider)?.[1]||b.dataset.provider,side:b.dataset.side};let i=state.coupon.findIndex(x=>x.event===b.dataset.pick);if(i>=0&&state.coupon[i].key===x.key)state.coupon.splice(i,1);else if(i>=0)state.coupon[i]=x;else state.coupon.push(x);localStorage.setItem("predyktor-coupon",JSON.stringify(state.coupon));coupon();render()}};
+$("#coupon-items").onclick=e=>{let b=e.target.closest("[data-remove]");if(b){state.coupon=state.coupon.filter(x=>x.key!==b.dataset.remove);localStorage.setItem("predyktor-coupon",JSON.stringify(state.coupon));coupon()}};$("#clear-coupon").onclick=()=>{state.coupon=[];localStorage.setItem("predyktor-coupon","[]");coupon()};$("#coupon-stake").onchange=e=>{state.couponStake=Number(e.target.value)||1;coupon()};$("#place-coupon").onclick=placeCoupon;$("#show-leaderboard").onclick=loadLeaderboard;$("#close-leaderboard").onclick=()=>{$("#leaderboard-panel").hidden=true};window.addEventListener("predyktor:auth",event=>{state.user=event.detail?.user||null;coupon();loadUserCouponData()});coupon();load();setInterval(()=>{if(state.day===0)render()},30000);
 })();
