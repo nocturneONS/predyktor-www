@@ -107,7 +107,7 @@ function card(e){
  const isFinished=!!result&&!!winnerSide;
  const matchFavorite=state.favorites.has(norm(a))&&state.favorites.has(norm(b));
  const parsedScore=isFinished?parseMatchSetScore(result.score_raw):null;
- const scoreLine=(side)=>{const s=parsedScore?.[side];const sets=s?.games?.map(set=>'<span class="set-cell"><span class="set-games">'+set.games+'</span>'+(set.tieBreak?'<small class="tiebreak-score">('+set.tieBreak[0]+'-'+set.tieBreak[1]+')</small>':'')+'</span>').join("");return '<div class="score-line"><b class="sets-won">'+(isFinished&&parsedScore?s.sets:"")+'</b><span class="set-games-list">'+(isFinished&&parsedScore?sets:"")+'</span></div>'};
+ const scoreLine=(side)=>{const s=parsedScore?.[side];const sets=s?.games?.map(set=>'<span class="set-cell"><span class="set-games">'+set.games+'</span>'+(set.tieBreak?'<small class="tiebreak-score">'+set.tieBreak[0]+'</small>':'')+'</span>').join("");return '<div class="score-line"><b class="sets-won">'+(isFinished&&parsedScore?s.sets:"")+'</b><span class="set-games-list">'+(isFinished&&parsedScore?sets:"")+'</span></div>'};
  const playerMarkup=(player,side)=>'<div class="player '+(winnerSide===side?'winner':winnerSide?'loser':'')+'"><span>'+playerDisplay(player,tour(e))+'</span></div>';
  const oddsLine=(q)=>'<div class="odds-line"><span>'+ (q.value?.toFixed(2)||"—") +'</span><small>'+esc(q.name||"Kurs")+'</small></div>';
  const statusLabel=isFinished?"Zakończony":fmt(d);
