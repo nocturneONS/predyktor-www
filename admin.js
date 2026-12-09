@@ -505,7 +505,7 @@
           '<span class="pill '+(actionable?'warning':'')+'">'+escapeHtml(reviewStatus)+'</span></div>'+
           '<div class="review-meta">Powód: '+escapeHtml(reasonLabels[review.reason]||review.reason||"Brak jednoznacznego dopasowania")+' · źródło: '+escapeHtml(review.source||r.tour)+'</div>'+
           (candidateCards?'<div class="result-candidate-list">'+candidateCards+'</div>':'<div class="empty-state">Brak bezpiecznej propozycji dopasowania. Rekord pozostaje nierozliczony — nie wybieramy wyniku na podstawie samego podobieństwa daty.</div>')+
-          (actionable?'<div class="review-actions"><button class="button secondary result-defer">Odłóż</button><button class="button secondary result-reject">Odrzuć propozycje</button><button class="button primary result-approve" '+(candidates.length?'':'disabled')+'>Zatwierdź wybrany wynik</button></div>':
+          (actionable?'<div class="review-actions"><button class="button secondary result-defer">Odłóż</button><button class="button secondary result-reject">Odrzuć propozycje</button><button class="button primary result-approve" '+'disabled'+'>Zatwierdź wybrany wynik</button></div>':
             '<div class="review-meta">'+(review.decision_note?escapeHtml(review.decision_note):"Decyzja: "+escapeHtml(reviewStatus))+'</div>')+
           '</article>';
       }).join(""):'<div class="empty-state">Brak rekordów dla wybranej daty i statusu.</div>';
