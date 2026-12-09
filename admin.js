@@ -10,7 +10,7 @@
   const state = { session: null, overview: null };
   const labels = {
     overview: "Przegląd", players: "Zawodnicy", events: "Dopasowanie meczów",
-    fixtures: "Nierozpoznane mecze", csv: "Dopasowanie archiwum", picks: "Historia typów", rankings: "Zatwierdzanie rankingu"
+    fixtures: "Nierozpoznane mecze", results: "Dopasowanie wyników", csv: "Dopasowanie archiwum", picks: "Historia typów", rankings: "Zatwierdzanie rankingu"
   };
   function toast(message, error=false) {
     const node=$("global-message"); node.textContent=message; node.hidden=false;
@@ -34,6 +34,7 @@
     if(name==="players") loadIdentity();
     if(name==="events") loadEvents();
     if(name==="fixtures") loadEventMatchReviews();
+    if(name==="results") loadEventResultsReview();
     if(name==="csv") loadArchiveReviews();
     if(name==="picks") loadZeusHistory();
     if(name==="rankings") loadRankingReviews();
@@ -460,6 +461,93 @@
     }catch(error){host.innerHTML='<div class="review-meta">'+escapeHtml(error.message)+'</div>';}
   }
 
+  function yesterdayWarsawISO() {
+    const now=new Date();
+    const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
+    const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+    const local=new Date(Date.UTC(Number(values.year),Number(values.month)-1,Number(values.day)-1));
+    return local.toISOString().slice(0,10);
+  }
+  async function loadEventResultsReview() {
+    const host=$("result-review-list");
+    if(!host)return;
+    const dateInput=$("result-review-date");
+    if(dateInput&&!dateInput.value)dateInput.value=yesterdayWarsawISO();
+    host.innerHTML='<div class="empty-state">Ładowanie rekordów bez wyniku…</div>';
+    try{
+      const date=dateInput?.value||yesterdayWarsawISO();
+      const status=$("result-review-status")?.value||"pending";
+      const data=await api("/admin/event-results-review?date="+encodeURIComponent(date)+"&status="+encodeURIComponent(status));
+      const rows=data.reviews||[];
+      const pending=rows.filter(r=>(r.review?.status||"pending")==="pending").length;
+      $("result-review-count").textContent=String(pending);
+      $("result-review-summary").textContent="Data: "+new Date(date+"T12:00:00").toLocaleDateString("pl-PL")+" · rekordy: "+rows.length+" · oczekujące: "+pending;
+      host.innerHTML=rows.length?rows.map(r=>{
+        const review=r.review||{};
+        const candidates=Array.isArray(review.candidates)?review.candidates:[];
+        const candidateCards=candidates.map((candidate,index)=>{
+          const winner=candidate.winner_name||((candidate.winner_side==="A")?r.player_a:r.player_b);
+          return '<label class="result-candidate" data-candidate-index="'+index+'">'+
+            '<input type="radio" name="result-candidate-'+escapeHtml(r.event_id)+'" value="'+index+'" '+(index===0?'':'')+'>'+
+            '<span class="result-candidate-main"><b>'+escapeHtml(candidate.player_a||r.player_a)+' — '+escapeHtml(candidate.player_b||r.player_b)+'</b>'+
+            '<small>'+escapeHtml(candidate.tournament||"Turniej nieznany")+' · '+escapeHtml(candidate.match_date||"data nieznana")+' · źródło: '+escapeHtml(candidate.source||"oficjalne")+'</small>'+
+            '<strong>'+escapeHtml(candidate.score_raw||"wynik niepodany")+' · zwycięzca: '+escapeHtml(winner||"nieustalony")+'</strong>'+
+            (candidate.source_url?'<a href="'+escapeHtml(candidate.source_url)+'" target="_blank" rel="noopener noreferrer">Otwórz oficjalny rekord</a>':'')+
+            '</span></label>';
+        }).join("");
+        const reasonLabels={multiple_candidates:"Więcej niż jeden pasujący wynik",no_candidate:"Nie znaleziono propozycji — wymaga dalszego wyszukania",source_unavailable:"Źródło wyników było niedostępne"};
+        const reviewStatus=review.status||"pending";
+        const actionable=reviewStatus==="pending"||reviewStatus==="deferred";
+        return '<article class="review-card result-review-card" data-result-event="'+escapeHtml(r.event_id)+'">'+
+          '<div class="review-top"><div><div class="review-title">'+escapeHtml(r.player_a)+' — '+escapeHtml(r.player_b)+'</div>'+
+          '<div class="review-meta">'+escapeHtml(r.tour)+' · '+escapeHtml(r.tournament_name||r.competition_label||"Turniej nieznany")+' · '+new Date(r.scheduled_at).toLocaleString("pl-PL")+'</div>'+
+          '<div class="review-meta">ID wydarzenia: '+escapeHtml(r.event_id)+' · status meczu: '+escapeHtml(r.event_status||"scheduled")+'</div></div>'+
+          '<span class="pill '+(actionable?'warning':'')+'">'+escapeHtml(reviewStatus)+'</span></div>'+
+          '<div class="review-meta">Powód: '+escapeHtml(reasonLabels[review.reason]||review.reason||"Brak jednoznacznego dopasowania")+' · źródło: '+escapeHtml(review.source||r.tour)+'</div>'+
+          (candidateCards?'<div class="result-candidate-list">'+candidateCards+'</div>':'<div class="empty-state">Brak bezpiecznej propozycji dopasowania. Rekord pozostaje nierozliczony — nie wybieramy wyniku na podstawie samego podobieństwa daty.</div>')+
+          (actionable?'<div class="review-actions"><button class="button secondary result-defer">Odłóż</button><button class="button secondary result-reject">Odrzuć propozycje</button><button class="button primary result-approve" '+(candidates.length?'':'disabled')+'>Zatwierdź wybrany wynik</button></div>':
+            '<div class="review-meta">'+(review.decision_note?escapeHtml(review.decision_note):"Decyzja: "+escapeHtml(reviewStatus))+'</div>')+
+          '</article>';
+      }).join(""):'<div class="empty-state">Brak rekordów dla wybranej daty i statusu.</div>';
+      host.querySelectorAll(".result-review-card").forEach(card=>{
+        const radios=[...card.querySelectorAll('input[type="radio"]')];
+        const approve=card.querySelector(".result-approve");
+        radios.forEach(radio=>radio.addEventListener("change",()=>{if(approve)approve.disabled=false;}));
+        approve?.addEventListener("click",async()=>{
+          const selected=card.querySelector('input[type="radio"]:checked');
+          if(!selected)return;
+          const candidate=rows.find(item=>item.event_id===card.dataset.resultEvent)?.review?.candidates?.[Number(selected.value)];
+          if(!candidate)return;
+          if(!window.confirm("Zatwierdzić oficjalny wynik "+candidate.score_raw+"? Mecz otrzyma status finished i wynik pojawi się w katalogu WWW."))return;
+          approve.disabled=true;
+          try{
+            await api("/admin/event-results-review/"+encodeURIComponent(card.dataset.resultEvent)+"/decision",{
+              method:"POST",body:JSON.stringify({action:"approve",source_match_id:candidate.source_match_id})
+            });
+            toast("Wynik zatwierdzony i zapisany w katalogu meczów.");
+            await loadEventResultsReview();await loadOverview();
+          }catch(e){toast(e.message,true);approve.disabled=false;}
+        });
+        for(const [selector,action,question] of [
+          [".result-defer","defer","Odłożyć ten rekord do późniejszej weryfikacji?"],
+          [".result-reject","reject","Odrzucić obecne propozycje? Rekord pozostanie bez wyniku."]
+        ]){
+          card.querySelector(selector)?.addEventListener("click",async event=>{
+            if(!window.confirm(question))return;
+            const button=event.currentTarget;button.disabled=true;
+            try{
+              await api("/admin/event-results-review/"+encodeURIComponent(card.dataset.resultEvent)+"/decision",{
+                method:"POST",body:JSON.stringify({action})
+              });
+              toast(action==="defer"?"Rekord odłożony.":"Propozycje odrzucone.");
+              await loadEventResultsReview();
+            }catch(e){toast(e.message,true);button.disabled=false;}
+          });
+        }
+      });
+    }catch(e){host.innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>';}
+  }
+
   async function loadArchiveReviews() {
     const host=$("archive-review-list");
     host.innerHTML='<div class="empty-state">Ładowanie kolejki…</div>';
@@ -615,10 +703,12 @@
     }catch(e){toast("Nie udało się opublikować danych: "+e.message,true);}
     finally{button.disabled=false;button.textContent=previousLabel;}
   });
-  $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="csv")await loadArchiveReviews();if(active==="picks")await loadZeusHistory();if(active==="rankings")await loadRankingReviews();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
+  $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="results")await loadEventResultsReview();if(active==="csv")await loadArchiveReviews();if(active==="picks")await loadZeusHistory();if(active==="rankings")await loadRankingReviews();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
   document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
   $("identity-status").addEventListener("change",loadIdentity);
   $("fixture-review-status").addEventListener("change",loadEventMatchReviews);
+  $("result-review-status")?.addEventListener("change",loadEventResultsReview);
+  $("result-review-date")?.addEventListener("change",loadEventResultsReview);
   if($("archive-review-status")) $("archive-review-status").addEventListener("change",loadArchiveReviews);
   if($("ranking-review-status")) $("ranking-review-status").addEventListener("change",loadRankingReviews);
 
