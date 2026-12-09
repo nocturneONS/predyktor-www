@@ -490,7 +490,7 @@
           const sourceA=candidate.player_a||r.player_a;
           const sourceB=candidate.player_b||r.player_b;
           const optionsA='<option value="A">'+escapeHtml(r.player_a)+'</option><option value="B">'+escapeHtml(r.player_b)+'</option>';
-          const optionsB='<option value="A">'+escapeHtml(r.player_a)+'</option><option value="B">'+escapeHtml(r.player_b)+'</option>';
+          const optionsB='<option value="B">'+escapeHtml(r.player_b)+'</option><option value="A">'+escapeHtml(r.player_a)+'</option>';
           return '<div class="result-candidate" data-candidate-index="'+index+'">'+
             '<label class="result-candidate-pick"><input type="radio" name="result-candidate-'+escapeHtml(r.event_id)+'" value="'+index+'">'+
             '<span class="result-candidate-main"><b>'+escapeHtml(sourceA)+' — '+escapeHtml(sourceB)+'</b>'+
