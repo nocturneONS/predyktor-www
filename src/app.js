@@ -13,20 +13,22 @@ function quote(e,k){const o=e.bookmakers||{};let q=o[k]||o[k.toUpperCase()];if(!
 function best(e,s){let out={};for(const [k,n] of books){const v=quote(e,k)[s];if(v&&(!out.value||v>out.value))out={value:v,name:n}}return out}
 function cleanTournamentName(value){return String(value??"").replace(/\s*\(\s*oglądaj na żywo!?\s*\)\s*/ig,"").replace(/\s+/g," ").replace(/\s+-\s+korty\s+(twarde|ziemne|trawiaste).*$/i,"").trim()}
 const TOURNAMENT_NAME_ALIASES=new Map([
- ["kjobenhavn open","Copenhagen Challenger"],["copenhagen","Copenhagen Challenger"],["copenhagen challenger","Copenhagen Challenger"],
- ["bangkok open 3","Nonthaburi Challenger"],["nonthaburi","Nonthaburi Challenger"],["nonthaburi challenger","Nonthaburi Challenger"],
- ["monastir open 3","Monastir Challenger"],["monastir","Monastir Challenger"],["monastir challenger","Monastir Challenger"],
- ["la paz open","La Paz Challenger"],["la paz","La Paz Challenger"],["la paz challenger","La Paz Challenger"],
- ["corcovado tennis open","Rio de Janeiro Challenger"],["rio de janeiro","Rio de Janeiro Challenger"],["rio de janeiro challenger","Rio de Janeiro Challenger"],
- ["trnava","Trnava Challenger"],["empire trnava open 2","Trnava Challenger"]
+ ["kjobenhavn open","Copenhagen Challenger"],["copenhagen","Copenhagen Challenger"],["copenhagen challenger","Copenhagen Challenger"],["m atp chall copenhagen singiel","Copenhagen Challenger"],["atp chall copenhagen","Copenhagen Challenger"],
+ ["bangkok open 3","Nonthaburi Challenger"],["nonthaburi","Nonthaburi Challenger"],["nonthaburi challenger","Nonthaburi Challenger"],["m atp chall nonthaburi singiel","Nonthaburi Challenger"],
+ ["monastir open 3","Monastir Challenger"],["monastir","Monastir Challenger"],["monastir challenger","Monastir Challenger"],["m atp chall monastir singiel","Monastir Challenger"],
+ ["la paz open","La Paz Challenger"],["la paz","La Paz Challenger"],["la paz challenger","La Paz Challenger"],["m atp chall la paz singiel","La Paz Challenger"],
+ ["corcovado tennis open","Rio de Janeiro Challenger"],["rio de janeiro","Rio de Janeiro Challenger"],["rio de janeiro challenger","Rio de Janeiro Challenger"],["m atp chall rio de janeiro singiel","Rio de Janeiro Challenger"],
+ ["trnava","Trnava Challenger"],["empire trnava open 2","Trnava Challenger"],["m atp chall trnava singiel","Trnava Challenger"]
 ]);
 function providerTournamentName(e,provider){const raw=(e.bookmakers||{})[provider]||(e.bookmakers||{})[provider.toUpperCase()]||{};const keys=["tournament_name","tournamentName","competition_name","competitionName","league_name","leagueName","tournament","competition","league"];for(const key of keys){const value=raw[key]??raw.event?.[key]??raw.competition?.[key];if(typeof value==="string"&&value.trim())return cleanTournamentName(value)}return""}
 function meaningfulTournamentName(value){const cleaned=cleanTournamentName(value),key=norm(cleaned);if(!key||/^(atp|wta|atp challenger|challenger|wta 125|tennis|atp chall|wta tour)$/.test(key))return"";return cleaned}
 function tournamentBase(e){
- const candidates=[e.calendar_tournament_name,e.tournament_name,providerTournamentName(e,"lvbet"),providerTournamentName(e,"sts"),providerTournamentName(e,"efortuna"),providerTournamentName(e,"betclic"),providerTournamentName(e,"superbet"),e.competition_label,e.category_name,e.calendar_city,e.location];
+ const slugs=[e.calendar_tournament_slug,e.tournament_slug,e.tournament_slug_name,e.competition_slug,e.category_slug,e.slug,e.event_slug].map(norm).filter(Boolean);
+ const mappedSlug=slugs.map(slug=>TOURNAMENT_NAME_ALIASES.get(slug)).find(Boolean);
+ if(mappedSlug)return mappedSlug;
+ const candidates=[e.calendar_tournament_name,e.tournament_name,e.tournament,e.event_name,e.competition,providerTournamentName(e,"lvbet"),providerTournamentName(e,"sts"),providerTournamentName(e,"efortuna"),providerTournamentName(e,"betclic"),providerTournamentName(e,"superbet"),e.competition_label,e.category_name,e.calendar_city,e.location];
  const selected=candidates.map(meaningfulTournamentName).find(Boolean)||"Turniej";
- const slug=norm(e.calendar_tournament_slug||e.tournament_slug||e.tournament_slug_name||"");
- return TOURNAMENT_NAME_ALIASES.get(norm(selected))||TOURNAMENT_NAME_ALIASES.get(slug)||selected;
+ return TOURNAMENT_NAME_ALIASES.get(norm(selected))||selected;
 }
 function tournamentGroups(events){
  const map=new Map();
