@@ -37,6 +37,8 @@ test("tie-break points are parsed only for 7-6 or 6-7 sets and shown smaller bes
   assert.match(app, /pair\.a===7&&pair\.b===6/);
   assert.match(app, /pair\.a===6&&pair\.b===7/);
   assert.match(app, /tiebreak-score/);
+  assert.match(app, /set\.tieBreak\[0\]/);
+  assert.doesNotMatch(app, /set\.tieBreak\[0\].*set\.tieBreak\[1\]/);
   assert.match(app, /set-games-list/);
   assert.match(css, /\.tiebreak-score\{font:9px/);
 });
