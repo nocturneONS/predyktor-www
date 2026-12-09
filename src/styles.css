@@ -123,3 +123,11 @@
 @media(max-width:980px){.match-row{grid-template-columns:26px 88px minmax(135px,1fr) minmax(105px,145px) minmax(125px,165px);column-gap:7px;padding:8px}}
 @media(max-width:720px){.match-row{grid-template-columns:22px 74px minmax(105px,1fr) minmax(75px,100px) minmax(90px,120px);column-gap:4px;padding:7px 6px}.player{font-size:10px}.score-line{gap:6px;font-size:9px}.set-games{letter-spacing:.08em}.odds-line{gap:3px;font-size:10px}.odds-line small{font-size:8px}.time{font-size:9px}.time.finished{font-size:9px}}
 @media(max-width:400px){.match-row{grid-template-columns:18px 62px minmax(92px,1fr) minmax(65px,82px) minmax(78px,96px);column-gap:3px;padding:6px 4px}.player{font-size:9px}.score-line{font-size:8px;gap:4px}.sets-won{width:9px}.odds-line{font-size:9px}.odds-line small{font-size:7px}.time{font-size:8px}}
+
+/* Tie-break detail sits beside the corresponding 7-6 / 6-7 set score. */
+.set-games-list{display:flex;align-items:center;gap:12px;min-width:0}
+.set-cell{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
+.set-cell .set-games{letter-spacing:0;font:inherit}
+.tiebreak-score{font:9px var(--mono);color:var(--muted);letter-spacing:0;vertical-align:baseline}
+@media(max-width:720px){.set-games-list{gap:6px}.tiebreak-score{font-size:7px}}
+@media(max-width:400px){.set-games-list{gap:4px}.tiebreak-score{font-size:6px}}
