@@ -487,13 +487,19 @@
         const candidates=Array.isArray(review.candidates)?review.candidates:[];
         const candidateCards=candidates.map((candidate,index)=>{
           const winner=candidate.winner_name||((candidate.winner_side==="A")?r.player_a:r.player_b);
-          return '<label class="result-candidate" data-candidate-index="'+index+'">'+
-            '<input type="radio" name="result-candidate-'+escapeHtml(r.event_id)+'" value="'+index+'" '+(index===0?'':'')+'>'+
-            '<span class="result-candidate-main"><b>'+escapeHtml(candidate.player_a||r.player_a)+' — '+escapeHtml(candidate.player_b||r.player_b)+'</b>'+
+          const sourceA=candidate.player_a||r.player_a;
+          const sourceB=candidate.player_b||r.player_b;
+          const optionsA='<option value="A">'+escapeHtml(r.player_a)+'</option><option value="B">'+escapeHtml(r.player_b)+'</option>';
+          const optionsB='<option value="A">'+escapeHtml(r.player_a)+'</option><option value="B">'+escapeHtml(r.player_b)+'</option>';
+          return '<div class="result-candidate" data-candidate-index="'+index+'">'+
+            '<label class="result-candidate-pick"><input type="radio" name="result-candidate-'+escapeHtml(r.event_id)+'" value="'+index+'">'+
+            '<span class="result-candidate-main"><b>'+escapeHtml(sourceA)+' — '+escapeHtml(sourceB)+'</b>'+
             '<small>'+escapeHtml(candidate.tournament||"Turniej nieznany")+' · '+escapeHtml(candidate.match_date||"data nieznana")+' · źródło: '+escapeHtml(candidate.source||"oficjalne")+'</small>'+
             '<strong>'+escapeHtml(candidate.score_raw||"wynik niepodany")+' · zwycięzca: '+escapeHtml(winner||"nieustalony")+'</strong>'+
             (candidate.source_url?'<a href="'+escapeHtml(candidate.source_url)+'" target="_blank" rel="noopener noreferrer">Otwórz oficjalny rekord</a>':'')+
-            '</span></label>';
+            '</span></label>'+
+            '<div class="provider-alias-mapping"><label>Źródłowy zawodnik 1 <select class="alias-source-a">'+optionsA+'</select></label>'+
+            '<label>Źródłowy zawodnik 2 <select class="alias-source-b">'+optionsB+'</select></label></div></div>';
         }).join("");
         const reasonLabels={multiple_candidates:"Więcej niż jeden pasujący wynik",no_candidate:"Nie znaleziono propozycji — wymaga dalszego wyszukania",source_unavailable:"Źródło wyników było niedostępne"};
         const reviewStatus=review.status||"pending";
@@ -505,7 +511,7 @@
           '<span class="pill '+(actionable?'warning':'')+'">'+escapeHtml(reviewStatus)+'</span></div>'+
           '<div class="review-meta">Powód: '+escapeHtml(reasonLabels[review.reason]||review.reason||"Brak jednoznacznego dopasowania")+' · źródło: '+escapeHtml(review.source||r.tour)+'</div>'+
           (candidateCards?'<div class="result-candidate-list">'+candidateCards+'</div>':'<div class="empty-state">Brak bezpiecznej propozycji dopasowania. Rekord pozostaje nierozliczony — nie wybieramy wyniku na podstawie samego podobieństwa daty.</div>')+
-          (actionable?'<div class="review-actions"><button class="button secondary result-defer">Odłóż</button><button class="button secondary result-reject">Odrzuć propozycje</button><button class="button primary result-approve" '+'disabled'+'>Zatwierdź wybrany wynik</button></div>':
+          (actionable?'<label class="remember-provider-aliases"><input type="checkbox" class="remember-provider-aliases-check" checked> Zapamiętaj aliasy zawodników i turnieju dla dostawcy wyników</label><div class="review-actions"><button class="button secondary result-defer">Odłóż</button><button class="button secondary result-reject">Odrzuć propozycje</button><button class="button primary result-approve" '+'disabled'+'>Zatwierdź wybrany wynik</button></div>':
             '<div class="review-meta">'+(review.decision_note?escapeHtml(review.decision_note):"Decyzja: "+escapeHtml(reviewStatus))+'</div>')+
           '</article>';
       }).join(""):'<div class="empty-state">Brak rekordów dla wybranej daty i statusu.</div>';
@@ -521,10 +527,21 @@
           if(!window.confirm("Zatwierdzić oficjalny wynik "+candidate.score_raw+"? Mecz otrzyma status finished i wynik pojawi się w katalogu WWW."))return;
           approve.disabled=true;
           try{
+            const rememberAliases=card.querySelector(".remember-provider-aliases-check")?.checked;
+            const candidateCard=card.querySelector('.result-candidate[data-candidate-index="'+selected.value+'"]');
+            const aliases=[];
+            if(rememberAliases&&candidate.source){
+              const canonicalA=candidateCard?.querySelector(".alias-source-a")?.value==="B"?r.player_b:r.player_a;
+              const canonicalB=candidateCard?.querySelector(".alias-source-b")?.value==="A"?r.player_a:r.player_b;
+              if(candidate.player_a)aliases.push({alias_type:"player",alias_value:candidate.player_a,canonical_value:canonicalA});
+              if(candidate.player_b)aliases.push({alias_type:"player",alias_value:candidate.player_b,canonical_value:canonicalB});
+              const canonicalTournament=r.tournament_name||r.competition_label;
+              if(candidate.tournament&&canonicalTournament)aliases.push({alias_type:"tournament",alias_value:candidate.tournament,canonical_value:canonicalTournament});
+            }
             await api("/admin/event-results-review/"+encodeURIComponent(card.dataset.resultEvent)+"/decision",{
-              method:"POST",body:JSON.stringify({action:"approve",source_match_id:candidate.source_match_id})
+              method:"POST",body:JSON.stringify({action:"approve",source_match_id:candidate.source_match_id,aliases})
             });
-            toast("Wynik zatwierdzony i zapisany w katalogu meczów.");
+            toast("Wynik zatwierdzony. Zapisano aliasy dostawcy: "+(aliases.length||0)+".");
             await loadEventResultsReview();await loadOverview();
           }catch(e){toast(e.message,true);approve.disabled=false;}
         });
