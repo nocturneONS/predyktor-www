@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T23:12:22.170400+00:00",
+  "generated_at": "2026-12-09T09:56:47.261794+00:00",
   "strategies": [
     "zeus"
   ],
@@ -156,13 +156,93 @@
         "selectionSide": "B",
         "updatedAt": "2026-12-08T20:56:36.572514+00:00"
       }
+    },
+    "128": {
+      "zeus_score": {
+        "odds": 1.62,
+        "oddsSource": "betclic",
+        "selection": "Agamenone Franco 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-09T08:47:33.320016+00:00"
+      },
+      "zeus": {
+        "odds": 1.23,
+        "oddsSource": "superbet",
+        "selection": "Agamenone Franco WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-09T08:45:01.237123+00:00"
+      }
+    },
+    "130": {
+      "zeus_score": {
+        "odds": 2.75,
+        "oddsSource": "betclic",
+        "selection": "Storck Franca Leonardo 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-09T08:47:38.690817+00:00"
+      },
+      "zeus": {
+        "odds": 1.83,
+        "oddsSource": "betfan",
+        "selection": "Storck Franca Leonardo WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-09T08:45:30.865395+00:00"
+      }
+    },
+    "131": {
+      "zeus_score": {
+        "odds": 3.3,
+        "oddsSource": "betclic",
+        "selection": "Johannus Monday 2:0",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-09T08:47:45.637366+00:00"
+      },
+      "zeus": {
+        "odds": 2.15,
+        "oddsSource": "sts",
+        "selection": "Johannus Monday WIN",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-09T08:42:57.036800+00:00"
+      }
+    },
+    "133": {
+      "zeus_score": {
+        "odds": 1.91,
+        "oddsSource": "betclic",
+        "selection": "Roberto Carballes Baena 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-09T08:47:51.432997+00:00"
+      },
+      "zeus": {
+        "odds": 1.42,
+        "oddsSource": "sts",
+        "selection": "Roberto Carballes Baena WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-09T08:42:56.672922+00:00"
+      }
+    },
+    "137": {
+      "zeus_score": {
+        "odds": 1.57,
+        "oddsSource": "betclic",
+        "selection": "Ambrogi Luciano Emanuel 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-09T08:48:01.419537+00:00"
+      },
+      "zeus": {
+        "odds": 1.2,
+        "oddsSource": "superbet",
+        "selection": "Ambrogi Luciano Emanuel WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-09T08:45:12.112087+00:00"
+      }
     }
   },
   "processing": {
-    "eligible": 12,
+    "eligible": 16,
     "waiting": 2,
-    "published": 10,
-    "winner_picks": 10,
-    "score_picks": 9
+    "published": 5,
+    "winner_picks": 5,
+    "score_picks": 5
   }
 }
