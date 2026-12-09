@@ -77,3 +77,12 @@
 .result-candidate-main a{font-size:11px;color:var(--accent);width:max-content}
 .result-review-card .review-actions{flex-wrap:wrap}
 @media(max-width:700px){.result-review-filters{width:100%;min-width:0;flex-direction:column;align-items:stretch}.result-review-filters label{min-width:0}.result-review-card .review-actions{justify-content:flex-start}}
+
+.provider-alias-mapping{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0 26px}
+.provider-alias-mapping label{display:grid;gap:4px;font-size:10px;color:var(--muted)}
+.provider-alias-mapping select{min-width:0;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:#0d1726;color:var(--text);font:inherit;font-size:11px}
+.result-candidate-pick{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.result-candidate-pick input{width:16px;height:16px;flex:0 0 auto;margin:3px 0 0;accent-color:var(--accent)}
+.remember-provider-aliases{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:11px;color:var(--muted)}
+.remember-provider-aliases input{accent-color:var(--accent)}
+@media(max-width:600px){.provider-alias-mapping{grid-template-columns:1fr;margin-left:0}}
