@@ -105,3 +105,21 @@
 .match-row>*{min-width:0}
 .match-row .players,.match-row .match-score,.match-row .best{align-self:center}
 .match-row .player{white-space:nowrap}
+
+/* Match layout: two player rows aligned across columns; favorite and status span both. */
+.match-row{display:grid;grid-template-columns:30px 102px minmax(180px,1fr) minmax(130px,190px) minmax(150px,210px);grid-template-rows:repeat(2,minmax(23px,auto));column-gap:12px;row-gap:2px;align-items:center;padding:8px 13px;min-width:0}
+.match-favorite{grid-column:1;grid-row:1/3;align-self:center}
+.time-cell{grid-column:2;grid-row:1/3;align-self:center;white-space:nowrap}
+.players{grid-column:3;grid-row:1/3;display:grid;grid-template-rows:subgrid;grid-row:span 2;align-content:stretch;gap:2px;min-width:0}
+.player{display:flex;align-items:center;min-height:23px;min-width:0;font-size:12px;font-weight:500;line-height:1.3}
+.player.winner{font-weight:800}.player.loser{font-weight:400;opacity:1}
+.match-score{grid-column:4;grid-row:1/3;display:grid;grid-template-rows:subgrid;align-content:stretch;gap:2px;min-width:0;text-align:left;font:11px var(--mono);font-variant-numeric:tabular-nums}
+.score-line{display:flex;align-items:center;gap:12px;min-height:23px;white-space:nowrap}
+.sets-won{display:inline-block;width:12px;text-align:right;font-weight:700}
+.set-games{letter-spacing:.18em}
+.best{grid-column:5;grid-row:1/3;display:grid;grid-template-rows:subgrid;align-content:stretch;gap:2px;min-width:0}
+.odds-line{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:23px;background:transparent;border-radius:5px;padding:0 5px;color:var(--green);font:12px var(--mono);white-space:nowrap}
+.odds-line small{color:var(--dim);font:9px var(--body);overflow:hidden;text-overflow:ellipsis}
+@media(max-width:980px){.match-row{grid-template-columns:26px 88px minmax(135px,1fr) minmax(105px,145px) minmax(125px,165px);column-gap:7px;padding:8px}}
+@media(max-width:720px){.match-row{grid-template-columns:22px 74px minmax(105px,1fr) minmax(75px,100px) minmax(90px,120px);column-gap:4px;padding:7px 6px}.player{font-size:10px}.score-line{gap:6px;font-size:9px}.set-games{letter-spacing:.08em}.odds-line{gap:3px;font-size:10px}.odds-line small{font-size:8px}.time{font-size:9px}.time.finished{font-size:9px}}
+@media(max-width:400px){.match-row{grid-template-columns:18px 62px minmax(92px,1fr) minmax(65px,82px) minmax(78px,96px);column-gap:3px;padding:6px 4px}.player{font-size:9px}.score-line{font-size:8px;gap:4px}.sets-won{width:9px}.odds-line{font-size:9px}.odds-line small{font-size:7px}.time{font-size:8px}}
