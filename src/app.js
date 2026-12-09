@@ -64,6 +64,7 @@ function detail(e,model){let [a,b]=players(e),pa=Number(model?.model_probability
 function odd(e,p,v,k,s){if(!v)return"—";let picked=state.coupon.some(x=>x.event===eid(e)&&x.side===s&&x.provider===k);return `<button class="odd ${picked?"picked":""}" data-pick="${esc(eid(e))}" data-player="${esc(p)}" data-price="${v}" data-provider="${k}" data-side="${s}">${v.toFixed(2)}</button>`}
 function coupon(){
  const root=$("#coupon-items"),controls=$("#coupon-controls"),summary=$("#coupon-summary"),stake=$("#coupon-stake"),place=$("#place-coupon");
+ const couponCount=$("#coupon-count");if(couponCount)couponCount.textContent=state.coupon.length;
  if(!root)return;
  if(stake)state.couponStake=Number(stake.value)||state.couponStake||1;
  if(!state.coupon.length){
