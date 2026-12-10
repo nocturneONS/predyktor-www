@@ -309,6 +309,26 @@ async function load(){
       quotesPromise, predictionsPromise, statsPromise, rankingsPromise
     ]);
     state.predictions = Array.isArray(predictions.predictions) ? predictions.predictions : [];
+    // Finished fixtures disappear from the live catalogue. Rehydrate recent
+    // prediction events so yesterday's types remain visible and link to their
+    // canonical prediction rows for settlement status and results.
+    const knownEventIds = new Set(state.events.map(event => String(event.event_id ?? event.id ?? "")));
+    const historyEvents = state.predictions
+      .filter(prediction => prediction.provider_match_id && prediction.kickoff_utc)
+      .filter(prediction => !knownEventIds.has(String(prediction.provider_match_id)))
+      .map(prediction => ({
+        event_id: String(prediction.provider_match_id),
+        event_start: prediction.kickoff_utc,
+        kickoff_utc: prediction.kickoff_utc,
+        participants: [prediction.player_a, prediction.player_b].filter(Boolean),
+        tour: prediction.tour,
+        calendar_tour: prediction.tour,
+        competition_label: prediction.competition_level || prediction.tour,
+        tournament_name: prediction.tourney_name || prediction.league || "Turniej",
+        status: prediction.status,
+        bookmakers: {}
+      }));
+    state.events = state.events.concat(historyEvents);
     state.stats = stats;
     state.rankings = new Map();
     const rankingTokenCandidates = new Map();
