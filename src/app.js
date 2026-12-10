@@ -87,28 +87,27 @@ function strategyTipCard(event,prediction,suggestions){
  return '<article class="type-card"><header class="type-card-head"><div class="type-card-event"><span class="type-card-tournament">'+esc(tour(event)||"TENIS")+' · '+esc(tournament)+'</span><span class="type-card-date">'+esc(dateLabel)+' · '+esc(fmt(kickoff))+'</span></div></header><div class="type-card-match"><b>'+playerDisplay(a,tour(event))+' <span>VS</span> '+playerDisplay(b,tour(event))+'</b></div><div class="type-card-picks">'+picks+'</div><section class="type-analysis"><div class="type-analysis-head"><b>ANALIZA</b><span>MODUŁ W PRZYGOTOWANIU</span></div><p>W tym miejscu pojawi się uzasadnienie wyboru typu.</p></section></article>';
 }
 function sideNumber(value,side,sideKey){if(value==null)return NaN;if(typeof value==="number"||typeof value==="string")return Number(value);if(typeof value!=="object")return NaN;const selected=value[sideKey]??value[side]??value[side==="a"?"home":"away"]??value[side==="a"?"home_odds":"away_odds"];if(selected!=null)return sideNumber(selected,side,sideKey);return Number(value.odds??value.value??value.price)}
-function oddsMovement(event,provider,side){
- const raw=(event.bookmakers||{})[provider]||(event.bookmakers||{})[provider.toUpperCase()]||{};
- const oddsRoot=raw.odds&&typeof raw.odds==="object"?raw.odds:raw;
- const sideKey=side==="a"?"1":"2";
- const sideQuote=oddsRoot[sideKey]??oddsRoot[side]??oddsRoot[side==="a"?"home": "away"]??oddsRoot[side==="a"?"home_odds":"away_odds"];
- const current=sideNumber(sideQuote,side,sideKey);
- if(!Number.isFinite(current)||current<=1)return null;
- const openingCandidates=[
-  sideQuote&&typeof sideQuote==="object"?(sideQuote.opening_odds??sideQuote.opening??sideQuote.start_odds??sideQuote.first_odds):null,
-  sideNumber(raw.opening_odds,side,sideKey),sideNumber(raw.opening,side,sideKey),
-  sideNumber(raw.start_odds,side,sideKey),sideNumber(raw.first_odds,side,sideKey),
-  raw[side==="a"?"opening_odds_a":"opening_odds_b"],raw[side==="a"?"start_odds_a":"start_odds_b"]
- ];
- let opening=openingCandidates.map(Number).find(value=>Number.isFinite(value)&&value>1);
- const historyCandidates=[sideQuote?.history,raw.history?.[sideKey],raw.history?.[side],raw.odds_history?.[sideKey],raw.odds_history?.[side]];
- const history=historyCandidates.find(Array.isArray)||[];
- if(!(opening>1)&&history.length){
-  const snapshots=history.map(item=>({odds:Number(item?.odds??item?.price??item?.value),time:Date.parse(item?.updated_at||item?.observed_at||item?.timestamp||0)})).filter(item=>Number.isFinite(item.odds)&&item.odds>1).sort((a,b)=>(a.time||0)-(b.time||0));
-  opening=snapshots[0]?.odds;
- }
- if(!(opening>1)||opening<=current)return null;
+function oddsMovementFromQuote(quote,current){
+ if(!quote||typeof quote!=="object"||!Number.isFinite(current)||current<=1)return null;
+ const candidates=[quote.first_update_odds,quote.opening_odds,quote.opening,quote.start_odds,quote.first_odds,quote.initial_odds,quote.raw_payload?.first_update_odds,quote.raw_payload?.opening_odds];
+ let opening=candidates.map(Number).find(v=>Number.isFinite(v)&&v>1);
+ const history=Array.isArray(quote.history)?quote.history:(Array.isArray(quote.odds_history)?quote.odds_history:[]);
+ if(!(opening>1)&&history.length){const rows=history.map(x=>({odds:Number(x?.odds??x?.price??x?.value),time:Date.parse(x?.updated_at||x?.observed_at||x?.timestamp||0)})).filter(x=>Number.isFinite(x.odds)&&x.odds>1).sort((a,b)=>(a.time||0)-(b.time||0));opening=rows[0]?.odds}
+ if(!(opening>1)||Math.abs(opening-current)<.000001)return null;
  return{opening,current,percent:(current-opening)/opening*100};
+}
+function oddsMovement(event,provider,side){
+ const raw=(event.bookmakers||{})[provider]||(event.bookmakers||{})[provider.toUpperCase()]||{},root=raw.odds&&typeof raw.odds==="object"?raw.odds:raw,key=side==="a"?"1":"2";
+ const quote=root[key]??root[side]??root[side==="a"?"home":"away"]??root[side==="a"?"home_odds":"away_odds"],current=sideNumber(quote,side,key),nested=quote&&typeof quote==="object"?quote:{};
+ return oddsMovementFromQuote({...raw,...nested,history:nested.history||raw.history?.[key]||raw.odds_history?.[key]},current);
+}
+function oddsMovementMarkup(m){
+ if(!m)return"";
+ const up=m.percent>0,arrow=up?"↑":"↓",pct=(up?"+":"")+m.percent.toFixed(1)+"%",tip=m.opening.toFixed(2)+" → "+m.current.toFixed(2)+" ("+pct+")";
+ return '<span class="odds-movement '+(up?"odds-up":"odds-down")+'" data-odds-tooltip="'+esc(tip)+'" aria-label="'+esc(tip)+'">'+arrow+'</span>';
+}
+function oddsPriceMarkup(value,movement){
+ return '<span class="odd-price">'+oddsMovementMarkup(movement)+'<span>'+Number(value).toFixed(2)+'</span></span>';
 }
 function dropConsensus(event){
  const candidates=["a","b"].map(side=>{
@@ -208,51 +207,39 @@ function card(e){
  return `<article class="match-card"><div class="match-row"><button class="match-favorite ${matchFavorite?"fav":""}" data-fav-match="${esc(a)}|${esc(b)}" aria-label="Dodaj mecz do ulubionych">${matchFavorite?"★":"☆"}</button><div class="time-cell"><span class="time ${isFinished?"finished":""}">${esc(statusLabel)}</span></div><div class="players">${playerMarkup(a,"A")}${playerMarkup(b,"B")}</div><div class="match-score">${scoreLine("a")}${scoreLine("b")}</div><div class="best"><div class="prediction-bars">${predictionLine(probabilityA,"a")}${predictionLine(probabilityB,"b")}</div></div>${canExpand?'<button class="expand" data-expand="'+esc(key)+'" aria-label="Pokaż szczegóły">'+(open?"⌃":"⌄")+'</button>':""}</div>${dropMarkup}${open?detail(e,model):""}</article>`;
 }
 function marketTabContent(e,kind){
- const providerLines=[];
- const [playerA,playerB]=players(e),nameA=norm(playerA),nameB=norm(playerB);
+ const providerLines=[],[playerA,playerB]=players(e),nameA=norm(playerA),nameB=norm(playerB);
  for(const [provider,label] of books){
-  const source=(e.bookmakers||{})[provider]||(e.bookmakers||{})[provider.toUpperCase()];
-  const markets=Array.isArray(source?.markets)?source.markets:[];
-  const lines=new Map();
+  const source=(e.bookmakers||{})[provider]||(e.bookmakers||{})[provider.toUpperCase()],markets=Array.isArray(source?.markets)?source.markets:[],lines=new Map();
   for(const market of markets){
    const descriptor=norm([market.kind,market.source_market_kind,market.name,market.market_name,market.marketName,market.source_market_name,market.label,market.market_type_name,market.marketTypeName,...Object.values(market.specifiers||{})].join(" "));
-   const hasPlayerName=name=>{const tokens=name.split(" ").filter(token=>token.length>2);return tokens.length>=2&&tokens.filter(token=>descriptor.split(" ").includes(token)).length>=2};
-   const playerSpecific=descriptor.includes("player total")||descriptor.includes("player_total")||descriptor.includes("zaklady specjalne na zawodnikow")||descriptor.includes("gracz 1")||descriptor.includes("gracz 2")||descriptor.includes("player 1")||descriptor.includes("player 2")||descriptor.includes("zawodnik 1")||descriptor.includes("zawodnik 2")||["player","player_name","playerName","participant","participant_name","competitor","competitor_name"].some(key=>market.specifiers?.[key]!=null)||hasPlayerName(nameA)||hasPlayerName(nameB);
+   const hasPlayerName=name=>{const tokens=name.split(" ").filter(t=>t.length>2);return tokens.length>=2&&tokens.filter(t=>descriptor.split(" ").includes(t)).length>=2};
+   const playerSpecific=descriptor.includes("player total")||descriptor.includes("player_total")||descriptor.includes("zaklady specjalne na zawodnikow")||descriptor.includes("gracz 1")||descriptor.includes("gracz 2")||descriptor.includes("player 1")||descriptor.includes("player 2")||descriptor.includes("zawodnik 1")||descriptor.includes("zawodnik 2")||["player","player_name","playerName","participant","participant_name","competitor","competitor_name"].some(k=>market.specifiers?.[k]!=null)||hasPlayerName(nameA)||hasPlayerName(nameB);
    const setSpecific=/(^| )(1|2|3|4|5) set( |$)/.test(descriptor)||/(first|second|third|fourth|fifth) set/.test(descriptor);
    if(playerSpecific||setSpecific)continue;
-   const isKind=String(market.kind||"").toLowerCase()===kind||String(market.source_market_kind||"").toLowerCase()===kind;
-   const labelMatch=kind==="total_sets"?/(total sets|liczba setow|suma setow|set total)/.test(descriptor):/(total games|liczba gemow|suma gemow|gem total)/.test(descriptor);
+   const isKind=String(market.kind||"").toLowerCase()===kind||String(market.source_market_kind||"").toLowerCase()===kind,labelMatch=kind==="total_sets"?/(total sets|liczba setow|suma setow|set total)/.test(descriptor):/(total games|liczba gemow|suma gemow|gem total)/.test(descriptor);
    if(!isKind&&!labelMatch)continue;
-   const outcomes=Array.isArray(market.outcomes)?market.outcomes:[];
-   const sideOf=outcome=>{const name=norm(outcome.name||outcome.outcome_name||"");if(/^(over|powyzej|ponad)( |$)/.test(name))return"over";if(/^(under|ponizej)( |$)/.test(name))return"under";return""};
-   const over=outcomes.find(item=>sideOf(item)==="over"),under=outcomes.find(item=>sideOf(item)==="under");
-   if(!over&&!under)continue;
+   const outcomes=Array.isArray(market.outcomes)?market.outcomes:[],sideOf=o=>{const n=norm(o.name||o.outcome_name||"");if(/^(over|powyzej|ponad)( |$)/.test(n))return"over";if(/^(under|ponizej)( |$)/.test(n))return"under";return""};
+   const over=outcomes.find(o=>sideOf(o)==="over"),under=outcomes.find(o=>sideOf(o)==="under");if(!over&&!under)continue;
    const rawLine=market.specifiers?.line??market.specifiers?.total??market.specifiers?.special_bet_value??over?.name?.match(/\d{1,2}(?:[.,]\d+)?/)?.[0]??under?.name?.match(/\d{1,2}(?:[.,]\d+)?/)?.[0]??"";
    const line=String(rawLine).replace(",",".");if(!line)continue;
-   const current=lines.get(line),item={line,over:Number(over?.odds)>1?Number(over.odds):null,under:Number(under?.odds)>1?Number(under.odds):null,updatedAt:market.updated_at||""};
-   if(!current||String(item.updatedAt)>String(current.updatedAt))lines.set(line,item);
+   const item={line,over:Number(over?.odds)>1?Number(over.odds):null,under:Number(under?.odds)>1?Number(under.odds):null,overMovement:over?oddsMovementFromQuote(over,Number(over.odds)):null,underMovement:under?oddsMovementFromQuote(under,Number(under.odds)):null,updatedAt:market.updated_at||""};
+   const prev=lines.get(line);if(!prev||String(item.updatedAt)>String(prev.updatedAt))lines.set(line,item);
   }
   if(lines.size)providerLines.push({provider,lines});
  }
- let available=[...new Set(providerLines.flatMap(book=>[...book.lines.keys()]))].sort((a,b)=>Number(a)-Number(b));
- if(kind==="total_sets")available=available.filter(line=>["2.5","3.5","4.5"].includes(line));
+ let available=[...new Set(providerLines.flatMap(b=>[...b.lines.keys()]))].sort((a,b)=>Number(a)-Number(b));
+ if(kind==="total_sets")available=available.filter(x=>["2.5","3.5","4.5"].includes(x));
  if(!available.length)return '<div class="detail-empty"><b>'+(kind==="total_sets"?"Liczba setów":"Liczba gemów")+'</b><span>Brak dostępnych kursów tego rynku dla tego spotkania.</span></div>';
- const selected=kind==="total_sets"?(available.includes("2.5")?"2.5":available[0]):available[0];
- const bestOver=new Map(),bestUnder=new Map();
- for(const book of providerLines)for(const line of available){const row=book.lines.get(line);if(!row)continue;if(row.over!=null)bestOver.set(line,Math.max(bestOver.get(line)||0,row.over));if(row.under!=null)bestUnder.set(line,Math.max(bestUnder.get(line)||0,row.under))}
+ const selected=kind==="total_sets"?(available.includes("2.5")?"2.5":available[0]):available[0],bestOver=new Map(),bestUnder=new Map();
+ for(const b of providerLines)for(const line of available){const r=b.lines.get(line);if(!r)continue;if(r.over!=null)bestOver.set(line,Math.max(bestOver.get(line)||0,r.over));if(r.under!=null)bestUnder.set(line,Math.max(bestUnder.get(line)||0,r.under))}
  const options=available.map(line=>'<option value="'+esc(line)+'" '+(line===selected?"selected":"")+'>'+esc(line.replace(".",","))+'</option>').join("");
- const cards=providerLines.map(({provider,lines})=>{
-  const image=provider==="efortuna"?"fortuna":provider;
-  const rows=available.map(line=>{const row=lines.get(line);if(!row)return "";
-   const over=row.over==null?"—":'<span class="odd '+(row.over===bestOver.get(line)?"picked":"")+'">'+row.over.toFixed(2)+'</span>';
-   const under=row.under==null?"—":'<span class="odd '+(row.under===bestUnder.get(line)?"picked":"")+'">'+row.under.toFixed(2)+'</span>';
-   const firstCell=kind==="total_sets"?'<td><span class="book"><img src="assets/bookmakers-detail/'+image+'-detail.webp" alt=""></span></td>':'<th>'+esc(line.replace(".",","))+'</th>';
-   return '<tr data-market-line-row="'+esc(line)+'" '+(line===selected?"":"hidden")+'>'+firstCell+'<td>'+over+'</td><td>'+under+'</td></tr>';
-  }).join("");
-  const cardHeader=kind==="total_sets"?"":'<header><span class="book"><img src="assets/bookmakers-detail/'+image+'-detail.webp" alt=""></span></header>';
-  return '<section class="market-book" data-market-book '+(lines.has(selected)?"":"hidden")+'>'+cardHeader+'<table class="market-lines"><thead><tr>'+(kind==="total_sets"?"<th>Bukmacher</th>":"<th>Linia</th>")+'<th>Powyżej</th><th>Poniżej</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+ const rows=providerLines.map(({provider,lines})=>{
+  const image=provider==="efortuna"?"fortuna":provider,row=lines.get(selected);if(!row)return"";
+  const over=row.over==null?"—":'<span class="odd '+(row.over===bestOver.get(selected)?"picked":"")+'">'+oddsPriceMarkup(row.over,row.overMovement)+'</span>';
+  const under=row.under==null?"—":'<span class="odd '+(row.under===bestUnder.get(selected)?"picked":"")+'">'+oddsPriceMarkup(row.under,row.underMovement)+'</span>';
+  return '<tr data-market-provider="'+provider+'"><th><span class="book"><img src="assets/bookmakers-detail/'+image+'-detail.webp" alt=""></span></th><td>'+over+'</td><td>'+under+'</td></tr>';
  }).join("");
- return '<div class="market-line-filter"><label for="market-line-'+kind+'">Linia</label><select id="market-line-'+kind+'" data-market-line-select="'+kind+'">'+options+'</select></div><div class="market-books">'+cards+'</div>';
+ return '<div class="market-line-filter"><label for="market-line-'+kind+'">Linia</label><select id="market-line-'+kind+'" data-market-line-select="'+kind+'">'+options+'</select></div><div class="market-books"><table class="market-lines"><thead><tr><th>Bukmacher</th><th>Powyżej</th><th>Poniżej</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function intelligenceFor(e){return e.match_intelligence||state.matchIntelligence?.[eid(e)]||null}
 function intelligenceDate(value){if(!value)return"—";const d=new Date(value+"T00:00:00");return Number.isNaN(d.getTime())?esc(value):d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric"})}
@@ -299,7 +286,7 @@ function detail(e,model){
   </div>
  </section>`
 }
-function odd(e,p,v,k,s,isBest=false){if(!v)return"—";let picked=state.coupon.some(x=>x.event===eid(e)&&x.side===s&&x.provider===k);return `<button class="odd ${isBest?"best-price":""} ${picked?"in-coupon":""}" data-pick="${esc(eid(e))}" data-player="${esc(p)}" data-price="${v}" data-provider="${k}" data-side="${s}">${v.toFixed(2)}</button>`}
+function odd(e,p,v,k,s,isBest=false){if(!v)return"—";let picked=state.coupon.some(x=>x.event===eid(e)&&x.side===s&&x.provider===k),movement=oddsMovement(e,k,s);return `<button class="odd ${isBest?"best-price":""} ${picked?"in-coupon":""}" data-pick="${esc(eid(e))}" data-player="${esc(p)}" data-price="${v}" data-provider="${k}" data-side="${s}">${oddsPriceMarkup(v,movement)}</button>`}
 function coupon(){
  const root=$("#coupon-items"),controls=$("#coupon-controls"),summary=$("#coupon-summary"),stake=$("#coupon-stake"),place=$("#place-coupon");
  const couponCount=$("#coupon-count");if(couponCount)couponCount.textContent=state.coupon.length;
