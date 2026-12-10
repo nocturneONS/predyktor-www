@@ -269,7 +269,7 @@ function intelligenceForm(data){
 function detail(e,model){
  let [a,b]=players(e);
  const bestA=best(e,"a").value,bestB=best(e,"b").value;
- let rows=books.map(([k,n])=>{let q=quote(e,k),img="assets/bookmakers-detail/"+k.replace("efortuna","fortuna")+"-detail.webp";return `<tr><th><span class="book"><img src="${img}" alt=""></span></th><td>${odd(e,a,q.a,k,"a",q.a===bestA)}</td><td>${odd(e,b,q.b,k,"b",q.b===bestB)}</td></tr>`}).join("");
+ let rows=books.map(([k,n])=>{let q=quote(e,k);if(!q.a&&!q.b)return "";let img="assets/bookmakers-detail/"+k.replace("efortuna","fortuna")+"-detail.webp";return `<tr><th><span class="book"><img src="${img}" alt=""></span></th><td>${odd(e,a,q.a,k,"a",q.a===bestA)}</td><td>${odd(e,b,q.b,k,"b",q.b===bestB)}</td></tr>`}).join("");
  const intelligence=intelligenceFor(e);
  const infoPanel=(key,content)=>`<section class="detail-tab-panel ${key==="h2h"?"active":""}" data-detail-panel="${key}">${content}</section>`;
  const marketPanel=(key,title,content)=>`<section class="detail-tab-panel ${key==="winner"?"active":""}" data-market-panel="${key}">${content}</section>`;
