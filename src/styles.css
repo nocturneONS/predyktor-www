@@ -546,25 +546,24 @@
 @media(max-width:980px){.toolbar{flex-wrap:wrap}.toolbar #search{flex:1 1 180px}.toolbar-filters{margin-left:auto}}
 @media(max-width:520px){.toolbar{gap:6px;padding:8px}.toolbar .day-tabs{order:0}.toolbar .flag-picker{order:1}.toolbar #search{order:2;flex:1 1 calc(100% - 1px)}.toolbar-filters{order:3;margin-left:auto}.toolbar-filters button{height:33px;padding:0 9px}}
 
-/* Toolbar controls: country selector sits immediately after the search input. */
-.toolbar .all-matches-button,.toolbar .day-select{height:37px;flex:0 0 auto;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--muted);font-size:11px}
-.toolbar .all-matches-button.active{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
-.toolbar .day-select{min-width:105px;max-width:125px}
+
+/* Toolbar placement: search is followed by nationality, then Value/Spadki. */
+.toolbar .day-select{height:37px;min-width:105px;max-width:125px;flex:0 0 115px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--muted);font-size:11px}
+.toolbar #search{order:3;flex:1 1 160px;min-width:100px}
 .toolbar .flag-picker{order:4;flex:0 0 38px;margin-left:0}
 .toolbar .flag-picker-button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px}
 .toolbar .flag-picker-button .flag-caret{order:0;margin:0;font-size:12px}
 .toolbar .flag-picker-button .current-flag{order:1}
-.toolbar #search{order:3;flex:1 1 160px;min-width:100px}
-.toolbar .toolbar-filters{order:5}
 .toolbar .flag-picker-menu{left:auto;right:0}
+.toolbar .toolbar-filters{order:5}
 @media(max-width:980px){.toolbar .day-select{flex:0 0 105px}.toolbar #search{flex:1 1 160px}.toolbar .toolbar-filters{margin-left:0}}
-@media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .all-matches-button{order:0}.toolbar .day-select{order:1;flex:0 0 105px}.toolbar #search{order:2;flex:1 1 150px}.toolbar .flag-picker{order:3}.toolbar .toolbar-filters{order:4;margin-left:auto}}
-/* Keep both probability tracks visible inside the two-row match card. */
-.match-row .best{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:4px!important;width:100%!important;min-width:0!important;grid-column:5!important;grid-row:1/3!important}
+@media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .day-select{order:1;flex:0 0 105px}.toolbar #search{order:2;flex:1 1 150px}.toolbar .flag-picker{order:3}.toolbar .toolbar-filters{order:4;margin-left:auto}}
+/* Stable probability rows for the main two-player match grid. */
+.match-row .best{grid-column:5!important;grid-row:1/3!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:4px!important;width:100%!important;min-width:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .match-row .prediction-bars{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;width:100%!important;min-width:0!important}
-.match-row .prediction-line{display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;align-items:center!important;gap:5px!important;width:100%!important;height:22px!important;padding:0!important;color:var(--text)!important}
-.match-row .prediction-line b{grid-column:1!important;grid-row:1!important;color:var(--text)!important;font-weight:800!important}
+.match-row .prediction-line{display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;align-items:center!important;gap:5px!important;width:100%!important;height:22px!important;padding:0!important;background:transparent!important;border:0!important;color:var(--text)!important}
+.match-row .prediction-line b{grid-column:1!important;grid-row:1!important;color:var(--text)!important}
 .match-row .prediction-track{grid-column:2!important;grid-row:1!important;display:block!important;position:relative!important;width:100%!important;height:12px!important;overflow:hidden!important;background:var(--panel2)!important;border-radius:4px!important}
-.match-row .prediction-line-fill{position:absolute!important;inset:0 auto 0 0!important;display:block!important;height:100%!important;max-width:100%!important;border-radius:4px!important;background:var(--accent)!important}
+.match-row .prediction-line-fill{position:absolute!important;inset:0 auto 0 0!important;display:block!important;width:var(--probability-fill,auto);max-width:100%!important;height:100%!important;border-radius:4px!important;background:var(--accent)!important}
 .match-row .prediction-line.prediction-b .prediction-line-fill{background:var(--green)!important}
 @media(max-width:720px){.match-row .prediction-line{grid-template-columns:25px minmax(0,1fr)!important;height:22px!important}.match-row .prediction-track{height:12px!important}}
