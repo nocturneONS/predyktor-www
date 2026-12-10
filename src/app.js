@@ -239,16 +239,44 @@ function marketTabContent(e,kind){
  }
  return blocks.length?blocks.join(""):`<div class="detail-empty"><b>${kind==="total_sets"?"Liczba setów":"Liczba gemów"}</b><span>Brak dostępnych kursów tego rynku dla tego spotkania.</span></div>`;
 }
+function intelligenceFor(e){return state.matchIntelligence?.[eid(e)]||null}
+function intelligenceDate(value){if(!value)return"—";const d=new Date(value+"T00:00:00");return Number.isNaN(d.getTime())?esc(value):d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric"})}
+function intelligenceTime(minutes){if(minutes==null||!Number.isFinite(Number(minutes)))return"—";const total=Math.round(Number(minutes)),hours=Math.floor(total/60),mins=total%60;return hours?hours+" h "+mins+" min":mins+" min"}
+function intelligencePct(value){return value==null||!Number.isFinite(Number(value))?"—":Number(value).toFixed(1)+"%"}
+function intelligenceH2H(data){
+ const h=data?.head_to_head;if(!h?.available)return'<div class="detail-empty"><b>Brak historii H2H</b><span>Nie znaleziono wcześniejszych bezpośrednich spotkań w archiwum.</span></div>';
+ const rows=(h.matches||[]).map(m=>'<tr><td>'+intelligenceDate(m.date)+'</td><td>'+esc(m.surface||"—")+'</td><td>'+esc(m.tournament||"—")+'</td><td>'+esc(m.winner||"—")+'</td><td>'+esc(m.score||"—")+'</td></tr>').join("");
+ return '<div class="intel-h2h-score"><span>Bilans bezpośredni</span><strong>'+(h.player_a_wins??0)+' : '+(h.player_b_wins??0)+'</strong><small>'+Number(h.total_matches||0)+' meczów</small></div><div class="intel-table-wrap"><table class="intel-table"><thead><tr><th>Data</th><th>Nawierzchnia</th><th>Turniej</th><th>Zwycięzca</th><th>Wynik</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function intelligenceStats(data){
+ if(!data)return'<div class="detail-empty"><b>Brak danych statystycznych</b><span>Nie udało się powiązać zawodników z archiwum meczów.</span></div>';
+ const a=data.players?.a||{},b=data.players?.b||{},ra=a.ranking||{},rb=b.ranking||{},sa=a.stats||{},sb=b.stats||{};
+ const rows=[
+  ["Ranking",ra.rank?"#"+ra.rank:"—",rb.rank?"#"+rb.rank:"—"],
+  ["Czas na korcie · 7 dni",intelligenceTime(sa.court_minutes_7d),intelligenceTime(sb.court_minutes_7d)],
+  ["Czas na korcie · 30 dni",intelligenceTime(sa.court_minutes_30d),intelligenceTime(sb.court_minutes_30d)],
+  ["1. serwis · skuteczność wejścia",intelligencePct(sa.first_serve_in_pct_30d),intelligencePct(sb.first_serve_in_pct_30d)],
+  ["Punkty wygrane po 1. serwisie",intelligencePct(sa.first_serve_points_won_pct_30d),intelligencePct(sb.first_serve_points_won_pct_30d)],
+  ["Punkty wygrane po 2. serwisie",intelligencePct(sa.second_serve_points_won_pct_30d),intelligencePct(sb.second_serve_points_won_pct_30d)]
+ ];
+ return '<div class="intel-stats-head"><span></span><b>'+esc(a.name||"Zawodnik A")+'</b><b>'+esc(b.name||"Zawodnik B")+'</b></div><div class="intel-stats-grid">'+rows.map(row=>'<div class="intel-stat-row"><span>'+row[0]+'</span><b>'+row[1]+'</b><b>'+row[2]+'</b></div>').join("")+'</div><p class="intel-note">Statystyki serwisowe: ostatnie 30 dni · próba: '+(sa.serve_sample_matches_30d??0)+' / '+(sb.serve_sample_matches_30d??0)+' meczów. Ranking: '+esc(data.ranking_date||"brak daty")+'.</p>';
+}
+function intelligenceForm(data){
+ if(!data)return'<div class="detail-empty"><b>Brak danych formy</b><span>Nie udało się powiązać zawodników z archiwum meczów.</span></div>';
+ const renderPlayer=(player,key)=>'<section class="intel-form-player"><h4>'+esc(player?.name||("Zawodnik "+key.toUpperCase()))+'</h4>'+((player?.form||[]).length?'<div class="intel-form-list">'+player.form.map(m=>'<article class="intel-form-match"><b class="'+(m.result==="W"?"win":"loss")+'">'+esc(m.result||"—")+'</b><div><strong>'+esc(m.opponent||"Nieznany rywal")+'</strong><small>'+intelligenceDate(m.date)+' · '+esc(m.tournament||"Turniej")+' · '+esc(m.surface||"—")+'</small></div><span>'+esc(m.score||"—")+'</span></article>').join("")+'</div>':'<p class="intel-note">Brak pięciu ostatnich spotkań w archiwum.</p>')+'</section>';
+ return '<div class="intel-form-grid">'+renderPlayer(data.players?.a,"a")+renderPlayer(data.players?.b,"b")+'</div>';
+}
 function detail(e,model){
  let [a,b]=players(e);
  let rows=books.map(([k,n])=>{let q=quote(e,k),img="assets/bookmakers-detail/"+k.replace("efortuna","fortuna")+"-detail.webp";return `<tr><th><span class="book"><img src="${img}" alt="">${n}</span></th><td>${odd(e,a,q.a,k,"a")}</td><td>${odd(e,b,q.b,k,"b")}</td></tr>`}).join("");
- const infoPanel=(key,title,copy)=>`<section class="detail-tab-panel ${key==="h2h"?"active":""}" data-detail-panel="${key}"><div class="detail-empty"><b>${title}</b><span>${copy}</span></div></section>`;
+ const intelligence=intelligenceFor(e);
+ const infoPanel=(key,content)=>`<section class="detail-tab-panel ${key==="h2h"?"active":""}" data-detail-panel="${key}">${content}</section>`;
  const marketPanel=(key,title,content)=>`<section class="detail-tab-panel ${key==="winner"?"active":""}" data-market-panel="${key}">${content}</section>`;
  const leftTabs=[["h2h","Head-2-head"],["stats","Statystyki"],["form","Forma"]].map(([key,label],i)=>`<button type="button" class="detail-tab ${i===0?"active":""}" data-detail-tab="${key}">${label}</button>`).join("");
  const rightTabs=[["winner","Zwycięzca meczu"],["sets","Liczba setów"],["games","Liczba gemów"]].map(([key,label],i)=>`<button type="button" class="detail-tab ${i===0?"active":""}" data-market-tab="${key}">${label}</button>`).join("");
  return `<section class="details-split">
   <div class="details-column details-info"><nav class="detail-tabs" aria-label="Informacje o meczu">${leftTabs}</nav>
-   <div class="detail-tab-content">${infoPanel("h2h","Head-2-head","Historia bezpośrednich spotkań będzie dostępna po podłączeniu danych H2H.")}${infoPanel("stats","Statystyki","Statystyki serwisowe i meczowe pojawią się tutaj, gdy będą dostępne dla obu zawodników.")}${infoPanel("form","Forma","Ostatnie mecze i aktualna forma zawodników pojawią się tutaj.")}</div>
+   <div class="detail-tab-content">${infoPanel("h2h",intelligenceH2H(intelligence))}${infoPanel("stats",intelligenceStats(intelligence))}${infoPanel("form",intelligenceForm(intelligence))}</div>
   </div>
   <div class="details-column details-markets"><nav class="detail-tabs" aria-label="Rynki kursów">${rightTabs}</nav>
    <div class="detail-tab-content">${marketPanel("winner","",`<table class="odds-table"><thead><tr><th>Bukmacher</th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${rows}</tbody></table>`)}${marketPanel("sets","",marketTabContent(e,"total_sets"))}${marketPanel("games","",marketTabContent(e,"total_games"))}</div>
