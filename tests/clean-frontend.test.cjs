@@ -60,7 +60,7 @@ test("API client reads published snapshots and static model supplements", () => 
 
 test("dashboard renderer supports filtering, details, favorites and coupon actions", () => {
   const app = read("src/app.js");
-  for (const token of ["data-day", "data-sport", "data-segment", "data-expand", "data-fav", "data-pick", "data-remove"]) {
+  for (const token of ["day-select", "data-sport", "data-segment", "data-expand", "data-fav", "data-pick", "data-remove"]) {
     assert.ok(app.includes(token), "missing dashboard interaction: " + token);
   }
   assert.match(app, /predyktor-favs/);
