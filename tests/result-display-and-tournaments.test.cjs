@@ -22,8 +22,9 @@ test("match rows show two player-aligned rows with set count and per-set games",
   assert.match(app, /scoreLine\("b"\)/);
   assert.match(app, /sets-won/);
   assert.match(app, /set-games/);
-  assert.match(app, /oddsLine\(x\)/);
-  assert.match(app, /oddsLine\(y\)/);
+  assert.match(app, /predictionLine\(probabilityA,"a"\)/);
+  assert.match(app, /predictionLine\(probabilityB,"b"\)/);
+  assert.match(app, /prediction-bars/);
   assert.match(css, /grid-template-rows:repeat\(2,minmax\(23px,auto\)\)/);
   assert.match(css, /grid-row:1\/3/);
   assert.match(css, /\.player\.winner/);
