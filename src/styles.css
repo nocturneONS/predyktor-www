@@ -340,3 +340,80 @@
  .intel-stats-head{padding:8px 5px;font-size:9px;gap:4px}
  .intel-form-match{padding:7px}
 }
+
+
+/* Match row: probability bars and best odds are independent, compact columns. */
+.match-row .best{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 36px;
+ align-items:center;
+ gap:8px;
+ width:100%;
+ min-width:0;
+ padding:0;
+ background:transparent;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+}
+.prediction-bars,.prediction-odds{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+.prediction-line{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:5px;height:22px;padding:0;background:transparent;border:0;border-radius:0;color:#fff;font:700 10px var(--mono)}
+.prediction-line b{grid-column:1;grid-row:1;color:#fff;font-weight:800}
+.prediction-line.prediction-b,.prediction-line.prediction-b b{color:#a1a1aa}
+.prediction-track{grid-column:2;grid-row:1;display:block;position:relative;width:100%;height:12px;overflow:hidden;background:transparent;border-radius:3px}
+.prediction-line-fill{position:absolute;inset:0 0 0 auto;height:100%;border-radius:3px 0 0 3px;background:#fff}
+.prediction-b .prediction-line-fill{background:#92929b}
+.prediction-odds{align-items:flex-end;text-align:right;color:#fff;font:700 10px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prediction-odds span{display:flex;align-items:center;justify-content:flex-end;height:22px;color:#fff}
+@media(max-width:720px){
+ .match-row .best{grid-template-columns:minmax(0,1fr) 30px;gap:4px}
+ .prediction-line{grid-template-columns:25px minmax(0,1fr);gap:3px;font-size:9px}
+ .prediction-odds{font-size:9px}
+}
+@media(max-width:400px){
+ .match-row .best{grid-template-columns:minmax(0,1fr) 27px;gap:3px}
+ .prediction-line{grid-template-columns:23px minmax(0,1fr);gap:2px;font-size:8px}
+ .prediction-odds{font-size:8px}
+}
+
+/* Detail tabs: no vertical scrollbar; bookmaker rows show logo artwork only. */
+.details-split,.details-column,.detail-tab-content{min-height:0;overflow-y:hidden}
+.detail-tabs{height:auto;max-height:none;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-ms-overflow-style:none}
+.detail-tabs::-webkit-scrollbar{display:none;width:0;height:0}
+.details-split .odds-table th:first-child{width:88px;min-width:78px}
+.details-split .book{display:flex;align-items:center;justify-content:flex-start;gap:0}
+.details-split .book img,.market-book .book img{
+ display:block;
+ width:76px;
+ height:30px;
+ max-width:100%;
+ padding:0;
+ object-fit:contain;
+ border:0;
+ border-radius:7px;
+ background:transparent;
+ box-shadow:none;
+}
+.market-book{padding:9px 10px}
+.market-book>header{margin-bottom:7px}
+.details-split .odd{
+ min-width:54px;
+ padding:6px 9px;
+ border:1px solid transparent;
+ border-radius:6px;
+ background:transparent;
+ color:#fff;
+ font:700 11px var(--mono);
+ box-shadow:none;
+}
+.details-split .odd.picked{
+ border-color:var(--accent);
+ background:var(--accent);
+ color:#fff;
+}
+.details-split .odds-table th,.details-split .odds-table td{vertical-align:middle}
+@media(max-width:720px){
+ .details-split .odds-table th:first-child{width:66px;min-width:60px}
+ .details-split .book img,.market-book .book img{width:62px;height:26px}
+ .details-split .odd{min-width:44px;padding:6px 7px;font-size:10px}
+}
