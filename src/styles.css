@@ -620,3 +620,26 @@
 @media(max-width:720px){
  .details-split .odds-table .book img{width:62px;height:26px}
 }
+
+
+/* Sidebar navigation and social links */
+.sidebar .views{gap:5px;margin:0 0 5px}
+.sidebar .views button{gap:11px;min-height:44px;padding:9px 11px;font-weight:600}
+.sidebar .views .nav-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:25px;font-size:25px;line-height:1;color:var(--muted)}
+.sidebar .sports img{width:25px;height:25px;flex:0 0 25px}
+.sidebar-social{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:auto;padding:14px 4px 5px}
+.sidebar-social a{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--dim);opacity:.78;transition:color .15s,opacity .15s}
+.sidebar-social a:hover{color:var(--text);opacity:1}
+.sidebar-social svg{display:block;width:17px;height:17px;fill:currentColor}
+.tour-select{height:37px;max-width:145px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--muted);padding:0 10px;font-size:11px}
+.toolbar .flag-picker-button{padding-right:7px;gap:6px}
+.toolbar .flag-picker-button .current-flag{margin-right:2px}
+@media(max-width:720px){
+ .sidebar-social{display:none}
+ .sidebar .views .nav-icon{width:25px;height:25px;flex-basis:25px;font-size:25px}
+ .tour-select{order:2;flex:0 0 112px;max-width:112px}
+ .toolbar .flag-picker{order:4}
+}
+@media(min-width:721px){
+ .sidebar-social{display:flex}
+}
