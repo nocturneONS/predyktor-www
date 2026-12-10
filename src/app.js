@@ -283,7 +283,7 @@ function detail(e,model){
    <div class="detail-tab-content">${infoPanel("h2h",intelligenceH2H(intelligence))}${infoPanel("stats",intelligenceStats(intelligence))}${infoPanel("form",intelligenceForm(intelligence))}</div>
   </div>
   <div class="details-column details-markets"><nav class="detail-tabs" aria-label="Rynki kursów">${rightTabs}</nav>
-   <div class="detail-tab-content">${marketPanel("winner","",`<table class="odds-table"><thead><tr><th>${esc(a)}</th><th>${esc(b)}</th><th class="bookmaker-cell">Bukmacher</th></tr></thead><tbody>${rows}</tbody></table>`)}${marketPanel("sets","",marketTabContent(e,"total_sets"))}${marketPanel("games","",marketTabContent(e,"total_games"))}</div>
+   <div class="detail-tab-content">${marketPanel("winner","",`<table class="odds-table"><thead><tr><th>${esc(String(a).trim().split(/\s+/)[0]||a)}</th><th>${esc(String(b).trim().split(/\s+/)[0]||b)}</th><th class="bookmaker-cell">Bukmacher</th></tr></thead><tbody>${rows}</tbody></table>`)}${marketPanel("sets","",marketTabContent(e,"total_sets"))}${marketPanel("games","",marketTabContent(e,"total_games"))}</div>
   </div>
  </section>`
 }
