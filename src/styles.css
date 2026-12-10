@@ -649,3 +649,21 @@
 #load-state,
 main>footer{display:none!important}
 .rightbar{border-left:0!important}
+
+
+/* Give the compact country selector comfortable, symmetric inner spacing. */
+.flag-picker{flex:0 0 44px!important;width:44px}
+.flag-picker-button{
+ width:44px!important;
+ display:flex!important;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ padding:0 8px!important;
+}
+.flag-picker-button .flag-caret{margin:0!important;flex:0 0 auto}
+.flag-picker-button .current-flag{margin:0!important;flex:0 0 auto}
+@media(max-width:720px){
+ .flag-picker{flex:0 0 44px!important;width:44px}
+ .flag-picker-button{width:44px!important;padding:0 8px!important}
+}
