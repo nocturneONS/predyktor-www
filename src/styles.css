@@ -517,3 +517,25 @@
 .market-lines .odd.picked{border-color:var(--accent);background:var(--accent);color:#fff}
 .market-book[hidden],.market-lines tr[hidden]{display:none!important}
 @media(max-width:720px){.market-book{padding:7px 6px}.market-book .book img{width:70px;height:28px}.market-lines th,.market-lines td{padding:5px 4px}.market-lines .odd{min-width:46px;min-height:26px;padding:4px 6px;font-size:10px}}
+
+
+/* Distinguish the best market price from a user-selected coupon price. */
+.details-split .odd.best-price{
+ border-color:var(--accent);
+ background:var(--accent);
+ color:#fff;
+}
+.details-split .odd.in-coupon:not(.best-price){
+ border-color:var(--green);
+ color:var(--green);
+ background:transparent;
+}
+.details-split .odd.in-coupon.best-price{
+ box-shadow:0 0 0 2px var(--green);
+}
+.market-lines tbody td:first-child .book img{
+ width:76px;height:30px;object-fit:contain;padding:0;border:0;border-radius:7px;background:transparent
+}
+@media(max-width:720px){
+ .market-lines tbody td:first-child .book img{width:62px;height:26px}
+}
