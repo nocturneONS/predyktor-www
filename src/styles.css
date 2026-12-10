@@ -497,3 +497,23 @@
 }
 .match-row .prediction-minor .prediction-line-fill{background:#92929b}
 @media(max-width:720px){.match-row .prediction-track{height:12px}}
+
+
+/* Total sets/games markets use the same compact bookmaker rows and odds chips as Winner. */
+.market-line-filter{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:0 2px}
+.market-line-filter label{color:var(--muted);font:600 10px var(--mono)}
+.market-line-filter select{min-width:90px;padding:7px 28px 7px 10px;border:1px solid #555761;border-radius:6px;background:var(--panel2);color:var(--text);font:700 12px var(--mono);cursor:pointer}
+.market-books{display:flex;flex-direction:column;gap:8px}
+.market-book{margin:0;padding:8px 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.market-book>header{justify-content:flex-start;margin:0 0 5px}
+.market-book .book{display:flex;align-items:center}
+.market-book .book img{width:70px;height:28px;object-fit:contain;padding:0;border:0;border-radius:6px;background:transparent}
+.market-lines{width:100%;border-collapse:collapse;table-layout:fixed}
+.market-lines th,.market-lines td{padding:5px 8px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
+.market-lines thead th{color:var(--muted);font:600 10px var(--mono)}
+.market-lines tbody th{width:24%;color:var(--text);font:700 11px var(--mono);text-align:left}
+.market-lines tbody td{color:var(--text);font:400 12px var(--mono)}
+.market-lines .odd{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:28px;padding:5px 9px;border:1px solid #555761;border-radius:6px;background:transparent;color:#a5a6af;font:600 11px var(--mono);font-variant-numeric:tabular-nums}
+.market-lines .odd.picked{border-color:var(--accent);background:var(--accent);color:#fff}
+.market-book[hidden],.market-lines tr[hidden]{display:none!important}
+@media(max-width:720px){.market-book{padding:7px 6px}.market-book .book img{width:70px;height:28px}.market-lines th,.market-lines td{padding:5px 4px}.market-lines .odd{min-width:46px;min-height:26px;padding:4px 6px;font-size:10px}}
