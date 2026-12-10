@@ -16,6 +16,7 @@ function renderTip(event, prediction, suggestions) {
   const source = app.slice(start, end) + "\nglobalThis.__renderTip = strategyTipCard;";
   const context = {
     players: e => e.participants,
+    playerDisplay: player => String(player),
     date: e => new Date(e.event_start),
     fmt: () => "11:00",
     tournamentBase: e => e.tournament_name,
