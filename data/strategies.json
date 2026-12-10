@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T09:56:47.261794+00:00",
+  "generated_at": "2026-12-10T02:32:04.671719+00:00",
   "strategies": [
     "zeus"
   ],
@@ -221,6 +221,15 @@
         "updatedAt": "2026-12-09T08:42:56.672922+00:00"
       }
     },
+    "135": {
+      "zeus": {
+        "odds": 1.18,
+        "oddsSource": "superbet",
+        "selection": "Javier Barranco Cosano WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T00:10:17.214697+00:00"
+      }
+    },
     "137": {
       "zeus_score": {
         "odds": 1.57,
@@ -236,13 +245,77 @@
         "selectionSide": "A",
         "updatedAt": "2026-12-09T08:45:12.112087+00:00"
       }
+    },
+    "141": {
+      "zeus_score": {
+        "odds": 1.86,
+        "oddsSource": "betclic",
+        "selection": "Lukas Pokorny 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T00:11:36.617226+00:00"
+      },
+      "zeus": {
+        "odds": 1.33,
+        "oddsSource": "betclic",
+        "selection": "Lukas Pokorny WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T00:11:36.617226+00:00"
+      }
+    },
+    "147": {
+      "zeus_score": {
+        "odds": 3.25,
+        "oddsSource": "betclic",
+        "selection": "Dellavedova Matthew 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T00:11:49.301532+00:00"
+      },
+      "zeus": {
+        "odds": 2.07,
+        "oddsSource": "lvbet",
+        "selection": "Dellavedova Matthew WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T00:10:03.739778+00:00"
+      }
+    },
+    "148": {
+      "zeus_score": {
+        "odds": 2.55,
+        "oddsSource": "betclic",
+        "selection": "Jones Maximus 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T00:11:49.190157+00:00"
+      },
+      "zeus": {
+        "odds": 1.7,
+        "oddsSource": "lvbet",
+        "selection": "Jones Maximus WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T00:10:04.007820+00:00"
+      }
+    },
+    "156": {
+      "zeus_score": {
+        "odds": 2.3,
+        "oddsSource": "betclic",
+        "selection": "Lucas Andrade da Silva 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T00:11:57.129573+00:00"
+      },
+      "zeus": {
+        "odds": 1.58,
+        "oddsSource": "betfan",
+        "selection": "Lucas Andrade da Silva WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T00:11:11.002787+00:00"
+      }
     }
   },
   "processing": {
-    "eligible": 16,
-    "waiting": 2,
+    "eligible": 17,
+    "waiting": 4,
     "published": 5,
     "winner_picks": 5,
-    "score_picks": 5
+    "score_picks": 4
   }
 }

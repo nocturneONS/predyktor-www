@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-09T09:56:47.261814+00:00",
-  "total_predictions": 138,
-  "pending_count": 44,
+  "generated_at": "2026-12-10T02:32:04.671740+00:00",
+  "total_predictions": 157,
+  "pending_count": 35,
   "overall": {
     "settled": 3,
     "model_correct": 0,
@@ -593,9 +593,9 @@
     }
   },
   "unsettled": {
-    "count": 91,
+    "count": 119,
     "by_reason": {
-      "official_result_not_found_yet": 91
+      "official_result_not_found_yet": 119
     }
   }
 }
