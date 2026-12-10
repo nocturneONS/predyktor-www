@@ -209,13 +209,14 @@ function card(e){
 }
 function marketTabContent(e,kind){
  const blocks=[];
+ const [playerA,playerB]=players(e),nameA=norm(playerA),nameB=norm(playerB);
  for(const [provider,label] of books){
   const source=(e.bookmakers||{})[provider]||(e.bookmakers||{})[provider.toUpperCase()];
   const markets=Array.isArray(source?.markets)?source.markets:[];
   const lines=new Map();
   for(const market of markets){
    const descriptor=norm([market.kind,market.source_market_kind,market.name,market.label,market.market_type_name].join(" "));
-   const playerSpecific=descriptor.includes("player total")||descriptor.includes("player_total")||descriptor.includes("zaklady specjalne na zawodnikow")||descriptor.includes("gracz 1")||descriptor.includes("gracz 2")||descriptor.includes("player 1")||descriptor.includes("player 2")||market.specifiers?.player!=null;
+   const playerSpecific=descriptor.includes("player total")||descriptor.includes("player_total")||descriptor.includes("zaklady specjalne na zawodnikow")||descriptor.includes("gracz 1")||descriptor.includes("gracz 2")||descriptor.includes("player 1")||descriptor.includes("player 2")||descriptor.includes("zawodnik 1")||descriptor.includes("zawodnik 2")||market.specifiers?.player!=null||(nameA.length>5&&descriptor.includes(nameA))||(nameB.length>5&&descriptor.includes(nameB));
    if(playerSpecific)continue;
    const isKind=String(market.kind||"").toLowerCase()===kind||String(market.source_market_kind||"").toLowerCase()===kind;
    const labelMatch=kind==="total_sets"?/(total sets|liczba setow|suma setow|set total)/.test(descriptor):/(total games|liczba gemow|suma gemow|gem total)/.test(descriptor);
