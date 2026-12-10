@@ -763,3 +763,19 @@ select:active,
  border-color:var(--line)!important;
  box-shadow:none!important;
 }
+
+
+/* Center fixture column labels and tournament names within their panels. */
+.fixture-columns span:nth-child(2),
+.fixture-columns span:nth-child(3),
+.fixture-columns span:nth-child(4) {
+ text-align:center!important;
+}
+.fixture-board .tournament-heading {
+ justify-content:center!important;
+ text-align:center!important;
+}
+.fixture-board .tournament-heading span {
+ width:100%;
+ text-align:center!important;
+}
