@@ -539,3 +539,9 @@
 @media(max-width:720px){
  .market-lines tbody td:first-child .book img{width:62px;height:26px}
 }
+
+
+/* Value and odds-drop filters live beside the match search. */
+.toolbar-filters{display:flex;align-items:center;gap:5px;flex:0 0 auto}.toolbar-filters button{height:37px;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--muted);font-size:11px;white-space:nowrap}.toolbar-filters button.active{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+@media(max-width:980px){.toolbar{flex-wrap:wrap}.toolbar #search{flex:1 1 180px}.toolbar-filters{margin-left:auto}}
+@media(max-width:520px){.toolbar{gap:6px;padding:8px}.toolbar .day-tabs{order:0}.toolbar .flag-picker{order:1}.toolbar #search{order:2;flex:1 1 calc(100% - 1px)}.toolbar-filters{order:3;margin-left:auto}.toolbar-filters button{height:33px;padding:0 9px}}
