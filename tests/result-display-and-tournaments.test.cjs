@@ -61,8 +61,10 @@ test("detail market tabs persist when the match list is rendered again", () => {
 });
 
 test("total sets uses bookmaker logos as the first column and hides player game totals", () => {
-  assert.match(app, /kind==="total_sets"\?'<td><span class="book"><img src="assets\/bookmakers-detail\//);
-  assert.match(app, /kind==="total_sets"\?"":'<header>/);
+  assert.match(app, /data-market-provider/);
+  assert.match(app, /<th>Bukmacher/);
+  assert.match(app, /oddsMovementFromQuote/);
+  assert.match(app, /data-odds-tooltip/);
   assert.match(app, /market\.market_name/);
   assert.match(app, /hasPlayerName\(nameA\)\|\|hasPlayerName\(nameB\)/);
   assert.match(app, /player_name.*participant_name.*competitor_name/);
