@@ -99,3 +99,16 @@
 .manual-result-confirm input,.manual-result-confirm select{width:100%;min-width:0}
 .manual-result-confirm button{grid-column:1/-1}
 @media(max-width:680px){.manual-result-search-controls{flex-direction:column;align-items:stretch}.manual-result-confirm{grid-template-columns:1fr}.manual-result-match{align-items:flex-start;flex-wrap:wrap}.manual-result-match a{margin-left:28px}}
+
+
+/* ML model monitoring */
+.monitoring-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.monitoring-controls label{display:grid;gap:6px;color:var(--muted,#94a3b8);font-size:12px;font-weight:600;min-width:170px}
+.monitoring-status{line-height:1.55}
+.monitoring-status p{margin:8px 0 0;color:var(--muted,#94a3b8)}
+.monitoring-status .pill{margin-right:8px}
+.monitoring-chart-panel{margin-top:16px}
+.monitoring-chart-wrap{position:relative;width:100%;height:340px}
+#model-monitoring-table table{min-width:980px}
+#model-monitoring-table th,#model-monitoring-table td{white-space:nowrap}
+@media(max-width:700px){.monitoring-chart-wrap{height:280px}.monitoring-controls label{flex:1;min-width:135px}}
