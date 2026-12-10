@@ -44,38 +44,46 @@ function predictionFor(event){return state.predictions.find(p=>String(p.provider
 function strategySuggestions(prediction){const suggestions=prediction?.market_analysis?.suggestions;return Array.isArray(suggestions)?suggestions.filter(item=>item&&typeof item.selection==="string"&&item.selection.trim()):[]}
 function strategyMarketLabel(value){return({match_winner:"ZWYCIĘZCA MECZU",correct_score:"DOKŁADNY WYNIK",set_handicap:"HANDICAP SETOWY",total_sets:"LICZBA SETÓW",total_games:"LICZBA GEMÓW",game_handicap:"HANDICAP GEMOWY"})[String(value||"").toLowerCase()]||String(value||"TYP STRATEGII").replace(/[_-]+/g," ").toLocaleUpperCase("pl-PL")}
 
-function strategyTipCard(event,prediction,suggestion,index){
+function totalSetsOverOdds(event,provider){
+ const raw=(event.bookmakers||{})[provider]||(event.bookmakers||{})[provider.toUpperCase()]||{},found=[];
+ const walk=(node,path=[],depth=0)=>{
+  if(depth>9||node==null)return;
+  if(Array.isArray(node)){node.forEach((v,i)=>walk(v,path.concat(String(i)),depth+1));return}
+  if(typeof node!=="object")return;
+  const p=norm(path.join(" ")),market=p.includes("total sets")||p.includes("total set")||p.includes("total_sets")||p.includes("sets total")||p.includes("sets_total")||(p.includes("totals")&&p.includes("sets"));
+  if(market){
+   const label=norm([node.name,node.label,node.selection,node.outcome,node.description,node.handicap,node.line,node.market_name].filter(Boolean).join(" "));
+   const key=norm(path.slice(-3).join(" "));
+   if(label.includes("over")&&label.includes("2 5")){const n=Number(node.odds??node.price??node.decimal_odds??node.value??node.odd);if(n>1&&Number.isFinite(n))found.push(n)}
+   if(key.includes("over")&&key.includes("2 5")){const n=Number(node.odds??node.price??node.decimal_odds??node.value??node.odd??node);if(n>1&&Number.isFinite(n))found.push(n)}
+   for(const [k,v] of Object.entries(node)){const nk=norm(k);if((nk==="over 2 5"||nk==="over_2_5"||nk==="over 2 5 sets")&&typeof v!=="object"){const n=Number(v);if(n>1&&Number.isFinite(n))found.push(n)}if((nk==="over"||nk==="over_2_5")&&v&&typeof v==="object"){const n=Number(v["2.5"]??v["2_5"]??v.odds??v.price);if(n>1&&Number.isFinite(n))found.push(n)}}
+  }
+  for(const [k,v] of Object.entries(node))walk(v,path.concat(k),depth+1);
+ };
+ walk(raw);return found.length?Math.max(...found):null;
+}
+function totalSetsOver25Selection(suggestion){
+ const value=String(suggestion.selection||""),folded=norm(value);
+ return (/total sets?\s*:\s*3/i.test(value)||(folded.includes("total sets")&&(folded.includes("3")||folded.includes("over 2 5"))))?"Powyżej 2.5 seta":value;
+}
+function strategyTipCard(event,prediction,suggestions){
  const [a,b]=players(event),kickoff=date(event),analysis=prediction?.market_analysis||{};
- const market=String(suggestion.market||"").toLowerCase();
- const selection=String(suggestion.selection||"");
- const folded=norm(selection);
- let side=String(suggestion.selectionSide||suggestion.selection_side||suggestion.side||analysis.interpreted_side||"").toUpperCase();
- if(side!=="A"&&side!=="B"){
-  if(b&&folded.includes(norm(b)))side="B";
-  else if(a&&folded.includes(norm(a)))side="A";
- }
- const selectedPlayer=side==="B"?b:a;
- const candidateOdds=Number(suggestion.odds??suggestion.price??suggestion.decimal_odds??(market==="match_winner"?analysis.main_market_odds:NaN));
- const odds=Number.isFinite(candidateOdds)&&candidateOdds>1?candidateOdds:null;
- const provider=String(suggestion.oddsSource||suggestion.odds_source||suggestion.bookmaker||prediction?.odds_bookmaker||"").toLowerCase();
- const knownBook=books.find(book=>book[0]===provider);
- const couponSupported=market==="match_winner"&&!!odds&&(side==="A"||side==="B")&&!!knownBook;
- const oddsMarkup=couponSupported
-  ?'<div class="type-odds-wrap"><span class="type-odds-book">'+esc(knownBook[1])+'</span>'+odd(event,selectedPlayer,odds,provider,side.toLowerCase())+'</div>'
-  :odds
-   ?'<div class="type-odds-wrap"><span class="type-odds-book">'+esc(knownBook?.[1]||provider.toUpperCase()||"KURS")+'</span><span class="type-odds-static">'+odds.toFixed(2)+'</span><small class="type-odds-note">Pozycja nieobsługiwana w kuponie</small></div>'
-   :'<div class="type-odds-wrap"><span class="type-odds-book">KURS</span><span class="type-odds-missing">NIEDOSTĘPNY</span></div>';
- const risk=String(suggestion.risk_tier||"medium").toLowerCase();
- const riskLabel=({lower:"NISKIE",medium:"ŚREDNIE",higher:"PODWYŻSZONE"})[risk]||"NIEOKREŚLONE";
- const riskClass=({lower:"low",medium:"medium",higher:"high"})[risk]||"unknown";
  const tournament=tournamentBase(event)||event.tournament_name||event.competition_label||"Turniej";
  const dateLabel=Number.isFinite(kickoff.getTime())?new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"short"}).format(kickoff):"Termin nieznany";
- return '<article class="type-card">'+
-  '<header class="type-card-head"><div class="type-card-event"><span class="type-card-tournament">'+esc(tour(event)||"TENIS")+' · '+esc(tournament)+'</span><span class="type-card-date">'+esc(dateLabel)+' · '+esc(fmt(kickoff))+'</span></div><span class="type-risk type-risk-'+riskClass+'">RYZYKO '+riskLabel+'</span></header>'+
-  '<div class="type-card-match"><b>'+esc(a)+' <span>VS</span> '+esc(b)+'</b></div>'+
-  '<div class="type-card-pick"><div class="type-card-pick-copy"><span class="type-card-market">'+esc(strategyMarketLabel(market))+'</span><strong>'+esc(selection)+'</strong></div>'+oddsMarkup+'</div>'+
-  '<section class="type-analysis"><div class="type-analysis-head"><b>ANALIZA</b><span>MODUŁ W PRZYGOTOWANIU</span></div><p>W tym miejscu pojawi się uzasadnienie wyboru typu.</p></section>'+
- '</article>';
+ const ranks={lower:0,medium:1,higher:2},maxRisk=suggestions.reduce((v,x)=>Math.max(v,ranks[String(x.risk_tier||"medium").toLowerCase()]??1),0);
+ const risk=[{label:"NISKIE",cls:"low"},{label:"ŚREDNIE",cls:"medium"},{label:"PODWYŻSZONE",cls:"high"}][maxRisk];
+ const picks=suggestions.map(suggestion=>{
+  const market=String(suggestion.market||"").toLowerCase(),isTotal=market==="total_sets",selection=isTotal?totalSetsOver25Selection(suggestion):String(suggestion.selection||""),folded=norm(selection);
+  let side=String(suggestion.selectionSide||suggestion.selection_side||suggestion.side||analysis.interpreted_side||"").toUpperCase();
+  if(side!=="A"&&side!=="B"){if(b&&folded.includes(norm(b)))side="B";else if(a&&folded.includes(norm(a)))side="A"}
+  const player=side==="B"?b:a;let provider=String(suggestion.oddsSource||suggestion.odds_source||suggestion.bookmaker||prediction?.odds_bookmaker||"").toLowerCase(),odds=null;
+  if(isTotal){const providers=books.map(x=>x[0]),offers=providers.map(key=>({key,price:totalSetsOverOdds(event,key)})).filter(x=>x.price);offers.sort((x,y)=>y.price-x.price);if(offers.length){provider=offers[0].key;odds=offers[0].price}}
+  else{const n=Number(suggestion.odds??suggestion.price??suggestion.decimal_odds??(market==="match_winner"?analysis.main_market_odds:NaN));odds=Number.isFinite(n)&&n>1?n:null}
+  const book=books.find(x=>x[0]===provider),supported=market==="match_winner"&&odds&&(side==="A"||side==="B")&&book;
+  const oddsHtml=supported?'<div class="type-odds-wrap"><span class="type-odds-book">'+esc(book[1])+'</span>'+odd(event,player,odds,provider,side.toLowerCase())+'</div>':odds?'<div class="type-odds-wrap"><span class="type-odds-book">'+esc(book?.[1]||provider.toUpperCase()||"KURS")+'</span><span class="type-odds-static">'+odds.toFixed(2)+'</span><small class="type-odds-note">Pozycja nieobsługiwana w kuponie</small></div>':'<div class="type-odds-wrap"><span class="type-odds-book">KURS</span><span class="type-odds-missing">NIEDOSTĘPNY</span></div>';
+  return '<div class="type-card-pick"><div class="type-card-pick-copy"><span class="type-card-market">'+esc(strategyMarketLabel(market))+'</span><strong>'+esc(selection)+'</strong></div>'+oddsHtml+'</div>';
+ }).join("");
+ return '<article class="type-card"><header class="type-card-head"><div class="type-card-event"><span class="type-card-tournament">'+esc(tour(event)||"TENIS")+' · '+esc(tournament)+'</span><span class="type-card-date">'+esc(dateLabel)+' · '+esc(fmt(kickoff))+'</span></div><span class="type-risk type-risk-'+risk.cls+'">RYZYKO '+risk.label+'</span></header><div class="type-card-match"><b>'+esc(a)+' <span>VS</span> '+esc(b)+'</b></div><div class="type-card-picks">'+picks+'</div><section class="type-analysis"><div class="type-analysis-head"><b>ANALIZA</b><span>MODUŁ W PRZYGOTOWANIU</span></div><p>W tym miejscu pojawi się uzasadnienie wyboru typu.</p></section></article>';
 }
 function sideNumber(value,side,sideKey){if(value==null)return NaN;if(typeof value==="number"||typeof value==="string")return Number(value);if(typeof value!=="object")return NaN;const selected=value[sideKey]??value[side]??value[side==="a"?"home":"away"]??value[side==="a"?"home_odds":"away_odds"];if(selected!=null)return sideNumber(selected,side,sideKey);return Number(value.odds??value.value??value.price)}
 function oddsMovement(event,provider,side){
@@ -126,16 +134,13 @@ function render(){
  es.sort((a,b)=>date(a)-date(b));
  const matchCount=$("#match-count");if(matchCount)matchCount.textContent=es.length;
  if(state.segment==="types"){
-  const rows=es.flatMap(event=>{
-   const prediction=predictionFor(event);
-   return strategySuggestions(prediction).slice(0,2).map((suggestion,index)=>({event,prediction,suggestion,index}));
-  });
+  const rows=es.map(event=>({event,prediction:predictionFor(event),suggestions:strategySuggestions(predictionFor(event)).slice(0,2)}));
   const visible=rows.slice(0,state.limit);
   if(matchCount)matchCount.textContent=rows.length;
   $("#match-list").className="matches type-list";
   $("#load-state").className="status";
-  $("#load-state").textContent=rows.length?rows.length+" typów strategii":"Brak typów dla wybranych filtrów";
-  $("#match-list").innerHTML=visible.length?visible.map(row=>strategyTipCard(row.event,row.prediction,row.suggestion,row.index)).join(""):'<div class="empty">Brak typów spełniających wybrane filtry.</div>';
+  $("#load-state").textContent=rows.length?rows.length+" meczów z typami":"Brak typów dla wybranych filtrów";
+  $("#match-list").innerHTML=visible.length?visible.map(row=>strategyTipCard(row.event,row.prediction,row.suggestions)).join() : '<div class="empty">Brak typów spełniających wybrane filtry.</div>';
   $("#load-more").hidden=rows.length<=state.limit;
   $("#updated-at").textContent="Odświeżono "+fmt(new Date());
   return;
