@@ -471,3 +471,29 @@
 .details-split .odd.picked,.details-split .odd.picked:hover{
  border-color:var(--accent);background:var(--accent);color:#fff
 }
+
+
+/* Restore the actual probability bars: neutralize the legacy .best div card styles. */
+.match-row .best div{
+ padding:0;
+ text-align:left;
+ background:transparent;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ color:inherit;
+ font:inherit;
+}
+.match-row .prediction-line{background:transparent}
+.match-row .prediction-track{
+ background:#3a3b43;
+ height:13px;
+ border-radius:3px;
+}
+.match-row .prediction-line-fill{
+ display:block;
+ background:#fff;
+ border-radius:3px 0 0 3px;
+}
+.match-row .prediction-minor .prediction-line-fill{background:#92929b}
+@media(max-width:720px){.match-row .prediction-track{height:12px}}
