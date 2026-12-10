@@ -7,10 +7,10 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const $ = (id) => document.getElementById(id);
-  const state = { session: null, overview: null };
+  const state = { session: null, overview: null, modelMonitoringChart: null };
   const labels = {
     overview: "Przegląd", players: "Zawodnicy", events: "Dopasowanie meczów",
-    fixtures: "Nierozpoznane mecze", results: "Dopasowanie wyników", csv: "Dopasowanie archiwum", picks: "Historia typów", rankings: "Zatwierdzanie rankingu"
+    fixtures: "Nierozpoznane mecze", results: "Dopasowanie wyników", csv: "Dopasowanie archiwum", picks: "Historia typów", rankings: "Zatwierdzanie rankingu", models: "Monitoring modeli"
   };
   function toast(message, error=false) {
     const node=$("global-message"); node.textContent=message; node.hidden=false;
@@ -38,6 +38,7 @@
     if(name==="csv") loadArchiveReviews();
     if(name==="picks") loadZeusHistory();
     if(name==="rankings") loadRankingReviews();
+    if(name==="models") loadModelMonitoring();
   }
   function metric(label,value,detail) {
     return '<article class="metric"><span>'+label+'</span><strong>'+Number(value||0).toLocaleString("pl-PL")+'</strong><small>'+detail+'</small></article>';
@@ -106,6 +107,125 @@
         });
       });
     } catch(e) { host.innerHTML='<div class="empty-state">'+escapeHtml(e.message)+'</div>'; }
+  }
+
+  function formatMonitoringValue(value, metricName) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+    return metricName === "accuracy_50pct"
+      ? (Number(value) * 100).toFixed(1) + "%"
+      : Number(value).toFixed(4);
+  }
+  function aggregateMonitoringRows(rows) {
+    const groups = new Map();
+    rows.forEach(row => {
+      const key = row.match_date + "|" + row.model_family;
+      if (!groups.has(key)) groups.set(key, {
+        match_date: row.match_date, model_family: row.model_family, match_count: 0,
+        log_loss: 0, brier_score: 0, accuracy_50pct: 0
+      });
+      const target = groups.get(key);
+      const n = Number(row.match_count || 0);
+      target.match_count += n;
+      ["log_loss", "brier_score", "accuracy_50pct"].forEach(metricName => {
+        target[metricName] += Number(row[metricName] || 0) * n;
+      });
+    });
+    return [...groups.values()].map(row => {
+      ["log_loss", "brier_score", "accuracy_50pct"].forEach(metricName => {
+        row[metricName] = row.match_count ? row[metricName] / row.match_count : null;
+      });
+      return row;
+    }).sort((a,b) => a.match_date.localeCompare(b.match_date));
+  }
+  async function loadModelMonitoring() {
+    const status = $("model-monitoring-status");
+    const summaryHost = $("model-monitoring-summary");
+    const tableHost = $("model-monitoring-table");
+    status.textContent = "Ładowanie monitoringu modeli…";
+    try {
+      const segment = $("model-monitoring-segment").value;
+      const data = await api("/admin/model-monitoring?segment=" + encodeURIComponent(segment));
+      if (state.modelMonitoringChart) {
+        state.modelMonitoringChart.destroy();
+        state.modelMonitoringChart = null;
+      }
+      $("model-monitoring-updated").textContent = "Odczyt: " + new Date().toLocaleTimeString("pl-PL");
+      if (!data.ready) {
+        status.innerHTML = "<b>Monitoring nie został jeszcze uruchomiony.</b><p>" +
+          escapeHtml(data.message || "Oczekuje na instalację schematu monitoringu.") +
+          " Po aktywacji zbierania danych wykres będzie aktualizowany automatycznie.</p>";
+        summaryHost.innerHTML = "";
+        tableHost.innerHTML = '<div class="empty-state">Brak zapisanych obserwacji.</div>';
+        return;
+      }
+      const rows = data.daily || [];
+      if (!rows.length) {
+        status.innerHTML = "<b>Monitoring jest gotowy i czeka na rozliczone mecze.</b><p>" +
+          "Predykcje modeli są zapisywane osobno. Metryki pojawią się dopiero po potwierdzeniu regularnych wyników obu modeli dla tych samych spotkań.</p>";
+        summaryHost.innerHTML = "";
+        tableHost.innerHTML = '<div class="empty-state">Nie ma jeszcze wspólnych, rozliczonych spotkań.</div>';
+        return;
+      }
+      status.innerHTML = '<span class="pill success">Dane dostępne</span> Ostatnie 90 dni. ' +
+        escapeHtml(data.comparison_policy || "Porównanie na wspólnej próbie meczów.");
+      const v1 = (data.summary || []).find(x => x.model_family === "ml_v1") || {};
+      const v2 = (data.summary || []).find(x => x.model_family === "ml_v2") || {};
+      const paired = Number(v1.paired_matches || v2.paired_matches || 0);
+      const deltaLoss = Number.isFinite(Number(v1.log_loss)) && Number.isFinite(Number(v2.log_loss))
+        ? Number(v2.log_loss) - Number(v1.log_loss) : null;
+      summaryHost.innerHTML = [
+        '<article class="metric"><span>Wspólne rozliczone mecze</span><strong>' + paired.toLocaleString("pl-PL") + '</strong><small>ta sama próba dla v1 i v2</small></article>',
+        '<article class="metric"><span>Skuteczność ML v1</span><strong>' + formatMonitoringValue(v1.accuracy_50pct,"accuracy_50pct") + '</strong><small>obecny model</small></article>',
+        '<article class="metric"><span>Skuteczność ML v2</span><strong>' + formatMonitoringValue(v2.accuracy_50pct,"accuracy_50pct") + '</strong><small>nowy model</small></article>',
+        '<article class="metric"><span>Różnica Log Loss</span><strong>' + (deltaLoss === null ? "—" : (deltaLoss > 0 ? "+" : "") + deltaLoss.toFixed(4)) + '</strong><small>' + (deltaLoss === null ? "brak danych" : deltaLoss < 0 ? "v2 lepszy · niższy wynik" : deltaLoss > 0 ? "v1 lepszy · niższy wynik" : "remis") + '</small></article>'
+      ].join("");
+      const daily = aggregateMonitoringRows(rows);
+      const dates = [...new Set(daily.map(x => x.match_date))];
+      const metricName = $("model-monitoring-metric").value;
+      const chartLabels = dates.map(d => new Date(d + "T12:00:00").toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit"}));
+      const chartSeries = family => dates.map(date => {
+        const row = daily.find(x => x.match_date === date && x.model_family === family);
+        return row ? (metricName === "accuracy_50pct" ? Number(row[metricName]) * 100 : Number(row[metricName])) : null;
+      });
+      const canvas = $("model-monitoring-chart");
+      if (window.Chart && canvas) {
+        state.modelMonitoringChart = new window.Chart(canvas, {
+          type: "line",
+          data: { labels: chartLabels, datasets: [
+            { label: "ML v1 — obecny", data: chartSeries("ml_v1"), borderColor: "#94a3b8", backgroundColor: "#94a3b8", borderWidth: 2, pointRadius: 3, tension: 0.25, spanGaps: true },
+            { label: "ML v2 — nowy", data: chartSeries("ml_v2"), borderColor: "#38bdf8", backgroundColor: "#38bdf8", borderWidth: 2, pointRadius: 3, tension: 0.25, spanGaps: true }
+          ]},
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: { legend: { position: "bottom" } },
+            scales: { y: { beginAtZero: metricName === "accuracy_50pct", max: metricName === "accuracy_50pct" ? 100 : undefined,
+              title: { display: true, text: metricName === "accuracy_50pct" ? "Skuteczność (%)" : metricName === "log_loss" ? "Log Loss" : "Brier Score" } } }
+          }
+        });
+      } else {
+        status.innerHTML += " Wykres niedostępny — sprawdź połączenie z biblioteką wykresów.";
+      }
+      const byDay = new Map();
+      rows.forEach(row => {
+        const key = row.match_date + "|" + row.segment;
+        if (!byDay.has(key)) byDay.set(key, {match_date:row.match_date,segment:row.segment});
+        byDay.get(key)[row.model_family] = row;
+      });
+      const tableRows = [...byDay.values()].sort((a,b)=>b.match_date.localeCompare(a.match_date) || a.segment.localeCompare(b.segment));
+      tableHost.innerHTML = '<table><thead><tr><th>Data</th><th>Segment</th><th>Mecze</th><th>Accuracy v1</th><th>Accuracy v2</th><th>Log Loss v1</th><th>Log Loss v2</th><th>Brier v1</th><th>Brier v2</th></tr></thead><tbody>' +
+        tableRows.map(row => {
+          const a=row.ml_v1||{}, b=row.ml_v2||{};
+          return '<tr><td>'+escapeHtml(row.match_date)+'</td><td>'+escapeHtml(row.segment)+'</td><td>'+Number(a.match_count||b.match_count||0)+'</td>'+
+            '<td>'+formatMonitoringValue(a.accuracy_50pct,"accuracy_50pct")+'</td><td>'+formatMonitoringValue(b.accuracy_50pct,"accuracy_50pct")+'</td>'+
+            '<td>'+formatMonitoringValue(a.log_loss,"log_loss")+'</td><td>'+formatMonitoringValue(b.log_loss,"log_loss")+'</td>'+
+            '<td>'+formatMonitoringValue(a.brier_score,"brier_score")+'</td><td>'+formatMonitoringValue(b.brier_score,"brier_score")+'</td></tr>';
+        }).join("") + '</tbody></table>';
+    } catch (e) {
+      status.textContent = e.message;
+      summaryHost.innerHTML = "";
+      tableHost.innerHTML = '<div class="empty-state">Nie udało się pobrać danych monitoringu.</div>';
+    }
   }
 
   async function loadZeusHistory() {
@@ -764,7 +884,7 @@
     }catch(e){toast("Nie udało się opublikować danych: "+e.message,true);}
     finally{button.disabled=false;button.textContent=previousLabel;}
   });
-  $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="results")await loadEventResultsReview();if(active==="csv")await loadArchiveReviews();if(active==="picks")await loadZeusHistory();if(active==="rankings")await loadRankingReviews();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
+  $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="results")await loadEventResultsReview();if(active==="csv")await loadArchiveReviews();if(active==="picks")await loadZeusHistory();if(active==="rankings")await loadRankingReviews();if(active==="models")await loadModelMonitoring();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
   document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
   $("identity-status").addEventListener("change",loadIdentity);
   $("fixture-review-status").addEventListener("change",loadEventMatchReviews);
@@ -772,6 +892,9 @@
   $("result-review-date")?.addEventListener("change",loadEventResultsReview);
   if($("archive-review-status")) $("archive-review-status").addEventListener("change",loadArchiveReviews);
   if($("ranking-review-status")) $("ranking-review-status").addEventListener("change",loadRankingReviews);
+  $("model-monitoring-segment")?.addEventListener("change",loadModelMonitoring);
+  $("model-monitoring-metric")?.addEventListener("change",loadModelMonitoring);
+  $("model-monitoring-refresh")?.addEventListener("click",loadModelMonitoring);
 
   supabase.auth.onAuthStateChange((_event,session)=>{state.session=session;});
   supabase.auth.getSession().then(({data})=>authenticateSession(data.session));
