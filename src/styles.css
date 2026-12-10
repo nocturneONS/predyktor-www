@@ -831,3 +831,10 @@ select:active,
   min-width:60px!important;
  }
 }
+
+
+/* Keep all market table column headings centered across every tab. */
+.details-markets .odds-table thead th,
+.details-markets .market-lines thead th {
+ text-align:center!important;
+}
