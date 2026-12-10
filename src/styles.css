@@ -740,3 +740,11 @@ main>footer{display:none!important}
 @media(max-width:400px){
  .fixture-columns{grid-template-columns:18px 58px minmax(90px,1fr) minmax(52px,64px) minmax(72px,88px) 17px;column-gap:2px;padding:0 3px;font-size:7px}
 }
+
+
+/* Match-list toolbar: keep controls, remove the surrounding panel treatment. */
+.toolbar {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
