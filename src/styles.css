@@ -808,3 +808,26 @@ select:active,
  position:relative;
  left:-12px;
 }
+
+
+/* Bookmaker logos occupy the final, right-side column in every odds market. */
+.details-markets .odds-table th.bookmaker-cell,
+.details-markets .odds-table td.bookmaker-cell,
+.details-markets .market-lines th.bookmaker-cell,
+.details-markets .market-lines td.bookmaker-cell {
+ width:88px!important;
+ min-width:78px!important;
+ text-align:right!important;
+}
+.details-markets .bookmaker-cell .book {
+ justify-content:flex-end!important;
+}
+@media(max-width:720px){
+ .details-markets .odds-table th.bookmaker-cell,
+ .details-markets .odds-table td.bookmaker-cell,
+ .details-markets .market-lines th.bookmaker-cell,
+ .details-markets .market-lines td.bookmaker-cell {
+  width:66px!important;
+  min-width:60px!important;
+ }
+}
