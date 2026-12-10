@@ -249,7 +249,8 @@ function marketTabContent(e,kind){
    const firstCell=kind==="total_sets"?'<td><span class="book"><img src="assets/bookmakers-detail/'+image+'-detail.webp" alt=""></span></td>':'<th>'+esc(line.replace(".",","))+'</th>';
    return '<tr data-market-line-row="'+esc(line)+'" '+(line===selected?"":"hidden")+'>'+firstCell+'<td>'+over+'</td><td>'+under+'</td></tr>';
   }).join("");
-  return '<section class="market-book" data-market-book '+(lines.has(selected)?"":"hidden")+'><header><span class="book"><img src="assets/bookmakers-detail/'+image+'-detail.webp" alt=""></span></header><table class="market-lines"><thead><tr>'+(kind==="total_sets"?"<th>Bukmacher</th>":"<th>Linia</th>")+'<th>Powyżej</th><th>Poniżej</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+  const cardHeader=kind==="total_sets"?"":'<header><span class="book"><img src="assets/bookmakers-detail/'+image+'-detail.webp" alt=""></span></header>';
+  return '<section class="market-book" data-market-book '+(lines.has(selected)?"":"hidden")+'>'+cardHeader+'<table class="market-lines"><thead><tr>'+(kind==="total_sets"?"<th>Bukmacher</th>":"<th>Linia</th>")+'<th>Powyżej</th><th>Poniżej</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
  }).join("");
  return '<div class="market-line-filter"><label for="market-line-'+kind+'">Linia</label><select id="market-line-'+kind+'" data-market-line-select="'+kind+'">'+options+'</select></div><div class="market-books">'+cards+'</div>';
 }
