@@ -167,3 +167,8 @@
  .type-odds-wrap .odd,.type-odds-static,.type-odds-missing{min-width:82px}
  .type-analysis-head span{font-size:7px}
 }
+
+
+/* Small nationality flags from the official ATP/WTA ranking snapshots. */
+.player-flag{display:inline-block;flex:0 0 16px;width:16px;height:12px;object-fit:cover;border-radius:2px;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px #00000014}
+.player-world-flag{display:inline-flex;flex:0 0 16px;width:16px;height:12px;align-items:center;justify-content:center;margin-right:6px;font-size:12px;line-height:1;vertical-align:-1px}
