@@ -41,7 +41,7 @@ jobs:
               assert token in index, f"Missing frontend entrypoint wiring: {token}"
 
           referenced = set(re.findall(r'assets/[A-Za-z0-9_.-]+', index + app))
-          missing = sorted(path for path in referenced if not Path(path).is_file())
+          missing = sorted(path for path in referenced if not Path(path).exists())
           assert not missing, f"Missing referenced assets: {missing}"
 
           assert "predyktor-public-api.psz3ola4.workers.dev/snapshot/odds" in api
