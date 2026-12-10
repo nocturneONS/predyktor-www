@@ -578,3 +578,11 @@
 .market-books .market-lines{margin-top:0}
 .market-books .market-lines thead th:first-child{text-align:left}
 .market-books .market-lines tbody th{width:30%;padding-left:10px}
+
+/* Compact line selector buttons for totals markets. */
+.market-line-filter{align-items:center;flex-wrap:wrap}
+.market-line-buttons{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.market-line-button{min-width:48px;padding:7px 11px;border:1px solid #555761;border-radius:6px;background:var(--panel2);color:var(--muted);font:700 11px var(--mono);font-variant-numeric:tabular-nums;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.market-line-button:hover{border-color:var(--accent);color:var(--text)}
+.market-line-button.active{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 0 0 1px #7040a533}
+.market-lines tr[hidden]{display:none!important}
