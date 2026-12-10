@@ -124,7 +124,7 @@ function render(){
   return true;
  });
  es.sort((a,b)=>date(a)-date(b));
- const matchCount=$("#match-count");
+ const matchCount=$("#match-count");if(matchCount)matchCount.textContent=es.length;
  if(state.segment==="types"){
   const rows=es.flatMap(event=>{
    const prediction=predictionFor(event);
