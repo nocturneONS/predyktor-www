@@ -1,6 +1,6 @@
 "use strict";
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const state={events:[],predictions:[],stats:null,rankings:new Map(),rankingCountries:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",countryFilter:"all",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),couponStake:1,couponRequestKey:localStorage.getItem("predyktor-coupon-request-key")||null,user:null,profileReady:false,userCoupons:[],userStats:null,limit:30};
+const state={events:[],predictions:[],stats:null,matchIntelligence:{},rankings:new Map(),rankingCountries:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",countryFilter:"all",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),couponStake:1,couponRequestKey:localStorage.getItem("predyktor-coupon-request-key")||null,user:null,profileReady:false,userCoupons:[],userStats:null,limit:30};
 const books=[["sts","STS","assets/sts.webp"],["efortuna","eFortuna","assets/fortuna.webp"],["betclic","Betclic","assets/betclic.webp"],["betfan","BETFAN","assets/betfan.webp"],["lvbet","LV BET","assets/lvbet.webp"],["superbet","Superbet","assets/superbet.webp"]];
 const norm=x=>String(x??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const players=e=>Array.isArray(e.participants)&&e.participants.length?e.participants.slice(0,2):[e.player_a||e.home_player||e.team1,e.player_b||e.away_player||e.team2].filter(Boolean);
@@ -353,6 +353,12 @@ async function load(){
       return { predictions: [] };
     });
   const rankingsPromise = Promise.all(["atp","wta"].map(tour => fetch("data/rankings/"+tour+"/latest.json?v="+Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)));
+  const matchIntelligencePromise = fetch("data/match-intelligence.json?v="+Date.now(), { cache: "no-store" })
+    .then(response => response.ok ? response.json() : { events: {} })
+    .catch(error => {
+      console.warn("[PREDYKTOR] Optional match intelligence unavailable:", error);
+      return { events: {} };
+    });
   const statsPromise = fetch("data/stats.json?v="+Date.now(), { cache: "no-store" })
     .then(response => response.ok ? response.json() : null)
     .catch(error => {
@@ -374,9 +380,11 @@ async function load(){
     }));
     render();
 
-    const [quotes, predictions, stats, rankingSnapshots] = await Promise.all([
-      quotesPromise, predictionsPromise, statsPromise, rankingsPromise
+    const [quotes, predictions, stats, rankingSnapshots, matchIntelligence] = await Promise.all([
+      quotesPromise, predictionsPromise, statsPromise, rankingsPromise, matchIntelligencePromise
     ]);
+    state.matchIntelligence = matchIntelligence && matchIntelligence.events && typeof matchIntelligence.events === "object"
+      ? matchIntelligence.events : {};
     state.predictions = Array.isArray(predictions.predictions) ? predictions.predictions : [];
     // Finished fixtures disappear from the live catalogue. Rehydrate recent
     // prediction events so yesterday's types remain visible and link to their
