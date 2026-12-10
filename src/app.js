@@ -1,7 +1,7 @@
 "use strict";
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const state={events:[],predictions:[],stats:null,rankings:new Map(),rankingCountries:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",countryFilter:"all",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),couponStake:1,couponRequestKey:localStorage.getItem("predyktor-coupon-request-key")||null,user:null,profileReady:false,userCoupons:[],userStats:null,limit:30};
-const books=[["sts","STS","assets/sts.webp"],["efortuna","eFortuna","assets/fortuna.webp"],["betclic","Betclic","assets/betclic.webp"],["lvbet","LV BET","assets/lvbet.webp"],["superbet","Superbet","assets/superbet.webp"]];
+const books=[["sts","STS","assets/sts.webp"],["efortuna","eFortuna","assets/fortuna.webp"],["betclic","Betclic","assets/betclic.webp"],["betfan","BETFAN","assets/betfan.webp"],["lvbet","LV BET","assets/lvbet.webp"],["superbet","Superbet","assets/superbet.webp"]];
 const norm=x=>String(x??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const players=e=>Array.isArray(e.participants)&&e.participants.length?e.participants.slice(0,2):[e.player_a||e.home_player||e.team1,e.player_b||e.away_player||e.team2].filter(Boolean);
 const eid=e=>String(e.event_id??e.id??e.eventId??players(e).join("|")+e.event_start);
@@ -215,7 +215,7 @@ function marketTabContent(e,kind){
   const lines=new Map();
   for(const market of markets){
    const descriptor=norm([market.kind,market.source_market_kind,market.name,market.label,market.market_type_name].join(" "));
-   const playerSpecific=descriptor.includes("player total")||descriptor.includes("player_total")||descriptor.includes("gracz 1")||descriptor.includes("gracz 2")||descriptor.includes("player 1")||descriptor.includes("player 2")||market.specifiers?.player!=null;
+   const playerSpecific=descriptor.includes("player total")||descriptor.includes("player_total")||descriptor.includes("zaklady specjalne na zawodnikow")||descriptor.includes("gracz 1")||descriptor.includes("gracz 2")||descriptor.includes("player 1")||descriptor.includes("player 2")||market.specifiers?.player!=null;
    if(playerSpecific)continue;
    const isKind=String(market.kind||"").toLowerCase()===kind||String(market.source_market_kind||"").toLowerCase()===kind;
    const labelMatch=kind==="total_sets"?/(total sets|liczba setow|suma setow|set total)/.test(descriptor):/(total games|liczba gemow|suma gemow|gem total)/.test(descriptor);
