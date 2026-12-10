@@ -10,6 +10,7 @@ on:
       - "index.html"
       - "admin.html"
       - "admin.js"
+      - "admin.css"
       - ".github/workflows/frontend-validation.yml"
 
 permissions:
