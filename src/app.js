@@ -103,11 +103,12 @@ function oddsMovement(event,provider,side){
 }
 function oddsMovementMarkup(m){
  if(!m)return"";
- const up=m.percent>0,arrow=up?"↑":"↓",pct=(up?"+":"")+m.percent.toFixed(1)+"%",tip=m.opening.toFixed(2)+" → "+m.current.toFixed(2)+" ("+pct+")";
- return '<span class="odds-movement '+(up?"odds-up":"odds-down")+'" data-odds-tooltip="'+esc(tip)+'" aria-label="'+esc(tip)+'">'+arrow+'</span>';
+ const up=m.percent>0,arrow=up?"↑":"↓";
+ return '<span class="odds-movement '+(up?"odds-up":"odds-down")+'" aria-hidden="true">'+arrow+'</span>';
 }
 function oddsPriceMarkup(value,movement){
- return '<span class="odd-price">'+oddsMovementMarkup(movement)+'<span>'+Number(value).toFixed(2)+'</span></span>';
+ const tip=movement?movement.opening.toFixed(2)+" → "+movement.current.toFixed(2):"";
+ return '<span class="odd-price" '+(tip?'data-odds-tooltip="'+esc(tip)+'" tabindex="0" aria-label="'+esc(tip)+'"':"")+'>'+oddsMovementMarkup(movement)+'<span>'+Number(value).toFixed(2)+'</span></span>';
 }
 function dropConsensus(event){
  const candidates=["a","b"].map(side=>{
