@@ -748,3 +748,18 @@ main>footer{display:none!important}
   border: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* Dropdowns: remove the purple active/focus ring and border. */
+select:focus,
+select:focus-visible,
+select:active,
+.tour-select:focus,
+.tour-select:focus-visible,
+.flag-picker-button:focus,
+.flag-picker-button:focus-visible,
+.flag-picker-button:active {
+ outline:none!important;
+ border-color:var(--line)!important;
+ box-shadow:none!important;
+}
