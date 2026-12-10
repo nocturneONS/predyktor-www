@@ -44,6 +44,39 @@ function predictionFor(event){return state.predictions.find(p=>String(p.provider
 function strategySuggestions(prediction){const suggestions=prediction?.market_analysis?.suggestions;return Array.isArray(suggestions)?suggestions.filter(item=>item&&typeof item.selection==="string"&&item.selection.trim()):[]}
 function strategyMarketLabel(value){return({match_winner:"ZWYCIĘZCA MECZU",correct_score:"DOKŁADNY WYNIK",set_handicap:"HANDICAP SETOWY",total_sets:"LICZBA SETÓW",total_games:"LICZBA GEMÓW",game_handicap:"HANDICAP GEMOWY"})[String(value||"").toLowerCase()]||String(value||"TYP STRATEGII").replace(/[_-]+/g," ").toLocaleUpperCase("pl-PL")}
 
+function strategyTipCard(event,prediction,suggestion,index){
+ const [a,b]=players(event),kickoff=date(event),analysis=prediction?.market_analysis||{};
+ const market=String(suggestion.market||"").toLowerCase();
+ const selection=String(suggestion.selection||"");
+ const folded=norm(selection);
+ let side=String(suggestion.selectionSide||suggestion.selection_side||suggestion.side||analysis.interpreted_side||"").toUpperCase();
+ if(side!=="A"&&side!=="B"){
+  if(b&&folded.includes(norm(b)))side="B";
+  else if(a&&folded.includes(norm(a)))side="A";
+ }
+ const selectedPlayer=side==="B"?b:a;
+ const candidateOdds=Number(suggestion.odds??suggestion.price??suggestion.decimal_odds??(market==="match_winner"?analysis.main_market_odds:NaN));
+ const odds=Number.isFinite(candidateOdds)&&candidateOdds>1?candidateOdds:null;
+ const provider=String(suggestion.oddsSource||suggestion.odds_source||suggestion.bookmaker||prediction?.odds_bookmaker||"").toLowerCase();
+ const knownBook=books.find(book=>book[0]===provider);
+ const couponSupported=market==="match_winner"&&!!odds&&(side==="A"||side==="B")&&!!knownBook;
+ const oddsMarkup=couponSupported
+  ?'<div class="type-odds-wrap"><span class="type-odds-book">'+esc(knownBook[1])+'</span>'+odd(event,selectedPlayer,odds,provider,side.toLowerCase())+'</div>'
+  :odds
+   ?'<div class="type-odds-wrap"><span class="type-odds-book">'+esc(knownBook?.[1]||provider.toUpperCase()||"KURS")+'</span><span class="type-odds-static">'+odds.toFixed(2)+'</span><small class="type-odds-note">Pozycja nieobsługiwana w kuponie</small></div>'
+   :'<div class="type-odds-wrap"><span class="type-odds-book">KURS</span><span class="type-odds-missing">NIEDOSTĘPNY</span></div>';
+ const risk=String(suggestion.risk_tier||"medium").toLowerCase();
+ const riskLabel=({lower:"NISKIE",medium:"ŚREDNIE",higher:"PODWYŻSZONE"})[risk]||"NIEOKREŚLONE";
+ const riskClass=({lower:"low",medium:"medium",higher:"high"})[risk]||"unknown";
+ const tournament=tournamentBase(event)||event.tournament_name||event.competition_label||"Turniej";
+ const dateLabel=Number.isFinite(kickoff.getTime())?new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"short"}).format(kickoff):"Termin nieznany";
+ return '<article class="type-card">'+
+  '<header class="type-card-head"><div class="type-card-event"><span class="type-card-tournament">'+esc(tour(event)||"TENIS")+' · '+esc(tournament)+'</span><span class="type-card-date">'+esc(dateLabel)+' · '+esc(fmt(kickoff))+'</span></div><span class="type-risk type-risk-'+riskClass+'">RYZYKO '+riskLabel+'</span></header>'+
+  '<div class="type-card-match"><b>'+esc(a)+' <span>VS</span> '+esc(b)+'</b></div>'+
+  '<div class="type-card-pick"><div class="type-card-pick-copy"><span class="type-card-market">'+esc(strategyMarketLabel(market))+'</span><strong>'+esc(selection)+'</strong></div>'+oddsMarkup+'</div>'+
+  '<section class="type-analysis"><div class="type-analysis-head"><b>ANALIZA</b><span>MODUŁ W PRZYGOTOWANIU</span></div><p>W tym miejscu pojawi się uzasadnienie wyboru typu.</p></section>'+
+ '</article>';
+}
 function sideNumber(value,side,sideKey){if(value==null)return NaN;if(typeof value==="number"||typeof value==="string")return Number(value);if(typeof value!=="object")return NaN;const selected=value[sideKey]??value[side]??value[side==="a"?"home":"away"]??value[side==="a"?"home_odds":"away_odds"];if(selected!=null)return sideNumber(selected,side,sideKey);return Number(value.odds??value.value??value.price)}
 function oddsMovement(event,provider,side){
  const raw=(event.bookmakers||{})[provider]||(event.bookmakers||{})[provider.toUpperCase()]||{};
@@ -77,8 +110,45 @@ function dropConsensus(event){
  const best=candidates[0],strongest=best.movements.reduce((a,b)=>a.percent<=b.percent?a:b);
  return{side:best.side,count:best.movements.length,total:books.length,movements:best.movements,strongest};
 }
-function render(){let es=state.events.filter(e=>{let d=date(e),[a,b]=players(e);if(!Number.isFinite(d.getTime())||offset(d)!==state.day||(state.day===0&&d.getTime()<=Date.now()))return false;if(state.tour!=="all"&&tour(e)!==state.tour)return false;if(state.query&&!norm([a,b,e.calendar_tournament_name,e.calendar_city,e.tournament_name,e.location].join(" ")).includes(norm(state.query)))return false;if(state.segment==="favorites"&&!state.favorites.has(norm(a))&&!state.favorites.has(norm(b)))return false;const prediction=predictionFor(e);if(state.segment==="types"&&!strategySuggestions(prediction).length)return false;if(state.segment==="value"&&(!prediction||Math.max(Number(prediction.edge_a)||0,Number(prediction.edge_b)||0)<=0))return false;if(state.segment==="drops"&&!dropConsensus(e))return false;return true});
-es.sort((a,b)=>date(a)-date(b));const matchCount=$("#match-count");if(matchCount)matchCount.textContent=es.length;$("#load-state").className="status";$("#load-state").textContent=es.length?es.length+" spotkań · katalog kursów":"Brak spotkań dla wybranych filtrów";const visible=es.slice(0,state.limit),groups=tournamentGroups(visible);$("#match-list").innerHTML=es.length?groups.map(g=>'<section class="tournament-group"><header class="tournament-heading">'+esc(g.name)+'</header>'+g.events.map(card).join("")+'</section>').join(""):'<div class="empty">Brak spotkań spełniających wybrane filtry.</div>';$("#load-more").hidden=es.length<=state.limit;$("#updated-at").textContent="Odświeżono "+fmt(new Date())}
+function render(){
+ let es=state.events.filter(e=>{
+  const d=date(e),[a,b]=players(e);
+  if(!Number.isFinite(d.getTime())||offset(d)!==state.day||(state.day===0&&d.getTime()<=Date.now()))return false;
+  if(state.tour!=="all"&&tour(e)!==state.tour)return false;
+  if(state.query&&!norm([a,b,e.calendar_tournament_name,e.calendar_city,e.tournament_name,e.location].join(" ")).includes(norm(state.query)))return false;
+  if(state.segment==="favorites"&&!state.favorites.has(norm(a))&&!state.favorites.has(norm(b)))return false;
+  const prediction=predictionFor(e);
+  if(state.segment==="types"&&!strategySuggestions(prediction).length)return false;
+  if(state.segment==="value"&&(!prediction||Math.max(Number(prediction.edge_a)||0,Number(prediction.edge_b)||0)<=0))return false;
+  if(state.segment==="drops"&&!dropConsensus(e))return false;
+  return true;
+ });
+ es.sort((a,b)=>date(a)-date(b));
+ const matchCount=$("#match-count");
+ if(state.segment==="types"){
+  const rows=es.flatMap(event=>{
+   const prediction=predictionFor(event);
+   return strategySuggestions(prediction).slice(0,2).map((suggestion,index)=>({event,prediction,suggestion,index}));
+  });
+  const visible=rows.slice(0,state.limit);
+  if(matchCount)matchCount.textContent=rows.length;
+  $("#match-list").className="matches type-list";
+  $("#load-state").className="status";
+  $("#load-state").textContent=rows.length?rows.length+" typów strategii":"Brak typów dla wybranych filtrów";
+  $("#match-list").innerHTML=visible.length?visible.map(row=>strategyTipCard(row.event,row.prediction,row.suggestion,row.index)).join(""):'<div class="empty">Brak typów spełniających wybrane filtry.</div>';
+  $("#load-more").hidden=rows.length<=state.limit;
+  $("#updated-at").textContent="Odświeżono "+fmt(new Date());
+  return;
+ }
+ if(matchCount)matchCount.textContent=es.length;
+ $("#match-list").className="matches";
+ $("#load-state").className="status";
+ $("#load-state").textContent=es.length?es.length+" spotkań · katalog kursów":"Brak spotkań dla wybranych filtrów";
+ const visible=es.slice(0,state.limit),groups=tournamentGroups(visible);
+ $("#match-list").innerHTML=es.length?groups.map(g=>'<section class="tournament-group"><header class="tournament-heading">'+esc(g.name)+'</header>'+g.events.map(card).join("")+'</section>').join(""):'<div class="empty">Brak spotkań spełniających wybrane filtry.</div>';
+ $("#load-more").hidden=es.length<=state.limit;
+ $("#updated-at").textContent="Odświeżono "+fmt(new Date());
+}
 const RANKING_NAME_ALIASES=new Map([["luis carlos alvarez valdes","luis carlos alvarez"]]);
 function rankingNameFold(value){return norm(value).replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u")}
 function rankingTokenKey(value){const tokens=rankingNameFold(value).split(" ").filter(token=>token.length>=2).sort();return tokens.length>=2?tokens.join(" "):""}
