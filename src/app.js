@@ -140,7 +140,7 @@ function render(){
   $("#match-list").className="matches type-list";
   $("#load-state").className="status";
   $("#load-state").textContent=rows.length?rows.length+" meczów z typami":"Brak typów dla wybranych filtrów";
-  $("#match-list").innerHTML=visible.length?visible.map(row=>strategyTipCard(row.event,row.prediction,row.suggestions)).join() : '<div class="empty">Brak typów spełniających wybrane filtry.</div>';
+  $("#match-list").innerHTML=visible.length?visible.map(row=>strategyTipCard(row.event,row.prediction,row.suggestions)).join("") : '<div class="empty">Brak typów spełniających wybrane filtry.</div>';
   $("#load-more").hidden=rows.length<=state.limit;
   $("#updated-at").textContent="Odświeżono "+fmt(new Date());
   return;
