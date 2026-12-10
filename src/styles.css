@@ -227,3 +227,32 @@
  .prediction-line{grid-template-columns:25px minmax(0,1fr);gap:2px;font-size:8px}
  .prediction-odd{font-size:8px}
 }
+
+
+/* Expanded match details: 40% player information / 60% bookmaker markets. */
+.details-split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;margin:0 12px 12px;padding:14px;border:1px solid var(--line);border-radius:0 0 10px 10px;background:var(--panel)}
+.details-column{display:flex;flex-direction:column;min-width:0;gap:12px}
+.details-info{padding-right:16px;border-right:1px solid var(--line)}
+.detail-tabs{display:flex;align-items:center;gap:5px;min-width:0;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.detail-tab{flex:0 0 auto;padding:9px 10px;margin:0 0 -1px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:600 11px var(--body);white-space:nowrap;cursor:pointer}
+.detail-tab:hover{color:var(--text)}
+.detail-tab.active{border-bottom-color:var(--accent);color:var(--text);font-weight:800}
+.detail-tab-content{min-width:0}
+.detail-tab-panel,.details-split [data-market-panel]{display:none;min-width:0}
+.detail-tab-panel.active,.details-split [data-market-panel].active{display:block}
+.details-split .odds-table{width:100%;margin:0;border-collapse:collapse}
+.details-split .odds-table th,.details-split .odds-table td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center;font-size:11px}
+.details-split .odds-table th:first-child{text-align:left}
+.details-split .book{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.details-split .book img{width:70px;height:23px;object-fit:contain}
+.detail-empty{display:flex;flex-direction:column;gap:7px;min-height:110px;justify-content:center;padding:16px;color:var(--muted);font-size:11px;line-height:1.55}
+.detail-empty b{color:var(--text);font-size:12px}
+.details-split .odd{min-width:54px}
+@media(max-width:720px){
+ .details-split{grid-template-columns:minmax(0,1fr);gap:14px;margin:0 5px 8px;padding:10px}
+ .details-info{padding:0 0 12px;border-right:0;border-bottom:1px solid var(--line)}
+ .detail-tab{padding:8px 7px;font-size:10px}
+ .details-split .odds-table th,.details-split .odds-table td{padding:7px 4px;font-size:9px}
+ .details-split .book img{width:56px;height:20px}
+ .details-split .odd{min-width:42px;padding:6px 8px;font-size:12px}
+}
