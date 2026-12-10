@@ -33,9 +33,13 @@
 .flag-picker{position:relative;flex:0 0 38px}
 .flag-picker-button{width:38px;height:37px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:7px;font-size:17px}
 .flag-picker-button .flag-caret{font-size:9px;color:var(--dim);margin-left:2px}
-.flag-picker-menu{position:absolute;z-index:20;top:43px;left:0;display:grid;grid-template-columns:repeat(3,38px);gap:4px;padding:7px;background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px #0002}
-.flag-picker-menu button{width:36px;height:34px;background:var(--panel2);border:1px solid transparent;border-radius:6px;font-size:19px}
-.flag-picker-menu button:hover{border-color:var(--accent-line);background:var(--accent-soft)}
+.flag-picker-menu{position:absolute;z-index:30;top:43px;left:0;display:flex;flex-direction:column;gap:3px;padding:6px;min-width:174px;max-height:min(65vh,430px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px #0002}
+.flag-picker-menu[hidden]{display:none}
+.flag-picker-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:5px 8px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--text);font:500 11px var(--body);text-align:left;cursor:pointer}
+.flag-picker-menu button:hover,.flag-picker-menu button.selected{border-color:var(--accent-line);background:var(--accent-soft)}
+.flag-option-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;min-width:20px;font-size:16px}
+.flag-option-image{display:block;width:18px;height:14px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #00000014}
+.flag-option-label{white-space:nowrap}
 @media(max-width:720px){.topbar{height:56px;padding:0 13px}.layout{min-height:calc(100vh - 56px)}.sidebar{top:56px}.flag-picker{order:2}.flag-picker-button{width:37px}#search{order:3;flex:1 1 0;min-width:100px}.day-tabs{order:1;width:auto}.toolbar{flex-wrap:nowrap}.meta{padding-left:57px}.rightbar #right-coupon{padding:12px}}
 
 /* Official ATP/WTA singles ranking next to player names */
