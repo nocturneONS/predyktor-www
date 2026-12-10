@@ -238,9 +238,9 @@ function marketTabContent(e,kind){
   const image=provider==="efortuna"?"fortuna":provider,row=lines.get(line);if(!row)return"";
   const over=row.over==null?"—":'<span class="odd '+(row.over===bestOver.get(line)?"picked":"")+'">'+oddsPriceMarkup(row.over,row.overMovement)+'</span>';
   const under=row.under==null?"—":'<span class="odd '+(row.under===bestUnder.get(line)?"picked":"")+'">'+oddsPriceMarkup(row.under,row.underMovement)+'</span>';
-  return '<tr data-market-provider="'+provider+'" data-market-line-row="'+esc(line)+'" '+(line===selected?"":"hidden")+'><th><span class="book"><img src="assets/bookmakers-detail/'+image+'-detail.webp" alt=""></span></th><td>'+over+'</td><td>'+under+'</td></tr>';
+  return '<tr data-market-provider="'+provider+'" data-market-line-row="'+esc(line)+'" '+(line===selected?"":"hidden")+'><td>'+over+'</td><td>'+under+'</td><th class="bookmaker-cell"><span class="book"><img src="assets/bookmakers-detail/'+image+'-detail.webp" alt=""></span></th></tr>';
  })).join("");
- return '<div class="market-line-filter"><div class="market-line-buttons" role="group" aria-label="Wybierz linię" data-market-line-buttons="'+kind+'">'+available.map(line=>'<button type="button" class="market-line-button '+(line===selected?"active":"")+'" data-market-line-choice="'+esc(line)+'" aria-pressed="'+(line===selected?"true":"false")+'">'+esc(line.replace(".",","))+'</button>').join("")+'</div></div><div class="market-books"><table class="market-lines"><thead><tr><th>Bukmacher</th><th>Powyżej</th><th>Poniżej</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ return '<div class="market-line-filter"><div class="market-line-buttons" role="group" aria-label="Wybierz linię" data-market-line-buttons="'+kind+'">'+available.map(line=>'<button type="button" class="market-line-button '+(line===selected?"active":"")+'" data-market-line-choice="'+esc(line)+'" aria-pressed="'+(line===selected?"true":"false")+'">'+esc(line.replace(".",","))+'</button>').join("")+'</div></div><div class="market-books"><table class="market-lines"><thead><tr><th>Powyżej</th><th>Poniżej</th><th class="bookmaker-cell">Bukmacher</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
  }
 function intelligenceFor(e){return e.match_intelligence||state.matchIntelligence?.[eid(e)]||null}
 function intelligenceDate(value){if(!value)return"—";const d=new Date(value+"T00:00:00");return Number.isNaN(d.getTime())?esc(value):d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric"})}
@@ -272,7 +272,7 @@ function intelligenceForm(data){
 function detail(e,model){
  let [a,b]=players(e);
  const bestA=best(e,"a").value,bestB=best(e,"b").value;
- let rows=books.map(([k,n])=>{let q=quote(e,k);if(!q.a&&!q.b)return "";let img="assets/bookmakers-detail/"+k.replace("efortuna","fortuna")+"-detail.webp";return `<tr><th><span class="book"><img src="${img}" alt=""></span></th><td>${odd(e,a,q.a,k,"a",q.a===bestA)}</td><td>${odd(e,b,q.b,k,"b",q.b===bestB)}</td></tr>`}).join("");
+ let rows=books.map(([k,n])=>{let q=quote(e,k);if(!q.a&&!q.b)return "";let img="assets/bookmakers-detail/"+k.replace("efortuna","fortuna")+"-detail.webp";return `<tr><td>${odd(e,a,q.a,k,"a",q.a===bestA)}</td><td>${odd(e,b,q.b,k,"b",q.b===bestB)}</td><th class="bookmaker-cell"><span class="book"><img src="${img}" alt=""></span></th></tr>`}).join("");
  const intelligence=intelligenceFor(e),activeInfo=state.detailTabs.get(eid(e))||"h2h",activeMarket=state.marketTabs.get(eid(e))||"winner";
  const infoPanel=(key,content)=>`<section class="detail-tab-panel ${key===activeInfo?"active":""}" data-detail-panel="${key}">${content}</section>`;
  const marketPanel=(key,title,content)=>`<section class="detail-tab-panel ${key===activeMarket?"active":""}" data-market-panel="${key}">${content}</section>`;
@@ -283,7 +283,7 @@ function detail(e,model){
    <div class="detail-tab-content">${infoPanel("h2h",intelligenceH2H(intelligence))}${infoPanel("stats",intelligenceStats(intelligence))}${infoPanel("form",intelligenceForm(intelligence))}</div>
   </div>
   <div class="details-column details-markets"><nav class="detail-tabs" aria-label="Rynki kursów">${rightTabs}</nav>
-   <div class="detail-tab-content">${marketPanel("winner","",`<table class="odds-table"><thead><tr><th>Bukmacher</th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${rows}</tbody></table>`)}${marketPanel("sets","",marketTabContent(e,"total_sets"))}${marketPanel("games","",marketTabContent(e,"total_games"))}</div>
+   <div class="detail-tab-content">${marketPanel("winner","",`<table class="odds-table"><thead><tr><th>${esc(a)}</th><th>${esc(b)}</th><th class="bookmaker-cell">Bukmacher</th></tr></thead><tbody>${rows}</tbody></table>`)}${marketPanel("sets","",marketTabContent(e,"total_sets"))}${marketPanel("games","",marketTabContent(e,"total_games"))}</div>
   </div>
  </section>`
 }
