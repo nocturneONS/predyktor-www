@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T11:09:24.595113+00:00",
+  "generated_at": "2026-12-10T11:10:04.506356+00:00",
   "total_predictions": 158,
   "pending_count": 33,
   "overall": {
@@ -181,8 +181,8 @@
         }
       },
       "model_market_outcomes": {
-        "both_correct": 31,
         "market_only_correct": 17,
+        "both_correct": 31,
         "both_wrong": 14,
         "model_only_correct": 3
       }
@@ -282,15 +282,15 @@
       "model_favorite_score_distribution": {
         "upset_0:3": 2,
         "3:1": 1,
-        "2:0": 14,
         "upset_0:2": 14,
+        "2:0": 14,
         "upset_2:0": 9,
         "2:1": 10,
         "3:2": 1,
         "0:2": 7,
         "upset_2:1": 6,
-        "1:2": 3,
-        "upset_1:2": 3
+        "upset_1:2": 3,
+        "1:2": 3
       },
       "market_favorite_score_distribution": {
         "3:0": 1,
@@ -422,8 +422,8 @@
             "0:2": 4,
             "2:0": 5,
             "upset_2:1": 2,
-            "1:2": 2,
             "upset_1:2": 1,
+            "1:2": 2,
             "upset_2:0": 1
           },
           "market_favorite_scores": {
@@ -434,8 +434,8 @@
             "0:2": 4,
             "2:0": 5,
             "upset_2:1": 2,
-            "1:2": 2,
             "upset_1:2": 1,
+            "1:2": 2,
             "upset_2:0": 1
           }
         }
@@ -786,14 +786,14 @@
           "2:1": 22
         },
         "model_favorite_score_distribution": {
-          "2:0": 14,
           "upset_0:2": 13,
+          "2:0": 14,
           "upset_2:0": 9,
           "2:1": 10,
           "0:2": 7,
           "upset_2:1": 6,
-          "1:2": 3,
-          "upset_1:2": 3
+          "upset_1:2": 3,
+          "1:2": 3
         },
         "market_favorite_score_distribution": {
           "2:0": 21,
@@ -911,8 +911,8 @@
               "0:2": 4,
               "2:0": 5,
               "upset_2:1": 2,
-              "1:2": 2,
               "upset_1:2": 1,
+              "1:2": 2,
               "upset_2:0": 1
             },
             "market_favorite_scores": {
@@ -921,8 +921,8 @@
               "0:2": 4,
               "2:0": 5,
               "upset_2:1": 2,
-              "1:2": 2,
               "upset_1:2": 1,
+              "1:2": 2,
               "upset_2:0": 1
             }
           }
