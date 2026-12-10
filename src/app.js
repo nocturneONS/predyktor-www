@@ -207,6 +207,36 @@ function card(e){
  const statusLabel=resultType==="retirement"?"Zakończony (krecz)":resultType==="cancelled"?"Odwołany":resultType==="walkover"?"Zakończony (walkower)":isFinished?"Zakończony":fmt(d);
  return `<article class="match-card"><div class="match-row"><button class="match-favorite ${matchFavorite?"fav":""}" data-fav-match="${esc(a)}|${esc(b)}" aria-label="Dodaj mecz do ulubionych">${matchFavorite?"★":"☆"}</button><div class="time-cell"><span class="time ${isFinished?"finished":""}">${esc(statusLabel)}</span></div><div class="players">${playerMarkup(a,"A")}${playerMarkup(b,"B")}</div><div class="match-score">${scoreLine("a")}${scoreLine("b")}</div><div class="best">${predictionLine(probabilityA,"a",x)}${predictionLine(probabilityB,"b",y)}</div>${canExpand?'<button class="expand" data-expand="'+esc(key)+'" aria-label="Pokaż szczegóły">'+(open?"⌃":"⌄")+'</button>':""}</div>${dropMarkup}${open?detail(e,model):""}</article>`;
 }
+function marketTabContent(e,kind){
+ const blocks=[];
+ for(const [provider,label] of books){
+  const source=(e.bookmakers||{})[provider]||(e.bookmakers||{})[provider.toUpperCase()];
+  const markets=Array.isArray(source?.markets)?source.markets:[];
+  const lines=new Map();
+  for(const market of markets){
+   const descriptor=norm([market.kind,market.source_market_kind,market.name,market.label,market.market_type_name].join(" "));
+   const playerSpecific=descriptor.includes("player total")||descriptor.includes("player_total")||descriptor.includes("gracz 1")||descriptor.includes("gracz 2")||descriptor.includes("player 1")||descriptor.includes("player 2")||market.specifiers?.player!=null;
+   if(playerSpecific)continue;
+   const isKind=String(market.kind||"").toLowerCase()===kind||String(market.source_market_kind||"").toLowerCase()===kind;
+   const labelMatch=kind==="total_sets"?/(total sets|liczba setow|suma setow|set total)/.test(descriptor):/(total games|liczba gemow|suma gemow|gem total)/.test(descriptor);
+   if(!isKind&&!labelMatch)continue;
+   const outcomes=Array.isArray(market.outcomes)?market.outcomes:[];
+   const sideOf=outcome=>{const name=norm(outcome.name||outcome.outcome_name||"");if(/^(over|powyzej|ponad)( |$)/.test(name))return"over";if(/^(under|ponizej)( |$)/.test(name))return"under";return""};
+   const over=outcomes.find(item=>sideOf(item)==="over"),under=outcomes.find(item=>sideOf(item)==="under");
+   if(!over&&!under)continue;
+   const rawLine=market.specifiers?.line??market.specifiers?.total??market.specifiers?.special_bet_value??over?.name?.match(/\d{1,2}(?:[.,]\d+)?/)?.[0]??under?.name?.match(/\d{1,2}(?:[.,]\d+)?/)?.[0]??"";
+   const line=String(rawLine).replace(",",".");
+   if(!line)continue;
+   const current=lines.get(line),item={line,over:over?.odds??null,under:under?.odds??null,updatedAt:market.updated_at||""};
+   if(!current||String(item.updatedAt)>String(current.updatedAt))lines.set(line,item);
+  }
+  const rows=[...lines.values()].sort((a,b)=>Number(a.line)-Number(b.line));
+  if(!rows.length)continue;
+  const image=provider==="efortuna"?"fortuna":provider;
+  blocks.push(`<section class="market-book"><header><span class="book"><img src="assets/bookmakers-detail/${image}-detail.webp" alt="">${label}</span></header><table class="market-lines"><thead><tr><th>Linia</th><th>Powyżej</th><th>Poniżej</th></tr></thead><tbody>${rows.map(row=>`<tr><th>${esc(row.line.replace(".",","))}</th><td>${Number(row.over)>1?Number(row.over).toFixed(2):"—"}</td><td>${Number(row.under)>1?Number(row.under).toFixed(2):"—"}</td></tr>`).join("")}</tbody></table></section>`);
+ }
+ return blocks.length?blocks.join(""):`<div class="detail-empty"><b>${kind==="total_sets"?"Liczba setów":"Liczba gemów"}</b><span>Brak dostępnych kursów tego rynku dla tego spotkania.</span></div>`;
+}
 function detail(e,model){
  let [a,b]=players(e);
  let rows=books.map(([k,n])=>{let q=quote(e,k),img="assets/bookmakers-detail/"+k.replace("efortuna","fortuna")+"-detail.webp";return `<tr><th><span class="book"><img src="${img}" alt="">${n}</span></th><td>${odd(e,a,q.a,k,"a")}</td><td>${odd(e,b,q.b,k,"b")}</td></tr>`}).join("");
@@ -219,7 +249,7 @@ function detail(e,model){
    <div class="detail-tab-content">${infoPanel("h2h","Head-2-head","Historia bezpośrednich spotkań będzie dostępna po podłączeniu danych H2H.")}${infoPanel("stats","Statystyki","Statystyki serwisowe i meczowe pojawią się tutaj, gdy będą dostępne dla obu zawodników.")}${infoPanel("form","Forma","Ostatnie mecze i aktualna forma zawodników pojawią się tutaj.")}</div>
   </div>
   <div class="details-column details-markets"><nav class="detail-tabs" aria-label="Rynki kursów">${rightTabs}</nav>
-   <div class="detail-tab-content">${marketPanel("winner","",`<table class="odds-table"><thead><tr><th>Bukmacher</th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${rows}</tbody></table>`)}${marketPanel("sets","","<div class=\"detail-empty\"><b>Liczba setów</b><span>Kursy na sumę setów pojawią się, gdy bukmacherzy udostępnią ten rynek.</span></div>")}${marketPanel("games","","<div class=\"detail-empty\"><b>Liczba gemów</b><span>Kursy na sumę gemów pojawią się, gdy bukmacherzy udostępnią ten rynek.</span></div>")}</div>
+   <div class="detail-tab-content">${marketPanel("winner","",`<table class="odds-table"><thead><tr><th>Bukmacher</th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${rows}</tbody></table>`)}${marketPanel("sets","",marketTabContent(e,"total_sets"))}${marketPanel("games","",marketTabContent(e,"total_games"))}</div>
   </div>
  </section>`
 }
