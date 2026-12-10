@@ -33,7 +33,7 @@ function renderTip(event, prediction, suggestions) {
 }
 
 test("Types view renders one full-width row for each of up to two strategy suggestions", () => {
-  assert.match(app, /strategySuggestions\(prediction\)\.slice\(0,2\)/);
+  assert.match(app, /suggestions:strategySuggestions\(predictionFor\(event\)\)\.slice\(0,2\)/);
   assert.match(app, /className="matches type-list"/);
   assert.match(css, /\.matches\.type-list\{display:flex;flex-direction:column/);
   assert.match(css, /\.type-card\{display:flex;flex-direction:column/);
