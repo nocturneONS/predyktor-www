@@ -801,3 +801,10 @@ select:active,
 @media(max-width:400px){
  .fixture-columns{grid-template-columns:18px 54px minmax(82px,1fr) minmax(32px,42px) minmax(98px,118px) 16px!important;column-gap:2px!important}
 }
+
+
+/* Fine-tune START: center its label on the visible kickoff-time text. */
+.fixture-columns span:nth-child(2){
+ position:relative;
+ left:-12px;
+}
