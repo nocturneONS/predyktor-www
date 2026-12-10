@@ -4,66 +4,60 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { buildTypeRows } = require("../types.js");
 
 const root = path.join(__dirname, "..");
-const predictions = JSON.parse(fs.readFileSync(path.join(root, "data/predictions.json"), "utf8")).predictions;
-const strategy = JSON.parse(fs.readFileSync(path.join(root, "data/strategies.json"), "utf8"));
+const app = fs.readFileSync(path.join(root, "src/app.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "src/styles.css"), "utf8");
 
-function renderTypesHtml(rows) {
-  const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
-  const start = app.indexOf("function renderTypes(){");
-  const end = app.indexOf("\nfunction safeRenderSection", start);
-  assert.ok(start >= 0 && end > start, "renderTypes function must exist");
-  const source = app.slice(start, end) + "\nglobalThis.__renderTypes = renderTypes;";
-  const element = { innerHTML: "" };
+function renderTip(event, prediction, suggestion) {
+  const start = app.indexOf("function strategyTipCard(");
+  const end = app.indexOf("\nfunction sideNumber(", start);
+  assert.ok(start >= 0 && end > start, "active strategy tip renderer must exist");
+  const source = app.slice(start, end) + "\nglobalThis.__renderTip = strategyTipCard;";
   const context = {
-    S: { predictions, strategy },
-    $: id => id === "types-grid" ? element : null,
-    buildTypeRows,
-    edgeRules: {
-      hera: { label: "Hera" }, hades: { label: "Hades" }, zeus: { label: "Zeus" }
-    },
-    esc: value => String(value ?? "").replace(/[&<>"]/g, ch => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
-    }[ch])),
-    Intl, Date, Number, String, Array, Object, Math,
+    players: e => e.participants,
+    date: e => new Date(e.event_start),
+    fmt: () => "11:00",
+    tournamentBase: e => e.tournament_name,
+    tour: e => e.tour,
+    norm: value => String(value || "").toLowerCase(),
+    esc: value => String(value ?? "").replace(/[&<>"]/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[ch])),
+    strategyMarketLabel: value => String(value).toUpperCase(),
+    books: [["sts","STS"],["efortuna","eFortuna"],["betclic","Betclic"],["lvbet","LV BET"],["superbet","Superbet"]],
+    odd: (e, player, price, provider, side) => '<button data-pick="' + e.event_id + '" data-player="' + player + '" data-price="' + price + '" data-provider="' + provider + '" data-side="' + side + '">' + price.toFixed(2) + '</button>',
+    Intl, Date, Number, String, Object,
   };
   vm.runInNewContext(source, context);
-  context.__renderTypes();
-  return element.innerHTML;
+  return context.__renderTip(event, prediction, suggestion, 0);
 }
 
-test.skip("legacy dashboard strategy fixture (not part of clean frontend)", () => {
-  const html = renderTypesHtml();
-  const expectedRows = buildTypeRows(predictions, strategy.allocations);
-  assert.equal((html.match(/<article class="type-card/g) || []).length, expectedRows.length);
-  assert.equal(expectedRows.length, 14, "fixture should contain the current 14 active strategy allocations");
-
-  const bookmakerLabels = { sts: "STS", efortuna: "eFortuna", betclic: "Betclic" };
-  for (const row of expectedRows) {
-    assert.ok(html.includes(row.selection), "missing selection: " + row.selection);
-    assert.ok(html.includes("<strong>" + row.odds.toFixed(2) + "</strong>"), "missing odds: " + row.odds);
-    const bookmaker = bookmakerLabels[row.oddsSource] || row.oddsSource.toUpperCase();
-    assert.ok(html.includes("KURS " + bookmaker), "missing bookmaker: " + bookmaker);
-    assert.ok(html.includes(row.match.player_a + " – " + row.match.player_b), "missing match: " + row.match.player_a);
-  }
-  assert.doesNotMatch(html, /Nie udało się wyświetlić typów/);
+test("Types view renders one full-width row for each of up to two strategy suggestions", () => {
+  assert.match(app, /strategySuggestions\(prediction\)\.slice\(0,2\)/);
+  assert.match(app, /className="matches type-list"/);
+  assert.match(css, /\.matches\.type-list\{display:flex;flex-direction:column/);
+  assert.match(css, /\.type-card\{display:flex;flex-direction:column/);
+  assert.match(css, /\.type-analysis/);
+  assert.doesNotMatch(css, /\.strategy-pick\{[^}]*aspect-ratio:1\/1/);
 });
 
-test("row builder supports Zeus WIN and exact-score picks and skips settled or invalid allocations", () => {
-  const rows = buildTypeRows([
-    { id: 1, status: "pending", kickoff_utc: "2026-12-08T12:00:00Z", player_a: "Player A", player_b: "Player B", market_favorite_side: "B" },
-    { id: 2, status: "settled", kickoff_utc: "2026-12-08T13:00:00Z", player_a: "Player C", player_b: "Player D" },
-  ], {
-    "1": {
-      zeus: { odds: 3.2, oddsSource: "betclic", selection: "Player B WIN", selectionSide: "B" },
-      zeus_score: { odds: 2.1, oddsSource: "sts", selection: "Player B 2:0", selectionSide: "B" },
-    },
-    "2": { zeus: { odds: 2.0, oddsSource: "sts", selection: "Settled pick" } },
-  });
-  assert.deepEqual(rows.map(row => row.strategyKey).sort(), ["zeus", "zeus_score"]);
-  assert.deepEqual(rows.map(row => row.oddsSource).sort(), ["betclic", "sts"]);
-  assert.equal(rows.find(row => row.strategyKey === "zeus").selection, "Player B WIN");
-  assert.equal(rows.find(row => row.strategyKey === "zeus_score").selection, "Player B 2:0");
+test("winner recommendation uses the real main-market price and existing coupon button", () => {
+  const event = { event_id:"event-1", participants:["Player A","Player B"], event_start:"2026-12-10T12:00:00Z", tournament_name:"Test Open", tour:"ATP" };
+  const prediction = { odds_bookmaker:"sts", market_analysis:{ interpreted_side:"B", main_market_odds:2.35 } };
+  const html = renderTip(event,prediction,{ market:"match_winner", selection:"Player B to win", risk_tier:"medium" });
+  assert.match(html,/Player A/);
+  assert.match(html,/Player B/);
+  assert.match(html,/data-pick="event-1"/);
+  assert.match(html,/data-player="Player B"/);
+  assert.match(html,/data-price="2.35"/);
+  assert.match(html,/ANALIZA/);
+});
+
+test("unsupported markets never receive a fabricated winner price or coupon action", () => {
+  const event = { event_id:"event-2", participants:["Player A","Player B"], event_start:"2026-12-10T12:00:00Z", tournament_name:"Test Open", tour:"WTA" };
+  const prediction = { odds_bookmaker:"sts", market_analysis:{ interpreted_side:"A", main_market_odds:1.7 } };
+  const html = renderTip(event,prediction,{ market:"correct_score", selection:"Player A 2:0", risk_tier:"higher" });
+  assert.match(html,/KURS/);
+  assert.match(html,/NIEDOSTĘPNY/);
+  assert.doesNotMatch(html,/data-pick=/);
+  assert.doesNotMatch(html,/1\.70/);
 });

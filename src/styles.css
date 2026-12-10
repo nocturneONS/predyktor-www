@@ -42,15 +42,6 @@
 .player-ranking{color:var(--muted,#8994a5);font-size:.88em;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* Strategy picks: square cards visible in the Types analysis segment. */
-.strategy-picks{padding:0 13px 13px;border-top:1px solid var(--line)}
-.strategy-picks-heading{display:flex;align-items:center;gap:8px;padding:12px 0 9px;color:var(--dim);font:600 9px var(--mono);letter-spacing:.13em}
-.strategy-picks-heading span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:10px}
-.strategy-picks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
-.strategy-pick{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;min-height:128px;aspect-ratio:1/1;padding:12px;border:1px solid var(--accent-line);border-radius:9px;background:var(--accent-soft)}
-.strategy-pick-market{color:var(--accent);font:600 9px var(--mono);letter-spacing:.08em}
-.strategy-pick>b{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
-.strategy-pick small{align-self:flex-start;color:var(--muted);font:9px var(--mono)}
-.strategy-risk-higher{color:var(--red)!important}.strategy-risk-medium{color:var(--accent)!important}.strategy-risk-lower{color:var(--green)!important}
 .drop-consensus{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 13px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--red) 5%,var(--panel))}
 .drop-consensus>b{color:var(--red);font:600 9px var(--mono);letter-spacing:.08em}
 .drop-consensus>span,.drop-consensus>small{color:var(--muted);font-size:10px}
@@ -135,3 +126,43 @@
 /* Center both bookmaker odds rows as one block beside the two-row match identity. */
 .match-row .best{grid-row:1/3;align-self:center;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .match-row .odds-line{width:100%;box-sizing:border-box}
+
+/* Types view: one full-width rectangular card per recommendation. */
+.matches.type-list{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.type-card{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:11px;background:var(--panel);overflow:hidden}
+.type-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.type-card-event{display:flex;flex-direction:column;gap:3px;min-width:0}
+.type-card-tournament{font:700 10px var(--mono);letter-spacing:.045em;color:var(--accent);text-transform:uppercase}
+.type-card-date{font-size:10px;color:var(--dim)}
+.type-risk{flex:0 0 auto;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font:700 9px var(--mono);letter-spacing:.045em}
+.type-risk-low{color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--panel))}
+.type-risk-medium{color:var(--accent);background:var(--accent-soft)}
+.type-risk-high{color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--panel))}
+.type-risk-unknown{color:var(--muted)}
+.type-card-match{font-size:16px;line-height:1.35;color:var(--text)}
+.type-card-match span{margin:0 7px;color:var(--dim);font:700 9px var(--mono)}
+.type-card-pick{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.type-card-pick-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.type-card-market{font:700 9px var(--mono);letter-spacing:.09em;color:var(--muted)}
+.type-card-pick-copy strong{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.type-odds-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 108px}
+.type-odds-book{font:700 8px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.type-odds-wrap .odd{display:flex;align-items:center;justify-content:center;min-width:90px;min-height:42px;padding:7px 12px;border:1px solid var(--green);border-radius:8px;background:color-mix(in srgb,var(--green) 9%,var(--panel));color:var(--green);font:800 17px var(--mono);cursor:pointer}
+.type-odds-wrap .odd:hover,.type-odds-wrap .odd.picked{background:color-mix(in srgb,var(--green) 19%,var(--panel));border-color:var(--green)}
+.type-odds-static,.type-odds-missing{display:flex;align-items:center;justify-content:center;min-width:90px;min-height:42px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;color:var(--text);font:800 15px var(--mono)}
+.type-odds-missing{font-size:9px;color:var(--dim)}
+.type-odds-note{font-size:8px;color:var(--dim);text-align:center}
+.type-analysis{padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:color-mix(in srgb,var(--panel2) 55%,transparent)}
+.type-analysis-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.type-analysis-head b{font:800 9px var(--mono);letter-spacing:.14em;color:var(--text)}
+.type-analysis-head span{font:700 8px var(--mono);letter-spacing:.06em;color:var(--dim)}
+.type-analysis p{margin:7px 0 0;color:var(--dim);font-size:10px;line-height:1.5}
+@media(max-width:720px){
+ .type-card{padding:13px;gap:10px}
+ .type-card-match{font-size:14px}
+ .type-card-pick{align-items:flex-start}
+ .type-card-pick-copy strong{font-size:12px}
+ .type-odds-wrap{flex-basis:94px}
+ .type-odds-wrap .odd,.type-odds-static,.type-odds-missing{min-width:82px}
+ .type-analysis-head span{font-size:7px}
+}
