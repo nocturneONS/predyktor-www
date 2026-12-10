@@ -643,3 +643,9 @@
 @media(min-width:721px){
  .sidebar-social{display:flex}
 }
+
+
+/* Hide redundant match-count / last-refresh metadata and remove the main/right divider. */
+#load-state,
+main>footer{display:none!important}
+.rightbar{border-left:0!important}
