@@ -176,3 +176,32 @@
 /* Small nationality flags from the official ATP/WTA ranking snapshots. */
 .player-flag{display:inline-block;flex:0 0 16px;width:16px;height:12px;object-fit:cover;border-radius:2px;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px #00000014}
 .player-world-flag{display:inline-flex;flex:0 0 16px;width:16px;height:12px;align-items:center;justify-content:center;margin-right:6px;font-size:12px;line-height:1;vertical-align:-1px}
+
+
+/* Match row: inline model probabilities replace headline odds; expand control is the final column. */
+.match-row{grid-template-columns:30px 92px minmax(170px,1fr) minmax(112px,150px) minmax(132px,190px) 26px;column-gap:10px}
+.match-row .match-favorite{grid-column:1;grid-row:1/3}
+.match-row .time-cell{grid-column:2;grid-row:1/3}
+.match-row .players{grid-column:3;grid-row:1/3}
+.match-row .match-score{grid-column:4;grid-row:1/3}
+.match-row .best{grid-column:5;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.match-row>.expand{grid-column:6;grid-row:1/3;align-self:center;justify-self:end;width:24px;height:34px;font-size:17px;cursor:pointer}
+.prediction-line{position:relative;display:flex;align-items:center;justify-content:flex-end;box-sizing:border-box;width:100%;height:23px;min-width:0;overflow:hidden;padding:0 7px;border-radius:5px;background:var(--panel2);color:var(--text);font:700 11px var(--mono);font-variant-numeric:tabular-nums}
+.prediction-line-fill{position:absolute;inset:0 auto 0 0;border-radius:5px;background:color-mix(in srgb,var(--accent) 23%,transparent)}
+.prediction-line b{position:relative;z-index:1}
+.book img{width:76px;height:24px;object-fit:contain;padding:2px 5px;border:1px solid var(--line);border-radius:6px;background:#fff}
+@media(max-width:980px){
+ .match-row{grid-template-columns:26px 78px minmax(135px,1fr) minmax(88px,116px) minmax(112px,150px) 23px;column-gap:6px}
+}
+@media(max-width:720px){
+ .match-row{grid-template-columns:22px 68px minmax(105px,1fr) minmax(62px,78px) minmax(82px,105px) 19px;column-gap:3px;padding:7px 5px}
+ .match-row>.expand{width:18px;font-size:14px}
+ .prediction-line{height:23px;padding:0 4px;font-size:9px}
+ .book img{width:66px;height:22px}
+}
+@media(max-width:400px){
+ .match-row{grid-template-columns:18px 58px minmax(90px,1fr) minmax(52px,64px) minmax(72px,88px) 17px;column-gap:2px;padding:6px 3px}
+ .match-row>.expand{width:16px;font-size:12px}
+ .prediction-line{height:23px;padding:0 3px;font-size:8px}
+ .book img{width:58px;height:20px}
+}
