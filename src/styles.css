@@ -127,7 +127,7 @@
 .match-row .best{grid-row:1/3;align-self:center;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .match-row .odds-line{width:100%;box-sizing:border-box}
 
-/* Types view: one full-width rectangular card per recommendation. */
+/* Types view: one full-width card per match, with stacked recommendations. */
 .matches.type-list{display:flex;flex-direction:column;align-items:stretch;gap:12px}
 .type-card{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:11px;background:var(--panel);overflow:hidden}
 .type-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -141,7 +141,8 @@
 .type-risk-unknown{color:var(--muted)}
 .type-card-match{font-size:16px;line-height:1.35;color:var(--text)}
 .type-card-match span{margin:0 7px;color:var(--dim);font:700 9px var(--mono)}
-.type-card-pick{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.type-card-picks{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.type-card-pick{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
 .type-card-pick-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
 .type-card-market{font:700 9px var(--mono);letter-spacing:.09em;color:var(--muted)}
 .type-card-pick-copy strong{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
