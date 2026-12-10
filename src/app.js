@@ -26,7 +26,10 @@ function tournamentBase(e){
  const slugs=[e.calendar_tournament_slug,e.tournament_slug,e.tournament_slug_name,e.competition_slug,e.category_slug,e.slug,e.event_slug].map(norm).filter(Boolean);
  const mappedSlug=slugs.map(slug=>TOURNAMENT_NAME_ALIASES.get(slug)).find(Boolean);
  if(mappedSlug)return mappedSlug;
- const candidates=[e.calendar_tournament_name,e.tournament_name,e.tournament,e.event_name,e.competition,providerTournamentName(e,"lvbet"),providerTournamentName(e,"sts"),providerTournamentName(e,"efortuna"),providerTournamentName(e,"betclic"),providerTournamentName(e,"superbet"),e.competition_label,e.category_name,e.calendar_city,e.location];
+ // Never use event/tournament fields that can contain the fixture title
+ // ("Player A - Player B"). Prefer explicit competition metadata and provider
+ // tournament labels; the fixture title is not a tournament name.
+ const candidates=[e.calendar_tournament_name,e.tournament_name,e.competition,providerTournamentName(e,"lvbet"),providerTournamentName(e,"sts"),providerTournamentName(e,"efortuna"),providerTournamentName(e,"betclic"),providerTournamentName(e,"superbet"),e.competition_label,e.category_name,e.calendar_city,e.location];
  const selected=candidates.map(meaningfulTournamentName).find(Boolean)||"Turniej";
  return TOURNAMENT_NAME_ALIASES.get(norm(selected))||selected;
 }
