@@ -1002,20 +1002,21 @@ function renderTypes(){
  const rows=buildTypeRows(S.predictions,S.strategy&&S.strategy.allocations||{});
  if(!rows.length){root.innerHTML='<div class="empty types-empty">Brak typów spełniających reguły strategii.</div>';return}
  root.innerHTML=rows.map(item=>{
-  const {key,match,odds,date,time,selection,oddsSource}=item;
+  const {key,match,odds,date,time,selection,oddsSource,strategyKey}=item;
   const tour=match.tour==="CHALLENGER"?"CHALLENGER":String(match.tour||"TENNIS").toUpperCase();
   const tournament=String(match.tourney_name||match.league||"Turniej").replace(/^(?:(?:ATP|WTA)\\s+|Challenger\\s+)/i,"").trim();
   const meta=[tour,tournament].filter(Boolean).join(" · ");
   const bookmaker=({sts:"STS",efortuna:"eFortuna",betclic:"Betclic"})[oddsSource]||String(oddsSource||"").toUpperCase()||"—";
-  const side=match.player_a&&selection.startsWith(match.player_b||"__")?"B":"A";
-  const matchId=String(match.id??match.match_id??[match.player_a,match.player_b,match.kickoff_utc].join("|"));
-  const selected=S.coupon.some(p=>String(p.matchId)===matchId&&p.side===side&&p.bookmaker===bookmaker);
+  const side=String(item.selectionSide||"A")==="B"?"B":"A";
+  const matchId=String(match.id??match.match_id??[match.player_a,match.player_b,match.kickoff_utc].join("|"))+":"+String(strategyKey||key);
+  const selected=S.coupon.some(p=>String(p.matchId)===matchId);
+  const risk=key==="zeus"?"ŚREDNIE RYZYKO":"PODWYŻSZONE RYZYKO";
   return '<article class="type-card type-card-'+key+'">'+
-   '<header class="type-card-top"><div class="type-card-heading"><span class="type-card-kicker">'+esc(meta)+'</span><span class="type-date">'+esc(date)+(time?" · "+esc(time):"")+'</span></div><div class="type-card-badges"><b class="type-strategy-label">'+esc(edgeRules[key].label)+'</b><span class="type-risk type-risk-medium">ŚREDNIE RYZYKO</span></div></header>'+
+   '<header class="type-card-top"><div class="type-card-heading"><span class="type-card-kicker">'+esc(meta)+'</span><span class="type-date">'+esc(date)+(time?" · "+esc(time):"")+'</span></div><div class="type-card-badges"><b class="type-strategy-label">'+esc(edgeRules[key].label)+'</b><span class="type-risk '+(key==="zeus"?"type-risk-medium":"type-risk-high")+'">'+risk+'</span></div></header>'+
    '<div class="type-match"><b>'+esc(match.player_a)+' <span class="type-vs">VS</span> '+esc(match.player_b)+'</b></div>'+
    '<div class="type-pick-row"><div class="type-pick-copy"><span class="type-pick-label">REKOMENDOWANY TYP</span><strong>'+esc(selection)+'</strong><small>'+esc(bookmaker)+'</small></div>'+
    '<button type="button" class="type-odds-button'+(selected?" is-in-coupon":"")+'" data-coupon-match="'+esc(matchId)+'" data-coupon-side="'+side+'" data-coupon-player-a="'+esc(match.player_a)+'" data-coupon-player-b="'+esc(match.player_b)+'" data-coupon-selection="'+esc(selection)+'" data-coupon-tournament="'+esc(meta)+'" data-coupon-bookmaker="'+esc(bookmaker)+'" data-coupon-odds="'+odds.toFixed(2)+'" aria-pressed="'+String(selected)+'" title="Dodaj typ do kuponu"><span>KURS</span><strong>'+odds.toFixed(2)+'</strong><small>'+(selected?"W KUPONIE":"+ DODAJ")+'</small></button></div>'+
-   '<section class="type-analysis" aria-label="Analiza typu"><div class="type-analysis-heading"><span class="type-analysis-icon">⌁</span><b>ANALIZA</b><span class="type-analysis-status">MODUŁ W PRZYGOTOWANIU</span></div><p>W tym miejscu pojawi się uzasadnienie wyboru typu: forma zawodników, statystyki, nawierzchnia, historia bezpośrednich spotkań i ocena modelu.</p></section>'+
+   '<section class="type-analysis" aria-label="Analiza typu"><div class="type-analysis-heading"><span class="type-analysis-icon">⌁</span><b>ANALIZA</b><span class="type-analysis-status">MODUŁ W PRZYGOTOWANIU</span></div><p>Miejsce na przyszłe uzasadnienie wyboru: forma zawodników, statystyki, nawierzchnia, historia bezpośrednich spotkań i ocena modelu.</p></section>'+
   '</article>';
  }).join("");
  refreshCouponSelections();

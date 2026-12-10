@@ -1320,7 +1320,7 @@ footer{justify-content:flex-end!important}
 .types-panel{padding:18px}
 .types-panel .section-title{align-items:flex-start}
 .types-panel .sub{margin:5px 0 0;color:var(--muted);font-size:11px}
-.types-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.types-grid{display:flex;flex-direction:column;gap:12px}
 .type-card{min-width:0;padding:14px 15px 13px;border:1px solid #cfd8e6;border-radius:13px;background:linear-gradient(145deg,#2b3338 0%,#282e32 100%);box-shadow:0 5px 18px #0002}
 .type-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}
 .type-strategy{display:flex;align-items:center;gap:8px;color:#172033;font-size:11px;letter-spacing:.04em}
@@ -3673,3 +3673,6 @@ body:not(.tennis-sidebar-open) .sport-sidebar .types-sidebar-link.active:active 
  #types-grid .type-odds-button{flex-basis:100px;min-height:62px}
  #types-grid .type-analysis-status{font-size:7px}
 }
+
+/* Additional risk tone for exact-score recommendations. */
+#types-grid .type-risk-high{background:rgba(222,112,112,.14);color:#e99a9a}

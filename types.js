@@ -23,7 +23,7 @@ function buildTypeRows(predictions, allocations) {
       const player = side === "A" ? match.player_a : match.player_b;
       const fallbackSelection = (player || "Faworyt rynku") + " WIN";
       rows.push({
-        key: "zeus", strategyKey: key, match, odds, date, time,
+        key: "zeus", strategyKey: key, selectionSide: side, match, odds, date, time,
         selection: String(pick.selection || fallbackSelection),
         oddsSource: String(pick.oddsSource || match.odds_bookmaker || "").toLowerCase()
       });
