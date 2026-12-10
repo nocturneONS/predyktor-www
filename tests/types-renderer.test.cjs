@@ -10,7 +10,7 @@ const app = fs.readFileSync(path.join(root, "src/app.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "src/styles.css"), "utf8");
 
 function renderTip(event, prediction, suggestions) {
-  const start = app.indexOf("function strategyTipCard(");
+  const start = app.indexOf("function totalSetsOver25Selection(");
   const end = app.indexOf("\nfunction sideNumber(", start);
   assert.ok(start >= 0 && end > start, "active strategy tip renderer must exist");
   const source = app.slice(start, end) + "\nglobalThis.__renderTip = strategyTipCard;";
