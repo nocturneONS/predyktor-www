@@ -51,3 +51,21 @@ test("yesterday cards hide details and standalone tie-break tokens are consumed"
   assert.match(app, /i\+\+/);
   assert.match(css, /\.match-row \.best\{grid-row:1\/3;align-self:center/);
 });
+
+
+test("detail market tabs persist when the match list is rendered again", () => {
+  assert.match(app, /detailTabs:new Map\(\),marketTabs:new Map\(\)/);
+  assert.match(app, /state\.detailTabs\.get\(eid\(e\)\)/);
+  assert.match(app, /state\.marketTabs\.get\(eid\(e\)\)/);
+  assert.match(app, /state\.marketTabs\)\.set\(eventKey,key\)/);
+});
+
+test("total sets uses bookmaker logos as the first column and hides player game totals", () => {
+  assert.match(app, /kind==="total_sets"\?'<td><span class="book"><img src="assets\/bookmakers-detail\//);
+  assert.match(app, /kind==="total_sets"\?"":'<header>/);
+  assert.match(app, /market\.market_name/);
+  assert.match(app, /hasPlayerName\(nameA\)\|\|hasPlayerName\(nameB\)/);
+  assert.match(app, /player_name.*participant_name.*competitor_name/);
+  assert.match(app, /best-price/);
+  assert.match(app, /in-coupon/);
+});
