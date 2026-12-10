@@ -46,6 +46,6 @@ test("daily comparison renders both model series and all requested metrics", () 
   for (const metric of ["accuracy_50pct", "log_loss", "brier_score"]) {
     assert.ok(js.includes(metric), "missing metric " + metric);
   }
-  assert.match(js, /Dzienna tabela porównawcza/);
+  assert.match(html, /Dzienna tabela porównawcza/);
   assert.match(js, /aggregateMonitoringRows/);
 });
