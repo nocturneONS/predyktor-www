@@ -217,7 +217,8 @@ function marketTabContent(e,kind){
   for(const market of markets){
    const descriptor=norm([market.kind,market.source_market_kind,market.name,market.label,market.market_type_name].join(" "));
    const playerSpecific=descriptor.includes("player total")||descriptor.includes("player_total")||descriptor.includes("zaklady specjalne na zawodnikow")||descriptor.includes("gracz 1")||descriptor.includes("gracz 2")||descriptor.includes("player 1")||descriptor.includes("player 2")||descriptor.includes("zawodnik 1")||descriptor.includes("zawodnik 2")||market.specifiers?.player!=null||(nameA.length>5&&descriptor.includes(nameA))||(nameB.length>5&&descriptor.includes(nameB));
-   if(playerSpecific)continue;
+   const setSpecific=/(^| )(1|2|3|4|5) set( |$)/.test(descriptor)||/(first|second|third|fourth|fifth) set/.test(descriptor);
+   if(playerSpecific||setSpecific)continue;
    const isKind=String(market.kind||"").toLowerCase()===kind||String(market.source_market_kind||"").toLowerCase()===kind;
    const labelMatch=kind==="total_sets"?/(total sets|liczba setow|suma setow|set total)/.test(descriptor):/(total games|liczba gemow|suma gemow|gem total)/.test(descriptor);
    if(!isKind&&!labelMatch)continue;
