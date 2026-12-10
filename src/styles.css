@@ -567,3 +567,14 @@
 .match-row .prediction-line-fill{position:absolute!important;inset:0 auto 0 0!important;display:block!important;width:var(--probability-fill,auto);max-width:100%!important;height:100%!important;border-radius:4px!important;background:var(--accent)!important}
 .match-row .prediction-line.prediction-b .prediction-line-fill{background:var(--green)!important}
 @media(max-width:720px){.match-row .prediction-line{grid-template-columns:25px minmax(0,1fr)!important;height:22px!important}.match-row .prediction-track{height:12px!important}}
+
+/* Odds movement arrows with compact hover details. */
+.odd-price{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.odds-movement{position:relative;display:inline-flex;align-items:center;justify-content:center;font:800 13px/1 Arial,sans-serif;cursor:help}
+.odds-up{color:#39c982}.odds-down{color:#f05b66}
+.odds-movement:after{content:attr(data-odds-tooltip);position:absolute;z-index:40;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#11131a;color:#f5f5f7;font:10px var(--mono);white-space:nowrap;box-shadow:0 5px 18px #0006;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s,transform .12s}
+.odds-movement:hover:after,.odds-movement:focus:after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.market-books{display:block}
+.market-books .market-lines{margin-top:0}
+.market-books .market-lines thead th:first-child{text-align:left}
+.market-books .market-lines tbody th{width:30%;padding-left:10px}
