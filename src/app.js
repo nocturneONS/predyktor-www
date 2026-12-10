@@ -208,7 +208,7 @@ function card(e){
  return `<article class="match-card"><div class="match-row"><button class="match-favorite ${matchFavorite?"fav":""}" data-fav-match="${esc(a)}|${esc(b)}" aria-label="Dodaj mecz do ulubionych">${matchFavorite?"★":"☆"}</button><div class="time-cell"><span class="time ${isFinished?"finished":""}">${esc(statusLabel)}</span></div><div class="players">${playerMarkup(a,"A")}${playerMarkup(b,"B")}</div><div class="match-score">${scoreLine("a")}${scoreLine("b")}</div><div class="best"><div class="prediction-bars">${predictionLine(probabilityA,"a")}${predictionLine(probabilityB,"b")}</div></div>${canExpand?'<button class="expand" data-expand="'+esc(key)+'" aria-label="Pokaż szczegóły">'+(open?"⌃":"⌄")+'</button>':""}</div>${dropMarkup}${open?detail(e,model):""}</article>`;
 }
 function marketTabContent(e,kind){
- const blocks=[];
+ const providerLines=[];
  const [playerA,playerB]=players(e),nameA=norm(playerA),nameB=norm(playerB);
  for(const [provider,label] of books){
   const source=(e.bookmakers||{})[provider]||(e.bookmakers||{})[provider.toUpperCase()];
@@ -227,17 +227,29 @@ function marketTabContent(e,kind){
    const over=outcomes.find(item=>sideOf(item)==="over"),under=outcomes.find(item=>sideOf(item)==="under");
    if(!over&&!under)continue;
    const rawLine=market.specifiers?.line??market.specifiers?.total??market.specifiers?.special_bet_value??over?.name?.match(/\d{1,2}(?:[.,]\d+)?/)?.[0]??under?.name?.match(/\d{1,2}(?:[.,]\d+)?/)?.[0]??"";
-   const line=String(rawLine).replace(",",".");
-   if(!line)continue;
-   const current=lines.get(line),item={line,over:over?.odds??null,under:under?.odds??null,updatedAt:market.updated_at||""};
+   const line=String(rawLine).replace(",",".");if(!line)continue;
+   const current=lines.get(line),item={line,over:Number(over?.odds)>1?Number(over.odds):null,under:Number(under?.odds)>1?Number(under.odds):null,updatedAt:market.updated_at||""};
    if(!current||String(item.updatedAt)>String(current.updatedAt))lines.set(line,item);
   }
-  const rows=[...lines.values()].sort((a,b)=>Number(a.line)-Number(b.line));
-  if(!rows.length)continue;
-  const image=provider==="efortuna"?"fortuna":provider;
-  blocks.push(`<section class="market-book"><header><span class="book"><img src="assets/bookmakers-detail/${image}-detail.webp" alt=""></span></header><table class="market-lines"><thead><tr><th>Linia</th><th>Powyżej</th><th>Poniżej</th></tr></thead><tbody>${rows.map(row=>`<tr><th>${esc(row.line.replace(".",","))}</th><td>${Number(row.over)>1?Number(row.over).toFixed(2):"—"}</td><td>${Number(row.under)>1?Number(row.under).toFixed(2):"—"}</td></tr>`).join("")}</tbody></table></section>`);
+  if(lines.size)providerLines.push({provider,lines});
  }
- return blocks.length?blocks.join(""):`<div class="detail-empty"><b>${kind==="total_sets"?"Liczba setów":"Liczba gemów"}</b><span>Brak dostępnych kursów tego rynku dla tego spotkania.</span></div>`;
+ let available=[...new Set(providerLines.flatMap(book=>[...book.lines.keys()]))].sort((a,b)=>Number(a)-Number(b));
+ if(kind==="total_sets")available=available.filter(line=>["2.5","3.5","4.5"].includes(line));
+ if(!available.length)return '<div class="detail-empty"><b>'+(kind==="total_sets"?"Liczba setów":"Liczba gemów")+'</b><span>Brak dostępnych kursów tego rynku dla tego spotkania.</span></div>';
+ const selected=kind==="total_sets"?(available.includes("2.5")?"2.5":available[0]):available[0];
+ const bestOver=new Map(),bestUnder=new Map();
+ for(const book of providerLines)for(const line of available){const row=book.lines.get(line);if(!row)continue;if(row.over!=null)bestOver.set(line,Math.max(bestOver.get(line)||0,row.over));if(row.under!=null)bestUnder.set(line,Math.max(bestUnder.get(line)||0,row.under))}
+ const options=available.map(line=>'<option value="'+esc(line)+'" '+(line===selected?"selected":"")+'>'+esc(line.replace(".",","))+'</option>').join("");
+ const cards=providerLines.map(({provider,lines})=>{
+  const image=provider==="efortuna"?"fortuna":provider;
+  const rows=available.map(line=>{const row=lines.get(line);if(!row)return "";
+   const over=row.over==null?"—":'<span class="odd '+(row.over===bestOver.get(line)?"picked":"")+'">'+row.over.toFixed(2)+'</span>';
+   const under=row.under==null?"—":'<span class="odd '+(row.under===bestUnder.get(line)?"picked":"")+'">'+row.under.toFixed(2)+'</span>';
+   return '<tr data-market-line-row="'+esc(line)+'" '+(line===selected?"":"hidden")+'><th>'+esc(line.replace(".",","))+'</th><td>'+over+'</td><td>'+under+'</td></tr>';
+  }).join("");
+  return '<section class="market-book" data-market-book '+(lines.has(selected)?"":"hidden")+'><header><span class="book"><img src="assets/bookmakers-detail/'+image+'-detail.webp" alt=""></span></header><table class="market-lines"><thead><tr><th>Linia</th><th>Powyżej</th><th>Poniżej</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+ }).join("");
+ return '<div class="market-line-filter"><label for="market-line-'+kind+'">Linia</label><select id="market-line-'+kind+'" data-market-line-select="'+kind+'">'+options+'</select></div><div class="market-books">'+cards+'</div>';
 }
 function intelligenceFor(e){return e.match_intelligence||state.matchIntelligence?.[eid(e)]||null}
 function intelligenceDate(value){if(!value)return"—";const d=new Date(value+"T00:00:00");return Number.isNaN(d.getTime())?esc(value):d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric"})}
@@ -498,5 +510,5 @@ Array.from(document.querySelectorAll("[data-tour]")).forEach(b=>b.onclick=()=>{A
 Array.from(document.querySelectorAll("[data-sport]")).forEach(b=>b.onclick=()=>{Array.from(document.querySelectorAll("[data-sport]")).forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.sport==="TENNIS"){render()}else{$("#load-state").className="status";$("#load-state").textContent="Źródło danych tej dyscypliny nie jest jeszcze podłączone.";$("#match-list").innerHTML='<div class="empty">Aktywny katalog: tenis.</div>'}});
 
 $("#load-more").onclick=()=>{state.limit+=30;render()};$("#match-list").onclick=e=>{let tab=e.target.closest("[data-detail-tab],[data-market-tab]");if(tab){const group=tab.hasAttribute("data-detail-tab")?"detail":"market",key=tab.dataset.detailTab||tab.dataset.marketTab,scope=tab.closest(".details-column");scope.querySelectorAll(group==="detail"?"[data-detail-tab]":"[data-market-tab]").forEach(node=>node.classList.toggle("active",node===tab));scope.querySelectorAll(group==="detail"?"[data-detail-panel]":"[data-market-panel]").forEach(node=>node.classList.toggle("active",node.dataset[group==="detail"?"detailPanel":"marketPanel"]===key));return}let b=e.target.closest("[data-expand]");if(b){let k=b.dataset.expand;state.expanded.has(k)?state.expanded.delete(k):state.expanded.add(k);render();return}b=e.target.closest("[data-fav-match]");if(b){let [a,bName]=b.dataset.favMatch.split("|"),ka=norm(a),kb=norm(bName),remove=state.favorites.has(ka)&&state.favorites.has(kb);if(remove){state.favorites.delete(ka);state.favorites.delete(kb)}else{state.favorites.add(ka);state.favorites.add(kb)}localStorage.setItem("predyktor-favs",JSON.stringify([...state.favorites]));render();return}b=e.target.closest("[data-pick]");if(b){if(state.couponRequestKey){couponMessage("Kupon ma nierozstrzygnięte potwierdzenie. Ponów zatwierdzenie przed zmianą typów.",true);return}let x={key:b.dataset.pick+"|"+b.dataset.side+"|"+b.dataset.provider,event:b.dataset.pick,player:b.dataset.player,price:+b.dataset.price,provider:b.dataset.provider,book:books.find(x=>x[0]===b.dataset.provider)?.[1]||b.dataset.provider,side:b.dataset.side};let i=state.coupon.findIndex(x=>x.event===b.dataset.pick);if(i>=0&&state.coupon[i].key===x.key)state.coupon.splice(i,1);else if(i>=0)state.coupon[i]=x;else state.coupon.push(x);localStorage.setItem("predyktor-coupon",JSON.stringify(state.coupon));coupon();render()}};
-$("#coupon-items").onclick=e=>{let b=e.target.closest("[data-remove]");if(b){state.coupon=state.coupon.filter(x=>x.key!==b.dataset.remove);localStorage.setItem("predyktor-coupon",JSON.stringify(state.coupon));coupon()}};$("#clear-coupon").onclick=()=>{state.coupon=[];state.couponRequestKey=null;localStorage.setItem("predyktor-coupon","[]");localStorage.removeItem("predyktor-coupon-request-key");coupon()};$("#coupon-stake").onchange=e=>{state.couponStake=Number(e.target.value)||1;coupon()};$("#place-coupon").onclick=placeCoupon;$("#show-leaderboard").onclick=loadLeaderboard;$("#close-leaderboard").onclick=()=>{$("#leaderboard-panel").hidden=true};window.addEventListener("predyktor:auth",event=>{state.user=event.detail?.user||null;state.profileReady=false;coupon();loadUserCouponData()});coupon();load();setInterval(()=>{if(state.day===0)render()},30000);
+$("#match-list").onchange=e=>{const select=e.target.closest("[data-market-line-select]");if(!select)return;const panel=select.closest("[data-market-panel]");if(!panel)return;const line=select.value;panel.querySelectorAll("[data-market-book]").forEach(book=>{const row=[...book.querySelectorAll("[data-market-line-row]")].find(node=>node.dataset.marketLineRow===line);book.hidden=!row;book.querySelectorAll("[data-market-line-row]").forEach(node=>node.hidden=node!==row)})};$("#coupon-items").onclick=e=>{let b=e.target.closest("[data-remove]");if(b){state.coupon=state.coupon.filter(x=>x.key!==b.dataset.remove);localStorage.setItem("predyktor-coupon",JSON.stringify(state.coupon));coupon()}};$("#clear-coupon").onclick=()=>{state.coupon=[];state.couponRequestKey=null;localStorage.setItem("predyktor-coupon","[]");localStorage.removeItem("predyktor-coupon-request-key");coupon()};$("#coupon-stake").onchange=e=>{state.couponStake=Number(e.target.value)||1;coupon()};$("#place-coupon").onclick=placeCoupon;$("#show-leaderboard").onclick=loadLeaderboard;$("#close-leaderboard").onclick=()=>{$("#leaderboard-panel").hidden=true};window.addEventListener("predyktor:auth",event=>{state.user=event.detail?.user||null;state.profileReady=false;coupon();loadUserCouponData()});coupon();load();setInterval(()=>{if(state.day===0)render()},30000);
 })();
