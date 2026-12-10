@@ -606,3 +606,17 @@
 .details-markets .odd .odds-up,.details-markets .market-lines .odds-up{color:#00e676!important}
 .details-markets .odd .odds-down,.details-markets .market-lines .odds-down{color:#ff334f!important}
 @media(max-width:720px){.details-markets .market-lines th,.details-markets .market-lines td{padding:7px 4px;font-size:10px}.details-markets .market-lines th:first-child,.details-markets .market-lines tbody th{width:66px;min-width:60px}.details-markets .market-lines .book img{width:62px;height:26px}.details-markets .market-lines .odd{min-width:44px;min-height:27px;padding:6px 7px;font-size:10px}}
+
+/* Match-winner bookmaker logos follow the compact, square-corner style used by totals markets. */
+.details-split .odds-table .book img{
+ width:70px;
+ height:23px;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
+}
+@media(max-width:720px){
+ .details-split .odds-table .book img{width:62px;height:26px}
+}
