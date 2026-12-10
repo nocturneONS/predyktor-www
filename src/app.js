@@ -239,7 +239,7 @@ function marketTabContent(e,kind){
  }
  return blocks.length?blocks.join(""):`<div class="detail-empty"><b>${kind==="total_sets"?"Liczba setów":"Liczba gemów"}</b><span>Brak dostępnych kursów tego rynku dla tego spotkania.</span></div>`;
 }
-function intelligenceFor(e){return state.matchIntelligence?.[eid(e)]||null}
+function intelligenceFor(e){return e.match_intelligence||state.matchIntelligence?.[eid(e)]||null}
 function intelligenceDate(value){if(!value)return"—";const d=new Date(value+"T00:00:00");return Number.isNaN(d.getTime())?esc(value):d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric"})}
 function intelligenceTime(minutes){if(minutes==null||!Number.isFinite(Number(minutes)))return"—";const total=Math.round(Number(minutes)),hours=Math.floor(total/60),mins=total%60;return hours?hours+" h "+mins+" min":mins+" min"}
 function intelligencePct(value){return value==null||!Number.isFinite(Number(value))?"—":Number(value).toFixed(1)+"%"}
@@ -381,12 +381,6 @@ async function load(){
       return { predictions: [] };
     });
   const rankingsPromise = Promise.all(["atp","wta"].map(tour => fetch("data/rankings/"+tour+"/latest.json?v="+Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)));
-  const matchIntelligencePromise = fetch("data/match-intelligence.json?v="+Date.now(), { cache: "no-store" })
-    .then(response => response.ok ? response.json() : { events: {} })
-    .catch(error => {
-      console.warn("[PREDYKTOR] Optional match intelligence unavailable:", error);
-      return { events: {} };
-    });
   const statsPromise = fetch("data/stats.json?v="+Date.now(), { cache: "no-store" })
     .then(response => response.ok ? response.json() : null)
     .catch(error => {
@@ -406,13 +400,14 @@ async function load(){
         : [event.home_player, event.away_player].filter(Boolean),
       bookmakers: { ...(event.bookmakers || {}) }
     }));
+    state.matchIntelligence = Object.fromEntries(state.events
+      .filter(event => event.match_intelligence)
+      .map(event => [String(event.event_id ?? event.id), event.match_intelligence]));
     render();
 
-    const [quotes, predictions, stats, rankingSnapshots, matchIntelligence] = await Promise.all([
-      quotesPromise, predictionsPromise, statsPromise, rankingsPromise, matchIntelligencePromise
+    const [quotes, predictions, stats, rankingSnapshots] = await Promise.all([
+      quotesPromise, predictionsPromise, statsPromise, rankingsPromise
     ]);
-    state.matchIntelligence = matchIntelligence && matchIntelligence.events && typeof matchIntelligence.events === "object"
-      ? matchIntelligence.events : {};
     state.predictions = Array.isArray(predictions.predictions) ? predictions.predictions : [];
     // Finished fixtures disappear from the live catalogue. Rehydrate recent
     // prediction events so yesterday's types remain visible and link to their
