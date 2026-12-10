@@ -288,8 +288,8 @@ function detail(e,model){
  const intelligence=intelligenceFor(e),activeInfo=state.detailTabs.get(eid(e))||"h2h",activeMarket=state.marketTabs.get(eid(e))||"winner";
  const infoPanel=(key,content)=>`<section class="detail-tab-panel ${key===activeInfo?"active":""}" data-detail-panel="${key}">${content}</section>`;
  const marketPanel=(key,title,content)=>`<section class="detail-tab-panel ${key===activeMarket?"active":""}" data-market-panel="${key}">${content}</section>`;
- const leftTabs=[["h2h","Head-2-head"],["stats","Statystyki"],["form","Forma"]].map(([key,label],i)=>`<button type="button" class="detail-tab ${i===0?"active":""}" data-detail-tab="${key}">${label}</button>`).join("");
- const rightTabs=[["winner","Zwycięzca meczu"],["sets","Liczba setów"],["games","Liczba gemów"]].map(([key,label],i)=>`<button type="button" class="detail-tab ${i===0?"active":""}" data-market-tab="${key}">${label}</button>`).join("");
+ const leftTabs=[["h2h","Head-2-head"],["stats","Statystyki"],["form","Forma"]].map(([key,label],i)=>`<button type="button" class="detail-tab ${key===activeInfo?"active":""}" data-detail-tab="${key}">${label}</button>`).join("");
+ const rightTabs=[["winner","Zwycięzca meczu"],["sets","Liczba setów"],["games","Liczba gemów"]].map(([key,label],i)=>`<button type="button" class="detail-tab ${key===activeMarket?"active":""}" data-market-tab="${key}">${label}</button>`).join("");
  return `<section class="details-split">
   <div class="details-column details-info"><nav class="detail-tabs" aria-label="Informacje o meczu">${leftTabs}</nav>
    <div class="detail-tab-content">${infoPanel("h2h",intelligenceH2H(intelligence))}${infoPanel("stats",intelligenceStats(intelligence))}${infoPanel("form",intelligenceForm(intelligence))}</div>
