@@ -1,6 +1,6 @@
 "use strict";
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const state={events:[],predictions:[],stats:null,rankings:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),couponStake:1,couponRequestKey:localStorage.getItem("predyktor-coupon-request-key")||null,user:null,profileReady:false,userCoupons:[],userStats:null,limit:30};
+const state={events:[],predictions:[],stats:null,rankings:new Map(),rankingCountries:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",segment:"all",expanded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),couponStake:1,couponRequestKey:localStorage.getItem("predyktor-coupon-request-key")||null,user:null,profileReady:false,userCoupons:[],userStats:null,limit:30};
 const books=[["sts","STS","assets/sts.webp"],["efortuna","eFortuna","assets/fortuna.webp"],["betclic","Betclic","assets/betclic.webp"],["lvbet","LV BET","assets/lvbet.webp"],["superbet","Superbet","assets/superbet.webp"]];
 const norm=x=>String(x??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const players=e=>Array.isArray(e.participants)&&e.participants.length?e.participants.slice(0,2):[e.player_a||e.home_player||e.team1,e.player_b||e.away_player||e.team2].filter(Boolean);
@@ -84,7 +84,7 @@ function strategyTipCard(event,prediction,suggestions){
   const oddsHtml=supported?'<div class="type-odds-wrap"><span class="type-odds-book">'+esc(book[1])+'</span>'+odd(event,player,odds,provider,side.toLowerCase())+'</div>':odds?'<div class="type-odds-wrap"><span class="type-odds-book">'+esc(book?.[1]||provider.toUpperCase()||"KURS")+'</span><span class="type-odds-static">'+odds.toFixed(2)+'</span><small class="type-odds-note">Pozycja nieobsługiwana w kuponie</small></div>':'<div class="type-odds-wrap"><span class="type-odds-book">KURS</span><span class="type-odds-missing">NIEDOSTĘPNY</span></div>';
   return '<div class="type-card-pick"><div class="type-card-pick-copy"><span class="type-card-market">'+esc(strategyMarketLabel(market))+'</span><strong>'+esc(selection)+'</strong></div>'+oddsHtml+'</div>';
  }).join("");
- return '<article class="type-card"><header class="type-card-head"><div class="type-card-event"><span class="type-card-tournament">'+esc(tour(event)||"TENIS")+' · '+esc(tournament)+'</span><span class="type-card-date">'+esc(dateLabel)+' · '+esc(fmt(kickoff))+'</span></div></header><div class="type-card-match"><b>'+esc(a)+' <span>VS</span> '+esc(b)+'</b></div><div class="type-card-picks">'+picks+'</div><section class="type-analysis"><div class="type-analysis-head"><b>ANALIZA</b><span>MODUŁ W PRZYGOTOWANIU</span></div><p>W tym miejscu pojawi się uzasadnienie wyboru typu.</p></section></article>';
+ return '<article class="type-card"><header class="type-card-head"><div class="type-card-event"><span class="type-card-tournament">'+esc(tour(event)||"TENIS")+' · '+esc(tournament)+'</span><span class="type-card-date">'+esc(dateLabel)+' · '+esc(fmt(kickoff))+'</span></div></header><div class="type-card-match"><b>'+playerDisplay(a,tour(event))+' <span>VS</span> '+playerDisplay(b,tour(event))+'</b></div><div class="type-card-picks">'+picks+'</div><section class="type-analysis"><div class="type-analysis-head"><b>ANALIZA</b><span>MODUŁ W PRZYGOTOWANIU</span></div><p>W tym miejscu pojawi się uzasadnienie wyboru typu.</p></section></article>';
 }
 function sideNumber(value,side,sideKey){if(value==null)return NaN;if(typeof value==="number"||typeof value==="string")return Number(value);if(typeof value!=="object")return NaN;const selected=value[sideKey]??value[side]??value[side==="a"?"home":"away"]??value[side==="a"?"home_odds":"away_odds"];if(selected!=null)return sideNumber(selected,side,sideKey);return Number(value.odds??value.value??value.price)}
 function oddsMovement(event,provider,side){
@@ -159,7 +159,15 @@ const RANKING_NAME_ALIASES=new Map([["luis carlos alvarez valdes","luis carlos a
 function rankingNameFold(value){return norm(value).replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u")}
 function rankingTokenKey(value){const tokens=rankingNameFold(value).split(" ").filter(token=>token.length>=2).sort();return tokens.length>=2?tokens.join(" "):""}
 function rankingInitialParts(value){const tokens=rankingNameFold(value).split(" ").filter(Boolean);const initials=tokens.filter(token=>token.length===1);const surname=tokens.filter(token=>token.length>=2);return initials.length&&surname.length?{surname:surname.join(" "),initials:initials.join("")}:null}
-function playerDisplay(p,eventTour){const rankTour=eventTour==="WTA"?"WTA":"ATP";const key=norm(p);const aliasKey=RANKING_NAME_ALIASES.get(key)||key;let rank=state.rankings.get(rankTour+":"+key)??state.rankings.get(rankTour+":"+aliasKey)??state.rankingTokenFallback.get(rankTour+":"+rankingTokenKey(p));if(!rank){const parts=rankingInitialParts(p);if(parts){const candidates=state.rankingInitialFallback.get(rankTour+":"+parts.surname)||[];const matches=candidates.filter(item=>parts.initials.startsWith(item.initials)||item.initials.startsWith(parts.initials));const unique=[...new Map(matches.map(item=>[item.rank,item])).values()];if(unique.length===1)rank=unique[0].rank;}}return esc(p)+(rank?` <span class="player-ranking">(${rank})</span>`:"")}
+const COUNTRY_ALPHA3_TO_ALPHA2=new Map(Object.entries({AFG:"af",ALB:"al",ALG:"dz",AND:"ad",ANG:"ao",ARG:"ar",ARM:"am",AUS:"au",AUT:"at",AZE:"az",BAH:"bs",BAN:"bd",BAR:"bb",BEL:"be",BEN:"bj",BER:"bm",BIH:"ba",BLR:"by",BOL:"bo",BRA:"br",BRN:"bh",BUL:"bg",BUR:"bf",CAN:"ca",CHI:"cl",CHN:"cn",COL:"co",CRC:"cr",CRO:"hr",CUB:"cu",CYP:"cy",CZE:"cz",DEN:"dk",DOM:"do",ECU:"ec",EGY:"eg",ESA:"sv",ESP:"es",EST:"ee",FIN:"fi",FRA:"fr",GBR:"gb",GEO:"ge",GER:"de",GHA:"gh",GRE:"gr",GUA:"gt",HKG:"hk",HON:"hn",HUN:"hu",INA:"id",IND:"in",IRI:"ir",IRL:"ie",IRQ:"iq",ISL:"is",ISR:"il",ITA:"it",JAM:"jm",JPN:"jp",KAZ:"kz",KEN:"ke",KGZ:"kg",KOR:"kr",KSA:"sa",LAT:"lv",LBN:"lb",LIE:"li",LTU:"lt",LUX:"lu",MAD:"mg",MAR:"ma",MDA:"md",MEX:"mx",MKD:"mk",MLT:"mt",MON:"mc",MRI:"mu",NED:"nl",NEP:"np",NGR:"ng",NOR:"no",NZL:"nz",PAK:"pk",PAN:"pa",PAR:"py",PER:"pe",PHI:"ph",POL:"pl",POR:"pt",PUR:"pr",QAT:"qa",ROU:"ro",RSA:"za",RUS:"ru",SEN:"sn",SGP:"sg",SLO:"si",SRB:"rs",SUI:"ch",SVK:"sk",SWE:"se",THA:"th",TJK:"tj",TPE:"tw",TUN:"tn",TUR:"tr",UAE:"ae",UKR:"ua",URU:"uy",USA:"us",UZB:"uz",VEN:"ve",VIE:"vn",ZIM:"zw"}));
+function playerRankingInfo(p,eventTour){
+ const rankTour=eventTour==="WTA"?"WTA":"ATP",key=norm(p),aliasKey=RANKING_NAME_ALIASES.get(key)||key;
+ let rank=state.rankings.get(rankTour+":"+key)??state.rankings.get(rankTour+":"+aliasKey),countryCode=state.rankingCountries.get(rankTour+":"+key)??state.rankingCountries.get(rankTour+":"+aliasKey);
+ if(!rank){const fallback=state.rankingTokenFallback.get(rankTour+":"+rankingTokenKey(p));if(fallback){rank=fallback.rank;countryCode=fallback.countryCode;}}
+ if(!rank){const parts=rankingInitialParts(p);if(parts){const candidates=state.rankingInitialFallback.get(rankTour+":"+parts.surname)||[],matches=candidates.filter(item=>parts.initials.startsWith(item.initials)||item.initials.startsWith(parts.initials)),unique=[...new Map(matches.map(item=>[item.rank,item])).values()];if(unique.length===1){rank=unique[0].rank;countryCode=unique[0].countryCode;}}}
+ return rank?{rank,countryCode}:null;
+}
+function playerDisplay(p,eventTour){const info=playerRankingInfo(p,eventTour);let flag="";if(info){const alpha2=COUNTRY_ALPHA3_TO_ALPHA2.get(String(info.countryCode||"").toUpperCase());flag=alpha2?'<img class="player-flag" src="https://flagcdn.com/24x18/'+alpha2+'.png" srcset="https://flagcdn.com/48x36/'+alpha2+'.png 2x" width="16" height="12" alt="" loading="lazy" decoding="async">' : '<span class="player-world-flag" aria-label="World" title="Brak kodu kraju">🌐</span>';}return flag+esc(p)+(info?' <span class="player-ranking">('+info.rank+')</span>':"")}
 function parseMatchSetScore(raw){
  const matches=[...String(raw||"").matchAll(/(\d+)\s*[-:]\s*(\d+)(?:\s*\(\s*(\d+)\s*[-:]\s*(\d+)\s*\))?/g)];
  const pairs=[];
@@ -336,6 +344,7 @@ async function load(){
     state.events = state.events.concat(historyEvents);
     state.stats = stats;
     state.rankings = new Map();
+    state.rankingCountries = new Map();
     const rankingTokenCandidates = new Map();
     const rankingInitialCandidates = new Map();
     for (const snapshot of rankingSnapshots) {
@@ -345,11 +354,13 @@ async function load(){
         const rank = Number(row.rank);
         if (key && Number.isInteger(rank) && rank>0) {
           state.rankings.set(rankingTour+":"+key, rank);
+          const countryCode = String(row.country_code || row.countryCode || "").trim().toUpperCase();
+          if (countryCode) state.rankingCountries.set(rankingTour+":"+key, countryCode);
           const tokenKey = rankingTokenKey(row.name);
           if (tokenKey) {
             const fullKey=rankingTour+":"+tokenKey;
             if (!rankingTokenCandidates.has(fullKey)) rankingTokenCandidates.set(fullKey, []);
-            rankingTokenCandidates.get(fullKey).push({ name: row.name, rank });
+            rankingTokenCandidates.get(fullKey).push({ name: row.name, rank, countryCode });
           }
           const fullTokens=rankingNameFold(row.name).split(" ").filter(Boolean);
           if(fullTokens.length>=2){
@@ -357,7 +368,7 @@ async function load(){
             const initials=fullTokens.slice(0,-1).map(token=>token[0]).join("");
             const initialKey=rankingTour+":"+surname;
             if(!rankingInitialCandidates.has(initialKey))rankingInitialCandidates.set(initialKey,[]);
-            rankingInitialCandidates.get(initialKey).push({name:row.name,initials,rank});
+            rankingInitialCandidates.get(initialKey).push({name:row.name,initials,rank,countryCode});
           }
         }
       }
@@ -365,7 +376,7 @@ async function load(){
     // Name-order fallback remains tour-specific and is used only when unique.
     state.rankingTokenFallback = new Map(
       [...rankingTokenCandidates.entries()].filter(([, candidates]) => candidates.length === 1)
-        .map(([key, candidates]) => [key, candidates[0].rank])
+        .map(([key, candidates]) => [key, candidates[0]])
     );
     // Initial-only provider names (e.g. "Uchiyama Y.") are resolved only when
     // surname + compatible given-name initials identify exactly one ranked player.
