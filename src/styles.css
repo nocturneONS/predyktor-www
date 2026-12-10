@@ -256,3 +256,29 @@
  .details-split .book img{width:56px;height:20px}
  .details-split .odd{min-width:42px;padding:6px 8px;font-size:12px}
 }
+
+
+/* Compact match-row odds and mirror model probability bars (0% at right). */
+.match-row .best{width:max-content;max-width:100%;justify-self:end;align-self:center;gap:3px;padding:0;box-sizing:border-box;background:transparent;border:0;border-radius:0}
+.prediction-row{display:grid;grid-template-columns: minmax(88px,112px) 34px;align-items:center;gap:6px;min-width:0;height:23px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.prediction-line{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:5px;width:100%;height:23px;box-sizing:border-box;overflow:visible;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--text);font:700 10px var(--mono)}
+.prediction-line b{grid-column:1;grid-row:1;text-align:left;white-space:nowrap}
+.prediction-track{grid-column:2;grid-row:1;position:relative;display:block;width:100%;height:13px;overflow:hidden;border-radius:4px;background:var(--panel2)}
+.prediction-line-fill{position:absolute;inset:0 0 0 auto;display:block;height:100%;border-radius:4px 0 0 4px;background:var(--accent)}
+.prediction-b .prediction-line-fill{background:var(--green)}
+.prediction-odd{display:block;min-width:0;padding:2px 4px;text-align:right;color:var(--green);font:600 10px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;background:transparent;border:0;border-radius:0;box-shadow:none}
+@media(max-width:980px){
+ .match-row .best{width:max-content;max-width:100%}
+ .prediction-row{grid-template-columns:minmax(76px,100px) 31px;gap:4px}
+}
+@media(max-width:720px){
+ .match-row .best{width:max-content;max-width:100%}
+ .prediction-row{grid-template-columns:minmax(62px,1fr) 28px;gap:3px;height:23px}
+ .prediction-line{grid-template-columns:25px minmax(0,1fr);gap:3px;font-size:9px}
+ .prediction-odd{padding:1px 2px;font-size:9px}
+}
+@media(max-width:400px){
+ .prediction-row{grid-template-columns:minmax(56px,1fr) 26px;gap:2px}
+ .prediction-line{grid-template-columns:23px minmax(0,1fr);gap:2px;font-size:8px}
+ .prediction-odd{font-size:8px}
+}
