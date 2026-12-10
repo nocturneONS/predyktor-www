@@ -160,7 +160,7 @@ function render(){
  $("#load-state").className="status";
  $("#load-state").textContent=es.length?es.length+" spotkań · katalog kursów":"Brak spotkań dla wybranych filtrów";
  const visible=es.slice(0,state.limit),groups=tournamentGroups(visible);
- $("#match-list").innerHTML=es.length?groups.map(g=>'<section class="tournament-group"><header class="tournament-heading">'+esc(g.name)+'</header>'+g.events.map(card).join("")+'</section>').join(""):'<div class="empty">Brak spotkań spełniających wybrane filtry.</div>';
+ $("#match-list").innerHTML=es.length?'<div class="fixture-board"><div class="fixture-columns"><span></span><span>Start</span><span>Zawodnicy</span><span>Predykcja</span><span></span></div>'+groups.map(g=>'<section class="tournament-group"><header class="tournament-heading"><span>'+esc(g.name)+'</span></header>'+g.events.map(card).join("")+'</section>').join("")+'</div>':'<div class="empty">Brak spotkań spełniających wybrane filtry.</div>';
  $("#load-more").hidden=es.length<=state.limit;
  $("#updated-at").textContent="Odświeżono "+fmt(new Date());
 }
