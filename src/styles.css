@@ -282,3 +282,21 @@
  .prediction-line{grid-template-columns:23px minmax(0,1fr);gap:2px;font-size:8px}
  .prediction-odd{font-size:8px}
 }
+
+
+/* Neon total sets and total games market tables inside the right detail tabs. */
+.market-book{margin:0 0 12px;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.market-book:last-child{margin-bottom:0}
+.market-book>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.market-book .book{display:flex;align-items:center;gap:8px;color:var(--text);font-size:11px;font-weight:700}
+.market-book .book img{width:70px;height:22px;object-fit:contain;padding:2px 5px;border:1px solid var(--line);border-radius:5px;background:#fff}
+.market-lines{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.market-lines th,.market-lines td{padding:7px 8px;border-top:1px solid var(--line);text-align:center;font-size:11px}
+.market-lines thead th{color:var(--muted);font:700 9px var(--mono);letter-spacing:.04em}
+.market-lines tbody th{width:24%;color:var(--text);font:700 11px var(--mono);text-align:left}
+.market-lines tbody td{color:var(--green);font:700 12px var(--mono)}
+@media(max-width:720px){
+ .market-book{padding:8px}
+ .market-lines th,.market-lines td{padding:6px 5px;font-size:10px}
+ .market-lines tbody td{font-size:11px}
+}
