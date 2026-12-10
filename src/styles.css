@@ -568,12 +568,13 @@
 .match-row .prediction-line.prediction-b .prediction-line-fill{background:var(--green)!important}
 @media(max-width:720px){.match-row .prediction-line{grid-template-columns:25px minmax(0,1fr)!important;height:22px!important}.match-row .prediction-track{height:12px!important}}
 
-/* Odds movement arrows with compact hover details. */
-.odd-price{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
-.odds-movement{position:relative;display:inline-flex;align-items:center;justify-content:center;font:800 13px/1 Arial,sans-serif;cursor:help}
-.odds-up{color:#39c982}.odds-down{color:#f05b66}
-.odds-movement:after{content:attr(data-odds-tooltip);position:absolute;z-index:40;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#11131a;color:#f5f5f7;font:10px var(--mono);white-space:nowrap;box-shadow:0 5px 18px #0006;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s,transform .12s}
-.odds-movement:hover:after,.odds-movement:focus:after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+/* High-contrast odds movement indicators and reliable hover/focus tooltip. */
+.odd-price{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;outline:none}
+.odds-movement{display:inline-flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-size:15px;font-weight:900;line-height:1;letter-spacing:-1px;-webkit-text-stroke:.45px currentColor;text-shadow:0 0 .35px currentColor}
+.odds-up{color:#00e676}.odds-down{color:#ff334f}
+.odd-price[data-odds-tooltip]:after{content:attr(data-odds-tooltip);position:absolute;z-index:1000;left:50%;bottom:calc(100% + 9px);transform:translate(-50%,4px);padding:6px 9px;border:1px solid #555b69;border-radius:6px;background:#10131b;color:#fff;font:600 10px var(--mono);white-space:nowrap;box-shadow:0 5px 18px #0009;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,transform .12s ease}
+.odd-price[data-odds-tooltip]:hover:after,.odd-price[data-odds-tooltip]:focus:after,.odd-price[data-odds-tooltip]:focus-visible:after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.odd-price[data-odds-tooltip]{cursor:default}
 .market-books{display:block}
 .market-books .market-lines{margin-top:0}
 .market-books .market-lines thead th:first-child{text-align:left}
