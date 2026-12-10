@@ -587,3 +587,22 @@
 .market-line-button:hover{border-color:var(--accent);color:var(--text)}
 .market-line-button.active{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 0 0 1px #7040a533}
 .market-lines tr[hidden]{display:none!important}
+
+/* Shared presentation for winner, sets and games markets. */
+.details-markets .market-line-filter{margin:0 0 8px;padding:0;gap:0}
+.details-markets .market-line-filter>span{display:none}
+.details-markets .market-line-buttons{gap:6px}
+.details-markets .market-line-button{font:600 11px var(--mono);color:var(--muted);background:var(--panel2);border-color:var(--line)}
+.details-markets .market-line-button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.details-markets .market-lines{width:100%;margin:0;border-collapse:collapse;table-layout:fixed;font-size:11px}
+.details-markets .market-lines th,.details-markets .market-lines td{padding:9px 7px;border-top:0;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;font:400 11px var(--body);color:var(--text)}
+.details-markets .market-lines thead th{color:var(--dim);font:500 11px var(--body);letter-spacing:0}
+.details-markets .market-lines th:first-child{text-align:left;width:88px;min-width:78px}
+.details-markets .market-lines tbody th{width:88px;min-width:78px;color:var(--text);font:400 11px var(--body)}
+.details-markets .market-lines .book{display:flex;align-items:center;justify-content:flex-start;gap:0;white-space:nowrap}
+.details-markets .market-lines .book img{width:70px;height:23px;object-fit:contain;padding:0;border:0;border-radius:0;background:transparent}
+.details-markets .market-lines .odd{display:inline-flex;align-items:center;justify-content:center;min-width:54px;min-height:29px;padding:6px 9px;border:1px solid #555761;border-radius:6px;background:transparent;color:#a5a6af;font:600 11px var(--mono);font-variant-numeric:tabular-nums}
+.details-markets .market-lines .odd.picked{border-color:var(--accent);background:var(--accent);color:#fff}
+.details-markets .odd .odds-up,.details-markets .market-lines .odds-up{color:#00e676!important}
+.details-markets .odd .odds-down,.details-markets .market-lines .odds-down{color:#ff334f!important}
+@media(max-width:720px){.details-markets .market-lines th,.details-markets .market-lines td{padding:7px 4px;font-size:10px}.details-markets .market-lines th:first-child,.details-markets .market-lines tbody th{width:66px;min-width:60px}.details-markets .market-lines .book img{width:62px;height:26px}.details-markets .market-lines .odd{min-width:44px;min-height:27px;padding:6px 7px;font-size:10px}}
