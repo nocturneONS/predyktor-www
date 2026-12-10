@@ -203,9 +203,9 @@ function card(e){
  const parsedScore=hasScore?parseMatchSetScore(result.score_raw):null;
  const scoreLine=(side)=>{const s=parsedScore?.[side];const sets=s?.games?.map(set=>'<span class="set-cell"><span class="set-games">'+set.games+'</span>'+(set.tieBreak?'<small class="tiebreak-score">'+set.tieBreak[0]+'</small>':'')+'</span>').join("");return '<div class="score-line"><b class="sets-won">'+(isFinished&&parsedScore?s.sets:"")+'</b><span class="set-games-list">'+(isFinished&&parsedScore?sets:"")+'</span></div>'};
  const playerMarkup=(player,side)=>'<div class="player '+(winnerSide===side?'winner':winnerSide?'loser':'')+'"><span>'+playerDisplay(player,tour(e))+'</span></div>';
- const validPrediction=Number.isFinite(Number(model?.model_probability_a))&&Number.isFinite(Number(model?.model_probability_b))&&Number(model.model_probability_a)>=0&&Number(model.model_probability_b)>=0&&(Number(model.model_probability_a)+Number(model.model_probability_b))>0;const probabilityA=validPrediction?Number(model.model_probability_a)/(Number(model.model_probability_a)+Number(model.model_probability_b))*100:null,probabilityB=validPrediction?100-probabilityA:null;const predictionLine=(pct,side,odd)=>'<div class="prediction-row"><div class="prediction-line prediction-'+side+'" title="Prawdopodobieństwo modelu"><b>'+(pct==null?"—":pct.toFixed(0)+"%")+'</b><span class="prediction-track"><span class="prediction-line-fill" style="width:'+(pct??0)+'%"></span></span></div><span class="prediction-odd" title="Najwyższy dostępny kurs">'+(odd.value?odd.value.toFixed(2):"—")+'</span></div>';
+ const validPrediction=Number.isFinite(Number(model?.model_probability_a))&&Number.isFinite(Number(model?.model_probability_b))&&Number(model.model_probability_a)>=0&&Number(model.model_probability_b)>=0&&(Number(model.model_probability_a)+Number(model.model_probability_b))>0;const probabilityA=validPrediction?Number(model.model_probability_a)/(Number(model.model_probability_a)+Number(model.model_probability_b))*100:null,probabilityB=validPrediction?100-probabilityA:null;const predictionLine=(pct,side)=>'<div class="prediction-line prediction-'+side+'" title="Prawdopodobieństwo modelu"><b>'+(pct==null?"—":pct.toFixed(0)+"%")+'</b><span class="prediction-track"><span class="prediction-line-fill" style="width:'+(pct??0)+'%"></span></span></div>';
  const statusLabel=resultType==="retirement"?"Zakończony (krecz)":resultType==="cancelled"?"Odwołany":resultType==="walkover"?"Zakończony (walkower)":isFinished?"Zakończony":fmt(d);
- return `<article class="match-card"><div class="match-row"><button class="match-favorite ${matchFavorite?"fav":""}" data-fav-match="${esc(a)}|${esc(b)}" aria-label="Dodaj mecz do ulubionych">${matchFavorite?"★":"☆"}</button><div class="time-cell"><span class="time ${isFinished?"finished":""}">${esc(statusLabel)}</span></div><div class="players">${playerMarkup(a,"A")}${playerMarkup(b,"B")}</div><div class="match-score">${scoreLine("a")}${scoreLine("b")}</div><div class="best">${predictionLine(probabilityA,"a",x)}${predictionLine(probabilityB,"b",y)}</div>${canExpand?'<button class="expand" data-expand="'+esc(key)+'" aria-label="Pokaż szczegóły">'+(open?"⌃":"⌄")+'</button>':""}</div>${dropMarkup}${open?detail(e,model):""}</article>`;
+ return `<article class="match-card"><div class="match-row"><button class="match-favorite ${matchFavorite?"fav":""}" data-fav-match="${esc(a)}|${esc(b)}" aria-label="Dodaj mecz do ulubionych">${matchFavorite?"★":"☆"}</button><div class="time-cell"><span class="time ${isFinished?"finished":""}">${esc(statusLabel)}</span></div><div class="players">${playerMarkup(a,"A")}${playerMarkup(b,"B")}</div><div class="match-score">${scoreLine("a")}${scoreLine("b")}</div><div class="best"><div class="prediction-bars">${predictionLine(probabilityA,"a")}${predictionLine(probabilityB,"b")}</div><div class="prediction-odds"><span title="Najwyższy dostępny kurs">${x.value?x.value.toFixed(2):"—"}</span><span title="Najwyższy dostępny kurs">${y.value?y.value.toFixed(2):"—"}</span></div></div>${canExpand?'<button class="expand" data-expand="'+esc(key)+'" aria-label="Pokaż szczegóły">'+(open?"⌃":"⌄")+'</button>':""}</div>${dropMarkup}${open?detail(e,model):""}</article>`;
 }
 function marketTabContent(e,kind){
  const blocks=[];
@@ -235,7 +235,7 @@ function marketTabContent(e,kind){
   const rows=[...lines.values()].sort((a,b)=>Number(a.line)-Number(b.line));
   if(!rows.length)continue;
   const image=provider==="efortuna"?"fortuna":provider;
-  blocks.push(`<section class="market-book"><header><span class="book"><img src="assets/bookmakers-detail/${image}-detail.webp" alt="">${label}</span></header><table class="market-lines"><thead><tr><th>Linia</th><th>Powyżej</th><th>Poniżej</th></tr></thead><tbody>${rows.map(row=>`<tr><th>${esc(row.line.replace(".",","))}</th><td>${Number(row.over)>1?Number(row.over).toFixed(2):"—"}</td><td>${Number(row.under)>1?Number(row.under).toFixed(2):"—"}</td></tr>`).join("")}</tbody></table></section>`);
+  blocks.push(`<section class="market-book"><header><span class="book"><img src="assets/bookmakers-detail/${image}-detail.webp" alt=""></span></header><table class="market-lines"><thead><tr><th>Linia</th><th>Powyżej</th><th>Poniżej</th></tr></thead><tbody>${rows.map(row=>`<tr><th>${esc(row.line.replace(".",","))}</th><td>${Number(row.over)>1?Number(row.over).toFixed(2):"—"}</td><td>${Number(row.under)>1?Number(row.under).toFixed(2):"—"}</td></tr>`).join("")}</tbody></table></section>`);
  }
  return blocks.length?blocks.join(""):`<div class="detail-empty"><b>${kind==="total_sets"?"Liczba setów":"Liczba gemów"}</b><span>Brak dostępnych kursów tego rynku dla tego spotkania.</span></div>`;
 }
@@ -268,7 +268,8 @@ function intelligenceForm(data){
 }
 function detail(e,model){
  let [a,b]=players(e);
- let rows=books.map(([k,n])=>{let q=quote(e,k),img="assets/bookmakers-detail/"+k.replace("efortuna","fortuna")+"-detail.webp";return `<tr><th><span class="book"><img src="${img}" alt="">${n}</span></th><td>${odd(e,a,q.a,k,"a")}</td><td>${odd(e,b,q.b,k,"b")}</td></tr>`}).join("");
+ const bestA=best(e,"a").value,bestB=best(e,"b").value;
+ let rows=books.map(([k,n])=>{let q=quote(e,k),img="assets/bookmakers-detail/"+k.replace("efortuna","fortuna")+"-detail.webp";return `<tr><th><span class="book"><img src="${img}" alt=""></span></th><td>${odd(e,a,q.a,k,"a",q.a===bestA)}</td><td>${odd(e,b,q.b,k,"b",q.b===bestB)}</td></tr>`}).join("");
  const intelligence=intelligenceFor(e);
  const infoPanel=(key,content)=>`<section class="detail-tab-panel ${key==="h2h"?"active":""}" data-detail-panel="${key}">${content}</section>`;
  const marketPanel=(key,title,content)=>`<section class="detail-tab-panel ${key==="winner"?"active":""}" data-market-panel="${key}">${content}</section>`;
@@ -283,7 +284,7 @@ function detail(e,model){
   </div>
  </section>`
 }
-function odd(e,p,v,k,s){if(!v)return"—";let picked=state.coupon.some(x=>x.event===eid(e)&&x.side===s&&x.provider===k);return `<button class="odd ${picked?"picked":""}" data-pick="${esc(eid(e))}" data-player="${esc(p)}" data-price="${v}" data-provider="${k}" data-side="${s}">${v.toFixed(2)}</button>`}
+function odd(e,p,v,k,s,isBest=false){if(!v)return"—";let picked=state.coupon.some(x=>x.event===eid(e)&&x.side===s&&x.provider===k);return `<button class="odd ${picked||isBest?"picked":""}" data-pick="${esc(eid(e))}" data-player="${esc(p)}" data-price="${v}" data-provider="${k}" data-side="${s}">${v.toFixed(2)}</button>`}
 function coupon(){
  const root=$("#coupon-items"),controls=$("#coupon-controls"),summary=$("#coupon-summary"),stake=$("#coupon-stake"),place=$("#place-coupon");
  const couponCount=$("#coupon-count");if(couponCount)couponCount.textContent=state.coupon.length;
