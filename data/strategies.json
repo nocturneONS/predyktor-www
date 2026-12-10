@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T02:32:04.671719+00:00",
+  "generated_at": "2026-12-10T09:55:21.831967+00:00",
   "strategies": [
     "zeus"
   ],
@@ -262,6 +262,15 @@
         "updatedAt": "2026-12-10T00:11:36.617226+00:00"
       }
     },
+    "144": {
+      "zeus": {
+        "odds": 1.95,
+        "oddsSource": "lvbet",
+        "selection": "Kouame Moise WIN",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-10T08:43:48.396690+00:00"
+      }
+    },
     "147": {
       "zeus_score": {
         "odds": 3.25,
@@ -294,6 +303,54 @@
         "updatedAt": "2026-12-10T00:10:04.007820+00:00"
       }
     },
+    "151": {
+      "zeus_score": {
+        "odds": 2.3,
+        "oddsSource": "betclic",
+        "selection": "Karol Milos 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T08:46:16.787061+00:00"
+      },
+      "zeus": {
+        "odds": 1.6,
+        "oddsSource": "sts",
+        "selection": "Karol Milos WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T08:42:43.700054+00:00"
+      }
+    },
+    "152": {
+      "zeus_score": {
+        "odds": 2.85,
+        "oddsSource": "betclic",
+        "selection": "Brunclik Petr 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T08:46:16.918327+00:00"
+      },
+      "zeus": {
+        "odds": 1.88,
+        "oddsSource": "superbet",
+        "selection": "Brunclik Petr WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T08:44:22.569367+00:00"
+      }
+    },
+    "155": {
+      "zeus_score": {
+        "odds": 2.01,
+        "oddsSource": "betclic",
+        "selection": "Lorenzo Joaquin Rodriguez 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T08:46:20.979598+00:00"
+      },
+      "zeus": {
+        "odds": 1.45,
+        "oddsSource": "betfan",
+        "selection": "Lorenzo Joaquin Rodriguez WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T08:44:54.172232+00:00"
+      }
+    },
     "156": {
       "zeus_score": {
         "odds": 2.3,
@@ -312,10 +369,10 @@
     }
   },
   "processing": {
-    "eligible": 17,
-    "waiting": 4,
-    "published": 5,
-    "winner_picks": 5,
-    "score_picks": 4
+    "eligible": 16,
+    "waiting": 0,
+    "published": 4,
+    "winner_picks": 4,
+    "score_picks": 3
   }
 }
