@@ -377,7 +377,7 @@
 }
 
 /* Detail tabs: no vertical scrollbar; bookmaker rows show logo artwork only. */
-.details-split,.details-column,.detail-tab-content{min-height:0;overflow-y:hidden}
+.details-split,.details-column,.detail-tab-content{min-height:0;overflow:visible}
 .detail-tabs{height:auto;max-height:none;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-ms-overflow-style:none}
 .detail-tabs::-webkit-scrollbar{display:none;width:0;height:0}
 .details-split .odds-table th:first-child{width:88px;min-width:78px}
