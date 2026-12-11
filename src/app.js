@@ -129,7 +129,7 @@ function matchesNationality(event,filter){if(filter==="all")return true;const ev
 function render(){
  let es=state.events.filter(e=>{
   const d=date(e),[a,b]=players(e);
-  if(!Number.isFinite(d.getTime())||offset(d)!==state.day||(state.day===0&&d.getTime()<=Date.now()))return false;
+  if(!Number.isFinite(d.getTime())||offset(d)!==state.day||(state.day===0&&d.getTime()<=Date.now()&&!e.metadata?.result))return false;
   if(state.tour!=="all"&&tour(e)!==state.tour)return false;
   if(state.query&&!norm([a,b,e.calendar_tournament_name,e.calendar_city,e.tournament_name,e.location].join(" ")).includes(norm(state.query)))return false;
   if(state.segment==="favorites"&&!state.favorites.has(norm(a))&&!state.favorites.has(norm(b)))return false;
