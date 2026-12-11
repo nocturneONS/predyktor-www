@@ -1,6 +1,6 @@
 "use strict";
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const state={events:[],predictions:[],stats:null,matchIntelligence:{},rankings:new Map(),rankingCountries:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",countryFilter:"all",segment:"all",expanded:new Set(),detailTabs:new Map(),marketTabs:new Map(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),couponStake:1,couponRequestKey:localStorage.getItem("predyktor-coupon-request-key")||null,user:null,profileReady:false,userCoupons:[],userStats:null,limit:30};
+const state={events:[],predictions:[],settledByEventId:new Map(),stats:null,matchIntelligence:{},rankings:new Map(),rankingCountries:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",countryFilter:"all",segment:"all",expanded:new Set(),detailTabs:new Map(),marketTabs:new Map(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),couponStake:1,couponRequestKey:localStorage.getItem("predyktor-coupon-request-key")||null,user:null,profileReady:false,userCoupons:[],userStats:null,limit:30};
 const books=[["sts","STS","assets/sts.webp"],["efortuna","eFortuna","assets/fortuna.webp"],["betclic","Betclic","assets/betclic.webp"],["betfan","BETFAN","assets/betfan.webp"],["lvbet","LV BET","assets/lvbet.webp"],["superbet","Superbet","assets/superbet.webp"]];
 const norm=x=>String(x??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const players=e=>Array.isArray(e.participants)&&e.participants.length?e.participants.slice(0,2):[e.player_a||e.home_player||e.team1,e.player_b||e.away_player||e.team2].filter(Boolean);
@@ -194,7 +194,11 @@ function parseMatchSetScore(raw){
 function card(e){
  let key=eid(e),[a,b]=players(e),d=date(e),x=best(e,"a"),y=best(e,"b"),canExpand=state.day!==-1,open=canExpand&&state.expanded.has(key),model=predictionFor(e),drop=state.segment==="drops"?dropConsensus(e):null;
  const dropMarkup=drop?'<div class="drop-consensus"><b>SPADEK POTWIERDZONY</b><span>'+drop.count+'/'+drop.total+' bukmacherów · '+esc(drop.strongest.name)+'</span><strong>−'+Math.abs(drop.strongest.percent).toFixed(2)+'%</strong><small>'+drop.strongest.opening.toFixed(2)+' → '+drop.strongest.current.toFixed(2)+'</small></div>':"";
- const result=e.metadata?.result;
+ const result=e.metadata?.result || (() => {
+   const settled=state.settledByEventId.get(String(e.event_id ?? e.id ?? ""));
+   if(!settled)return null;
+   return {winner_name:settled.winner_name||null,winner_side:settled.winner_side||null,score_raw:settled.score_raw||null,result_type:settled.result_type||"regular"};
+ })();
  const winnerSide=result?.winner_side||((result?.winner_name&&norm(result.winner_name)===norm(a))?"A":(result?.winner_name&&norm(result.winner_name)===norm(b))?"B":"");
  const resultType=String(result?.result_type||"regular").toLowerCase();
  const isFinished=!!result&&(resultType==="regular"||resultType==="retirement"||resultType==="walkover"||resultType==="cancelled");
@@ -378,6 +382,12 @@ async function load(){
     return null;
   });
 
+  const settledPromise = fetch("data/settled.json?v="+Date.now(), { cache: "no-store" })
+    .then(response => response.ok ? response.json() : { matches: [] })
+    .catch(error => {
+      console.warn("[PREDYKTOR] Optional settled archive unavailable:", error);
+      return { matches: [] };
+    });
   const predictionsPromise = fetch("data/predictions.json?v="+Date.now(), { cache: "no-store" })
     .then(response => response.ok ? response.json() : { predictions: [] })
     .catch(error => {
@@ -409,10 +419,13 @@ async function load(){
       .map(event => [String(event.event_id ?? event.id), event.match_intelligence]));
     render();
 
-    const [quotes, predictions, stats, rankingSnapshots] = await Promise.all([
-      quotesPromise, predictionsPromise, statsPromise, rankingsPromise
+    const [quotes, predictions, settledArchive, stats, rankingSnapshots] = await Promise.all([
+      quotesPromise, predictionsPromise, settledPromise, statsPromise, rankingsPromise
     ]);
     state.predictions = Array.isArray(predictions.predictions) ? predictions.predictions : [];
+    state.settledByEventId = new Map((settledArchive.matches || [])
+      .filter(match => match.provider_match_id)
+      .map(match => [String(match.provider_match_id), match]));
     // Finished fixtures disappear from the live catalogue. Rehydrate recent
     // prediction events so yesterday's types remain visible and link to their
     // canonical prediction rows for settlement status and results.
@@ -430,6 +443,18 @@ async function load(){
         competition_label: prediction.competition_level || prediction.tour,
         tournament_name: prediction.tourney_name || prediction.league || "Turniej",
         status: prediction.status,
+        metadata: {
+          result: (() => {
+            const settled = state.settledByEventId.get(String(prediction.provider_match_id));
+            if (!settled) return null;
+            return {
+              winner_name: settled.winner_name || null,
+              winner_side: settled.winner_side || null,
+              score_raw: settled.score_raw || null,
+              result_type: settled.result_type || "regular"
+            };
+          })()
+        },
         bookmakers: {}
       }));
     state.events = state.events.concat(historyEvents);
