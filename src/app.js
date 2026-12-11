@@ -434,6 +434,11 @@ async function load(){
       }));
     state.events = state.events.concat(historyEvents);
     state.stats = stats;
+    // Match intelligence is exported inside stats.json; merge it with any fixture-level payloads.
+    state.matchIntelligence = {
+      ...(stats?.match_intelligence?.events || {}),
+      ...state.matchIntelligence
+    };
     state.rankings = new Map();
     state.rankingCountries = new Map();
     const rankingTokenCandidates = new Map();
