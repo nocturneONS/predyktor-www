@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T11:04:03.450365+00:00",
+  "generated_at": "2026-12-12T11:34:43.423527+00:00",
   "total_predictions": 174,
   "pending_count": 11,
   "overall": {
@@ -38,8 +38,8 @@
       },
       "model_only_correct": {
         "2:0": 4,
-        "2:1": 2,
         "1:2": 4,
+        "2:1": 2,
         "3:1": 1,
         "0:2": 1
       },
@@ -167,8 +167,8 @@
         },
         "model_only_correct": {
           "2:0": 4,
-          "2:1": 2,
           "1:2": 4,
+          "2:1": 2,
           "0:2": 1
         },
         "market_only_correct": {
@@ -193,7 +193,7 @@
     }
   },
   "match_intelligence": {
-    "generated_at": "2026-12-12T11:04:03.450365+00:00",
+    "generated_at": "2026-12-12T11:34:43.423527+00:00",
     "count": 11,
     "events": {
       "977cb553-4a83-4f64-bbfd-ad1bc577ff5e": {
