@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T09:49:07.809896+00:00",
+  "generated_at": "2026-12-12T10:36:08.143707+00:00",
   "strategies": [
     "zeus"
   ],
@@ -366,13 +366,38 @@
         "selectionSide": "A",
         "updatedAt": "2026-12-10T00:11:11.002787+00:00"
       }
+    },
+    "169": {
+      "zeus_score": {
+        "odds": 11.0,
+        "oddsSource": "betclic",
+        "selection": "Gadamauri Buvaysar 2:0",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-12T09:43:52.410987+00:00"
+      },
+      "zeus": {
+        "odds": 6.4,
+        "oddsSource": "sts",
+        "selection": "Gadamauri Buvaysar WIN",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-12T09:42:20.898287+00:00"
+      }
+    },
+    "173": {
+      "zeus": {
+        "odds": 1.5,
+        "oddsSource": "sts",
+        "selection": "Landaluce Martin WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-12T09:42:24.503994+00:00"
+      }
     }
   },
   "processing": {
-    "eligible": 0,
+    "eligible": 2,
     "waiting": 0,
-    "published": 0,
-    "winner_picks": 0,
-    "score_picks": 0
+    "published": 2,
+    "winner_picks": 2,
+    "score_picks": 1
   }
 }
