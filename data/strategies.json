@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T10:36:08.143707+00:00",
+  "generated_at": "2026-12-12T10:47:20.284021+00:00",
   "strategies": [
     "zeus"
   ],
@@ -396,8 +396,8 @@
   "processing": {
     "eligible": 2,
     "waiting": 0,
-    "published": 2,
-    "winner_picks": 2,
-    "score_picks": 1
+    "published": 0,
+    "winner_picks": 0,
+    "score_picks": 0
   }
 }
