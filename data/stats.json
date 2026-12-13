@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T12:47:50.688858+00:00",
+  "generated_at": "2026-12-13T13:04:50.530772+00:00",
   "total_predictions": 212,
   "pending_count": 37,
   "overall": {
@@ -193,7 +193,7 @@
     }
   },
   "match_intelligence": {
-    "generated_at": "2026-12-13T12:47:50.688858+00:00",
+    "generated_at": "2026-12-13T13:04:50.530772+00:00",
     "count": 43,
     "events": {
       "2719c0b1-0a7e-46ef-95e5-4056255cc63d": {
