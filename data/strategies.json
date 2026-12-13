@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T00:03:16.308886+00:00",
+  "generated_at": "2026-12-13T09:21:22.195741+00:00",
   "strategies": [
     "zeus"
   ],
@@ -408,6 +408,22 @@
         "updatedAt": "2026-12-12T20:54:21.018236+00:00"
       }
     },
+    "181": {
+      "zeus_score": {
+        "odds": 3.05,
+        "oddsSource": "betclic",
+        "selection": "Jelle Sels 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:46:47.216166+00:00"
+      },
+      "zeus": {
+        "odds": 1.93,
+        "oddsSource": "betclic",
+        "selection": "Jelle Sels WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:46:47.216166+00:00"
+      }
+    },
     "182": {
       "zeus_score": {
         "odds": 2.65,
@@ -423,13 +439,125 @@
         "selectionSide": "A",
         "updatedAt": "2026-12-12T20:53:12.562105+00:00"
       }
+    },
+    "185": {
+      "zeus_score": {
+        "odds": 1.46,
+        "oddsSource": "betclic",
+        "selection": "Cazaux Arthur 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:46:50.485570+00:00"
+      },
+      "zeus": {
+        "odds": 1.14,
+        "oddsSource": "lvbet",
+        "selection": "Cazaux Arthur WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:44:22.108066+00:00"
+      }
+    },
+    "186": {
+      "zeus_score": {
+        "odds": 2.06,
+        "oddsSource": "betclic",
+        "selection": "Oriol Roca Batalla 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:46:50.615863+00:00"
+      },
+      "zeus": {
+        "odds": 1.46,
+        "oddsSource": "efortuna",
+        "selection": "Oriol Roca Batalla WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:44:00.690566+00:00"
+      }
+    },
+    "187": {
+      "zeus_score": {
+        "odds": 2.4,
+        "oddsSource": "betclic",
+        "selection": "Cem Ilkel 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:47:03.915193+00:00"
+      },
+      "zeus": {
+        "odds": 1.65,
+        "oddsSource": "lvbet",
+        "selection": "Cem Ilkel WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:44:27.309062+00:00"
+      }
+    },
+    "190": {
+      "zeus_score": {
+        "odds": 2.5,
+        "oddsSource": "betclic",
+        "selection": "Lawrence Bataljin 2:0",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-13T08:47:00.750460+00:00"
+      },
+      "zeus": {
+        "odds": 1.7,
+        "oddsSource": "betfan",
+        "selection": "Lawrence Bataljin WIN",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-13T08:45:40.514224+00:00"
+      }
+    },
+    "193": {
+      "zeus_score": {
+        "odds": 1.9,
+        "oddsSource": "betclic",
+        "selection": "Ghibaudo Antoine 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:47:19.375265+00:00"
+      },
+      "zeus": {
+        "odds": 1.42,
+        "oddsSource": "sts",
+        "selection": "Ghibaudo Antoine WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T04:24:28.259709+00:00"
+      }
+    },
+    "196": {
+      "zeus_score": {
+        "odds": 1.18,
+        "oddsSource": "betclic",
+        "selection": "Cazaux Arthur 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:47:13.213982+00:00"
+      },
+      "zeus": {
+        "odds": 1.04,
+        "oddsSource": "betfan",
+        "selection": "Cazaux Arthur WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:46:09.999648+00:00"
+      }
+    },
+    "197": {
+      "zeus_score": {
+        "odds": 1.48,
+        "oddsSource": "betclic",
+        "selection": "Gadamauri Buvaysar 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:47:15.748751+00:00"
+      },
+      "zeus": {
+        "odds": 1.17,
+        "oddsSource": "betfan",
+        "selection": "Gadamauri Buvaysar WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T08:46:12.578097+00:00"
+      }
     }
   },
   "processing": {
-    "eligible": 8,
-    "waiting": 6,
-    "published": 2,
-    "winner_picks": 2,
-    "score_picks": 2
+    "eligible": 10,
+    "waiting": 0,
+    "published": 8,
+    "winner_picks": 8,
+    "score_picks": 8
   }
 }

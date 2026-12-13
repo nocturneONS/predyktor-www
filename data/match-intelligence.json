@@ -1,861 +1,7 @@
 {
-  "generated_at": "2026-12-13T00:03:16.308939+00:00",
-  "count": 19,
+  "generated_at": "2026-12-13T09:21:22.195765+00:00",
+  "count": 27,
   "events": {
-    "6849c660-45f7-4d21-a3c0-e5b70654e2d6": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": null,
-        "player_b_wins": null,
-        "matches": [],
-        "available": false
-      },
-      "players": {
-        "a": {
-          "name": "Delage Pierre",
-          "ranking": {
-            "rank": 578,
-            "points": 71,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": null,
-          "form": []
-        },
-        "b": {
-          "name": "Penn Charusorn",
-          "ranking": {
-            "rank": null,
-            "points": null,
-            "ranking_date": null
-          },
-          "stats": null,
-          "form": []
-        }
-      }
-    },
-    "7e86deeb-9b47-461b-a61e-b185bc7dfa62": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": 0,
-        "player_b_wins": 0,
-        "total_matches": 0,
-        "available": false,
-        "matches": []
-      },
-      "players": {
-        "a": {
-          "name": "Julien de Cuyper",
-          "ranking": {
-            "rank": null,
-            "points": null,
-            "ranking_date": null
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": null,
-            "matches_7d": 0,
-            "matches_30d": 0,
-            "serve_sample_matches_30d": 0,
-            "first_serve_in_pct_30d": null,
-            "first_serve_points_won_pct_30d": null,
-            "second_serve_points_won_pct_30d": null
-          },
-          "form": [
-            {
-              "date": "2025-02-17",
-              "opponent": "Mikael Ymer",
-              "result": "L",
-              "score": "3-6 2-6",
-              "tournament": "Brazzaville",
-              "surface": "Clay"
-            },
-            {
-              "date": "2024-10-28",
-              "opponent": "Dhruva Mulye",
-              "result": "W",
-              "score": "6-0 6-3",
-              "tournament": "Brazzaville",
-              "surface": "Clay"
-            },
-            {
-              "date": "2024-10-28",
-              "opponent": "Filip Cristian Jianu",
-              "result": "L",
-              "score": "1-6 3-6",
-              "tournament": "Brazzaville",
-              "surface": "Clay"
-            }
-          ]
-        },
-        "b": {
-          "name": "Ryo Tabata",
-          "ranking": {
-            "rank": 719,
-            "points": 44,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 87.0,
-            "matches_7d": 0,
-            "matches_30d": 1,
-            "serve_sample_matches_30d": 1,
-            "first_serve_in_pct_30d": 71.9,
-            "first_serve_points_won_pct_30d": 60.9,
-            "second_serve_points_won_pct_30d": 33.3
-          },
-          "form": [
-            {
-              "date": "2026-11-23",
-              "opponent": "Felipe Meligeni Alves",
-              "result": "L",
-              "score": "3-6 4-6",
-              "tournament": "Florianopolis",
-              "surface": "Clay"
-            },
-            {
-              "date": "2026-11-09",
-              "opponent": "Juan Carlos Prado Angelo",
-              "result": "W",
-              "score": "6-3 7-6(3)",
-              "tournament": "Lima",
-              "surface": "Clay"
-            },
-            {
-              "date": "2026-11-09",
-              "opponent": "Tristan Boyer",
-              "result": "L",
-              "score": "5-7 2-6",
-              "tournament": "Lima",
-              "surface": "Clay"
-            },
-            {
-              "date": "2026-11-02",
-              "opponent": "Juan Estevez",
-              "result": "W",
-              "score": "4-6 6-3 6-4",
-              "tournament": "Villa Maria",
-              "surface": "Clay"
-            },
-            {
-              "date": "2026-11-02",
-              "opponent": "Oriol Roca Batalla",
-              "result": "L",
-              "score": "1-6 3-6",
-              "tournament": "Villa Maria",
-              "surface": "Clay"
-            }
-          ]
-        }
-      }
-    },
-    "0af1bfbe-7b71-4387-800c-3f2944f5ea54": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": 0,
-        "player_b_wins": 0,
-        "total_matches": 0,
-        "available": false,
-        "matches": []
-      },
-      "players": {
-        "a": {
-          "name": "Dellavedova Matthew",
-          "ranking": {
-            "rank": 218,
-            "points": 259,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 513.0,
-            "matches_7d": 0,
-            "matches_30d": 4,
-            "serve_sample_matches_30d": 4,
-            "first_serve_in_pct_30d": 71.3,
-            "first_serve_points_won_pct_30d": 68.2,
-            "second_serve_points_won_pct_30d": 54.2
-          },
-          "form": [
-            {
-              "date": "2026-11-23",
-              "opponent": "Jesse Delaney",
-              "result": "W",
-              "score": "6-2 6-0",
-              "tournament": "Playford",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-23",
-              "opponent": "Hiroki Moriya",
-              "result": "W",
-              "score": "6-0 4-6 7-6(4)",
-              "tournament": "Playford",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-23",
-              "opponent": "Christian Langmo",
-              "result": "L",
-              "score": "4-6 6-7(5)",
-              "tournament": "Playford",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-16",
-              "opponent": "Jason Kubler",
-              "result": "L",
-              "score": "6-7(3) 7-6(6) 2-6",
-              "tournament": "Sydney",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-09",
-              "opponent": "Thomas Fancutt",
-              "result": "W",
-              "score": "6-1 6-7(7) 7-6(5)",
-              "tournament": "Brisbane 3",
-              "surface": "Hard"
-            }
-          ]
-        },
-        "b": {
-          "name": "Purcell Max",
-          "ranking": {
-            "rank": 626,
-            "points": 60,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": null,
-            "matches_7d": 0,
-            "matches_30d": 0,
-            "serve_sample_matches_30d": 0,
-            "first_serve_in_pct_30d": null,
-            "first_serve_points_won_pct_30d": null,
-            "second_serve_points_won_pct_30d": null
-          },
-          "form": [
-            {
-              "date": "2026-10-19",
-              "opponent": "Keegan Smith",
-              "result": "L",
-              "score": "4-6 6-7(1)",
-              "tournament": "Guangzhou 2",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-10-05",
-              "opponent": "Filip Peliwo",
-              "result": "L",
-              "score": "6-7(5) 1-6",
-              "tournament": "Wuning 3",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-07",
-              "opponent": "Rodrigo Pacheco Mendez",
-              "result": "W",
-              "score": "6-3 6-4",
-              "tournament": "Phan Thiet 3",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-07",
-              "opponent": "Blake Ellis",
-              "result": "W",
-              "score": "6-4 6-4",
-              "tournament": "Phan Thiet 3",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-07",
-              "opponent": "Cruz Hewitt",
-              "result": "W",
-              "score": "7-5 6-3",
-              "tournament": "Phan Thiet 3",
-              "surface": "Hard"
-            }
-          ]
-        }
-      }
-    },
-    "8e1784b3-448f-49c1-bfd9-88288842a128": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": 0,
-        "player_b_wins": 0,
-        "total_matches": 0,
-        "available": false,
-        "matches": []
-      },
-      "players": {
-        "a": {
-          "name": "Hong Seongchan",
-          "ranking": {
-            "rank": 790,
-            "points": 36,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 91.0,
-            "matches_7d": 0,
-            "matches_30d": 1,
-            "serve_sample_matches_30d": 1,
-            "first_serve_in_pct_30d": 62.7,
-            "first_serve_points_won_pct_30d": 56.8,
-            "second_serve_points_won_pct_30d": 54.5
-          },
-          "form": [
-            {
-              "date": "2026-11-25",
-              "opponent": "Lorenzo Musetti",
-              "result": "L",
-              "score": "0-6 6-7(5)",
-              "tournament": "Davis Cup Finals QF: ITA vs KOR",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-10-26",
-              "opponent": "Yibing Wu",
-              "result": "W",
-              "score": "7-5 6-1",
-              "tournament": "Seoul",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-10-26",
-              "opponent": "Alibek Kachmazov",
-              "result": "W",
-              "score": "6-7(4) 6-3 6-1",
-              "tournament": "Seoul",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-10-26",
-              "opponent": "Terence Atmane",
-              "result": "L",
-              "score": "2-6 3-6",
-              "tournament": "Seoul",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-10-05",
-              "opponent": "Rei Sakamoto",
-              "result": "L",
-              "score": "3-6 5-7",
-              "tournament": "Shanghai Masters",
-              "surface": "Hard"
-            }
-          ]
-        },
-        "b": {
-          "name": "Nitin Kumar Sinha",
-          "ranking": {
-            "rank": 1138,
-            "points": 13,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": null,
-            "matches_7d": 0,
-            "matches_30d": 0,
-            "serve_sample_matches_30d": 0,
-            "first_serve_in_pct_30d": null,
-            "first_serve_points_won_pct_30d": null,
-            "second_serve_points_won_pct_30d": null
-          },
-          "form": [
-            {
-              "date": "2026-05-18",
-              "opponent": "Naoya Honda",
-              "result": "L",
-              "score": "4-6 1-6",
-              "tournament": "Bengaluru 3",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-02-09",
-              "opponent": "Mukund Sasikumar",
-              "result": "L",
-              "score": "5-7 3-6",
-              "tournament": "Chennai",
-              "surface": "Hard"
-            },
-            {
-              "date": "2022-02-13",
-              "opponent": "Enzo Couacaud",
-              "result": "L",
-              "score": "1-6 1-6",
-              "tournament": "Bengaluru",
-              "surface": "Hard"
-            }
-          ]
-        }
-      }
-    },
-    "cb3b23d0-668a-4836-ab7f-5d6d18abbd23": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": null,
-        "player_b_wins": null,
-        "matches": [],
-        "available": false
-      },
-      "players": {
-        "a": {
-          "name": "Honda Naoya",
-          "ranking": {
-            "rank": 492,
-            "points": 93,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": null,
-          "form": []
-        },
-        "b": {
-          "name": "Habib Ali",
-          "ranking": {
-            "rank": 1151,
-            "points": 13,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": null,
-          "form": []
-        }
-      }
-    },
-    "e52b201f-5808-44e9-8f8c-5522e5ab4761": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": null,
-        "player_b_wins": null,
-        "matches": [],
-        "available": false
-      },
-      "players": {
-        "a": {
-          "name": "Peliwo Filip",
-          "ranking": {
-            "rank": 616,
-            "points": 62,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": null,
-          "form": []
-        },
-        "b": {
-          "name": "Srisen Tri",
-          "ranking": {
-            "rank": null,
-            "points": null,
-            "ranking_date": null
-          },
-          "stats": null,
-          "form": []
-        }
-      }
-    },
-    "9796b427-138b-4df8-bb3c-450950243c9b": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": 0,
-        "player_b_wins": 0,
-        "total_matches": 0,
-        "available": false,
-        "matches": []
-      },
-      "players": {
-        "a": {
-          "name": "Federico Iannaccone",
-          "ranking": {
-            "rank": 571,
-            "points": 72,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 96.0,
-            "matches_7d": 0,
-            "matches_30d": 1,
-            "serve_sample_matches_30d": 1,
-            "first_serve_in_pct_30d": 90.0,
-            "first_serve_points_won_pct_30d": 66.7,
-            "second_serve_points_won_pct_30d": 60.0
-          },
-          "form": [
-            {
-              "date": "2026-11-23",
-              "opponent": "Branko Djuric",
-              "result": "L",
-              "score": "3-6 4-6",
-              "tournament": "Monastir 2",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-10-12",
-              "opponent": "Filip Cristian Jianu",
-              "result": "L",
-              "score": "3-6 4-6",
-              "tournament": "Catania",
-              "surface": "Clay"
-            },
-            {
-              "date": "2026-09-21",
-              "opponent": "Luka Mikrut",
-              "result": "L",
-              "score": "1-6 2-6",
-              "tournament": "Genoa 2",
-              "surface": "Clay"
-            },
-            {
-              "date": "2026-08-31",
-              "opponent": "Juan Estevez",
-              "result": "W",
-              "score": "4-6 6-3 6-1",
-              "tournament": "Plovdiv 3",
-              "surface": "Clay"
-            },
-            {
-              "date": "2026-08-31",
-              "opponent": "Maxim Mrva",
-              "result": "W",
-              "score": "6-4 6-4",
-              "tournament": "Plovdiv 3",
-              "surface": "Clay"
-            }
-          ]
-        },
-        "b": {
-          "name": "Lorenzo Rottoli",
-          "ranking": {
-            "rank": 742,
-            "points": 42,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 217.0,
-            "matches_7d": 0,
-            "matches_30d": 2,
-            "serve_sample_matches_30d": 2,
-            "first_serve_in_pct_30d": 59.6,
-            "first_serve_points_won_pct_30d": 71.4,
-            "second_serve_points_won_pct_30d": 52.6
-          },
-          "form": [
-            {
-              "date": "2026-11-30",
-              "opponent": "Adrian Boitan",
-              "result": "W",
-              "score": "7-6(4) 6-3",
-              "tournament": "Satul German Open",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-30",
-              "opponent": "Kilian Feldbausch",
-              "result": "L",
-              "score": "4-6 4-6",
-              "tournament": "Satul German Open",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-05-18",
-              "opponent": "Gabriele Piraino",
-              "result": "L",
-              "score": "4-6 3-6",
-              "tournament": "Cervia",
-              "surface": "Clay"
-            },
-            {
-              "date": "2026-02-02",
-              "opponent": "Lorenzo Angelini",
-              "result": "W",
-              "score": "6-4 4-6 6-4",
-              "tournament": "Cesenatico",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-02-02",
-              "opponent": "Oleg Prihodko",
-              "result": "L",
-              "score": "2-6 0-6",
-              "tournament": "Cesenatico",
-              "surface": "Hard"
-            }
-          ]
-        }
-      }
-    },
-    "ddf8f732-eaae-4c13-8283-2ec09fd00dce": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": 0,
-        "player_b_wins": 0,
-        "total_matches": 0,
-        "available": false,
-        "matches": []
-      },
-      "players": {
-        "a": {
-          "name": "Hunter Heck",
-          "ranking": {
-            "rank": 582,
-            "points": 69,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 124.0,
-            "matches_7d": 0,
-            "matches_30d": 2,
-            "serve_sample_matches_30d": 2,
-            "first_serve_in_pct_30d": 62.1,
-            "first_serve_points_won_pct_30d": 56.9,
-            "second_serve_points_won_pct_30d": 36.4
-          },
-          "form": [
-            {
-              "date": "2026-11-30",
-              "opponent": "Daniel Siniakov",
-              "result": "L",
-              "score": "3-6 1-6",
-              "tournament": "EMPIRE TRNAVA OPEN",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-16",
-              "opponent": "Jordan Lee",
-              "result": "L",
-              "score": "1-6 3-6",
-              "tournament": "Champaign",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-14",
-              "opponent": "Khumoyun Sultanov",
-              "result": "W",
-              "score": "6-3 6-2",
-              "tournament": "Phan Thiet 4",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-14",
-              "opponent": "Luka Pavlovic",
-              "result": "W",
-              "score": "3-6 6-1 7-6(6)",
-              "tournament": "Phan Thiet 4",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-14",
-              "opponent": "Matthew Dellavedova",
-              "result": "W",
-              "score": "6-4 6-2",
-              "tournament": "Phan Thiet 4",
-              "surface": "Hard"
-            }
-          ]
-        },
-        "b": {
-          "name": "Borisiouk Martin",
-          "ranking": {
-            "rank": 717,
-            "points": 44,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": null,
-            "matches_7d": 0,
-            "matches_30d": 0,
-            "serve_sample_matches_30d": 0,
-            "first_serve_in_pct_30d": null,
-            "first_serve_points_won_pct_30d": null,
-            "second_serve_points_won_pct_30d": null
-          },
-          "form": [
-            {
-              "date": "2026-10-05",
-              "opponent": "Omar Jasika",
-              "result": "L",
-              "score": "6-4 3-6 5-7",
-              "tournament": "Wuning 3",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-14",
-              "opponent": "Dominik Palan",
-              "result": "W",
-              "score": "5-7 6-2 7-5",
-              "tournament": "Phan Thiet 4",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-14",
-              "opponent": "Florent Bax",
-              "result": "L",
-              "score": "3-6 6-7(3)",
-              "tournament": "Phan Thiet 4",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-07",
-              "opponent": "Koki Matsuda",
-              "result": "L",
-              "score": "5-7 6-7(4)",
-              "tournament": "Phan Thiet 3",
-              "surface": "Hard"
-            },
-            {
-              "date": "2024-11-17",
-              "opponent": "Nishesh Basavareddy",
-              "result": "L",
-              "score": "3-6 1-6",
-              "tournament": "Champaign",
-              "surface": "Hard"
-            }
-          ]
-        }
-      }
-    },
-    "65bc1a8b-cda4-4c54-90cd-49dd73431516": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": 0,
-        "player_b_wins": 0,
-        "total_matches": 0,
-        "available": false,
-        "matches": []
-      },
-      "players": {
-        "a": {
-          "name": "Uchiyama Yasutaka",
-          "ranking": {
-            "rank": 607,
-            "points": 63,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": null,
-            "matches_7d": 0,
-            "matches_30d": 0,
-            "serve_sample_matches_30d": 0,
-            "first_serve_in_pct_30d": null,
-            "first_serve_points_won_pct_30d": null,
-            "second_serve_points_won_pct_30d": null
-          },
-          "form": [
-            {
-              "date": "2026-05-25",
-              "opponent": "Andre Ilagan",
-              "result": "L",
-              "score": "7-6(3) 4-6 5-7",
-              "tournament": "Little Rock",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-05-04",
-              "opponent": "Alastair Gray",
-              "result": "L",
-              "score": "3-6 0-6",
-              "tournament": "Wuxi",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-04-20",
-              "opponent": "Yuta Shimizu",
-              "result": "L",
-              "score": "7-6(2) 5-7 RET",
-              "tournament": "Gwangju",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-04-13",
-              "opponent": "Marat Sharipov",
-              "result": "L",
-              "score": "3-6 7-5 6-7(4)",
-              "tournament": "Busan",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-04-06",
-              "opponent": "Alastair Gray",
-              "result": "L",
-              "score": "3-6 3-4 RET",
-              "tournament": "Wuning",
-              "surface": "Hard"
-            }
-          ]
-        },
-        "b": {
-          "name": "Delaney Jesse",
-          "ranking": {
-            "rank": 1065,
-            "points": 17,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 78.0,
-            "matches_7d": 0,
-            "matches_30d": 1,
-            "serve_sample_matches_30d": 1,
-            "first_serve_in_pct_30d": 56.5,
-            "first_serve_points_won_pct_30d": 57.7,
-            "second_serve_points_won_pct_30d": 25.0
-          },
-          "form": [
-            {
-              "date": "2026-11-23",
-              "opponent": "Matthew Dellavedova",
-              "result": "L",
-              "score": "2-6 0-6",
-              "tournament": "Playford",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-14",
-              "opponent": "Petr Bar Biryukov",
-              "result": "L",
-              "score": "3-6 4-6",
-              "tournament": "Guangzhou",
-              "surface": "Hard"
-            },
-            {
-              "date": "2024-01-06",
-              "opponent": "Jesper de Jong",
-              "result": "L",
-              "score": "1-6 5-7",
-              "tournament": "Noumea",
-              "surface": "Hard"
-            },
-            {
-              "date": "2020-01-18",
-              "opponent": "Jai Corbett",
-              "result": "L",
-              "score": "4-6 1-6",
-              "tournament": "Bendigo 2",
-              "surface": "Hard"
-            }
-          ]
-        }
-      }
-    },
     "30ff1b00-aaf9-466c-9528-8c115d3412d2": {
       "tour": "ATP",
       "ranking_date": "2026-12-07",
@@ -1255,471 +401,67 @@
         }
       }
     },
-    "d4605cba-8ec9-455d-b0f9-df9882027fb8": {
+    "61c47eaa-8b89-4e42-8e88-953a318fe870": {
       "tour": "ATP",
       "ranking_date": "2026-12-07",
       "head_to_head": {
-        "player_a_wins": 0,
-        "player_b_wins": 0,
-        "total_matches": 0,
-        "available": false,
-        "matches": []
+        "player_a_wins": null,
+        "player_b_wins": null,
+        "matches": [],
+        "available": false
       },
       "players": {
         "a": {
-          "name": "Matteo Sciahbasi",
+          "name": "Alves Malacarne Bruno",
           "ranking": {
-            "rank": 821,
-            "points": 33,
-            "ranking_date": "2026-12-07"
+            "rank": null,
+            "points": null,
+            "ranking_date": null
           },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 88.0,
-            "matches_7d": 0,
-            "matches_30d": 1,
-            "serve_sample_matches_30d": 1,
-            "first_serve_in_pct_30d": 66.7,
-            "first_serve_points_won_pct_30d": 60.4,
-            "second_serve_points_won_pct_30d": 33.3
-          },
-          "form": [
-            {
-              "date": "2026-11-30",
-              "opponent": "Peter Makk",
-              "result": "L",
-              "score": "3-6 4-6",
-              "tournament": "SOMABAY OPEN 2",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-09-28",
-              "opponent": "Juan Cruz Martin Manzano",
-              "result": "L",
-              "score": "5-7 3-6",
-              "tournament": "Bari",
-              "surface": "Clay"
-            }
-          ]
+          "stats": null,
+          "form": []
         },
         "b": {
-          "name": "Rossi Leonardo",
+          "name": "Glauco Pinheiro da Cruz Junior",
           "ranking": {
-            "rank": 533,
-            "points": 82,
-            "ranking_date": "2026-12-07"
+            "rank": null,
+            "points": null,
+            "ranking_date": null
           },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 76.0,
-            "matches_7d": 0,
-            "matches_30d": 1,
-            "serve_sample_matches_30d": 1,
-            "first_serve_in_pct_30d": 55.7,
-            "first_serve_points_won_pct_30d": 67.6,
-            "second_serve_points_won_pct_30d": 40.7
-          },
-          "form": [
-            {
-              "date": "2026-11-23",
-              "opponent": "Daniel Rincon",
-              "result": "L",
-              "score": "4-6 2-6",
-              "tournament": "Ankara",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-02",
-              "opponent": "Remy Bertola",
-              "result": "L",
-              "score": "3-6 3-6",
-              "tournament": "Taranto",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-08-24",
-              "opponent": "Charles Broom",
-              "result": "L",
-              "score": "4-6 1-6",
-              "tournament": "Roehampton 2",
-              "surface": "Hard"
-            },
-            {
-              "date": "2025-07-07",
-              "opponent": "Lui Maxted",
-              "result": "L",
-              "score": "4-6 2-6",
-              "tournament": "Nottingham 3",
-              "surface": "Grass"
-            }
-          ]
+          "stats": null,
+          "form": []
         }
       }
     },
-    "57eb9185-32e7-4daf-af86-2e3f26122d5b": {
+    "fa62790c-c7e1-411d-9b9f-7d85e48c4ffb": {
       "tour": "ATP",
       "ranking_date": "2026-12-07",
       "head_to_head": {
-        "player_a_wins": 0,
-        "player_b_wins": 0,
-        "total_matches": 0,
-        "available": false,
-        "matches": []
+        "player_a_wins": null,
+        "player_b_wins": null,
+        "matches": [],
+        "available": false
       },
       "players": {
         "a": {
-          "name": "Benjamin Pietri",
+          "name": "Marton Martins Eric Von",
           "ranking": {
-            "rank": 630,
-            "points": 60,
-            "ranking_date": "2026-12-07"
+            "rank": null,
+            "points": null,
+            "ranking_date": null
           },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 567.0,
-            "matches_7d": 0,
-            "matches_30d": 5,
-            "serve_sample_matches_30d": 5,
-            "first_serve_in_pct_30d": 68.4,
-            "first_serve_points_won_pct_30d": 58.7,
-            "second_serve_points_won_pct_30d": 52.7
-          },
-          "form": [
-            {
-              "date": "2026-11-30",
-              "opponent": "Luca Castagnola",
-              "result": "W",
-              "score": "7-5 6-1",
-              "tournament": "Hersonissos Challenger 5",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-30",
-              "opponent": "Philip Henning",
-              "result": "L",
-              "score": "0-6 3-6",
-              "tournament": "Hersonissos Challenger 5",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-23",
-              "opponent": "Roberto Carballes Baena",
-              "result": "W",
-              "score": "6-2 3-6 6-1",
-              "tournament": "Hersonissos 4",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-23",
-              "opponent": "Yaroslav Demin",
-              "result": "W",
-              "score": "7-5 6-4",
-              "tournament": "Hersonissos 4",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-23",
-              "opponent": "Gilles Arnaud Bailly",
-              "result": "L",
-              "score": "6-3 1-6 4-6",
-              "tournament": "Hersonissos 4",
-              "surface": "Hard"
-            }
-          ]
+          "stats": null,
+          "form": []
         },
         "b": {
-          "name": "Andrea Colombo",
+          "name": "Tsz Fu Wong",
           "ranking": {
-            "rank": 763,
-            "points": 40,
+            "rank": 1563,
+            "points": 4,
             "ranking_date": "2026-12-07"
           },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": null,
-            "matches_7d": 0,
-            "matches_30d": 0,
-            "serve_sample_matches_30d": 0,
-            "first_serve_in_pct_30d": null,
-            "first_serve_points_won_pct_30d": null,
-            "second_serve_points_won_pct_30d": null
-          },
-          "form": [
-            {
-              "date": "2026-02-02",
-              "opponent": "Javier Barranco Cosano",
-              "result": "L",
-              "score": "3-6 1-6",
-              "tournament": "Guia de Isora",
-              "surface": "Hard"
-            }
-          ]
-        }
-      }
-    },
-    "25377d79-464b-4237-b41a-4ad7ba035aa9": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": 0,
-        "player_b_wins": 0,
-        "total_matches": 0,
-        "available": false,
-        "matches": []
-      },
-      "players": {
-        "a": {
-          "name": "Aidan McHugh",
-          "ranking": {
-            "rank": 687,
-            "points": 48,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 447.0,
-            "matches_7d": 0,
-            "matches_30d": 4,
-            "serve_sample_matches_30d": 4,
-            "first_serve_in_pct_30d": 66.7,
-            "first_serve_points_won_pct_30d": 59.4,
-            "second_serve_points_won_pct_30d": 45.6
-          },
-          "form": [
-            {
-              "date": "2026-11-30",
-              "opponent": "Rares Teodor Pieleanu",
-              "result": "W",
-              "score": "7-6(4) 6-3",
-              "tournament": "Satul German Open",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-30",
-              "opponent": "Johannus Monday",
-              "result": "L",
-              "score": "2-6 5-7",
-              "tournament": "Satul German Open",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-16",
-              "opponent": "Jeremy Zhang",
-              "result": "W",
-              "score": "6-2 6-1",
-              "tournament": "Champaign",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-16",
-              "opponent": "Shunsuke Mitsui",
-              "result": "L",
-              "score": "3-6 3-6",
-              "tournament": "Champaign",
-              "surface": "Hard"
-            },
-            {
-              "date": "2025-11-10",
-              "opponent": "Jeremy Zhang",
-              "result": "W",
-              "score": "6-7(5) 6-3 7-5",
-              "tournament": "Champaign",
-              "surface": "Hard"
-            }
-          ]
-        },
-        "b": {
-          "name": "Oliver Bonding",
-          "ranking": {
-            "rank": 529,
-            "points": 82,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 313.0,
-            "matches_7d": 0,
-            "matches_30d": 2,
-            "serve_sample_matches_30d": 2,
-            "first_serve_in_pct_30d": 62.3,
-            "first_serve_points_won_pct_30d": 68.9,
-            "second_serve_points_won_pct_30d": 44.4
-          },
-          "form": [
-            {
-              "date": "2026-11-23",
-              "opponent": "Juan Sebastian Osorio",
-              "result": "W",
-              "score": "1-6 7-5 6-4",
-              "tournament": "San Salvador",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-23",
-              "opponent": "Guto Miguel",
-              "result": "L",
-              "score": "6-4 5-7 6-7(3)",
-              "tournament": "San Salvador",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-08-24",
-              "opponent": "Viktor Durasovic",
-              "result": "W",
-              "score": "6-3 6-4",
-              "tournament": "Roehampton 2",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-08-24",
-              "opponent": "Oliver Tarvet",
-              "result": "L",
-              "score": "4-6 0-6",
-              "tournament": "Roehampton 2",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-07-06",
-              "opponent": "Arda Azkara",
-              "result": "L",
-              "score": "6-7(6) 3-6",
-              "tournament": "Nottingham 3",
-              "surface": "Grass"
-            }
-          ]
-        }
-      }
-    },
-    "ee6e453f-8693-4f62-a591-1ff303ee3d67": {
-      "tour": "ATP",
-      "ranking_date": "2026-12-07",
-      "head_to_head": {
-        "player_a_wins": 0,
-        "player_b_wins": 0,
-        "total_matches": 0,
-        "available": false,
-        "matches": []
-      },
-      "players": {
-        "a": {
-          "name": "Johannus Monday",
-          "ranking": {
-            "rank": 460,
-            "points": 101,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": 353.0,
-            "matches_7d": 0,
-            "matches_30d": 4,
-            "serve_sample_matches_30d": 4,
-            "first_serve_in_pct_30d": 70.7,
-            "first_serve_points_won_pct_30d": 65.4,
-            "second_serve_points_won_pct_30d": 35.8
-          },
-          "form": [
-            {
-              "date": "2026-11-30",
-              "opponent": "Oleg Prihodko",
-              "result": "W",
-              "score": "4-4 RET",
-              "tournament": "Satul German Open",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-30",
-              "opponent": "Aidan McHugh",
-              "result": "W",
-              "score": "6-2 7-5",
-              "tournament": "Satul German Open",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-30",
-              "opponent": "Thomas Faurel",
-              "result": "L",
-              "score": "2-6 4-6",
-              "tournament": "Satul German Open",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-23",
-              "opponent": "Philip Henning",
-              "result": "L",
-              "score": "2-6 3-6",
-              "tournament": "Hersonissos 4",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-11-09",
-              "opponent": "Georgii Kravchenko",
-              "result": "W",
-              "score": "6-3 6-4",
-              "tournament": "Hersonissos 3",
-              "surface": "Hard"
-            }
-          ]
-        },
-        "b": {
-          "name": "Cazaux Arthur",
-          "ranking": {
-            "rank": 672,
-            "points": 50,
-            "ranking_date": "2026-12-07"
-          },
-          "stats": {
-            "court_minutes_7d": null,
-            "court_minutes_30d": null,
-            "matches_7d": 0,
-            "matches_30d": 0,
-            "serve_sample_matches_30d": 0,
-            "first_serve_in_pct_30d": null,
-            "first_serve_points_won_pct_30d": null,
-            "second_serve_points_won_pct_30d": null
-          },
-          "form": [
-            {
-              "date": "2026-03-22",
-              "opponent": "Frances Tiafoe",
-              "result": "L",
-              "score": "6-7(1) 1-6",
-              "tournament": "Miami Masters",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-03-21",
-              "opponent": "Tomas Barrios Vera",
-              "result": "W",
-              "score": "7-5 6-4",
-              "tournament": "Miami Masters",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-03-09",
-              "opponent": "Jacob Fearnley",
-              "result": "W",
-              "score": "6-2 3-6 6-1",
-              "tournament": "Phoenix",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-03-09",
-              "opponent": "Nikoloz Basilashvili",
-              "result": "L",
-              "score": "W/O",
-              "tournament": "Phoenix",
-              "surface": "Hard"
-            },
-            {
-              "date": "2026-01-04",
-              "opponent": "Martin Landaluce",
-              "result": "W",
-              "score": "6-3 6-2",
-              "tournament": "Brisbane",
-              "surface": "Hard"
-            }
-          ]
+          "stats": null,
+          "form": []
         }
       }
     },
@@ -1867,7 +609,140 @@
         }
       }
     },
-    "728dfc3f-b77c-4f77-a104-2cc407383635": {
+    "ee6e453f-8693-4f62-a591-1ff303ee3d67": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Johannus Monday",
+          "ranking": {
+            "rank": 460,
+            "points": 101,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 353.0,
+            "matches_7d": 0,
+            "matches_30d": 4,
+            "serve_sample_matches_30d": 4,
+            "first_serve_in_pct_30d": 70.7,
+            "first_serve_points_won_pct_30d": 65.4,
+            "second_serve_points_won_pct_30d": 35.8
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Oleg Prihodko",
+              "result": "W",
+              "score": "4-4 RET",
+              "tournament": "Satul German Open",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Aidan McHugh",
+              "result": "W",
+              "score": "6-2 7-5",
+              "tournament": "Satul German Open",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Thomas Faurel",
+              "result": "L",
+              "score": "2-6 4-6",
+              "tournament": "Satul German Open",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Philip Henning",
+              "result": "L",
+              "score": "2-6 3-6",
+              "tournament": "Hersonissos 4",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-09",
+              "opponent": "Georgii Kravchenko",
+              "result": "W",
+              "score": "6-3 6-4",
+              "tournament": "Hersonissos 3",
+              "surface": "Hard"
+            }
+          ]
+        },
+        "b": {
+          "name": "Cazaux Arthur",
+          "ranking": {
+            "rank": 672,
+            "points": 50,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": null,
+            "matches_7d": 0,
+            "matches_30d": 0,
+            "serve_sample_matches_30d": 0,
+            "first_serve_in_pct_30d": null,
+            "first_serve_points_won_pct_30d": null,
+            "second_serve_points_won_pct_30d": null
+          },
+          "form": [
+            {
+              "date": "2026-03-22",
+              "opponent": "Frances Tiafoe",
+              "result": "L",
+              "score": "6-7(1) 1-6",
+              "tournament": "Miami Masters",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-03-21",
+              "opponent": "Tomas Barrios Vera",
+              "result": "W",
+              "score": "7-5 6-4",
+              "tournament": "Miami Masters",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-03-09",
+              "opponent": "Jacob Fearnley",
+              "result": "W",
+              "score": "6-2 3-6 6-1",
+              "tournament": "Phoenix",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-03-09",
+              "opponent": "Nikoloz Basilashvili",
+              "result": "L",
+              "score": "W/O",
+              "tournament": "Phoenix",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-01-04",
+              "opponent": "Martin Landaluce",
+              "result": "W",
+              "score": "6-3 6-2",
+              "tournament": "Brisbane",
+              "surface": "Hard"
+            }
+          ]
+        }
+      }
+    },
+    "d16ee82b-5dd3-458a-a9bb-d7a38e45dc31": {
       "tour": "ATP",
       "ranking_date": "2026-12-07",
       "head_to_head": {
@@ -1878,21 +753,750 @@
       },
       "players": {
         "a": {
-          "name": "Yanaki Milev",
+          "name": "Lorenzo Sverzut Corsini",
           "ranking": {
-            "rank": 514,
-            "points": 86,
-            "ranking_date": "2026-12-07"
+            "rank": null,
+            "points": null,
+            "ranking_date": null
           },
           "stats": null,
           "form": []
         },
         "b": {
-          "name": "Rocco Piatti",
+          "name": "Guillermo Delgadillo",
           "ranking": {
-            "rank": 925,
-            "points": 25,
+            "rank": null,
+            "points": null,
+            "ranking_date": null
+          },
+          "stats": null,
+          "form": []
+        }
+      }
+    },
+    "d4605cba-8ec9-455d-b0f9-df9882027fb8": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Matteo Sciahbasi",
+          "ranking": {
+            "rank": 821,
+            "points": 33,
             "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 88.0,
+            "matches_7d": 0,
+            "matches_30d": 1,
+            "serve_sample_matches_30d": 1,
+            "first_serve_in_pct_30d": 66.7,
+            "first_serve_points_won_pct_30d": 60.4,
+            "second_serve_points_won_pct_30d": 33.3
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Peter Makk",
+              "result": "L",
+              "score": "3-6 4-6",
+              "tournament": "SOMABAY OPEN 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-09-28",
+              "opponent": "Juan Cruz Martin Manzano",
+              "result": "L",
+              "score": "5-7 3-6",
+              "tournament": "Bari",
+              "surface": "Clay"
+            }
+          ]
+        },
+        "b": {
+          "name": "Rossi Leonardo",
+          "ranking": {
+            "rank": 533,
+            "points": 82,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 76.0,
+            "matches_7d": 0,
+            "matches_30d": 1,
+            "serve_sample_matches_30d": 1,
+            "first_serve_in_pct_30d": 55.7,
+            "first_serve_points_won_pct_30d": 67.6,
+            "second_serve_points_won_pct_30d": 40.7
+          },
+          "form": [
+            {
+              "date": "2026-11-23",
+              "opponent": "Daniel Rincon",
+              "result": "L",
+              "score": "4-6 2-6",
+              "tournament": "Ankara",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-02",
+              "opponent": "Remy Bertola",
+              "result": "L",
+              "score": "3-6 3-6",
+              "tournament": "Taranto",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-24",
+              "opponent": "Charles Broom",
+              "result": "L",
+              "score": "4-6 1-6",
+              "tournament": "Roehampton 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2025-07-07",
+              "opponent": "Lui Maxted",
+              "result": "L",
+              "score": "4-6 2-6",
+              "tournament": "Nottingham 3",
+              "surface": "Grass"
+            }
+          ]
+        }
+      }
+    },
+    "dcd14be9-8fcb-4e30-ae10-5ad099f40ff3": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 1,
+        "total_matches": 1,
+        "available": true,
+        "matches": [
+          {
+            "date": "2026-11-23",
+            "opponent": "Luis Carlos Alvarez",
+            "result": "L",
+            "score": "6-7(5) 7-6(3) 4-6",
+            "tournament": "San Salvador",
+            "surface": "Hard",
+            "winner": "Lucas Andrade Da Silva",
+            "player_a_won": false
+          }
+        ]
+      },
+      "players": {
+        "a": {
+          "name": "Lucas Andrade da Silva",
+          "ranking": {
+            "rank": 534,
+            "points": 81,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 757.0,
+            "matches_7d": 0,
+            "matches_30d": 5,
+            "serve_sample_matches_30d": 5,
+            "first_serve_in_pct_30d": 62.8,
+            "first_serve_points_won_pct_30d": 74.1,
+            "second_serve_points_won_pct_30d": 40.3
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Johan Alexander Rodriguez",
+              "result": "L",
+              "score": "6-4 6-7(5) 4-6",
+              "tournament": "Challenger Seguros del Estado",
+              "surface": "Clay"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Ofek Shimanov",
+              "result": "W",
+              "score": "6-2 6-4",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Diego Duran",
+              "result": "W",
+              "score": "6-7(2) 7-6(2) 7-6(5)",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Luciano Emanuel Ambrogi",
+              "result": "W",
+              "score": "6-2 0-6 6-2",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Luis Carlos Alvarez",
+              "result": "L",
+              "score": "6-7(5) 7-6(3) 4-6",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            }
+          ]
+        },
+        "b": {
+          "name": "Luis Carlos Alvarez Valdes",
+          "ranking": {
+            "rank": null,
+            "points": null,
+            "ranking_date": null
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 621.0,
+            "matches_7d": 0,
+            "matches_30d": 5,
+            "serve_sample_matches_30d": 5,
+            "first_serve_in_pct_30d": 65.5,
+            "first_serve_points_won_pct_30d": 70.5,
+            "second_serve_points_won_pct_30d": 53.5
+          },
+          "form": [
+            {
+              "date": "2026-11-23",
+              "opponent": "Patricio Alvarado",
+              "result": "W",
+              "score": "6-2 7-6(3)",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Juan Sebastian Gomez",
+              "result": "W",
+              "score": "6-1 6-3",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Axel Nefve",
+              "result": "W",
+              "score": "6-2 6-4",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Lucas Andrade Da Silva",
+              "result": "W",
+              "score": "7-6(5) 6-7(3) 6-4",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Timo Legout",
+              "result": "W",
+              "score": "7-6(5) 5-7 6-3",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            }
+          ]
+        }
+      }
+    },
+    "ffd972e0-b7fc-453d-b53e-532d39bd9301": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Landaluce Martin",
+          "ranking": {
+            "rank": 71,
+            "points": 822,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": null,
+            "matches_7d": 0,
+            "matches_30d": 0,
+            "serve_sample_matches_30d": 0,
+            "first_serve_in_pct_30d": null,
+            "first_serve_points_won_pct_30d": null,
+            "second_serve_points_won_pct_30d": null
+          },
+          "form": [
+            {
+              "date": "2026-11-02",
+              "opponent": "Tomas Machac",
+              "result": "L",
+              "score": "4-6 3-6",
+              "tournament": "Paris Masters",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-10-27",
+              "opponent": "Alexander Zverev",
+              "result": "L",
+              "score": "5-7 6-3 6-7(11)",
+              "tournament": "Vienna",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-10-21",
+              "opponent": "Stan Wawrinka",
+              "result": "L",
+              "score": "3-6 7-6(2) 6-7(5)",
+              "tournament": "Lyon",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-10-12",
+              "opponent": "Ilia Simakin",
+              "result": "W",
+              "score": "6-3 6-3",
+              "tournament": "Jinan",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-10-12",
+              "opponent": "Jie Cui",
+              "result": "W",
+              "score": "6-4 7-5",
+              "tournament": "Jinan",
+              "surface": "Hard"
+            }
+          ]
+        },
+        "b": {
+          "name": "Blanch Darwin",
+          "ranking": {
+            "rank": 150,
+            "points": 386,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 303.0,
+            "matches_7d": 0,
+            "matches_30d": 3,
+            "serve_sample_matches_30d": 3,
+            "first_serve_in_pct_30d": 57.5,
+            "first_serve_points_won_pct_30d": 78.3,
+            "second_serve_points_won_pct_30d": 50.6
+          },
+          "form": [
+            {
+              "date": "2026-11-16",
+              "opponent": "Colin Sinclair",
+              "result": "W",
+              "score": "7-6(4) 6-1",
+              "tournament": "Drummondville",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-16",
+              "opponent": "Samir Banerjee",
+              "result": "W",
+              "score": "6-4 6-4",
+              "tournament": "Drummondville",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-16",
+              "opponent": "Liam Draxl",
+              "result": "L",
+              "score": "7-6(5) 3-6 3-6",
+              "tournament": "Drummondville",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-09",
+              "opponent": "Alastair Gray",
+              "result": "L",
+              "score": "2-6 3-6",
+              "tournament": "Knoxville",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-02",
+              "opponent": "Andrew Fenty",
+              "result": "W",
+              "score": "6-4 6-3",
+              "tournament": "Charlottesville",
+              "surface": "Hard"
+            }
+          ]
+        }
+      }
+    },
+    "25377d79-464b-4237-b41a-4ad7ba035aa9": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Aidan McHugh",
+          "ranking": {
+            "rank": 687,
+            "points": 48,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 447.0,
+            "matches_7d": 0,
+            "matches_30d": 4,
+            "serve_sample_matches_30d": 4,
+            "first_serve_in_pct_30d": 66.7,
+            "first_serve_points_won_pct_30d": 59.4,
+            "second_serve_points_won_pct_30d": 45.6
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Rares Teodor Pieleanu",
+              "result": "W",
+              "score": "7-6(4) 6-3",
+              "tournament": "Satul German Open",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Johannus Monday",
+              "result": "L",
+              "score": "2-6 5-7",
+              "tournament": "Satul German Open",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-16",
+              "opponent": "Jeremy Zhang",
+              "result": "W",
+              "score": "6-2 6-1",
+              "tournament": "Champaign",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-16",
+              "opponent": "Shunsuke Mitsui",
+              "result": "L",
+              "score": "3-6 3-6",
+              "tournament": "Champaign",
+              "surface": "Hard"
+            },
+            {
+              "date": "2025-11-10",
+              "opponent": "Jeremy Zhang",
+              "result": "W",
+              "score": "6-7(5) 6-3 7-5",
+              "tournament": "Champaign",
+              "surface": "Hard"
+            }
+          ]
+        },
+        "b": {
+          "name": "Oliver Bonding",
+          "ranking": {
+            "rank": 529,
+            "points": 82,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 313.0,
+            "matches_7d": 0,
+            "matches_30d": 2,
+            "serve_sample_matches_30d": 2,
+            "first_serve_in_pct_30d": 62.3,
+            "first_serve_points_won_pct_30d": 68.9,
+            "second_serve_points_won_pct_30d": 44.4
+          },
+          "form": [
+            {
+              "date": "2026-11-23",
+              "opponent": "Juan Sebastian Osorio",
+              "result": "W",
+              "score": "1-6 7-5 6-4",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Guto Miguel",
+              "result": "L",
+              "score": "6-4 5-7 6-7(3)",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-24",
+              "opponent": "Viktor Durasovic",
+              "result": "W",
+              "score": "6-3 6-4",
+              "tournament": "Roehampton 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-24",
+              "opponent": "Oliver Tarvet",
+              "result": "L",
+              "score": "4-6 0-6",
+              "tournament": "Roehampton 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-07-06",
+              "opponent": "Arda Azkara",
+              "result": "L",
+              "score": "6-7(6) 3-6",
+              "tournament": "Nottingham 3",
+              "surface": "Grass"
+            }
+          ]
+        }
+      }
+    },
+    "57eb9185-32e7-4daf-af86-2e3f26122d5b": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Benjamin Pietri",
+          "ranking": {
+            "rank": 630,
+            "points": 60,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 567.0,
+            "matches_7d": 0,
+            "matches_30d": 5,
+            "serve_sample_matches_30d": 5,
+            "first_serve_in_pct_30d": 68.4,
+            "first_serve_points_won_pct_30d": 58.7,
+            "second_serve_points_won_pct_30d": 52.7
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Luca Castagnola",
+              "result": "W",
+              "score": "7-5 6-1",
+              "tournament": "Hersonissos Challenger 5",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Philip Henning",
+              "result": "L",
+              "score": "0-6 3-6",
+              "tournament": "Hersonissos Challenger 5",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Roberto Carballes Baena",
+              "result": "W",
+              "score": "6-2 3-6 6-1",
+              "tournament": "Hersonissos 4",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Yaroslav Demin",
+              "result": "W",
+              "score": "7-5 6-4",
+              "tournament": "Hersonissos 4",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Gilles Arnaud Bailly",
+              "result": "L",
+              "score": "6-3 1-6 4-6",
+              "tournament": "Hersonissos 4",
+              "surface": "Hard"
+            }
+          ]
+        },
+        "b": {
+          "name": "Andrea Colombo",
+          "ranking": {
+            "rank": 763,
+            "points": 40,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": null,
+            "matches_7d": 0,
+            "matches_30d": 0,
+            "serve_sample_matches_30d": 0,
+            "first_serve_in_pct_30d": null,
+            "first_serve_points_won_pct_30d": null,
+            "second_serve_points_won_pct_30d": null
+          },
+          "form": [
+            {
+              "date": "2026-02-02",
+              "opponent": "Javier Barranco Cosano",
+              "result": "L",
+              "score": "3-6 1-6",
+              "tournament": "Guia de Isora",
+              "surface": "Hard"
+            }
+          ]
+        }
+      }
+    },
+    "a310d9f1-f3aa-4788-b358-18d5522be803": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Braga Breno",
+          "ranking": {
+            "rank": null,
+            "points": null,
+            "ranking_date": null
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 75.0,
+            "matches_7d": 0,
+            "matches_30d": 1,
+            "serve_sample_matches_30d": 1,
+            "first_serve_in_pct_30d": 63.5,
+            "first_serve_points_won_pct_30d": 60.6,
+            "second_serve_points_won_pct_30d": 47.4
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Maxime Janvier",
+              "result": "L",
+              "score": "4-6 2-6",
+              "tournament": "Dove Men+Care Challenger de Temuco",
+              "surface": "Hard"
+            }
+          ]
+        },
+        "b": {
+          "name": "Lawrence Bataljin",
+          "ranking": {
+            "rank": null,
+            "points": null,
+            "ranking_date": null
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": null,
+            "matches_7d": 0,
+            "matches_30d": 0,
+            "serve_sample_matches_30d": 0,
+            "first_serve_in_pct_30d": null,
+            "first_serve_points_won_pct_30d": null,
+            "second_serve_points_won_pct_30d": null
+          },
+          "form": [
+            {
+              "date": "2026-05-04",
+              "opponent": "Mathys Erhard",
+              "result": "L",
+              "score": "1-6 2-6",
+              "tournament": "Brazzaville",
+              "surface": "Clay"
+            },
+            {
+              "date": "2025-11-24",
+              "opponent": "Leonardo Borrelli",
+              "result": "L",
+              "score": "6-7(5) 1-6",
+              "tournament": "Islamabad",
+              "surface": "Hard"
+            },
+            {
+              "date": "2024-10-28",
+              "opponent": "Gonzalo Oliveira",
+              "result": "L",
+              "score": "0-6 1-6",
+              "tournament": "Brazzaville",
+              "surface": "Clay"
+            }
+          ]
+        }
+      }
+    },
+    "1bb3e335-56d5-43f2-a3ee-fb76c9b9ec0c": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": null,
+        "player_b_wins": null,
+        "matches": [],
+        "available": false
+      },
+      "players": {
+        "a": {
+          "name": "Santiago Lora",
+          "ranking": {
+            "rank": null,
+            "points": null,
+            "ranking_date": null
+          },
+          "stats": null,
+          "form": []
+        },
+        "b": {
+          "name": "Pedro Liborio",
+          "ranking": {
+            "rank": null,
+            "points": null,
+            "ranking_date": null
           },
           "stats": null,
           "form": []
@@ -2002,6 +1606,1033 @@
               "result": "L",
               "score": "3-6 4-6",
               "tournament": "Monastir 2",
+              "surface": "Hard"
+            }
+          ]
+        }
+      }
+    },
+    "84c7616f-68a2-4578-8aad-950452d66ed1": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": null,
+        "player_b_wins": null,
+        "matches": [],
+        "available": false
+      },
+      "players": {
+        "a": {
+          "name": "Federico Zeballos",
+          "ranking": {
+            "rank": 1189,
+            "points": 11,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": null,
+          "form": []
+        },
+        "b": {
+          "name": "Lucas Trigo",
+          "ranking": {
+            "rank": null,
+            "points": null,
+            "ranking_date": null
+          },
+          "stats": null,
+          "form": []
+        }
+      }
+    },
+    "728dfc3f-b77c-4f77-a104-2cc407383635": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": null,
+        "player_b_wins": null,
+        "matches": [],
+        "available": false
+      },
+      "players": {
+        "a": {
+          "name": "Yanaki Milev",
+          "ranking": {
+            "rank": 514,
+            "points": 86,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": null,
+          "form": []
+        },
+        "b": {
+          "name": "Rocco Piatti",
+          "ranking": {
+            "rank": 925,
+            "points": 25,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": null,
+          "form": []
+        }
+      }
+    },
+    "1a7fbcd5-96e2-446c-a229-23a200d42356": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": null,
+        "player_b_wins": null,
+        "matches": [],
+        "available": false
+      },
+      "players": {
+        "a": {
+          "name": "Manuel Mouilleron Salvo",
+          "ranking": {
+            "rank": 1621,
+            "points": 4,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": null,
+          "form": []
+        },
+        "b": {
+          "name": "Oliver Andre Solis Encinas",
+          "ranking": {
+            "rank": null,
+            "points": null,
+            "ranking_date": null
+          },
+          "stats": null,
+          "form": []
+        }
+      }
+    },
+    "fd8ff3ad-e041-497a-9621-2903c04053ff": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": null,
+        "player_b_wins": null,
+        "matches": [],
+        "available": false
+      },
+      "players": {
+        "a": {
+          "name": "Hong Seongchan",
+          "ranking": {
+            "rank": 790,
+            "points": 36,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": null,
+          "form": []
+        },
+        "b": {
+          "name": "Sach Tai Leonard",
+          "ranking": {
+            "rank": null,
+            "points": null,
+            "ranking_date": null
+          },
+          "stats": null,
+          "form": []
+        }
+      }
+    },
+    "13593dd6-7b63-45a9-8c50-56c355f27d7e": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Julien de Cuyper",
+          "ranking": {
+            "rank": null,
+            "points": null,
+            "ranking_date": null
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": null,
+            "matches_7d": 0,
+            "matches_30d": 0,
+            "serve_sample_matches_30d": 0,
+            "first_serve_in_pct_30d": null,
+            "first_serve_points_won_pct_30d": null,
+            "second_serve_points_won_pct_30d": null
+          },
+          "form": [
+            {
+              "date": "2025-02-17",
+              "opponent": "Mikael Ymer",
+              "result": "L",
+              "score": "3-6 2-6",
+              "tournament": "Brazzaville",
+              "surface": "Clay"
+            },
+            {
+              "date": "2024-10-28",
+              "opponent": "Dhruva Mulye",
+              "result": "W",
+              "score": "6-0 6-3",
+              "tournament": "Brazzaville",
+              "surface": "Clay"
+            },
+            {
+              "date": "2024-10-28",
+              "opponent": "Filip Cristian Jianu",
+              "result": "L",
+              "score": "1-6 3-6",
+              "tournament": "Brazzaville",
+              "surface": "Clay"
+            }
+          ]
+        },
+        "b": {
+          "name": "Delage Pierre",
+          "ranking": {
+            "rank": 578,
+            "points": 71,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": null,
+            "matches_7d": 0,
+            "matches_30d": 0,
+            "serve_sample_matches_30d": 0,
+            "first_serve_in_pct_30d": null,
+            "first_serve_points_won_pct_30d": null,
+            "second_serve_points_won_pct_30d": null
+          },
+          "form": [
+            {
+              "date": "2026-06-15",
+              "opponent": "Svyatoslav Gulin",
+              "result": "L",
+              "score": "1-6 6-3 1-6",
+              "tournament": "Royan",
+              "surface": "Clay"
+            },
+            {
+              "date": "2026-05-11",
+              "opponent": "Roman Andres Burruchaga",
+              "result": "L",
+              "score": "3-6 6-4 4-6",
+              "tournament": "Bordeaux",
+              "surface": "Clay"
+            },
+            {
+              "date": "2025-02-17",
+              "opponent": "Robin Bertrand",
+              "result": "L",
+              "score": "4-6 2-6",
+              "tournament": "Pau",
+              "surface": "Hard"
+            }
+          ]
+        }
+      }
+    },
+    "d2a5ec25-e279-45fa-96d3-1d2dba78bc4e": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Marrero Curbelo Ivan",
+          "ranking": {
+            "rank": 440,
+            "points": 108,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 139.0,
+            "matches_7d": 0,
+            "matches_30d": 1,
+            "serve_sample_matches_30d": 1,
+            "first_serve_in_pct_30d": 78.6,
+            "first_serve_points_won_pct_30d": 53.0,
+            "second_serve_points_won_pct_30d": 44.4
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Marwan Ehab",
+              "result": "L",
+              "score": "1-6 6-0 6-7(0)",
+              "tournament": "SOMABAY OPEN 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-09-07",
+              "opponent": "Maks Kasnikowski",
+              "result": "L",
+              "score": "6-4 5-7 0-6",
+              "tournament": "Istanbul 3",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-24",
+              "opponent": "Blaise Bicknell",
+              "result": "W",
+              "score": "3-6 7-5 6-2",
+              "tournament": "Kingston 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-24",
+              "opponent": "Andres Andrade",
+              "result": "L",
+              "score": "4-6 2-6",
+              "tournament": "Kingston 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-03",
+              "opponent": "Filip Peliwo",
+              "result": "W",
+              "score": "6-1 3-6 6-3",
+              "tournament": "Grodzisk Mazowiecki",
+              "surface": "Hard"
+            }
+          ]
+        },
+        "b": {
+          "name": "Gadamauri Buvaysar",
+          "ranking": {
+            "rank": 295,
+            "points": 185,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": null,
+            "matches_7d": 0,
+            "matches_30d": 0,
+            "serve_sample_matches_30d": 0,
+            "first_serve_in_pct_30d": null,
+            "first_serve_points_won_pct_30d": null,
+            "second_serve_points_won_pct_30d": null
+          },
+          "form": [
+            {
+              "date": "2026-11-09",
+              "opponent": "Dusan Lajovic",
+              "result": "W",
+              "score": "4-2 RET",
+              "tournament": "Orleans",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-09",
+              "opponent": "Daniel Altmaier",
+              "result": "L",
+              "score": "6-3 5-7 1-6",
+              "tournament": "Orleans",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-02",
+              "opponent": "Pierluigi Basile",
+              "result": "W",
+              "score": "5-7 6-1 7-6(4)",
+              "tournament": "Taranto",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-02",
+              "opponent": "Felix Gill",
+              "result": "L",
+              "score": "6-7(5) 6-7(4)",
+              "tournament": "Taranto",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-10-17",
+              "opponent": "Martin Damm",
+              "result": "L",
+              "score": "1-6 4-6",
+              "tournament": "Brussels",
+              "surface": "Hard"
+            }
+          ]
+        }
+      }
+    },
+    "9a4186e2-8f21-4cfe-9794-e56c02d33440": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Fausto Tabacco",
+          "ranking": {
+            "rank": 468,
+            "points": 100,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": null,
+            "matches_7d": 0,
+            "matches_30d": 0,
+            "serve_sample_matches_30d": 0,
+            "first_serve_in_pct_30d": null,
+            "first_serve_points_won_pct_30d": null,
+            "second_serve_points_won_pct_30d": null
+          },
+          "form": [
+            {
+              "date": "2026-09-28",
+              "opponent": "Daniel Rincon",
+              "result": "L",
+              "score": "1-6 1-6",
+              "tournament": "Porto 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-31",
+              "opponent": "Juan Cruz Martin Manzano",
+              "result": "L",
+              "score": "3-6 6-3 0-6",
+              "tournament": "Como",
+              "surface": "Clay"
+            },
+            {
+              "date": "2025-11-17",
+              "opponent": "Alexander Donski",
+              "result": "L",
+              "score": "6-4 3-6 4-6",
+              "tournament": "Bergamo",
+              "surface": "Hard"
+            },
+            {
+              "date": "2025-08-11",
+              "opponent": "Filippo Romano",
+              "result": "L",
+              "score": "4-6 2-6",
+              "tournament": "Todi",
+              "surface": "Clay"
+            },
+            {
+              "date": "2023-08-13",
+              "opponent": "Carlos Sanchez Jover",
+              "result": "L",
+              "score": "1-6 7-5 4-6",
+              "tournament": "Cordenons",
+              "surface": "Clay"
+            }
+          ]
+        },
+        "b": {
+          "name": "Svyatoslav Gulin",
+          "ranking": {
+            "rank": 292,
+            "points": 186,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 847.0,
+            "matches_7d": 0,
+            "matches_30d": 10,
+            "serve_sample_matches_30d": 10,
+            "first_serve_in_pct_30d": 60.4,
+            "first_serve_points_won_pct_30d": 73.0,
+            "second_serve_points_won_pct_30d": 53.2
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Aziz Ouakaa",
+              "result": "W",
+              "score": "2-6 6-1 6-4",
+              "tournament": "SOMABAY OPEN 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Yanaki Milev",
+              "result": "W",
+              "score": "7-6(7) 6-2",
+              "tournament": "SOMABAY OPEN 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Viktor Durasovic",
+              "result": "W",
+              "score": "6-2 6-4",
+              "tournament": "SOMABAY OPEN 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Leo Borg",
+              "result": "W",
+              "score": "6-4 6-3",
+              "tournament": "SOMABAY OPEN 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Filip Misolic",
+              "result": "W",
+              "score": "7-5 6-4",
+              "tournament": "SOMABAY OPEN 2",
+              "surface": "Hard"
+            }
+          ]
+        }
+      }
+    },
+    "b37e41da-eb5b-43eb-85ca-6df587764664": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Benjamin Willwerth",
+          "ranking": {
+            "rank": 746,
+            "points": 41,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 238.0,
+            "matches_7d": 0,
+            "matches_30d": 2,
+            "serve_sample_matches_30d": 2,
+            "first_serve_in_pct_30d": 55.9,
+            "first_serve_points_won_pct_30d": 67.0,
+            "second_serve_points_won_pct_30d": 54.7
+          },
+          "form": [
+            {
+              "date": "2026-11-23",
+              "opponent": "Mateus Alves",
+              "result": "W",
+              "score": "4-6 7-5 6-4",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Axel Nefve",
+              "result": "L",
+              "score": "4-6 5-7",
+              "tournament": "San Salvador",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-24",
+              "opponent": "John Chin",
+              "result": "W",
+              "score": "6-4 6-4",
+              "tournament": "Kingston 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-24",
+              "opponent": "Aidan Mayo",
+              "result": "L",
+              "score": "4-6 6-2 4-6",
+              "tournament": "Kingston 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-17",
+              "opponent": "Gonzalo Bueno",
+              "result": "L",
+              "score": "6-3 2-6 2-6",
+              "tournament": "Kingston",
+              "surface": "Hard"
+            }
+          ]
+        },
+        "b": {
+          "name": "Federico Arnaboldi",
+          "ranking": {
+            "rank": 527,
+            "points": 83,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 184.0,
+            "matches_7d": 0,
+            "matches_30d": 1,
+            "serve_sample_matches_30d": 1,
+            "first_serve_in_pct_30d": 69.1,
+            "first_serve_points_won_pct_30d": 54.1,
+            "second_serve_points_won_pct_30d": 42.1
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Oleksii Krutykh",
+              "result": "L",
+              "score": "4-6 6-4 6-7(3)",
+              "tournament": "Hersonissos Challenger 5",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-09-28",
+              "opponent": "Massimo Giunta",
+              "result": "L",
+              "score": "3-6 1-6",
+              "tournament": "Bari",
+              "surface": "Clay"
+            },
+            {
+              "date": "2026-09-21",
+              "opponent": "Florian Broska",
+              "result": "W",
+              "score": "6-1 7-6(3)",
+              "tournament": "Genoa 2",
+              "surface": "Clay"
+            },
+            {
+              "date": "2026-09-21",
+              "opponent": "Marvin Moeller",
+              "result": "L",
+              "score": "4-6 4-6",
+              "tournament": "Genoa 2",
+              "surface": "Clay"
+            },
+            {
+              "date": "2026-09-07",
+              "opponent": "Juan Pablo Varillas",
+              "result": "L",
+              "score": "7-5 5-7 1-6",
+              "tournament": "Genoa",
+              "surface": "Clay"
+            }
+          ]
+        }
+      }
+    },
+    "b890dc9a-fc81-45bc-a562-343166e8703d": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Cazaux Arthur",
+          "ranking": {
+            "rank": 672,
+            "points": 50,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": null,
+            "matches_7d": 0,
+            "matches_30d": 0,
+            "serve_sample_matches_30d": 0,
+            "first_serve_in_pct_30d": null,
+            "first_serve_points_won_pct_30d": null,
+            "second_serve_points_won_pct_30d": null
+          },
+          "form": [
+            {
+              "date": "2026-03-22",
+              "opponent": "Frances Tiafoe",
+              "result": "L",
+              "score": "6-7(1) 1-6",
+              "tournament": "Miami Masters",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-03-21",
+              "opponent": "Tomas Barrios Vera",
+              "result": "W",
+              "score": "7-5 6-4",
+              "tournament": "Miami Masters",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-03-09",
+              "opponent": "Jacob Fearnley",
+              "result": "W",
+              "score": "6-2 3-6 6-1",
+              "tournament": "Phoenix",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-03-09",
+              "opponent": "Nikoloz Basilashvili",
+              "result": "L",
+              "score": "W/O",
+              "tournament": "Phoenix",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-01-04",
+              "opponent": "Martin Landaluce",
+              "result": "W",
+              "score": "6-3 6-2",
+              "tournament": "Brisbane",
+              "surface": "Hard"
+            }
+          ]
+        },
+        "b": {
+          "name": "Martin Manzano Juan Cruz",
+          "ranking": {
+            "rank": 392,
+            "points": 130,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 269.0,
+            "matches_7d": 0,
+            "matches_30d": 3,
+            "serve_sample_matches_30d": 3,
+            "first_serve_in_pct_30d": 66.1,
+            "first_serve_points_won_pct_30d": 55.4,
+            "second_serve_points_won_pct_30d": 48.4
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Mees Rottgering",
+              "result": "L",
+              "score": "3-6 2-6",
+              "tournament": "Hersonissos Challenger 5",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Vladyslav Orlov",
+              "result": "W",
+              "score": "3-6 6-4 6-1",
+              "tournament": "Hersonissos 4",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Andres Martin",
+              "result": "L",
+              "score": "2-6 3-6",
+              "tournament": "Hersonissos 4",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-09",
+              "opponent": "Michael Geerts",
+              "result": "L",
+              "score": "6-7(5) 6-1 3-6",
+              "tournament": "Hersonissos 3",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-09-28",
+              "opponent": "Matteo Sciahbasi",
+              "result": "W",
+              "score": "7-5 6-3",
+              "tournament": "Bari",
+              "surface": "Clay"
+            }
+          ]
+        }
+      }
+    },
+    "99f0ac96-bcd7-40cb-87be-ed05a449590e": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Ursu Vadym",
+          "ranking": {
+            "rank": 451,
+            "points": 104,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 385.0,
+            "matches_7d": 0,
+            "matches_30d": 5,
+            "serve_sample_matches_30d": 5,
+            "first_serve_in_pct_30d": 70.3,
+            "first_serve_points_won_pct_30d": 65.0,
+            "second_serve_points_won_pct_30d": 62.1
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Stepan Baum",
+              "result": "W",
+              "score": "6-3 6-4",
+              "tournament": "EMPIRE TRNAVA OPEN",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Lui Maxted",
+              "result": "L",
+              "score": "2-6 0-5 RET",
+              "tournament": "EMPIRE TRNAVA OPEN",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Anton Chekhov",
+              "result": "W",
+              "score": "7-6(5) 6-1",
+              "tournament": "Ankara",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Svyatoslav Gulin",
+              "result": "W",
+              "score": "7-6(4) 6-2",
+              "tournament": "Ankara",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Tuncay Duran",
+              "result": "L",
+              "score": "5-7 1-5 RET",
+              "tournament": "Ankara",
+              "surface": "Hard"
+            }
+          ]
+        },
+        "b": {
+          "name": "Ghibaudo Antoine",
+          "ranking": {
+            "rank": 511,
+            "points": 86,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 88.0,
+            "matches_7d": 0,
+            "matches_30d": 1,
+            "serve_sample_matches_30d": 1,
+            "first_serve_in_pct_30d": 63.8,
+            "first_serve_points_won_pct_30d": 52.3,
+            "second_serve_points_won_pct_30d": 48.0
+          },
+          "form": [
+            {
+              "date": "2026-11-16",
+              "opponent": "Filippo Moroni",
+              "result": "L",
+              "score": "3-6 4-6",
+              "tournament": "Metz",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-10",
+              "opponent": "Masamichi Imamura",
+              "result": "L",
+              "score": "6-7(3) 3-6",
+              "tournament": "Astana",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-03",
+              "opponent": "Tuncay Duran",
+              "result": "W",
+              "score": "7-5 7-6(4)",
+              "tournament": "Istanbul 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-03",
+              "opponent": "Akira Santillan",
+              "result": "W",
+              "score": "6-4 6-1",
+              "tournament": "Istanbul 2",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-08-03",
+              "opponent": "Max Basing",
+              "result": "W",
+              "score": "6-2 RET",
+              "tournament": "Istanbul 2",
+              "surface": "Hard"
+            }
+          ]
+        }
+      }
+    },
+    "8eb7bc7a-38c6-498f-a4bb-f4bcdb9828c0": {
+      "tour": "ATP",
+      "ranking_date": "2026-12-07",
+      "head_to_head": {
+        "player_a_wins": 0,
+        "player_b_wins": 0,
+        "total_matches": 0,
+        "available": false,
+        "matches": []
+      },
+      "players": {
+        "a": {
+          "name": "Oleksii Krutykh",
+          "ranking": {
+            "rank": 398,
+            "points": 128,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 416.0,
+            "matches_7d": 0,
+            "matches_30d": 4,
+            "serve_sample_matches_30d": 3,
+            "first_serve_in_pct_30d": 74.7,
+            "first_serve_points_won_pct_30d": 58.3,
+            "second_serve_points_won_pct_30d": 41.0
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Federico Arnaboldi",
+              "result": "W",
+              "score": "6-4 4-6 7-6(3)",
+              "tournament": "Hersonissos Challenger 5",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Alexander Vasilev",
+              "result": "W",
+              "score": "W/O",
+              "tournament": "Hersonissos Challenger 5",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Ryan Peniston",
+              "result": "L",
+              "score": "3-6 4-6",
+              "tournament": "Hersonissos Challenger 5",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Ryan Peniston",
+              "result": "L",
+              "score": "2-6 5-7",
+              "tournament": "Hersonissos 4",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-10-05",
+              "opponent": "Javier Barranco Cosano",
+              "result": "W",
+              "score": "1-6 6-4 6-4",
+              "tournament": "Braga",
+              "surface": "Clay"
+            }
+          ]
+        },
+        "b": {
+          "name": "Rincon Daniel",
+          "ranking": {
+            "rank": 227,
+            "points": 252,
+            "ranking_date": "2026-12-07"
+          },
+          "stats": {
+            "court_minutes_7d": null,
+            "court_minutes_30d": 729.0,
+            "matches_7d": 0,
+            "matches_30d": 7,
+            "serve_sample_matches_30d": 7,
+            "first_serve_in_pct_30d": 67.4,
+            "first_serve_points_won_pct_30d": 69.9,
+            "second_serve_points_won_pct_30d": 55.3
+          },
+          "form": [
+            {
+              "date": "2026-11-30",
+              "opponent": "Joshua Sheehy",
+              "result": "W",
+              "score": "6-3 6-4",
+              "tournament": "Satul German Open",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Benito Sanchez Martinez",
+              "result": "W",
+              "score": "6-2 6-3",
+              "tournament": "Satul German Open",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-30",
+              "opponent": "Geoffrey Blancaneaux",
+              "result": "L",
+              "score": "2-6 6-3 4-6",
+              "tournament": "Satul German Open",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Leonardo Rossi",
+              "result": "W",
+              "score": "6-4 6-2",
+              "tournament": "Ankara",
+              "surface": "Hard"
+            },
+            {
+              "date": "2026-11-23",
+              "opponent": "Matisse Bobichon",
+              "result": "W",
+              "score": "7-6(5) 7-5",
+              "tournament": "Ankara",
               "surface": "Hard"
             }
           ]
