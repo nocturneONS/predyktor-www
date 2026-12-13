@@ -49,7 +49,8 @@
         <div class="panel"><div class="panel-head"><div><h3>Ostatnie decyzje</h3><p>Historia operacji administratorów</p></div></div><div id="audit-list" class="empty-state">Brak danych historii.</div></div>
       </section>
       <section class="view" id="view-players">
-        <div class="section-intro"><div><h2>Weryfikacja tożsamości zawodników</h2><p>Zatwierdzenie zapisuje alias i — jeśli istnieje — identyfikator zawodnika u dostawcy.</p></div><select id="identity-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
+        <div class="section-intro"><div><h2>Weryfikacja tożsamości zawodników</h2><p>Zatwierdzenie zapisuje alias i — jeśli istnieje — identyfikator zawodnika u dostawcy.</p></div><div class="result-review-filters"><select id="identity-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select><select id="identity-scope" class="select" aria-label="Zakres zgłoszeń"><option value="active">Bieżące</option><option value="history">Historyczne</option><option value="future">Przyszłe</option><option value="all">Wszystkie</option></select></div></div>
+        <div id="identity-review-summary" class="review-meta"></div>
         <div id="identity-list" class="stack-list"></div>
       </section>
       <section class="view" id="view-events">
@@ -57,7 +58,8 @@
         <div id="event-list" class="stack-list"></div>
       </section>
       <section class="view" id="view-fixtures">
-        <div class="section-intro"><div><h2>Nierozpoznane mecze bukmacherów</h2><p>Każdy przypadek wymaga ręcznego wskazania obu kanonicznych zawodników. Zatwierdzenie zapisuje aliasy i mapowanie wydarzenia.</p></div><select id="fixture-review-status" class="select"><option value="pending">Oczekujące</option><option value="deferred">Odłożone</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
+        <div class="section-intro"><div><h2>Nierozpoznane mecze bukmacherów</h2><p>Każdy przypadek wymaga ręcznego wskazania obu kanonicznych zawodników. Zatwierdzenie zapisuje aliasy i mapowanie wydarzenia.</p></div><div class="result-review-filters"><select id="fixture-review-status" class="select"><option value="pending">Oczekujące</option><option value="deferred">Odłożone</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select><select id="fixture-review-scope" class="select" aria-label="Zakres zgłoszeń"><option value="active">Bieżące</option><option value="history">Historyczne</option><option value="future">Przyszłe</option><option value="all">Wszystkie</option></select></div></div>
+        <div id="fixture-review-summary" class="review-meta"></div>
         <div id="fixture-review-list" class="stack-list"><div class="empty-state">Ładowanie kolejki…</div></div>
       </section>
       <section class="view" id="view-results">
@@ -68,7 +70,8 @@
         <div id="result-review-list" class="stack-list"><div class="empty-state">Wybierz datę i otwórz zakładkę, aby wczytać rekordy.</div></div>
       </section>
       <section class="view" id="view-csv">
-        <div class="section-intro"><div><h2>Dopasowanie zawodników z archiwum</h2><p>Kolejka łączy profile zawodników z historycznymi identyfikatorami w archiwum tenisowym. Nie służy do przesyłania plików CSV.</p></div><select id="archive-review-status" class="select"><option value="pending">Oczekujące</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="deferred">Odłożone</option></select></div>
+        <div class="section-intro"><div><h2>Dopasowanie zawodników z archiwum</h2><p>Kolejka łączy profile zawodników z historycznymi identyfikatorami w archiwum tenisowym. Nie służy do przesyłania plików CSV.</p></div><div class="result-review-filters"><select id="archive-review-status" class="select"><option value="pending">Oczekujące</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="deferred">Odłożone</option></select><select id="archive-review-scope" class="select" aria-label="Zakres zgłoszeń"><option value="active">Bieżące</option><option value="history">Historyczne</option><option value="future">Przyszłe</option><option value="all">Wszystkie</option></select></div></div>
+        <div id="archive-review-summary" class="review-meta"></div>
         <div id="archive-review-list" class="stack-list"><div class="empty-state">Ładowanie kolejki…</div></div>
       </section>
       <section class="view" id="view-rankings">
