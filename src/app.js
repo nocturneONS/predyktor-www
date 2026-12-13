@@ -177,7 +177,7 @@ function playerRankingInfo(p,eventTour){
  return rank?{rank,countryCode}:null;
 }
 function playerDisplay(p,eventTour){const info=playerRankingInfo(p,eventTour);let flag="";if(info){const alpha2=COUNTRY_ALPHA3_TO_ALPHA2.get(String(info.countryCode||"").toUpperCase());flag=alpha2?'<img class="player-flag" src="https://flagcdn.com/24x18/'+alpha2+'.png" srcset="https://flagcdn.com/48x36/'+alpha2+'.png 2x" width="16" height="12" alt="" loading="lazy" decoding="async">' : '<span class="player-world-flag" aria-label="World" title="Brak kodu kraju">🌐</span>';}const parts=String(p||"").trim().split(/\s+/),surname=parts.shift()||"",given=parts.join(" ");return flag+'<span class="player-name"><b class="player-surname">'+esc(surname)+'</b>'+(given?' <span class="player-given">'+esc(given)+'</span>':"")+'</span>'+(info?' <span class="player-ranking">('+info.rank+')</span>':"")}
-function parseMatchSetScore(raw){
+function parseMatchSetScore(raw,resultType="regular"){
  const matches=[...String(raw||"").matchAll(/(\d+)\s*[-:]\s*(\d+)(?:\s*\(\s*(\d+)\s*[-:]\s*(\d+)\s*\))?/g)];
  const pairs=[];
  for(let i=0;i<matches.length;i++){
@@ -188,7 +188,10 @@ function parseMatchSetScore(raw){
  }
  const valid=pairs.filter(p=>Number.isFinite(p.a)&&Number.isFinite(p.b));
  if(!valid.length)return null;
- const wonA=valid.filter(p=>p.a>p.b).length,wonB=valid.filter(p=>p.b>p.a).length;
+ // A retirement score can include an unfinished final set (e.g. 3-6 0-2).
+ // Keep its games visible, but do not count that partial set as won by either player.
+ const completed=resultType==="retirement"?valid.filter(p=>(p.a===7&&p.b===6)||(p.a===6&&p.b===7)||(Math.max(p.a,p.b)>=6&&Math.abs(p.a-p.b)>=2)):valid;
+ const wonA=completed.filter(p=>p.a>p.b).length,wonB=completed.filter(p=>p.b>p.a).length;
  return {a:{sets:wonA,games:valid.map(p=>({games:p.a,tieBreak:((p.a===7&&p.b===6)||(p.a===6&&p.b===7))&&p.tbA!=null?[p.tbA,p.tbB]:null}))},b:{sets:wonB,games:valid.map(p=>({games:p.b,tieBreak:((p.a===7&&p.b===6)||(p.a===6&&p.b===7))&&p.tbA!=null?[p.tbB,p.tbA]:null}))}};
 }
 function card(e){
@@ -204,7 +207,7 @@ function card(e){
  const isFinished=!!result&&(resultType==="regular"||resultType==="retirement"||resultType==="walkover"||resultType==="cancelled");
  const hasScore=!!result&&resultType!=="cancelled";
  const matchFavorite=state.favorites.has(norm(a))&&state.favorites.has(norm(b));
- const parsedScore=hasScore?parseMatchSetScore(result.score_raw):null;
+ const parsedScore=hasScore?parseMatchSetScore(result.score_raw,resultType):null;
  const scoreLine=(side)=>{const s=parsedScore?.[side];const sets=s?.games?.map(set=>'<span class="set-cell"><span class="set-games">'+set.games+'</span>'+(set.tieBreak?'<small class="tiebreak-score">'+set.tieBreak[0]+'</small>':'')+'</span>').join("");return '<div class="score-line"><b class="sets-won">'+(isFinished&&parsedScore?s.sets:"")+'</b><span class="set-games-list">'+(isFinished&&parsedScore?sets:"")+'</span></div>'};
  const playerMarkup=(player,side)=>'<div class="player '+(winnerSide===side?'winner':winnerSide?'loser':'')+'"><span>'+playerDisplay(player,tour(e))+'</span></div>';
  const validPrediction=Number.isFinite(Number(model?.model_probability_a))&&Number.isFinite(Number(model?.model_probability_b))&&Number(model.model_probability_a)>=0&&Number(model.model_probability_b)>=0&&(Number(model.model_probability_a)+Number(model.model_probability_b))>0;const probabilityA=validPrediction?Number(model.model_probability_a)/(Number(model.model_probability_a)+Number(model.model_probability_b))*100:null,probabilityB=validPrediction?100-probabilityA:null;const predictionLine=(pct,side)=>'<div class="prediction-line prediction-'+side+'" title="Prawdopodobieństwo modelu · zawodnik '+side+'"><b>'+(pct==null?"—":pct.toFixed(0)+"%")+'</b><span class="prediction-track"><span class="prediction-line-fill" style="width:'+(pct??0)+'%"></span></span></div>';
