@@ -64,7 +64,9 @@ test("total sets keeps bookmaker logos in the final column and hides player game
   assert.match(app, /data-market-provider/);
   assert.match(app, /<th class="bookmaker-cell">Bukmacher/);
   assert.ok(app.includes('<th>Powyżej</th><th>Poniżej</th><th class="bookmaker-cell">Bukmacher</th>'));
-  assert.match(css, /\\.details-markets \\.odds-table thead th[\\s\\S]*?text-align:\\s*center/);
+  const centeredHeaderRules = css.slice(css.indexOf("/* Keep all market table column headings centered"));
+  assert.ok(centeredHeaderRules.includes(".details-markets .odds-table thead th"));
+  assert.ok(centeredHeaderRules.includes("text-align:center"));
   assert.match(app, /oddsMovementFromQuote/);
   assert.match(app, /data-odds-tooltip/);
   assert.match(app, /market\.market_name/);
