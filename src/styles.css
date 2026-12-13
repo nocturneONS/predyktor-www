@@ -838,3 +838,21 @@ select:active,
 .details-markets .market-lines thead th {
  text-align:center!important;
 }
+
+
+/* Final mobile score layout: reserve enough width for five-set scores and align the header. */
+@media(max-width:980px){
+ .match-row{grid-template-columns:24px 70px minmax(120px,1fr) minmax(70px,86px) minmax(130px,1fr) 20px!important;column-gap:5px!important}
+ .fixture-columns{grid-template-columns:24px 70px minmax(120px,1fr) minmax(70px,86px) minmax(130px,1fr) 20px!important;column-gap:5px!important}
+}
+@media(max-width:720px){
+ .match-row{grid-template-columns:20px 60px minmax(100px,1fr) minmax(68px,82px) minmax(92px,112px) 18px!important;column-gap:3px!important}
+ .fixture-columns{grid-template-columns:20px 60px minmax(100px,1fr) minmax(68px,82px) minmax(92px,112px) 18px!important;column-gap:3px!important}
+}
+@media(max-width:400px){
+ .match-row{grid-template-columns:18px 54px minmax(82px,1fr) minmax(64px,76px) minmax(76px,92px) 16px!important;column-gap:2px!important;padding:7px 3px!important}
+ .fixture-columns{grid-template-columns:18px 54px minmax(82px,1fr) minmax(64px,76px) minmax(76px,92px) 16px!important;column-gap:2px!important;padding:0 3px!important}
+}
+.fixture-columns span:nth-child(4){grid-column:4!important;text-align:center!important;position:static!important;left:auto!important}
+.fixture-columns span:nth-child(5){grid-column:5!important;text-align:center!important}
+.fixture-columns span:nth-child(6){grid-column:6!important}

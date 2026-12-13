@@ -1,6 +1,6 @@
 "use strict";
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const state={events:[],predictions:[],settledByEventId:new Map(),stats:null,matchIntelligence:{},rankings:new Map(),rankingCountries:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",countryFilter:"all",segment:"all",expanded:new Set(),detailTabs:new Map(),marketTabs:new Map(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),couponStake:1,couponRequestKey:localStorage.getItem("predyktor-coupon-request-key")||null,user:null,profileReady:false,userCoupons:[],userStats:null,limit:30};
+const state={events:[],predictions:[],settledByEventId:new Map(),stats:null,matchIntelligence:{},rankings:new Map(),rankingCountries:new Map(),playerCountries:new Map(),rankingTokenFallback:new Map(),rankingInitialFallback:new Map(),day:0,tour:"all",query:"",countryFilter:"all",segment:"all",expanded:new Set(),detailTabs:new Map(),marketTabs:new Map(),favorites:new Set(JSON.parse(localStorage.getItem("predyktor-favs")||"[]")),coupon:JSON.parse(localStorage.getItem("predyktor-coupon")||"[]"),couponStake:1,couponRequestKey:localStorage.getItem("predyktor-coupon-request-key")||null,user:null,profileReady:false,userCoupons:[],userStats:null,limit:30};
 const books=[["sts","STS","assets/sts.webp"],["efortuna","eFortuna","assets/fortuna.webp"],["betclic","Betclic","assets/betclic.webp"],["betfan","BETFAN","assets/betfan.webp"],["lvbet","LV BET","assets/lvbet.webp"],["superbet","Superbet","assets/superbet.webp"]];
 const norm=x=>String(x??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const players=e=>Array.isArray(e.participants)&&e.participants.length?e.participants.slice(0,2):[e.player_a||e.home_player||e.team1,e.player_b||e.away_player||e.team2].filter(Boolean);
@@ -160,7 +160,7 @@ function render(){
  $("#load-state").className="status";
  $("#load-state").textContent=es.length?es.length+" spotkań · katalog kursów":"Brak spotkań dla wybranych filtrów";
  const visible=es.slice(0,state.limit),groups=tournamentGroups(visible);
- $("#match-list").innerHTML=es.length?'<div class="fixture-board"><div class="fixture-columns"><span></span><span>Start</span><span>Zawodnicy</span><span>Predykcja</span><span></span></div>'+groups.map(g=>'<section class="tournament-group"><header class="tournament-heading"><span>'+esc(g.name)+'</span></header>'+g.events.map(card).join("")+'</section>').join("")+'</div>':'<div class="empty">Brak spotkań spełniających wybrane filtry.</div>';
+ $("#match-list").innerHTML=es.length?'<div class="fixture-board"><div class="fixture-columns"><span></span><span>Start</span><span>Zawodnicy</span><span>Wynik</span><span>Predykcja</span><span></span></div>'+groups.map(g=>'<section class="tournament-group"><header class="tournament-heading"><span>'+esc(g.name)+'</span></header>'+g.events.map(card).join("")+'</section>').join("")+'</div>':'<div class="empty">Brak spotkań spełniających wybrane filtry.</div>';
  $("#load-more").hidden=es.length<=state.limit;
  $("#updated-at").textContent="Odświeżono "+fmt(new Date());
 }
@@ -176,7 +176,7 @@ function playerRankingInfo(p,eventTour){
  if(!rank){const parts=rankingInitialParts(p);if(parts){const candidates=state.rankingInitialFallback.get(rankTour+":"+parts.surname)||[],matches=candidates.filter(item=>parts.initials.startsWith(item.initials)||item.initials.startsWith(parts.initials)),unique=[...new Map(matches.map(item=>[item.rank,item])).values()];if(unique.length===1){rank=unique[0].rank;countryCode=unique[0].countryCode;}}}
  return rank?{rank,countryCode}:null;
 }
-function playerDisplay(p,eventTour){const info=playerRankingInfo(p,eventTour);let flag="";if(info){const alpha2=COUNTRY_ALPHA3_TO_ALPHA2.get(String(info.countryCode||"").toUpperCase());flag=alpha2?'<img class="player-flag" src="https://flagcdn.com/24x18/'+alpha2+'.png" srcset="https://flagcdn.com/48x36/'+alpha2+'.png 2x" width="16" height="12" alt="" loading="lazy" decoding="async">' : '<span class="player-world-flag" aria-label="World" title="Brak kodu kraju">🌐</span>';}return flag+'<span class="player-name">'+esc(p)+'</span>'}
+function playerDisplay(p,eventTour){const info=playerRankingInfo(p,eventTour),countryCode=info?.countryCode||state.playerCountries.get(norm(p))||"";const alpha2=COUNTRY_ALPHA3_TO_ALPHA2.get(String(countryCode).toUpperCase());const flag=alpha2?'<img class="player-flag" src="https://flagcdn.com/24x18/'+alpha2+'.png" srcset="https://flagcdn.com/48x36/'+alpha2+'.png 2x" width="16" height="12" alt="" loading="lazy" decoding="async">':'<span class="player-world-flag" aria-label="World" title="Brak potwierdzonego kraju">🌐</span>';return flag+'<span class="player-name">'+esc(p)+'</span>'}
 function parseMatchSetScore(raw,resultType="regular"){
  const matches=[...String(raw||"").matchAll(/(\d+)\s*[-:]\s*(\d+)(?:\s*\(\s*(\d+)\s*[-:]\s*(\d+)\s*\))?/g)];
  const pairs=[];
@@ -397,7 +397,7 @@ async function load(){
       console.warn("[PREDYKTOR] Optional predictions unavailable:", error);
       return { predictions: [] };
     });
-  const rankingsPromise = Promise.all(["atp","wta"].map(tour => fetch("data/rankings/"+tour+"/latest.json?v="+Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)));
+  const rankingsPromise = Promise.all(["atp","wta"].map(tour => fetch("data/rankings/"+tour+"/latest.json?v="+Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null).catch(() => null)));
   const statsPromise = fetch("data/stats.json?v="+Date.now(), { cache: "no-store" })
     .then(response => response.ok ? response.json() : null)
     .catch(error => {
@@ -422,9 +422,10 @@ async function load(){
       .map(event => [String(event.event_id ?? event.id), event.match_intelligence]));
     render();
 
-    const [quotes, predictions, settledArchive, stats, rankingSnapshots] = await Promise.all([
-      quotesPromise, predictionsPromise, settledPromise, statsPromise, rankingsPromise
+    const [quotes, predictions, settledArchive, stats, rankingSnapshots, playerCountryIndex] = await Promise.all([
+      quotesPromise, predictionsPromise, settledPromise, statsPromise, rankingsPromise, playerCountriesPromise
     ]);
+    state.playerCountries = new Map(Object.entries(playerCountryIndex?.players || {}).map(([name, code]) => [norm(name), String(code || "").toUpperCase()]));
     state.predictions = Array.isArray(predictions.predictions) ? predictions.predictions : [];
     state.settledByEventId = new Map((settledArchive.matches || [])
       .filter(match => match.provider_match_id)
