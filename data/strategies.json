@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T12:03:21.624993+00:00",
+  "generated_at": "2026-12-13T00:03:16.308886+00:00",
   "strategies": [
     "zeus"
   ],
@@ -391,13 +391,45 @@
         "selectionSide": "A",
         "updatedAt": "2026-12-12T09:42:24.503994+00:00"
       }
+    },
+    "180": {
+      "zeus_score": {
+        "odds": 2.16,
+        "oddsSource": "betclic",
+        "selection": "Felix Balshaw 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-12T20:55:16.359159+00:00"
+      },
+      "zeus": {
+        "odds": 1.53,
+        "oddsSource": "superbet",
+        "selection": "Felix Balshaw WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-12T20:54:21.018236+00:00"
+      }
+    },
+    "182": {
+      "zeus_score": {
+        "odds": 2.65,
+        "oddsSource": "betclic",
+        "selection": "Rossi Leonardo 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-12T20:55:18.893956+00:00"
+      },
+      "zeus": {
+        "odds": 1.75,
+        "oddsSource": "sts",
+        "selection": "Rossi Leonardo WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-12T20:53:12.562105+00:00"
+      }
     }
   },
   "processing": {
-    "eligible": 2,
-    "waiting": 0,
-    "published": 0,
-    "winner_picks": 0,
-    "score_picks": 0
+    "eligible": 8,
+    "waiting": 6,
+    "published": 2,
+    "winner_picks": 2,
+    "score_picks": 2
   }
 }
