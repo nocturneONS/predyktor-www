@@ -43,19 +43,32 @@
   function metric(label,value,detail) {
     return '<article class="metric"><span>'+label+'</span><strong>'+Number(value||0).toLocaleString("pl-PL")+'</strong><small>'+detail+'</small></article>';
   }
+  function reviewScopeMatches(scheduledAt,createdAt,scope) {
+    if(scope==="all")return true;
+    const timestamp=new Date(scheduledAt||createdAt||"").getTime();
+    if(!Number.isFinite(timestamp))return false;
+    const now=Date.now(),activeFrom=now-24*60*60*1000,activeUntil=now+3*24*60*60*1000;
+    if(scope==="active")return timestamp>=activeFrom&&timestamp<activeUntil;
+    if(scope==="history")return timestamp<activeFrom;
+    if(scope==="future")return timestamp>=activeUntil;
+    return true;
+  }
+  function reviewScopeName(scope) {
+    return ({active:"bieżące",history:"historyczne",future:"przyszłe",all:"wszystkie"})[scope]||"bieżące";
+  }
   async function loadOverview() {
     const data=await api("/admin/overview");
     state.overview=data.overview||{};
     $("metrics").innerHTML=[
-      metric("Do weryfikacji zawodników",state.overview.pending_identity_reviews,"oczekujące tożsamości"),
-      metric("Nierozpoznane mecze",state.overview.pending_event_match_reviews,"oczekujące decyzji administratora"),
+      metric("Do weryfikacji zawodników",state.overview.pending_identity_reviews,"historyczne: "+Number(state.overview.historical_identity_reviews||0)),
+      metric("Nierozpoznane mecze",state.overview.pending_event_match_reviews,"historyczne: "+Number(state.overview.historical_event_match_reviews||0)),
       metric("Aliasów BETFAN",state.overview.pending_betfan_aliases,"oczekujące powiązania"),
       metric("Duplikaty tego samego dnia",state.overview.same_day_duplicate_groups,"grupy do kontroli"),
       metric("Kandydaci między dniami",state.overview.cross_day_candidate_pairs,"pary do weryfikacji"),
       metric("Rozliczone predykcje",state.overview.settled_predictions,"zakończone typy"),
       metric("Nierozliczone predykcje",state.overview.unsettled_predictions,"oczekujące wyniki"),
       metric("Poprawne predykcje",state.overview.model_correct,"model"),
-      metric("Niedopasowani CSV",state.overview.pending_archive_identity_reviews,"oczekujące dopasowania")
+      metric("Niedopasowani CSV",state.overview.pending_archive_identity_reviews,"historyczne: "+Number(state.overview.historical_archive_identity_reviews||0))
     ].join("");
     $("players-count").textContent=String(state.overview.pending_identity_reviews||0);
     $("fixture-review-count").textContent=String(state.overview.pending_event_match_reviews||0);
@@ -259,8 +272,11 @@
     $("identity-list").innerHTML='<div class="empty-state">Ładowanie kolejki…</div>';
     try {
       const status=$("identity-status").value;
+      const scope=$("identity-scope")?.value||"active";
       const data=await api("/admin/identity-review?status="+encodeURIComponent(status));
-      const rows=data.reviews||[];
+      const allRows=data.reviews||[];
+      const rows=allRows.filter(r=>reviewScopeMatches(r.source_context?.fixture?.scheduled_at,r.created_at,scope));
+      $("identity-review-summary").textContent="Zakres: "+reviewScopeName(scope)+" · wyświetlono "+rows.length+" z "+allRows.length+" pobranych zgłoszeń.";
       const relatedIdentities=new Map();
       rows.forEach(r=>{
         const key=String(r.normalized_name||r.observed_name).split(/\s+/).filter(Boolean).sort().join(" ");
@@ -371,8 +387,11 @@
     host.innerHTML='<div class="empty-state">Ładowanie nierozpoznanych meczów…</div>';
     try {
       const status=$("fixture-review-status").value;
+      const scope=$("fixture-review-scope")?.value||"active";
       const data=await api("/admin/event-match-review?status="+encodeURIComponent(status));
-      const rows=data.reviews||[];
+      const allRows=data.reviews||[];
+      const rows=allRows.filter(r=>reviewScopeMatches(r.observed_fixture?.scheduled_at,r.created_at,scope));
+      $("fixture-review-summary").textContent="Zakres: "+reviewScopeName(scope)+" · wyświetlono "+rows.length+" z "+allRows.length+" pobranych zgłoszeń.";
       host.innerHTML=rows.length?rows.map(r=>{
         const fixture=r.observed_fixture||{};
         const nameA=fixture.participant_a_name||"Nieznany zawodnik A";
@@ -734,8 +753,11 @@
     host.innerHTML='<div class="empty-state">Ładowanie kolejki…</div>';
     try {
       const status=$("archive-review-status").value;
+      const scope=$("archive-review-scope")?.value||"active";
       const data=await api("/admin/archive-identity-review?status="+encodeURIComponent(status));
-      const rows=data.reviews||[];
+      const allRows=data.reviews||[];
+      const rows=allRows.filter(r=>reviewScopeMatches(r.scheduled_at,r.created_at,scope));
+      $("archive-review-summary").textContent="Zakres: "+reviewScopeName(scope)+" · wyświetlono "+rows.length+" z "+allRows.length+" pobranych zgłoszeń.";
       $("archive-review-count").textContent=String(rows.filter(r=>r.status==="pending").length);
       host.innerHTML=rows.length?rows.map(r=>{
         const candidates=Array.isArray(r.candidate_archive_ids)?r.candidate_archive_ids:[];
@@ -887,10 +909,13 @@
   $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="results")await loadEventResultsReview();if(active==="csv")await loadArchiveReviews();if(active==="picks")await loadZeusHistory();if(active==="rankings")await loadRankingReviews();if(active==="models")await loadModelMonitoring();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
   document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
   $("identity-status").addEventListener("change",loadIdentity);
+  $("identity-scope")?.addEventListener("change",loadIdentity);
   $("fixture-review-status").addEventListener("change",loadEventMatchReviews);
+  $("fixture-review-scope")?.addEventListener("change",loadEventMatchReviews);
   $("result-review-status")?.addEventListener("change",loadEventResultsReview);
   $("result-review-date")?.addEventListener("change",loadEventResultsReview);
   if($("archive-review-status")) $("archive-review-status").addEventListener("change",loadArchiveReviews);
+  $("archive-review-scope")?.addEventListener("change",loadArchiveReviews);
   if($("ranking-review-status")) $("ranking-review-status").addEventListener("change",loadRankingReviews);
   $("model-monitoring-segment")?.addEventListener("change",loadModelMonitoring);
   $("model-monitoring-metric")?.addEventListener("change",loadModelMonitoring);
