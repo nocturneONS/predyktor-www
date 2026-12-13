@@ -75,3 +75,12 @@ test("total sets keeps bookmaker logos in the final column and hides player game
   assert.match(app, /best-price/);
   assert.match(app, /in-coupon/);
 });
+
+
+test("yesterday history includes archive-only completed events and void result rows", () => {
+  assert.match(app, /const archiveHistoryEvents = \(settledArchive\.matches \|\| \[\]\)/);
+  assert.match(app, /!historyEventIds\.has\(String\(match\.provider_match_id\)\)/);
+  assert.match(app, /state\.events = state\.events\.concat\(historyEvents, archiveHistoryEvents\)/);
+  assert.match(app, /result_type: match\.result_type \|\| "regular"/);
+  assert.match(app, /state\.settledByEventId = new Map\(\(settledArchive\.matches \|\| \[\]\)/);
+});
