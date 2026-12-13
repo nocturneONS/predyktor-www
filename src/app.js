@@ -457,7 +457,32 @@ async function load(){
         },
         bookmakers: {}
       }));
-    state.events = state.events.concat(historyEvents);
+    const historyEventIds = new Set(historyEvents.map(event => String(event.event_id)));
+    const archiveHistoryEvents = (settledArchive.matches || [])
+      .filter(match => match.provider_match_id && match.kickoff_utc)
+      .filter(match => !knownEventIds.has(String(match.provider_match_id)))
+      .filter(match => !historyEventIds.has(String(match.provider_match_id)))
+      .map(match => ({
+        event_id: String(match.provider_match_id),
+        event_start: match.kickoff_utc,
+        kickoff_utc: match.kickoff_utc,
+        participants: [match.player_a, match.player_b].filter(Boolean),
+        tour: match.tour,
+        calendar_tour: match.tour,
+        competition_label: match.competition_level || match.tour,
+        tournament_name: match.tourney_name || "Turniej",
+        status: match.status || "settled",
+        metadata: {
+          result: {
+            winner_name: match.winner_name || null,
+            winner_side: match.winner_side || null,
+            score_raw: match.score_raw || null,
+            result_type: match.result_type || "regular"
+          }
+        },
+        bookmakers: {}
+      }));
+    state.events = state.events.concat(historyEvents, archiveHistoryEvents);
     state.stats = stats;
     // Match intelligence is exported inside stats.json; merge it with any fixture-level payloads.
     state.matchIntelligence = {
