@@ -398,6 +398,12 @@ async function load(){
       return { predictions: [] };
     });
   const rankingsPromise = Promise.all(["atp","wta"].map(tour => fetch("data/rankings/"+tour+"/latest.json?v="+Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null).catch(() => null)));
+  const playerCountriesPromise = fetch("data/player-nationalities.json?v="+Date.now(), { cache: "no-store" })
+    .then(response => response.ok ? response.json() : { players: {} })
+    .catch(error => {
+      console.warn("[PREDYKTOR] Optional player nationality index unavailable:", error);
+      return { players: {} };
+    });
   const statsPromise = fetch("data/stats.json?v="+Date.now(), { cache: "no-store" })
     .then(response => response.ok ? response.json() : null)
     .catch(error => {
@@ -553,7 +559,7 @@ async function load(){
   }
 }
 $("#today-label").textContent=new Intl.DateTimeFormat("pl-PL",{weekday:"long",day:"numeric",month:"long"}).format(new Date());const themeButton=$("#theme-toggle");function applyTheme(theme){const dark=theme==="dark";document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("predyktor-theme",dark?"dark":"light");themeButton.textContent=dark?"☼ Jasny":"☾ Ciemny";themeButton.setAttribute("aria-label",dark?"Włącz jasny motyw":"Włącz ciemny motyw");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?"#17171c":"#f5f5f7"}applyTheme(localStorage.getItem("predyktor-theme")==="dark"?"dark":"light");themeButton.onclick=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
-const daySelect=$("#day-select");if(daySelect)daySelect.onchange=()=>{state.day=Number(daySelect.value);render()};const tourSelect=$("#tour-select");if(tourSelect){tourSelect.value=state.tour;tourSelect.onchange=()=>{state.tour=tourSelect.value;render()}}
+const daySelect=$("#day-select");if(daySelect){daySelect.value=String(state.day);daySelect.onchange=()=>{state.day=Number(daySelect.value);render()}}const tourSelect=$("#tour-select");if(tourSelect){tourSelect.value=state.tour;tourSelect.onchange=()=>{state.tour=tourSelect.value;render()}}
 $("#search").oninput=e=>{state.query=e.target.value;render()};
 const flagPicker=$("#flag-picker"),flagButton=$("#flag-picker-button"),flagMenu=$("#flag-picker-menu");if(flagButton&&flagMenu){flagButton.onclick=()=>{const open=flagMenu.hidden;flagMenu.hidden=!open;flagButton.setAttribute("aria-expanded",String(open))};flagMenu.onclick=e=>{const choice=e.target.closest("[data-flag-filter]");if(!choice)return;state.countryFilter=choice.dataset.flagFilter;flagMenu.hidden=true;flagButton.setAttribute("aria-expanded","false");render()};document.addEventListener("click",e=>{if(!flagPicker.contains(e.target)){flagMenu.hidden=true;flagButton.setAttribute("aria-expanded","false")}})}
 Array.from(document.querySelectorAll("[data-tour]")).forEach(b=>b.onclick=()=>{Array.from(document.querySelectorAll("[data-tour]")).forEach(x=>x.classList.toggle("active",x===b));state.tour=b.dataset.tour;render()});Array.from(document.querySelectorAll("[data-segment]")).forEach(b=>b.onclick=()=>{Array.from(document.querySelectorAll("[data-segment]")).forEach(x=>x.classList.toggle("active",x===b));state.segment=b.dataset.segment;render()});
