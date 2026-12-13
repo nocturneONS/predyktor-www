@@ -63,8 +63,8 @@ test("detail market tabs persist when the match list is rendered again", () => {
 test("total sets keeps bookmaker logos in the final column and hides player game totals", () => {
   assert.match(app, /data-market-provider/);
   assert.match(app, /<th class="bookmaker-cell">Bukmacher/);
-  assert.match(app, /<th>Powyżej<\\/th><th>Poniżej<\\/th><th class="bookmaker-cell">Bukmacher<\\/th>/);
-  assert.match(css, /details-markets \\.odds-table thead th[\\s\\S]*?text-align:\\s*center/);
+  assert.ok(app.includes('<th>Powyżej</th><th>Poniżej</th><th class="bookmaker-cell">Bukmacher</th>'));
+  assert.match(css, /\\.details-markets \\.odds-table thead th[\\s\\S]*?text-align:\\s*center/);
   assert.match(app, /oddsMovementFromQuote/);
   assert.match(app, /data-odds-tooltip/);
   assert.match(app, /market\.market_name/);
