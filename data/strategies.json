@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T00:03:29.279074+00:00",
+  "generated_at": "2026-12-14T09:09:55.608791+00:00",
   "strategies": [
     "zeus"
   ],
@@ -745,13 +745,54 @@
         "selectionSide": "A",
         "updatedAt": "2026-12-13T20:54:32.607828+00:00"
       }
+    },
+    "237": {
+      "zeus_score": {
+        "odds": 1.44,
+        "oddsSource": "betclic",
+        "selection": "Juan Pablo Ficovich 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T08:47:54.230519+00:00"
+      },
+      "zeus": {
+        "odds": 1.15,
+        "oddsSource": "betfan",
+        "selection": "Juan Pablo Ficovich WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T08:47:11.767596+00:00"
+      }
+    },
+    "238": {
+      "zeus_score": {
+        "odds": 1.3,
+        "oddsSource": "lvbet",
+        "selection": "Greet Minnen 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T08:44:28.530636+00:00"
+      },
+      "zeus": {
+        "odds": 1.08,
+        "oddsSource": "betfan",
+        "selection": "Greet Minnen WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T08:45:54.624895+00:00"
+      }
+    },
+    "244": {
+      "zeus": {
+        "odds": 1.52,
+        "oddsSource": "betfan",
+        "selection": "Ambrogi Luciano Emanuel WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T08:47:17.883324+00:00"
+      }
     }
   },
   "processing": {
-    "eligible": 16,
+    "eligible": 13,
     "waiting": 0,
-    "published": 13,
-    "winner_picks": 13,
-    "score_picks": 11
+    "published": 3,
+    "winner_picks": 3,
+    "score_picks": 2
   }
 }
