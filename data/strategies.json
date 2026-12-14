@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T14:46:18.044065+00:00",
+  "generated_at": "2026-12-14T00:03:29.279074+00:00",
   "strategies": [
     "zeus"
   ],
@@ -551,13 +551,207 @@
         "selectionSide": "A",
         "updatedAt": "2026-12-13T08:46:12.578097+00:00"
       }
+    },
+    "198": {
+      "zeus_score": {
+        "odds": 3.3,
+        "oddsSource": "betclic",
+        "selection": "Honda Naoya 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:58:51.184984+00:00"
+      },
+      "zeus": {
+        "odds": 2.1,
+        "oddsSource": "betfan",
+        "selection": "Honda Naoya WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:57:33.095346+00:00"
+      }
+    },
+    "200": {
+      "zeus_score": {
+        "odds": 1.88,
+        "oddsSource": "betclic",
+        "selection": "James Kent Trotter 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:58:54.849283+00:00"
+      },
+      "zeus": {
+        "odds": 1.35,
+        "oddsSource": "betfan",
+        "selection": "James Kent Trotter WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:57:40.226341+00:00"
+      }
+    },
+    "203": {
+      "zeus_score": {
+        "odds": 1.76,
+        "oddsSource": "betclic",
+        "selection": "Santiago Rodriguez Taverna 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T16:40:51.419382+00:00"
+      },
+      "zeus": {
+        "odds": 1.28,
+        "oddsSource": "betfan",
+        "selection": "Santiago Rodriguez Taverna WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:57:20.897701+00:00"
+      }
+    },
+    "204": {
+      "zeus_score": {
+        "odds": 1.43,
+        "oddsSource": "betclic",
+        "selection": "Vladyslav Orlov 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:59:19.309068+00:00"
+      },
+      "zeus": {
+        "odds": 1.15,
+        "oddsSource": "betfan",
+        "selection": "Vladyslav Orlov WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:57:16.292459+00:00"
+      }
+    },
+    "207": {
+      "zeus_score": {
+        "odds": 2.35,
+        "oddsSource": "betclic",
+        "selection": "Cui Jie 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:59:23.233863+00:00"
+      },
+      "zeus": {
+        "odds": 1.6,
+        "oddsSource": "betfan",
+        "selection": "Cui Jie WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:57:44.635155+00:00"
+      }
+    },
+    "210": {
+      "zeus_score": {
+        "odds": 2.16,
+        "oddsSource": "betclic",
+        "selection": "Dellavedova Matthew 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:59:27.003528+00:00"
+      },
+      "zeus": {
+        "odds": 1.51,
+        "oddsSource": "superbet",
+        "selection": "Dellavedova Matthew WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:56:10.590666+00:00"
+      }
+    },
+    "211": {
+      "zeus": {
+        "odds": 1.1,
+        "oddsSource": "betfan",
+        "selection": "Purcell Max WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:57:48.249753+00:00"
+      }
+    },
+    "214": {
+      "zeus_score": {
+        "odds": 2.5,
+        "oddsSource": "betclic",
+        "selection": "Borisiouk Martin 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:58:58.203386+00:00"
+      },
+      "zeus": {
+        "odds": 1.75,
+        "oddsSource": "sts",
+        "selection": "Borisiouk Martin WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:52:53.655432+00:00"
+      }
+    },
+    "216": {
+      "zeus_score": {
+        "odds": 4.1,
+        "oddsSource": "betclic",
+        "selection": "Kai Wehnelt 2:0",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-13T20:58:58.423388+00:00"
+      },
+      "zeus": {
+        "odds": 2.75,
+        "oddsSource": "lvbet",
+        "selection": "Kai Wehnelt WIN",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-13T20:55:20.422257+00:00"
+      }
+    },
+    "219": {
+      "zeus_score": {
+        "odds": 1.48,
+        "oddsSource": "betclic",
+        "selection": "Villanueva Gonzalo 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T16:40:55.084383+00:00"
+      },
+      "zeus": {
+        "odds": 1.16,
+        "oddsSource": "betclic",
+        "selection": "Villanueva Gonzalo WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T16:40:55.084383+00:00"
+      }
+    },
+    "227": {
+      "zeus_score": {
+        "odds": 1.45,
+        "oddsSource": "betclic",
+        "selection": "Boscardin Dias Pedro 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:59:22.949259+00:00"
+      },
+      "zeus": {
+        "odds": 1.15,
+        "oddsSource": "betfan",
+        "selection": "Boscardin Dias Pedro WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:57:19.590414+00:00"
+      }
+    },
+    "229": {
+      "zeus_score": {
+        "odds": 2.85,
+        "oddsSource": "betclic",
+        "selection": "Miyoshi Kenta 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:59:30.197622+00:00"
+      },
+      "zeus": {
+        "odds": 1.85,
+        "oddsSource": "superbet",
+        "selection": "Miyoshi Kenta WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:56:15.053878+00:00"
+      }
+    },
+    "234": {
+      "zeus": {
+        "odds": 1.42,
+        "oddsSource": "sts",
+        "selection": "Agamenone Franco WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:54:32.607828+00:00"
+      }
     }
   },
   "processing": {
-    "eligible": 12,
-    "waiting": 7,
-    "published": 0,
-    "winner_picks": 0,
-    "score_picks": 0
+    "eligible": 16,
+    "waiting": 0,
+    "published": 13,
+    "winner_picks": 13,
+    "score_picks": 11
   }
 }
