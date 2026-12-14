@@ -102,3 +102,11 @@ test("dashboard startup binds multi-element selectors and tolerates optional cou
   assert.match(app, /const couponCount=\$\("#coupon-count"\);if\(couponCount\)/);
   assert.match(app, /if\(b\.dataset\.sport==="TENNIS"\)\{render\(\)\}/);
 });
+
+
+test("yesterday/today/tomorrow match catalogue hides fixtures without a model prediction", () => {
+  const app = read("src/app.js");
+  const render = app.slice(app.indexOf("function render()"), app.indexOf("const RANKING_NAME_ALIASES"));
+  assert.match(render, /const prediction=predictionFor\(e\);[\s\S]*?if\(!prediction\)return false;/);
+  assert.match(app, /function predictionFor\(event\)\{return state\.predictions\.find\(p=>String\(p\.provider_match_id\)===String\(event\.event_id\)\)\|\|null\}/);
+});

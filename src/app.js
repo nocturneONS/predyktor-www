@@ -134,6 +134,9 @@ function render(){
   if(state.query&&!norm([a,b,e.calendar_tournament_name,e.calendar_city,e.tournament_name,e.location].join(" ")).includes(norm(state.query)))return false;
   if(state.segment==="favorites"&&!state.favorites.has(norm(a))&&!state.favorites.has(norm(b)))return false;
   const prediction=predictionFor(e);
+  // Permanent presentation rule: never show a fixture without a model prediction.
+  // This only filters the rendered catalogue; source events and backend data remain untouched.
+  if(!prediction)return false;
   if(state.segment==="types"&&!strategySuggestions(prediction).length)return false;
   if(state.segment==="value"&&(!prediction||Math.max(Number(prediction.edge_a)||0,Number(prediction.edge_b)||0)<=0))return false;
   if(state.segment==="drops"&&!dropConsensus(e))return false;
