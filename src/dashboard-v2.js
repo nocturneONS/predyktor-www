@@ -1,7 +1,7 @@
 "use strict";
 (()=> {
  const PROFILE="https://predyktor-user-api.psz3ola4.workers.dev";
- const $=s=>document.querySelector(s), state={user:null,session:null,items:[],type:"all",busy:false};
+ const $=s=>document.querySelector(s), state={user:null,session:null,items:[],type:"all",query:"",busy:false,entitlements:{}};
  const labels={standard:"Typy",value:"Value typy",strategic_value:"Value strategiczne",dropping_odds:"Dropping Odds"};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const fmtDate=v=>{if(!v)return"Termin nieznany";const d=new Date(v);return Number.isNaN(d.getTime())?"Termin nieznany":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)};
@@ -35,7 +35,9 @@
  }
  function render(){
   const list=$("#tip-list");if(!list)return;
-  const filtered=state.type==="all"?state.items:state.items.filter(t=>t.tip_type===state.type);
+  const byType=state.type==="all"?state.items:state.items.filter(t=>t.tip_type===state.type);
+  const q=state.query.trim().toLocaleLowerCase("pl");
+  const filtered=q?byType.filter(t=>[t.player_a,t.player_b,t.tournament_name,t.competition_label,t.market_key,t.selection_key].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))):byType;
   list.innerHTML=filtered.length?filtered.map(card).join(""):'<div class="empty-state">Brak opublikowanych typów w tej kategorii.</div>';
   $("#feed-count").textContent=String(filtered.length);
   const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
@@ -44,10 +46,11 @@
   document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
  async function load(){
+  if(state.busy)return;
   if(!state.session){state.items=[];render();status("Zaloguj się, aby wyświetlić opublikowane typy.");return}
-  status("Ładowanie opublikowanych typów…");
-  try{const data=await request("/tips?limit=100"+(state.type!=="all"?"&type="+encodeURIComponent(state.type):""));state.items=Array.isArray(data.tips)?data.tips:[];const ent=data.entitlements||{};$("#plan-label").textContent=String(ent.plan||"free").toUpperCase();const planName=String(ent.plan||"free").toUpperCase();const railPlan=$("#rail-plan");if(railPlan)railPlan.textContent=planName;const railDesc=$("#rail-plan-description");if(railDesc)railDesc.textContent=planName==="PREMIUM"?"Aktywny dostęp Premium — pełny zakres opublikowanych typów.":"Konto bez aktywnego planu Premium.";$("#stats-access").textContent=ent.statistics?"STATYSTYKI PREMIUM AKTYWNE":"STATYSTYKI PREMIUM";const railStats=$("#rail-stat-access");if(railStats)railStats.textContent=ent.statistics?"Pełny dostęp":"Premium";render();status(state.items.length?"":"Nie ma obecnie opublikowanych typów.");}
-  catch(e){status(e.message,true)}
+  state.busy=true;status("Ładowanie opublikowanych typów…");
+  try{const data=await request("/tips?limit=100");state.items=Array.isArray(data.tips)?data.tips:[];const ent=data.entitlements||{};state.entitlements=ent;$("#plan-label").textContent=String(ent.plan||"free").toUpperCase();const planName=String(ent.plan||"free").toUpperCase();const railPlan=$("#rail-plan");if(railPlan)railPlan.textContent=planName;const railDesc=$("#rail-plan-description");if(railDesc)railDesc.textContent=planName==="PREMIUM"?"Aktywny dostęp Premium — pełny zakres opublikowanych typów.":"Konto bez aktywnego planu Premium.";$("#stats-access").textContent=ent.statistics?"STATYSTYKI PREMIUM AKTYWNE":"STATYSTYKI PREMIUM";const railStats=$("#rail-stat-access");if(railStats)railStats.textContent=ent.statistics?"Pełny dostęp":"Premium";render();status(state.items.length?"":"Nie ma obecnie opublikowanych typów.");}
+  catch(e){status(e.message,true)}finally{state.busy=false}
  }
  async function react(button){
   if(!state.session){status("Zaloguj się, aby polubić typ.",true);return}
@@ -56,7 +59,8 @@
   try{const liked=!!tip.liked_by_me;await request("/tips/"+encodeURIComponent(id)+"/reaction",{method:liked?"DELETE":"POST"});tip.liked_by_me=!liked;tip.like_count=Math.max(0,Number(tip.like_count||0)+(liked?-1:1));render();}
   catch(e){status(e.message,true)}finally{button.disabled=false}
  }
- document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;load()}));
+ document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}render();status("")}));
+ $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});
  $("#tip-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(b)react(b)});
  $("#refresh-tips")?.addEventListener("click",load);
  window.addEventListener("predyktor:auth",async e=>{state.user=e.detail?.user||null;try{state.session=await window.PredyktorAuth?.getSession?.()||null}catch{state.session=null}$("#account-label").textContent=state.user?"Moje konto":"Konto";load()});
