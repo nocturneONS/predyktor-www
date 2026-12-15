@@ -70,3 +70,18 @@ main{padding:38px clamp(20px,4vw,60px);min-width:0}.hero{display:flex;justify-co
 .movement-change.down{color:#b6f34a;background:#b6f34a18}
 .movement-change.up{color:#fbbf24;background:#fbbf2418}
 .movement-change.flat{color:var(--muted);background:#ffffff0b}
+
+/* Search toolbar and final responsive layout */
+.toolbar-actions{display:flex;align-items:center;gap:8px;min-width:min(390px,48%)}
+#tip-search{width:100%;min-width:0;height:38px;border:1px solid var(--line);border-radius:10px;background:#0d130f;color:var(--text);padding:0 12px;font:500 10px Inter,sans-serif;outline:none}
+#tip-search::placeholder{color:var(--dim)}
+#tip-search:focus{border-color:#b6f34a70;box-shadow:0 0 0 3px #b6f34a12}
+.settlement-result{display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 13px;border:1px solid #b6f34a30;border-radius:11px;background:#b6f34a0c}
+.settlement-result span{font:700 8px Inter,sans-serif;letter-spacing:.13em;color:var(--dim)}
+.settlement-result b{font:800 11px Manrope,sans-serif;color:var(--accent)}
+.settlement-result strong{margin-left:auto;font:700 12px Manrope,sans-serif;color:var(--text)}
+.tip-card-top .tip-category{padding:6px 9px;border-radius:20px;background:#b6f34a12}
+.tip-card-top .tip-date{white-space:nowrap}
+@media(max-width:1250px){.dashboard{grid-template-columns:220px minmax(0,1fr)}.right-rail{display:none}}
+@media(max-width:850px){.dashboard{grid-template-columns:190px minmax(0,1fr)}main{padding:26px 18px}.toolbar{align-items:stretch;flex-direction:column}.toolbar-actions{min-width:0;width:100%}}
+@media(max-width:650px){.toolbar-actions{width:100%}.toolbar-actions #tip-search{flex:1}.settlement-result{flex-wrap:wrap}}
