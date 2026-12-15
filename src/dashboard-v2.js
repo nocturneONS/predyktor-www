@@ -44,7 +44,7 @@
   try{const liked=!!tip.liked_by_me;await request("/tips/"+encodeURIComponent(id)+"/reaction",{method:liked?"DELETE":"POST"});tip.liked_by_me=!liked;tip.like_count=Math.max(0,Number(tip.like_count||0)+(liked?-1:1));render();}
   catch(e){status(e.message,true)}finally{button.disabled=false}
  }
- $("#tip-filters")?.addEventListener("click",e=>{const b=e.target.closest("[data-tip-filter]");if(!b)return;state.type=b.dataset.tipFilter;load()});
+ document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;load()}));
  $("#tip-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(b)react(b)});
  $("#refresh-tips")?.addEventListener("click",load);
  window.addEventListener("predyktor:auth",async e=>{state.user=e.detail?.user||null;try{state.session=await window.PredyktorAuth?.getSession?.()||null}catch{state.session=null}$("#account-label").textContent=state.user?"Moje konto":"Konto";load()});
