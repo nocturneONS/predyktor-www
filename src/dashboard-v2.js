@@ -51,7 +51,6 @@
   const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
   $("#feed-title").textContent=state.type==="all"?"Najnowsze typy":labels[state.type];
   $("#feed-subtitle").textContent=state.user?"Opublikowane typy dostępne na Twoim koncie":"Zaloguj się, aby zobaczyć typy i uprawnienia konta.";
-  document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-section]").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});b.classList.add("active");b.setAttribute("aria-current","page")}));
  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
  async function load(){
@@ -68,6 +67,21 @@
   try{const liked=!!tip.liked_by_me;await request("/tips/"+encodeURIComponent(id)+"/reaction",{method:liked?"DELETE":"POST"});tip.liked_by_me=!liked;tip.like_count=Math.max(0,Number(tip.like_count||0)+(liked?-1:1));render();}
   catch(e){status(e.message,true)}finally{button.disabled=false}
  }
+
+ document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-section]").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});
+  b.classList.add("active");b.setAttribute("aria-current","page");
+  const section=b.dataset.section;
+  const stats=$("#my-statistics-view"),tips=$("#tips-view");
+  if(section==="my-statistics"){if(stats)stats.hidden=false;if(tips)tips.hidden=true;return}
+  if(["tips","value-bets","stats-bets","dropping-odds"].includes(section)){
+   if(stats)stats.hidden=true;if(tips)tips.hidden=false;
+   state.type=section==="value-bets"?"value":section==="stats-bets"?"strategic_value":section==="dropping-odds"?"dropping_odds":"all";
+   if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}
+   render();status("");
+  }
+ }));
+
  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}render();status("")}));
  $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});
  $("#tip-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(b)react(b)});
