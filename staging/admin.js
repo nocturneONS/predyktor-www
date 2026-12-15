@@ -7,7 +7,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const $ = (id) => document.getElementById(id);
-  const state = { session: null, overview: null, modelMonitoringChart: null };
+  const state = { session: null, overview: null, modelMonitoringChart: null };\n  $("publish-snapshot-button").hidden = true;
   const labels = {
     overview: "Przegląd", players: "Zawodnicy", events: "Dopasowanie meczów",
     fixtures: "Nierozpoznane mecze", results: "Dopasowanie wyników", csv: "Dopasowanie archiwum", picks: "Historia typów", "published-tips": "Publikacja typów", rankings: "Zatwierdzanie rankingu", models: "Monitoring modeli"
