@@ -321,3 +321,25 @@ html,body{min-height:100%;background:#0b0e12}
 .strategy-score-pick b{font-size:11px;color:#e5edf1}
 .strategy-score-pick strong{font:800 16px Manrope,sans-serif;color:#d2f51d}
 .strategy-score-pick small{grid-column:1/-1;color:#81909b;font-size:8px}
+
+
+/* Dropping Odds — same match card system as Tips */
+.dropping-card .dropping-primary{display:flex;align-items:center;gap:12px;margin:14px 0 10px;padding:13px 14px;border:1px solid #2b3940;border-radius:10px;background:#ffffff03}
+.dropping-book-logo{display:inline-flex;align-items:center;justify-content:center;min-width:66px;height:30px;padding:0 9px;border-radius:6px;background:#172128;color:#e8eef0;font-size:10px;font-weight:900;letter-spacing:.04em}
+.dropping-provider-name{flex:1;min-width:0;color:#9eabb2;font-size:10px;font-weight:650}
+.dropping-movement{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}
+.dropping-movement strong{color:#d2f51d;font-size:17px;font-weight:850;font-variant-numeric:tabular-nums}
+.dropping-movement span{color:#dce4e7;font-size:11px;font-variant-numeric:tabular-nums}
+.dropping-details{border-top:1px solid #273138;margin-top:8px}
+.dropping-details summary{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 3px;color:#8f9da5;font-size:10px;cursor:pointer;list-style:none}
+.dropping-details summary::-webkit-details-marker{display:none}
+.dropping-expand{color:#d2f51d;font-weight:700}
+.dropping-details[open] .dropping-expand{transform:rotate(180deg)}
+.dropping-quotes{display:flex;flex-direction:column;gap:0;padding:5px 0 2px}
+.dropping-quote-row{display:grid;grid-template-columns:minmax(0,1fr) 64px 108px;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #202a30}
+.dropping-quote-row>div{display:flex;align-items:center;gap:9px;min-width:0}
+.dropping-quote-row .dropping-book-logo{min-width:62px;height:26px;font-size:9px}
+.dropping-quote-row small{overflow:hidden;color:#aab5bb;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.dropping-quote-row>strong{color:#d2f51d;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.dropping-quote-row>span{color:#dce4e7;text-align:right;font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:620px){.dropping-card .dropping-primary{gap:8px;padding:10px}.dropping-book-logo{min-width:54px}.dropping-provider-name{font-size:9px}.dropping-movement strong{font-size:15px}.dropping-quote-row{grid-template-columns:minmax(0,1fr) 48px 92px;gap:6px}.dropping-quote-row .dropping-book-logo{min-width:48px;padding:0 5px;font-size:8px}.dropping-quote-row small{font-size:8px}.dropping-quote-row>span{font-size:9px}}
