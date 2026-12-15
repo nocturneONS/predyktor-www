@@ -100,7 +100,7 @@
             <div class="tip-admin-grid"><label>Wyszukaj mecz<input id="tip-event-search" autocomplete="off" placeholder="Zawodnik, turniej…"></label><label>Wybierz mecz<select id="tip-event-choice" class="select" required><option value="">Najpierw wyszukaj lub wybierz ostatni mecz…</option></select></label></div><input id="tip-event-id" type="hidden" required>
             <div class="tip-admin-grid">
               <label>Źródło predykcji<select id="tip-source-family" class="select"><option value="ml_v1">ML v1</option><option value="ml_v2">ML v2</option><option value="manual">Ręczna</option><option value="external">Zewnętrzna</option></select></label>
-              <label>ID predykcji (wymagane dla ML v1/v2)<input id="tip-source-ref" maxlength="180" placeholder="ID z public.predictions / ml_v2_predictions"></label>
+              <label>Predykcja źródłowa<select id="tip-prediction-choice" class="select"><option value="">Wybierz mecz, aby pobrać predykcje…</option></select></label><input id="tip-source-ref" type="hidden">
               <label>Kategoria<select id="tip-type" class="select"><option value="standard">Typy</option><option value="value">Value</option><option value="strategic_value">Value strategiczne (niedostępne publicznie)</option><option value="dropping_odds">Dropping Odds</option></select></label>
               <label>Poziom dostępu<select id="tip-access-tier" class="select"><option value="free">Free</option><option value="premium">Premium</option></select></label>
               <label>Rynek<input id="tip-market" maxlength="100" placeholder="winner_match" required></label>
