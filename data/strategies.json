@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T00:03:13.941033+00:00",
+  "generated_at": "2026-12-15T12:03:15.573985+00:00",
   "strategies": [
     "zeus"
   ],
@@ -891,13 +891,93 @@
         "selectionSide": "A",
         "updatedAt": "2026-12-14T20:55:25.217662+00:00"
       }
+    },
+    "259": {
+      "zeus_score": {
+        "odds": 1.2,
+        "oddsSource": "betclic",
+        "selection": "Cigarran Thiago 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T08:47:33.399803+00:00"
+      },
+      "zeus": {
+        "odds": 1.06,
+        "oddsSource": "lvbet",
+        "selection": "Cigarran Thiago WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T08:44:15.324625+00:00"
+      }
+    },
+    "260": {
+      "zeus_score": {
+        "odds": 2.5,
+        "oddsSource": "betclic",
+        "selection": "Martinez Tomas 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T08:47:33.611188+00:00"
+      },
+      "zeus": {
+        "odds": 1.8,
+        "oddsSource": "sts",
+        "selection": "Martinez Tomas WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T08:42:33.030735+00:00"
+      }
+    },
+    "261": {
+      "zeus_score": {
+        "odds": 2.9,
+        "oddsSource": "betclic",
+        "selection": "Sergio Luis Hernandez Ramirez 2:0",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-15T08:47:33.832544+00:00"
+      },
+      "zeus": {
+        "odds": 1.88,
+        "oddsSource": "betclic",
+        "selection": "Sergio Luis Hernandez Ramirez WIN",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-15T08:47:33.832544+00:00"
+      }
+    },
+    "262": {
+      "zeus_score": {
+        "odds": 2.37,
+        "oddsSource": "betclic",
+        "selection": "Thijs Boogaard 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T08:47:42.520208+00:00"
+      },
+      "zeus": {
+        "odds": 1.62,
+        "oddsSource": "betfan",
+        "selection": "Thijs Boogaard WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T08:46:00.254244+00:00"
+      }
+    },
+    "265": {
+      "zeus_score": {
+        "odds": 1.95,
+        "oddsSource": "betclic",
+        "selection": "Andrey Chepelev 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T08:47:50.161970+00:00"
+      },
+      "zeus": {
+        "odds": 1.4,
+        "oddsSource": "betfan",
+        "selection": "Andrey Chepelev WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T08:46:44.555575+00:00"
+      }
     }
   },
   "processing": {
-    "eligible": 14,
+    "eligible": 9,
     "waiting": 0,
-    "published": 7,
-    "winner_picks": 7,
-    "score_picks": 6
+    "published": 5,
+    "winner_picks": 5,
+    "score_picks": 5
   }
 }
