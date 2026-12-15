@@ -1,14 +1,17 @@
 "use strict";
 (()=> {
  const PROFILE="https://predyktor-user-api.psz3ola4.workers.dev";
- const $=s=>document.querySelector(s), state={user:null,session:null,items:[],type:"all",query:"",busy:false,entitlements:{}};
- const labels={standard:"Typy",value:"Value typy",strategic_value:"Value strategiczne",dropping_odds:"Dropping Odds"};
+ const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],type:"all",query:"",busy:false,entitlements:{}};
+ const labels={standard:"Typy",value:"Value Bets",strategic_value:"Stats Bets",dropping_odds:"Dropping Odds"};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const fmtDate=v=>{if(!v)return"Termin nieznany";const d=new Date(v);return Number.isNaN(d.getTime())?"Termin nieznany":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)};
  const fmtOdd=v=>{const n=Number(v);return Number.isFinite(n)&&n>1?n.toFixed(2):"—"};
  const flag=v=>{const code=String(v||"").trim().toUpperCase();return /^[A-Z]{2}$/.test(code)?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):""};
  const playerCountry=(t,side,snap)=>t["player_"+side+"_country"]||t["player_"+side+"_nationality"]||snap["player_"+side+"_country"]||snap["player_"+side+"_nationality"]||"";
  const movementText=m=>{if(typeof m==="string")return m;if(!m||typeof m!=="object")return "";const from=m.opening??m.open??m.previous??m.from;const to=m.current??m.latest??m.now??m.to;const pct=m.change_pct??m.change_percent??m.percent;if(from!=null&&to!=null)return "Otwarcie "+fmtOdd(from)+" → teraz "+fmtOdd(to)+(pct!=null?" ("+Number(pct).toFixed(1)+"%)":"");return Object.entries(m).slice(0,4).map(([k,v])=>k.replace(/_/g," ")+": "+String(v)).join(" · ")};
+ function accountName(){const u=state.user||{};const p=state.profile||{};return p.display_name||p.username||p.nickname||u.user_metadata?.full_name||u.user_metadata?.name||(u.email?u.email.split("@")[0]:"Konto")}
+ function accountPlan(){const role=String(state.profile?.role||state.user?.app_metadata?.role||"").toLowerCase();const plan=String(state.entitlements?.plan||state.profile?.plan||"free").toLowerCase();return role==="admin"?"ADMIN":(["vip","premium"].includes(plan)||role==="premium"||role==="vip")?"VIP":"FREE"}
+ function renderAccount(){const name=accountName();const label=$("#account-label");if(label)label.textContent=name;const avatar=$("#account-avatar");if(avatar)avatar.textContent=(name.trim()[0]||"?").toLocaleUpperCase("pl");const plan=$("#plan-label");if(plan)plan.textContent=accountPlan()}
  function headers(){return state.session?{authorization:"Bearer "+state.session.access_token,accept:"application/json"}:{accept:"application/json"}}
  async function request(path,options={}){const r=await fetch(PROFILE+path,{...options,headers:{...headers(),...(options.headers||{})},cache:"no-store"});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data?.error?.message||data?.message||"Nie udało się pobrać danych");return data}
  function status(message,error=false){const el=$("#feed-status");if(el){el.textContent=message;el.dataset.error=error?"true":"false";el.hidden=!message}}
@@ -48,13 +51,14 @@
   const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
   $("#feed-title").textContent=state.type==="all"?"Najnowsze typy":labels[state.type];
   $("#feed-subtitle").textContent=state.user?"Opublikowane typy dostępne na Twoim koncie":"Zaloguj się, aby zobaczyć typy i uprawnienia konta.";
-  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
+  document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-section]").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});b.classList.add("active");b.setAttribute("aria-current","page")}));
+ document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
  async function load(){
   if(state.busy)return;
   if(!state.session){state.items=[];render();status("Zaloguj się, aby wyświetlić opublikowane typy.");return}
   state.busy=true;status("Ładowanie opublikowanych typów…");
-  try{const data=await request("/tips?limit=100");state.items=Array.isArray(data.tips)?data.tips:[];const ent=data.entitlements||{};state.entitlements=ent;$("#plan-label").textContent=String(ent.plan||"free").toUpperCase();const planName=String(ent.plan||"free").toUpperCase();const railPlan=$("#rail-plan");if(railPlan)railPlan.textContent=planName;const railDesc=$("#rail-plan-description");if(railDesc)railDesc.textContent=planName==="PREMIUM"?"Aktywny dostęp Premium — pełny zakres opublikowanych typów.":"Konto bez aktywnego planu Premium.";$("#stats-access").textContent=ent.statistics?"STATYSTYKI PREMIUM AKTYWNE":"STATYSTYKI PREMIUM";const railStats=$("#rail-stat-access");if(railStats)railStats.textContent=ent.statistics?"Pełny dostęp":"Premium";render();status(state.items.length?"":"Nie ma obecnie opublikowanych typów.");}
+  try{const data=await request("/tips?limit=100");state.items=Array.isArray(data.tips)?data.tips:[];const ent=data.entitlements||{};state.entitlements=ent;renderAccount();const planName=String(ent.plan||"free").toUpperCase();const railPlan=$("#rail-plan");if(railPlan)railPlan.textContent=planName;const railDesc=$("#rail-plan-description");if(railDesc)railDesc.textContent=planName==="PREMIUM"?"Aktywny dostęp Premium — pełny zakres opublikowanych typów.":"Konto bez aktywnego planu Premium.";$("#stats-access").textContent=ent.statistics?"STATYSTYKI PREMIUM AKTYWNE":"STATYSTYKI PREMIUM";const railStats=$("#rail-stat-access");if(railStats)railStats.textContent=ent.statistics?"Pełny dostęp":"Premium";render();status(state.items.length?"":"Nie ma obecnie opublikowanych typów.");}
   catch(e){status(e.message,true)}finally{state.busy=false}
  }
  async function react(button){
@@ -68,6 +72,6 @@
  $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});
  $("#tip-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(b)react(b)});
  $("#refresh-tips")?.addEventListener("click",load);
- window.addEventListener("predyktor:auth",async e=>{state.user=e.detail?.user||null;try{state.session=await window.PredyktorAuth?.getSession?.()||null}catch{state.session=null}$("#account-label").textContent=state.user?"Moje konto":"Konto";load()});
- window.PredyktorAuth?.getSession?.().then(session=>{state.session=session;state.user=session?.user||null;load()}).catch(()=>load());
+ window.addEventListener("predyktor:auth",async e=>{state.user=e.detail?.user||null;state.profile=e.detail?.profile||null;try{state.session=await window.PredyktorAuth?.getSession?.()||null}catch{state.session=null}renderAccount();load()});\n window.addEventListener("predyktor:profile",e=>{state.profile=e.detail?.profile||null;renderAccount()});
+ window.PredyktorAuth?.getSession?.().then(async session=>{state.session=session;state.user=session?.user||null;try{state.profile=await window.PredyktorAuth?.getProfile?.()||null}catch{}renderAccount();load()}).catch(()=>{renderAccount();load()});
 })();
