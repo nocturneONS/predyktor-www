@@ -97,7 +97,7 @@
         <div class="panel">
           <div class="panel-head"><div><h3>Nowy typ — wersja robocza</h3><p>Nie modyfikuje źródłowej predykcji ML. Publikacja jest osobną operacją.</p></div></div>
           <form id="published-tip-form" class="tip-admin-form">
-            <label>UUID meczu (tennis_events.id)<input id="tip-event-id" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required></label>
+            <div class="tip-admin-grid"><label>Wyszukaj mecz<input id="tip-event-search" autocomplete="off" placeholder="Zawodnik, turniej…"></label><label>Wybierz mecz<select id="tip-event-choice" class="select" required><option value="">Najpierw wyszukaj lub wybierz ostatni mecz…</option></select></label></div><input id="tip-event-id" type="hidden" required>
             <div class="tip-admin-grid">
               <label>Źródło predykcji<select id="tip-source-family" class="select"><option value="ml_v1">ML v1</option><option value="ml_v2">ML v2</option><option value="manual">Ręczna</option><option value="external">Zewnętrzna</option></select></label>
               <label>ID predykcji (wymagane dla ML v1/v2)<input id="tip-source-ref" maxlength="180" placeholder="ID z public.predictions / ml_v2_predictions"></label>
