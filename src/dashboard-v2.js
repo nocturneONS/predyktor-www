@@ -89,6 +89,7 @@
  $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});
  $("#tip-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(b)react(b)});
  $("#refresh-tips")?.addEventListener("click",load);
- window.addEventListener("predyktor:auth",async e=>{state.user=e.detail?.user||null;state.profile=e.detail?.profile||null;try{state.session=await window.PredyktorAuth?.getSession?.()||null}catch{state.session=null}renderAccount();load()});\n window.addEventListener("predyktor:profile",e=>{state.profile=e.detail?.profile||null;renderAccount()});
+ window.addEventListener("predyktor:auth",async e=>{state.user=e.detail?.user||null;state.profile=e.detail?.profile||null;try{state.session=await window.PredyktorAuth?.getSession?.()||null}catch{state.session=null}renderAccount();load()});
+ window.addEventListener("predyktor:profile",e=>{state.profile=e.detail?.profile||null;renderAccount()});
  window.PredyktorAuth?.getSession?.().then(async session=>{state.session=session;state.user=session?.user||null;try{state.profile=await window.PredyktorAuth?.getProfile?.()||null}catch{}renderAccount();load()}).catch(()=>{renderAccount();load()});
 })();
