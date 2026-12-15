@@ -112,3 +112,12 @@
 #model-monitoring-table table{min-width:980px}
 #model-monitoring-table th,#model-monitoring-table td{white-space:nowrap}
 @media(max-width:700px){.monitoring-chart-wrap{height:280px}.monitoring-controls label{flex:1;min-width:135px}}
+
+/* Published tips administration */
+.tip-admin-form{display:grid;gap:14px}
+.tip-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tip-admin-form textarea,.tip-settlement-form input{width:100%;background:#0b1524;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.tip-json{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1524;border:1px solid var(--line);border-radius:8px;padding:12px;color:#b9c9df;font-size:11px}
+.published-tip-card details summary{cursor:pointer;color:#a9bddb;font-size:12px;margin:6px 0}
+.tip-settlement-form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:700px){.tip-admin-grid{grid-template-columns:1fr}}
