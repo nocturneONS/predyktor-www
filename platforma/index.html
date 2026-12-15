@@ -58,10 +58,24 @@
   </aside>
  </div>
 </section>
-<section id="tips-view" hidden>
- <section class="content-heading"><div><div class="eyebrow">PREDYKTOR / ANALIZA TENISA</div><h1 id="feed-title">Najnowsze typy</h1><p id="feed-subtitle">Opublikowane typy dostępne na Twoim koncie</p></div><div class="hero-count"><b id="feed-count">0</b><small>OPUBLIKOWANYCH TYPÓW</small></div></section>
+<section id="tips-view" hidden class="tips-view">
+ <section class="content-heading tips-heading"><div><div class="eyebrow">PREDYKTOR / CENTRUM TYPÓW</div><h1 id="feed-title">Najnowsze typy</h1><p id="feed-subtitle">Wybierz dyscyplinę i przeglądaj opublikowane prognozy.</p></div><div class="hero-count"><b id="feed-count">0</b><small>OPUBLIKOWANYCH TYPÓW</small></div></section>
+ <nav class="discipline-switcher" id="discipline-switcher" aria-label="Filtruj typy według dyscypliny">
+  <button class="active" type="button" data-discipline="all" aria-pressed="true"><span>▦</span><small>Wszystkie</small></button>
+  <button type="button" data-discipline="football" aria-pressed="false"><span>⚽</span><small>Piłka nożna</small></button>
+  <button type="button" data-discipline="tennis" aria-pressed="false"><span>🎾</span><small>Tenis</small></button>
+  <button type="button" data-discipline="basketball" aria-pressed="false"><span>🏀</span><small>Koszykówka</small></button>
+  <button type="button" data-discipline="hockey" aria-pressed="false"><span>🏒</span><small>Hokej</small></button>
+  <button type="button" data-discipline="cs2" aria-pressed="false"><span>🎮</span><small>CS2</small></button>
+ </nav>
  <div class="content-filters"><nav id="tip-filters-inline" class="filters"><button class="active" data-tip-filter="all">Wszystkie</button><button data-tip-filter="standard">Standard</button><button data-tip-filter="value">Value</button><button data-tip-filter="dropping_odds">Spadki</button></nav><button id="refresh-tips" class="refresh" type="button">↻ Odśwież</button></div>
- <div id="feed-status" class="feed-status" role="status">Oczekiwanie na logowanie…</div><section id="tip-list" class="tip-list"></section>
+ <div id="feed-status" class="feed-status" role="status">Oczekiwanie na logowanie…</div>
+ <div class="tips-dashboard"><section class="tips-column-main"><section id="tip-list" class="tip-list"></section></section>
+  <aside class="tips-column-side">
+   <article class="tips-side-card featured-tip-card"><div class="tips-side-head"><span>✦ TYP DNIA</span><span class="tips-side-tag">DEMO</span></div><div class="featured-match-meta"><span>🎾 TENIS</span><span>PRZYKŁADOWY MECZ</span></div><div class="featured-players"><b>Zawodnik A</b><span>VS</span><b>Zawodnik B</b></div><div class="featured-pick"><small>PRZYKŁADOWA PROGNOZA</small><strong>Zawodnik A wygra</strong><div><span>KURS</span><b>1.85</b></div></div><div class="featured-confidence"><span>MODEL · DEMO</span><b>68%</b></div><div class="featured-confidence-bar"><i></i></div><p class="featured-note">Kafelek demonstracyjny. Dane nie są pobierane z API.</p></article>
+   <article class="tips-side-card tips-history-card"><div class="tips-side-head"><span>◷ HISTORIA TYPÓW</span><span class="tips-side-tag">DEMO</span></div><div class="history-summary"><div><small>SKUTECZNOŚĆ</small><b>72,4%</b></div><div><small>BILANS</small><b class="history-positive">+18,6 j.</b></div></div><div class="history-list"><div class="history-row"><span class="history-result win">W</span><div><b>Mecz przykładowy 01</b><small>Piłka nożna · Demo</small></div><strong>1.74</strong></div><div class="history-row"><span class="history-result loss">L</span><div><b>Mecz przykładowy 02</b><small>Tenis · Demo</small></div><strong>2.05</strong></div><div class="history-row"><span class="history-result win">W</span><div><b>Mecz przykładowy 03</b><small>Koszykówka · Demo</small></div><strong>1.91</strong></div><div class="history-row"><span class="history-result win">W</span><div><b>Mecz przykładowy 04</b><small>CS2 · Demo</small></div><strong>1.68</strong></div></div><p class="featured-note">Przykładowa historia — dane demonstracyjne.</p></article>
+  </aside>
+ </div>
 </section>
 </main></div>
 <div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Nazwa użytkownika<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
