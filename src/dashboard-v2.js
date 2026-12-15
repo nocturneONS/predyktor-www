@@ -1,7 +1,7 @@
 "use strict";
 (()=> {
  const PROFILE="https://predyktor-user-api.psz3ola4.workers.dev";
- const $=s=>document.querySelector(s), state={user:null,session:null,items:[],type:"all",busy:false};
+ const $=s=>document.querySelector(s), state={user:null,session:null,items:[],type:"all",query:"",busy:false,entitlements:{}};
  const labels={standard:"Typy",value:"Value typy",strategic_value:"Value strategiczne",dropping_odds:"Dropping Odds"};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const fmtDate=v=>{if(!v)return"Termin nieznany";const d=new Date(v);return Number.isNaN(d.getTime())?"Termin nieznany":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)};
@@ -20,6 +20,11 @@
   const a=t.player_a||"Zawodnik A",b=t.player_b||"Zawodnik B";
   const flagA=flag(playerCountry(t,"a",snap)),flagB=flag(playerCountry(t,"b",snap));
   const pick=snap.selection_label||snap.pick_label||t.selection_key||"Wybór";
+  const settled=t.status==="settled";
+  const settlement=snap.settlement&&typeof snap.settlement==="object"?snap.settlement:{};
+  const resultLabel=settlement.result_label||settlement.result||snap.result_label||snap.result||"Rozliczony";
+  const scoreLabel=settlement.score||settlement.official_score||snap.official_score||snap.score||"";
+
   const odds=snap.odds||snap.publication_odds||{};
   const oddA=fmtOdd(odds.a||odds.odds_a||snap.odds_a),oddB=fmtOdd(odds.b||odds.odds_b||snap.odds_b);
   const statHtml=stats?'<section class="tip-extra"><h3>STATYSTYKI</h3><div class="stat-grid">'+Object.entries(stats).slice(0,8).map(([k,v])=>'<div><small>'+esc(k.replace(/_/g," "))+'</small><b>'+esc(typeof v==="object"?JSON.stringify(v):v)+'</b></div>').join("")+'</div></section>':'';
@@ -31,11 +36,13 @@
   const hasMovePct=Number.isFinite(movePct);
   const movementHtml=movement?'<section class="tip-extra movement-extra"><h3>RUCH KURSU</h3><div class="movement-row">'+(moveFrom!=null&&moveTo!=null?'<div><small>OTWARCIE</small><b>'+fmtOdd(moveFrom)+'</b></div><span class="movement-arrow">→</span><div><small>AKTUALNIE</small><b>'+fmtOdd(moveTo)+'</b></div>':'<p>'+esc(movementText(movement))+'</p>')+(hasMovePct?'<span class="movement-change '+(movePct<0?'down':movePct>0?'up':'flat')+'">'+(movePct>0?'+':'')+movePct.toFixed(1)+'%</span>':'')+'</div></section>':'';
   const detailsHtml=h2hHtml||movementHtml||statHtml?'<details class="tip-details"><summary>Analiza i statystyki <span>Rozwiń</span></summary><div class="tip-details-body">'+h2hHtml+movementHtml+statHtml+'</div></details>':'';
-  return '<article class="tip-card" data-tip="'+esc(t.id)+'"><div class="tip-card-top"><span class="tip-category">'+esc(labels[t.tip_type]||t.tip_type)+'</span><span class="tip-date">'+esc(fmtDate(t.scheduled_at||t.published_at))+'</span></div><div class="match-heading"><div class="match-context"><span>'+esc(t.tournament_name||t.competition_label||"TENIS")+'</span><i>·</i><span>'+esc(t.surface||"")+'</span></div><div class="players-block"><div class="player-line"><span class="player-flag">'+flagA+'</span><strong>'+esc(a)+'</strong><span class="player-side">A</span></div><div class="player-line"><span class="player-flag">'+flagB+'</span><strong>'+esc(b)+'</strong><span class="player-side">B</span></div></div></div><section class="pick-panel"><div class="pick-title"><span>WYTYPOWANO</span><b>'+esc(pick)+'</b></div><div class="odds-pair"><div><small>KURS A</small><strong>'+oddA+'</strong></div><div><small>KURS B</small><strong>'+oddB+'</strong></div></div></section><div class="tip-meta"><span>RYNEK<b>'+esc(t.market_key||"—")+'</b></span><span>STATUS<b>'+(t.status==="settled"?"ROZLICZONY":"OPUBLIKOWANY")+'</b></span></div>'+detailsHtml+'<footer class="tip-actions"><span class="tip-status">'+esc(t.tournament_name||"PREDYKTOR")+'</span><button class="like-button '+(t.liked_by_me?"liked":"")+'" type="button" data-like="'+esc(t.id)+'" aria-pressed="'+(!!t.liked_by_me)+'">♥ <span>'+Number(t.like_count||0)+'</span></button></footer></article>';
+  return '<article class="tip-card" data-tip="'+esc(t.id)+'"><div class="tip-card-top"><span class="tip-category">'+esc(labels[t.tip_type]||t.tip_type)+'</span><span class="tip-date">'+esc(fmtDate(t.scheduled_at||t.published_at))+'</span></div><div class="match-heading"><div class="match-context"><span>'+esc(t.tournament_name||t.competition_label||"TENIS")+'</span><i>·</i><span>'+esc(t.surface||"")+'</span></div><div class="players-block"><div class="player-line"><span class="player-flag">'+flagA+'</span><strong>'+esc(a)+'</strong><span class="player-side">A</span></div><div class="player-line"><span class="player-flag">'+flagB+'</span><strong>'+esc(b)+'</strong><span class="player-side">B</span></div></div></div><section class="pick-panel"><div class="pick-title"><span>WYTYPOWANO</span><b>'+esc(pick)+'</b></div><div class="odds-pair"><div><small>KURS A</small><strong>'+oddA+'</strong></div><div><small>KURS B</small><strong>'+oddB+'</strong></div></div></section><div class="tip-meta"><span>RYNEK<b>'+esc(t.market_key||"—")+'</b></span><span>STATUS<b>'+(settled?"ROZLICZONY":"OPUBLIKOWANY")+'</b></span></div>'+(settled?'<div class="settlement-result"><span>WYNIK ROZLICZENIA</span><b>'+esc(resultLabel)+'</b>'+(scoreLabel?'<strong>'+esc(scoreLabel)+'</strong>':'')+'</div>':'')+detailsHtml+'<footer class="tip-actions"><span class="tip-status">'+esc(t.tournament_name||"PREDYKTOR")+'</span><button class="like-button '+(t.liked_by_me?"liked":"")+'" type="button" data-like="'+esc(t.id)+'" aria-pressed="'+(!!t.liked_by_me)+'">♥ <span>'+Number(t.like_count||0)+'</span></button></footer></article>';
  }
  function render(){
   const list=$("#tip-list");if(!list)return;
-  const filtered=state.type==="all"?state.items:state.items.filter(t=>t.tip_type===state.type);
+  const byType=state.type==="all"?state.items:state.items.filter(t=>t.tip_type===state.type);
+  const q=state.query.trim().toLocaleLowerCase("pl");
+  const filtered=q?byType.filter(t=>[t.player_a,t.player_b,t.tournament_name,t.competition_label,t.market_key,t.selection_key].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))):byType;
   list.innerHTML=filtered.length?filtered.map(card).join(""):'<div class="empty-state">Brak opublikowanych typów w tej kategorii.</div>';
   $("#feed-count").textContent=String(filtered.length);
   const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
@@ -44,10 +51,11 @@
   document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
  async function load(){
+  if(state.busy)return;
   if(!state.session){state.items=[];render();status("Zaloguj się, aby wyświetlić opublikowane typy.");return}
-  status("Ładowanie opublikowanych typów…");
-  try{const data=await request("/tips?limit=100"+(state.type!=="all"?"&type="+encodeURIComponent(state.type):""));state.items=Array.isArray(data.tips)?data.tips:[];const ent=data.entitlements||{};$("#plan-label").textContent=String(ent.plan||"free").toUpperCase();const planName=String(ent.plan||"free").toUpperCase();const railPlan=$("#rail-plan");if(railPlan)railPlan.textContent=planName;const railDesc=$("#rail-plan-description");if(railDesc)railDesc.textContent=planName==="PREMIUM"?"Aktywny dostęp Premium — pełny zakres opublikowanych typów.":"Konto bez aktywnego planu Premium.";$("#stats-access").textContent=ent.statistics?"STATYSTYKI PREMIUM AKTYWNE":"STATYSTYKI PREMIUM";const railStats=$("#rail-stat-access");if(railStats)railStats.textContent=ent.statistics?"Pełny dostęp":"Premium";render();status(state.items.length?"":"Nie ma obecnie opublikowanych typów.");}
-  catch(e){status(e.message,true)}
+  state.busy=true;status("Ładowanie opublikowanych typów…");
+  try{const data=await request("/tips?limit=100");state.items=Array.isArray(data.tips)?data.tips:[];const ent=data.entitlements||{};state.entitlements=ent;$("#plan-label").textContent=String(ent.plan||"free").toUpperCase();const planName=String(ent.plan||"free").toUpperCase();const railPlan=$("#rail-plan");if(railPlan)railPlan.textContent=planName;const railDesc=$("#rail-plan-description");if(railDesc)railDesc.textContent=planName==="PREMIUM"?"Aktywny dostęp Premium — pełny zakres opublikowanych typów.":"Konto bez aktywnego planu Premium.";$("#stats-access").textContent=ent.statistics?"STATYSTYKI PREMIUM AKTYWNE":"STATYSTYKI PREMIUM";const railStats=$("#rail-stat-access");if(railStats)railStats.textContent=ent.statistics?"Pełny dostęp":"Premium";render();status(state.items.length?"":"Nie ma obecnie opublikowanych typów.");}
+  catch(e){status(e.message,true)}finally{state.busy=false}
  }
  async function react(button){
   if(!state.session){status("Zaloguj się, aby polubić typ.",true);return}
@@ -56,7 +64,8 @@
   try{const liked=!!tip.liked_by_me;await request("/tips/"+encodeURIComponent(id)+"/reaction",{method:liked?"DELETE":"POST"});tip.liked_by_me=!liked;tip.like_count=Math.max(0,Number(tip.like_count||0)+(liked?-1:1));render();}
   catch(e){status(e.message,true)}finally{button.disabled=false}
  }
- document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;load()}));
+ document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}render();status("")}));
+ $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});
  $("#tip-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(b)react(b)});
  $("#refresh-tips")?.addEventListener("click",load);
  window.addEventListener("predyktor:auth",async e=>{state.user=e.detail?.user||null;try{state.session=await window.PredyktorAuth?.getSession?.()||null}catch{state.session=null}$("#account-label").textContent=state.user?"Moje konto":"Konto";load()});
