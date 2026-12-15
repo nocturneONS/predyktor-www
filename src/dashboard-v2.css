@@ -153,3 +153,47 @@ html,body{min-height:100%;background:#0b0e12}
 @media(max-width:1150px){.dashboard{grid-template-columns:218px minmax(0,2fr) minmax(230px,1fr);gap:15px;padding:0 14px}.dashboard .tip-list{grid-template-columns:1fr}}
 @media(max-width:850px){.dashboard{grid-template-columns:190px minmax(0,1fr)}.right-rail{display:none}.dashboard>main{padding:26px 0}.sidebar{padding:22px 12px}}
 @media(max-width:650px){.dashboard{display:block;padding:0}.sidebar{position:relative;top:auto;width:100%;height:auto;min-height:0;padding:15px;border-right:0;border-bottom:1px solid #35414b}.sidebar .brand{margin:0 3px 14px}.sidebar-search{margin-bottom:17px}.sidebar .nav{display:flex;overflow:auto}.sidebar .nav button{white-space:nowrap;width:auto;padding:10px}.sidebar .side-divider,.sidebar>.side-label:not(:first-of-type),.sidebar-account,.side-plan-label{display:none!important}.dashboard>main{padding:22px 14px}.content-heading{align-items:flex-start}.content-heading .hero-count{min-width:80px;padding:9px}.content-heading .hero-count b{font-size:21px}.content-heading .hero-count small{font-size:7px}.content-filters{align-items:flex-start}.content-filters .filters{width:100%;overflow:auto}.content-filters .filters button{white-space:nowrap;padding:9px 11px}.content-filters .refresh{display:none}.dashboard .tip-list{grid-template-columns:1fr}}
+
+
+/* Sidebar navigation structure refresh */
+.dashboard{grid-template-columns:252px minmax(0,1fr) 258px}
+.sidebar{display:flex;flex-direction:column;gap:0;min-height:100vh;height:100vh;overflow:hidden;padding:25px 15px 16px}
+.sidebar .brand{flex:0 0 auto;margin:0 5px 25px}
+.sidebar-search{flex:0 0 42px;margin:0 0 24px;min-width:0}
+.sidebar-search #tip-search{display:block;width:100%;min-width:0;height:100%;padding:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font:500 10px Inter,sans-serif}
+.sidebar-search #tip-search:focus{border:0!important;box-shadow:none!important;outline:0}
+.sidebar-search:focus-within{border-color:#d2f51d70;box-shadow:0 0 0 3px #d2f51d12}
+.sidebar-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 1px 14px;scrollbar-width:thin;scrollbar-color:#35414b transparent}
+.sidebar .side-label{display:block;padding:0 10px 10px;color:#71818d;font-size:9px}
+.sidebar .nav{display:grid;gap:4px;margin:0}
+.sidebar .nav button{display:flex;align-items:center;gap:11px;width:100%;min-height:39px;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#aeb8bf;text-align:left;font:600 11px Inter,sans-serif;cursor:pointer}
+.sidebar .nav button>span:last-child{flex:1;min-width:0}
+.sidebar .nav button:hover,.sidebar .nav button.active{border-color:#d2f51d2b;background:#d2f51d10;color:#d2f51d}
+.sidebar .nav button.active{box-shadow:inset 2px 0 #d2f51d}
+.sidebar .nav-icon{display:inline-grid;place-items:center;width:20px;flex:0 0 20px;font-size:15px}
+.sidebar .sport-nav .nav-icon{font-size:14px}
+.sidebar .side-divider{flex:0 0 1px;height:1px;margin:17px 8px 16px;background:#35414b}
+.sidebar-footer{flex:0 0 auto;margin-top:auto;padding-top:12px;border-top:1px solid #35414b}
+.sidebar-account{display:flex;align-items:center;gap:10px;width:100%;padding:8px 7px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.sidebar-account:hover{background:#ffffff08;border-color:#35414b}
+.account-avatar{display:grid;place-items:center;width:37px;height:37px;flex:0 0 37px;border:1px solid #d2f51d55;border-radius:50%;background:linear-gradient(145deg,#29352a,#17212a);color:#d2f51d;font:800 13px Manrope,sans-serif;text-transform:uppercase}
+.account-identity{display:grid;gap:4px;min-width:0;flex:1}
+.account-identity strong{overflow:hidden;color:#e8edf0;font:700 11px Inter,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.account-plan{color:#8b9aa5;font:700 8px Inter,sans-serif;letter-spacing:.15em}
+.account-chevron{color:#7d929f;font-size:17px}
+@media(max-width:1250px){.dashboard{grid-template-columns:252px minmax(0,1fr)}}
+@media(max-width:850px){.dashboard{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:650px){
+ .dashboard{display:block;padding:0}
+ .sidebar{position:relative;top:auto;width:100%;height:auto;min-height:0;padding:14px;border-right:0;border-bottom:1px solid #35414b;overflow:visible}
+ .sidebar .brand{margin:0 3px 14px}
+ .sidebar-search{margin-bottom:14px}
+ .sidebar-scroll{overflow:visible}
+ .sidebar .nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:3px}
+ .sidebar .nav button{width:auto;min-width:max-content;white-space:nowrap;padding:9px 10px}
+ .sidebar .side-divider{margin:12px 8px}
+ .sidebar .side-label{padding-bottom:7px}
+ .sidebar-footer{margin-top:12px;padding-top:9px}
+ .sidebar-account{max-width:230px}
+ .dashboard>main{padding:22px 14px}
+}
