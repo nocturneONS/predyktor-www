@@ -10,7 +10,7 @@
   const state = { session: null, overview: null, modelMonitoringChart: null };
   const labels = {
     overview: "Przegląd", players: "Zawodnicy", events: "Dopasowanie meczów",
-    fixtures: "Nierozpoznane mecze", results: "Dopasowanie wyników", csv: "Dopasowanie archiwum", picks: "Historia typów", rankings: "Zatwierdzanie rankingu", models: "Monitoring modeli"
+    fixtures: "Nierozpoznane mecze", results: "Dopasowanie wyników", csv: "Dopasowanie archiwum", picks: "Historia typów", "published-tips": "Publikacja typów", rankings: "Zatwierdzanie rankingu", models: "Monitoring modeli"
   };
   function toast(message, error=false) {
     const node=$("global-message"); node.textContent=message; node.hidden=false;
