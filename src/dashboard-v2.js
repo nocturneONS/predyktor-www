@@ -58,30 +58,24 @@
  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
  async function loadStrategyTips(){
-  const [predResponse,strategyResponse]=await Promise.all([
-   fetch("../data/predictions.json",{cache:"no-store",credentials:"omit"}),
-   fetch("../data/strategies.json",{cache:"no-store",credentials:"omit"})
-  ]);
-  if(!predResponse.ok||!strategyResponse.ok)throw Error("Nie udało się pobrać eksportu strategii Zeus.");
-  const [predictionData,strategyData]=await Promise.all([predResponse.json(),strategyResponse.json()]);
+  const response=await fetch("../data/strategies.json",{cache:"no-store",credentials:"omit"});
+  if(!response.ok)throw Error("Nie udało się pobrać eksportu strategii Zeus.");
+  const strategyData=await response.json();
   const generatedAt=Date.parse(strategyData.generated_at||"");
-  const predictionsGeneratedAt=Date.parse(predictionData.generated_at||"");
-  if(!Number.isFinite(generatedAt)||!Number.isFinite(predictionsGeneratedAt)||Math.abs(generatedAt-predictionsGeneratedAt)>10*60*1000||Date.now()-generatedAt>24*60*60*1000)return [];
-  const predictions=new Map((Array.isArray(predictionData.predictions)?predictionData.predictions:[]).map(p=>[String(p.id),p]));
+  if(!Number.isFinite(generatedAt)||Date.now()-generatedAt>24*60*60*1000)return [];
   const now=Date.now();
   return Object.entries(strategyData.allocations||{}).flatMap(([id,allocation])=>{
-   const prediction=predictions.get(String(id));
-   const kickoff=Date.parse(prediction?.kickoff_utc||"");
-   if(!prediction||prediction.status!=="pending"||!Number.isFinite(kickoff)||kickoff<=now||!allocation?.zeus)return [];
+   const match=allocation?.match;
+   const kickoff=Date.parse(match?.kickoffUtc||"");
+   if(!match||match.status!=="pending"||!Number.isFinite(kickoff)||kickoff<=now||!allocation?.zeus)return [];
    return [{
     id:"zeus-"+id,tip_type:"standard",sport:"tennis",is_strategy_pick:true,
     strategy_pick:allocation.zeus,strategy_score_pick:allocation.zeus_score||null,
-    player_a:prediction.player_a,player_b:prediction.player_b,
-    tournament_name:prediction.tourney_name||prediction.league||"Tenis",
-    scheduled_at:prediction.kickoff_utc,surface:prediction.surface||"",
+    player_a:match.playerA,player_b:match.playerB,
+    tournament_name:match.tournament||"Tenis",
+    scheduled_at:match.kickoffUtc,surface:match.surface||"",
     market_key:"match_winner",selection_key:allocation.zeus.selection,
-    odds_a:prediction.odds_a,odds_b:prediction.odds_b,status:"pending",
-    publication_snapshot:{selection_label:allocation.zeus.selection}
+    status:"pending",publication_snapshot:{selection_label:allocation.zeus.selection}
    }];
   }).sort((a,b)=>Date.parse(a.scheduled_at)-Date.parse(b.scheduled_at));
  }
