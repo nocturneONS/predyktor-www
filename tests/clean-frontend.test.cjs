@@ -30,7 +30,7 @@ test("dashboard is driven by authenticated published tips, not the general fixtu
  assert.match(js,/method:liked\?"DELETE":"POST"/);
  assert.doesNotMatch(js,/catalogue|match-list/);
  assert.match(js,/loadStrategyTips/);
- assert.match(js,/strategies\\.json/);
+  assert.match(js,/strategies\.json/);
 });
 test("product navigation exposes only the four approved tip categories",()=>{
  const html=read("platforma/index.html");
