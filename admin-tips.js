@@ -32,6 +32,51 @@
    (canSettle?'<form class="tip-settlement-form"><div class="tip-admin-grid"><label>Wynik<select class="select settlement-result"><option value="won">Wygrany</option><option value="lost">Przegrany</option><option value="void">Void</option><option value="unresolved">Nierozstrzygnięty</option></select></label><label>Źródło wyniku<input class="settlement-source" maxlength="80" placeholder="np. official_atp / TDI" required></label></div><label>Powód / uwagi<input class="settlement-reason" maxlength="500"></label><label>Oficjalny wynik — JSON<input class="settlement-official" value="{}" spellcheck="false"></label><div class="review-actions"><button type="submit" class="button secondary">Dodaj rewizję rozliczenia</button></div></form>':'')+
   '</article>';
  }
+ let sourcePredictions=[];
+ async function loadPredictions(){
+  const select=$("tip-prediction-choice");if(!select)return;
+  const eventId=$("tip-event-id").value;
+  const family=$("tip-source-family").value;
+  $("tip-source-ref").value="";
+  sourcePredictions=[];
+  if(!["ml_v1","ml_v2"].includes(family)){select.innerHTML='<option value="">Źródło ręczne / zewnętrzne</option>';return}
+  if(!eventId){select.innerHTML='<option value="">Najpierw wybierz mecz…</option>';return}
+  select.innerHTML='<option value="">Pobieranie predykcji…</option>';
+  try{
+   const d=await request("/admin/tips/predictions?event_id="+encodeURIComponent(eventId)+"&family="+encodeURIComponent(family));
+   sourcePredictions=Array.isArray(d.predictions)?d.predictions:[];
+   select.innerHTML='<option value="">Wybierz predykcję źródłową…</option>'+sourcePredictions.map((p,i)=>{
+    const probability=Number(p.model_probability_a);
+    const label="ID "+p.source_prediction_ref+(p.model_version?" · "+p.model_version:"")+(Number.isFinite(probability)?" · P(A) "+(probability*100).toFixed(1)+"%":"");
+    return '<option value="'+i+'">'+esc(label)+'</option>';
+   }).join("");
+   if(!sourcePredictions.length)select.innerHTML='<option value="">Brak predykcji dla tego meczu i modelu</option>';
+  }catch(e){select.innerHTML='<option value="">Nie udało się pobrać predykcji</option>';message(e.message,true)}
+ }
+ function applySourcePrediction(index){
+  const p=sourcePredictions[Number(index)];
+  if(!p){$("tip-source-ref").value="";return}
+  $("tip-source-ref").value=p.source_prediction_ref;
+  const verifiedV2=p.source_model_family!=="ml_v2"||p.odds_are_verified_prematch===true;
+  const snapshot={
+   source_model_family:p.source_model_family,
+   source_prediction_ref:p.source_prediction_ref,
+   model_version:p.model_version||null,
+   selection_label:p.model_favorite_side==="A"?(p.player_a||"Zawodnik A"):p.model_favorite_side==="B"?(p.player_b||"Zawodnik B"):null,
+   odds:verifiedV2?{a:p.odds_a??null,b:p.odds_b??null}:{},
+   model_probabilities:{a:p.model_probability_a??null,b:p.model_probability_b??null},
+   market_probabilities:{a:p.market_probability_a??null,b:p.market_probability_b??null},
+   edge:{a:p.edge_a??null,b:p.edge_b??null},
+   market_analysis:p.market_analysis||null,
+   odds_snapshot:verifiedV2?(p.odds_snapshot||null):null,
+   odds_provider:p.odds_provider||null,
+   odds_observed_at:p.odds_observed_at||null,
+   odds_are_verified_prematch:p.odds_are_verified_prematch??null,
+   statistics:p.features||p.feature_snapshot||null
+  };
+  $("tip-snapshot").value=JSON.stringify(snapshot,null,2);
+  if(! $("tip-selection").value.trim()&&snapshot.selection_label)$("tip-selection").value=snapshot.selection_label;
+ }
  async function loadEvents(query=""){
   const select=$("tip-event-choice");if(!select)return;
   select.innerHTML='<option value="">Ładowanie meczów…</option>';
@@ -102,10 +147,14 @@
  $("published-tips-refresh")?.addEventListener("click",load);
  $("published-tip-status")?.addEventListener("change",load);
  $("tip-event-choice")?.addEventListener("change",e=>{ $("tip-event-id").value=e.target.value; });
+ $("tip-event-choice")?.addEventListener("change",e=>{ $("tip-event-id").value=e.target.value;loadPredictions(); });
+ $("tip-source-family")?.addEventListener("change",loadPredictions);
+ $("tip-prediction-choice")?.addEventListener("change",e=>applySourcePrediction(e.target.value));
+
  let eventSearchTimer=null;
  $("tip-event-search")?.addEventListener("input",e=>{
   clearTimeout(eventSearchTimer);
-  const query=e.target.value.trim();
+  const query=e.target.value.trim();$("tip-event-id").value="";$("tip-prediction-choice").innerHTML='<option value="">Najpierw wybierz mecz…</option>';
   eventSearchTimer=setTimeout(()=>loadEvents(query.length>=2?query:""),250);
  });
 
