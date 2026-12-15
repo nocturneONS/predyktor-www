@@ -20,8 +20,7 @@ jobs:
           node-version: "24"
       - name: Check JavaScript syntax and run tests
         run: |
-          node --check src/api.js
-          node --check src/app.js
+          node --check src/dashboard-v2.js
           node --check src/auth.js
           if [ -f admin.js ]; then node --check admin.js; fi
           node --test tests/*.test.cjs
