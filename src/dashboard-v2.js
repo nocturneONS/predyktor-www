@@ -1,7 +1,7 @@
 "use strict";
 (()=> {
  const PROFILE="https://predyktor-user-api.psz3ola4.workers.dev";
- const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],type:"all",discipline:"all",query:"",busy:false,entitlements:{}};
+ const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],droppingItems:[],type:"all",discipline:"all",query:"",busy:false,entitlements:{}};
  const labels={standard:"Typy",value:"Value Bets",strategic_value:"Stats Bets",dropping_odds:"Dropping Odds"};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const fmtDate=v=>{if(!v)return"Termin nieznany";const d=new Date(v);return Number.isNaN(d.getTime())?"Termin nieznany":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)};
@@ -43,8 +43,21 @@
   const detailsHtml=h2hHtml||movementHtml||statHtml?'<details class="tip-details"><summary>Analiza i statystyki <span>Rozwiń</span></summary><div class="tip-details-body">'+h2hHtml+movementHtml+statHtml+'</div></details>':'';
   return '<article class="tip-card" data-tip="'+esc(t.id)+'"><div class="tip-card-top"><span class="tip-category">'+esc(t.is_strategy_pick?"ZEUS":(labels[t.tip_type]||t.tip_type))+'</span><span class="tip-date">'+esc(fmtDate(t.scheduled_at||t.published_at))+'</span></div><div class="match-heading"><div class="match-context"><span>'+esc(t.tournament_name||t.competition_label||"TENIS")+'</span><i>·</i><span>'+esc(t.surface||"")+'</span></div><div class="players-block"><div class="player-line"><span class="player-flag">'+flagA+'</span><strong>'+esc(a)+'</strong><span class="player-side">A</span></div><div class="player-line"><span class="player-flag">'+flagB+'</span><strong>'+esc(b)+'</strong><span class="player-side">B</span></div></div></div><section class="pick-panel"><div class="pick-title"><span>WYTYPOWANO</span><b>'+esc(pick)+'</b></div>'+strategyQuote+strategyScore+'</section><div class="tip-meta"><span>RYNEK<b>'+esc(t.market_key||"—")+'</b></span><span>STATUS<b>'+(settled?"ROZLICZONY":"OPUBLIKOWANY")+'</b></span></div>'+(settled?'<div class="settlement-result"><span>WYNIK ROZLICZENIA</span><b>'+esc(resultLabel)+'</b>'+(scoreLabel?'<strong>'+esc(scoreLabel)+'</strong>':'')+'</div>':'')+detailsHtml+'<footer class="tip-actions"><span class="tip-status">'+(t.is_strategy_pick?"STRATEGIA ZEUS":esc(t.tournament_name||"PREDYKTOR"))+'</span>'+(t.is_strategy_pick?"":'<button class="like-button '+(t.liked_by_me?"liked":"")+'" type="button" data-like="'+esc(t.id)+'" aria-pressed="'+(!!t.liked_by_me)+'">♥ <span>'+Number(t.like_count||0)+'</span></button>')+'</footer></article>';
  }
+ function renderDroppingCard(event){
+  const best=event.drops?.[0]?.best_drop||{};const drops=event.drops||[];const market=drops[0]?.market||{};
+  const names={sts:"STS",betclic:"BETCLIC",superbet:"SUPERBET",lvbet:"LVBET",betfan:"BETFAN",efortuna:"FORTUNA"};
+  const logo=name=>'<span class="dropping-book-logo">'+esc(names[String(name).toLowerCase()]||String(name).toUpperCase())+'</span>';
+  const quotes=drops.flatMap(d=>d.bookmakers.map(b=>({market:d.market,selection:d.selection,...b})));
+  return '<article class="tip-card dropping-card"><div class="tip-card-top"><span class="tip-category">DROPPING ODDS</span><span class="tip-date">'+esc(fmtDate(event.event_start))+'</span></div><div class="match-heading"><div class="match-context"><span>'+esc(event.tournament_name||"TENIS")+'</span><i>·</i><span>'+esc(market.name||market.kind||"RYNEK")+'</span></div><div class="players-block"><div class="player-line"><strong>'+esc(event.home_player||"Zawodnik A")+'</strong><span class="player-side">A</span></div><div class="player-line"><strong>'+esc(event.away_player||"Zawodnik B")+'</strong><span class="player-side">B</span></div></div></div><div class="dropping-primary">'+logo(best.provider)+'<div class="dropping-provider-name">'+esc(market.name||market.kind||"Rynek")+' · '+esc(drops[0]?.selection||"") +'</div><div class="dropping-movement"><strong>−'+Number(best.drop_pct||0).toFixed(1)+'%</strong><span>'+fmtOdd(best.opening_odds)+' → '+fmtOdd(best.current_odds)+'</span></div></div><details class="dropping-details"><summary><span>'+quotes.length+' kursów · '+drops.length+' linii</span><span class="dropping-expand">Pokaż bukmacherów　⌄</span></summary><div class="dropping-quotes">'+quotes.map(q=>'<div class="dropping-quote-row"><div>'+logo(q.provider)+'<small>'+esc(q.market?.name||q.market?.kind||"Rynek")+' · '+esc(q.selection)+'</small></div><strong>−'+Number(q.drop_pct||0).toFixed(1)+'%</strong><span>'+fmtOdd(q.opening_odds)+' → '+fmtOdd(q.current_odds)+'</span></div>').join("")+'</div></details></article>';
+ }
+ async function loadDroppingOdds(){
+  status("Ładowanie spadających kursów…");
+  try{const response=await fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/dropping-odds",{cache:"no-store",credentials:"omit"});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||"Nie udało się pobrać spadających kursów.");state.droppingItems=Array.isArray(data.events)?data.events:[];render();status(state.droppingItems.length?"":"Brak meczów spełniających kryteria spadku kursów.");}
+  catch(error){state.droppingItems=[];render();status(error.message,true)}
+ }
  function render(){
   const list=$("#tip-list");if(!list)return;
+  if(state.type==="dropping_odds"){const q=state.query.trim().toLocaleLowerCase("pl");const rows=state.droppingItems.filter(e=>(state.discipline==="all"||state.discipline==="tennis")&&(!q||[e.home_player,e.away_player,e.tournament_name].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))));list.innerHTML=rows.length?rows.map(renderDroppingCard).join(""):'<div class="empty-state">Brak meczów ze spadkiem kursów spełniającym kryteria.</div>';const n=$("#feed-count");if(n)n.textContent=String(rows.length);const r=$("#rail-tip-count");if(r)r.textContent=String(rows.length);const title=$("#feed-title");if(title)title.textContent="Dropping Odds";const sub=$("#feed-subtitle");if(sub)sub.textContent="Mecze z potwierdzonym spadkiem kursu u minimum 3 bukmacherów.";document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter==="dropping_odds"));return}
   const byType=state.type==="all"?state.items:state.items.filter(t=>t.tip_type===state.type);
   const sportOf=t=>{const raw=String(t.sport||t.sport_key||t.discipline||t.sport_name||t.category||"tennis").toLowerCase();if(/football|soccer|piłk|pilk/.test(raw))return "football";if(/basket|koszyk/.test(raw))return "basketball";if(/hockey|hokej/.test(raw))return "hockey";if(/cs2|counter.?strike|esport/.test(raw))return "cs2";return "tennis"};
   const byDiscipline=state.discipline==="all"?byType:byType.filter(t=>sportOf(t)===state.discipline);
@@ -104,11 +117,11 @@
    if(stats)stats.hidden=true;if(tips)tips.hidden=false;
    state.type=section==="value-bets"?"value":section==="stats-bets"?"strategic_value":section==="dropping-odds"?"dropping_odds":"all";
    if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}
-   render();status("");
+   if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("");
   }
  }));
 
- document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}render();status("")}));
+ document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("")}));
  $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-discipline]");if(!b)return;state.discipline=b.dataset.discipline;document.querySelectorAll("[data-discipline]").forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});render();status("")});
  $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});
  $("#tip-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(b)react(b)});
