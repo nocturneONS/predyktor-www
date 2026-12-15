@@ -22,7 +22,7 @@
   const h2h=snap.h2h||snap.head_to_head||null;
   const a=t.player_a||"Zawodnik A",b=t.player_b||"Zawodnik B";
   const flagA=flag(playerCountry(t,"a",snap)),flagB=flag(playerCountry(t,"b",snap));
-  const pick=snap.selection_label||snap.pick_label||t.selection_key||"Wybór";
+  const pick=t.is_strategy_pick?(t.strategy_pick?.selection||"Zeus"):snap.selection_label||snap.pick_label||t.selection_key||"Wybór";
   const settled=t.status==="settled";
   const settlement=snap.settlement&&typeof snap.settlement==="object"?snap.settlement:{};
   const resultLabel=settlement.result_label||settlement.result||snap.result_label||snap.result||"Rozliczony";
@@ -30,6 +30,8 @@
 
   const odds=snap.odds||snap.publication_odds||{};
   const oddA=fmtOdd(odds.a||odds.odds_a||snap.odds_a),oddB=fmtOdd(odds.b||odds.odds_b||snap.odds_b);
+  const strategyQuote=t.is_strategy_pick?'<div class="strategy-quote"><small>KURS ZEUS</small><strong>'+fmtOdd(t.strategy_pick?.odds)+'</strong><span>'+esc(String(t.strategy_pick?.oddsSource||"").toUpperCase())+'</span></div>':'<div class="odds-pair"><div><small>KURS A</small><strong>'+oddA+'</strong></div><div><small>KURS B</small><strong>'+oddB+'</strong></div></div>';
+  const strategyScore=t.is_strategy_pick&&t.strategy_score_pick?'<div class="strategy-score-pick"><span>DODATKOWA SELEKCJA · DOKŁADNY WYNIK</span><b>'+esc(t.strategy_score_pick.selection)+'</b><strong>'+fmtOdd(t.strategy_score_pick.odds)+'</strong><small>'+esc(String(t.strategy_score_pick.oddsSource||"").toUpperCase())+'</small></div>':"";
   const statHtml=stats?'<section class="tip-extra"><h3>STATYSTYKI</h3><div class="stat-grid">'+Object.entries(stats).slice(0,8).map(([k,v])=>'<div><small>'+esc(k.replace(/_/g," "))+'</small><b>'+esc(typeof v==="object"?JSON.stringify(v):v)+'</b></div>').join("")+'</div></section>':'';
   const h2hHtml=h2h?'<section class="tip-extra"><h3>HEAD TO HEAD</h3><p>'+esc(typeof h2h==="string"?h2h:JSON.stringify(h2h))+'</p></section>':'';
   const movementObject=movement&&typeof movement==="object"?movement:{};
@@ -39,7 +41,7 @@
   const hasMovePct=Number.isFinite(movePct);
   const movementHtml=movement?'<section class="tip-extra movement-extra"><h3>RUCH KURSU</h3><div class="movement-row">'+(moveFrom!=null&&moveTo!=null?'<div><small>OTWARCIE</small><b>'+fmtOdd(moveFrom)+'</b></div><span class="movement-arrow">→</span><div><small>AKTUALNIE</small><b>'+fmtOdd(moveTo)+'</b></div>':'<p>'+esc(movementText(movement))+'</p>')+(hasMovePct?'<span class="movement-change '+(movePct<0?'down':movePct>0?'up':'flat')+'">'+(movePct>0?'+':'')+movePct.toFixed(1)+'%</span>':'')+'</div></section>':'';
   const detailsHtml=h2hHtml||movementHtml||statHtml?'<details class="tip-details"><summary>Analiza i statystyki <span>Rozwiń</span></summary><div class="tip-details-body">'+h2hHtml+movementHtml+statHtml+'</div></details>':'';
-  return '<article class="tip-card" data-tip="'+esc(t.id)+'"><div class="tip-card-top"><span class="tip-category">'+esc(labels[t.tip_type]||t.tip_type)+'</span><span class="tip-date">'+esc(fmtDate(t.scheduled_at||t.published_at))+'</span></div><div class="match-heading"><div class="match-context"><span>'+esc(t.tournament_name||t.competition_label||"TENIS")+'</span><i>·</i><span>'+esc(t.surface||"")+'</span></div><div class="players-block"><div class="player-line"><span class="player-flag">'+flagA+'</span><strong>'+esc(a)+'</strong><span class="player-side">A</span></div><div class="player-line"><span class="player-flag">'+flagB+'</span><strong>'+esc(b)+'</strong><span class="player-side">B</span></div></div></div><section class="pick-panel"><div class="pick-title"><span>WYTYPOWANO</span><b>'+esc(pick)+'</b></div><div class="odds-pair"><div><small>KURS A</small><strong>'+oddA+'</strong></div><div><small>KURS B</small><strong>'+oddB+'</strong></div></div></section><div class="tip-meta"><span>RYNEK<b>'+esc(t.market_key||"—")+'</b></span><span>STATUS<b>'+(settled?"ROZLICZONY":"OPUBLIKOWANY")+'</b></span></div>'+(settled?'<div class="settlement-result"><span>WYNIK ROZLICZENIA</span><b>'+esc(resultLabel)+'</b>'+(scoreLabel?'<strong>'+esc(scoreLabel)+'</strong>':'')+'</div>':'')+detailsHtml+'<footer class="tip-actions"><span class="tip-status">'+esc(t.tournament_name||"PREDYKTOR")+'</span><button class="like-button '+(t.liked_by_me?"liked":"")+'" type="button" data-like="'+esc(t.id)+'" aria-pressed="'+(!!t.liked_by_me)+'">♥ <span>'+Number(t.like_count||0)+'</span></button></footer></article>';
+  return '<article class="tip-card" data-tip="'+esc(t.id)+'"><div class="tip-card-top"><span class="tip-category">'+esc(labels[t.tip_type]||t.tip_type)+'</span><span class="tip-date">'+esc(fmtDate(t.scheduled_at||t.published_at))+'</span></div><div class="match-heading"><div class="match-context"><span>'+esc(t.tournament_name||t.competition_label||"TENIS")+'</span><i>·</i><span>'+esc(t.surface||"")+'</span></div><div class="players-block"><div class="player-line"><span class="player-flag">'+flagA+'</span><strong>'+esc(a)+'</strong><span class="player-side">A</span></div><div class="player-line"><span class="player-flag">'+flagB+'</span><strong>'+esc(b)+'</strong><span class="player-side">B</span></div></div></div><section class="pick-panel"><div class="pick-title"><span>WYTYPOWANO</span><b>'+esc(pick)+'</b></div>'+strategyQuote+strategyScore+'</section><div class="tip-meta"><span>RYNEK<b>'+esc(t.market_key||"—")+'</b></span><span>STATUS<b>'+(settled?"ROZLICZONY":"OPUBLIKOWANY")+'</b></span></div>'+(settled?'<div class="settlement-result"><span>WYNIK ROZLICZENIA</span><b>'+esc(resultLabel)+'</b>'+(scoreLabel?'<strong>'+esc(scoreLabel)+'</strong>':'')+'</div>':'')+detailsHtml+'<footer class="tip-actions"><span class="tip-status">'+(t.is_strategy_pick?"STRATEGIA ZEUS":esc(t.tournament_name||"PREDYKTOR"))+'</span>'+(t.is_strategy_pick?"":'<button class="like-button '+(t.liked_by_me?"liked":"")+'" type="button" data-like="'+esc(t.id)+'" aria-pressed="'+(!!t.liked_by_me)+'">♥ <span>'+Number(t.like_count||0)+'</span></button>')+'</footer></article>';
  }
  function render(){
   const list=$("#tip-list");if(!list)return;
@@ -55,11 +57,38 @@
   const feedSubtitle=$("#feed-subtitle");if(feedSubtitle)feedSubtitle.textContent=state.user?"Opublikowane typy dostępne na Twoim koncie":"Zaloguj się, aby zobaczyć typy i uprawnienia konta.";
  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
+ async function loadStrategyTips(){
+  const [predResponse,strategyResponse]=await Promise.all([
+   fetch("../data/predictions.json",{cache:"no-store",credentials:"omit"}),
+   fetch("../data/strategies.json",{cache:"no-store",credentials:"omit"})
+  ]);
+  if(!predResponse.ok||!strategyResponse.ok)throw Error("Nie udało się pobrać eksportu strategii Zeus.");
+  const [predictionData,strategyData]=await Promise.all([predResponse.json(),strategyResponse.json()]);
+  const generatedAt=Date.parse(strategyData.generated_at||predictionData.generated_at||"");
+  if(!Number.isFinite(generatedAt)||Date.now()-generatedAt>24*60*60*1000)return [];
+  const predictions=new Map((Array.isArray(predictionData.predictions)?predictionData.predictions:[]).map(p=>[String(p.id),p]));
+  const now=Date.now();
+  return Object.entries(strategyData.allocations||{}).flatMap(([id,allocation])=>{
+   const prediction=predictions.get(String(id));
+   const kickoff=Date.parse(prediction?.kickoff_utc||"");
+   if(!prediction||prediction.status!=="pending"||!Number.isFinite(kickoff)||kickoff<=now||!allocation?.zeus)return [];
+   return [{
+    id:"zeus-"+id,tip_type:"standard",sport:"tennis",is_strategy_pick:true,
+    strategy_pick:allocation.zeus,strategy_score_pick:allocation.zeus_score||null,
+    player_a:prediction.player_a,player_b:prediction.player_b,
+    tournament_name:prediction.tourney_name||prediction.league||"Tenis",
+    scheduled_at:prediction.kickoff_utc,surface:prediction.surface||"",
+    market_key:"match_winner",selection_key:allocation.zeus.selection,
+    odds_a:prediction.odds_a,odds_b:prediction.odds_b,status:"pending",
+    publication_snapshot:{selection_label:allocation.zeus.selection}
+   }];
+  }).sort((a,b)=>Date.parse(a.scheduled_at)-Date.parse(b.scheduled_at));
+ }
  async function load(){
   if(state.busy)return;
   if(!state.session){state.items=[];render();status("Zaloguj się, aby wyświetlić opublikowane typy.");return}
   state.busy=true;status("Ładowanie opublikowanych typów…");
-  try{const data=await request("/tips?limit=100");state.items=Array.isArray(data.tips)?data.tips:[];const ent=data.entitlements||{};state.entitlements=ent;renderAccount();const planName=String(ent.plan||"free").toUpperCase();const railPlan=$("#rail-plan");if(railPlan)railPlan.textContent=planName;const railDesc=$("#rail-plan-description");if(railDesc)railDesc.textContent=planName==="PREMIUM"?"Aktywny dostęp Premium — pełny zakres opublikowanych typów.":"Konto bez aktywnego planu Premium.";$("#stats-access").textContent=ent.statistics?"STATYSTYKI PREMIUM AKTYWNE":"STATYSTYKI PREMIUM";const railStats=$("#rail-stat-access");if(railStats)railStats.textContent=ent.statistics?"Pełny dostęp":"Premium";render();status(state.items.length?"":"Nie ma obecnie opublikowanych typów.");}
+  try{const data=await request("/tips?limit=100");let strategyTips=[];try{strategyTips=await loadStrategyTips()}catch(strategyError){console.warn("Zeus strategy feed unavailable:",strategyError)}state.items=[...(Array.isArray(data.tips)?data.tips:[]),...strategyTips];const ent=data.entitlements||{};state.entitlements=ent;renderAccount();const planName=String(ent.plan||"free").toUpperCase();const railPlan=$("#rail-plan");if(railPlan)railPlan.textContent=planName;const railDesc=$("#rail-plan-description");if(railDesc)railDesc.textContent=planName==="PREMIUM"?"Aktywny dostęp Premium — pełny zakres opublikowanych typów.":"Konto bez aktywnego planu Premium.";$("#stats-access").textContent=ent.statistics?"STATYSTYKI PREMIUM AKTYWNE":"STATYSTYKI PREMIUM";const railStats=$("#rail-stat-access");if(railStats)railStats.textContent=ent.statistics?"Pełny dostęp":"Premium";render();status(state.items.length?"":"Nie ma obecnie opublikowanych typów.");}
   catch(e){status(e.message,true)}finally{state.busy=false}
  }
  async function react(button){
