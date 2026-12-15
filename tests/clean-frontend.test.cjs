@@ -46,6 +46,8 @@ test("admin published tips workflow is wired to authenticated create, publish an
  for(const token of ['data-view="published-tips"','id="published-tip-form"','id="published-tip-list"','admin-tips.js']) assert.ok(html.includes(token),"missing admin UI token "+token);
  for(const token of ["/admin/tips/events","/admin/tips/predictions?event_id=","/admin/tips?status=",'request("/admin/tips",{method:"POST"','"/publish",{method:"POST"','"/settlement",{method:"POST"']) assert.ok(js.includes(token),"missing admin API route "+token);
  assert.match(js,/crypto\.randomUUID\(\)/);
+ assert.match(js,/function applySourcePrediction/);
+ assert.match(js,/statistics:p\.features\|\|p\.feature_snapshot/);
 });
 test("admin published tips script passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"admin-tips.js")],{encoding:"utf8"});
