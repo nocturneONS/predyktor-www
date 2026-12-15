@@ -31,7 +31,8 @@
   const list=$("#tip-list");if(!list)return;
   const filtered=state.type==="all"?state.items:state.items.filter(t=>t.tip_type===state.type);
   list.innerHTML=filtered.length?filtered.map(card).join(""):'<div class="empty-state">Brak opublikowanych typów w tej kategorii.</div>';
-  $("#feed-count").textContent=String(filtered.length);\n  const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
+  $("#feed-count").textContent=String(filtered.length);
+  const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
   $("#feed-title").textContent=state.type==="all"?"Najnowsze typy":labels[state.type];
   $("#feed-subtitle").textContent=state.user?"Opublikowane typy dostępne na Twoim koncie":"Zaloguj się, aby zobaczyć typy i uprawnienia konta.";
   document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
