@@ -288,3 +288,24 @@ html,body{min-height:100%;background:#0b0e12}
 .history-row>div{flex:1;min-width:0}.history-row>div b,.history-row>div small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-row>div b{font-size:9px}.history-row>div small{margin-top:4px;color:#81909b;font-size:8px}.history-row>strong{font:700 11px Manrope,sans-serif;color:#dce4e8}
 @media(max-width:850px){.tips-dashboard{grid-template-columns:minmax(0,1fr)}.tips-column-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.tips-column-side{grid-template-columns:minmax(0,1fr)}.tips-side-card{padding:15px}.discipline-switcher button{flex-basis:68px;min-height:64px}}
+
+/* Tips view cleanup: minimal discipline icon rail and monthly activity grid */
+.tips-heading{display:none!important}
+.discipline-switcher{gap:22px;align-items:center;margin:0 0 22px;padding:4px 0;overflow-x:auto}
+.discipline-switcher button{flex:0 0 auto;min-width:62px;min-height:54px;padding:3px 4px;gap:6px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#8e9ba4;}
+.discipline-switcher button>svg{width:25px;height:25px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:color .18s}
+.discipline-switcher button>span{display:none}
+.discipline-switcher button small{font-size:9px;color:inherit;letter-spacing:.025em}
+.discipline-switcher button:hover,.discipline-switcher button.active{color:#e5edf1}
+.discipline-switcher button.active small{color:#e5edf1}
+.tips-history-card .activity-month-head{display:flex;justify-content:space-between;align-items:flex-start;margin:18px 0 13px}
+.activity-month-head>strong{font:800 21px Manrope,sans-serif;color:#e8eef1}
+.activity-month-head>strong small{font:600 10px Inter,sans-serif;color:#9aa8b2}
+.activity-month-head>span{font-size:8px;letter-spacing:.12em;color:#81909b}
+.history-heatmap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.history-heatmap i{display:block;aspect-ratio:1;min-width:0;border-radius:3px;background:#26343d}
+.history-heatmap i.active-day{background:#617f27}
+.history-heatmap i.active-day:nth-child(4n){background:#83b92f}
+.history-heatmap i.active-day:nth-child(5n){background:#c4f34a}
+.history-heatmap-foot{display:flex;justify-content:space-between;margin-top:9px;color:#91a0aa;font-size:9px}
+@media(max-width:560px){.discipline-switcher{gap:14px}.discipline-switcher button{min-width:54px}.history-heatmap{gap:4px}}
