@@ -28,12 +28,15 @@ test("dashboard is driven by authenticated published tips, not the general fixtu
  assert.match(js,/statistics/);
  assert.match(js,/\/reaction/);
  assert.match(js,/method:liked\?"DELETE":"POST"/);
- assert.doesNotMatch(js,/catalogue|predictions\.json|match-list/);
+ assert.doesNotMatch(js,/catalogue|match-list/);
+ assert.match(js,/loadStrategyTips/);
+ assert.match(js,/strategies\\.json/);
 });
 test("product navigation exposes only the four approved tip categories",()=>{
  const html=read("platforma/index.html");
- for(const category of ["all","standard","value","strategic_value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
- assert.doesNotMatch(html,/Ulubione|Kupon|Ranking użytkowników|Wczoraj|Jutro/);
+ for(const category of ["all","value","strategic_value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
+ assert.doesNotMatch(html,/Ulubione|Ranking użytkowników|Wczoraj|Jutro/);
+ assert.match(html,/KUPON DNIA/);
 });
 test("signup validates and reads the display name field",()=>{
  const auth=read("src/auth.js");
