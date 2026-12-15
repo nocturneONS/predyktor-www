@@ -32,6 +32,21 @@
    (canSettle?'<form class="tip-settlement-form"><div class="tip-admin-grid"><label>Wynik<select class="select settlement-result"><option value="won">Wygrany</option><option value="lost">Przegrany</option><option value="void">Void</option><option value="unresolved">Nierozstrzygnięty</option></select></label><label>Źródło wyniku<input class="settlement-source" maxlength="80" placeholder="np. official_atp / TDI" required></label></div><label>Powód / uwagi<input class="settlement-reason" maxlength="500"></label><label>Oficjalny wynik — JSON<input class="settlement-official" value="{}" spellcheck="false"></label><div class="review-actions"><button type="submit" class="button secondary">Dodaj rewizję rozliczenia</button></div></form>':'')+
   '</article>';
  }
+ async function loadEvents(query=""){
+  const select=$("tip-event-choice");if(!select)return;
+  select.innerHTML='<option value="">Ładowanie meczów…</option>';
+  try{
+   const d=await request("/admin/tips/events"+(query?"?q="+encodeURIComponent(query):""));
+   const rows=Array.isArray(d.events)?d.events:[];
+   select.innerHTML='<option value="">Wybierz mecz…</option>'+rows.map(e=>{
+    const players=[e.player_a,e.player_b].filter(Boolean).join(" — ");
+    const date=e.scheduled_at?new Date(e.scheduled_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"}):"termin nieznany";
+    const title=players+" · "+(e.tournament_name||e.competition_label||"tenis")+" · "+date;
+    return '<option value="'+esc(e.event_id)+'">'+esc(title)+'</option>';
+   }).join("");
+   if(!rows.length)select.innerHTML='<option value="">Brak meczów w tym zakresie</option>';
+  }catch(e){select.innerHTML='<option value="">Nie udało się pobrać meczów</option>';message(e.message,true)}
+ }
  async function load(){
   if(loading)return;loading=true;
   const host=$("published-tip-list");if(!host){loading=false;return}
@@ -86,7 +101,15 @@
  });
  $("published-tips-refresh")?.addEventListener("click",load);
  $("published-tip-status")?.addEventListener("change",load);
- document.querySelector('[data-view="published-tips"]')?.addEventListener("click",()=>load());
+ $("tip-event-choice")?.addEventListener("change",e=>{ $("tip-event-id").value=e.target.value; });
+ let eventSearchTimer=null;
+ $("tip-event-search")?.addEventListener("input",e=>{
+  clearTimeout(eventSearchTimer);
+  const query=e.target.value.trim();
+  eventSearchTimer=setTimeout(()=>loadEvents(query.length>=2?query:""),250);
+ });
+
+ document.querySelector('[data-view="published-tips"]')?.addEventListener("click",()=>{load();loadEvents($("tip-event-search")?.value.trim()||"")});
  $("refresh-button")?.addEventListener("click",()=>{if(document.querySelector('[data-view="published-tips"].active'))load()});
  if(client){client.auth.onAuthStateChange((_event,s)=>{session=s;if(s&&document.querySelector('[data-view="published-tips"].active'))load()});client.auth.getSession().then(({data})=>{session=data.session||null})}
 })();
