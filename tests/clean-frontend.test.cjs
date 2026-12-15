@@ -12,7 +12,7 @@ test("marketing homepage is the public product entrypoint",()=>{
  assert.match(landing,/Nie obstawiaj/);
  assert.match(landing,/Pulpit/);
  assert.match(landing,/Społeczność/);
- assert.match(landing,/platforma\\/?auth=signup/);
+ assert.ok(landing.includes("platforma/?auth=signup"));
 });
 test("published tips dashboard is preserved under the platforma route",()=>{
  const html=read("platforma/index.html");
