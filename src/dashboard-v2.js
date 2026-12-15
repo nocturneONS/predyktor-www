@@ -49,10 +49,10 @@
   const q=state.query.trim().toLocaleLowerCase("pl");
   const filtered=q?byDiscipline.filter(t=>[t.player_a,t.player_b,t.tournament_name,t.competition_label,t.market_key,t.selection_key].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))):byDiscipline;
   list.innerHTML=filtered.length?filtered.map(card).join(""):'<div class="empty-state">Brak opublikowanych typów w tej kategorii.</div>';
-  $("#feed-count").textContent=String(filtered.length);
+  const feedCount=$("#feed-count");if(feedCount)feedCount.textContent=String(filtered.length);
   const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
-  $("#feed-title").textContent=state.discipline!=="all"?({football:"Piłka nożna",tennis:"Tenis",basketball:"Koszykówka",hockey:"Hokej",cs2:"CS2"}[state.discipline]||"Najnowsze typy"):state.type==="all"?"Najnowsze typy":labels[state.type];
-  $("#feed-subtitle").textContent=state.user?"Opublikowane typy dostępne na Twoim koncie":"Zaloguj się, aby zobaczyć typy i uprawnienia konta.";
+  const feedTitle=$("#feed-title");if(feedTitle)feedTitle.textContent=state.discipline!=="all"?({football:"Piłka nożna",tennis:"Tenis",basketball:"Koszykówka",hockey:"Hokej",cs2:"CS2"}[state.discipline]||"Najnowsze typy"):state.type==="all"?"Najnowsze typy":labels[state.type];
+  const feedSubtitle=$("#feed-subtitle");if(feedSubtitle)feedSubtitle.textContent=state.user?"Opublikowane typy dostępne na Twoim koncie":"Zaloguj się, aby zobaczyć typy i uprawnienia konta.";
  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
  async function load(){
