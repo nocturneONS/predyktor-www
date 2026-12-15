@@ -6,31 +6,37 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#101827">
 <title>PREDYKTOR — Admin</title>
-<link rel="stylesheet" href="admin.css?v=staging-20261208-01">
+<link rel="stylesheet" href="admin.css?v=staging-published-tips-01">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="admin.js?v=staging-20261208-01"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script defer src="admin.js?v=staging-published-tips-01"></script>
+<script defer src="admin-tips.js?v=staging-published-tips-01"></script>
 </head>
 <body>
 <div class="admin-shell">
   <aside class="sidebar">
-    <a class="brand" href="../"><span class="brand-mark">P</span><span><b>PREDYKTOR</b><small>ADMIN CONSOLE</small></span></a>
+    <a class="brand" href="./"><span class="brand-mark">P</span><span><b>PREDYKTOR</b><small>ADMIN CONSOLE</small></span></a>
     <div class="sidebar-caption">ZARZĄDZANIE</div>
     <nav id="admin-nav">
       <button class="nav-item active" data-view="overview"><span>◫</span> Przegląd</button>
       <button class="nav-item" data-view="players"><span>♙</span> Zawodnicy <i id="players-count">—</i></button>
       <button class="nav-item" data-view="events"><span>⇄</span> Dopasowanie meczów</button>
       <button class="nav-item" data-view="fixtures"><span>⌕</span> Nierozpoznane mecze <i id="fixture-review-count">—</i></button>
+      <button class="nav-item" data-view="results"><span>✓</span> Dopasowanie wyników <i id="result-review-count">—</i></button>
       <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie archiwum <i id="archive-review-count">—</i></button>
-      <button class="nav-item" data-view="picks"><span>⌁</span> Statystyki typów</button>
+      <button class="nav-item" data-view="picks"><span>⌁</span> Historia typów</button>
+      <button class="nav-item" data-view="published-tips"><span>✓</span> Publikacja typów</button>
+      <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
+      <button class="nav-item" data-view="models"><span>⌁</span> Monitoring modeli</button>
     </nav>
     <div class="sidebar-bottom">
       <span class="connection-dot"></span><span id="connection-label">Sprawdzanie połączenia</span>
-      <a href="../">← Powrót do strony głównej</a>
+      <a href="./">← Powrót do PREDYKTOR</a>
     </div>
   </aside>
   <main class="main">
     <header class="topbar">
-      <div><div class="eyebrow">PREDYKTOR / STAGING — TESTOWA BAZA NEON</div><h1 id="page-title">Przegląd</h1></div>
+      <div><div class="eyebrow">PREDYKTOR / CONTROL CENTER</div><h1 id="page-title">Przegląd</h1></div>
       <div class="top-actions"><span id="admin-email">Niezalogowano</span><button id="publish-snapshot-button" class="button primary" type="button" hidden>Odśwież dane na stronie</button><button id="refresh-button" class="button secondary" type="button">Odśwież panel</button><button id="logout-button" class="button ghost" type="button" hidden>Wyloguj</button></div>
     </header>
     <section id="login-panel" class="panel login-panel">
@@ -40,12 +46,13 @@
     </section>
     <div id="admin-content" hidden>
       <section class="view active" id="view-overview">
-        <div class="section-intro"><div><h2>Stan systemu</h2><p>Najważniejsze kolejki i jakość danych w izolowanej testowej bazie Neon.</p></div><span class="updated" id="last-updated">—</span></div>
+        <div class="section-intro"><div><h2>Stan systemu</h2><p>Najważniejsze kolejki i jakość danych w bazie produkcyjnej.</p></div><span class="updated" id="last-updated">—</span></div>
         <div class="metric-grid" id="metrics"></div>
         <div class="panel"><div class="panel-head"><div><h3>Ostatnie decyzje</h3><p>Historia operacji administratorów</p></div></div><div id="audit-list" class="empty-state">Brak danych historii.</div></div>
       </section>
       <section class="view" id="view-players">
-        <div class="section-intro"><div><h2>Weryfikacja tożsamości zawodników</h2><p>Zatwierdzenie zapisuje alias i — jeśli istnieje — identyfikator zawodnika u dostawcy.</p></div><select id="identity-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
+        <div class="section-intro"><div><h2>Weryfikacja tożsamości zawodników</h2><p>Zatwierdzenie zapisuje alias i — jeśli istnieje — identyfikator zawodnika u dostawcy.</p></div><div class="result-review-filters"><select id="identity-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select><select id="identity-scope" class="select" aria-label="Zakres zgłoszeń"><option value="active">Bieżące</option><option value="history">Historyczne</option><option value="future">Przyszłe</option><option value="all">Wszystkie</option></select></div></div>
+        <div id="identity-review-summary" class="review-meta"></div>
         <div id="identity-list" class="stack-list"></div>
       </section>
       <section class="view" id="view-events">
@@ -53,16 +60,64 @@
         <div id="event-list" class="stack-list"></div>
       </section>
       <section class="view" id="view-fixtures">
-        <div class="section-intro"><div><h2>Nierozpoznane mecze bukmacherów</h2><p>Każdy przypadek wymaga ręcznego wskazania obu kanonicznych zawodników. Zatwierdzenie zapisuje aliasy i mapowanie wydarzenia.</p></div><select id="fixture-review-status" class="select"><option value="pending">Oczekujące</option><option value="deferred">Odłożone</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
+        <div class="section-intro"><div><h2>Nierozpoznane mecze bukmacherów</h2><p>Każdy przypadek wymaga ręcznego wskazania obu kanonicznych zawodników. Zatwierdzenie zapisuje aliasy i mapowanie wydarzenia.</p></div><div class="result-review-filters"><select id="fixture-review-status" class="select"><option value="pending">Oczekujące</option><option value="deferred">Odłożone</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select><select id="fixture-review-scope" class="select" aria-label="Zakres zgłoszeń"><option value="active">Bieżące</option><option value="history">Historyczne</option><option value="future">Przyszłe</option><option value="all">Wszystkie</option></select></div></div>
+        <div id="fixture-review-summary" class="review-meta"></div>
         <div id="fixture-review-list" class="stack-list"><div class="empty-state">Ładowanie kolejki…</div></div>
       </section>
+      <section class="view" id="view-results">
+        <div class="section-intro"><div><h2>Ręczne dopasowanie oficjalnych wyników</h2><p>Rekordy z katalogu PREDYKTORA bez przypisanego wyniku. Sprawdź zawodników, turniej, datę i źródłowy wynik przed zatwierdzeniem.</p></div>
+          <div class="result-review-filters"><label>Data meczu<input id="result-review-date" type="date"></label><select id="result-review-status" class="select"><option value="pending">Do weryfikacji</option><option value="resolved">Zatwierdzone</option><option value="deferred">Odłożone</option><option value="rejected">Odrzucone</option><option value="all">Wszystkie bez wyniku</option></select></div>
+        </div>
+        <div id="result-review-summary" class="review-meta"></div>
+        <div id="result-review-list" class="stack-list"><div class="empty-state">Wybierz datę i otwórz zakładkę, aby wczytać rekordy.</div></div>
+      </section>
       <section class="view" id="view-csv">
-        <div class="section-intro"><div><h2>Dopasowanie zawodników z archiwum</h2><p>Kolejka łączy profile zawodników z historycznymi identyfikatorami w archiwum tenisowym. Nie służy do przesyłania plików CSV.</p></div><select id="archive-review-status" class="select"><option value="pending">Oczekujące</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="deferred">Odłożone</option></select></div>
+        <div class="section-intro"><div><h2>Dopasowanie zawodników z archiwum</h2><p>Kolejka łączy profile zawodników z historycznymi identyfikatorami w archiwum tenisowym. Nie służy do przesyłania plików CSV.</p></div><div class="result-review-filters"><select id="archive-review-status" class="select"><option value="pending">Oczekujące</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="deferred">Odłożone</option></select><select id="archive-review-scope" class="select" aria-label="Zakres zgłoszeń"><option value="active">Bieżące</option><option value="history">Historyczne</option><option value="future">Przyszłe</option><option value="all">Wszystkie</option></select></div></div>
+        <div id="archive-review-summary" class="review-meta"></div>
         <div id="archive-review-list" class="stack-list"><div class="empty-state">Ładowanie kolejki…</div></div>
       </section>
+      <section class="view" id="view-rankings">
+        <div class="section-intro"><div><h2>Zatwierdzanie rankingu ATP / WTA</h2><p>Przypadki, w których nazwa z oficjalnego PDF pasuje do więcej niż jednego profilu. Zatwierdzenie aktualizuje istniejącego zawodnika — nie tworzy nowego.</p></div><select id="ranking-review-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
+        <div id="ranking-review-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać kolejkę.</div></div>
+      </section>
+      <section class="view" id="view-models">
+        <div class="section-intro"><div><h2>Porównanie modeli ML v1 i ML v2</h2><p>Codzienna jakość na tych samych, prawidłowo rozliczonych meczach. Wyniki ATP, Challenger i WTA można filtrować osobno.</p></div><span class="updated" id="model-monitoring-updated">—</span></div>
+        <div class="monitoring-controls">
+          <label>Rozgrywki<select id="model-monitoring-segment" class="select"><option value="ALL">Wszystkie</option><option value="ATP">ATP</option><option value="CHALLENGER">Challenger</option><option value="WTA">WTA</option></select></label>
+          <label>Metryka<select id="model-monitoring-metric" class="select"><option value="accuracy_50pct">Skuteczność (%)</option><option value="log_loss">Log Loss (niżej = lepiej)</option><option value="brier_score">Brier Score (niżej = lepiej)</option></select></label>
+          <button id="model-monitoring-refresh" class="button secondary" type="button">Odśwież monitoring</button>
+        </div>
+        <div id="model-monitoring-status" class="panel monitoring-status">Ładowanie monitoringu…</div>
+        <div id="model-monitoring-summary" class="metric-grid"></div>
+        <div class="panel monitoring-chart-panel"><div class="panel-head"><div><h3>Wyniki dzień po dniu</h3><p>Obie linie liczone na wspólnej próbie meczów.</p></div></div><div class="monitoring-chart-wrap"><canvas id="model-monitoring-chart" aria-label="Wykres porównania jakości ML v1 i ML v2"></canvas></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Dzienna tabela porównawcza</h3><p>Liczba meczów, skuteczność, Log Loss i Brier Score dla obu modeli.</p></div></div><div id="model-monitoring-table" class="table-wrap"><div class="empty-state">Brak danych.</div></div></div>
+      </section>
+      <section class="view" id="view-published-tips">
+        <div class="section-intro"><div><h2>Publikacja i rozliczanie typów</h2><p>Wybierz istniejący mecz i predykcję ML, utwórz wersję roboczą, sprawdź snapshot, a następnie opublikuj. Rozliczenia są zapisywane jako kolejne rewizje.</p></div><button id="published-tips-refresh" class="button secondary" type="button">Odśwież listę</button></div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Nowy typ — wersja robocza</h3><p>Nie modyfikuje źródłowej predykcji ML. Publikacja jest osobną operacją.</p></div></div>
+          <form id="published-tip-form" class="tip-admin-form">
+            <div class="tip-admin-grid"><label>Wyszukaj mecz<input id="tip-event-search" autocomplete="off" placeholder="Zawodnik, turniej…"></label><label>Wybierz mecz<select id="tip-event-choice" class="select" required><option value="">Najpierw wyszukaj lub wybierz ostatni mecz…</option></select></label></div><input id="tip-event-id" type="hidden" required>
+            <div class="tip-admin-grid">
+              <label>Źródło predykcji<select id="tip-source-family" class="select"><option value="ml_v1">ML v1</option><option value="ml_v2">ML v2</option><option value="manual">Ręczna</option><option value="external">Zewnętrzna</option></select></label>
+              <label>Predykcja źródłowa<select id="tip-prediction-choice" class="select"><option value="">Wybierz mecz, aby pobrać predykcje…</option></select></label><input id="tip-source-ref" type="hidden">
+              <label>Kategoria<select id="tip-type" class="select"><option value="standard">Typy</option><option value="value">Value</option><option value="strategic_value">Value strategiczne (niedostępne publicznie)</option><option value="dropping_odds">Dropping Odds</option></select></label>
+              <label>Poziom dostępu<select id="tip-access-tier" class="select"><option value="free">Free</option><option value="premium">Premium</option></select></label>
+              <label>Rynek<input id="tip-market" maxlength="100" placeholder="winner_match" required></label>
+              <label>Selekcja<input id="tip-selection" maxlength="160" placeholder="player_a / player_b / over..." required></label>
+              <label>Linia (opcjonalnie)<input id="tip-line" type="number" step="0.0001" placeholder="np. 22.5"></label>
+            </div>
+            <label>Snapshot publikacji — JSON<textarea id="tip-snapshot" rows="8" spellcheck="false">{}</textarea></label>
+            <label>Analiza (opcjonalnie)<textarea id="tip-analysis" rows="4" maxlength="4000"></textarea></label>
+            <div class="review-actions"><button class="button primary" id="tip-create-button" type="submit">Utwórz wersję roboczą</button></div>
+            <p class="hint">Snapshot może zawierać m.in. etykietę selekcji, kursy, ruch kursu, H2H, statystyki, turniej i wynik. Wpisuj wyłącznie dane potwierdzone w źródłach.</p>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h3>Typy w systemie</h3><p>Wersje robocze, opublikowane i rozliczone. Każda korekta rozliczenia tworzy nową rewizję.</p></div><select id="published-tip-status" class="select"><option value="all">Wszystkie statusy</option><option value="draft">Wersje robocze</option><option value="published">Opublikowane</option><option value="settled">Rozliczone</option><option value="void">Unieważnione</option><option value="withdrawn">Wycofane</option></select></div><div id="published-tip-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać typy.</div></div></div>
+      </section>
       <section class="view" id="view-picks">
-        <div class="section-intro"><div><h2>Statystyki typów</h2><p>Rozliczone predykcje według rodzaju wyniku i skuteczności modelu.</p></div></div>
-        <div class="panel"><div class="panel-head"><div><h3>Skuteczność według typu</h3><p>Liczby pochodzą z rozliczonych predykcji.</p></div></div><div id="pick-stats" class="table-wrap"></div></div>
+        <div class="section-intro"><div><h2>Historia typów Zeusa</h2><p>Pełna lista opublikowanych selekcji i kursów. Skuteczność oraz rozliczanie nie są jeszcze podłączone.</p></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Opublikowane typy</h3><p>Każdy wiersz to osobny typ: zwycięzca lub dokładny wynik 2:0.</p></div></div><div id="zeus-history" class="table-wrap"><div class="empty-state">Historia zostanie wczytana po otwarciu zakładki.</div></div></div>
       </section>
     </div>
     <div id="global-message" class="toast" role="status" hidden></div>
