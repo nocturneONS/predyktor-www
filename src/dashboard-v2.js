@@ -26,7 +26,7 @@
   const list=$("#tip-list");if(!list)return;
   const filtered=state.type==="all"?state.items:state.items.filter(t=>t.tip_type===state.type);
   list.innerHTML=filtered.length?filtered.map(card).join(""):'<div class="empty-state">Brak opublikowanych typów w tej kategorii.</div>';
-  $("#feed-count").textContent=String(filtered.length);
+  $("#feed-count").textContent=String(filtered.length);\n  const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
   $("#feed-title").textContent=state.type==="all"?"Najnowsze typy":labels[state.type];
   $("#feed-subtitle").textContent=state.user?"Opublikowane typy dostępne na Twoim koncie":"Zaloguj się, aby zobaczyć typy i uprawnienia konta.";
   document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
@@ -34,7 +34,7 @@
  async function load(){
   if(!state.session){state.items=[];render();status("Zaloguj się, aby wyświetlić opublikowane typy.");return}
   status("Ładowanie opublikowanych typów…");
-  try{const data=await request("/tips?limit=100"+(state.type!=="all"?"&type="+encodeURIComponent(state.type):""));state.items=Array.isArray(data.tips)?data.tips:[];const ent=data.entitlements||{};$("#plan-label").textContent=String(ent.plan||"free").toUpperCase();$("#stats-access").textContent=ent.statistics?"STATYSTYKI PREMIUM AKTYWNE":"STATYSTYKI PREMIUM";render();status(state.items.length?"":"Nie ma obecnie opublikowanych typów.");}
+  try{const data=await request("/tips?limit=100"+(state.type!=="all"?"&type="+encodeURIComponent(state.type):""));state.items=Array.isArray(data.tips)?data.tips:[];const ent=data.entitlements||{};$("#plan-label").textContent=String(ent.plan||"free").toUpperCase();const planName=String(ent.plan||"free").toUpperCase();const railPlan=$("#rail-plan");if(railPlan)railPlan.textContent=planName;const railDesc=$("#rail-plan-description");if(railDesc)railDesc.textContent=planName==="PREMIUM"?"Aktywny dostęp Premium — pełny zakres opublikowanych typów.":"Konto bez aktywnego planu Premium.";$("#stats-access").textContent=ent.statistics?"STATYSTYKI PREMIUM AKTYWNE":"STATYSTYKI PREMIUM";const railStats=$("#rail-stat-access");if(railStats)railStats.textContent=ent.statistics?"Pełny dostęp":"Premium";render();status(state.items.length?"":"Nie ma obecnie opublikowanych typów.");}
   catch(e){status(e.message,true)}
  }
  async function react(button){
