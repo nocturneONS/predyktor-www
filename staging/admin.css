@@ -51,3 +51,73 @@
 .fixture-candidate .pill{white-space:nowrap}
 .fixture-review-card .review-actions{flex-wrap:wrap}
 @media(max-width:700px){.fixture-participants{grid-template-columns:1fr}.fixture-candidate{align-items:flex-start;flex-direction:column}.fixture-review-card .review-actions{justify-content:flex-start}}
+
+
+/* Dynamic search in the compact CSV archive index */
+.archive-manual-search{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(255,255,255,.015)}
+.archive-manual-search>label{margin:0 0 8px}
+.archive-search-results{display:grid;gap:8px;margin-top:8px}
+.archive-search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#0d1828}
+.archive-search-result>div{min-width:0}
+.archive-search-result b{font-size:12px;color:var(--text)}
+.archive-search-result .button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:700px){.archive-search-result{align-items:flex-start;flex-direction:column}.archive-search-result .button{width:100%}}
+
+/* Official match result review */
+.result-review-filters{display:flex;align-items:end;gap:10px;min-width:min(100%,420px)}
+.result-review-filters label{min-width:160px}
+.result-candidate-list{display:grid;gap:8px}
+.result-candidate{display:flex;align-items:flex-start;gap:10px;margin:0!important;padding:12px;border:1px solid var(--line);border-radius:9px;background:#101b2c;cursor:pointer}
+.result-candidate:has(input:checked){border-color:var(--accent);background:#14243a}
+.result-candidate input{width:16px;height:16px;flex:0 0 auto;margin:3px 0 0;accent-color:var(--accent)}
+.result-candidate-main{display:grid;gap:4px;min-width:0}
+.result-candidate-main b{font-size:12px;color:var(--text)}
+.result-candidate-main small{font-size:11px;color:var(--muted)}
+.result-candidate-main strong{font-size:12px;color:#b9d8ff}
+.result-candidate-main a{font-size:11px;color:var(--accent);width:max-content}
+.result-review-card .review-actions{flex-wrap:wrap}
+@media(max-width:700px){.result-review-filters{width:100%;min-width:0;flex-direction:column;align-items:stretch}.result-review-filters label{min-width:0}.result-review-card .review-actions{justify-content:flex-start}}
+
+.provider-alias-mapping{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0 26px}
+.provider-alias-mapping label{display:grid;gap:4px;font-size:10px;color:var(--muted)}
+.provider-alias-mapping select{min-width:0;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:#0d1726;color:var(--text);font:inherit;font-size:11px}
+.result-candidate-pick{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.result-candidate-pick input{width:16px;height:16px;flex:0 0 auto;margin:3px 0 0;accent-color:var(--accent)}
+.remember-provider-aliases{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:11px;color:var(--muted)}
+.remember-provider-aliases input{accent-color:var(--accent)}
+@media(max-width:600px){.provider-alias-mapping{grid-template-columns:1fr;margin-left:0}}
+
+.manual-result-search{display:grid;gap:10px;margin-top:14px;padding:12px;border:1px solid var(--border,#343944);border-radius:9px;background:rgba(255,255,255,.025)}
+.manual-result-search-head{display:grid;gap:4px}.manual-result-search-head small{color:var(--muted,#9299a6);line-height:1.45}
+.manual-result-search-controls{display:flex;gap:8px;align-items:center}.manual-result-search-controls input{flex:1;min-width:0}
+.manual-result-search-results{display:grid;gap:6px}
+.manual-result-match{display:flex;gap:10px;align-items:center;padding:9px;border:1px solid var(--border,#343944);border-radius:7px;cursor:pointer}
+.manual-result-match>span{display:grid;gap:3px;flex:1;min-width:0}.manual-result-match b{font-size:12px;line-height:1.4}.manual-result-match small{color:var(--muted,#9299a6)}
+.manual-result-match a{font-size:11px;white-space:nowrap}
+.manual-result-confirm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end}
+.manual-result-confirm label{display:grid;gap:5px;font-size:11px;color:var(--muted,#9299a6)}
+.manual-result-confirm input,.manual-result-confirm select{width:100%;min-width:0}
+.manual-result-confirm button{grid-column:1/-1}
+@media(max-width:680px){.manual-result-search-controls{flex-direction:column;align-items:stretch}.manual-result-confirm{grid-template-columns:1fr}.manual-result-match{align-items:flex-start;flex-wrap:wrap}.manual-result-match a{margin-left:28px}}
+
+
+/* ML model monitoring */
+.monitoring-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.monitoring-controls label{display:grid;gap:6px;color:var(--muted,#94a3b8);font-size:12px;font-weight:600;min-width:170px}
+.monitoring-status{line-height:1.55}
+.monitoring-status p{margin:8px 0 0;color:var(--muted,#94a3b8)}
+.monitoring-status .pill{margin-right:8px}
+.monitoring-chart-panel{margin-top:16px}
+.monitoring-chart-wrap{position:relative;width:100%;height:340px}
+#model-monitoring-table table{min-width:980px}
+#model-monitoring-table th,#model-monitoring-table td{white-space:nowrap}
+@media(max-width:700px){.monitoring-chart-wrap{height:280px}.monitoring-controls label{flex:1;min-width:135px}}
+
+/* Published tips administration */
+.tip-admin-form{display:grid;gap:14px}
+.tip-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tip-admin-form textarea,.tip-settlement-form input{width:100%;background:#0b1524;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.tip-json{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1524;border:1px solid var(--line);border-radius:8px;padding:12px;color:#b9c9df;font-size:11px}
+.published-tip-card details summary{cursor:pointer;color:#a9bddb;font-size:12px;margin:6px 0}
+.tip-settlement-form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:700px){.tip-admin-grid{grid-template-columns:1fr}}

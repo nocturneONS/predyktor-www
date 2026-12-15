@@ -1,112 +1,55 @@
 "use strict";
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const { spawnSync } = require("node:child_process");
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const {spawnSync}=require("node:child_process");
+const root=path.join(__dirname,"..");
+const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 
-const root = path.join(__dirname, "..");
-const read = file => fs.readFileSync(path.join(root, file), "utf8");
-
-test("clean frontend entrypoint wires the new modules and theme switch", () => {
-  const html = read("index.html");
-  assert.match(html, /id="theme-toggle"/);
-  assert.match(html, /src\/styles\.css/);
-  assert.match(html, /src\/api\.js/);
-  assert.match(html, /src\/app\.js/);
-  assert.match(html, /src\/auth\.js/);
-  assert.match(html, /id="match-list"/);
-  assert.match(html, /id="auth-dialog"/);
+test("published tips dashboard is the public product entrypoint",()=>{
+ const html=read("index.html");
+ for(const token of ['src/dashboard-v2.css','src/auth.js','src/dashboard-v2.js','id="tip-list"','id="tip-filters"','id="auth-dialog"','data-tip-filter="value"','data-tip-filter="dropping_odds"']) assert.ok(html.includes(token),"missing entrypoint token "+token);
+ assert.doesNotMatch(html,/id="match-list"|id="right-coupon"|id="show-leaderboard"/);
+});
+test("dashboard is driven by authenticated published tips, not the general fixtures feed",()=>{
+ const js=read("src/dashboard-v2.js");
+ assert.match(js,/predyktor-user-api\.psz3ola4\.workers\.dev/);
+ assert.match(js,/request\("\/tips\?limit=100/);
+ assert.match(js,/predyktor:auth/);
+ assert.match(js,/publication_snapshot/);
+ assert.match(js,/statistics/);
+ assert.match(js,/\/reaction/);
+ assert.match(js,/method:liked\?"DELETE":"POST"/);
+ assert.doesNotMatch(js,/catalogue|predictions\.json|match-list/);
+});
+test("product navigation exposes only the four approved tip categories",()=>{
+ const html=read("index.html");
+ for(const category of ["all","standard","value","strategic_value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
+ assert.doesNotMatch(html,/Ulubione|Kupon|Ranking użytkowników|Wczoraj|Jutro/);
+});
+test("signup validates and reads the display name field",()=>{
+ const auth=read("src/auth.js");
+ assert.match(auth,/displayName=\$\("auth-display-name"\)\.value\.trim\(\)/);
+ assert.match(auth,/displayName\.length<3/);
+});
+test("dashboard and auth JavaScript pass Node syntax validation",()=>{
+ for(const file of ["src/dashboard-v2.js","src/auth.js"]){
+  const result=spawnSync(process.execPath,["--check",path.join(root,file)],{encoding:"utf8"});
+  assert.equal(result.status,0,file+": "+result.stderr);
+ }
 });
 
-test("light palette uses the approved neutral base and purple accent", () => {
-  const css = read("src/styles.css");
-  assert.match(css, /:root\s*\{[^}]*--bg:#f5f5f7/);
-  assert.match(css, /--panel:#ffffff/);
-  assert.match(css, /--text:#202027/);
-  assert.match(css, /--accent:#7040a5/);
+test("admin published tips workflow is wired to authenticated create, publish and settlement routes",()=>{
+ const html=read("admin.html");
+ const js=read("admin-tips.js");
+ for(const token of ['data-view="published-tips"','id="published-tip-form"','id="published-tip-list"','admin-tips.js']) assert.ok(html.includes(token),"missing admin UI token "+token);
+ for(const token of ["/admin/tips/events","/admin/tips/predictions?event_id=","/admin/tips?status=",'request("/admin/tips",{method:"POST"','"/publish",{method:"POST"','"/settlement",{method:"POST"']) assert.ok(js.includes(token),"missing admin API route "+token);
+ assert.match(js,/crypto\.randomUUID\(\)/);
+ assert.match(js,/function applySourcePrediction/);
+ assert.match(js,/statistics:p\.features\|\|p\.feature_snapshot/);
 });
-
-test("dark palette keeps graphite surfaces and the same purple accent", () => {
-  const css = read("src/styles.css");
-  const dark = css.match(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/);
-  assert.ok(dark, "dark theme token block must exist");
-  assert.match(dark[1], /--bg:#17171c/);
-  assert.match(dark[1], /--panel:#202027/);
-  assert.match(dark[1], /--text:#f2f1f5/);
-  assert.match(dark[1], /--accent:#7040a5/);
-});
-
-test("theme switch applies, labels and persists the selected mode", () => {
-  const app = read("src/app.js");
-  assert.match(app, /function applyTheme\(theme\)/);
-  assert.match(app, /document\.documentElement\.dataset\.theme/);
-  assert.match(app, /localStorage\.setItem\("predyktor-theme"/);
-  assert.match(app, /localStorage\.getItem\("predyktor-theme"\)/);
-  assert.match(app, /themeButton\.onclick/);
-  assert.match(app, /Włącz jasny motyw/);
-  assert.match(app, /Włącz ciemny motyw/);
-});
-
-test("API client reads published snapshots and static model supplements", () => {
-  const api = read("src/api.js");
-  assert.match(api, /\/catalogue/);
-  assert.match(api, /const BASE="https:\/\/predyktor-public-api\.psz3ola4\.workers\.dev\/snapshot\/odds"/);
-  assert.match(api, /get\(BASE\)/);
-  assert.match(api, /predictions\.json/);
-  assert.match(api, /stats\.json/);
-  assert.match(api, /window\.PredyktorAPI=\{load\}/);
-});
-
-test("dashboard renderer supports filtering, details, favorites and coupon actions", () => {
-  const app = read("src/app.js");
-  for (const token of ["day-select", "data-sport", "data-segment", "data-expand", "data-fav", "data-pick", "data-remove"]) {
-    assert.ok(app.includes(token), "missing dashboard interaction: " + token);
-  }
-  assert.match(app, /predyktor-favs/);
-  assert.match(app, /predyktor-coupon/);
-});
-
-test("Supabase auth is connected to the new login, signup and recovery controls", () => {
-  const auth = read("src/auth.js");
-  for (const token of ["createClient", "auth.signUp", "signInWithPassword", "resetPasswordForEmail", "updateUser", "onAuthStateChange", "auth-account-role"]) {
-    assert.ok(auth.includes(token), "missing auth integration: " + token);
-  }
-});
-
-test("all clean frontend JavaScript modules pass Node syntax validation", () => {
-  for (const file of ["src/api.js", "src/app.js", "src/auth.js"]) {
-    const result = spawnSync(process.execPath, ["--check", path.join(root, file)], { encoding: "utf8" });
-    assert.equal(result.status, 0, file + ": " + result.stderr);
-  }
-});
-
-test("match catalogue renders from published snapshots independently of optional model data", () => {
-  const app = read("src/app.js");
-  assert.ok(app.includes("/snapshot/odds/catalogue"));
-  assert.match(app, /const catalogue = await cataloguePromise/);
-  assert.ok(app.includes("state.events = catalogue.events.map"));
-  assert.match(app, /Optional odds enrichment unavailable/);
-  assert.match(app, /Optional predictions unavailable/);
-  assert.match(app, /Optional stats unavailable/);
-  assert.doesNotMatch(app, /window\\.PredyktorAPI\\.load\\(\\)/);
-});
-
-test("dashboard startup binds multi-element selectors and tolerates optional count badges", () => {
-  const app = read("src/app.js");
-  for (const selector of ["[data-tour]", "[data-segment]", "[data-sport]"]) {
-    assert.ok(app.includes('Array.from(document.querySelectorAll("' + selector + '")).forEach'), "missing multi-element binding for " + selector);
-    assert.ok(!app.includes('$("' + selector + '").forEach'), "single-element selector used for " + selector);
-  }
-  assert.match(app, /const matchCount=\$\("#match-count"\);if\(matchCount\)/);
-  assert.match(app, /const couponCount=\$\("#coupon-count"\);if\(couponCount\)/);
-  assert.match(app, /if\(b\.dataset\.sport==="TENNIS"\)\{render\(\)\}/);
-});
-
-
-test("yesterday/today/tomorrow match catalogue hides fixtures without a model prediction", () => {
-  const app = read("src/app.js");
-  const render = app.slice(app.indexOf("function render()"), app.indexOf("const RANKING_NAME_ALIASES"));
-  assert.match(render, /const prediction=predictionFor\(e\);[\s\S]*?if\(!prediction\)return false;/);
-  assert.match(app, /function predictionFor\(event\)\{return state\.predictions\.find\(p=>String\(p\.provider_match_id\)===String\(event\.event_id\)\)\|\|null\}/);
+test("admin published tips script passes Node syntax validation",()=>{
+ const result=spawnSync(process.execPath,["--check",path.join(root,"admin-tips.js")],{encoding:"utf8"});
+ assert.equal(result.status,0,result.stderr);
 });
