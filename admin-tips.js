@@ -146,7 +146,6 @@
  });
  $("published-tips-refresh")?.addEventListener("click",load);
  $("published-tip-status")?.addEventListener("change",load);
- $("tip-event-choice")?.addEventListener("change",e=>{ $("tip-event-id").value=e.target.value; });
  $("tip-event-choice")?.addEventListener("change",e=>{ $("tip-event-id").value=e.target.value;loadPredictions(); });
  $("tip-source-family")?.addEventListener("change",loadPredictions);
  $("tip-prediction-choice")?.addEventListener("change",e=>applySourcePrediction(e.target.value));
