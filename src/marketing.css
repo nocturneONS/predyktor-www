@@ -42,3 +42,17 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:0}
 @media(max-width:600px){
 .site-header{padding:10px 14px;min-height:60px}.site-header .main-nav{display:flex;gap:14px;margin-left:auto}.site-header .header-actions{display:none}.site-header .main-nav a{font-size:11px}.scroll-cue{right:18px;bottom:18px;width:40px;height:40px}.slide-controls{right:18px;bottom:18px;gap:9px}.scroll-cue:hover{background:transparent}
 }
+
+/* Directional arrows and context-aware navigation */
+.scroll-cue span{animation:none!important}
+.scroll-cue.scroll-down span{transform:translateY(-3px) rotate(45deg)!important}
+.scroll-cue.scroll-up span{transform:translateY(3px) rotate(225deg)!important}
+.scroll-full-up span{transform:translateY(3px) rotate(45deg)!important}
+.scroll-full-up span+span{transform:translateY(-1px) rotate(45deg)!important}
+.site-header{transform:none!important;transition:transform .25s ease!important}
+body:not([data-current-slide="start"]) .site-header{transform:translateY(calc(-100% + 13px))!important}
+body:not([data-current-slide="start"]) .site-header:hover,
+body:not([data-current-slide="start"]) .site-header:focus-within{transform:translateY(0)!important}
+@media(max-width:600px){
+.site-header .main-nav{display:flex!important;position:static!important;flex-direction:row!important;padding:0!important;background:transparent!important}
+}
