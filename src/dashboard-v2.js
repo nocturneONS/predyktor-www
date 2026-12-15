@@ -1,7 +1,7 @@
 "use strict";
 (()=> {
  const PROFILE="https://predyktor-user-api.psz3ola4.workers.dev";
- const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],type:"all",query:"",busy:false,entitlements:{}};
+ const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],type:"all",discipline:"all",query:"",busy:false,entitlements:{}};
  const labels={standard:"Typy",value:"Value Bets",strategic_value:"Stats Bets",dropping_odds:"Dropping Odds"};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const fmtDate=v=>{if(!v)return"Termin nieznany";const d=new Date(v);return Number.isNaN(d.getTime())?"Termin nieznany":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)};
@@ -44,12 +44,14 @@
  function render(){
   const list=$("#tip-list");if(!list)return;
   const byType=state.type==="all"?state.items:state.items.filter(t=>t.tip_type===state.type);
+  const sportOf=t=>{const raw=String(t.sport||t.sport_key||t.discipline||t.sport_name||t.category||"tennis").toLowerCase();if(/football|soccer|piłk|pilk/.test(raw))return "football";if(/basket|koszyk/.test(raw))return "basketball";if(/hockey|hokej/.test(raw))return "hockey";if(/cs2|counter.?strike|esport/.test(raw))return "cs2";return "tennis"};
+  const byDiscipline=state.discipline==="all"?byType:byType.filter(t=>sportOf(t)===state.discipline);
   const q=state.query.trim().toLocaleLowerCase("pl");
-  const filtered=q?byType.filter(t=>[t.player_a,t.player_b,t.tournament_name,t.competition_label,t.market_key,t.selection_key].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))):byType;
+  const filtered=q?byDiscipline.filter(t=>[t.player_a,t.player_b,t.tournament_name,t.competition_label,t.market_key,t.selection_key].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))):byDiscipline;
   list.innerHTML=filtered.length?filtered.map(card).join(""):'<div class="empty-state">Brak opublikowanych typów w tej kategorii.</div>';
   $("#feed-count").textContent=String(filtered.length);
   const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
-  $("#feed-title").textContent=state.type==="all"?"Najnowsze typy":labels[state.type];
+  $("#feed-title").textContent=state.discipline!=="all"?({football:"Piłka nożna",tennis:"Tenis",basketball:"Koszykówka",hockey:"Hokej",cs2:"CS2"}[state.discipline]||"Najnowsze typy"):state.type==="all"?"Najnowsze typy":labels[state.type];
   $("#feed-subtitle").textContent=state.user?"Opublikowane typy dostępne na Twoim koncie":"Zaloguj się, aby zobaczyć typy i uprawnienia konta.";
  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
@@ -83,6 +85,7 @@
  }));
 
  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}render();status("")}));
+ $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-discipline]");if(!b)return;state.discipline=b.dataset.discipline;document.querySelectorAll("[data-discipline]").forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});render();status("")});
  $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});
  $("#tip-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(b)react(b)});
  $("#refresh-tips")?.addEventListener("click",load);
