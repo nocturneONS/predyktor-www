@@ -32,11 +32,14 @@ jobs:
           import re
 
           index = Path("index.html").read_text()
+          dashboard_index = Path("platforma/index.html").read_text()
           dashboard = Path("src/dashboard-v2.js").read_text()
           auth = Path("src/auth.js").read_text()
 
           for token in ('src/dashboard-v2.css', 'src/dashboard-v2.js', 'src/auth.js', 'id="tip-list"', 'id="auth-dialog"', 'data-tip-filter="value"'):
-              assert token in index, f"Missing dashboard wiring: {token}"
+              assert token in dashboard_index, f"Missing dashboard wiring: {token}"
+          assert 'Pulpit' in index and 'Społeczność' in index, 'Marketing homepage sections are missing'
+          assert 'src/marketing.css' in index and 'platforma/?auth=signup' in index
 
           assert "predyktor-user-api.psz3ola4.workers.dev" in dashboard
           assert 'request("/tips?limit=100' in dashboard
@@ -45,6 +48,6 @@ jobs:
           assert "signInWithPassword" in auth
           assert "auth.signUp" in auth
           assert "resetPasswordForEmail" in auth
-          assert "favorites" not in index.lower()
+          assert "favorites" not in dashboard_index.lower()
           print("Published tips dashboard wiring verified.")
           PY

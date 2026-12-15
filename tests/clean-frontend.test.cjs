@@ -7,8 +7,15 @@ const {spawnSync}=require("node:child_process");
 const root=path.join(__dirname,"..");
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 
-test("published tips dashboard is the public product entrypoint",()=>{
- const html=read("index.html");
+test("marketing homepage is the public product entrypoint",()=>{
+ const landing=read("index.html");
+ assert.match(landing,/Nie obstawiaj/);
+ assert.match(landing,/Pulpit/);
+ assert.match(landing,/Społeczność/);
+ assert.ok(landing.includes("platforma/?auth=signup"));
+});
+test("published tips dashboard is preserved under the platforma route",()=>{
+ const html=read("platforma/index.html");
  for(const token of ['src/dashboard-v2.css','src/auth.js','src/dashboard-v2.js','id="tip-list"','id="tip-filters"','id="auth-dialog"','data-tip-filter="value"','data-tip-filter="dropping_odds"']) assert.ok(html.includes(token),"missing entrypoint token "+token);
  assert.doesNotMatch(html,/id="match-list"|id="right-coupon"|id="show-leaderboard"/);
 });
@@ -24,7 +31,7 @@ test("dashboard is driven by authenticated published tips, not the general fixtu
  assert.doesNotMatch(js,/catalogue|predictions\.json|match-list/);
 });
 test("product navigation exposes only the four approved tip categories",()=>{
- const html=read("index.html");
+ const html=read("platforma/index.html");
  for(const category of ["all","standard","value","strategic_value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
  assert.doesNotMatch(html,/Ulubione|Kupon|Ranking użytkowników|Wczoraj|Jutro/);
 });
