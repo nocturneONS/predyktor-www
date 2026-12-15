@@ -1,6 +1,6 @@
 "use strict";
 (()=>{const SUPABASE_URL="https://aruivojpzsotaenoppti.supabase.co",KEY="sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq",PROFILE="https://predyktor-user-api.psz3ola4.workers.dev";
-const $=id=>document.getElementById(id),client=window.supabase?.createClient?.(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+const $=id=>document.getElementById(id),client=window.supabase?.createClient?.(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
 const dialog=$("auth-dialog"),open=$("auth-open-button"),form=$("auth-form");if(!client||!dialog||!open||!form){console.error("Supabase Auth initialization failed");return}
 let mode="login",user=null,seq=0;
 const msg=(s,error=false)=>{$("auth-message").textContent=s;$("auth-message").style.color=error?"#ff9aa9":"#d2f51d"};
