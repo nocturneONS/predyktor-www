@@ -39,3 +39,15 @@ test("dashboard and auth JavaScript pass Node syntax validation",()=>{
   assert.equal(result.status,0,file+": "+result.stderr);
  }
 });
+
+test("admin published tips workflow is wired to authenticated create, publish and settlement routes",()=>{
+ const html=read("admin.html");
+ const js=read("admin-tips.js");
+ for(const token of ['data-view="published-tips"','id="published-tip-form"','id="published-tip-list"','admin-tips.js']) assert.ok(html.includes(token),"missing admin UI token "+token);
+ for(const token of ['/admin/tips?status=','/admin/tips",{method:"POST"','/publish',{method:"POST"','/settlement',{method:"POST"']) assert.ok(js.includes(token),"missing admin API route "+token);
+ assert.match(js,/crypto\.randomUUID\(\)/);
+});
+test("admin published tips script passes Node syntax validation",()=>{
+ const result=spawnSync(process.execPath,["--check",path.join(root,"admin-tips.js")],{encoding:"utf8"});
+ assert.equal(result.status,0,result.stderr);
+});
