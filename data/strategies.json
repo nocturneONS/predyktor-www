@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T12:02:24.734992+00:00",
+  "generated_at": "2026-12-15T00:03:13.941033+00:00",
   "strategies": [
     "zeus"
   ],
@@ -786,13 +786,118 @@
         "selectionSide": "A",
         "updatedAt": "2026-12-14T08:47:17.883324+00:00"
       }
+    },
+    "245": {
+      "zeus": {
+        "odds": 1.58,
+        "oddsSource": "betfan",
+        "selection": "Hong Seongchan WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:57:03.797933+00:00"
+      }
+    },
+    "246": {
+      "zeus_score": {
+        "odds": 2.02,
+        "oddsSource": "betclic",
+        "selection": "Demin Yaroslav 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:58:23.577702+00:00"
+      },
+      "zeus": {
+        "odds": 1.43,
+        "oddsSource": "superbet",
+        "selection": "Demin Yaroslav WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:55:43.444870+00:00"
+      }
+    },
+    "249": {
+      "zeus_score": {
+        "odds": 2.02,
+        "oddsSource": "betclic",
+        "selection": "Kravchenko Georgii 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:58:32.887517+00:00"
+      },
+      "zeus": {
+        "odds": 1.45,
+        "oddsSource": "lvbet",
+        "selection": "Kravchenko Georgii WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:55:17.789739+00:00"
+      }
+    },
+    "250": {
+      "zeus_score": {
+        "odds": 1.6,
+        "oddsSource": "betclic",
+        "selection": "Gabriel Debru 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:58:37.626370+00:00"
+      },
+      "zeus": {
+        "odds": 1.22,
+        "oddsSource": "betfan",
+        "selection": "Gabriel Debru WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:57:33.715319+00:00"
+      }
+    },
+    "252": {
+      "zeus_score": {
+        "odds": 2.37,
+        "oddsSource": "betclic",
+        "selection": "Makk Peter 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:58:37.730887+00:00"
+      },
+      "zeus": {
+        "odds": 1.62,
+        "oddsSource": "betfan",
+        "selection": "Makk Peter WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:57:34.641051+00:00"
+      }
+    },
+    "253": {
+      "zeus_score": {
+        "odds": 2.4,
+        "oddsSource": "betclic",
+        "selection": "Oliver Bonding 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:58:56.372672+00:00"
+      },
+      "zeus": {
+        "odds": 1.65,
+        "oddsSource": "lvbet",
+        "selection": "Oliver Bonding WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:55:25.917853+00:00"
+      }
+    },
+    "254": {
+      "zeus_score": {
+        "odds": 2.08,
+        "oddsSource": "betclic",
+        "selection": "Hugo Grenier 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:58:56.246813+00:00"
+      },
+      "zeus": {
+        "odds": 1.5,
+        "oddsSource": "lvbet",
+        "selection": "Hugo Grenier WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:55:25.217662+00:00"
+      }
     }
   },
   "processing": {
-    "eligible": 12,
+    "eligible": 14,
     "waiting": 0,
-    "published": 0,
-    "winner_picks": 0,
-    "score_picks": 0
+    "published": 7,
+    "winner_picks": 7,
+    "score_picks": 6
   }
 }
