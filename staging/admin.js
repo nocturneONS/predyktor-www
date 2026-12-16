@@ -513,7 +513,7 @@
   let archiveIndexPromise=null;
   async function getArchiveSearchIndex(){
     if(!archiveIndexPromise){
-      archiveIndexPromise=fetch("./data/archive-player-index.json?v=20261216-01",{cache:"force-cache"})
+      archiveIndexPromise=fetch("./data/archive-player-index.json?v=20261216-02",{cache:"force-cache"})
         .then(async response=>{
           if(!response.ok)throw new Error("Nie udało się pobrać indeksu archiwum ("+response.status+").");
           const payload=await response.json();
