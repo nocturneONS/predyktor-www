@@ -1,10 +1,13 @@
 "use strict";
 (()=> {
  const PROFILE="https://predyktor-user-api.psz3ola4.workers.dev";
- const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],droppingItems:[],type:"all",discipline:"all",query:"",busy:false,entitlements:{}};
+ const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],droppingItems:[],type:"all",discipline:"all",todayOnly:false,query:"",busy:false,entitlements:{}};
  const labels={standard:"Typy",value:"Value Bets",strategic_value:"Stats Bets",dropping_odds:"Dropping Odds"};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const fmtDate=v=>{if(!v)return"Termin nieznany";const d=new Date(v);return Number.isNaN(d.getTime())?"Termin nieznany":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)};
+ const dateKey=v=>{if(!v)return"";const d=new Date(v);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"}).format(d)};
+ const isToday=v=>!!dateKey(v)&&dateKey(v)===dateKey(new Date());
+ const itemDate=t=>t.event_start||t.kickoff_utc||t.kickoffUtc||t.match_start||t.scheduled_at||t.starts_at||t.event?.start_time||t.match?.kickoffUtc||t.publication_snapshot?.event_start||t.publication_snapshot?.match?.kickoffUtc||null;
  const fmtOdd=v=>{const n=Number(v);return Number.isFinite(n)&&n>1?n.toFixed(2):"—"};
  const flag=v=>{const code=String(v||"").trim().toUpperCase();return /^[A-Z]{2}$/.test(code)?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):""};
  const playerCountry=(t,side,snap)=>t["player_"+side+"_country"]||t["player_"+side+"_nationality"]||snap["player_"+side+"_country"]||snap["player_"+side+"_nationality"]||"";
@@ -53,7 +56,7 @@
   const logo=name=>{
    const key=String(name||"").toLowerCase().replace(/^efortuna$/,"fortuna");
    const label=names[key]||String(name||"").toUpperCase();
-   return '<span class="dropping-book-logo"><img src="/assets/'+esc(key)+'.webp" alt="" onerror="this.remove()"><b>'+esc(label)+'</b></span>';
+   return '<span class="dropping-book-logo"><img src="/assets/'+esc(key)+'.webp" alt="'+esc(label)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline\'"><b>'+esc(label)+'</b></span>';
   };
   const quotes=drops.flatMap(d=>(d.bookmakers||[]).map(q=>({market:d.market,selection:d.selection,...q})))
    .filter(q=>String(q.provider||"").toLowerCase()!==String(best.provider||"").toLowerCase());
@@ -69,12 +72,13 @@
  }
  function render(){
   const list=$("#tip-list");if(!list)return;
-  if(state.type==="dropping_odds"){const q=state.query.trim().toLocaleLowerCase("pl");const rows=state.droppingItems.filter(e=>(state.discipline==="all"||state.discipline==="tennis")&&(!q||[e.home_player,e.away_player,e.tournament_name].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))));list.innerHTML=rows.length?rows.map(renderDroppingCard).join(""):'<div class="empty-state">Brak meczów ze spadkiem kursów spełniającym kryteria.</div>';const n=$("#feed-count");if(n)n.textContent=String(rows.length);const r=$("#rail-tip-count");if(r)r.textContent=String(rows.length);const title=$("#feed-title");if(title)title.textContent="Dropping Odds";const sub=$("#feed-subtitle");if(sub)sub.textContent="Mecze z potwierdzonym spadkiem kursu u minimum 3 bukmacherów.";document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter==="dropping_odds"));return}
+  if(state.type==="dropping_odds"){const q=state.query.trim().toLocaleLowerCase("pl");const rows=state.droppingItems.filter(e=>(state.discipline==="all"||state.discipline==="tennis")&&(!state.todayOnly||isToday(e.event_start))&&(!q||[e.home_player,e.away_player,e.tournament_name].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))));list.innerHTML=rows.length?rows.map(renderDroppingCard).join(""):'<div class="empty-state">Brak meczów ze spadkiem kursów spełniającym kryteria.</div>';const n=$("#feed-count");if(n)n.textContent=String(rows.length);const r=$("#rail-tip-count");if(r)r.textContent=String(rows.length);const title=$("#feed-title");if(title)title.textContent="Dropping Odds";const sub=$("#feed-subtitle");if(sub)sub.textContent="Mecze z potwierdzonym spadkiem kursu u minimum 3 bukmacherów.";document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter==="dropping_odds"));return}
   const byType=state.type==="all"?state.items:state.items.filter(t=>t.tip_type===state.type);
   const sportOf=t=>{const raw=String(t.sport||t.sport_key||t.discipline||t.sport_name||t.category||"tennis").toLowerCase();if(/football|soccer|piłk|pilk/.test(raw))return "football";if(/basket|koszyk/.test(raw))return "basketball";if(/hockey|hokej/.test(raw))return "hockey";if(/cs2|counter.?strike|esport/.test(raw))return "cs2";return "tennis"};
   const byDiscipline=state.discipline==="all"?byType:byType.filter(t=>sportOf(t)===state.discipline);
+  const byDate=state.todayOnly?byDiscipline.filter(t=>isToday(itemDate(t))):byDiscipline;
   const q=state.query.trim().toLocaleLowerCase("pl");
-  const filtered=q?byDiscipline.filter(t=>[t.player_a,t.player_b,t.tournament_name,t.competition_label,t.market_key,t.selection_key].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))):byDiscipline;
+  const filtered=q?byDate.filter(t=>[t.player_a,t.player_b,t.tournament_name,t.competition_label,t.market_key,t.selection_key].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))):byDate;
   list.innerHTML=filtered.length?filtered.map(card).join(""):'<div class="empty-state">Brak opublikowanych typów w tej kategorii.</div>';
   const feedCount=$("#feed-count");if(feedCount)feedCount.textContent=String(filtered.length);
   const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
@@ -135,6 +139,7 @@
 
  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("")}));
  $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-discipline]");if(!b)return;state.discipline=b.dataset.discipline;document.querySelectorAll("[data-discipline]").forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});render();status("")});
+  $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-today-filter]");if(!b)return;state.todayOnly=!state.todayOnly;b.classList.toggle("active",state.todayOnly);b.setAttribute("aria-pressed",String(state.todayOnly));render();status("")});
  $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});
  $("#tip-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(b)react(b)});
  $("#refresh-tips")?.addEventListener("click",load);
