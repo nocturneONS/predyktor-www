@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T00:04:05.835713+00:00",
+  "generated_at": "2026-12-16T12:02:52.141820+00:00",
   "strategies": [
     "zeus"
   ],
@@ -1550,7 +1550,7 @@
         "tournament": "Blumenau Challenger",
         "kickoffUtc": "2026-12-15T20:30:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "unresolved",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1577,7 +1577,7 @@
         "tournament": "Blumenau Challenger",
         "kickoffUtc": "2026-12-15T21:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "unresolved",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1604,7 +1604,7 @@
         "tournament": "La Paz 2 Challenger",
         "kickoffUtc": "2026-12-15T21:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "settled",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1631,7 +1631,7 @@
         "tournament": "Nonthaburi 4 Challenger",
         "kickoffUtc": "2026-12-16T03:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "settled",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1756,13 +1756,60 @@
         "selectionSide": "A",
         "updatedAt": "2026-12-15T20:53:47.440994+00:00"
       }
+    },
+    "283": {
+      "match": {
+        "predictionId": 283,
+        "playerA": "Greet Minnen",
+        "playerB": "Maria Timofeeva",
+        "tour": "WTA",
+        "tournament": "Limoges WTA Challenger",
+        "kickoffUtc": "2026-12-16T18:00:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
+      "zeus_score": {
+        "odds": 2.2,
+        "oddsSource": "betclic",
+        "selection": "Greet Minnen 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-16T08:46:22.156642+00:00"
+      },
+      "zeus": {
+        "odds": 1.7,
+        "oddsSource": "superbet",
+        "selection": "Greet Minnen WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-16T08:44:01.610226+00:00"
+      }
+    },
+    "288": {
+      "match": {
+        "predictionId": 288,
+        "playerA": "Alex Hernandez",
+        "playerB": "Juan Sebastian Osorio",
+        "tour": "CHALLENGER",
+        "tournament": "Challenger",
+        "kickoffUtc": "2026-12-17T16:00:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
+      "zeus": {
+        "odds": 1.5,
+        "oddsSource": "sts",
+        "selection": "Alex Hernandez WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-16T08:42:30.186345+00:00"
+      }
     }
   },
   "processing": {
     "eligible": 5,
     "waiting": 0,
-    "published": 3,
-    "winner_picks": 3,
-    "score_picks": 3
+    "published": 2,
+    "winner_picks": 2,
+    "score_picks": 1
   }
 }
