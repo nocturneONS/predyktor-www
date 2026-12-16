@@ -24,10 +24,11 @@ test("staging admin cannot publish snapshots to the public production site", () 
   assert.match(js, /await api\("\/admin\/snapshot\/publish"/);
 });
 
-test("staging admin keeps production Supabase authentication but labels the data plane as staging", () => {
+test("staging admin uses its dedicated Supabase Auth project", () => {
   const html = read("staging/admin.html");
   const js = read("staging/admin.js");
-  assert.match(js, /aruivojpzsotaenoppti\.supabase\.co/);
+  assert.match(js, /ywuhdfisrrhpepxweggt\.supabase\.co/);
+  assert.doesNotMatch(js, /aruivojpzsotaenoppti\.supabase\.co/);
   assert.match(html, /testowej bazie Neon/);
   assert.match(html, /href="\.\.\/"/);
 });
