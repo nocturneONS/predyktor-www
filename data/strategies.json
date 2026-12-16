@@ -1,17 +1,10 @@
 {
-  "generated_at": "2026-12-15T12:03:15.573985+00:00",
+  "generated_at": "2026-12-16T00:04:05.835713+00:00",
   "strategies": [
     "zeus"
   ],
   "allocations": {
     "102": {
-      "zeus": {
-        "odds": 1.42,
-        "oddsSource": "betfan",
-        "selection": "Hong Seongchan WIN",
-        "selectionSide": "A",
-        "updatedAt": "2026-12-08T20:56:17.964976+00:00"
-      },
       "match": {
         "predictionId": 102,
         "playerA": "Hong Seongchan",
@@ -22,9 +15,27 @@
         "surface": null,
         "status": "settled",
         "bestOf": 3
+      },
+      "zeus": {
+        "odds": 1.42,
+        "oddsSource": "betfan",
+        "selection": "Hong Seongchan WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-08T20:56:17.964976+00:00"
       }
     },
     "103": {
+      "match": {
+        "predictionId": 103,
+        "playerA": "Borisiouk Martin",
+        "playerB": "Obradovic Dusan",
+        "tour": "CHALLENGER",
+        "tournament": "Trnava 2 Challenger",
+        "kickoffUtc": "2026-12-09T10:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.78,
         "oddsSource": "betclic",
@@ -38,20 +49,20 @@
         "selection": "Borisiouk Martin WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-08T20:57:00.610638+00:00"
-      },
-      "match": {
-        "predictionId": 103,
-        "playerA": "Borisiouk Martin",
-        "playerB": "Obradovic Dusan",
-        "tour": "CHALLENGER",
-        "tournament": "Trnava 2 Challenger",
-        "kickoffUtc": "2026-12-09T10:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "109": {
+      "match": {
+        "predictionId": 109,
+        "playerA": "Paldanius Oskari",
+        "playerB": "Siniakov Daniel",
+        "tour": "CHALLENGER",
+        "tournament": "Trnava 2 Challenger",
+        "kickoffUtc": "2026-12-09T12:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.85,
         "oddsSource": "betclic",
@@ -65,20 +76,20 @@
         "selection": "Paldanius Oskari WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-08T20:57:04.136621+00:00"
-      },
-      "match": {
-        "predictionId": 109,
-        "playerA": "Paldanius Oskari",
-        "playerB": "Siniakov Daniel",
-        "tour": "CHALLENGER",
-        "tournament": "Trnava 2 Challenger",
-        "kickoffUtc": "2026-12-09T12:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "115": {
+      "match": {
+        "predictionId": 115,
+        "playerA": "Ivanov Ivan",
+        "playerB": "Makk Peter",
+        "tour": "CHALLENGER",
+        "tournament": "Trnava 2 Challenger",
+        "kickoffUtc": "2026-12-09T14:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.8,
         "oddsSource": "betclic",
@@ -92,20 +103,20 @@
         "selection": "Ivanov Ivan WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-08T20:54:45.232347+00:00"
-      },
-      "match": {
-        "predictionId": 115,
-        "playerA": "Ivanov Ivan",
-        "playerB": "Makk Peter",
-        "tour": "CHALLENGER",
-        "tournament": "Trnava 2 Challenger",
-        "kickoffUtc": "2026-12-09T14:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "117": {
+      "match": {
+        "predictionId": 117,
+        "playerA": "Lucas Andrade da Silva",
+        "playerB": "Matteo Covato",
+        "tour": "CHALLENGER",
+        "tournament": "La Paz Challenger",
+        "kickoffUtc": "2026-12-09T16:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.33,
         "oddsSource": "betclic",
@@ -119,20 +130,20 @@
         "selection": "Lucas Andrade da Silva WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-08T20:55:47.042492+00:00"
-      },
-      "match": {
-        "predictionId": 117,
-        "playerA": "Lucas Andrade da Silva",
-        "playerB": "Matteo Covato",
-        "tour": "CHALLENGER",
-        "tournament": "La Paz Challenger",
-        "kickoffUtc": "2026-12-09T16:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "122": {
+      "match": {
+        "predictionId": 122,
+        "playerA": "Cui Jie",
+        "playerB": "Honda Naoya",
+        "tour": "CHALLENGER",
+        "tournament": "Nonthaburi 3 Challenger",
+        "kickoffUtc": "2026-12-10T03:30:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.96,
         "oddsSource": "betclic",
@@ -146,20 +157,20 @@
         "selection": "Cui Jie WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-08T20:56:28.966436+00:00"
-      },
-      "match": {
-        "predictionId": 122,
-        "playerA": "Cui Jie",
-        "playerB": "Honda Naoya",
-        "tour": "CHALLENGER",
-        "tournament": "Nonthaburi 3 Challenger",
-        "kickoffUtc": "2026-12-10T03:30:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "123": {
+      "match": {
+        "predictionId": 123,
+        "playerA": "Cazaux Arthur",
+        "playerB": "Marrero Curbelo Ivan",
+        "tour": "CHALLENGER",
+        "tournament": "Copenhagen Challenger",
+        "kickoffUtc": "2026-12-10T10:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.2,
         "oddsSource": "betclic",
@@ -173,20 +184,20 @@
         "selection": "Cazaux Arthur WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-08T20:56:49.446271+00:00"
-      },
+      }
+    },
+    "124": {
       "match": {
-        "predictionId": 123,
-        "playerA": "Cazaux Arthur",
-        "playerB": "Marrero Curbelo Ivan",
+        "predictionId": 124,
+        "playerA": "Aidan McHugh",
+        "playerB": "Lorenzo Rottoli",
         "tour": "CHALLENGER",
-        "tournament": "Copenhagen Challenger",
+        "tournament": "Trnava 2 Challenger",
         "kickoffUtc": "2026-12-10T10:00:00+00:00",
         "surface": null,
         "status": "settled",
         "bestOf": 3
-      }
-    },
-    "124": {
+      },
       "zeus_score": {
         "odds": 1.9,
         "oddsSource": "betclic",
@@ -200,20 +211,20 @@
         "selection": "Aidan McHugh WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-08T20:57:06.386279+00:00"
-      },
+      }
+    },
+    "125": {
       "match": {
-        "predictionId": 124,
-        "playerA": "Aidan McHugh",
-        "playerB": "Lorenzo Rottoli",
+        "predictionId": 125,
+        "playerA": "Duje Ajdukovic",
+        "playerB": "Aziz Ouakaa",
         "tour": "CHALLENGER",
-        "tournament": "Trnava 2 Challenger",
+        "tournament": "Monastir 3 Challenger",
         "kickoffUtc": "2026-12-10T10:00:00+00:00",
         "surface": null,
         "status": "settled",
         "bestOf": 3
-      }
-    },
-    "125": {
+      },
       "zeus_score": {
         "odds": 1.72,
         "oddsSource": "betclic",
@@ -227,20 +238,20 @@
         "selection": "Duje Ajdukovic WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-08T20:56:38.016533+00:00"
-      },
+      }
+    },
+    "126": {
       "match": {
-        "predictionId": 125,
-        "playerA": "Duje Ajdukovic",
-        "playerB": "Aziz Ouakaa",
+        "predictionId": 126,
+        "playerA": "Bennani Karim",
+        "playerB": "Carboni Lorenzo",
         "tour": "CHALLENGER",
         "tournament": "Monastir 3 Challenger",
         "kickoffUtc": "2026-12-10T10:00:00+00:00",
         "surface": null,
         "status": "settled",
         "bestOf": 3
-      }
-    },
-    "126": {
+      },
       "zeus_score": {
         "odds": 2.2,
         "oddsSource": "betclic",
@@ -254,20 +265,20 @@
         "selection": "Carboni Lorenzo WIN",
         "selectionSide": "B",
         "updatedAt": "2026-12-08T20:56:36.572514+00:00"
-      },
-      "match": {
-        "predictionId": 126,
-        "playerA": "Bennani Karim",
-        "playerB": "Carboni Lorenzo",
-        "tour": "CHALLENGER",
-        "tournament": "Monastir 3 Challenger",
-        "kickoffUtc": "2026-12-10T10:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "128": {
+      "match": {
+        "predictionId": 128,
+        "playerA": "Agamenone Franco",
+        "playerB": "Juan Sebastian Osorio",
+        "tour": "CHALLENGER",
+        "tournament": "La Paz Challenger",
+        "kickoffUtc": "2026-12-09T16:05:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.62,
         "oddsSource": "betclic",
@@ -281,20 +292,20 @@
         "selection": "Agamenone Franco WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-09T08:45:01.237123+00:00"
-      },
-      "match": {
-        "predictionId": 128,
-        "playerA": "Agamenone Franco",
-        "playerB": "Juan Sebastian Osorio",
-        "tour": "CHALLENGER",
-        "tournament": "La Paz Challenger",
-        "kickoffUtc": "2026-12-09T16:05:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "130": {
+      "match": {
+        "predictionId": 130,
+        "playerA": "Storck Franca Leonardo",
+        "playerB": "Nicolas Zanellato",
+        "tour": "CHALLENGER",
+        "tournament": "Rio de Janeiro Challenger",
+        "kickoffUtc": "2026-12-09T18:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.75,
         "oddsSource": "betclic",
@@ -308,20 +319,20 @@
         "selection": "Storck Franca Leonardo WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-09T08:45:30.865395+00:00"
-      },
-      "match": {
-        "predictionId": 130,
-        "playerA": "Storck Franca Leonardo",
-        "playerB": "Nicolas Zanellato",
-        "tour": "CHALLENGER",
-        "tournament": "Rio de Janeiro Challenger",
-        "kickoffUtc": "2026-12-09T18:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "131": {
+      "match": {
+        "predictionId": 131,
+        "playerA": "August Holmgren",
+        "playerB": "Johannus Monday",
+        "tour": "CHALLENGER",
+        "tournament": "Copenhagen Challenger",
+        "kickoffUtc": "2026-12-10T10:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 3.3,
         "oddsSource": "betclic",
@@ -335,20 +346,20 @@
         "selection": "Johannus Monday WIN",
         "selectionSide": "B",
         "updatedAt": "2026-12-09T08:42:57.036800+00:00"
-      },
+      }
+    },
+    "133": {
       "match": {
-        "predictionId": 131,
-        "playerA": "August Holmgren",
-        "playerB": "Johannus Monday",
+        "predictionId": 133,
+        "playerA": "Roberto Carballes Baena",
+        "playerB": "Martin Manzano Juan Cruz",
         "tour": "CHALLENGER",
-        "tournament": "Copenhagen Challenger",
+        "tournament": "Monastir 3 Challenger",
         "kickoffUtc": "2026-12-10T10:00:00+00:00",
         "surface": null,
         "status": "settled",
         "bestOf": 3
-      }
-    },
-    "133": {
+      },
       "zeus_score": {
         "odds": 1.91,
         "oddsSource": "betclic",
@@ -362,27 +373,9 @@
         "selection": "Roberto Carballes Baena WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-09T08:42:56.672922+00:00"
-      },
-      "match": {
-        "predictionId": 133,
-        "playerA": "Roberto Carballes Baena",
-        "playerB": "Martin Manzano Juan Cruz",
-        "tour": "CHALLENGER",
-        "tournament": "Monastir 3 Challenger",
-        "kickoffUtc": "2026-12-10T10:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "135": {
-      "zeus": {
-        "odds": 1.18,
-        "oddsSource": "superbet",
-        "selection": "Javier Barranco Cosano WIN",
-        "selectionSide": "A",
-        "updatedAt": "2026-12-10T00:10:17.214697+00:00"
-      },
       "match": {
         "predictionId": 135,
         "playerA": "Javier Barranco Cosano",
@@ -393,9 +386,27 @@
         "surface": null,
         "status": "settled",
         "bestOf": 3
+      },
+      "zeus": {
+        "odds": 1.18,
+        "oddsSource": "superbet",
+        "selection": "Javier Barranco Cosano WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-10T00:10:17.214697+00:00"
       }
     },
     "137": {
+      "match": {
+        "predictionId": 137,
+        "playerA": "Ambrogi Luciano Emanuel",
+        "playerB": "Chopra Keshav",
+        "tour": "CHALLENGER",
+        "tournament": "La Paz Challenger",
+        "kickoffUtc": "2026-12-10T16:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.57,
         "oddsSource": "betclic",
@@ -409,20 +420,20 @@
         "selection": "Ambrogi Luciano Emanuel WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-09T08:45:12.112087+00:00"
-      },
-      "match": {
-        "predictionId": 137,
-        "playerA": "Ambrogi Luciano Emanuel",
-        "playerB": "Chopra Keshav",
-        "tour": "CHALLENGER",
-        "tournament": "La Paz Challenger",
-        "kickoffUtc": "2026-12-10T16:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "141": {
+      "match": {
+        "predictionId": 141,
+        "playerA": "Lukas Pokorny",
+        "playerB": "Dominik Recek",
+        "tour": "CHALLENGER",
+        "tournament": "Trnava 2 Challenger",
+        "kickoffUtc": "2026-12-10T12:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.86,
         "oddsSource": "betclic",
@@ -436,27 +447,9 @@
         "selection": "Lukas Pokorny WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-10T00:11:36.617226+00:00"
-      },
-      "match": {
-        "predictionId": 141,
-        "playerA": "Lukas Pokorny",
-        "playerB": "Dominik Recek",
-        "tour": "CHALLENGER",
-        "tournament": "Trnava 2 Challenger",
-        "kickoffUtc": "2026-12-10T12:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "144": {
-      "zeus": {
-        "odds": 1.95,
-        "oddsSource": "lvbet",
-        "selection": "Kouame Moise WIN",
-        "selectionSide": "B",
-        "updatedAt": "2026-12-10T08:43:48.396690+00:00"
-      },
       "match": {
         "predictionId": 144,
         "playerA": "Kumstat Jan",
@@ -467,9 +460,27 @@
         "surface": null,
         "status": "settled",
         "bestOf": 3
+      },
+      "zeus": {
+        "odds": 1.95,
+        "oddsSource": "lvbet",
+        "selection": "Kouame Moise WIN",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-10T08:43:48.396690+00:00"
       }
     },
     "147": {
+      "match": {
+        "predictionId": 147,
+        "playerA": "Dellavedova Matthew",
+        "playerB": "Milić Ognjen",
+        "tour": "CHALLENGER",
+        "tournament": "Nonthaburi 3 Challenger",
+        "kickoffUtc": "2026-12-11T04:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 3.25,
         "oddsSource": "betclic",
@@ -483,20 +494,20 @@
         "selection": "Dellavedova Matthew WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-10T00:10:03.739778+00:00"
-      },
+      }
+    },
+    "148": {
       "match": {
-        "predictionId": 147,
-        "playerA": "Dellavedova Matthew",
-        "playerB": "Milić Ognjen",
+        "predictionId": 148,
+        "playerA": "Jones Maximus",
+        "playerB": "Uchiyama Yasutaka",
         "tour": "CHALLENGER",
         "tournament": "Nonthaburi 3 Challenger",
         "kickoffUtc": "2026-12-11T04:00:00+00:00",
         "surface": null,
-        "status": "settled",
+        "status": "void",
         "bestOf": 3
-      }
-    },
-    "148": {
+      },
       "zeus_score": {
         "odds": 2.55,
         "oddsSource": "betclic",
@@ -510,20 +521,20 @@
         "selection": "Jones Maximus WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-10T00:10:04.007820+00:00"
-      },
-      "match": {
-        "predictionId": 148,
-        "playerA": "Jones Maximus",
-        "playerB": "Uchiyama Yasutaka",
-        "tour": "CHALLENGER",
-        "tournament": "Nonthaburi 3 Challenger",
-        "kickoffUtc": "2026-12-11T04:00:00+00:00",
-        "surface": null,
-        "status": "void",
-        "bestOf": 3
       }
     },
     "151": {
+      "match": {
+        "predictionId": 151,
+        "playerA": "Karol Milos",
+        "playerB": "Paldanius Oskari",
+        "tour": "CHALLENGER",
+        "tournament": "Trnava 2 Challenger",
+        "kickoffUtc": "2026-12-11T10:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.3,
         "oddsSource": "betclic",
@@ -537,20 +548,20 @@
         "selection": "Karol Milos WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-10T08:42:43.700054+00:00"
-      },
+      }
+    },
+    "152": {
       "match": {
-        "predictionId": 151,
-        "playerA": "Karol Milos",
-        "playerB": "Paldanius Oskari",
+        "predictionId": 152,
+        "playerA": "Brunclik Petr",
+        "playerB": "Ivanov Ivan",
         "tour": "CHALLENGER",
         "tournament": "Trnava 2 Challenger",
         "kickoffUtc": "2026-12-11T10:00:00+00:00",
         "surface": null,
         "status": "settled",
         "bestOf": 3
-      }
-    },
-    "152": {
+      },
       "zeus_score": {
         "odds": 2.85,
         "oddsSource": "betclic",
@@ -564,20 +575,20 @@
         "selection": "Brunclik Petr WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-10T08:44:22.569367+00:00"
-      },
-      "match": {
-        "predictionId": 152,
-        "playerA": "Brunclik Petr",
-        "playerB": "Ivanov Ivan",
-        "tour": "CHALLENGER",
-        "tournament": "Trnava 2 Challenger",
-        "kickoffUtc": "2026-12-11T10:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "155": {
+      "match": {
+        "predictionId": 155,
+        "playerA": "Lorenzo Joaquin Rodriguez",
+        "playerB": "Storck Franca Leonardo",
+        "tour": "CHALLENGER",
+        "tournament": "Rio de Janeiro Challenger",
+        "kickoffUtc": "2026-12-11T13:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.01,
         "oddsSource": "betclic",
@@ -591,20 +602,20 @@
         "selection": "Lorenzo Joaquin Rodriguez WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-10T08:44:54.172232+00:00"
-      },
-      "match": {
-        "predictionId": 155,
-        "playerA": "Lorenzo Joaquin Rodriguez",
-        "playerB": "Storck Franca Leonardo",
-        "tour": "CHALLENGER",
-        "tournament": "Rio de Janeiro Challenger",
-        "kickoffUtc": "2026-12-11T13:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "156": {
+      "match": {
+        "predictionId": 156,
+        "playerA": "Lucas Andrade da Silva",
+        "playerB": "Juan Pablo Ficovich",
+        "tour": "CHALLENGER",
+        "tournament": "La Paz Challenger",
+        "kickoffUtc": "2026-12-11T16:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.3,
         "oddsSource": "betclic",
@@ -618,22 +629,22 @@
         "selection": "Lucas Andrade da Silva WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-10T00:11:11.002787+00:00"
-      },
-      "match": {
-        "predictionId": 156,
-        "playerA": "Lucas Andrade da Silva",
-        "playerB": "Juan Pablo Ficovich",
-        "tour": "CHALLENGER",
-        "tournament": "La Paz Challenger",
-        "kickoffUtc": "2026-12-11T16:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "169": {
+      "match": {
+        "predictionId": 169,
+        "playerA": "Cazaux Arthur",
+        "playerB": "Gadamauri Buvaysar",
+        "tour": "CHALLENGER",
+        "tournament": "Copenhagen Challenger",
+        "kickoffUtc": "2026-12-12T13:30:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
-        "odds": 11,
+        "odds": 11.0,
         "oddsSource": "betclic",
         "selection": "Gadamauri Buvaysar 2:0",
         "selectionSide": "B",
@@ -645,27 +656,9 @@
         "selection": "Gadamauri Buvaysar WIN",
         "selectionSide": "B",
         "updatedAt": "2026-12-12T09:42:20.898287+00:00"
-      },
-      "match": {
-        "predictionId": 169,
-        "playerA": "Cazaux Arthur",
-        "playerB": "Gadamauri Buvaysar",
-        "tour": "CHALLENGER",
-        "tournament": "Copenhagen Challenger",
-        "kickoffUtc": "2026-12-12T13:30:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "173": {
-      "zeus": {
-        "odds": 1.5,
-        "oddsSource": "sts",
-        "selection": "Landaluce Martin WIN",
-        "selectionSide": "A",
-        "updatedAt": "2026-12-12T09:42:24.503994+00:00"
-      },
       "match": {
         "predictionId": 173,
         "playerA": "Landaluce Martin",
@@ -676,9 +669,27 @@
         "surface": null,
         "status": "settled",
         "bestOf": 3
+      },
+      "zeus": {
+        "odds": 1.5,
+        "oddsSource": "sts",
+        "selection": "Landaluce Martin WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-12T09:42:24.503994+00:00"
       }
     },
     "180": {
+      "match": {
+        "predictionId": 180,
+        "playerA": "Felix Balshaw",
+        "playerB": "Roberto Carballes Baena",
+        "tour": "CHALLENGER",
+        "tournament": "Monastir 3 Challenger",
+        "kickoffUtc": "2026-12-13T11:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.16,
         "oddsSource": "betclic",
@@ -692,20 +703,20 @@
         "selection": "Felix Balshaw WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-12T20:54:21.018236+00:00"
-      },
-      "match": {
-        "predictionId": 180,
-        "playerA": "Felix Balshaw",
-        "playerB": "Roberto Carballes Baena",
-        "tour": "CHALLENGER",
-        "tournament": "Monastir 3 Challenger",
-        "kickoffUtc": "2026-12-13T11:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "181": {
+      "match": {
+        "predictionId": 181,
+        "playerA": "Jelle Sels",
+        "playerB": "Kai Wehnelt",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger Kwalifikacje",
+        "kickoffUtc": "2026-12-13T11:20:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 3.05,
         "oddsSource": "betclic",
@@ -719,20 +730,20 @@
         "selection": "Jelle Sels WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T08:46:47.216166+00:00"
-      },
-      "match": {
-        "predictionId": 181,
-        "playerA": "Jelle Sels",
-        "playerB": "Kai Wehnelt",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger Kwalifikacje",
-        "kickoffUtc": "2026-12-13T11:20:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "182": {
+      "match": {
+        "predictionId": 182,
+        "playerA": "Rossi Leonardo",
+        "playerB": "Matteo Sciahbasi",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger Kwalifikacje",
+        "kickoffUtc": "2026-12-13T12:30:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.65,
         "oddsSource": "betclic",
@@ -746,20 +757,20 @@
         "selection": "Rossi Leonardo WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-12T20:53:12.562105+00:00"
-      },
-      "match": {
-        "predictionId": 182,
-        "playerA": "Rossi Leonardo",
-        "playerB": "Matteo Sciahbasi",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger Kwalifikacje",
-        "kickoffUtc": "2026-12-13T12:30:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "185": {
+      "match": {
+        "predictionId": 185,
+        "playerA": "Cazaux Arthur",
+        "playerB": "Johannus Monday",
+        "tour": "CHALLENGER",
+        "tournament": "Copenhagen Challenger",
+        "kickoffUtc": "2026-12-13T14:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.46,
         "oddsSource": "betclic",
@@ -773,20 +784,20 @@
         "selection": "Cazaux Arthur WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T08:44:22.108066+00:00"
-      },
+      }
+    },
+    "186": {
       "match": {
-        "predictionId": 185,
-        "playerA": "Cazaux Arthur",
-        "playerB": "Johannus Monday",
+        "predictionId": 186,
+        "playerA": "Oriol Roca Batalla",
+        "playerB": "Villanueva Gonzalo",
         "tour": "CHALLENGER",
-        "tournament": "Copenhagen Challenger",
+        "tournament": "Rio de Janeiro Challenger",
         "kickoffUtc": "2026-12-13T14:00:00+00:00",
         "surface": null,
         "status": "settled",
         "bestOf": 3
-      }
-    },
-    "186": {
+      },
       "zeus_score": {
         "odds": 2.06,
         "oddsSource": "betclic",
@@ -800,20 +811,20 @@
         "selection": "Oriol Roca Batalla WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T08:44:00.690566+00:00"
-      },
-      "match": {
-        "predictionId": 186,
-        "playerA": "Oriol Roca Batalla",
-        "playerB": "Villanueva Gonzalo",
-        "tour": "CHALLENGER",
-        "tournament": "Rio de Janeiro Challenger",
-        "kickoffUtc": "2026-12-13T14:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "187": {
+      "match": {
+        "predictionId": 187,
+        "playerA": "Cem Ilkel",
+        "playerB": "Giulio Perego",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger Kwalifikacje",
+        "kickoffUtc": "2026-12-13T14:50:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.4,
         "oddsSource": "betclic",
@@ -827,20 +838,20 @@
         "selection": "Cem Ilkel WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T08:44:27.309062+00:00"
-      },
-      "match": {
-        "predictionId": 187,
-        "playerA": "Cem Ilkel",
-        "playerB": "Giulio Perego",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger Kwalifikacje",
-        "kickoffUtc": "2026-12-13T14:50:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "190": {
+      "match": {
+        "predictionId": 190,
+        "playerA": "Braga Breno",
+        "playerB": "Lawrence Bataljin",
+        "tour": "CHALLENGER",
+        "tournament": "Blumenau Challenger Kwalifikacje",
+        "kickoffUtc": "2026-12-13T17:30:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.5,
         "oddsSource": "betclic",
@@ -854,20 +865,20 @@
         "selection": "Lawrence Bataljin WIN",
         "selectionSide": "B",
         "updatedAt": "2026-12-13T08:45:40.514224+00:00"
-      },
-      "match": {
-        "predictionId": 190,
-        "playerA": "Braga Breno",
-        "playerB": "Lawrence Bataljin",
-        "tour": "CHALLENGER",
-        "tournament": "Blumenau Challenger Kwalifikacje",
-        "kickoffUtc": "2026-12-13T17:30:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "193": {
+      "match": {
+        "predictionId": 193,
+        "playerA": "Ghibaudo Antoine",
+        "playerB": "Ursu Vadym",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger",
+        "kickoffUtc": "2026-12-14T09:00:00+00:00",
+        "surface": null,
+        "status": "unresolved",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.9,
         "oddsSource": "betclic",
@@ -881,20 +892,20 @@
         "selection": "Ghibaudo Antoine WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T04:24:28.259709+00:00"
-      },
+      }
+    },
+    "196": {
       "match": {
-        "predictionId": 193,
-        "playerA": "Ghibaudo Antoine",
-        "playerB": "Ursu Vadym",
+        "predictionId": 196,
+        "playerA": "Cazaux Arthur",
+        "playerB": "Martin Manzano Juan Cruz",
         "tour": "CHALLENGER",
         "tournament": "Guanzate Challenger",
         "kickoffUtc": "2026-12-14T09:00:00+00:00",
         "surface": null,
         "status": "unresolved",
         "bestOf": 3
-      }
-    },
-    "196": {
+      },
       "zeus_score": {
         "odds": 1.18,
         "oddsSource": "betclic",
@@ -908,20 +919,20 @@
         "selection": "Cazaux Arthur WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T08:46:09.999648+00:00"
-      },
+      }
+    },
+    "197": {
       "match": {
-        "predictionId": 196,
-        "playerA": "Cazaux Arthur",
-        "playerB": "Martin Manzano Juan Cruz",
+        "predictionId": 197,
+        "playerA": "Gadamauri Buvaysar",
+        "playerB": "Marrero Curbelo Ivan",
         "tour": "CHALLENGER",
         "tournament": "Guanzate Challenger",
         "kickoffUtc": "2026-12-14T09:00:00+00:00",
         "surface": null,
-        "status": "unresolved",
+        "status": "settled",
         "bestOf": 3
-      }
-    },
-    "197": {
+      },
       "zeus_score": {
         "odds": 1.48,
         "oddsSource": "betclic",
@@ -935,20 +946,20 @@
         "selection": "Gadamauri Buvaysar WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T08:46:12.578097+00:00"
-      },
-      "match": {
-        "predictionId": 197,
-        "playerA": "Gadamauri Buvaysar",
-        "playerB": "Marrero Curbelo Ivan",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger",
-        "kickoffUtc": "2026-12-14T09:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "198": {
+      "match": {
+        "predictionId": 198,
+        "playerA": "Honda Naoya",
+        "playerB": "Josip Simundza",
+        "tour": "CHALLENGER",
+        "tournament": "Nonthaburi 4 Challenger Kwalifikacje",
+        "kickoffUtc": "2026-12-14T04:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 3.3,
         "oddsSource": "betclic",
@@ -962,20 +973,20 @@
         "selection": "Honda Naoya WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T20:57:33.095346+00:00"
-      },
-      "match": {
-        "predictionId": 198,
-        "playerA": "Honda Naoya",
-        "playerB": "Josip Simundza",
-        "tour": "CHALLENGER",
-        "tournament": "Nonthaburi 4 Challenger Kwalifikacje",
-        "kickoffUtc": "2026-12-14T04:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "200": {
+      "match": {
+        "predictionId": 200,
+        "playerA": "James Kent Trotter",
+        "playerB": "Amit Vales",
+        "tour": "CHALLENGER",
+        "tournament": "Nonthaburi 4 Challenger",
+        "kickoffUtc": "2026-12-14T06:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.88,
         "oddsSource": "betclic",
@@ -989,20 +1000,20 @@
         "selection": "James Kent Trotter WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T20:57:40.226341+00:00"
-      },
-      "match": {
-        "predictionId": 200,
-        "playerA": "James Kent Trotter",
-        "playerB": "Amit Vales",
-        "tour": "CHALLENGER",
-        "tournament": "Nonthaburi 4 Challenger",
-        "kickoffUtc": "2026-12-14T06:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "203": {
+      "match": {
+        "predictionId": 203,
+        "playerA": "Santiago Rodriguez Taverna",
+        "playerB": "Daniel Dutra Da Silva",
+        "tour": "CHALLENGER",
+        "tournament": "Blumenau Challenger",
+        "kickoffUtc": "2026-12-14T13:30:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.76,
         "oddsSource": "betclic",
@@ -1016,20 +1027,20 @@
         "selection": "Santiago Rodriguez Taverna WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T20:57:20.897701+00:00"
-      },
+      }
+    },
+    "204": {
       "match": {
-        "predictionId": 203,
-        "playerA": "Santiago Rodriguez Taverna",
-        "playerB": "Daniel Dutra Da Silva",
+        "predictionId": 204,
+        "playerA": "Vladyslav Orlov",
+        "playerB": "Fermin Tenti",
         "tour": "CHALLENGER",
         "tournament": "Blumenau Challenger",
         "kickoffUtc": "2026-12-14T13:30:00+00:00",
         "surface": null,
-        "status": "unresolved",
+        "status": "settled",
         "bestOf": 3
-      }
-    },
-    "204": {
+      },
       "zeus_score": {
         "odds": 1.43,
         "oddsSource": "betclic",
@@ -1043,20 +1054,20 @@
         "selection": "Vladyslav Orlov WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T20:57:16.292459+00:00"
-      },
-      "match": {
-        "predictionId": 204,
-        "playerA": "Vladyslav Orlov",
-        "playerB": "Fermin Tenti",
-        "tour": "CHALLENGER",
-        "tournament": "Blumenau Challenger",
-        "kickoffUtc": "2026-12-14T13:30:00+00:00",
-        "surface": null,
-        "status": "unresolved",
-        "bestOf": 3
       }
     },
     "207": {
+      "match": {
+        "predictionId": 207,
+        "playerA": "Cui Jie",
+        "playerB": "Samrej Kasidit",
+        "tour": "CHALLENGER",
+        "tournament": "Nonthaburi 4 Challenger",
+        "kickoffUtc": "2026-12-15T03:00:00+00:00",
+        "surface": null,
+        "status": "void",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.35,
         "oddsSource": "betclic",
@@ -1070,20 +1081,20 @@
         "selection": "Cui Jie WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T20:57:44.635155+00:00"
-      },
+      }
+    },
+    "210": {
       "match": {
-        "predictionId": 207,
-        "playerA": "Cui Jie",
-        "playerB": "Samrej Kasidit",
+        "predictionId": 210,
+        "playerA": "Dellavedova Matthew",
+        "playerB": "Demin Yaroslav",
         "tour": "CHALLENGER",
         "tournament": "Nonthaburi 4 Challenger",
         "kickoffUtc": "2026-12-15T03:00:00+00:00",
         "surface": null,
         "status": "unresolved",
         "bestOf": 3
-      }
-    },
-    "210": {
+      },
       "zeus_score": {
         "odds": 2.16,
         "oddsSource": "betclic",
@@ -1097,27 +1108,9 @@
         "selection": "Dellavedova Matthew WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T20:56:10.590666+00:00"
-      },
-      "match": {
-        "predictionId": 210,
-        "playerA": "Dellavedova Matthew",
-        "playerB": "Demin Yaroslav",
-        "tour": "CHALLENGER",
-        "tournament": "Nonthaburi 4 Challenger",
-        "kickoffUtc": "2026-12-15T03:00:00+00:00",
-        "surface": null,
-        "status": "unresolved",
-        "bestOf": 3
       }
     },
     "211": {
-      "zeus": {
-        "odds": 1.1,
-        "oddsSource": "betfan",
-        "selection": "Purcell Max WIN",
-        "selectionSide": "A",
-        "updatedAt": "2026-12-13T20:57:48.249753+00:00"
-      },
       "match": {
         "predictionId": 211,
         "playerA": "Purcell Max",
@@ -1128,9 +1121,27 @@
         "surface": null,
         "status": "settled",
         "bestOf": 3
+      },
+      "zeus": {
+        "odds": 1.1,
+        "oddsSource": "betfan",
+        "selection": "Purcell Max WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:57:48.249753+00:00"
       }
     },
     "214": {
+      "match": {
+        "predictionId": 214,
+        "playerA": "Borisiouk Martin",
+        "playerB": "Federico Iannaccone",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger Kwalifikacje",
+        "kickoffUtc": "2026-12-14T09:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.5,
         "oddsSource": "betclic",
@@ -1144,20 +1155,20 @@
         "selection": "Borisiouk Martin WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T20:52:53.655432+00:00"
-      },
-      "match": {
-        "predictionId": 214,
-        "playerA": "Borisiouk Martin",
-        "playerB": "Federico Iannaccone",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger Kwalifikacje",
-        "kickoffUtc": "2026-12-14T09:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "216": {
+      "match": {
+        "predictionId": 216,
+        "playerA": "Theo Papamalamis",
+        "playerB": "Kai Wehnelt",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger Kwalifikacje",
+        "kickoffUtc": "2026-12-14T11:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 4.1,
         "oddsSource": "betclic",
@@ -1171,20 +1182,20 @@
         "selection": "Kai Wehnelt WIN",
         "selectionSide": "B",
         "updatedAt": "2026-12-13T20:55:20.422257+00:00"
-      },
-      "match": {
-        "predictionId": 216,
-        "playerA": "Theo Papamalamis",
-        "playerB": "Kai Wehnelt",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger Kwalifikacje",
-        "kickoffUtc": "2026-12-14T11:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "219": {
+      "match": {
+        "predictionId": 219,
+        "playerA": "Villanueva Gonzalo",
+        "playerB": "Nicolas Zanellato",
+        "tour": "CHALLENGER",
+        "tournament": "Challenger",
+        "kickoffUtc": "2026-12-14T13:30:00+00:00",
+        "surface": null,
+        "status": "unresolved",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.48,
         "oddsSource": "betclic",
@@ -1198,20 +1209,20 @@
         "selection": "Villanueva Gonzalo WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T16:40:55.084383+00:00"
-      },
-      "match": {
-        "predictionId": 219,
-        "playerA": "Villanueva Gonzalo",
-        "playerB": "Nicolas Zanellato",
-        "tour": "CHALLENGER",
-        "tournament": "Challenger",
-        "kickoffUtc": "2026-12-14T13:30:00+00:00",
-        "surface": null,
-        "status": "unresolved",
-        "bestOf": 3
       }
     },
     "227": {
+      "match": {
+        "predictionId": 227,
+        "playerA": "Boscardin Dias Pedro",
+        "playerB": "Rafael Tosetto",
+        "tour": "CHALLENGER",
+        "tournament": "Blumenau Challenger",
+        "kickoffUtc": "2026-12-14T22:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.45,
         "oddsSource": "betclic",
@@ -1225,20 +1236,20 @@
         "selection": "Boscardin Dias Pedro WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T20:57:19.590414+00:00"
-      },
-      "match": {
-        "predictionId": 227,
-        "playerA": "Boscardin Dias Pedro",
-        "playerB": "Rafael Tosetto",
-        "tour": "CHALLENGER",
-        "tournament": "Blumenau Challenger",
-        "kickoffUtc": "2026-12-14T22:00:00+00:00",
-        "surface": null,
-        "status": "unresolved",
-        "bestOf": 3
       }
     },
     "229": {
+      "match": {
+        "predictionId": 229,
+        "playerA": "Miyoshi Kenta",
+        "playerB": "Stefano Travaglia",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger",
+        "kickoffUtc": "2026-12-15T09:00:00+00:00",
+        "surface": null,
+        "status": "unresolved",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.85,
         "oddsSource": "betclic",
@@ -1252,27 +1263,9 @@
         "selection": "Miyoshi Kenta WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-13T20:56:15.053878+00:00"
-      },
-      "match": {
-        "predictionId": 229,
-        "playerA": "Miyoshi Kenta",
-        "playerB": "Stefano Travaglia",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger",
-        "kickoffUtc": "2026-12-15T09:00:00+00:00",
-        "surface": null,
-        "status": "pending",
-        "bestOf": 3
       }
     },
     "234": {
-      "zeus": {
-        "odds": 1.42,
-        "oddsSource": "sts",
-        "selection": "Agamenone Franco WIN",
-        "selectionSide": "A",
-        "updatedAt": "2026-12-13T20:54:32.607828+00:00"
-      },
       "match": {
         "predictionId": 234,
         "playerA": "Agamenone Franco",
@@ -1281,11 +1274,29 @@
         "tournament": "Challenger",
         "kickoffUtc": "2026-12-15T15:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "settled",
         "bestOf": 3
+      },
+      "zeus": {
+        "odds": 1.42,
+        "oddsSource": "sts",
+        "selection": "Agamenone Franco WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-13T20:54:32.607828+00:00"
       }
     },
     "237": {
+      "match": {
+        "predictionId": 237,
+        "playerA": "Juan Pablo Ficovich",
+        "playerB": "Gomez Juan Sebastian",
+        "tour": "CHALLENGER",
+        "tournament": "La Paz 2 Challenger",
+        "kickoffUtc": "2026-12-14T19:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.44,
         "oddsSource": "betclic",
@@ -1299,20 +1310,20 @@
         "selection": "Juan Pablo Ficovich WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-14T08:47:11.767596+00:00"
-      },
-      "match": {
-        "predictionId": 237,
-        "playerA": "Juan Pablo Ficovich",
-        "playerB": "Gomez Juan Sebastian",
-        "tour": "CHALLENGER",
-        "tournament": "La Paz 2 Challenger",
-        "kickoffUtc": "2026-12-14T19:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "238": {
+      "match": {
+        "predictionId": 238,
+        "playerA": "Greet Minnen",
+        "playerB": "Gina Feistel",
+        "tour": "WTA",
+        "tournament": "Limoges WTA Challenger",
+        "kickoffUtc": "2026-12-15T10:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.3,
         "oddsSource": "lvbet",
@@ -1326,27 +1337,9 @@
         "selection": "Greet Minnen WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-14T08:45:54.624895+00:00"
-      },
-      "match": {
-        "predictionId": 238,
-        "playerA": "Greet Minnen",
-        "playerB": "Gina Feistel",
-        "tour": "WTA",
-        "tournament": "Limoges WTA Challenger",
-        "kickoffUtc": "2026-12-15T10:00:00+00:00",
-        "surface": null,
-        "status": "pending",
-        "bestOf": 3
       }
     },
     "244": {
-      "zeus": {
-        "odds": 1.52,
-        "oddsSource": "betfan",
-        "selection": "Ambrogi Luciano Emanuel WIN",
-        "selectionSide": "A",
-        "updatedAt": "2026-12-14T08:47:17.883324+00:00"
-      },
       "match": {
         "predictionId": 244,
         "playerA": "Ambrogi Luciano Emanuel",
@@ -1355,18 +1348,18 @@
         "tournament": "Challenger",
         "kickoffUtc": "2026-12-15T15:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "settled",
         "bestOf": 3
+      },
+      "zeus": {
+        "odds": 1.52,
+        "oddsSource": "betfan",
+        "selection": "Ambrogi Luciano Emanuel WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T08:47:17.883324+00:00"
       }
     },
     "245": {
-      "zeus": {
-        "odds": 1.58,
-        "oddsSource": "betfan",
-        "selection": "Hong Seongchan WIN",
-        "selectionSide": "A",
-        "updatedAt": "2026-12-14T20:57:03.797933+00:00"
-      },
       "match": {
         "predictionId": 245,
         "playerA": "Hong Seongchan",
@@ -1377,9 +1370,27 @@
         "surface": null,
         "status": "settled",
         "bestOf": 3
+      },
+      "zeus": {
+        "odds": 1.58,
+        "oddsSource": "betfan",
+        "selection": "Hong Seongchan WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-14T20:57:03.797933+00:00"
       }
     },
     "246": {
+      "match": {
+        "predictionId": 246,
+        "playerA": "Demin Yaroslav",
+        "playerB": "Honda Naoya",
+        "tour": "CHALLENGER",
+        "tournament": "Nonthaburi 4 Challenger",
+        "kickoffUtc": "2026-12-15T03:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.02,
         "oddsSource": "betclic",
@@ -1393,20 +1404,20 @@
         "selection": "Demin Yaroslav WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-14T20:55:43.444870+00:00"
-      },
-      "match": {
-        "predictionId": 246,
-        "playerA": "Demin Yaroslav",
-        "playerB": "Honda Naoya",
-        "tour": "CHALLENGER",
-        "tournament": "Nonthaburi 4 Challenger",
-        "kickoffUtc": "2026-12-15T03:00:00+00:00",
-        "surface": null,
-        "status": "settled",
-        "bestOf": 3
       }
     },
     "249": {
+      "match": {
+        "predictionId": 249,
+        "playerA": "Kravchenko Georgii",
+        "playerB": "Loann Massard",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger",
+        "kickoffUtc": "2026-12-15T09:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.02,
         "oddsSource": "betclic",
@@ -1420,20 +1431,20 @@
         "selection": "Kravchenko Georgii WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-14T20:55:17.789739+00:00"
-      },
-      "match": {
-        "predictionId": 249,
-        "playerA": "Kravchenko Georgii",
-        "playerB": "Loann Massard",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger",
-        "kickoffUtc": "2026-12-15T09:00:00+00:00",
-        "surface": null,
-        "status": "pending",
-        "bestOf": 3
       }
     },
     "250": {
+      "match": {
+        "predictionId": 250,
+        "playerA": "Gabriel Debru",
+        "playerB": "Yanaki Milev",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger",
+        "kickoffUtc": "2026-12-15T10:10:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.6,
         "oddsSource": "betclic",
@@ -1447,20 +1458,20 @@
         "selection": "Gabriel Debru WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-14T20:57:33.715319+00:00"
-      },
-      "match": {
-        "predictionId": 250,
-        "playerA": "Gabriel Debru",
-        "playerB": "Yanaki Milev",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger",
-        "kickoffUtc": "2026-12-15T10:10:00+00:00",
-        "surface": null,
-        "status": "pending",
-        "bestOf": 3
       }
     },
     "252": {
+      "match": {
+        "predictionId": 252,
+        "playerA": "Makk Peter",
+        "playerB": "Giulio Perego",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger",
+        "kickoffUtc": "2026-12-15T11:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.37,
         "oddsSource": "betclic",
@@ -1474,20 +1485,20 @@
         "selection": "Makk Peter WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-14T20:57:34.641051+00:00"
-      },
-      "match": {
-        "predictionId": 252,
-        "playerA": "Makk Peter",
-        "playerB": "Giulio Perego",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger",
-        "kickoffUtc": "2026-12-15T11:00:00+00:00",
-        "surface": null,
-        "status": "pending",
-        "bestOf": 3
       }
     },
     "253": {
+      "match": {
+        "predictionId": 253,
+        "playerA": "Oliver Bonding",
+        "playerB": "Kai Wehnelt",
+        "tour": "CHALLENGER",
+        "tournament": "Guanzate Challenger",
+        "kickoffUtc": "2026-12-15T15:00:00+00:00",
+        "surface": null,
+        "status": "settled",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.4,
         "oddsSource": "betclic",
@@ -1501,20 +1512,20 @@
         "selection": "Oliver Bonding WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-14T20:55:25.917853+00:00"
-      },
+      }
+    },
+    "254": {
       "match": {
-        "predictionId": 253,
-        "playerA": "Oliver Bonding",
-        "playerB": "Kai Wehnelt",
+        "predictionId": 254,
+        "playerA": "Hugo Grenier",
+        "playerB": "Federico Iannaccone",
         "tour": "CHALLENGER",
         "tournament": "Guanzate Challenger",
         "kickoffUtc": "2026-12-15T15:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "settled",
         "bestOf": 3
-      }
-    },
-    "254": {
+      },
       "zeus_score": {
         "odds": 2.08,
         "oddsSource": "betclic",
@@ -1528,20 +1539,20 @@
         "selection": "Hugo Grenier WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-14T20:55:25.217662+00:00"
-      },
-      "match": {
-        "predictionId": 254,
-        "playerA": "Hugo Grenier",
-        "playerB": "Federico Iannaccone",
-        "tour": "CHALLENGER",
-        "tournament": "Guanzate Challenger",
-        "kickoffUtc": "2026-12-15T15:00:00+00:00",
-        "surface": null,
-        "status": "pending",
-        "bestOf": 3
       }
     },
     "259": {
+      "match": {
+        "predictionId": 259,
+        "playerA": "Cigarran Thiago",
+        "playerB": "Tsz Fu Wong",
+        "tour": "CHALLENGER",
+        "tournament": "Blumenau Challenger",
+        "kickoffUtc": "2026-12-15T20:30:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.2,
         "oddsSource": "betclic",
@@ -1555,20 +1566,20 @@
         "selection": "Cigarran Thiago WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-15T08:44:15.324625+00:00"
-      },
-      "match": {
-        "predictionId": 259,
-        "playerA": "Cigarran Thiago",
-        "playerB": "Tsz Fu Wong",
-        "tour": "CHALLENGER",
-        "tournament": "Blumenau Challenger",
-        "kickoffUtc": "2026-12-15T20:30:00+00:00",
-        "surface": null,
-        "status": "pending",
-        "bestOf": 3
       }
     },
     "260": {
+      "match": {
+        "predictionId": 260,
+        "playerA": "Martinez Tomas",
+        "playerB": "Franco Ribero",
+        "tour": "CHALLENGER",
+        "tournament": "Blumenau Challenger",
+        "kickoffUtc": "2026-12-15T21:00:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.5,
         "oddsSource": "betclic",
@@ -1582,20 +1593,20 @@
         "selection": "Martinez Tomas WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-15T08:42:33.030735+00:00"
-      },
+      }
+    },
+    "261": {
       "match": {
-        "predictionId": 260,
-        "playerA": "Martinez Tomas",
-        "playerB": "Franco Ribero",
+        "predictionId": 261,
+        "playerA": "Matteo Covato",
+        "playerB": "Sergio Luis Hernandez Ramirez",
         "tour": "CHALLENGER",
-        "tournament": "Blumenau Challenger",
+        "tournament": "La Paz 2 Challenger",
         "kickoffUtc": "2026-12-15T21:00:00+00:00",
         "surface": null,
         "status": "pending",
         "bestOf": 3
-      }
-    },
-    "261": {
+      },
       "zeus_score": {
         "odds": 2.9,
         "oddsSource": "betclic",
@@ -1609,20 +1620,20 @@
         "selection": "Sergio Luis Hernandez Ramirez WIN",
         "selectionSide": "B",
         "updatedAt": "2026-12-15T08:47:33.832544+00:00"
-      },
-      "match": {
-        "predictionId": 261,
-        "playerA": "Matteo Covato",
-        "playerB": "Sergio Luis Hernandez Ramirez",
-        "tour": "CHALLENGER",
-        "tournament": "La Paz 2 Challenger",
-        "kickoffUtc": "2026-12-15T21:00:00+00:00",
-        "surface": null,
-        "status": "pending",
-        "bestOf": 3
       }
     },
     "262": {
+      "match": {
+        "predictionId": 262,
+        "playerA": "Thijs Boogaard",
+        "playerB": "Luca Castelnuovo",
+        "tour": "CHALLENGER",
+        "tournament": "Nonthaburi 4 Challenger",
+        "kickoffUtc": "2026-12-16T03:00:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 2.37,
         "oddsSource": "betclic",
@@ -1636,20 +1647,20 @@
         "selection": "Thijs Boogaard WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-15T08:46:00.254244+00:00"
-      },
-      "match": {
-        "predictionId": 262,
-        "playerA": "Thijs Boogaard",
-        "playerB": "Luca Castelnuovo",
-        "tour": "CHALLENGER",
-        "tournament": "Nonthaburi 4 Challenger",
-        "kickoffUtc": "2026-12-16T03:00:00+00:00",
-        "surface": null,
-        "status": "pending",
-        "bestOf": 3
       }
     },
     "265": {
+      "match": {
+        "predictionId": 265,
+        "playerA": "Andrey Chepelev",
+        "playerB": "Fernandez Bruno",
+        "tour": "CHALLENGER",
+        "tournament": "La Paz 2 Challenger",
+        "kickoffUtc": "2026-12-16T15:00:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
       "zeus_score": {
         "odds": 1.95,
         "oddsSource": "betclic",
@@ -1663,25 +1674,95 @@
         "selection": "Andrey Chepelev WIN",
         "selectionSide": "A",
         "updatedAt": "2026-12-15T08:46:44.555575+00:00"
-      },
+      }
+    },
+    "266": {
       "match": {
-        "predictionId": 265,
-        "playerA": "Andrey Chepelev",
-        "playerB": "Fernandez Bruno",
+        "predictionId": 266,
+        "playerA": "Ghibaudo Antoine",
+        "playerB": "Rossi Leonardo",
         "tour": "CHALLENGER",
-        "tournament": "La Paz 2 Challenger",
-        "kickoffUtc": "2026-12-16T15:00:00+00:00",
+        "tournament": "Guanzate Challenger",
+        "kickoffUtc": "2026-12-16T09:00:00+00:00",
         "surface": null,
         "status": "pending",
         "bestOf": 3
+      },
+      "zeus_score": {
+        "odds": 1.85,
+        "oddsSource": "betclic",
+        "selection": "Ghibaudo Antoine 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T20:56:50.338976+00:00"
+      },
+      "zeus": {
+        "odds": 1.38,
+        "oddsSource": "superbet",
+        "selection": "Ghibaudo Antoine WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T20:54:58.678781+00:00"
+      }
+    },
+    "275": {
+      "match": {
+        "predictionId": 275,
+        "playerA": "Billy Harris",
+        "playerB": "Milić Ognjen",
+        "tour": "CHALLENGER",
+        "tournament": "Nonthaburi 4 Challenger",
+        "kickoffUtc": "2026-12-17T03:30:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
+      "zeus_score": {
+        "odds": 2.55,
+        "oddsSource": "betclic",
+        "selection": "Billy Harris 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T20:57:13.512442+00:00"
+      },
+      "zeus": {
+        "odds": 1.71,
+        "oddsSource": "superbet",
+        "selection": "Billy Harris WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T20:55:11.945800+00:00"
+      }
+    },
+    "282": {
+      "match": {
+        "predictionId": 282,
+        "playerA": "Guillen Meza Alvaro",
+        "playerB": "Lorenzo Joaquin Rodriguez",
+        "tour": "CHALLENGER",
+        "tournament": "Blumenau Challenger",
+        "kickoffUtc": "2026-12-17T14:00:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
+      "zeus_score": {
+        "odds": 2.65,
+        "oddsSource": "betclic",
+        "selection": "Guillen Meza Alvaro 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T20:57:19.289070+00:00"
+      },
+      "zeus": {
+        "odds": 1.8,
+        "oddsSource": "sts",
+        "selection": "Guillen Meza Alvaro WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-15T20:53:47.440994+00:00"
       }
     }
   },
   "processing": {
-    "eligible": 9,
+    "eligible": 5,
     "waiting": 0,
-    "published": 5,
-    "winner_picks": 5,
-    "score_picks": 5
+    "published": 3,
+    "winner_picks": 3,
+    "score_picks": 3
   }
 }
