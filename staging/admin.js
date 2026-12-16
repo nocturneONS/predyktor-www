@@ -1,7 +1,7 @@
 "use strict";
 (() => {
-  const SUPABASE_URL = "https://aruivojpzsotaenoppti.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq";
+  const SUPABASE_URL = "https://ywuhdfisrrhpepxweggt.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_VxEjohQTnw8cHcDZ8YS4HA_uPHAnp_k";
   const API = "https://predyktor-user-api-staging.psz3ola4.workers.dev";
   const supabase = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
