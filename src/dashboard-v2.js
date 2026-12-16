@@ -56,19 +56,19 @@
   const logo=name=>{
    const key=String(name||"").toLowerCase().replace(/^efortuna$/,"fortuna");
    const label=names[key]||String(name||"").toUpperCase();
-   return '<span class="dropping-book-logo"><img src="/assets/'+esc(key)+'.webp" alt="'+esc(label)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline\'"><b>'+esc(label)+'</b></span>';
+   return '<span class="dropping-book-logo"><img src="https://nocturneons.github.io/predyktor-www/assets/'+esc(key)+'.webp" alt="'+esc(label)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline\'"><b>'+esc(label)+'</b></span>';
   };
   const quotes=drops.flatMap(d=>(d.bookmakers||[]).map(q=>({market:d.market,selection:d.selection,...q})))
    .filter(q=>String(q.provider||"").toLowerCase()!==String(best.provider||"").toLowerCase());
-  const sportIcon='<img class="dropping-sport-icon" src="/assets/sport-tennis.webp" alt="Tenis">';
+  const sportIcon='<img class="dropping-sport-icon" src="https://nocturneons.github.io/predyktor-www/assets/sport-tennis.webp" alt="Tenis">';
   const lineName=market.name||market.kind||"Rynek";
   const dropPct=Number(best.drop_pct||0);
   return '<article class="tip-card dropping-card"><div class="dropping-main-row"><div class="dropping-sport">'+sportIcon+'</div><time class="dropping-date">'+esc(fmtDate(event.event_start))+'</time><div class="dropping-players"><strong>'+esc(event.home_player||"Zawodnik A")+'</strong><span>vs</span><strong>'+esc(event.away_player||"Zawodnik B")+'</strong></div><div class="dropping-line">'+esc(lineName)+'</div><div class="dropping-main-book">'+logo(best.provider)+'</div><strong class="dropping-percent">−'+dropPct.toFixed(1)+'%</strong><div class="dropping-odds"><del>'+fmtOdd(best.opening_odds)+'</del><span>→</span><b>'+fmtOdd(best.current_odds)+'</b></div><span class="dropping-chevron">⌄</span></div><details class="dropping-details"><summary><span>'+quotes.length+' pozostałych bukmacherów</span><span class="dropping-expand">Pokaż kursy　⌄</span></summary><div class="dropping-quotes"><div class="dropping-quotes-head"><span>Bukmacher</span><span>Kurs początkowy</span><span>Kurs aktualny</span><span>Spadek</span></div>'+quotes.map(q=>'<div class="dropping-quote-row"><div>'+logo(q.provider)+'</div><span>'+fmtOdd(q.opening_odds)+'</span><span>'+fmtOdd(q.current_odds)+'</span><strong>−'+Number(q.drop_pct||0).toFixed(1)+'%</strong></div>').join("")+'</div></details></article>';
  }
  async function loadDroppingOdds(){
   status("Ładowanie spadających kursów…");
-  try{const response=await fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/dropping-odds",{cache:"no-store",credentials:"omit"});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||"Nie udało się pobrać spadających kursów.");state.droppingItems=Array.isArray(data.events)?data.events:[];render();status(state.droppingItems.length?"":"Brak meczów spełniających kryteria spadku kursów.");}
-  catch(error){state.droppingItems=[];render();status(error.message,true)}
+  try{const response=await fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/dropping-odds",{cache:"no-store",credentials:"omit"});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||"Nie udało się pobrać spadających kursów.");state.droppingItems=Array.isArray(data.events)?data.events:[];render();status(state.droppingItems.length?"":(data.error||"Brak meczów spełniających kryteria spadku kursów."));}
+  catch(error){state.droppingItems=[];render();status("Nie udało się pobrać Dropping Odds: "+(error?.message||"błąd połączenia z API")+". Odśwież widok lub sprawdź status publicznego API.",true)}
  }
  function render(){
   const list=$("#tip-list");if(!list)return;
