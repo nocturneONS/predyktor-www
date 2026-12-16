@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
- const URL="https://aruivojpzsotaenoppti.supabase.co";
- const KEY="sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq";
+ const URL="https://ywuhdfisrrhpepxweggt.supabase.co";
+ const KEY="sb_publishable_VxEjohQTnw8cHcDZ8YS4HA_uPHAnp_k";
  const API="https://predyktor-user-api-staging.psz3ola4.workers.dev";
  const client=window.supabase?.createClient?.(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const $=id=>document.getElementById(id);
