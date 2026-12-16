@@ -358,3 +358,11 @@ html,body{min-height:100%;background:#0b0e12}
 @media(max-width:900px){.dropping-main-row{grid-template-columns:30px 90px minmax(140px,1fr) minmax(100px,.8fr) 72px 76px 105px 14px;gap:7px}.dropping-book-logo{min-width:56px}.dropping-percent{font-size:14px}}
 @media(max-width:620px){.dropping-card{padding:12px}.dropping-main-row{grid-template-columns:26px minmax(0,1fr) 76px 78px 16px;gap:8px}.dropping-sport{grid-row:1;grid-column:1}.dropping-date{grid-row:1;grid-column:2;font-size:10px}.dropping-players{grid-row:2;grid-column:1/4;padding:5px 0}.dropping-line{grid-row:3;grid-column:1/4;font-size:10px}.dropping-main-book{grid-row:1;grid-column:3}.dropping-percent{grid-row:2;grid-column:4;font-size:13px}.dropping-odds{grid-row:3;grid-column:4;font-size:10px;gap:4px}.dropping-odds b{font-size:12px}.dropping-chevron{grid-row:1/4;grid-column:5}.dropping-sport-icon{width:22px;height:22px}.dropping-quotes-head,.dropping-quote-row{grid-template-columns:minmax(0,1fr) 72px 72px 54px;gap:5px;padding:8px 3px;font-size:9px}.dropping-quote-row .dropping-book-logo{min-width:44px;padding:0}.dropping-quote-row .dropping-book-logo img{max-width:52px;max-height:24px}.dropping-quotes-head{font-size:8px}.dropping-quote-row>strong{font-size:10px}}
 
+
+/* Today quick filter */
+.discipline-switcher .today-filter{border-color:#3a4650;background:#111a22;color:#aeb8bf}
+.discipline-switcher .today-filter>span{font-size:21px;line-height:1}
+.discipline-switcher .today-filter.active{border-color:#c6ed45;background:rgba(198,237,69,.10);color:#d2f51d}
+.dropping-book-logo{gap:4px}
+.dropping-book-logo img{max-width:76px;max-height:28px;object-fit:contain}
+.dropping-book-logo b{display:none;color:#e8eef0;font-size:10px;font-weight:900}
