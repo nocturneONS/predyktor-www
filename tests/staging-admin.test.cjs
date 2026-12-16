@@ -12,7 +12,7 @@ test("staging admin is isolated from the production user API", () => {
   const js = read("staging/admin.js");
   assert.match(js, /predyktor-user-api-staging\.psz3ola4\.workers\.dev/);
   assert.doesNotMatch(js, /https:\/\/predyktor-user-api\.psz3ola4\.workers\.dev/);
-  assert.match(html, /STAGING — BAZA DANYCH ZABLOKOWANA DO CZASU IZOLACJI/);
+  assert.match(html, /STAGING — ŚRODOWISKO TESTOWE \(ODIZOLOWANE OD PRODUKCJI\)/);
   assert.match(html, /admin\.css\?v=staging-/);
   assert.match(html, /admin\.js\?v=staging-/);
 });
@@ -28,6 +28,6 @@ test("staging admin uses isolated staging Supabase authentication", () => {
   const html = read("staging/admin.html");
   const js = read("staging/admin.js");
   assert.match(js, /ywuhdfisrrhpepxweggt\.supabase\.co/);
-  assert.match(html, /zablokowana do czasu izolacji/i);
+  assert.match(html, /odizolowane od produkcji/i);
   assert.match(html, /href="\.\.\/"/);
 });
