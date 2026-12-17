@@ -14,7 +14,19 @@ test("admin exposes a dedicated official event result review queue", () => {
   assert.match(html, /id="result-review-date"/);
   assert.match(html, /id="result-review-status"/);
   assert.match(admin, /async function loadEventResultsReview/);
-  assert.match(admin, /\/admin\/event-results-review\?date=/);
+  assert.match(admin, /\/admin\/event-results-review\?/);
+  assert.match(admin, /if\(date\)params\.set\("date",date\)/);
+  assert.match(admin, /result-review-all-dates/);
+  assert.match(html, /Wszystkie daty/);
+});
+
+
+test("result review defaults to all dates and exposes global unresolved counters", () => {
+  assert.match(admin, /const date=dateInput\?\.value\|\|""/);
+  assert.match(admin, /const withoutResult=Number\(summary\.without_result/);
+  assert.match(admin, /łącznie bez wyniku/);
+  assert.match(admin, /Zakres: /);
+  assert.match(admin, /dateInput\.value=""/);
 });
 
 test("result review shows source candidate, score and winner before a deliberate approval", () => {
