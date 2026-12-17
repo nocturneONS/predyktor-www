@@ -616,7 +616,7 @@
     host.innerHTML='<div class="empty-state">Ładowanie rekordów bez wyniku…</div>';
     try{
       const date=dateInput?.value||"";
-      const status=$("result-review-status")?.value||"pending";
+      const status=$("result-review-status")?.value||"unresolved";
       const params=new URLSearchParams({status});
       if(date)params.set("date",date);
       const data=await api("/admin/event-results-review?"+params.toString());
@@ -649,7 +649,14 @@
             '<label>Źródłowy zawodnik 2 <select class="alias-source-b">'+optionsB+'</select></label></div></div>';
         }).join("");
         const reasonLabels={multiple_candidates:"Więcej niż jeden pasujący wynik",no_candidate:"Nie znaleziono propozycji — wymaga dalszego wyszukania",source_unavailable:"Źródło wyników było niedostępne"};
-        const reviewStatus=review.status||"pending";
+        const reviewStatus=review.status||(r.has_result?"resolved":"pending");
+        const attachedResult=r.result||{};
+        const resultDisplay=r.has_result
+          ? '<div class="review-meta">Przypisany wynik: '+escapeHtml(attachedResult.score_raw||"wynik bez zapisu setów")+
+            ' · zwycięzca: '+escapeHtml(attachedResult.winner_name||"nieustalony")+
+            ' · źródło: '+escapeHtml(attachedResult.source||"nieznane")+
+            (attachedResult.manual_review?" · zatwierdzony ręcznie":" · przypisany automatycznie")+'</div>'
+          : "";
         const actionable=reviewStatus==="pending"||reviewStatus==="deferred";
         return '<article class="review-card result-review-card" data-result-event="'+escapeHtml(r.event_id)+'">'+
           '<div class="review-top"><div><div class="review-title">'+escapeHtml(r.player_a)+' — '+escapeHtml(r.player_b)+'</div>'+
@@ -657,6 +664,7 @@
           '<div class="review-meta">ID wydarzenia: '+escapeHtml(r.event_id)+' · status meczu: '+escapeHtml(r.event_status||"scheduled")+'</div></div>'+
           '<span class="pill '+(actionable?'warning':'')+'">'+escapeHtml(reviewStatus)+'</span></div>'+
           '<div class="review-meta">Powód: '+escapeHtml(reasonLabels[review.reason]||review.reason||"Brak jednoznacznego dopasowania")+' · źródło: '+escapeHtml(review.source||r.tour)+'</div>'+
+          resultDisplay+
           (candidateCards?'<div class="result-candidate-list">'+candidateCards+'</div>':'<div class="empty-state">Brak automatycznej propozycji. Możesz ręcznie wyszukać oficjalny rekord TDI poniżej.</div>')+
           (actionable?'<section class="manual-result-search"><div class="manual-result-search-head"><b>Ręczne wyszukiwanie w oficjalnym TDI</b><small>Wyszukiwanie po nazwisku i dokładnej dacie meczu. Otwórz rekord źródłowy, zweryfikuj przeciwników i wynik.</small></div><div class="manual-result-search-controls"><input class="manual-result-query" type="search" placeholder="Nazwisko zawodnika, np. Hoole"><button class="button secondary manual-result-search-button">Szukaj w TDI</button></div><div class="manual-result-search-results"></div><div class="manual-result-confirm" hidden><label>Zwycięzca<select class="manual-result-winner"><option value="">Wybierz zwycięzcę…</option><option value="A">'+escapeHtml(r.player_a)+'</option><option value="B">'+escapeHtml(r.player_b)+'</option></select></label><label>Wynik setów (A–B)<input class="manual-result-score" type="text" placeholder="np. 3-6 7-5 6-4"><small>Wpisz wynik w kolejności zawodników PREDYKTORA: '+escapeHtml(r.player_a)+' – '+escapeHtml(r.player_b)+'.</small></label><label>Typ wyniku<select class="manual-result-type"><option value="regular">Regularny</option><option value="walkover">Walkower</option><option value="retirement">Krecz</option></select></label><button class="button primary manual-result-approve" disabled>Zatwierdź ręcznie wybrany wynik</button></div></section><label class="remember-provider-aliases"><input type="checkbox" class="remember-provider-aliases-check" checked> Zapamiętaj aliasy zawodników i turnieju dla dostawcy wyników</label><div class="review-actions"><button class="button secondary result-defer">Odłóż</button><button class="button secondary result-reject">Odrzuć propozycje</button><button class="button primary result-approve" '+'disabled'+'>Zatwierdź wybrany wynik</button></div>':
             '<div class="review-meta">'+(review.decision_note?escapeHtml(review.decision_note):"Decyzja: "+escapeHtml(reviewStatus))+'</div>')+
