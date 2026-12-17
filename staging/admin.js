@@ -626,9 +626,13 @@
       const withoutResult=Number(summary.without_result??rows.length);
       const deferred=Number(summary.deferred??0);
       const rejected=Number(summary.rejected??0);
+      const resolved=Number(summary.resolved??0);
+      const totalEvents=Number(summary.total_events??0);
       $("result-review-count").textContent=String(withoutResult);
       const scopeLabel=date?new Date(date+"T12:00:00").toLocaleDateString("pl-PL"):"wszystkie daty";
-      $("result-review-summary").textContent="Zakres: "+scopeLabel+" · rekordy: "+rows.length+" · oczekujące: "+pending+" · odłożone: "+deferred+" · odrzucone: "+rejected+" · łącznie bez wyniku: "+withoutResult;
+      $("result-review-summary").textContent="Zakres: "+scopeLabel+" · rekordy w filtrze: "+rows.length+
+        " · globalnie bez wyniku: "+withoutResult+" (oczekujące: "+pending+" · odłożone: "+deferred+
+        " · odrzucone: "+rejected+") · z wynikiem: "+resolved+" · wszystkich wydarzeń: "+totalEvents;
       host.innerHTML=rows.length?rows.map(r=>{
         const review=r.review||{};
         const candidates=Array.isArray(review.candidates)?review.candidates:[];
