@@ -612,16 +612,23 @@
     const host=$("result-review-list");
     if(!host)return;
     const dateInput=$("result-review-date");
-    if(dateInput&&!dateInput.value)dateInput.value=yesterdayWarsawISO();
+    // Empty date means all dates; never silently narrow the queue to yesterday.
     host.innerHTML='<div class="empty-state">Ładowanie rekordów bez wyniku…</div>';
     try{
-      const date=dateInput?.value||yesterdayWarsawISO();
+      const date=dateInput?.value||"";
       const status=$("result-review-status")?.value||"pending";
-      const data=await api("/admin/event-results-review?date="+encodeURIComponent(date)+"&status="+encodeURIComponent(status));
+      const params=new URLSearchParams({status});
+      if(date)params.set("date",date);
+      const data=await api("/admin/event-results-review?"+params.toString());
       const rows=data.reviews||[];
-      const pending=rows.filter(r=>(r.review?.status||"pending")==="pending").length;
-      $("result-review-count").textContent=String(pending);
-      $("result-review-summary").textContent="Data: "+new Date(date+"T12:00:00").toLocaleDateString("pl-PL")+" · rekordy: "+rows.length+" · oczekujące: "+pending;
+      const summary=data.summary||{};
+      const pending=Number(summary.pending??rows.filter(r=>(r.review?.status||"pending")==="pending").length);
+      const withoutResult=Number(summary.without_result??rows.length);
+      const deferred=Number(summary.deferred??0);
+      const rejected=Number(summary.rejected??0);
+      $("result-review-count").textContent=String(withoutResult);
+      const scopeLabel=date?new Date(date+"T12:00:00").toLocaleDateString("pl-PL"):"wszystkie daty";
+      $("result-review-summary").textContent="Zakres: "+scopeLabel+" · rekordy: "+rows.length+" · oczekujące: "+pending+" · odłożone: "+deferred+" · odrzucone: "+rejected+" · łącznie bez wyniku: "+withoutResult;
       host.innerHTML=rows.length?rows.map(r=>{
         const review=r.review||{};
         const candidates=Array.isArray(review.candidates)?review.candidates:[];
