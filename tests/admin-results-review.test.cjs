@@ -24,7 +24,8 @@ test("admin exposes a dedicated official event result review queue", () => {
 test("result review defaults to all dates and exposes global unresolved counters", () => {
   assert.match(admin, /const date=dateInput\?\.value\|\|""/);
   assert.match(admin, /const withoutResult=Number\(summary\.without_result/);
-  assert.match(admin, /łącznie bez wyniku/);
+  assert.match(admin, /globalnie bez wyniku/);
+  assert.match(admin, /wszystkich wydarzeń/);
   assert.match(admin, /Zakres: /);
   assert.match(admin, /dateInput\.value=""/);
   assert.match(admin, /value\|\|"unresolved"/);
