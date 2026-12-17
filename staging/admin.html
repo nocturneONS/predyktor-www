@@ -66,7 +66,7 @@
       </section>
       <section class="view" id="view-results">
         <div class="section-intro"><div><h2>Ręczne dopasowanie oficjalnych wyników</h2><p>Rekordy z katalogu PREDYKTORA bez przypisanego wyniku. Sprawdź zawodników, turniej, datę i źródłowy wynik przed zatwierdzeniem.</p></div>
-          <div class="result-review-filters"><label>Data meczu<input id="result-review-date" type="date"></label><select id="result-review-status" class="select"><option value="pending">Do weryfikacji</option><option value="resolved">Zatwierdzone</option><option value="deferred">Odłożone</option><option value="rejected">Odrzucone</option><option value="all">Wszystkie bez wyniku</option></select></div>
+          <div class="result-review-filters"><label>Data meczu<input id="result-review-date" type="date" aria-label="Filtruj po dacie meczu; puste pole oznacza wszystkie daty"></label><button id="result-review-all-dates" class="button secondary" type="button">Wszystkie daty</button><select id="result-review-status" class="select" aria-label="Status weryfikacji"><option value="pending">Do weryfikacji</option><option value="deferred">Odłożone</option><option value="rejected">Odrzucone</option><option value="resolved">Zatwierdzone</option><option value="all">Wszystkie statusy</option></select></div>
         </div>
         <div id="result-review-summary" class="review-meta"></div>
         <div id="result-review-list" class="stack-list"><div class="empty-state">Wybierz datę i otwórz zakładkę, aby wczytać rekordy.</div></div>
