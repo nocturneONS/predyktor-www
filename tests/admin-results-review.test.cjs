@@ -5,8 +5,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.join(__dirname, "..");
-const admin = fs.readFileSync(path.join(root, "admin.js"), "utf8");
-const html = fs.readFileSync(path.join(root, "admin.html"), "utf8");
+const admin = fs.readFileSync(path.join(root, "staging", "admin.js"), "utf8");
+const html = fs.readFileSync(path.join(root, "staging", "admin.html"), "utf8");
 
 test("admin exposes a dedicated official event result review queue", () => {
   assert.match(html, /data-view="results"/);
@@ -27,6 +27,10 @@ test("result review defaults to all dates and exposes global unresolved counters
   assert.match(admin, /łącznie bez wyniku/);
   assert.match(admin, /Zakres: /);
   assert.match(admin, /dateInput\.value=""/);
+  assert.match(admin, /value\|\|"unresolved"/);
+  assert.match(admin, /r\.has_result\?"resolved":"pending"/);
+  assert.match(html, /value="unresolved" selected/);
+  assert.match(html, /Wszystkie bez wyniku/);
 });
 
 test("result review shows source candidate, score and winner before a deliberate approval", () => {
