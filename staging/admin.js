@@ -922,6 +922,11 @@
   $("fixture-review-scope")?.addEventListener("change",loadEventMatchReviews);
   $("result-review-status")?.addEventListener("change",loadEventResultsReview);
   $("result-review-date")?.addEventListener("change",loadEventResultsReview);
+  $("result-review-all-dates")?.addEventListener("click",()=>{
+    const dateInput=$("result-review-date");
+    if(dateInput)dateInput.value="";
+    loadEventResultsReview();
+  });
   if($("archive-review-status")) $("archive-review-status").addEventListener("change",loadArchiveReviews);
   $("archive-review-scope")?.addEventListener("change",loadArchiveReviews);
   if($("ranking-review-status")) $("ranking-review-status").addEventListener("change",loadRankingReviews);
