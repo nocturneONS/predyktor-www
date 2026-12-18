@@ -4,7 +4,7 @@
 <title>PREDYKTOR — Platforma</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../src/dashboard-v2.css?v=3"><meta name="theme-color" content="#0b0e12"></head><body>
+<link rel="stylesheet" href="../src/dashboard-v2.css?v=4"><meta name="theme-color" content="#0b0e12"></head><body>
 <div class="dashboard"><aside class="sidebar" aria-label="Nawigacja główna">
 <a class="brand" href="../"><span class="brand-mark">P</span><span><b>PREDYKTOR</b><small>INTELLIGENCE</small></span></a>
 <label class="sidebar-search"><span aria-hidden="true">⌕</span><input id="tip-search" type="search" placeholder="Szukaj zawodników, drużyn, meczów..." aria-label="Szukaj w PREDYKTORZE"></label>
@@ -14,49 +14,23 @@
 <button type="button" data-tip-filter="value" data-section="value-bets"><span class="nav-icon">↗</span><span>Value Bets</span></button>
 
 <button type="button" data-tip-filter="dropping_odds" data-section="dropping-odds"><span class="nav-icon">↓</span><span>Dropping Odds</span></button>
-<button class="active" type="button" data-section="my-statistics" aria-current="page"><span class="nav-icon">◷</span><span>Moje Statystyki</span></button>
+<button class="active" type="button" data-section="my-statistics" aria-current="page"><span class="nav-icon">◷</span><span>Historia typów</span></button>
 </nav>
-<div class="side-divider"></div><div class="side-label">SPOŁECZNOŚĆ</div><nav class="nav community-nav" aria-label="Społeczność">
+<div class="side-divider" hidden></div><div class="side-label" hidden>SPOŁECZNOŚĆ</div><nav class="nav community-nav" aria-label="Społeczność" hidden>
 <button type="button" data-section="news"><span class="nav-icon">▧</span><span>Wiadomości</span></button>
 <button type="button" data-section="chat"><span class="nav-icon">◌</span><span>Czat</span></button>
 </nav>
-<div class="side-divider"></div><div class="side-label">RYNEK</div><nav class="nav market-nav" aria-label="Rynek">
+<div class="side-divider" hidden></div><div class="side-label" hidden>RYNEK</div><nav class="nav market-nav" aria-label="Rynek" hidden>
 <button type="button" data-section="bookmakers"><span class="nav-icon">▣</span><span>Bukmacherzy</span></button>
 </nav></div>
 <div class="sidebar-footer"><button class="sidebar-account" id="admin-console-button" type="button" hidden aria-label="Otwórz panel administratora"><span class="account-avatar" aria-hidden="true">⚙</span><span class="account-identity"><strong>Panel admina</strong><small class="account-plan">ADMIN</small></span></button><button class="sidebar-account" id="auth-open-button" type="button" aria-label="Otwórz konto">
 <span class="account-avatar" id="account-avatar" aria-hidden="true">?</span><span class="account-identity"><strong id="account-label">Konto</strong><small id="plan-label" class="account-plan">FREE</small></span><span class="account-chevron" aria-hidden="true">⌄</span>
 </button></div></aside><main>
-<section id="my-statistics-view" class="stats-view">
- <section class="content-heading stats-heading"><div><div class="eyebrow">PREDYKTOR / CENTRUM UŻYTKOWNIKA</div><h1>Moje Statystyki</h1><p>Twoje wyniki, aktywność i skuteczność w jednym miejscu.</p></div><div class="stats-period"><span class="period-dot"></span> OSTATNIE 30 DNI <span class="period-caret">⌄</span></div></section>
- <div class="stats-dashboard">
-  <section class="stats-column-main">
-   <article class="stats-card stats-overview">
-    <div class="stats-card-head"><span>WYNIKI OGÓŁEM</span><button type="button" aria-label="Więcej opcji">···</button></div>
-    <div class="stats-overview-main"><div><small>Łączny bilans punktowy</small><strong>+248,39 <i>pkt</i></strong><span class="stats-positive">↗ +12,8% <em>względem poprzedniego okresu</em></span></div><div class="stats-round-icon">↗</div></div>
-    <div class="stats-overview-foot"><span><small>OPUBLIKOWANE TYPY</small><b>64</b></span><span><small>TRAFIONE</small><b>42</b></span><span><small>NIETRAFIONE</small><b>22</b></span><span><small>AKTYWNE</small><b>7</b></span></div>
-   </article>
-   <div class="stats-kpi-grid">
-    <article class="stats-card stats-kpi"><div class="stats-card-head"><span>SKUTECZNOŚĆ</span><span class="stats-icon">◎</span></div><strong>65,6%</strong><small>42 z 64 typów</small><div class="stats-progress"><i style="width:65.6%"></i></div></article>
-    <article class="stats-card stats-kpi"><div class="stats-card-head"><span>ŚREDNI KURS</span><span class="stats-icon">⌁</span></div><strong>1.92</strong><small>W rozliczonych typach</small><div class="stats-progress"><i style="width:58%"></i></div></article>
-    <article class="stats-card stats-kpi"><div class="stats-card-head"><span>ROI</span><span class="stats-icon">↗</span></div><strong class="stats-lime">+18,4%</strong><small>Zwrot z jednostek</small><div class="stats-progress"><i style="width:72%"></i></div></article>
-   </div>
-   <article class="stats-card stats-chart-card">
-    <div class="stats-card-head"><span>HISTORIA WYNIKÓW</span><div class="stats-chart-legend"><i></i> Bilans punktowy <span>Ostatnie 30 dni⌄</span></div></div>
-    <div class="stats-chart-total"><strong>+248,39 pkt</strong><small class="stats-positive">↗ 12,8%</small></div>
-    <div class="stats-chart"><div class="stats-y-labels"><span>300</span><span>200</span><span>100</span><span>0</span><span>-100</span></div><svg viewBox="0 0 720 190" preserveAspectRatio="none" role="img" aria-label="Przykładowy wykres bilansu punktowego"><defs><linearGradient id="statsFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d2f51d" stop-opacity=".24"/><stop offset="1" stop-color="#d2f51d" stop-opacity="0"/></linearGradient></defs><path d="M0 153 C25 148 35 135 55 142 S90 125 110 131 S145 113 165 119 S195 100 220 112 S250 88 275 95 S310 76 330 88 S360 60 385 70 S420 54 440 62 S470 45 495 51 S530 35 550 46 S585 24 610 35 S650 18 670 25 S700 12 720 15 L720 190 L0 190Z" fill="url(#statsFill)"/><path d="M0 153 C25 148 35 135 55 142 S90 125 110 131 S145 113 165 119 S195 100 220 112 S250 88 275 95 S310 76 330 88 S360 60 385 70 S420 54 440 62 S470 45 495 51 S530 35 550 46 S585 24 610 35 S650 18 670 25 S700 12 720 15" fill="none" stroke="#d2f51d" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="720" cy="15" r="4" fill="#d2f51d"/></svg><div class="stats-x-labels"><span>16 LIS</span><span>21 LIS</span><span>26 LIS</span><span>01 GRU</span><span>06 GRU</span><span>11 GRU</span><span>15 GRU</span></div></div>
-   </article>
-   <div class="stats-bottom-grid">
-    <article class="stats-card stats-mini-card"><div class="stats-card-head"><span>NAJLEPSZA DYSCYPLINA</span><span class="stats-icon">✦</span></div><strong>Tenis</strong><small>71,4% skuteczności</small><div class="stats-progress"><i style="width:71.4%"></i></div></article>
-    <article class="stats-card stats-mini-card"><div class="stats-card-head"><span>NAJLEPSZY RYNEK</span><span class="stats-icon">◈</span></div><strong>Zwycięzca meczu</strong><small>ROI +22,1%</small><div class="stats-progress"><i style="width:78%"></i></div></article>
-   </div>
-  </section>
-  <aside class="stats-column-side">
-   <article class="stats-card stats-profile-card"><div class="stats-card-head"><span>TWÓJ PROFIL</span><span class="stats-live-dot">●</span></div><div class="stats-profile"><div class="stats-profile-avatar">D</div><div><strong>Daniel</strong><small>Aktywny użytkownik</small></div></div><div class="stats-profile-meta"><span>Poziom konta</span><b>FREE</b></div><div class="stats-profile-meta"><span>W platformie od</span><b>Paź 2026</b></div></article>
-   <article class="stats-card stats-activity-card"><div class="stats-card-head"><span>AKTYWNOŚĆ</span><span class="stats-muted">TEN MIESIĄC</span></div><strong class="stats-side-number">18 <small>dni aktywnych</small></strong><div class="stats-heatmap"><i class="heat-low"></i><i class=""></i><i class=""></i><i class="heat-mid"></i><i class=""></i><i class="heat-high"></i><i class="heat-mid"></i><i class="heat-low"></i><i class=""></i><i class="heat-mid"></i><i class="heat-high"></i><i class=""></i><i class="heat-mid"></i><i class=""></i><i class="heat-low"></i><i class="heat-high"></i><i class=""></i><i class=""></i><i class="heat-mid"></i><i class=""></i><i class="heat-high"></i><i class="heat-low"></i><i class=""></i><i class=""></i><i class="heat-mid"></i><i class="heat-high"></i><i class=""></i><i class="heat-mid"></i></div><div class="stats-activity-foot"><span>0 dni</span><span>28 dni</span></div></article>
-   <article class="stats-card stats-streak-card"><div class="stats-card-head"><span>NAJLEPSZA SERIA</span><span class="stats-icon">⚡</span></div><strong>8 <small>trafionych typów z rzędu</small></strong><p>Aktualna seria: <b>3 z rzędu</b></p></article>
-   <article class="stats-card stats-recent-card"><div class="stats-card-head"><span>OSTATNIE OSIĄGNIĘCIA</span><span class="stats-icon">⌁</span></div><div class="stats-achievement"><span>✦</span><div><b>Dobry start</b><small>10 opublikowanych typów</small></div></div><div class="stats-achievement"><span>↗</span><div><b>Na plusie</b><small>Dodatni bilans punktowy</small></div></div><div class="stats-achievement"><span>◎</span><div><b>Precyzja</b><small>Skuteczność powyżej 60%</small></div></div></article>
-  </aside>
- </div>
+<section id="my-statistics-view" class="stats-view" aria-live="polite">
+ <section class="content-heading stats-heading"><div><div class="eyebrow">OWLTIPS / HISTORIA TYPÓW</div><h1>Historia typów</h1><p>Wszystkie rozliczone i wycofane typy, także przegrane. Kurs z chwili publikacji, bez zmian po fakcie.</p></div></section>
+ <div class="history-summary" id="history-summary"><p class="history-empty">Ładowanie historii…</p></div>
+ <p class="history-method" id="history-method"></p>
+ <ol class="history-list" id="history-list"></ol>
 </section>
 <section id="tips-view" hidden class="tips-view">
 
@@ -80,4 +54,4 @@
 </section>
 </main></div>
 <div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Nazwa użytkownika<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="../src/auth.js?v=recovery-1"></script><script src="../src/dashboard-v2.js?v=4"></script><script src="../src/admin-console.js?v=20261218-02"></script><script>const authMode=new URLSearchParams(location.search).get("auth");if(authMode==="reset-password"||new URLSearchParams(location.hash.replace(/^#/,"")).get("type")==="recovery"||new URLSearchParams(location.search).get("error_description")){/* handled by src/auth.js */}else if(authMode==="login"||authMode==="signup"){document.getElementById("auth-open-button")?.click();if(authMode==="signup")document.querySelector('[data-mode="signup"]')?.click();}else{window.PredyktorAuth?.getSession?.().then(session=>{if(!session)document.getElementById("auth-open-button")?.click()}).catch(()=>document.getElementById("auth-open-button")?.click())}</script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="../src/auth.js?v=recovery-1"></script><script src="../src/dashboard-v2.js?v=5"></script><script src="../src/admin-console.js?v=20261218-02"></script><script>const authMode=new URLSearchParams(location.search).get("auth");if(authMode==="reset-password"||new URLSearchParams(location.hash.replace(/^#/,"")).get("type")==="recovery"||new URLSearchParams(location.search).get("error_description")){/* handled by src/auth.js */}else if(authMode==="login"||authMode==="signup"){document.getElementById("auth-open-button")?.click();if(authMode==="signup")document.querySelector('[data-mode="signup"]')?.click();}else{window.PredyktorAuth?.getSession?.().then(session=>{if(!session)document.getElementById("auth-open-button")?.click()}).catch(()=>document.getElementById("auth-open-button")?.click())}</script></body></html>
