@@ -6,7 +6,7 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const admin = fs.readFileSync(path.join(root, "admin.js"), "utf8");
-const html = fs.readFileSync(path.join(root, "admin.html"), "utf8");
+const html = fs.readFileSync(path.join(root, "src", "admin-console-markup.js"), "utf8");
 
 test("admin exposes a dedicated official event result review queue", () => {
   assert.match(html, /data-view="results"/);

@@ -2,10 +2,10 @@ name: Validate PREDYKTOR clean frontend
 
 on:
   pull_request:
-    paths: ["index.html", "src/**", "assets/**", "tests/**", "admin.html", "admin.js", "admin.css", ".github/workflows/validate-frontend.yml"]
+    paths: ["index.html", "src/**", "assets/**", "tests/**", "admin.js", "admin.css", ".github/workflows/validate-frontend.yml"]
   push:
     branches: [main]
-    paths: ["index.html", "src/**", "assets/**", "tests/**", "admin.html", "admin.js", "admin.css", ".github/workflows/validate-frontend.yml"]
+    paths: ["index.html", "src/**", "assets/**", "tests/**", "admin.js", "admin.css", ".github/workflows/validate-frontend.yml"]
 
 permissions:
   contents: read

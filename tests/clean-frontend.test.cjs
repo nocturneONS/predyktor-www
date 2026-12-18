@@ -51,9 +51,11 @@ test("dashboard and auth JavaScript pass Node syntax validation",()=>{
 });
 
 test("admin published tips workflow is wired to authenticated create, publish and settlement routes",()=>{
- const html=read("admin.html");
+ const html=read("src/admin-console-markup.js");
+ const loader=read("src/admin-console.js");
  const js=read("admin-tips.js");
- for(const token of ['data-view="published-tips"','id="published-tip-form"','id="published-tip-list"','admin-tips.js']) assert.ok(html.includes(token),"missing admin UI token "+token);
+ for(const token of ['data-view="published-tips"','id="published-tip-form"','id="published-tip-list"']) assert.ok(html.includes(token),"missing admin UI token "+token);
+ assert.ok(loader.includes("admin-tips.js"),"admin console loader must load admin-tips.js");
  for(const token of ["/admin/tips/events","/admin/tips/predictions?event_id=","/admin/tips?status=",'request("/admin/tips",{method:"POST"','"/publish",{method:"POST"','"/settlement",{method:"POST"']) assert.ok(js.includes(token),"missing admin API route "+token);
  assert.match(js,/crypto\.randomUUID\(\)/);
  assert.match(js,/function applySourcePrediction/);
@@ -62,4 +64,13 @@ test("admin published tips workflow is wired to authenticated create, publish an
 test("admin published tips script passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"admin-tips.js")],{encoding:"utf8"});
  assert.equal(result.status,0,result.stderr);
+});
+
+test("admin console is not a public page and mounts only for administrators",()=>{
+ assert.equal(fs.existsSync(path.join(root,"admin.html")),false,"admin.html must not be published");
+ const loader=read("src/admin-console.js");
+ assert.match(loader,/profile\?\.role!=="admin"/);
+ const platform=read("platforma/index.html");
+ assert.match(platform,/id="admin-console-button" type="button" hidden/);
+ assert.ok(platform.includes("src/admin-console.js"));
 });
