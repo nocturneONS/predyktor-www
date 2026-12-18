@@ -1,19 +1,7 @@
-<!doctype html>
-<html lang="pl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="theme-color" content="#101827">
-<title>PREDYKTOR — Admin</title>
-<link rel="stylesheet" href="admin.css?v=20261210-01">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script defer src="admin.js?v=20261215-tips-02"></script>
-<script defer src="admin-tips.js?v=20261215-03"></script>
-</head>
-<body>
-<div class="admin-shell">
+// Admin console markup. Loaded only by src/admin-console.js after the signed-in
+// profile has the admin role. Authorization is enforced by the User API on
+// every /admin/* request; this file holds no data or secrets.
+window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
   <aside class="sidebar">
     <a class="brand" href="./"><span class="brand-mark">P</span><span><b>PREDYKTOR</b><small>ADMIN CONSOLE</small></span></a>
     <div class="sidebar-caption">ZARZĄDZANIE</div>
@@ -122,5 +110,4 @@
     </div>
     <div id="global-message" class="toast" role="status" hidden></div>
   </main>
-</div>
-</body></html>
+</div>`;
