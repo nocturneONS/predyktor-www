@@ -547,10 +547,10 @@
     try{
       const index=await getArchiveSearchIndex();
       const reviewTour=String(card.dataset.archiveTour||"ATP").toUpperCase();
-      const targetTour=reviewTour==="WTA"?"WTA":"ATP";
+      const targetTours=reviewTour==="WTA"?["WTA"]:reviewTour==="CHALLENGER"?["ATP","WTA"]:["ATP"];
       const tokens=q.split(" ");
       const results=index.players.filter(player=>{
-        if(player.tour!==targetTour)return false;
+        if(!targetTours.includes(player.tour))return false;
         return (player.normalized_names||[]).some(name=>{
           if(name.includes(q))return true;
           const nameTokens=name.split(" ");
