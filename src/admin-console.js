@@ -3,7 +3,7 @@
 // /admin/* request is authorized server-side by the User API; this loader only
 // avoids exposing an admin page or login form to everyone else.
 (()=>{
- const VERSION="20261218-01";
+ const VERSION="20261218-02";
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
  function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("Nie udało się wczytać: "+src));document.body.appendChild(s)})}
