@@ -67,7 +67,14 @@
  }
  async function loadDroppingOdds(){
   status("Ładowanie spadających kursów…");
-  try{const response=await fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/dropping-odds",{cache:"no-store",credentials:"omit"});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||"Nie udało się pobrać spadających kursów.");state.droppingItems=Array.isArray(data.events)?data.events:[];render();status(state.droppingItems.length?"":"Brak meczów spełniających kryteria spadku kursów.");}
+  try{
+   // Signed-in users get their plan's scope from the User API (Free 3, Premium full list).
+   // Anonymous visitors get the public Free scope. Limits are enforced server-side.
+   const data=state.session?await request("/dropping-odds"):await (async()=>{const response=await fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/dropping-odds",{cache:"no-store",credentials:"omit"});const body=await response.json().catch(()=>({}));if(!response.ok)throw Error(body.error||"Nie udało się pobrać spadających kursów.");return body})();
+   state.droppingItems=Array.isArray(data.events)?data.events:[];render();
+   const total=Number(data.total_count||state.droppingItems.length),shown=state.droppingItems.length;
+   status(!shown?"Brak meczów spełniających kryteria spadku kursów.":total>shown?("Widzisz "+shown+" z "+total+" sygnałów. Pełna lista spadających kursów jest dostępna w planie Premium."+(state.session?"":" Zaloguj się, aby sprawdzić swój plan.")):"");
+  }
   catch(error){state.droppingItems=[];render();status(error.message,true)}
  }
  function render(){
