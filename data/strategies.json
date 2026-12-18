@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T12:02:52.141820+00:00",
+  "generated_at": "2026-12-18T00:05:46.201212+00:00",
   "strategies": [
     "zeus"
   ],
@@ -1247,7 +1247,7 @@
         "tournament": "Guanzate Challenger",
         "kickoffUtc": "2026-12-15T09:00:00+00:00",
         "surface": null,
-        "status": "unresolved",
+        "status": "settled",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1550,7 +1550,7 @@
         "tournament": "Blumenau Challenger",
         "kickoffUtc": "2026-12-15T20:30:00+00:00",
         "surface": null,
-        "status": "unresolved",
+        "status": "settled",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1577,7 +1577,7 @@
         "tournament": "Blumenau Challenger",
         "kickoffUtc": "2026-12-15T21:00:00+00:00",
         "surface": null,
-        "status": "unresolved",
+        "status": "settled",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1658,7 +1658,7 @@
         "tournament": "La Paz 2 Challenger",
         "kickoffUtc": "2026-12-16T15:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "settled",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1685,7 +1685,7 @@
         "tournament": "Guanzate Challenger",
         "kickoffUtc": "2026-12-16T09:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "settled",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1712,7 +1712,7 @@
         "tournament": "Nonthaburi 4 Challenger",
         "kickoffUtc": "2026-12-17T03:30:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "settled",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1739,7 +1739,7 @@
         "tournament": "Blumenau Challenger",
         "kickoffUtc": "2026-12-17T14:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "unresolved",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1766,7 +1766,7 @@
         "tournament": "Limoges WTA Challenger",
         "kickoffUtc": "2026-12-16T18:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "settled",
         "bestOf": 3
       },
       "zeus_score": {
@@ -1793,7 +1793,7 @@
         "tournament": "Challenger",
         "kickoffUtc": "2026-12-17T16:00:00+00:00",
         "surface": null,
-        "status": "pending",
+        "status": "settled",
         "bestOf": 3
       },
       "zeus": {
@@ -1803,13 +1803,121 @@
         "selectionSide": "A",
         "updatedAt": "2026-12-16T08:42:30.186345+00:00"
       }
+    },
+    "294": {
+      "match": {
+        "predictionId": 294,
+        "playerA": "Greet Minnen",
+        "playerB": "Lisa Pigato",
+        "tour": "WTA",
+        "tournament": "Limoges (FRA)",
+        "kickoffUtc": "2026-12-18T10:30:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
+      "zeus_score": {
+        "odds": 5.6,
+        "oddsSource": "betclic",
+        "selection": "Lisa Pigato 2:0",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-17T22:31:17.868682+00:00"
+      },
+      "zeus": {
+        "odds": 3.4,
+        "oddsSource": "sts",
+        "selection": "Lisa Pigato WIN",
+        "selectionSide": "B",
+        "updatedAt": "2026-12-17T22:18:22.737041+00:00"
+      }
+    },
+    "300": {
+      "match": {
+        "predictionId": 300,
+        "playerA": "Guillen Meza Alvaro",
+        "playerB": "Santiago Rodriguez Taverna",
+        "tour": "CHALLENGER",
+        "tournament": "Challenger",
+        "kickoffUtc": "2026-12-18T16:00:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
+      "zeus_score": {
+        "odds": 2.26,
+        "oddsSource": "betclic",
+        "selection": "Guillen Meza Alvaro 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-17T22:31:22.159602+00:00"
+      },
+      "zeus": {
+        "odds": 1.6,
+        "oddsSource": "sts",
+        "selection": "Guillen Meza Alvaro WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-17T22:18:28.953734+00:00"
+      }
+    },
+    "301": {
+      "match": {
+        "predictionId": 301,
+        "playerA": "Ambrogi Luciano Emanuel",
+        "playerB": "Fernandez Bruno",
+        "tour": "CHALLENGER",
+        "tournament": "Challenger",
+        "kickoffUtc": "2026-12-18T16:05:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
+      "zeus_score": {
+        "odds": 1.69,
+        "oddsSource": "betclic",
+        "selection": "Ambrogi Luciano Emanuel 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-17T22:31:22.317793+00:00"
+      },
+      "zeus": {
+        "odds": 1.28,
+        "oddsSource": "sts",
+        "selection": "Ambrogi Luciano Emanuel WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-17T22:18:36.790516+00:00"
+      }
+    },
+    "304": {
+      "match": {
+        "predictionId": 304,
+        "playerA": "Mateus Alves",
+        "playerB": "Sergio Luis Hernandez Ramirez",
+        "tour": "CHALLENGER",
+        "tournament": "Challenger",
+        "kickoffUtc": "2026-12-18T18:00:00+00:00",
+        "surface": null,
+        "status": "pending",
+        "bestOf": 3
+      },
+      "zeus_score": {
+        "odds": 1.59,
+        "oddsSource": "betclic",
+        "selection": "Mateus Alves 2:0",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-17T22:31:26.237852+00:00"
+      },
+      "zeus": {
+        "odds": 1.21,
+        "oddsSource": "betclic",
+        "selection": "Mateus Alves WIN",
+        "selectionSide": "A",
+        "updatedAt": "2026-12-17T22:31:26.237852+00:00"
+      }
     }
   },
   "processing": {
-    "eligible": 5,
+    "eligible": 4,
     "waiting": 0,
-    "published": 2,
-    "winner_picks": 2,
-    "score_picks": 1
+    "published": 4,
+    "winner_picks": 4,
+    "score_picks": 4
   }
 }
