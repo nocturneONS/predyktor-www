@@ -46,3 +46,27 @@ test("manual score is explicitly entered in canonical PREDYKTOR A-B order", () =
   assert.match(admin, /Wynik setów \(A–B\)/);
   assert.match(admin, /Wpisz wynik w kolejności zawodników PREDYKTORA/);
 });
+
+// Staging Admin (port of www #149): the results queue defaults to all dates
+// and shows global counters. Production Admin is checked above.
+const stagingAdmin = fs.readFileSync(path.join(root, "staging", "admin.js"), "utf8");
+const stagingHtml = fs.readFileSync(path.join(root, "staging", "admin.html"), "utf8");
+
+test("staging result review can clear the date filter", () => {
+  assert.match(stagingAdmin, /if\(date\)params\.set\("date",date\)/);
+  assert.match(stagingAdmin, /result-review-all-dates/);
+  assert.match(stagingHtml, /Wszystkie daty/);
+});
+
+test("staging result review defaults to all dates and exposes global unresolved counters", () => {
+  assert.match(stagingAdmin, /const date=dateInput\?\.value\|\|""/);
+  assert.match(stagingAdmin, /const withoutResult=Number\(summary\.without_result/);
+  assert.match(stagingAdmin, /globalnie bez wyniku/);
+  assert.match(stagingAdmin, /wszystkich wydarzeń/);
+  assert.match(stagingAdmin, /Zakres: /);
+  assert.match(stagingAdmin, /dateInput\.value=""/);
+  assert.match(stagingAdmin, /value\|\|"unresolved"/);
+  assert.match(stagingAdmin, /r\.has_result\?"resolved":"pending"/);
+  assert.match(stagingHtml, /value="unresolved" selected/);
+  assert.match(stagingHtml, /Wszystkie bez wyniku/);
+});
