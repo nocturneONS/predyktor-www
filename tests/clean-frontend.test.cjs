@@ -87,3 +87,17 @@ test("OwlTips OT-03: inactive Strategic Value module is not in the navigation",(
  const html=read("platforma/index.html");
  assert.doesNotMatch(html,/data-tip-filter="strategic_value"|Stats Bets/);
 });
+test("OwlTips OT-13: the statistics view shows the real tip history, no demo numbers",()=>{
+ const html=read("platforma/index.html");
+ assert.match(html,/id="history-summary"/);
+ assert.match(html,/Historia typów/);
+ assert.doesNotMatch(html,/248,39|65,6%|Daniel|Najlepsza seria|OSTATNIE OSIĄGNIĘCIA/i);
+ const js=read("src/dashboard-v2.js");
+ assert.match(js,/\/history\/stats/);
+ assert.match(js,/\/history\?limit=/);
+});
+test("placeholder sections without content are not in the navigation",()=>{
+ const html=read("platforma/index.html");
+ assert.match(html,/aria-label="Społeczność" hidden/);
+ assert.match(html,/aria-label="Rynek" hidden/);
+});

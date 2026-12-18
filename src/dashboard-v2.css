@@ -366,3 +366,18 @@ html,body{min-height:100%;background:#0b0e12}
 .dropping-book-logo{gap:4px}
 .dropping-book-logo img{max-width:76px;max-height:28px;object-fit:contain}
 .dropping-book-logo b{display:none;color:#e8eef0;font-size:10px;font-weight:900}
+
+/* OwlTips OT-13: tip history */
+.history-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:16px 0}
+.history-stat{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px}
+.history-stat small,.history-item small{display:block;opacity:.65;font-size:12px}
+.history-stat b{font-size:20px}
+.history-empty,.history-method{opacity:.75;font-size:14px}
+.history-list{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px}
+.history-item{display:grid;grid-template-columns:2fr 1.5fr .7fr 1fr;gap:12px;align-items:center;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px}
+.history-item[data-result="won"] .history-result b{color:#3ddc97}
+.history-item[data-result="lost"] .history-result b{color:#ff6b6b}
+@media (max-width:720px){.history-item{grid-template-columns:1fr 1fr}}
+.history-item>div{min-width:0}
+.history-item b{font-size:14px;font-weight:600}
+.history-result b{font-size:14px}

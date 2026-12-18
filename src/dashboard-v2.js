@@ -128,6 +128,33 @@
   catch(e){status(e.message,true)}finally{button.disabled=false}
  }
 
+ // OwlTips OT-13: public, complete history of settled and withdrawn tips from the
+ // User API (no sign-in needed). Replaces the former static demo statistics.
+ const resultLabel={won:"Wygrany",lost:"Przegrany",void:"Zwrot"};
+ const voidLabel={retirement:"krecz",cancelled:"mecz odwołany",walkover:"walkower",other:"inny powód"};
+ const pct=v=>v==null?"—":(Number(v)*100).toLocaleString("pl-PL",{maximumFractionDigits:1})+"%";
+ async function loadHistory(){
+  const summaryEl=$("#history-summary"),listEl=$("#history-list"),methodEl=$("#history-method");
+  if(!summaryEl||!listEl)return;
+  try{
+   const [stats,history]=await Promise.all([
+    fetch(PROFILE+"/history/stats",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("stats");return r.json()}),
+    fetch(PROFILE+"/history?limit=100",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("history");return r.json()})
+   ]);
+   const c=stats.counts||{};
+   if(!c.total){summaryEl.innerHTML='<p class="history-empty">Nie ma jeszcze rozliczonych typów. Każdy opublikowany typ trafi tutaj po rozliczeniu — także przegrany.</p>';listEl.innerHTML="";if(methodEl)methodEl.textContent="";return}
+   const cell=(label,value)=>'<div class="history-stat"><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>';
+   summaryEl.innerHTML=cell("Rozliczone",c.settled)+cell("Wygrane",c.won)+cell("Przegrane",c.lost)+cell("Zwroty",c.void)+cell("Wycofane",c.withdrawn)+cell("Skuteczność",pct(stats.hit_rate))+cell("Zysk (1 j. stawki)",(stats.profit_units>0?"+":"")+Number(stats.profit_units).toLocaleString("pl-PL",{maximumFractionDigits:2})+" j.")+cell("Yield",pct(stats.yield));
+   if(methodEl)methodEl.textContent="Skuteczność = wygrane / (wygrane + przegrane). Zysk przy stałej stawce 1 jednostki na kursie z chwili publikacji; zwroty i typy wycofane pokazane osobno.";
+   listEl.innerHTML=(history.tips||[]).map(t=>{
+    const res=t.status==="withdrawn"?"Wycofany":(resultLabel[t.result]||"Oczekuje");
+    const notes=[t.status==="withdrawn"?t.withdrawal_reason:(t.result==="void"&&t.void_reason?(voidLabel[t.void_reason]||t.void_reason):""),t.version>1?"wersja "+t.version:""].filter(Boolean).join(" · ");
+    return '<li class="history-item" data-result="'+esc(t.status==="withdrawn"?"withdrawn":t.result||"")+'"><div><b>'+esc(t.player_a)+' — '+esc(t.player_b)+'</b><small>'+esc(fmtDate(t.scheduled_at))+' · '+esc(t.tournament_name||t.competition_label||"")+'</small></div><div><span>'+esc(t.selection_label||t.selection_key)+'</span><small>'+esc(t.market||"")+(t.line_value!=null?" · linia "+esc(t.line_value):"")+'</small></div><div><b>'+fmtOdd(t.publication_odds)+'</b><small>'+esc(String(t.odds_source||"").toUpperCase())+'</small></div><div class="history-result"><b>'+esc(res)+'</b><small>'+esc(notes)+'</small></div></li>';
+   }).join("");
+  }catch(e){summaryEl.innerHTML='<p class="history-empty">Nie udało się pobrać historii typów. Spróbuj odświeżyć stronę.</p>'}
+ }
+ loadHistory();
+
  document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll("[data-section]").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});
   b.classList.add("active");b.setAttribute("aria-current","page");
