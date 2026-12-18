@@ -94,11 +94,9 @@
  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
  async function loadStrategyTips(){
-  const response=await fetch("../data/strategies.json",{cache:"no-store",credentials:"omit"});
-  if(!response.ok)throw Error("Nie udało się pobrać eksportu strategii Zeus.");
-  const strategyData=await response.json();
-  const generatedAt=Date.parse(strategyData.generated_at||"");
-  if(!Number.isFinite(generatedAt)||Date.now()-generatedAt>24*60*60*1000)return [];
+  // OwlTips OT-01: picks come from the User API with the plan scope (Free: first 3, Premium: all).
+  if(!state.session)return [];
+  const strategyData=await request("/strategy-picks");
   const now=Date.now();
   return Object.entries(strategyData.allocations||{}).flatMap(([id,allocation])=>{
    const match=allocation?.match;
@@ -139,12 +137,12 @@
   if(["tips","value-bets","stats-bets","dropping-odds"].includes(section)){
    if(stats)stats.hidden=true;if(tips)tips.hidden=false;
    state.type=section==="value-bets"?"value":section==="stats-bets"?"strategic_value":section==="dropping-odds"?"dropping_odds":"all";
-   if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}
+   if(state.type==="strategic_value")state.type="all"; // OT-03: module not offered
    if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("");
   }
  }));
 
- document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("")}));
+ document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value")state.type="all";if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("")}));
  $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-discipline]");if(!b)return;state.discipline=b.dataset.discipline;document.querySelectorAll("[data-discipline]").forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});render();status("")});
   $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-today-filter]");if(!b)return;state.todayOnly=!state.todayOnly;b.classList.toggle("active",state.todayOnly);b.setAttribute("aria-pressed",String(state.todayOnly));render();status("")});
  $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});
