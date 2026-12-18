@@ -30,11 +30,12 @@ test("dashboard is driven by authenticated published tips, not the general fixtu
  assert.match(js,/method:liked\?"DELETE":"POST"/);
  assert.doesNotMatch(js,/catalogue|match-list/);
  assert.match(js,/loadStrategyTips/);
-  assert.match(js,/strategies\.json/);
+  assert.match(js,/request\("\/strategy-picks"\)/);
 });
-test("product navigation exposes only the four approved tip categories",()=>{
+test("product navigation exposes only the approved, active tip categories",()=>{
  const html=read("platforma/index.html");
- for(const category of ["all","value","strategic_value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
+ // strategic_value stays hidden until its methodology is validated (OwlTips OT-03).
+ for(const category of ["all","value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
  assert.doesNotMatch(html,/Ulubione|Ranking użytkowników|Wczoraj|Jutro/);
  assert.doesNotMatch(html,/KUPON DNIA|Kupony|Kupon dnia/);
 });
@@ -73,4 +74,16 @@ test("admin console is not a public page and mounts only for administrators",()=
  const platform=read("platforma/index.html");
  assert.match(platform,/id="admin-console-button" type="button" hidden/);
  assert.ok(platform.includes("src/admin-console.js"));
+});
+test("OwlTips OT-01: Premium data is not published as public files",()=>{
+ for(const file of ["predictions","settled","unsettled","stats","strategies","match-intelligence"]) {
+  assert.ok(!fs.existsSync(path.join(root,"data",file+".json")),"public Premium data file must not exist: data/"+file+".json");
+ }
+ const dashboard=read("src/dashboard-v2.js");
+ assert.doesNotMatch(dashboard,/strategies\.json/);
+ assert.match(dashboard,/request\("\/strategy-picks"\)/);
+});
+test("OwlTips OT-03: inactive Strategic Value module is not in the navigation",()=>{
+ const html=read("platforma/index.html");
+ assert.doesNotMatch(html,/data-tip-filter="strategic_value"|Stats Bets/);
 });
