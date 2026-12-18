@@ -324,41 +324,41 @@ html,body{min-height:100%;background:#0b0e12}
 
 
 /* Dropping Odds — same match card system as Tips */
-.dropping-card{padding:14px 18px}
-.dropping-main-row{display:grid;grid-template-columns:42px 112px minmax(190px,1.55fr) minmax(120px,.9fr) 92px 92px 126px 18px;align-items:center;gap:12px;min-height:62px}
-.dropping-sport{display:flex;align-items:center;justify-content:center}
-.dropping-sport-icon{display:block;width:27px;height:27px;object-fit:contain}
-.dropping-date{color:#aeb8bf;font-size:11px;line-height:1.35;font-variant-numeric:tabular-nums}
-.dropping-players{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:13px}
-.dropping-players strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}
-.dropping-players span{color:#82919a;font-size:10px}
-.dropping-line{min-width:0;color:#dce4e7;font-size:12px;font-weight:650;overflow-wrap:anywhere}
-.dropping-main-book{display:flex;justify-content:center}
-.dropping-book-logo{display:inline-flex;align-items:center;justify-content:center;min-width:68px;height:30px;padding:0 7px;overflow:hidden;border-radius:6px;background:transparent;color:#e8eef0;font-size:10px;font-weight:900;letter-spacing:.02em}
-.dropping-book-logo img{display:block;max-width:76px;max-height:28px;object-fit:contain}
-.dropping-book-logo b{display:none}
-.dropping-percent{color:#c6f15b;text-align:right;font-size:16px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dropping-odds{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:#aab5bb;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dropping-card{padding:12px 14px;max-width:100%;min-width:0;overflow:hidden}
+.dropping-main-row{display:grid;grid-template-columns:26px minmax(88px,112px) minmax(150px,1.4fr) minmax(100px,.8fr) minmax(72px,86px) minmax(66px,78px) minmax(96px,112px) 12px;align-items:center;gap:clamp(4px,.75vw,10px);width:100%;max-width:100%;min-width:0;min-height:58px}
+.dropping-sport{display:flex;align-items:center;justify-content:center;min-width:0}
+.dropping-sport-icon{display:block;width:24px;height:24px;object-fit:contain}
+.dropping-date{color:#aeb8bf;font-size:clamp(9px,.72vw,11px);line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0}
+.dropping-players{display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden;font-size:clamp(10px,.88vw,13px)}
+.dropping-players strong{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}
+.dropping-players span{color:#82919a;font-size:9px;line-height:1}
+.dropping-line{min-width:0;color:#dce4e7;font-size:clamp(9px,.8vw,12px);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dropping-main-book{display:flex;justify-content:center;align-items:center;min-width:0;overflow:hidden}
+.dropping-book-logo{display:inline-flex;align-items:center;justify-content:center;min-width:0;width:100%;height:28px;padding:0 2px;overflow:hidden;border-radius:4px;background:transparent;color:#e8eef0;font-size:9px;font-weight:900;letter-spacing:0}
+.dropping-book-logo img{display:block;max-width:100%;width:auto;height:auto;max-height:25px;object-fit:contain}
+.dropping-book-logo b{display:none;color:#e8eef0;font-size:9px;font-weight:900;white-space:nowrap}
+.dropping-percent{min-width:0;color:#c6f15b;text-align:right;font-size:clamp(12px,1vw,15px);font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dropping-odds{display:flex;align-items:center;justify-content:flex-end;gap:clamp(3px,.5vw,7px);min-width:0;overflow:hidden;color:#aab5bb;font-size:clamp(9px,.75vw,11px);font-variant-numeric:tabular-nums;white-space:nowrap}
 .dropping-odds del{color:#82919a}
-.dropping-odds b{color:#f2f5f0;font-size:14px}
-.dropping-chevron{color:#d2f51d;text-align:right;font-size:18px}
-.dropping-details{border-top:1px solid #273138;margin-top:8px}
-.dropping-details summary{display:flex;align-items:center;justify-content:space-between;padding:11px 2px 3px;color:#8f9da5;font-size:10px;cursor:pointer;list-style:none}
+.dropping-odds b{color:#f2f5f0;font-size:clamp(10px,.9vw,13px)}
+.dropping-chevron{color:#d2f51d;text-align:right;font-size:16px;min-width:0}
+.dropping-details{border-top:1px solid #273138;margin-top:8px;min-width:0}
+.dropping-details summary{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 3px;color:#8f9da5;font-size:10px;cursor:pointer;list-style:none}
 .dropping-details summary::-webkit-details-marker{display:none}
 .dropping-expand{color:#d2f51d;font-weight:700}
 .dropping-details[open] .dropping-expand{transform:rotate(180deg)}
-.dropping-quotes{display:flex;flex-direction:column;gap:0;padding:5px 0 2px}
-.dropping-quotes-head,.dropping-quote-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px 90px;align-items:center;gap:12px;padding:9px 10px}
+.dropping-quotes{display:flex;flex-direction:column;gap:0;padding:5px 0 2px;min-width:0}
+.dropping-quotes-head,.dropping-quote-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,130px) minmax(80px,130px) minmax(55px,75px);align-items:center;gap:8px;padding:8px 8px;min-width:0}
 .dropping-quotes-head{color:#8f9da5;font-size:10px;border-bottom:1px solid #273138}
 .dropping-quote-row{border-bottom:1px solid #202a30;color:#dce4e7;font-size:11px;font-variant-numeric:tabular-nums}
 .dropping-quote-row>div{display:flex;align-items:center;min-width:0}
-.dropping-quote-row .dropping-book-logo{justify-content:flex-start}
+.dropping-quote-row .dropping-book-logo{justify-content:flex-start;width:auto;min-width:60px}
+.dropping-quote-row .dropping-book-logo img{max-width:76px;max-height:24px}
 .dropping-quote-row>strong{text-align:right;color:#c6f15b;font-size:12px}
-.dropping-quote-row>span{text-align:right}
-@media(max-width:900px){.dropping-main-row{grid-template-columns:30px 90px minmax(140px,1fr) minmax(100px,.8fr) 72px 76px 105px 14px;gap:7px}.dropping-book-logo{min-width:56px}.dropping-percent{font-size:14px}}
-@media(max-width:620px){.dropping-card{padding:12px}.dropping-main-row{grid-template-columns:26px minmax(0,1fr) 76px 78px 16px;gap:8px}.dropping-sport{grid-row:1;grid-column:1}.dropping-date{grid-row:1;grid-column:2;font-size:10px}.dropping-players{grid-row:2;grid-column:1/4;padding:5px 0}.dropping-line{grid-row:3;grid-column:1/4;font-size:10px}.dropping-main-book{grid-row:1;grid-column:3}.dropping-percent{grid-row:2;grid-column:4;font-size:13px}.dropping-odds{grid-row:3;grid-column:4;font-size:10px;gap:4px}.dropping-odds b{font-size:12px}.dropping-chevron{grid-row:1/4;grid-column:5}.dropping-sport-icon{width:22px;height:22px}.dropping-quotes-head,.dropping-quote-row{grid-template-columns:minmax(0,1fr) 72px 72px 54px;gap:5px;padding:8px 3px;font-size:9px}.dropping-quote-row .dropping-book-logo{min-width:44px;padding:0}.dropping-quote-row .dropping-book-logo img{max-width:52px;max-height:24px}.dropping-quotes-head{font-size:8px}.dropping-quote-row>strong{font-size:10px}}
-
-
+.dropping-quote-row>span{text-align:right;white-space:nowrap}
+@media(max-width:1100px){.dropping-main-row{grid-template-columns:24px 88px minmax(125px,1.2fr) minmax(88px,.75fr) 64px 65px 94px 10px;gap:5px}.dropping-book-logo img{max-width:100%;max-height:23px}.dropping-date{font-size:9px}}
+@media(max-width:760px){.dropping-main-row{grid-template-columns:22px minmax(72px,.8fr) minmax(100px,1.3fr) minmax(70px,.8fr) 58px 60px 82px 8px;gap:4px}.dropping-date{white-space:normal}.dropping-percent{font-size:12px}.dropping-odds{gap:3px;font-size:9px}.dropping-odds b{font-size:10px}}
+@media(max-width:560px){.dropping-card{padding:10px}.dropping-main-row{grid-template-columns:22px minmax(0,1fr) minmax(62px,78px) 11px;grid-template-rows:auto auto auto;gap:5px 8px;padding:3px 0}.dropping-sport{grid-column:1;grid-row:1}.dropping-date{grid-column:2;grid-row:1;font-size:9px}.dropping-main-book{grid-column:3;grid-row:1}.dropping-players{grid-column:1/3;grid-row:2;font-size:12px}.dropping-line{grid-column:1/3;grid-row:3;font-size:10px}.dropping-percent{grid-column:3;grid-row:2;text-align:right;font-size:13px}.dropping-odds{grid-column:3;grid-row:3;font-size:9px}.dropping-chevron{grid-column:4;grid-row:1/4}.dropping-quotes-head,.dropping-quote-row{grid-template-columns:minmax(0,1fr) 66px 66px 48px;gap:4px;padding:8px 2px;font-size:8px}.dropping-quotes-head{font-size:8px}.dropping-quote-row .dropping-book-logo{min-width:44px}.dropping-quote-row .dropping-book-logo img{max-width:52px;max-height:22px}}
 /* Today quick filter */
 .discipline-switcher .today-filter{border-color:#3a4650;background:#111a22;color:#aeb8bf}
 .discipline-switcher .today-filter>span{font-size:21px;line-height:1}
