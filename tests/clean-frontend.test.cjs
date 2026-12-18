@@ -30,13 +30,14 @@ test("dashboard is driven by authenticated published tips, not the general fixtu
  assert.match(js,/method:liked\?"DELETE":"POST"/);
  assert.doesNotMatch(js,/catalogue|match-list/);
  assert.match(js,/loadStrategyTips/);
-  assert.match(js,/strategies\.json/);
+  assert.match(js,/request\("\/strategy-picks"\)/);
 });
-test("product navigation exposes only the four approved tip categories",()=>{
+test("product navigation exposes only the approved, active tip categories",()=>{
  const html=read("platforma/index.html");
- for(const category of ["all","value","strategic_value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
+ // strategic_value stays hidden until its methodology is validated (OwlTips OT-03).
+ for(const category of ["all","value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
  assert.doesNotMatch(html,/Ulubione|Ranking użytkowników|Wczoraj|Jutro/);
- assert.match(html,/KUPON DNIA/);
+ assert.doesNotMatch(html,/KUPON DNIA|Kupony|Kupon dnia/);
 });
 test("signup validates and reads the display name field",()=>{
  const auth=read("src/auth.js");
@@ -51,9 +52,11 @@ test("dashboard and auth JavaScript pass Node syntax validation",()=>{
 });
 
 test("admin published tips workflow is wired to authenticated create, publish and settlement routes",()=>{
- const html=read("admin.html");
+ const html=read("src/admin-console-markup.js");
+ const loader=read("src/admin-console.js");
  const js=read("admin-tips.js");
- for(const token of ['data-view="published-tips"','id="published-tip-form"','id="published-tip-list"','admin-tips.js']) assert.ok(html.includes(token),"missing admin UI token "+token);
+ for(const token of ['data-view="published-tips"','id="published-tip-form"','id="published-tip-list"']) assert.ok(html.includes(token),"missing admin UI token "+token);
+ assert.ok(loader.includes("admin-tips.js"),"admin console loader must load admin-tips.js");
  for(const token of ["/admin/tips/events","/admin/tips/predictions?event_id=","/admin/tips?status=",'request("/admin/tips",{method:"POST"','"/publish",{method:"POST"','"/settlement",{method:"POST"']) assert.ok(js.includes(token),"missing admin API route "+token);
  assert.match(js,/crypto\.randomUUID\(\)/);
  assert.match(js,/function applySourcePrediction/);
@@ -62,4 +65,39 @@ test("admin published tips workflow is wired to authenticated create, publish an
 test("admin published tips script passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"admin-tips.js")],{encoding:"utf8"});
  assert.equal(result.status,0,result.stderr);
+});
+
+test("admin console is not a public page and mounts only for administrators",()=>{
+ assert.equal(fs.existsSync(path.join(root,"admin.html")),false,"admin.html must not be published");
+ const loader=read("src/admin-console.js");
+ assert.match(loader,/profile\?\.role!=="admin"/);
+ const platform=read("platforma/index.html");
+ assert.match(platform,/id="admin-console-button" type="button" hidden/);
+ assert.ok(platform.includes("src/admin-console.js"));
+});
+test("OwlTips OT-01: Premium data is not published as public files",()=>{
+ for(const file of ["predictions","settled","unsettled","stats","strategies","match-intelligence"]) {
+  assert.ok(!fs.existsSync(path.join(root,"data",file+".json")),"public Premium data file must not exist: data/"+file+".json");
+ }
+ const dashboard=read("src/dashboard-v2.js");
+ assert.doesNotMatch(dashboard,/strategies\.json/);
+ assert.match(dashboard,/request\("\/strategy-picks"\)/);
+});
+test("OwlTips OT-03: inactive Strategic Value module is not in the navigation",()=>{
+ const html=read("platforma/index.html");
+ assert.doesNotMatch(html,/data-tip-filter="strategic_value"|Stats Bets/);
+});
+test("OwlTips OT-13: the statistics view shows the real tip history, no demo numbers",()=>{
+ const html=read("platforma/index.html");
+ assert.match(html,/id="history-summary"/);
+ assert.match(html,/Historia typów/);
+ assert.doesNotMatch(html,/248,39|65,6%|Daniel|Najlepsza seria|OSTATNIE OSIĄGNIĘCIA/i);
+ const js=read("src/dashboard-v2.js");
+ assert.match(js,/\/history\/stats/);
+ assert.match(js,/\/history\?limit=/);
+});
+test("placeholder sections without content are not in the navigation",()=>{
+ const html=read("platforma/index.html");
+ assert.match(html,/aria-label="Społeczność" hidden/);
+ assert.match(html,/aria-label="Rynek" hidden/);
 });

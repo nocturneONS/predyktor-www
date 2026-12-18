@@ -1,30 +1,41 @@
-name: Validate PREDYKTOR clean frontend
+name: PREDYKTOR frontend checks
+
+# Etap 11 (18.12.2026): jeden workflow zamiast czterech (frontend checks,
+# Dashboard syntax checks, Validate clean frontend, Frontend ranking validation),
+# które sprawdzały te same pliki i uruchamiały te same testy.
 
 on:
   pull_request:
-    paths: ["index.html", "src/**", "assets/**", "tests/**", "admin.html", "admin.js", "admin.css", ".github/workflows/validate-frontend.yml"]
+    paths: ["index.html", "platforma/**", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
   push:
     branches: [main]
-    paths: ["index.html", "src/**", "assets/**", "tests/**", "admin.html", "admin.js", "admin.css", ".github/workflows/validate-frontend.yml"]
+    paths: ["index.html", "platforma/**", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: frontend-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  validate:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Check clean frontend JavaScript syntax
+      - name: JavaScript syntax
         run: |
-          node --check src/dashboard-v2.js
-          node --check src/auth.js
-          node --check admin.js
-      - name: Run clean frontend tests
-        run: node --test tests/clean-frontend.test.cjs tests/admin-results-review.test.cjs tests/result-display-and-tournaments.test.cjs
+          set -euo pipefail
+          for f in src/*.js *.js staging/*.js; do
+            if [ -f "$f" ]; then node --check "$f"; fi
+          done
+      - name: Frontend tests
+        run: node --test tests/*.test.cjs
       - name: Validate referenced local assets and frontend wiring
         run: |
           python3 - <<'PY'

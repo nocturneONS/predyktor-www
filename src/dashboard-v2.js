@@ -67,7 +67,14 @@
  }
  async function loadDroppingOdds(){
   status("Ładowanie spadających kursów…");
-  try{const response=await fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/dropping-odds",{cache:"no-store",credentials:"omit"});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||"Nie udało się pobrać spadających kursów.");state.droppingItems=Array.isArray(data.events)?data.events:[];render();status(state.droppingItems.length?"":"Brak meczów spełniających kryteria spadku kursów.");}
+  try{
+   // Signed-in users get their plan's scope from the User API (Free 3, Premium full list).
+   // Anonymous visitors get the public Free scope. Limits are enforced server-side.
+   const data=state.session?await request("/dropping-odds"):await (async()=>{const response=await fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/dropping-odds",{cache:"no-store",credentials:"omit"});const body=await response.json().catch(()=>({}));if(!response.ok)throw Error(body.error||"Nie udało się pobrać spadających kursów.");return body})();
+   state.droppingItems=Array.isArray(data.events)?data.events:[];render();
+   const total=Number(data.total_count||state.droppingItems.length),shown=state.droppingItems.length;
+   status(!shown?"Brak meczów spełniających kryteria spadku kursów.":total>shown?("Widzisz "+shown+" z "+total+" sygnałów. Pełna lista spadających kursów jest dostępna w planie Premium."+(state.session?"":" Zaloguj się, aby sprawdzić swój plan.")):"");
+  }
   catch(error){state.droppingItems=[];render();status(error.message,true)}
  }
  function render(){
@@ -87,11 +94,9 @@
  document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
  async function loadStrategyTips(){
-  const response=await fetch("../data/strategies.json",{cache:"no-store",credentials:"omit"});
-  if(!response.ok)throw Error("Nie udało się pobrać eksportu strategii Zeus.");
-  const strategyData=await response.json();
-  const generatedAt=Date.parse(strategyData.generated_at||"");
-  if(!Number.isFinite(generatedAt)||Date.now()-generatedAt>24*60*60*1000)return [];
+  // OwlTips OT-01: picks come from the User API with the plan scope (Free: first 3, Premium: all).
+  if(!state.session)return [];
+  const strategyData=await request("/strategy-picks");
   const now=Date.now();
   return Object.entries(strategyData.allocations||{}).flatMap(([id,allocation])=>{
    const match=allocation?.match;
@@ -123,6 +128,33 @@
   catch(e){status(e.message,true)}finally{button.disabled=false}
  }
 
+ // OwlTips OT-13: public, complete history of settled and withdrawn tips from the
+ // User API (no sign-in needed). Replaces the former static demo statistics.
+ const resultLabel={won:"Wygrany",lost:"Przegrany",void:"Zwrot"};
+ const voidLabel={retirement:"krecz",cancelled:"mecz odwołany",walkover:"walkower",other:"inny powód"};
+ const pct=v=>v==null?"—":(Number(v)*100).toLocaleString("pl-PL",{maximumFractionDigits:1})+"%";
+ async function loadHistory(){
+  const summaryEl=$("#history-summary"),listEl=$("#history-list"),methodEl=$("#history-method");
+  if(!summaryEl||!listEl)return;
+  try{
+   const [stats,history]=await Promise.all([
+    fetch(PROFILE+"/history/stats",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("stats");return r.json()}),
+    fetch(PROFILE+"/history?limit=100",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("history");return r.json()})
+   ]);
+   const c=stats.counts||{};
+   if(!c.total){summaryEl.innerHTML='<p class="history-empty">Nie ma jeszcze rozliczonych typów. Każdy opublikowany typ trafi tutaj po rozliczeniu — także przegrany.</p>';listEl.innerHTML="";if(methodEl)methodEl.textContent="";return}
+   const cell=(label,value)=>'<div class="history-stat"><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>';
+   summaryEl.innerHTML=cell("Rozliczone",c.settled)+cell("Wygrane",c.won)+cell("Przegrane",c.lost)+cell("Zwroty",c.void)+cell("Wycofane",c.withdrawn)+cell("Skuteczność",pct(stats.hit_rate))+cell("Zysk (1 j. stawki)",(stats.profit_units>0?"+":"")+Number(stats.profit_units).toLocaleString("pl-PL",{maximumFractionDigits:2})+" j.")+cell("Yield",pct(stats.yield));
+   if(methodEl)methodEl.textContent="Skuteczność = wygrane / (wygrane + przegrane). Zysk przy stałej stawce 1 jednostki na kursie z chwili publikacji; zwroty i typy wycofane pokazane osobno.";
+   listEl.innerHTML=(history.tips||[]).map(t=>{
+    const res=t.status==="withdrawn"?"Wycofany":(resultLabel[t.result]||"Oczekuje");
+    const notes=[t.status==="withdrawn"?t.withdrawal_reason:(t.result==="void"&&t.void_reason?(voidLabel[t.void_reason]||t.void_reason):""),t.version>1?"wersja "+t.version:""].filter(Boolean).join(" · ");
+    return '<li class="history-item" data-result="'+esc(t.status==="withdrawn"?"withdrawn":t.result||"")+'"><div><b>'+esc(t.player_a)+' — '+esc(t.player_b)+'</b><small>'+esc(fmtDate(t.scheduled_at))+' · '+esc(t.tournament_name||t.competition_label||"")+'</small></div><div><span>'+esc(t.selection_label||t.selection_key)+'</span><small>'+esc(t.market||"")+(t.line_value!=null?" · linia "+esc(t.line_value):"")+'</small></div><div><b>'+fmtOdd(t.publication_odds)+'</b><small>'+esc(String(t.odds_source||"").toUpperCase())+'</small></div><div class="history-result"><b>'+esc(res)+'</b><small>'+esc(notes)+'</small></div></li>';
+   }).join("");
+  }catch(e){summaryEl.innerHTML='<p class="history-empty">Nie udało się pobrać historii typów. Spróbuj odświeżyć stronę.</p>'}
+ }
+ loadHistory();
+
  document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll("[data-section]").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});
   b.classList.add("active");b.setAttribute("aria-current","page");
@@ -132,12 +164,12 @@
   if(["tips","value-bets","stats-bets","dropping-odds"].includes(section)){
    if(stats)stats.hidden=true;if(tips)tips.hidden=false;
    state.type=section==="value-bets"?"value":section==="stats-bets"?"strategic_value":section==="dropping-odds"?"dropping_odds":"all";
-   if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}
+   if(state.type==="strategic_value")state.type="all"; // OT-03: module not offered
    if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("");
   }
  }));
 
- document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value"){status("Value strategiczne nie jest obecnie udostępniane przez API publikacji.",true);return}if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("")}));
+ document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value")state.type="all";if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("")}));
  $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-discipline]");if(!b)return;state.discipline=b.dataset.discipline;document.querySelectorAll("[data-discipline]").forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});render();status("")});
   $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-today-filter]");if(!b)return;state.todayOnly=!state.todayOnly;b.classList.toggle("active",state.todayOnly);b.setAttribute("aria-pressed",String(state.todayOnly));render();status("")});
  $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});

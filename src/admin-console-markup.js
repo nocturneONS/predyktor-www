@@ -1,19 +1,7 @@
-<!doctype html>
-<html lang="pl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="theme-color" content="#101827">
-<title>PREDYKTOR — Admin</title>
-<link rel="stylesheet" href="admin.css?v=20261210-01">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script defer src="admin.js?v=20261215-tips-02"></script>
-<script defer src="admin-tips.js?v=20261215-03"></script>
-</head>
-<body>
-<div class="admin-shell">
+// Admin console markup. Loaded only by src/admin-console.js after the signed-in
+// profile has the admin role. Authorization is enforced by the User API on
+// every /admin/* request; this file holds no data or secrets.
+window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
   <aside class="sidebar">
     <a class="brand" href="./"><span class="brand-mark">P</span><span><b>PREDYKTOR</b><small>ADMIN CONSOLE</small></span></a>
     <div class="sidebar-caption">ZARZĄDZANIE</div>
@@ -101,13 +89,13 @@
             <div class="tip-admin-grid">
               <label>Źródło predykcji<select id="tip-source-family" class="select"><option value="ml_v1">ML v1</option><option value="ml_v2">ML v2</option><option value="manual">Ręczna</option><option value="external">Zewnętrzna</option></select></label>
               <label>Predykcja źródłowa<select id="tip-prediction-choice" class="select"><option value="">Wybierz mecz, aby pobrać predykcje…</option></select></label><input id="tip-source-ref" type="hidden">
-              <label>Kategoria<select id="tip-type" class="select"><option value="standard">Typy</option><option value="value">Value</option><option value="strategic_value">Value strategiczne (niedostępne publicznie)</option><option value="dropping_odds">Dropping Odds</option></select></label>
+              <label>Kategoria<select id="tip-type" class="select"><option value="standard">Typy</option><option value="value">Value (wstrzymane do zatwierdzenia metodologii)</option><option value="dropping_odds">Dropping Odds</option></select></label>
               <label>Poziom dostępu<select id="tip-access-tier" class="select"><option value="free">Free</option><option value="premium">Premium</option></select></label>
-              <label>Rynek<input id="tip-market" maxlength="100" placeholder="winner_match" required></label>
+              <label>Rynek<input id="tip-market" maxlength="100" placeholder="TENNIS_MATCH_WINNER / TENNIS_MATCH_TOTAL_GAMES…" required></label>
               <label>Selekcja<input id="tip-selection" maxlength="160" placeholder="player_a / player_b / over..." required></label>
               <label>Linia (opcjonalnie)<input id="tip-line" type="number" step="0.0001" placeholder="np. 22.5"></label>
             </div>
-            <label>Snapshot publikacji — JSON<textarea id="tip-snapshot" rows="8" spellcheck="false">{}</textarea></label>
+            <label>Snapshot publikacji — JSON (wymagane do publikacji: odds &gt; 1, odds_source, canonical_market_id, selection_label; kursu z publikacji nie da się później zmienić)<textarea id="tip-snapshot" rows="8" spellcheck="false">{"odds": null, "odds_source": "", "canonical_market_id": "TENNIS_MATCH_WINNER", "selection_label": ""}</textarea></label>
             <label>Analiza (opcjonalnie)<textarea id="tip-analysis" rows="4" maxlength="4000"></textarea></label>
             <div class="review-actions"><button class="button primary" id="tip-create-button" type="submit">Utwórz wersję roboczą</button></div>
             <p class="hint">Snapshot może zawierać m.in. etykietę selekcji, kursy, ruch kursu, H2H, statystyki, turniej i wynik. Wpisuj wyłącznie dane potwierdzone w źródłach.</p>
@@ -122,5 +110,4 @@
     </div>
     <div id="global-message" class="toast" role="status" hidden></div>
   </main>
-</div>
-</body></html>
+</div>`;

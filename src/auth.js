@@ -14,5 +14,20 @@ $("auth-signout").onclick=async()=>{let {error}=await client.auth.signOut();if(e
 window.PredyktorAuth={getSession:async()=>{const {data,error}=await client.auth.getSession();if(error)throw error;return data.session||null},getProfile:async()=>profileData};
 async function profile(session){let n=++seq;try{let r=await fetch(PROFILE+"/me",{headers:{authorization:"Bearer "+session.access_token,accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error();let d=await r.json();if(n!==seq||!user||user.id!==session.user.id)return;profileData=d?.profile||null;window.dispatchEvent(new CustomEvent("predyktor:profile",{detail:{profile:profileData}}));let roles={admin:"Administrator",premium:"Premium",user:"Użytkownik standardowy"};$("auth-account-role").textContent="Poziom dostępu: "+(roles[d?.profile?.role]||"nieznany")}catch{if(n===seq)$("auth-account-role").textContent="Poziom dostępu: niedostępny"}}
 client.auth.onAuthStateChange((event,session)=>{setUser(session?.user||null);if(session)profile(session);if(event==="PASSWORD_RECOVERY"){show();setMode("update")}});
-client.auth.getSession().then(({data})=>{setUser(data.session?.user||null);if(data.session)profile(data.session);if(new globalThis.URL(location.href).searchParams.get("auth")==="reset-password"&&data.session){show();setMode("update")}});
+(async()=>{const here=new globalThis.URL(location.href),hash=new URLSearchParams(location.hash.replace(/^#/,""))
+const isRecovery=here.searchParams.get("auth")==="reset-password"||here.searchParams.get("type")==="recovery"||hash.get("type")==="recovery"
+const linkError=here.searchParams.get("error_description")||hash.get("error_description")
+const tokenHash=here.searchParams.get("token_hash")
+// Cross-device recovery: an email template that links here with token_hash works in any browser (PKCE links only work in the browser that requested them).
+if(tokenHash&&here.searchParams.get("type")==="recovery"){const {error}=await client.auth.verifyOtp({token_hash:tokenHash,type:"recovery"})
+if(error){history.replaceState(null,"",location.pathname);show();setMode("reset");msg("Link do zmiany hasła wygasł albo został już użyty. Wyślij nowy link.",true);return}}
+const {data}=await client.auth.getSession()
+setUser(data.session?.user||null)
+if(data.session)profile(data.session)
+if(isRecovery||linkError){show()
+if(data.session&&isRecovery&&!linkError){setMode("update")
+msg("Ustaw nowe hasło dla swojego konta.")}else{setMode("reset")
+msg(linkError?"Link do zmiany hasła jest nieprawidłowy lub wygasł. Wyślij nowy link.":"Nie udało się otworzyć linku zmiany hasła. Otwórz go w tej samej przeglądarce, w której prosiłeś o reset, albo wyślij nowy link.",true)}}
+if(isRecovery||linkError||tokenHash)history.replaceState(null,"",location.pathname)})().catch(err=>{console.error("Auth initialization failed",err)})
+
 })();

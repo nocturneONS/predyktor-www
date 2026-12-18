@@ -8,7 +8,7 @@ const root = path.join(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
 
 test("admin console exposes the pending bookmaker fixture review queue", () => {
-  const html = read("admin.html");
+  const html = read("src/admin-console-markup.js");
   assert.match(html, /data-view="fixtures"/);
   assert.match(html, /id="fixture-review-count"/);
   assert.match(html, /id="view-fixtures"/);

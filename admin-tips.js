@@ -29,7 +29,8 @@
    (t.settlement_result?'<div class="review-meta">Ostatnie rozliczenie: <b>'+esc(t.settlement_result)+'</b> · rewizja '+Number(t.settlement_revision||0)+' · '+esc(t.settlement_source||"")+'</div>':'')+
    '<details><summary>Snapshot publikacji / dane audytowe</summary><pre class="tip-json">'+esc(JSON.stringify(t.publication_snapshot||{},null,2))+'</pre></details>'+
    (canPublish?'<div class="review-actions"><button type="button" class="button primary tip-publish">Opublikuj typ</button></div>':'')+
-   (canSettle?'<form class="tip-settlement-form"><div class="tip-admin-grid"><label>Wynik<select class="select settlement-result"><option value="won">Wygrany</option><option value="lost">Przegrany</option><option value="void">Void</option><option value="unresolved">Nierozstrzygnięty</option></select></label><label>Źródło wyniku<input class="settlement-source" maxlength="80" placeholder="np. official_atp / TDI" required></label></div><label>Powód / uwagi<input class="settlement-reason" maxlength="500"></label><label>Oficjalny wynik — JSON<input class="settlement-official" value="{}" spellcheck="false"></label><div class="review-actions"><button type="submit" class="button secondary">Dodaj rewizję rozliczenia</button></div></form>':'')+
+   ((t.status==="draft"||t.status==="published")?'<div class="review-actions"><button type="button" class="button secondary tip-withdraw">Wycofaj typ</button></div>':'')+
+   (canSettle?'<form class="tip-settlement-form"><div class="tip-admin-grid"><label>Wynik<select class="select settlement-result"><option value="won">Wygrany</option><option value="lost">Przegrany</option><option value="void">Void</option><option value="unresolved">Nierozstrzygnięty</option></select></label><label>Powód zwrotu (dla Void)<select class="select settlement-void-reason"><option value="">—</option><option value="retirement">Krecz</option><option value="cancelled">Mecz odwołany</option><option value="walkover">Walkower</option><option value="other">Inny</option></select></label><label>Źródło wyniku<input class="settlement-source" maxlength="80" placeholder="np. official_atp / TDI" required></label></div><label>Powód / uwagi<input class="settlement-reason" maxlength="500"></label><label>Oficjalny wynik — JSON<input class="settlement-official" value="{}" spellcheck="false"></label><div class="review-actions"><button type="submit" class="button secondary">Dodaj rewizję rozliczenia</button></div></form>':'')+
   '</article>';
  }
  let sourcePredictions=[];
@@ -103,6 +104,14 @@
    host.innerHTML=rows.length?rows.map(card).join(""):'<div class="empty-state">Brak typów dla wybranego statusu.</div>';
    host.querySelectorAll(".published-tip-card").forEach(el=>{
     const id=el.dataset.tipId, publish=el.querySelector(".tip-publish");
+    const withdraw=el.querySelector(".tip-withdraw");
+    if(withdraw)withdraw.addEventListener("click",async()=>{
+     const reason=(prompt("Powód wycofania (widoczny w historii typów):")||"").trim();
+     if(!reason)return;
+     withdraw.disabled=true;
+     try{await request("/admin/tips/"+encodeURIComponent(id)+"/withdraw",{method:"POST",body:JSON.stringify({reason})});message("Typ wycofany.");await load()}
+     catch(e){message("Nie udało się wycofać: "+e.message,true);withdraw.disabled=false}
+    });
     if(publish)publish.addEventListener("click",async()=>{
      if(!confirm("Opublikować ten typ? Będzie widoczny zgodnie z regułami dostępu."))return;
      publish.disabled=true;
@@ -116,6 +125,8 @@
       let official;try{official=JSON.parse(form.querySelector(".settlement-official").value||"{}")}catch{throw Error("Niepoprawny JSON oficjalnego wyniku.")}
       if(!official||typeof official!=="object"||Array.isArray(official))throw Error("Oficjalny wynik musi być obiektem JSON.");
       const payload={result:form.querySelector(".settlement-result").value,source:form.querySelector(".settlement-source").value.trim(),reason:form.querySelector(".settlement-reason").value.trim()||null,official_result:official};
+      const voidReason=form.querySelector(".settlement-void-reason").value;
+      if(payload.result==="void"){if(!voidReason)throw Error("Dla Void wybierz powód zwrotu.");payload.void_reason=voidReason}
       if(!payload.source)throw Error("Podaj źródło wyniku.");
       if(!confirm("Dodać nową, nieusuwalną rewizję rozliczenia?")){button.disabled=false;return}
       await request("/admin/tips/"+encodeURIComponent(id)+"/settlement",{method:"POST",body:JSON.stringify(payload)});
@@ -140,7 +151,7 @@
    if(!market||!selection)throw Error("Uzupełnij rynek i selekcję.");
    await request("/admin/tips",{method:"POST",body:JSON.stringify(payload)});
    message("Utworzono wersję roboczą. Sprawdź ją na liście przed publikacją.");
-   $("published-tip-form").reset();$("tip-snapshot").value="{}";await load();
+   $("published-tip-form").reset();$("tip-snapshot").value='{"odds": null, "odds_source": "", "canonical_market_id": "TENNIS_MATCH_WINNER", "selection_label": ""}';await load();
   }catch(err){message("Nie udało się utworzyć typu: "+err.message,true)}
   finally{button.disabled=false}
  });

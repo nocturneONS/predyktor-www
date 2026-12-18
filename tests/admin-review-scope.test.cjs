@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const html = fs.readFileSync(path.join(__dirname, "..", "admin.html"), "utf8");
+const html = fs.readFileSync(path.join(__dirname, "..", "src", "admin-console-markup.js"), "utf8");
 const admin = fs.readFileSync(path.join(__dirname, "..", "admin.js"), "utf8");
 
 test("Admin review queues expose current, historical, future and all scopes", () => {
