@@ -1,7 +1,7 @@
 "use strict";
 (()=> {
  const PROFILE="https://predyktor-user-api.psz3ola4.workers.dev";
- const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],droppingItems:[],type:"all",discipline:"all",todayOnly:false,query:"",busy:false,entitlements:{}};
+ const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],droppingItems:[],valueItems:[],valueModel:null,valueTab:"market",valueMeta:null,type:"all",discipline:"all",todayOnly:false,query:"",busy:false,entitlements:{}};
  const labels={standard:"Typy",value:"Value Bets",strategic_value:"Stats Bets",dropping_odds:"Dropping Odds"};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const fmtDate=v=>{if(!v)return"Termin nieznany";const d=new Date(v);return Number.isNaN(d.getTime())?"Termin nieznany":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)};
@@ -77,8 +77,49 @@
   }
   catch(error){state.droppingItems=[];render();status(error.message,true)}
  }
+ // Valuebety: sekcja rynkowa (kurs bukmachera vs mediana bez marży z ≥3 innych)
+ // i modelowa (włączana dopiero po walidacji modelu). Zakres planu przycina serwer.
+ const BOOKS={sts:"STS",betclic:"Betclic",superbet:"Superbet",lvbet:"LV BET",betfan:"Betfan",fortuna:"Fortuna"};
+ const MARKETS={TENNIS_MATCH_WINNER:"Zwycięzca meczu",TENNIS_MATCH_TOTAL_GAMES:"Liczba gemów",TENNIS_MATCH_TOTAL_SETS:"Liczba setów"};
+ const bookLogo=name=>{const key=String(name||"").toLowerCase().replace(/^efortuna$/,"fortuna");const label=BOOKS[key]||String(name||"").toUpperCase();return '<span class="dropping-book-logo"><img src="/assets/'+esc(key)+'.webp" alt="'+esc(label)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline\'"><b>'+esc(label)+'</b></span>'};
+ function valueSelection(s,e){const line=s.market?.canonical_line;if(s.selection==="player_a")return e.home_player||"Zawodnik A";if(s.selection==="player_b")return e.away_player||"Zawodnik B";if(s.selection==="over")return "Powyżej "+line;if(s.selection==="under")return "Poniżej "+line;return s.selection}
+ function renderValueCard({e,s}){
+  const stale=s.signal_type==="stale_bookmaker";
+  return '<article class="tip-card value-card"><div class="tip-card-top"><span class="tip-category">Value rynkowe · '+(stale?"spóźniony bukmacher":"własny ruch kursu")+'</span><time class="tip-date">'+esc(fmtDate(e.event_start))+'</time></div>'
+   +'<div class="tip-match"><div><small>'+esc(e.tournament_name||"Tenis")+'</small><h2>'+esc(e.home_player||"Zawodnik A")+' <span>vs</span> '+esc(e.away_player||"Zawodnik B")+'</h2></div><div class="tip-pick"><small>'+esc(MARKETS[s.market?.canonical_market_id]||s.market?.name||"Rynek")+'</small><b>'+esc(valueSelection(s,e))+'</b></div></div>'
+   +'<div class="tip-meta value-meta"><span>BUKMACHER<b>'+bookLogo(s.provider)+' '+fmtOdd(s.odds)+'</b></span><span>KURS RYNKU BEZ MARŻY<b>'+fmtOdd(s.fair_odds)+'</b></span><span>ŚREDNI KURS RYNKU<b>'+fmtOdd(s.market_average_odds)+'</b></span><span>PRZEWAGA<b class="value-edge">+'+Number(s.ev_pct||0).toFixed(1)+'%</b></span></div>'
+   +'<p class="value-note">'+(stale?"Kurs tego bukmachera stoi, a reszta rynku już się przesunęła. ":"Przewaga powstała po ruchu kursu u tego bukmachera. ")+'Porównanie z '+esc(s.reference_count)+' bukmacherami.</p></article>';
+ }
+ function renderValueTabs(){
+  const tabs=$("#value-tabs");if(!tabs)return;tabs.hidden=state.type!=="value";
+  tabs.querySelectorAll("[data-value-tab]").forEach(b=>{const on=b.dataset.valueTab===state.valueTab;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on))});
+ }
+ async function loadValue(){
+  status("Ładowanie valuebetów…");
+  try{
+   const data=state.session?await request("/value"):await (async()=>{const response=await fetch("https://predyktor-public-api.psz3ola4.workers.dev/snapshot/value",{cache:"no-store",credentials:"omit"});const body=await response.json().catch(()=>({}));if(!response.ok)throw Error(body.error||"Nie udało się pobrać valuebetów.");return body})();
+   state.valueItems=Array.isArray(data.market?.events)?data.market.events:[];state.valueModel=data.model||null;state.valueMeta={total:Number(data.market?.total_count||0),shown:state.valueItems.length,generated:data.generated_at||null};
+   render();valueStatus();
+  }catch(error){state.valueItems=[];render();status(error.message,true)}
+ }
+ function valueStatus(){
+  if(state.valueTab==="model"){status("");return}
+  const m=state.valueMeta||{};const updated=m.generated?" Kursy z "+fmtDate(m.generated)+" (aktualizacja co ok. 4 h).":"";
+  status(!m.shown?"Brak valuebetów spełniających kryteria."+updated:m.total>m.shown?("Widzisz "+m.shown+" z "+m.total+" meczów z valuebetami. Pełna lista jest dostępna w planie Premium."+(state.session?"":" Zaloguj się, aby sprawdzić swój plan.")+updated):updated.trim());
+ }
  function render(){
   const list=$("#tip-list");if(!list)return;
+  renderValueTabs();
+  if(state.type==="value"){
+   const setText=(id,t)=>{const el=$(id);if(el)el.textContent=t};
+   if(state.valueTab==="model"){list.innerHTML='<div class="empty-state"><b>Value modelowe — wkrótce.</b><br>Gdy nasz model predykcyjny przejdzie walidację, porównamy tu średni kurs rynku z szansami wyliczonymi przez model i pokażemy, u którego bukmachera kurs jest najwyższy.</div>';setText("#feed-count","0");return}
+   const q=state.query.trim().toLocaleLowerCase("pl");
+   const rows=state.valueItems.filter(e=>(state.discipline==="all"||state.discipline==="tennis")&&(!state.todayOnly||isToday(e.event_start))&&(!q||[e.home_player,e.away_player,e.tournament_name].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q)))).flatMap(e=>(e.signals||[]).map(s=>({e,s})));
+   list.innerHTML=rows.length?rows.map(renderValueCard).join(""):'<div class="empty-state">Brak valuebetów spełniających kryteria. Sygnał pojawia się, gdy kurs bukmachera jest co najmniej 3% powyżej kursu rynku bez marży (mediana z co najmniej 3 innych bukmacherów).</div>';
+   setText("#feed-count",String(rows.length));setText("#rail-tip-count",String(rows.length));
+   if(!$("#tips-view")?.hidden)document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter==="value"));
+   return;
+  }
   if(state.type==="dropping_odds"){const q=state.query.trim().toLocaleLowerCase("pl");const rows=state.droppingItems.filter(e=>(state.discipline==="all"||state.discipline==="tennis")&&(!state.todayOnly||isToday(e.event_start))&&(!q||[e.home_player,e.away_player,e.tournament_name].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))));list.innerHTML=rows.length?rows.map(renderDroppingCard).join(""):'<div class="empty-state">Brak meczów ze spadkiem kursów spełniającym kryteria.</div>';const n=$("#feed-count");if(n)n.textContent=String(rows.length);const r=$("#rail-tip-count");if(r)r.textContent=String(rows.length);const title=$("#feed-title");if(title)title.textContent="Dropping Odds";const sub=$("#feed-subtitle");if(sub)sub.textContent="Mecze z potwierdzonym spadkiem kursu u minimum 3 bukmacherów.";document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter==="dropping_odds"));return}
   const byType=state.type==="all"?state.items:state.items.filter(t=>t.tip_type===state.type);
   const sportOf=t=>{const raw=String(t.sport||t.sport_key||t.discipline||t.sport_name||t.category||"tennis").toLowerCase();if(/football|soccer|piłk|pilk/.test(raw))return "football";if(/basket|koszyk/.test(raw))return "basketball";if(/hockey|hokej/.test(raw))return "hockey";if(/cs2|counter.?strike|esport/.test(raw))return "cs2";return "tennis"};
@@ -91,7 +132,7 @@
   const railCount=$("#rail-tip-count");if(railCount)railCount.textContent=String(filtered.length);
   const feedTitle=$("#feed-title");if(feedTitle)feedTitle.textContent=state.discipline!=="all"?({football:"Piłka nożna",tennis:"Tenis",basketball:"Koszykówka",hockey:"Hokej",cs2:"CS2"}[state.discipline]||"Najnowsze typy"):state.type==="all"?"Najnowsze typy":labels[state.type];
   const feedSubtitle=$("#feed-subtitle");if(feedSubtitle)feedSubtitle.textContent=state.user?"Opublikowane typy dostępne na Twoim koncie":"Zaloguj się, aby zobaczyć typy i uprawnienia konta.";
- document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
+ if(!$("#tips-view")?.hidden)document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
  async function loadStrategyTips(){
   // OwlTips OT-01: picks come from the User API with the plan scope (Free: first 3, Premium: all).
@@ -159,17 +200,20 @@
   document.querySelectorAll("[data-section]").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});
   b.classList.add("active");b.setAttribute("aria-current","page");
   const section=b.dataset.section;
-  const stats=$("#my-statistics-view"),tips=$("#tips-view");
+  const stats=$("#my-statistics-view"),tips=$("#tips-view"),alerts=$("#alerts-view");
+  if(alerts)alerts.hidden=section!=="alerts";
+  if(section==="alerts"){if(stats)stats.hidden=true;if(tips)tips.hidden=true;window.dispatchEvent(new CustomEvent("owltips:alerts-open"));return}
   if(section==="my-statistics"){if(stats)stats.hidden=false;if(tips)tips.hidden=true;return}
   if(["tips","value-bets","stats-bets","dropping-odds"].includes(section)){
    if(stats)stats.hidden=true;if(tips)tips.hidden=false;
    state.type=section==="value-bets"?"value":section==="stats-bets"?"strategic_value":section==="dropping-odds"?"dropping_odds":"all";
    if(state.type==="strategic_value")state.type="all"; // OT-03: module not offered
-   if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("");
+   if(state.type==="dropping_odds"){loadDroppingOdds();return}if(state.type==="value"){loadValue();return}render();status("");
   }
  }));
+ $("#value-tabs")?.addEventListener("click",e=>{const b=e.target.closest("[data-value-tab]");if(!b)return;state.valueTab=b.dataset.valueTab;render();valueStatus()});
 
- document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value")state.type="all";if(state.type==="dropping_odds"){loadDroppingOdds();return}render();status("")}));
+ document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value")state.type="all";if(state.type==="dropping_odds"){loadDroppingOdds();return}if(state.type==="value"){loadValue();return}render();status("")}));
  $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-discipline]");if(!b)return;state.discipline=b.dataset.discipline;document.querySelectorAll("[data-discipline]").forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});render();status("")});
   $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-today-filter]");if(!b)return;state.todayOnly=!state.todayOnly;b.classList.toggle("active",state.todayOnly);b.setAttribute("aria-pressed",String(state.todayOnly));render();status("")});
  $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});
