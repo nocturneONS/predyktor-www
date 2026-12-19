@@ -1,85 +1,99 @@
 <!doctype html>
 <html lang="pl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0e12">
-<title>PREDYKTOR — Platforma</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OwlTips — Platforma</title>
+<meta name="theme-color" content="#f4f5f7">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../src/dashboard-v2.css?v=8"><meta name="theme-color" content="#0b0e12"></head><body>
-<div class="dashboard"><aside class="sidebar" aria-label="Nawigacja główna">
-<a class="brand" href="../"><span class="brand-mark">P</span><span><b>PREDYKTOR</b><small>INTELLIGENCE</small></span></a>
-<label class="sidebar-search"><span aria-hidden="true">⌕</span><input id="tip-search" type="search" placeholder="Szukaj zawodników, drużyn, meczów..." aria-label="Szukaj w PREDYKTORZE"></label>
-<div class="sidebar-scroll">
-<div class="side-label">PLATFORMA</div><nav id="tip-filters" class="nav platform-nav" aria-label="Platforma">
-<button type="button" data-tip-filter="all" data-section="tips"><span class="nav-icon">▤</span><span>Typy</span></button>
-<button type="button" data-tip-filter="value" data-section="value-bets"><span class="nav-icon">↗</span><span>Value Bets</span></button>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
+<link rel="stylesheet" href="../src/platform-v3.css?v=1">
+</head><body>
+<div class="topbar">
+ <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--brand)"/><circle cx="14.5" cy="18" r="6" fill="#fff"/><circle cx="25.5" cy="18" r="6" fill="#fff"/><circle cx="15.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><circle cx="24.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><path d="M17.5 26l2.5 3 2.5-3z" fill="var(--brand-ink)"/><path d="M8 11l5 3M32 11l-5 3" stroke="var(--brand-ink)" stroke-width="2.4" stroke-linecap="round"/></svg><b>OwlTips</b></a>
+ <button class="icon-btn" id="menu-open" type="button" aria-label="Otwórz menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
 
-<button type="button" data-tip-filter="dropping_odds" data-section="dropping-odds"><span class="nav-icon">↓</span><span>Dropping Odds</span></button>
-<button type="button" data-tip-filter="market_move" data-section="market-move"><span class="nav-icon">⇅</span><span>Ruch rynku</span></button>
-<button type="button" data-tip-filter="news" data-section="news-feed"><span class="nav-icon">✎</span><span>Newsy</span></button>
-<button type="button" data-section="alerts" id="alerts-nav"><span class="nav-icon">✉</span><span>Alerty Telegram</span></button>
-<button class="active" type="button" data-section="my-statistics" aria-current="page"><span class="nav-icon">◷</span><span>Historia typów</span></button>
-</nav>
-<div class="side-divider" hidden></div><div class="side-label" hidden>SPOŁECZNOŚĆ</div><nav class="nav community-nav" aria-label="Społeczność" hidden>
-<button type="button" data-section="news"><span class="nav-icon">▧</span><span>Wiadomości</span></button>
-<button type="button" data-section="chat"><span class="nav-icon">◌</span><span>Czat</span></button>
-</nav>
-<div class="side-divider" hidden></div><div class="side-label" hidden>RYNEK</div><nav class="nav market-nav" aria-label="Rynek" hidden>
-<button type="button" data-section="bookmakers"><span class="nav-icon">▣</span><span>Bukmacherzy</span></button>
-</nav></div>
-<div class="sidebar-footer"><button class="sidebar-account" id="admin-console-button" type="button" hidden aria-label="Otwórz panel administratora"><span class="account-avatar" aria-hidden="true">⚙</span><span class="account-identity"><strong>Panel admina</strong><small class="account-plan">ADMIN</small></span></button><button class="sidebar-account" id="auth-open-button" type="button" aria-label="Otwórz konto">
-<span class="account-avatar" id="account-avatar" aria-hidden="true">?</span><span class="account-identity"><strong id="account-label">Konto</strong><small id="plan-label" class="account-plan">FREE</small></span><span class="account-chevron" aria-hidden="true">⌄</span>
-</button></div></aside><main>
-<section id="my-statistics-view" class="stats-view" aria-live="polite">
- <section class="content-heading stats-heading"><div><div class="eyebrow">OWLTIPS / HISTORIA TYPÓW</div><h1>Historia typów</h1><p>Wszystkie rozliczone i wycofane typy, także przegrane. Kurs z chwili publikacji, bez zmian po fakcie.</p></div></section>
- <div class="history-summary" id="history-summary"><p class="history-empty">Ładowanie historii…</p></div>
- <p class="history-method" id="history-method"></p>
- <ol class="history-list" id="history-list"></ol>
-</section>
-<section id="alerts-view" class="alerts-view" hidden aria-live="polite">
- <section class="content-heading"><div><div class="eyebrow">OWLTIPS / ALERTY</div><h1>Alerty Telegram</h1><p>Sygnały z OwlTips prosto do Telegrama, przez bota <b>@owltipsbot</b>. Wybierz, co chcesz dostawać.</p></div></section>
- <div id="alerts-status" class="alerts-card" role="status"><p>Ładowanie…</p></div>
- <form id="alerts-form" class="alerts-card" hidden>
-  <fieldset><legend>Valuebety</legend>
-   <label class="alerts-check"><input type="checkbox" id="al-value" name="value_enabled"> Wysyłaj valuebety</label>
-   <label class="alerts-check"><input type="checkbox" id="al-stale" name="stale_only"> Tylko „spóźniony bukmacher”</label>
-   <label class="alerts-field">Minimalna przewaga (%)<input type="number" id="al-ev" min="3" max="50" step="0.5" inputmode="decimal"></label>
-  </fieldset>
-  <fieldset><legend>Dropping Odds</legend>
-   <label class="alerts-check"><input type="checkbox" id="al-drop" name="dropping_enabled"> Wysyłaj spadki kursów</label>
-   <label class="alerts-field">Minimalny spadek (%)<input type="number" id="al-drop-min" min="5" max="80" step="1" inputmode="numeric"></label>
-  </fieldset>
-  <fieldset><legend>Ruch rynku</legend>
-   <label class="alerts-check"><input type="checkbox" id="al-move"> Wysyłaj ruch rynku (szacunek z kursów)</label>
-   <label class="alerts-field">Minimalna zmiana szansy (pp)<input type="number" id="al-move-min" min="3" max="30" step="1" inputmode="numeric"></label>
-  </fieldset>
-  <fieldset><legend>Informacje prasowe</legend>
-   <label class="alerts-check"><input type="checkbox" id="al-news"> Wysyłaj wycofania, kontuzje i zmiany godzin</label>
-  </fieldset>
-  <fieldset><legend>Ciche godziny</legend>
-   <label class="alerts-check"><input type="checkbox" id="al-quiet"> Nie wysyłaj w nocy</label>
-   <div class="alerts-row"><label class="alerts-field">Od<input type="time" id="al-quiet-from"></label><label class="alerts-field">Do<input type="time" id="al-quiet-to"></label></div>
-  </fieldset>
-  <div class="alerts-actions"><button type="submit" class="primary">Zapisz ustawienia</button><button type="button" id="al-test">Wyślij test</button><button type="button" id="al-pause"></button><button type="button" id="al-unlink" class="danger">Odłącz Telegram</button></div>
-  <p class="alerts-note">Alerty wysyłamy po każdej aktualizacji kursów (co ok. 4 godziny). Plan Free: do 3 alertów każdego rodzaju na dobę. 18+ · Graj odpowiedzialnie.</p>
- </form>
-</section>
-<section id="tips-view" hidden class="tips-view">
-
- <div class="tips-dashboard"><section class="tips-column-main">
-  <nav class="discipline-switcher" id="discipline-switcher" aria-label="Filtruj typy według dyscypliny">
-   <button class="active" type="button" data-discipline="all" aria-pressed="true"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M9 19h30M19 9v30"/></svg><small>Wszystkie</small></button>
-   <button type="button" class="today-filter" data-today-filter aria-pressed="false"><span aria-hidden="true">◷</span><small>Dzisiaj</small></button>
-   <button type="button" data-discipline="football" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="17"/><path d="m24 13 7 5-3 8h-8l-3-8zM17 18l-7 3 2 9 8 3m11-15 7 3-2 9-8 3m-12-3-1 8 8 4 8-4-1-8"/></svg><small>Piłka nożna</small></button>
-   <button type="button" data-discipline="tennis" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="17"/><path d="M12 12c8 5 12 19 24 24M36 12c-8 5-12 19-24 24"/></svg><small>Tenis</small></button>
-   <button type="button" data-discipline="basketball" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="17"/><path d="M24 7v34M7 24h34M12 12c9 7 15 17 24 24M36 12C27 19 21 29 12 36"/></svg><small>Koszykówka</small></button>
-   <button type="button" data-discipline="hockey" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m29 7-14 25c-2 4 1 8 5 8h12M29 7l5 3M10 40h25"/></svg><small>Hokej</small></button>
-   <button type="button" data-discipline="cs2" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M12 17h24c4 0 7 3 8 8l2 11c1 5-5 7-8 3l-7-7H17l-7 7c-3 4-9 2-8-3l2-11c1-5 4-8 8-8zM15 23v10m-5-5h10m13-3h.1m5 7h.1"/></svg><small>CS2</small></button>
+<div class="app">
+ <aside class="side" id="side" aria-label="Menu">
+  <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--brand)"/><circle cx="14.5" cy="18" r="6" fill="#fff"/><circle cx="25.5" cy="18" r="6" fill="#fff"/><circle cx="15.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><circle cx="24.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><path d="M17.5 26l2.5 3 2.5-3z" fill="var(--brand-ink)"/><path d="M8 11l5 3M32 11l-5 3" stroke="var(--brand-ink)" stroke-width="2.4" stroke-linecap="round"/></svg><b>OwlTips</b></a>
+  <nav class="nav">
+   <a aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg>Home</a>
+   <a aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-6 4 4 6-8"/><path d="M15 8h5v5"/></svg>Value Bets</a>
+   <a href="#community" data-nav="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 13.2c2.8.3 5 2.6 5 5.8"/></svg>Community</a>
+   <a aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z"/></svg>PRO</a>
+   <a href="#" data-nav="typy" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>Typy</a>
   </nav>
-  <div id="value-tabs" class="value-tabs" role="tablist" aria-label="Rodzaj valuebetów" hidden><button type="button" role="tab" data-value-tab="market" class="active" aria-selected="true">Value rynkowe</button><button type="button" role="tab" data-value-tab="model" aria-selected="false">Value modelowe <small>wkrótce</small></button></div>
-  <div id="feed-status" class="feed-status" role="status">Oczekiwanie na logowanie…</div>
-  <section id="tip-list" class="tip-list"></section></section>
+  <div class="side-foot">
+   <button class="theme" id="theme" type="button" role="switch" aria-checked="false"><span id="theme-label">Ciemny motyw</span><span class="sw" aria-hidden="true"></span></button>
+   <div class="up" id="userpanel">
+    <div class="up-guest" id="up-guest"><button class="up-btn ghost" type="button">Zaloguj się</button><button class="up-btn solid" type="button">Załóż konto</button></div>
+    <div class="up-user" id="up-user" hidden>
+     <div class="up-menu" id="up-menu" hidden role="menu">
+      <label class="up-row"><span>Język</span><select id="up-lang"><option value="pl" selected>Polski</option><option value="en" disabled>English — wkrótce</option></select></label>
+      <label class="up-row"><span>Format kursów</span><select id="up-odds"><option value="dec" selected>Dziesiętny (1.66)</option><option disabled>Ułamkowy (4/6) — wkrótce</option><option disabled>Amerykański (−152) — wkrótce</option></select></label>
+      <label class="up-row"><span>Strefa czasowa</span><select id="up-tz"><option value="Europe/Warsaw" selected>Europa/Warszawa (CET)</option><option disabled>Inne — wkrótce</option></select></label>
+      <div class="up-sep"></div>
+      <a class="up-link" href="klasyczny/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg>Wersja klasyczna (Value Bets, Dropping Odds, Ruch rynku, Newsy, Alerty Telegram)</a>
+      <button class="up-item" type="button" id="up-admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Panel admina</button>
+      <button class="up-item" type="button" id="up-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Ustawienia</button>
+      <button class="up-item" type="button" id="up-logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Wyloguj</button>
+     </div>
+     <button class="up-toggle" type="button" id="up-toggle" aria-expanded="false" aria-controls="up-menu"><span class="avatar" id="up-avatar">W</span><span class="up-name"><b id="up-nick">Właściciel</b><span class="badge" id="up-plan">ADMIN</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button>
+    </div>
+   </div>
+  </div>
+ </aside>
+
+ <main>
+  <section id="list-view">
+  <div class="toolbar" role="toolbar" aria-label="Filtry typów">
+   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Szukaj zawodnika lub turnieju" autocomplete="off" aria-label="Szukaj typów"></label>
+   <button class="pill" id="trending" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Trending</button>
+   <span class="sep" aria-hidden="true"></span>
+   <div id="disciplines" style="display:contents"></div>
+  </div>
+  <h1 id="heading">Typy</h1>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <p class="status-line" id="status" role="status"></p>
+  </section>
+  <section id="detail-view" hidden aria-live="polite"></section>
+  <section id="community-view" hidden>
+   <h1 style="margin-top:4px">Community</h1>
+   <div class="c-grid"><div>
+    <div class="socials">
+     <button class="social tg" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="rgba(255,255,255,.18)"/><path d="M10 19.5l19-7.3c.9-.3 1.6.2 1.3 1.5l-3.2 15.2c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.2-8.3c.4-.4-.1-.5-.6-.2l-11.4 7.2-4.9-1.5c-1.1-.4-1.1-1 .3-1.6z" fill="#fff"/></svg><div><b>Telegram</b><span>Alerty i dyskusja o typach</span></div></button>
+     <button class="social dc" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="rgba(255,255,255,.18)"/><rect x="10" y="12" width="20" height="14" rx="5" fill="#fff"/><path d="M15 26l-2 4 6-4z" fill="#fff"/><circle cx="16" cy="19" r="1.7" fill="#5865f2"/><circle cx="24" cy="19" r="1.7" fill="#5865f2"/></svg><div><b>Discord</b><span>Serwer społeczności OwlTips</span></div></button>
+     <button class="social x" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="rgba(255,255,255,.14)"/><path d="M13 13l14 14M27 13L13 27" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>X</b><span>Najnowsze sygnały i newsy</span></div></button>
+    </div>
+    <article class="panel">
+     <div class="rank-head"><h3 style="margin:0">Ranking</h3></div>
+     <p class="rules">Jeden kciuk przy każdym typie (w górę lub w dół), zmiana możliwa do startu meczu. Liczymy trafione głosy do oddanych.</p>
+     <div class="placeholder">Ranking ruszy razem z głosowaniem przy typach.</div>
+    </article>
+   </div>
+   <aside class="panel chat" aria-label="Czat" style="height:auto;min-height:320px">
+    <div class="chat-head"><b>Czat</b></div>
+    <div class="msgs"><div class="placeholder">Czat społeczności uruchomimy wkrótce.</div></div>
+   </aside></div>
+  </section>
+ </main>
+</div>
+
+<div class="modal" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+ <div class="dialog">
+  <header><b id="settings-title">Ustawienia konta</b><button class="x-btn" type="button" id="settings-close" aria-label="Zamknij"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="set"><div style="display:flex;align-items:center;gap:12px"><span class="avatar" id="set-avatar">W</span><div><h4>Zdjęcie profilowe <span class="soon-tag">wkrótce</span></h4><p>JPG lub PNG, do 2 MB.</p></div></div><button type="button" disabled>Zmień</button></div>
+  <div class="set"><div><h4>Hasło <span class="soon-tag">wkrótce</span></h4><p>Zmiana hasła do konta OwlTips.</p></div><button type="button" disabled>Zmień hasło</button></div>
+  <div class="set"><div><h4>Plan</h4><p id="set-plan">Twój plan: Admin. Płatne plany PRO uruchomimy po testach serwisu.</p></div><button type="button" disabled>Status PRO</button></div>
  </div>
-</section>
-</main></div>
+</div>
+<!-- Elementy wymagane przez src/auth.js i src/admin-console.js -->
+<button id="auth-open-button" type="button" hidden aria-label="Otwórz konto"><span id="account-label"></span></button>
+<button id="admin-console-button" type="button" hidden aria-label="Otwórz panel administratora"></button>
 <div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Nazwa użytkownika<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="../src/auth.js?v=recovery-1"></script><script src="../src/dashboard-v2.js?v=8"></script><script src="../src/vendor/qrcode.min.js?v=1.4.4"></script><script src="../src/alerts.js?v=4"></script><script src="../src/admin-console.js?v=20261218-02"></script><script>const authMode=new URLSearchParams(location.search).get("auth");if(authMode==="reset-password"||new URLSearchParams(location.hash.replace(/^#/,"")).get("type")==="recovery"||new URLSearchParams(location.search).get("error_description")){/* handled by src/auth.js */}else if(authMode==="login"||authMode==="signup"){document.getElementById("auth-open-button")?.click();if(authMode==="signup")document.querySelector('[data-mode="signup"]')?.click();}else{window.PredyktorAuth?.getSession?.().then(session=>{if(!session)document.getElementById("auth-open-button")?.click()}).catch(()=>document.getElementById("auth-open-button")?.click())}</script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="../src/auth.js?v=recovery-1"></script>
+<script src="../src/platform-v3.js?v=1"></script>
+<script src="../src/admin-console.js?v=20261219-02"></script>
+</body></html>

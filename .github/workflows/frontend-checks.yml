@@ -43,7 +43,8 @@ jobs:
           import re
 
           index = Path("index.html").read_text()
-          dashboard_index = Path("platforma/index.html").read_text()
+          dashboard_index = Path("platforma/klasyczny/index.html").read_text()
+          platform_v3 = Path("platforma/index.html").read_text()
           dashboard = Path("src/dashboard-v2.js").read_text()
           auth = Path("src/auth.js").read_text()
 
@@ -60,5 +61,8 @@ jobs:
           assert "auth.signUp" in auth
           assert "resetPasswordForEmail" in auth
           assert "favorites" not in dashboard_index.lower()
+          for token in ('src/platform-v3.css', 'src/platform-v3.js', 'src/auth.js', 'id="auth-dialog"', 'id="grid"', 'href="klasyczny/"'):
+              assert token in platform_v3, f"Missing platform v3 wiring: {token}"
+          assert 'request("/tips?limit=100' in Path("src/platform-v3.js").read_text()
           print("Published tips dashboard wiring verified.")
           PY

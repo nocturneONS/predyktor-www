@@ -1,3 +1,4 @@
+const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||location.href).href;
 // PREDYKTOR admin console inside the platform (replaces the public admin.html).
 // The console is mounted only for a signed-in profile with role "admin". Every
 // /admin/* request is authorized server-side by the User API; this loader only
@@ -15,8 +16,8 @@
    const session=await window.PredyktorAuth?.getSession?.();
    const profile=await window.PredyktorAuth?.getProfile?.();
    if(!session||profile?.role!=="admin")throw new Error("Panel administratora jest dostępny tylko dla administratorów.");
-   loadStyle("../admin.css?v="+VERSION);
-   await loadScript("../src/admin-console-markup.js?v="+VERSION);
+   loadStyle(BASE+"admin.css?v="+VERSION);
+   await loadScript(BASE+"src/admin-console-markup.js?v="+VERSION);
    const root=document.createElement("div");root.id="admin-console-root";root.setAttribute("role","dialog");root.setAttribute("aria-label","Panel administratora");
    root.style.cssText="position:fixed;inset:0;z-index:1000;overflow:auto;background:#0b1220";
    const close=document.createElement("button");close.type="button";close.textContent="Zamknij panel admina";
@@ -26,9 +27,9 @@
    document.body.appendChild(root);document.body.appendChild(close);
    root.querySelectorAll('a[href="./"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();close.click()}));
    await loadScript("https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js");
-   await loadScript("../admin.js?v="+VERSION);
-   await loadScript("../admin-tips.js?v="+VERSION);
-   await loadScript("../src/admin-news.js?v="+VERSION);
+   await loadScript(BASE+"admin.js?v="+VERSION);
+   await loadScript(BASE+"admin-tips.js?v="+VERSION);
+   await loadScript(BASE+"src/admin-news.js?v="+VERSION);
    mounted={root,close};
   })();
   try{await loading}finally{loading=null}
