@@ -1,7 +1,7 @@
 "use strict";
 (()=> {
  const PROFILE="https://predyktor-user-api.psz3ola4.workers.dev";
- const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],droppingItems:[],valueItems:[],valueModel:null,moveItems:[],moveMeta:null,valueTab:"market",valueMeta:null,type:"all",discipline:"all",todayOnly:false,query:"",busy:false,entitlements:{}};
+ const $=s=>document.querySelector(s), state={user:null,profile:null,session:null,items:[],droppingItems:[],valueItems:[],valueModel:null,moveItems:[],moveMeta:null,newsItems:[],valueTab:"market",valueMeta:null,type:"all",discipline:"all",todayOnly:false,query:"",busy:false,entitlements:{}};
  const labels={standard:"Typy",value:"Value Bets",strategic_value:"Stats Bets",dropping_odds:"Dropping Odds"};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const fmtDate=v=>{if(!v)return"Termin nieznany";const d=new Date(v);return Number.isNaN(d.getTime())?"Termin nieznany":new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)};
@@ -113,6 +113,18 @@
    status(!m.shown?"Brak meczów z wyraźnym ruchem rynku."+updated:m.total>m.shown?("Widzisz "+m.shown+" z "+m.total+" meczów. Pełna lista jest dostępna w planie Premium."+(state.session?"":" Zaloguj się, aby sprawdzić swój plan.")+updated):updated.trim());
   }catch(error){state.moveItems=[];render();status(error.message,true)}
  }
+ // Informacje prasowe: streszczenie redakcji + link do źródła (bez kopiowania artykułów).
+ function renderNewsCard(n){
+  const url=/^https:\/\//i.test(n.url||"")?n.url:"";
+  return '<article class="tip-card value-card news-card"><div class="tip-card-top"><span class="tip-category">'+esc(n.type_label||"Informacja")+'</span><time class="tip-date">'+esc(fmtDate(n.reviewed_at||n.published_at))+'</time></div>'
+   +(n.match_label?'<div class="tip-match"><div><small>Mecz</small><h2>'+esc(n.match_label)+'</h2></div><div class="tip-pick"><small>Start</small><b>'+esc(n.event_start?fmtDate(n.event_start):"—")+'</b></div></div>':'')
+   +'<p class="news-summary">'+esc(n.summary)+'</p><p class="value-note">Źródło: '+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(n.source)+'</a>':esc(n.source))+'</p></article>';
+ }
+ async function loadNews(){
+  status("Ładowanie informacji…");
+  try{const r=await fetch(PROFILE+"/news?limit=50",{cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error("Nie udało się pobrać informacji prasowych.");state.newsItems=Array.isArray(d.items)?d.items:[];render();status("")}
+  catch(error){state.newsItems=[];render();status(error.message,true)}
+ }
  function renderValueTabs(){
   const tabs=$("#value-tabs");if(!tabs)return;tabs.hidden=state.type!=="value";
   tabs.querySelectorAll("[data-value-tab]").forEach(b=>{const on=b.dataset.valueTab===state.valueTab;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on))});
@@ -133,6 +145,14 @@
  function render(){
   const list=$("#tip-list");if(!list)return;
   renderValueTabs();
+  if(state.type==="news"){
+   const q=state.query.trim().toLocaleLowerCase("pl");
+   const rows=state.newsItems.filter(n=>(!state.todayOnly||isToday(n.event_start||n.reviewed_at))&&(!q||[n.match_label,n.summary,n.source].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))));
+   list.innerHTML=rows.length?rows.map(renderNewsCard).join(""):'<div class="empty-state">Brak opublikowanych informacji. Publikujemy wycofania, kontuzje, walkowery i zmiany godzin dotyczące meczów z naszej oferty — zawsze z linkiem do źródła.</div>';
+   const n=$("#feed-count");if(n)n.textContent=String(rows.length);
+   if(!$("#tips-view")?.hidden)document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter==="news"));
+   return;
+  }
   if(state.type==="market_move"){
    const q=state.query.trim().toLocaleLowerCase("pl");
    const rows=state.moveItems.filter(e=>(state.discipline==="all"||state.discipline==="tennis")&&(!state.todayOnly||isToday(e.event_start))&&(!q||[e.home_player,e.away_player,e.tournament_name].some(v=>String(v||"").toLocaleLowerCase("pl").includes(q))));
@@ -235,16 +255,16 @@
   if(alerts)alerts.hidden=section!=="alerts";
   if(section==="alerts"){if(stats)stats.hidden=true;if(tips)tips.hidden=true;window.dispatchEvent(new CustomEvent("owltips:alerts-open"));return}
   if(section==="my-statistics"){if(stats)stats.hidden=false;if(tips)tips.hidden=true;return}
-  if(["tips","value-bets","stats-bets","dropping-odds","market-move"].includes(section)){
+  if(["tips","value-bets","stats-bets","dropping-odds","market-move","news-feed"].includes(section)){
    if(stats)stats.hidden=true;if(tips)tips.hidden=false;
-   state.type=section==="value-bets"?"value":section==="stats-bets"?"strategic_value":section==="dropping-odds"?"dropping_odds":section==="market-move"?"market_move":"all";
+   state.type=section==="value-bets"?"value":section==="stats-bets"?"strategic_value":section==="dropping-odds"?"dropping_odds":section==="market-move"?"market_move":section==="news-feed"?"news":"all";
    if(state.type==="strategic_value")state.type="all"; // OT-03: module not offered
-   if(state.type==="dropping_odds"){loadDroppingOdds();return}if(state.type==="value"){loadValue();return}if(state.type==="market_move"){loadMoves();return}render();status("");
+   if(state.type==="dropping_odds"){loadDroppingOdds();return}if(state.type==="value"){loadValue();return}if(state.type==="market_move"){loadMoves();return}if(state.type==="news"){loadNews();return}render();status("");
   }
  }));
  $("#value-tabs")?.addEventListener("click",e=>{const b=e.target.closest("[data-value-tab]");if(!b)return;state.valueTab=b.dataset.valueTab;render();valueStatus()});
 
- document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value")state.type="all";if(state.type==="dropping_odds"){loadDroppingOdds();return}if(state.type==="value"){loadValue();return}if(state.type==="market_move"){loadMoves();return}render();status("")}));
+ document.querySelectorAll("[data-tip-filter]").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.tipFilter;if(state.type==="strategic_value")state.type="all";if(state.type==="dropping_odds"){loadDroppingOdds();return}if(state.type==="value"){loadValue();return}if(state.type==="market_move"){loadMoves();return}if(state.type==="news"){loadNews();return}render();status("")}));
  $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-discipline]");if(!b)return;state.discipline=b.dataset.discipline;document.querySelectorAll("[data-discipline]").forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});render();status("")});
   $("#discipline-switcher")?.addEventListener("click",e=>{const b=e.target.closest("[data-today-filter]");if(!b)return;state.todayOnly=!state.todayOnly;b.classList.toggle("active",state.todayOnly);b.setAttribute("aria-pressed",String(state.todayOnly));render();status("")});
  $("#tip-search")?.addEventListener("input",e=>{state.query=e.target.value;render()});

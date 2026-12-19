@@ -3,7 +3,7 @@
 // /admin/* request is authorized server-side by the User API; this loader only
 // avoids exposing an admin page or login form to everyone else.
 (()=>{
- const VERSION="20261218-03";
+ const VERSION="20261219-01";
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
  function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("Nie udało się wczytać: "+src));document.body.appendChild(s)})}
@@ -28,6 +28,7 @@
    await loadScript("https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js");
    await loadScript("../admin.js?v="+VERSION);
    await loadScript("../admin-tips.js?v="+VERSION);
+   await loadScript("../src/admin-news.js?v="+VERSION);
    mounted={root,close};
   })();
   try{await loading}finally{loading=null}
