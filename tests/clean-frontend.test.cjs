@@ -14,8 +14,8 @@ test("marketing homepage is the public product entrypoint",()=>{
  assert.match(landing,/Społeczność/);
  assert.ok(landing.includes("platforma/?auth=signup"));
 });
-test("published tips dashboard is preserved under the platforma route",()=>{
- const html=read("platforma/index.html");
+test("classic dashboard is preserved under /platforma/klasyczny",()=>{
+ const html=read("platforma/klasyczny/index.html");
  for(const token of ['src/dashboard-v2.css','src/auth.js','src/dashboard-v2.js','id="tip-list"','id="tip-filters"','id="auth-dialog"','data-tip-filter="value"','data-tip-filter="dropping_odds"']) assert.ok(html.includes(token),"missing entrypoint token "+token);
  assert.doesNotMatch(html,/id="match-list"|id="right-coupon"|id="show-leaderboard"/);
 });
@@ -33,7 +33,7 @@ test("dashboard is driven by authenticated published tips, not the general fixtu
   assert.match(js,/request\("\/strategy-picks"\)/);
 });
 test("product navigation exposes only the approved, active tip categories",()=>{
- const html=read("platforma/index.html");
+ const html=read("platforma/klasyczny/index.html");
  // strategic_value stays hidden until its methodology is validated (OwlTips OT-03).
  for(const category of ["all","value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
  assert.doesNotMatch(html,/Ulubione|Ranking użytkowników|Wczoraj|Jutro/);
@@ -71,7 +71,7 @@ test("admin console is not a public page and mounts only for administrators",()=
  assert.equal(fs.existsSync(path.join(root,"admin.html")),false,"admin.html must not be published");
  const loader=read("src/admin-console.js");
  assert.match(loader,/profile\?\.role!=="admin"/);
- const platform=read("platforma/index.html");
+ const platform=read("platforma/klasyczny/index.html");
  assert.match(platform,/id="admin-console-button" type="button" hidden/);
  assert.ok(platform.includes("src/admin-console.js"));
 });
@@ -84,11 +84,11 @@ test("OwlTips OT-01: Premium data is not published as public files",()=>{
  assert.match(dashboard,/request\("\/strategy-picks"\)/);
 });
 test("OwlTips OT-03: inactive Strategic Value module is not in the navigation",()=>{
- const html=read("platforma/index.html");
+ const html=read("platforma/klasyczny/index.html");
  assert.doesNotMatch(html,/data-tip-filter="strategic_value"|Stats Bets/);
 });
 test("OwlTips OT-13: the statistics view shows the real tip history, no demo numbers",()=>{
- const html=read("platforma/index.html");
+ const html=read("platforma/klasyczny/index.html");
  assert.match(html,/id="history-summary"/);
  assert.match(html,/Historia typów/);
  assert.doesNotMatch(html,/248,39|65,6%|Daniel|Najlepsza seria|OSTATNIE OSIĄGNIĘCIA/i);
@@ -97,7 +97,25 @@ test("OwlTips OT-13: the statistics view shows the real tip history, no demo num
  assert.match(js,/\/history\?limit=/);
 });
 test("placeholder sections without content are not in the navigation",()=>{
- const html=read("platforma/index.html");
+ const html=read("platforma/klasyczny/index.html");
  assert.match(html,/aria-label="Społeczność" hidden/);
  assert.match(html,/aria-label="Rynek" hidden/);
+});
+
+test("platforma v3: approved layout, light theme by default, real data sources",()=>{
+ const html=read("platforma/index.html");
+ for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="trending"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','href="klasyczny/"']) assert.ok(html.includes(token),"missing v3 token "+token);
+ assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
+ for(const nav of [">Home<",">Value Bets<",">Community<",">PRO<",">Typy<"]) assert.ok(html.includes(nav),"missing nav "+nav);
+ assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
+ const js=read("src/platform-v3.js");
+ assert.match(js,/request\("\/tips\?limit=100"\)/);
+ assert.match(js,/request\("\/history\?limit=60"\)/);
+ assert.match(js,/market_odds/);
+ assert.match(js,/predyktor:auth/);
+ assert.doesNotMatch(js,/Math\.random/);
+});
+test("platforma v3 JavaScript passes Node syntax validation",()=>{
+ const result=spawnSync(process.execPath,["--check",path.join(root,"src/platform-v3.js")],{encoding:"utf8"});
+ assert.equal(result.status,0,result.stderr);
 });
