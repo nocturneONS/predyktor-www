@@ -4,7 +4,7 @@
 <title>PREDYKTOR — Platforma</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../src/dashboard-v2.css?v=4"><meta name="theme-color" content="#0b0e12"></head><body>
+<link rel="stylesheet" href="../src/dashboard-v2.css?v=5"><meta name="theme-color" content="#0b0e12"></head><body>
 <div class="dashboard"><aside class="sidebar" aria-label="Nawigacja główna">
 <a class="brand" href="../"><span class="brand-mark">P</span><span><b>PREDYKTOR</b><small>INTELLIGENCE</small></span></a>
 <label class="sidebar-search"><span aria-hidden="true">⌕</span><input id="tip-search" type="search" placeholder="Szukaj zawodników, drużyn, meczów..." aria-label="Szukaj w PREDYKTORZE"></label>
@@ -14,6 +14,7 @@
 <button type="button" data-tip-filter="value" data-section="value-bets"><span class="nav-icon">↗</span><span>Value Bets</span></button>
 
 <button type="button" data-tip-filter="dropping_odds" data-section="dropping-odds"><span class="nav-icon">↓</span><span>Dropping Odds</span></button>
+<button type="button" data-section="alerts" id="alerts-nav"><span class="nav-icon">✉</span><span>Alerty Telegram</span></button>
 <button class="active" type="button" data-section="my-statistics" aria-current="page"><span class="nav-icon">◷</span><span>Historia typów</span></button>
 </nav>
 <div class="side-divider" hidden></div><div class="side-label" hidden>SPOŁECZNOŚĆ</div><nav class="nav community-nav" aria-label="Społeczność" hidden>
@@ -32,6 +33,27 @@
  <p class="history-method" id="history-method"></p>
  <ol class="history-list" id="history-list"></ol>
 </section>
+<section id="alerts-view" class="alerts-view" hidden aria-live="polite">
+ <section class="content-heading"><div><div class="eyebrow">OWLTIPS / ALERTY</div><h1>Alerty Telegram</h1><p>Sygnały z OwlTips prosto do Telegrama, przez bota <b>@owltipsbot</b>. Wybierz, co chcesz dostawać.</p></div></section>
+ <div id="alerts-status" class="alerts-card" role="status"><p>Ładowanie…</p></div>
+ <form id="alerts-form" class="alerts-card" hidden>
+  <fieldset><legend>Valuebety</legend>
+   <label class="alerts-check"><input type="checkbox" id="al-value" name="value_enabled"> Wysyłaj valuebety</label>
+   <label class="alerts-check"><input type="checkbox" id="al-stale" name="stale_only"> Tylko „spóźniony bukmacher”</label>
+   <label class="alerts-field">Minimalna przewaga (%)<input type="number" id="al-ev" min="3" max="50" step="0.5" inputmode="decimal"></label>
+  </fieldset>
+  <fieldset><legend>Dropping Odds</legend>
+   <label class="alerts-check"><input type="checkbox" id="al-drop" name="dropping_enabled"> Wysyłaj spadki kursów</label>
+   <label class="alerts-field">Minimalny spadek (%)<input type="number" id="al-drop-min" min="5" max="80" step="1" inputmode="numeric"></label>
+  </fieldset>
+  <fieldset><legend>Ciche godziny</legend>
+   <label class="alerts-check"><input type="checkbox" id="al-quiet"> Nie wysyłaj w nocy</label>
+   <div class="alerts-row"><label class="alerts-field">Od<input type="time" id="al-quiet-from"></label><label class="alerts-field">Do<input type="time" id="al-quiet-to"></label></div>
+  </fieldset>
+  <div class="alerts-actions"><button type="submit" class="primary">Zapisz ustawienia</button><button type="button" id="al-test">Wyślij test</button><button type="button" id="al-pause"></button><button type="button" id="al-unlink" class="danger">Odłącz Telegram</button></div>
+  <p class="alerts-note">Alerty wysyłamy po każdej aktualizacji kursów (co ok. 4 godziny). Plan Free: do 3 valuebetów i 3 spadków kursów na dobę. 18+ · Graj odpowiedzialnie.</p>
+ </form>
+</section>
 <section id="tips-view" hidden class="tips-view">
 
  <div class="tips-dashboard"><section class="tips-column-main">
@@ -44,6 +66,7 @@
    <button type="button" data-discipline="hockey" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m29 7-14 25c-2 4 1 8 5 8h12M29 7l5 3M10 40h25"/></svg><small>Hokej</small></button>
    <button type="button" data-discipline="cs2" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M12 17h24c4 0 7 3 8 8l2 11c1 5-5 7-8 3l-7-7H17l-7 7c-3 4-9 2-8-3l2-11c1-5 4-8 8-8zM15 23v10m-5-5h10m13-3h.1m5 7h.1"/></svg><small>CS2</small></button>
   </nav>
+  <div id="value-tabs" class="value-tabs" role="tablist" aria-label="Rodzaj valuebetów" hidden><button type="button" role="tab" data-value-tab="market" class="active" aria-selected="true">Value rynkowe</button><button type="button" role="tab" data-value-tab="model" aria-selected="false">Value modelowe <small>wkrótce</small></button></div>
   <div id="feed-status" class="feed-status" role="status">Oczekiwanie na logowanie…</div>
   <section id="tip-list" class="tip-list"></section></section>
   <aside class="tips-column-side">
@@ -54,4 +77,4 @@
 </section>
 </main></div>
 <div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Nazwa użytkownika<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="../src/auth.js?v=recovery-1"></script><script src="../src/dashboard-v2.js?v=5"></script><script src="../src/admin-console.js?v=20261218-02"></script><script>const authMode=new URLSearchParams(location.search).get("auth");if(authMode==="reset-password"||new URLSearchParams(location.hash.replace(/^#/,"")).get("type")==="recovery"||new URLSearchParams(location.search).get("error_description")){/* handled by src/auth.js */}else if(authMode==="login"||authMode==="signup"){document.getElementById("auth-open-button")?.click();if(authMode==="signup")document.querySelector('[data-mode="signup"]')?.click();}else{window.PredyktorAuth?.getSession?.().then(session=>{if(!session)document.getElementById("auth-open-button")?.click()}).catch(()=>document.getElementById("auth-open-button")?.click())}</script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="../src/auth.js?v=recovery-1"></script><script src="../src/dashboard-v2.js?v=6"></script><script src="../src/alerts.js?v=1"></script><script src="../src/admin-console.js?v=20261218-02"></script><script>const authMode=new URLSearchParams(location.search).get("auth");if(authMode==="reset-password"||new URLSearchParams(location.hash.replace(/^#/,"")).get("type")==="recovery"||new URLSearchParams(location.search).get("error_description")){/* handled by src/auth.js */}else if(authMode==="login"||authMode==="signup"){document.getElementById("auth-open-button")?.click();if(authMode==="signup")document.querySelector('[data-mode="signup"]')?.click();}else{window.PredyktorAuth?.getSession?.().then(session=>{if(!session)document.getElementById("auth-open-button")?.click()}).catch(()=>document.getElementById("auth-open-button")?.click())}</script></body></html>

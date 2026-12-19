@@ -381,3 +381,12 @@ html,body{min-height:100%;background:#0b0e12}
 .history-item>div{min-width:0}
 .history-item b{font-size:14px;font-weight:600}
 .history-result b{font-size:14px}
+/* Valuebety: zakładki i karta sygnału */
+.value-tabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.value-tabs button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:24px;padding:9px 15px;font:600 12px Inter,sans-serif;cursor:pointer;min-height:40px}.value-tabs button.active{color:#0b0e12;background:var(--accent);border-color:var(--accent)}.value-tabs small{font-size:10px;opacity:.75;margin-left:4px}
+.value-meta .dropping-book-logo{display:inline-flex;vertical-align:middle;margin-right:4px}.value-edge{color:var(--accent)!important}.value-note{color:var(--muted);font-size:11px;line-height:1.6;margin:12px 0 0}
+/* Alerty Telegram */
+.alerts-view{max-width:760px}.alerts-card{border:1px solid #7c909e29;border-radius:17px;background:linear-gradient(145deg,#171e19,#111820 78%);padding:20px;margin:0 0 16px;color:var(--text)}.alerts-card p{margin:0 0 10px;line-height:1.6;font-size:13px}
+.alerts-card fieldset{border:0;margin:0;padding:0 0 14px;display:grid;gap:10px}.alerts-card fieldset+fieldset{border-top:1px solid var(--line);padding-top:16px}.alerts-card legend{float:left;width:100%;color:var(--accent);font:700 10px Inter,sans-serif;letter-spacing:.13em;text-transform:uppercase;padding:0;margin:0 0 4px}
+.alerts-check{display:flex;gap:10px;align-items:center;font-size:13px;min-height:32px}.alerts-check input{width:18px;height:18px;accent-color:var(--accent)}.alerts-field{display:grid;gap:6px;color:var(--muted);font-size:12px;max-width:220px}.alerts-field input{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}.alerts-row{display:flex;gap:12px;flex-wrap:wrap}
+.alerts-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}.alerts-actions button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:24px;padding:10px 16px;font:600 12px Inter,sans-serif;cursor:pointer;min-height:44px}.alerts-actions button.primary{background:var(--accent);color:#0b0e12;border-color:var(--accent)}.alerts-actions button.danger{color:#fda4af;border-color:#fb718559}.alerts-actions button:disabled{opacity:.5;cursor:wait}
+.alerts-note{color:var(--dim)!important;font-size:11px!important}.alerts-flash{color:var(--accent)}.alerts-flash[data-error="true"]{color:#fda4af}
