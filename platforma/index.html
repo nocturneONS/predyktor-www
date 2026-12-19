@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=1">
+<link rel="stylesheet" href="../src/platform-v3.css?v=2">
 </head><body>
 <div class="topbar">
  <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--brand)"/><circle cx="14.5" cy="18" r="6" fill="#fff"/><circle cx="25.5" cy="18" r="6" fill="#fff"/><circle cx="15.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><circle cx="24.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><path d="M17.5 26l2.5 3 2.5-3z" fill="var(--brand-ink)"/><path d="M8 11l5 3M32 11l-5 3" stroke="var(--brand-ink)" stroke-width="2.4" stroke-linecap="round"/></svg><b>OwlTips</b></a>
@@ -67,9 +67,9 @@
      <button class="social x" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="rgba(255,255,255,.14)"/><path d="M13 13l14 14M27 13L13 27" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>X</b><span>Najnowsze sygnały i newsy</span></div></button>
     </div>
     <article class="panel">
-     <div class="rank-head"><h3 style="margin:0">Ranking</h3></div>
-     <p class="rules">Jeden kciuk przy każdym typie (w górę lub w dół), zmiana możliwa do startu meczu. Liczymy trafione głosy do oddanych.</p>
-     <div class="placeholder">Ranking ruszy razem z głosowaniem przy typach.</div>
+     <div class="rank-head"><h3 style="margin:0">Ranking</h3><div class="tabs" id="rank-tabs" role="tablist" aria-label="Okres rankingu"><button type="button" role="tab" data-period="30d" aria-selected="true">30 dni</button><button type="button" role="tab" data-period="all" aria-selected="false">Cały czas</button></div></div>
+     <p class="rules">Jeden kciuk przy każdym typie (w górę lub w dół), zmiana możliwa do startu meczu. Trafiony głos: kciuk w górę przy wygranym typie albo w dół przy przegranym. Zwroty i wycofane typy się nie liczą.</p>
+     <div id="ranking" aria-live="polite"><div class="placeholder">Ładowanie rankingu…</div></div>
     </article>
    </div>
    <aside class="panel chat" aria-label="Czat" style="height:auto;min-height:320px">
@@ -94,6 +94,6 @@
 <div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Nazwa użytkownika<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="../src/auth.js?v=recovery-1"></script>
-<script src="../src/platform-v3.js?v=1"></script>
+<script src="../src/platform-v3.js?v=2"></script>
 <script src="../src/admin-console.js?v=20261219-02"></script>
 </body></html>

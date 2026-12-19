@@ -2,7 +2,8 @@
 // OwlTips — platforma v3 (zatwierdzony projekt 19.12.2026): Typy, szczegóły typu, Community,
 // panel użytkownika, jasny motyw domyślnie z przełącznikiem na ciemny.
 // Dane: zalogowani — User API GET /tips (z market_odds), goście — publiczna historia typów.
-// Głosowanie TAK/NIE, ranking i czat: w planie (przyciski nieaktywne do czasu wdrożenia API).
+// Głosowanie kciukiem (PUT/DELETE /tips/:id/vote, do startu meczu), ranking głosujących (/community/ranking),
+// Trending (> 10 kciuków w górę), Users choice (≥ 5 kciuków od top 20). Czat: w planie.
 {
   const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
   const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : p) + ".webp";
@@ -34,7 +35,8 @@
   const ARROW = { up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>', flat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>' };
   const DROP_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fee2e2"/><path d="M24 12v22M15 26l9 9 9-9" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  const state = { q: "", trending: false, disc: "all", tips: [], session: null, profile: null, loading: false, loaded: false };
+  const state = { q: "", trending: false, disc: "all", tips: [], session: null, profile: null, loading: false, loaded: false, period: "30d", ranking: null, rankingFor: null };
+  const USERS_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dcfce7"/><circle cx="19" cy="19" r="5" fill="none" stroke="#16a34a" stroke-width="3"/><path d="M10 35c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><path d="M30 22l3 3 6-7" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // ---------- motyw ----------
   const root = document.documentElement;
@@ -49,10 +51,12 @@
 
   // ---------- dane ----------
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
-  async function request(path) {
-    const r = await fetch(USER_API + path, { cache: "no-store", headers: { accept: "application/json", ...(state.session ? { authorization: "Bearer " + state.session.access_token } : {}) } });
+  async function request(path, opts = {}) {
+    const headers = { accept: "application/json", ...(state.session ? { authorization: "Bearer " + state.session.access_token } : {}) };
+    if (opts.body !== undefined) headers["content-type"] = "application/json";
+    const r = await fetch(USER_API + path, { cache: "no-store", method: opts.method || "GET", headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw Error(d?.error?.message || "Nie udało się pobrać typów.");
+    if (!r.ok) { const err = Error(d?.error?.message || "Nie udało się pobrać danych."); err.code = d?.error?.code; err.status = r.status; throw err; }
     return d;
   }
   function title(t) {
@@ -76,7 +80,9 @@
       ca: t.player_a_country || snap.player_a_country || null, cb: t.player_b_country || snap.player_b_country || null,
       tour: t.tournament_name || t.competition_label || "Tenis", start: t.scheduled_at || snap.event_start || t.published_at,
       best: mo?.best ? { odds: mo.best.odds, provider: mo.best.provider } : (Number.isFinite(pub) && pub > 1 ? { odds: pub, provider: t.odds_source || t.odds_provider || null } : null),
-      up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: Number(t.my_vote ?? 0),
+      up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: t.my_vote === "up" || t.my_vote === "down" ? t.my_vote : null,
+      open: typeof t.voting_open === "boolean" ? t.voting_open : Date.parse(t.scheduled_at || "") > Date.now(),
+      uc: t.users_choice || null,
       result: t.result || snap.settlement?.result || null, status: t.status,
     };
   }
@@ -97,8 +103,12 @@
     const p = t.best.provider ? String(t.best.provider).toLowerCase() : "";
     return '<div class="best"><small>najwyższy<br>kurs</small><span class="odds">' + odd(t.best.odds) + '</span>' + (BOOK[p] ? '<img class="logo" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + "</div>";
   }
-  const voteButtons = (t) => '<button class="vote up" type="button" disabled title="Głosowanie wkrótce" aria-label="Kciuk w górę — głosowanie wkrótce">' + UP + '<span>' + t.up + '</span></button>'
-    + '<button class="vote down" type="button" disabled title="Głosowanie wkrótce" aria-label="Kciuk w dół — głosowanie wkrótce">' + DOWN + '<span>' + t.down + '</span></button>';
+  function voteButtons(t) {
+    const why = !t.open ? "Głosowanie zamknięte — mecz się rozpoczął" : !state.session ? "Zaloguj się, aby zagłosować" : "";
+    const btn = (dir, icon, n, label) => '<button class="vote ' + dir + '" type="button" data-vote="' + dir + '" data-tip="' + esc(t.id) + '"'
+      + ' aria-pressed="' + (t.my === dir) + '"' + (t.open ? "" : " disabled") + ' title="' + esc(why || label) + '" aria-label="' + esc(label + ": " + n + (why ? " — " + why : "")) + '">' + icon + '<span>' + n + '</span></button>';
+    return btn("up", UP, t.up, "Kciuk w górę") + btn("down", DOWN, t.down, "Kciuk w dół");
+  }
   const RESULT = { won: "Trafiony", lost: "Nietrafiony", void: "Zwrot" };
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
@@ -117,7 +127,7 @@
     const soon = DISC.find((d) => d.id === state.disc)?.soon;
     grid.innerHTML = rows.length ? rows.map(card).join("")
       : '<div class="empty">' + (state.loading ? "Ładowanie…" : soon ? "Ta dyscyplina pojawi się wkrótce."
-        : state.trending ? "Trending pokaże typy z więcej niż " + TRENDING_MIN + " kciukami w górę — głosowanie ruszy wkrótce."
+        : state.trending ? "Żaden typ nie ma jeszcze więcej niż " + TRENDING_MIN + " kciuków w górę."
         : q ? "Brak typów pasujących do wyszukiwania." : state.session ? "Brak opublikowanych typów. Nowe typy pojawią się tutaj." : "Brak typów do pokazania. Zaloguj się, aby zobaczyć bieżące typy.") + '</div>';
     const h = $("#heading"); if (h) h.textContent = state.trending ? "Trending" : "Typy";
   }
@@ -158,6 +168,72 @@
     if (stats) out += '<table class="stats"><tbody>' + Object.entries(stats).filter(([k]) => k !== "h2h").slice(0, 8).map(([k, v]) => '<tr><td colspan="2">' + esc(k.replace(/_/g, " ")) + '</td><td>' + esc(typeof v === "object" ? JSON.stringify(v) : v) + '</td></tr>').join("") + '</tbody></table>';
     return out;
   }
+  function signalsHtml(t) {
+    const tiles = [];
+    if (t.mo?.dropping_alert?.active) tiles.push('<div class="signal">' + DROP_ICON + '<div><b>Dropping alert</b><p>' + esc(t.mo.dropping_alert.books) + ' bukmacherów obniżyło kurs na to zdarzenie o co najmniej ' + esc(t.mo.dropping_alert.min_pct) + '%.</p></div></div>');
+    if (t.uc?.active) tiles.push('<div class="signal">' + USERS_ICON + '<div><b>Users choice</b><p>' + esc(t.uc.top_voters_up) + ' osób z top ' + esc(t.uc.top) + ' rankingu dało kciuk w górę.</p></div></div>');
+    return tiles.length ? '<div class="signals">' + tiles.join("") + '</div>' : "";
+  }
+  // ---------- głosowanie ----------
+  function openLogin() { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="login"]')?.click(); }
+  const pending = new Set();
+  async function vote(id, dir) {
+    if (!state.session) { openLogin(); return; }
+    const t = state.tips.find((x) => x.id === id); if (!t || !t.open || pending.has(id)) return;
+    const prev = { my: t.my, up: t.up, down: t.down };
+    const next = t.my === dir ? null : dir;
+    if (t.my) t[t.my] -= 1; if (next) t[next] += 1; t.my = next;
+    pending.add(id); refreshVotes(t);
+    try {
+      const d = await request("/tips/" + encodeURIComponent(id) + "/vote", next ? { method: "PUT", body: { vote: next } } : { method: "DELETE" });
+      t.up = Number(d.votes_up ?? t.up); t.down = Number(d.votes_down ?? t.down); t.my = d.my_vote ?? null;
+      status("");
+    } catch (e) {
+      Object.assign(t, prev);
+      if (e.code === "voting_closed") { t.open = false; status("Głosowanie przy tym typie jest zamknięte — mecz się rozpoczął.", true); }
+      else status(e.status === 401 ? "Sesja wygasła — zaloguj się ponownie." : "Nie udało się zapisać głosu. Spróbuj ponownie.", true);
+    } finally { pending.delete(id); refreshVotes(t); state.rankingFor = null; }
+  }
+  function refreshVotes(t) {
+    document.querySelectorAll('.card[data-id="' + CSS.escape(t.id) + '"] .votes, #detail-view .d-votes').forEach((box) => {
+      if (box.closest("#detail-view") && detail?.id !== t.id) return;
+      box.innerHTML = voteButtons(t);
+      box.querySelectorAll(".vote").forEach((b) => { b.setAttribute("aria-busy", String(pending.has(t.id))); });
+    });
+    if (state.trending) render();
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".vote[data-vote]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); vote(b.dataset.tip, b.dataset.vote);
+  }, true);
+
+  // ---------- ranking ----------
+  async function loadRanking() {
+    const box = $("#ranking"); if (!box) return;
+    const key = state.period + "|" + (state.session ? state.session.user?.id : "");
+    if (state.rankingFor === key && state.ranking) return drawRanking();
+    box.innerHTML = '<div class="placeholder">Ładowanie rankingu…</div>';
+    try { const d = await request("/community/ranking?period=" + state.period); state.ranking = d.ranking || []; state.rankingFor = key; }
+    catch { state.ranking = null; box.innerHTML = '<div class="placeholder">Nie udało się pobrać rankingu. Spróbuj ponownie później.</div>'; return; }
+    drawRanking();
+  }
+  const AVA = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0891b2"];
+  function drawRanking() {
+    const box = $("#ranking"), rows = state.ranking || [];
+    if (!rows.length) { box.innerHTML = '<div class="placeholder">' + (state.period === "30d" ? "W ostatnich 30 dniach nie rozliczono jeszcze żadnego typu z głosami." : "Ranking pojawi się po rozliczeniu pierwszych typów z głosami.") + ' Zagłosuj przy typach, zanim zaczną się mecze.</div>'; return; }
+    box.innerHTML = '<div style="overflow-x:auto"><table class="rank"><thead><tr><th>#</th><th>Użytkownik</th><th>Trafione</th><th>Głosy</th><th>Trafność</th></tr></thead><tbody>'
+      + rows.map((r) => { const nick = String(r.display_name || "Użytkownik"); let h = 0; for (const c of nick) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+        return '<tr' + (r.is_me ? ' class="me"' : '') + '><td><span class="pos' + (r.position <= 3 ? " p" + r.position : "") + '">' + r.position + '</span></td>'
+        + '<td><span class="user"><span class="ava" style="background:' + AVA[h % AVA.length] + '">' + esc(nick.slice(0, 1).toUpperCase()) + '</span>' + esc(nick) + (r.is_me ? ' <span class="you">Ty</span>' : '') + '</span></td>'
+        + '<td>' + r.hits + '</td><td>' + r.votes + '</td><td><span class="rate">' + Math.round(r.accuracy * 100) + '%<span class="bar"><i style="width:' + (r.accuracy * 100).toFixed(0) + '%"></i></span></span></td></tr>'; }).join("")
+      + '</tbody></table></div>';
+  }
+  document.querySelectorAll("#rank-tabs [data-period]").forEach((b) => b.addEventListener("click", () => {
+    state.period = b.dataset.period;
+    document.querySelectorAll("#rank-tabs [data-period]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    loadRanking();
+  }));
+
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
     if (!t) { if (state.loaded) location.hash = ""; else showView("typy"); return; }
@@ -179,7 +255,7 @@
         + '</div></div></div><svg class="chart" id="chart" role="img" aria-label="Wykres ruchu kursów"></svg>'
         : '<div class="placeholder" style="margin:auto">' + (state.session ? "Dla tego typu nie ma kursów w bieżącym katalogu (mecz mógł się już odbyć)." : "Historia kursów jest dostępna po zalogowaniu.") + '</div>')
       + '</div></article>'
-      + (t.mo?.dropping_alert?.active ? '<div class="signals"><div class="signal">' + DROP_ICON + '<div><b>Dropping alert</b><p>' + esc(t.mo.dropping_alert.books) + ' bukmacherów obniżyło kurs na to zdarzenie o co najmniej ' + esc(t.mo.dropping_alert.min_pct) + '%.</p></div></div></div>' : '')
+      + signalsHtml(t)
       + '</div><aside class="d-side">'
       + '<article class="panel"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</article>'
       + '<article class="panel"><h3>Porównanie kursów <small>teraz vs otwarcie</small></h3>'
@@ -247,7 +323,7 @@
   function route() {
     const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
     if (m) openDetail(m[1]);
-    else if (location.hash === "#community") showView("community");
+    else if (location.hash === "#community") { showView("community"); loadRanking(); }
     else showView("typy");
   }
   window.addEventListener("hashchange", route);
@@ -268,7 +344,7 @@
   modal?.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (modal) modal.hidden = true; setMenu(false); closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
   const guestBtns = document.querySelectorAll("#up-guest .up-btn");
-  guestBtns[0]?.addEventListener("click", () => { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="login"]')?.click(); });
+  guestBtns[0]?.addEventListener("click", openLogin);
   guestBtns[1]?.addEventListener("click", () => { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="signup"]')?.click(); });
   $("#up-logout")?.addEventListener("click", () => { setMenu(false); $("#auth-signout")?.click(); });
   $("#up-admin")?.addEventListener("click", () => { setMenu(false); $("#admin-console-button")?.click(); });

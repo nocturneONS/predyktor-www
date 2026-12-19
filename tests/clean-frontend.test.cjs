@@ -114,6 +114,14 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(js,/market_odds/);
  assert.match(js,/predyktor:auth/);
  assert.doesNotMatch(js,/Math\.random/);
+ // Etap 14: głosowanie, ranking, Users choice
+ assert.match(js,/"\/tips\/" \+ encodeURIComponent\(id\) \+ "\/vote"/);
+ assert.match(js,/method: "PUT", body: \{ vote: next \}/);
+ assert.match(js,/\/community\/ranking\?period=/);
+ assert.match(js,/Users choice/);
+ assert.doesNotMatch(js,/Głosowanie wkrótce/);
+ assert.ok(html.includes('id="ranking"') && html.includes('id="rank-tabs"'),"missing ranking container");
+ assert.doesNotMatch(html,/Ranking ruszy razem/);
 });
 test("platforma v3 JavaScript passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"src/platform-v3.js")],{encoding:"utf8"});
