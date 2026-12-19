@@ -58,6 +58,8 @@
     $("#al-ev").value = p.value?.min_ev ?? 3;
     $("#al-drop").checked = !!p.dropping?.enabled;
     $("#al-drop-min").value = p.dropping?.min_drop ?? 5;
+    $("#al-move").checked = p.move ? !!p.move.enabled : true;
+    $("#al-move-min").value = p.move?.min_shift ?? 6;
     $("#al-quiet").checked = !!p.quiet?.enabled;
     $("#al-quiet-from").value = p.quiet?.from ?? "23:00";
     $("#al-quiet-to").value = p.quiet?.to ?? "08:00";
@@ -66,6 +68,7 @@
     return {
       value: { enabled: $("#al-value").checked, stale_only: $("#al-stale").checked, min_ev: Number($("#al-ev").value) },
       dropping: { enabled: $("#al-drop").checked, min_drop: Number($("#al-drop-min").value) },
+      move: { enabled: $("#al-move").checked, min_shift: Number($("#al-move-min").value) },
       quiet: { enabled: $("#al-quiet").checked, from: $("#al-quiet-from").value, to: $("#al-quiet-to").value },
     };
   }
