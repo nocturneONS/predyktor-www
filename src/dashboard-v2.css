@@ -396,3 +396,4 @@ html,body{min-height:100%;background:#0b0e12}
 
 /* Karta demonstracyjna usunięta (19.12): widok typów w jednej kolumnie */
 .tips-dashboard{grid-template-columns:minmax(0,1fr)}
+.news-summary{color:var(--text);font-size:14px;line-height:1.6;margin:14px 0 0}.news-card a{color:var(--accent)}

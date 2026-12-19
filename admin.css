@@ -121,3 +121,5 @@
 .published-tip-card details summary{cursor:pointer;color:#a9bddb;font-size:12px;margin:6px 0}
 .tip-settlement-form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:700px){.tip-admin-grid{grid-template-columns:1fr}}
+
+.news-admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.news-summary-input{width:100%;min-height:72px;margin-top:6px;background:#0f172a;color:#e5e7eb;border:1px solid #334155;border-radius:8px;padding:8px;font:inherit}

@@ -14,6 +14,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie archiwum <i id="archive-review-count">—</i></button>
       <button class="nav-item" data-view="picks"><span>⌁</span> Historia typów</button>
       <button class="nav-item" data-view="published-tips"><span>✓</span> Publikacja typów</button>
+      <button class="nav-item" data-view="news"><span>✎</span> Informacje prasowe <i id="news-review-count">—</i></button>
       <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
       <button class="nav-item" data-view="models"><span>⌁</span> Monitoring modeli</button>
     </nav>
@@ -79,6 +80,11 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div id="model-monitoring-summary" class="metric-grid"></div>
         <div class="panel monitoring-chart-panel"><div class="panel-head"><div><h3>Wyniki dzień po dniu</h3><p>Obie linie liczone na wspólnej próbie meczów.</p></div></div><div class="monitoring-chart-wrap"><canvas id="model-monitoring-chart" aria-label="Wykres porównania jakości ML v1 i ML v2"></canvas></div></div>
         <div class="panel"><div class="panel-head"><div><h3>Dzienna tabela porównawcza</h3><p>Liczba meczów, skuteczność, Log Loss i Brier Score dla obu modeli.</p></div></div><div id="model-monitoring-table" class="table-wrap"><div class="empty-state">Brak danych.</div></div></div>
+      </section>
+      <section class="view" id="view-news">
+        <div class="section-intro"><div><h2>Informacje prasowe</h2><p>Nagłówki z kanałów RSS (BBC, ESPN, Guardian, Tennis.com, Tennis Majors, Tennis365) dopasowane do meczów z oferty. Publikujesz tylko z własnym streszczeniem (10–400 znaków) i linkiem do źródła — bez kopiowania treści artykułu. Po publikacji idzie alert do Telegrama.</p></div><div class="news-admin-actions"><select id="news-status" class="select"><option value="pending">Do przeglądu</option><option value="published">Opublikowane</option><option value="rejected">Odrzucone</option></select><button id="news-collect" class="button secondary" type="button">Pobierz teraz</button></div></div>
+        <p id="news-admin-message" class="review-meta" role="status"></p>
+        <div id="news-admin-list" class="review-list"></div>
       </section>
       <section class="view" id="view-published-tips">
         <div class="section-intro"><div><h2>Publikacja i rozliczanie typów</h2><p>Wybierz istniejący mecz i predykcję ML, utwórz wersję roboczą, sprawdź snapshot, a następnie opublikuj. Rozliczenia są zapisywane jako kolejne rewizje.</p></div><button id="published-tips-refresh" class="button secondary" type="button">Odśwież listę</button></div>
