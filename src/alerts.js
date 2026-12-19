@@ -7,6 +7,38 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let current = null;
   let busy = false;
+  let poll = null, countdown = null;
+
+  // Kod QR dla linku łączenia: ktoś może być na komputerze, a Telegram mieć w telefonie.
+  // Generowany lokalnie (src/vendor/qrcode.min.js) — link z jednorazowym kodem nie trafia do zewnętrznej usługi.
+  function qrSvg(url) {
+    if (typeof window.qrcode !== "function") return "";
+    const q = window.qrcode(0, "M"); q.addData(url); q.make();
+    return q.createSvgTag({ cellSize: 6, margin: 3, scalable: true, alt: "Kod QR do połączenia z @owltipsbot" });
+  }
+  function stopLinking() { clearInterval(poll); clearInterval(countdown); poll = countdown = null; }
+  function showLink(r) {
+    stopLinking();
+    const box = document.createElement("div");
+    box.className = "alerts-link";
+    box.innerHTML = '<div class="alerts-qr">' + qrSvg(r.url) + '</div><div class="alerts-link-text"><p><b>Zeskanuj kod telefonem</b> albo otwórz link na urządzeniu, na którym masz Telegram. Potem naciśnij <b>Start</b> w rozmowie z @owltipsbot.</p><div class="alerts-actions"><a class="primary alerts-open" href="' + esc(r.url) + '" target="_blank" rel="noopener">Otwórz w Telegramie</a><button type="button" id="al-refresh">Sprawdź połączenie</button></div><p class="alerts-note" id="al-expiry"></p></div>';
+    const el = $("#alerts-status");
+    el.querySelector(".alerts-link")?.remove();
+    const start = $("#al-link"); if (start) start.textContent = "Wygeneruj nowy kod";
+    $("#al-start-note")?.remove();
+    el.appendChild(box);
+    const until = Date.parse(r.expires_at);
+    const tick = () => {
+      const left = Math.max(0, Math.round((until - Date.now()) / 1000));
+      const x = $("#al-expiry");
+      if (x) x.textContent = left ? "Link wygaśnie za " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " min. Strona sama wykryje połączenie." : "Link wygasł. Kliknij „Połącz z Telegramem”, aby wygenerować nowy.";
+      if (!left) { stopLinking(); box.querySelector(".alerts-qr")?.classList.add("expired"); }
+    };
+    tick(); countdown = setInterval(tick, 1000);
+    poll = setInterval(async () => {
+      try { const st = await call("/alerts/telegram"); if (st.linked) { stopLinking(); show(st); note("Telegram połączony. Możesz wysłać wiadomość testową."); } } catch {}
+    }, 4000);
+  }
 
   async function session() {
     try { return await window.PredyktorAuth?.getSession?.() || null; } catch { return null; }
@@ -43,7 +75,7 @@
     if (!status.configured) {
       setStatus("<p><b>Bot jest w przygotowaniu.</b> Połączenie będzie możliwe, gdy tylko zostanie uruchomiony.</p>");
     } else if (!status.linked) {
-      setStatus('<p><b>Telegram nie jest połączony.</b> Kliknij „Połącz”, otworzy się Telegram z botem @owltipsbot. Naciśnij tam <b>Start</b>.</p><div class="alerts-actions"><button type="button" class="primary" id="al-link">Połącz z Telegramem</button><button type="button" id="al-refresh">Sprawdź połączenie</button></div><p class="alerts-note">Link jest jednorazowy i ważny 15 minut. Nie potrzebujemy numeru telefonu ani nazwy w Telegramie.</p>');
+      setStatus('<p><b>Telegram nie jest połączony.</b> Kliknij „Połącz z Telegramem” — pokażemy kod QR do zeskanowania telefonem i link do bota @owltipsbot.</p><div class="alerts-actions" id="al-start"><button type="button" class="primary" id="al-link">Połącz z Telegramem</button></div><p class="alerts-note" id="al-start-note">Link jest jednorazowy i ważny 15 minut. Nie potrzebujemy numeru telefonu ani nazwy w Telegramie.</p>');
     } else {
       setStatus('<p><b>' + (status.active ? "Alerty włączone." : "Alerty wstrzymane.") + '</b> Telegram połączony' + (status.linked_at ? " " + esc(new Date(status.linked_at).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })) : "") + ".</p>");
     }
@@ -78,10 +110,7 @@
     b.disabled = true;
     try {
       if (b.id === "al-link") {
-        const tab = window.open("", "_blank");
-        const r = await call("/alerts/telegram/link", { method: "POST" });
-        if (tab) tab.location.href = r.url; else location.href = r.url;
-        note("Otwórz Telegram i naciśnij Start. Potem kliknij „Sprawdź połączenie”.");
+        showLink(await call("/alerts/telegram/link", { method: "POST" }));
       } else if (b.id === "al-refresh") { await load(); }
       else if (b.id === "al-test") { await call("/alerts/telegram/test", { method: "POST" }); note("Wiadomość testowa wysłana."); }
       else if (b.id === "al-pause") { show({ ...current, ...(await call("/alerts/telegram", { method: "PATCH", body: JSON.stringify({ prefs: read(), active: !current?.active }) })) }); }
@@ -100,5 +129,6 @@
   });
 
   window.addEventListener("owltips:alerts-open", load);
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-section]:not([data-section=alerts])")) stopLinking(); });
   window.addEventListener("predyktor:auth", () => { if (!$("#alerts-view")?.hidden) load(); });
 })();
