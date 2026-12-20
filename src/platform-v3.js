@@ -119,7 +119,7 @@
     return '<article class="card" tabindex="0" data-id="' + esc(t.id) + '">'
       + '<div class="card-top"><span class="disc">' + TENNIS + 'Tenis' + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span><span class="tour" title="' + esc(t.tour) + '">' + esc(t.tour) + '</span></div>'
       + '<h2 class="title">' + esc(t.title) + '</h2>'
-      + '<div class="match">' + esc(t.a + " – " + t.b) + (t.start ? ' · ' + esc(fmt(t.start)) : '') + '</div>'
+      + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div>'
       + '<div class="card-foot"><div class="votes">' + voteButtons(t) + '</div>' + bestHtml(t) + '</div></article>';
   }
   function render() {
@@ -360,7 +360,7 @@
     const host = $("#home-trending"); if (!host) return;
     if (!state.loaded) return;
     const top = state.tips.filter((t) => t.up > 0).sort((a, b) => b.up - a.up || Date.parse(a.start) - Date.parse(b.start)).slice(0, 6);
-    host.innerHTML = top.length ? top.map((t, i) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="rank-n">' + (i + 1) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small>' + esc(t.a + " – " + t.b) + (t.start ? " · " + esc(fmt(t.start)) : "") + '</small></span><span class="tile-up">' + UP + esc(t.up) + '</span></a></li>').join("")
+    host.innerHTML = top.length ? top.map((t, i) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="rank-n">' + (i + 1) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small class="tile-match"><span>' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<time>' + esc(fmt(t.start)) + '</time>' : '') + '</small></span><span class="tile-up">' + UP + esc(t.up) + '</span></a></li>').join("")
       : '<li class="tile-empty">' + (state.tips.length ? "Typy nie mają jeszcze kciuków w górę. Zagłosuj przy typach, które Ci się podobają." : "Brak typów. Trending pokaże typy z największą liczbą kciuków w górę.") + '</li>';
   }
   const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
