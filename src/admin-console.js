@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261220-04";
+ const VERSION="20261220-05";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
@@ -32,8 +32,6 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
     document.body.appendChild(root);document.body.appendChild(close);
     root.querySelectorAll('a[href="./"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();close.click()}));
    }
-   // Wykresy monitoringu są opcjonalne: brak biblioteki z CDN nie blokuje reszty panelu.
-   await loadScript("https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js").catch(()=>{});
    await loadScript(BASE+"admin.js?v="+VERSION);
    await loadScript(BASE+"admin-tips.js?v="+VERSION);
    await loadScript(BASE+"src/admin-news.js?v="+VERSION);
