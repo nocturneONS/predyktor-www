@@ -123,3 +123,25 @@
 @media(max-width:700px){.tip-admin-grid{grid-template-columns:1fr}}
 
 .news-admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.news-summary-input{width:100%;min-height:72px;margin-top:6px;background:#0f172a;color:#e5e7eb;border:1px solid #334155;border-radius:8px;padding:8px;font:inherit}
+
+/* Silnik typów Market-First: propozycje, dodaj typ, progi */
+.pick-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill.pick-premium{background:#173a2e;color:#6fe0b4}
+.pick-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pick-metric{background:#101b2c;border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}
+.pick-metric span{display:block;font-size:10px;color:var(--muted)}
+.pick-metric b{display:block;font-size:16px;margin:3px 0 1px;font-variant-numeric:tabular-nums}
+.pick-metric small{display:block;font-size:10px;color:#7d90ac;overflow-wrap:anywhere}
+.pick-warn{color:var(--amber)}
+.pick-sub{margin:16px 0 8px;font-size:12px;color:var(--muted)}
+.pick-segs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pick-seg{background:#101b2c;border:1px solid var(--line);border-radius:9px;padding:10px}
+.pick-seg span{display:flex;align-items:center;gap:6px;color:var(--text)}
+.pick-seg input[type=checkbox],.pick-check input{width:16px;height:16px;accent-color:var(--accent)}
+.pick-check{display:flex!important;align-items:center;gap:8px;align-self:end}
+.add-tip-market{margin:0}
+.add-tip-market .result-candidate{margin-top:8px!important}
+@media(max-width:1000px){.pick-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.pick-segs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.pick-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pick-card textarea,#view-add-tip textarea{width:100%;background:#0b1524;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;resize:vertical}
+#pick-status,#pick-report-days{min-width:150px}
