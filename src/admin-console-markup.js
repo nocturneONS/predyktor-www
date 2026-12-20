@@ -12,14 +12,12 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="fixtures"><span>⌕</span> Nierozpoznane mecze <i id="fixture-review-count">—</i></button>
       <button class="nav-item" data-view="results"><span>✓</span> Dopasowanie wyników <i id="result-review-count">—</i></button>
       <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie archiwum <i id="archive-review-count">—</i></button>
-      <button class="nav-item" data-view="picks"><span>⌁</span> Historia typów</button>
       <button class="nav-item" data-view="pick-proposals"><span>★</span> Propozycje typów <i id="pick-proposals-count">—</i></button>
       <button class="nav-item" data-view="add-tip"><span>＋</span> Dodaj typ</button>
       <button class="nav-item" data-view="pick-engine"><span>⚙</span> Silnik typów</button>
       <button class="nav-item" data-view="published-tips"><span>✓</span> Publikacja typów</button>
       <button class="nav-item" data-view="news"><span>✎</span> Informacje prasowe <i id="news-review-count">—</i></button>
       <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
-      <button class="nav-item" data-view="models"><span>⌁</span> Monitoring modeli</button>
     </nav>
     <div class="sidebar-bottom">
       <span class="connection-dot"></span><span id="connection-label">Sprawdzanie połączenia</span>
@@ -71,18 +69,6 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <section class="view" id="view-rankings">
         <div class="section-intro"><div><h2>Zatwierdzanie rankingu ATP / WTA</h2><p>Przypadki, w których nazwa z oficjalnego PDF pasuje do więcej niż jednego profilu. Zatwierdzenie aktualizuje istniejącego zawodnika — nie tworzy nowego.</p></div><select id="ranking-review-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
         <div id="ranking-review-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać kolejkę.</div></div>
-      </section>
-      <section class="view" id="view-models">
-        <div class="section-intro"><div><h2>Porównanie modeli ML v1 i ML v2</h2><p>Codzienna jakość na tych samych, prawidłowo rozliczonych meczach. Wyniki ATP, Challenger i WTA można filtrować osobno.</p></div><span class="updated" id="model-monitoring-updated">—</span></div>
-        <div class="monitoring-controls">
-          <label>Rozgrywki<select id="model-monitoring-segment" class="select"><option value="ALL">Wszystkie</option><option value="ATP">ATP</option><option value="CHALLENGER">Challenger</option><option value="WTA">WTA</option></select></label>
-          <label>Metryka<select id="model-monitoring-metric" class="select"><option value="accuracy_50pct">Skuteczność (%)</option><option value="log_loss">Log Loss (niżej = lepiej)</option><option value="brier_score">Brier Score (niżej = lepiej)</option></select></label>
-          <button id="model-monitoring-refresh" class="button secondary" type="button">Odśwież monitoring</button>
-        </div>
-        <div id="model-monitoring-status" class="panel monitoring-status">Ładowanie monitoringu…</div>
-        <div id="model-monitoring-summary" class="metric-grid"></div>
-        <div class="panel monitoring-chart-panel"><div class="panel-head"><div><h3>Wyniki dzień po dniu</h3><p>Obie linie liczone na wspólnej próbie meczów.</p></div></div><div class="monitoring-chart-wrap"><canvas id="model-monitoring-chart" aria-label="Wykres porównania jakości ML v1 i ML v2"></canvas></div></div>
-        <div class="panel"><div class="panel-head"><div><h3>Dzienna tabela porównawcza</h3><p>Liczba meczów, skuteczność, Log Loss i Brier Score dla obu modeli.</p></div></div><div id="model-monitoring-table" class="table-wrap"><div class="empty-state">Brak danych.</div></div></div>
       </section>
       <section class="view" id="view-news">
         <div class="section-intro"><div><h2>Informacje prasowe</h2><p>Nagłówki z kanałów RSS (BBC, ESPN, Guardian, Tennis.com, Tennis Majors, Tennis365) dopasowane do meczów z oferty. Publikujesz tylko z własnym streszczeniem (10–400 znaków) i linkiem do źródła — bez kopiowania treści artykułu. Po publikacji idzie alert do Telegrama.</p></div><div class="news-admin-actions"><select id="news-status" class="select"><option value="pending">Do przeglądu</option><option value="published">Opublikowane</option><option value="rejected">Odrzucone</option></select><button id="news-collect" class="button secondary" type="button">Pobierz teraz</button></div></div>
@@ -136,10 +122,6 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
           </form>
         </div>
         <div class="panel"><div class="panel-head"><div><h3>Typy w systemie</h3><p>Wersje robocze, opublikowane i rozliczone. Każda korekta rozliczenia tworzy nową rewizję.</p></div><select id="published-tip-status" class="select"><option value="all">Wszystkie statusy</option><option value="draft">Wersje robocze</option><option value="published">Opublikowane</option><option value="settled">Rozliczone</option><option value="void">Unieważnione</option><option value="withdrawn">Wycofane</option></select></div><div id="published-tip-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać typy.</div></div></div>
-      </section>
-      <section class="view" id="view-picks">
-        <div class="section-intro"><div><h2>Historia typów Zeusa</h2><p>Pełna lista opublikowanych selekcji i kursów. Skuteczność oraz rozliczanie nie są jeszcze podłączone.</p></div></div>
-        <div class="panel"><div class="panel-head"><div><h3>Opublikowane typy</h3><p>Każdy wiersz to osobny typ: zwycięzca lub dokładny wynik 2:0.</p></div></div><div id="zeus-history" class="table-wrap"><div class="empty-state">Historia zostanie wczytana po otwarciu zakładki.</div></div></div>
       </section>
     </div>
     <div id="global-message" class="toast" role="status" hidden></div>
