@@ -7,6 +7,8 @@
 {
   const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
   const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : p) + ".webp";
+  // Poziome logo (assets/bookmakers-detail) do tabeli porównania kursów.
+  const LOGO_WIDE = (p) => "/assets/bookmakers-detail/" + (p === "efortuna" ? "fortuna" : p) + "-detail.webp";
   const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna" };
   const DISC = [
     { id: "all", name: "Wszystkie" }, { id: "tennis", name: "Tenis" }, { id: "football", name: "Piłka nożna", soon: true },
@@ -103,7 +105,7 @@
   function bestHtml(t) {
     if (!t.best) return '<div class="best"><small>kurs<br>niedostępny</small></div>';
     const p = t.best.provider ? String(t.best.provider).toLowerCase() : "";
-    return '<div class="best"><small>najwyższy<br>kurs</small><span class="odds">' + odd(t.best.odds) + '</span>' + (BOOK[p] ? '<img class="logo" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + "</div>";
+    return '<div class="best" title="Najwyższy kurs u bukmacherów"><span class="odds">' + odd(t.best.odds) + '</span>' + (BOOK[p] ? '<img class="logo" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + "</div>";
   }
   function voteButtons(t) {
     const why = !t.open ? "Głosowanie zamknięte — mecz się rozpoczął" : !state.session ? "Zaloguj się, aby zagłosować" : "";
@@ -150,7 +152,8 @@
   const COLORS = ["#16a34a", "#2563eb"];
   const pct = (v) => Math.round(v * 100) + "%";
   function modelProbs(t) {
-    const mp = t.snap.model_probabilities || {};
+    // Najpierw prawdopodobieństwa zamrożone w publikacji typu, inaczej bieżąca predykcja modelu dla meczu (User API).
+    const mp = (t.snap.model_probabilities && (t.snap.model_probabilities.a != null || t.snap.model_probabilities.b != null)) ? t.snap.model_probabilities : (t.raw.model_prediction || {});
     let a = Number(mp.a), b = Number(mp.b);
     if (!Number.isFinite(a) && !Number.isFinite(b)) return null;
     if (a > 1 || b > 1) { a /= 100; b /= 100; }
@@ -249,7 +252,7 @@
       + '<div class="d-head"><div><div class="d-tour">' + esc(t.tour) + '</div><h1 class="d-title">' + esc(t.title) + '</h1><div class="d-sub">' + esc(t.a + " – " + t.b) + (t.start ? ' · ' + esc(fmt(t.start)) : '') + '</div></div>'
       + '<div class="d-votes">' + voteButtons(t) + '</div></div>'
       + '<div class="d-grid"><div class="d-main"><article class="panel hero"><div class="hero-left">'
-      + '<section><h3>Predykcja modelu <small>szansa na wygraną</small></h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA) + probRow(t.b, t.cb, p.b, pickB) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego typu.</div>') + '</section>'
+      + '<section><h3>Predykcja modelu <small>' + (t.raw.model_prediction && !t.snap.model_probabilities ? esc(t.raw.model_prediction.family === "ml_v2" ? "model ML v2" : "model ML v1") + ' · szansa na wygraną' : 'szansa na wygraną') + '</small></h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA) + probRow(t.b, t.cb, p.b, pickB) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</section>'
       + '<section><h3>Analiza</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '</section>'
       + '</div><div class="hero-chart">'
       + (books.length ? '<div class="chart-head"><div class="legend" id="legend"></div><div class="dd"><button class="dd-btn" id="dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-list" id="dd-list" role="listbox" hidden>'
@@ -262,7 +265,7 @@
       + '<article class="panel"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</article>'
       + '<article class="panel"><h3>Porównanie kursów <small>teraz vs otwarcie</small></h3>'
       + (books.length ? '<table class="cmp"><thead><tr><th>Zmiana</th><th>Kurs</th><th style="text-align:right">Bukmacher</th></tr></thead><tbody>'
-        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="Otwarcie ' + odd(b.open) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td>' + odd(b.current) + '</td><td><img class="logo" src="' + LOGO(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
+        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="Otwarcie ' + odd(b.open) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td>' + odd(b.current) + '</td><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
         + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>')
       + '</article></aside></div>';
     showView("detail");
