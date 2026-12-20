@@ -61,7 +61,7 @@ jobs:
           assert "auth.signUp" in auth
           assert "resetPasswordForEmail" in auth
           assert "favorites" not in dashboard_index.lower()
-          for token in ('src/platform-v3.css', 'src/platform-v3.js', 'src/auth.js', 'id="auth-dialog"', 'id="grid"', 'href="klasyczny/"'):
+          for token in ('src/platform-v3.css', 'src/platform-v3.js', 'src/auth.js', 'id="auth-dialog"', 'id="grid"', 'id="admin-view"', 'id="admin-subnav"'):
               assert token in platform_v3, f"Missing platform v3 wiring: {token}"
           assert 'request("/tips?limit=100' in Path("src/platform-v3.js").read_text()
           print("Published tips dashboard wiring verified.")
