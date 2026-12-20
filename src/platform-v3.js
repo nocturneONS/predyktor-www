@@ -47,7 +47,7 @@
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b0e12" : "#f4f5f7");
   }
   applyTheme(root.dataset.theme === "dark");
-  $("#theme")?.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} });
+  document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} }));
 
   // ---------- dane ----------
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
@@ -315,6 +315,8 @@
     $("#list-view").hidden = name !== "typy";
     $("#detail-view").hidden = name !== "detail";
     $("#community-view").hidden = name !== "community";
+    const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
+    const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === (name === "detail" ? "typy" : name)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
     closeMenu();
@@ -324,10 +326,17 @@
     const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
     if (m) openDetail(m[1]);
     else if (location.hash === "#community") { showView("community"); loadRanking(); }
+    else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
+      if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
+      showView("admin");
+      window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
+    }
     else showView("typy");
   }
   window.addEventListener("hashchange", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); location.hash = a.dataset.nav === "community" ? "community" : ""; if (a.dataset.nav !== "community" && !location.hash) route(); }));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.dataset.nav === "typy" ? "" : a.dataset.nav; if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
+  // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
+  $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = "admin-" + a.dataset.adminView; if (location.hash === "#" + h) route(); else location.hash = h; });
 
   // ---------- menu na telefonie ----------
   const side = $("#side");
@@ -347,11 +356,11 @@
   guestBtns[0]?.addEventListener("click", openLogin);
   guestBtns[1]?.addEventListener("click", () => { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="signup"]')?.click(); });
   $("#up-logout")?.addEventListener("click", () => { setMenu(false); $("#auth-signout")?.click(); });
-  $("#up-admin")?.addEventListener("click", () => { setMenu(false); $("#admin-console-button")?.click(); });
   const PLAN = { free: "FREE", premium: "PRO", pro: "PRO", admin: "ADMIN" };
   function renderUser() {
     const logged = !!state.session;
     $("#up-guest").hidden = logged; $("#up-user").hidden = !logged;
+    const navAdminEl = $("#nav-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
     if (!logged) return;
     const p = state.profile || {};
     const nick = p.display_name || state.session.user?.email?.split("@")[0] || "Konto";
@@ -361,7 +370,6 @@
     const sa = $("#set-avatar"); if (sa) sa.textContent = nick.slice(0, 1).toUpperCase();
     const b = $("#up-plan"); b.textContent = PLAN[plan]; b.className = "badge " + plan;
     $("#set-plan").textContent = plan === "pro" ? "Twój plan: PRO." : plan === "admin" ? "Twój plan: Admin. Płatne plany PRO uruchomimy po testach serwisu." : "Twój plan: Free. Płatne plany PRO uruchomimy po testach serwisu.";
-    $("#up-admin").hidden = p.role !== "admin";
   }
 
   // ---------- sesja ----------
@@ -369,11 +377,13 @@
     try { state.session = await window.PredyktorAuth?.getSession?.() || null; } catch { state.session = null; }
     try { state.profile = state.session ? await window.PredyktorAuth?.getProfile?.() || null : null; } catch { state.profile = null; }
     renderUser();
+    state.profileLoaded = true;
+    if (/^#admin/.test(location.hash)) route();
   }
   let reloadTimer = null;
   const reload = () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { await refreshSession(); load(); }, 150); };
   window.addEventListener("predyktor:auth", reload);
-  window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); });
+  window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); if (/^#admin/.test(location.hash)) route(); });
   renderUser();
   render();
   (async () => {
