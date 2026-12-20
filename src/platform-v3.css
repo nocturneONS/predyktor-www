@@ -276,3 +276,15 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .up-link:hover{background:var(--hover)}
 .up-link svg{width:16px;height:16px;color:var(--muted)}
 .up-sep{height:1px;background:var(--line2);margin:4px 0}
+/* Panel admina jako zakładka platformy */
+.nav-sub{margin:-8px 0 0 18px;padding-left:10px;border-left:1px solid var(--line);gap:1px}
+.nav-sub a{min-height:34px;padding:6px 10px;font-size:13px}
+.nav-sub .sub-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex:none}
+.nav-sub a[aria-current=page] .sub-dot{background:var(--text)}
+.nav-sub .count:empty,.nav-sub .count[data-count-for]:is(:empty){display:none}
+.side{overflow-y:auto}
+#admin-view{min-width:0}
+.up-menu .theme{width:100%;border:0;background:transparent;padding:8px 10px;min-height:40px;font-size:14px;color:var(--text)}
+.up-menu .theme:hover{background:var(--hover)}
+.up-guest .theme-mini{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px}
+.up-guest .theme-mini svg{width:16px;height:16px}
