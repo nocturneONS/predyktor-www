@@ -75,7 +75,7 @@
   // ---------------- Dodaj typ ----------------
   let addEvent = null, addMarkets = [];
   const selLabel = (ev, m, s) => s.selection_key === "player_a" ? ev.player_a : s.selection_key === "player_b" ? ev.player_b
-    : (s.selection_key === "over" ? "Powyżej " : "Poniżej ") + (m.line ?? "") + (m.market_key.includes("SETS") ? " setów" : " gemów");
+    : (s.selection_key === "over" ? "Powyżej " : "Poniżej ") + (m.line == null ? "" : String(Number(m.line)).replace(".", ",")) + (m.market_key.includes("SETS") ? " seta" : " gema");
   let searchTimer = null;
   async function searchEvents() {
     const q = ($("add-tip-search")?.value || "").trim();
