@@ -127,3 +127,17 @@ test("platforma v3 JavaScript passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"src/platform-v3.js")],{encoding:"utf8"});
  assert.equal(result.status,0,result.stderr);
 });
+
+test("admin: silnik typów Market-First — propozycje, dodaj typ, progi", () => {
+  const js = fs.readFileSync(path.join(__dirname, "..", "src", "admin-picks.js"), "utf8");
+  const markup = fs.readFileSync(path.join(__dirname, "..", "src", "admin-console-markup.js"), "utf8");
+  const loader = fs.readFileSync(path.join(__dirname, "..", "src", "admin-console.js"), "utf8");
+  assert.match(loader, /src\/admin-picks\.js/);
+  for (const id of ["view-pick-proposals", "view-add-tip", "view-pick-engine", "pick-list", "add-tip-markets", "pick-config-form", "pick-report"]) assert.ok(markup.includes('id="' + id + '"'), id);
+  assert.match(js, /\/admin\/picks\/" \+ id \+ "\/approve"/);
+  assert.match(js, /\/admin\/picks\/" \+ id \+ "\/reject"/);
+  assert.match(js, /Wpisz powód odrzucenia/);
+  assert.match(js, /\/admin\/tips\/event-markets\?event_id=/);
+  assert.match(js, /model niezwalidowany/);
+  assert.doesNotMatch(js, /innerHTML = [^;]*\b(p|r|s|m)\.(player_a|reasons|tournament_name)\b(?![^;]*esc)/);
+});

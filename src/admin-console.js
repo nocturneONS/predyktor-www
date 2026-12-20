@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // /admin/* request is authorized server-side by the User API; this loader only
 // avoids exposing an admin page or login form to everyone else.
 (()=>{
- const VERSION="20261219-01";
+ const VERSION="20261220-01";
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
  function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("Nie udało się wczytać: "+src));document.body.appendChild(s)})}
@@ -30,6 +30,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    await loadScript(BASE+"admin.js?v="+VERSION);
    await loadScript(BASE+"admin-tips.js?v="+VERSION);
    await loadScript(BASE+"src/admin-news.js?v="+VERSION);
+   await loadScript(BASE+"src/admin-picks.js?v="+VERSION);
    mounted={root,close};
   })();
   try{await loading}finally{loading=null}

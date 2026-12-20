@@ -13,6 +13,9 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="results"><span>✓</span> Dopasowanie wyników <i id="result-review-count">—</i></button>
       <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie archiwum <i id="archive-review-count">—</i></button>
       <button class="nav-item" data-view="picks"><span>⌁</span> Historia typów</button>
+      <button class="nav-item" data-view="pick-proposals"><span>★</span> Propozycje typów <i id="pick-proposals-count">—</i></button>
+      <button class="nav-item" data-view="add-tip"><span>＋</span> Dodaj typ</button>
+      <button class="nav-item" data-view="pick-engine"><span>⚙</span> Silnik typów</button>
       <button class="nav-item" data-view="published-tips"><span>✓</span> Publikacja typów</button>
       <button class="nav-item" data-view="news"><span>✎</span> Informacje prasowe <i id="news-review-count">—</i></button>
       <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
@@ -85,6 +88,31 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div class="section-intro"><div><h2>Informacje prasowe</h2><p>Nagłówki z kanałów RSS (BBC, ESPN, Guardian, Tennis.com, Tennis Majors, Tennis365) dopasowane do meczów z oferty. Publikujesz tylko z własnym streszczeniem (10–400 znaków) i linkiem do źródła — bez kopiowania treści artykułu. Po publikacji idzie alert do Telegrama.</p></div><div class="news-admin-actions"><select id="news-status" class="select"><option value="pending">Do przeglądu</option><option value="published">Opublikowane</option><option value="rejected">Odrzucone</option></select><button id="news-collect" class="button secondary" type="button">Pobierz teraz</button></div></div>
         <p id="news-admin-message" class="review-meta" role="status"></p>
         <div id="news-admin-list" class="review-list"></div>
+      </section>
+      <section class="view" id="view-pick-proposals">
+        <div class="section-intro"><div><h2>Propozycje typów — Market-First</h2><p>Silnik proponuje tylko VALUE CONFIRMED i PREMIUM: rynek bez marży jako punkt odniesienia, EV przy realnym kursie, kontrola jakości. Zatwierdzenie publikuje typ; odrzucenie wymaga powodu.</p></div>
+          <label>Status<select id="pick-status" class="select"><option value="pending">Do decyzji</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="expired">Wygasłe</option><option value="all">Wszystkie</option></select></label></div>
+        <p id="pick-message" class="review-meta" role="status"></p>
+        <div id="pick-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać propozycje.</div></div>
+      </section>
+      <section class="view" id="view-add-tip">
+        <div class="section-intro"><div><h2>Dodaj typ ręcznie</h2><p>Wyszukaj mecz z terminarza, zaznacz jedną lub kilka pozycji z dostępnych rynków i dodaj je naraz. Kurs i bukmacher w publikacji to najlepszy aktualny kurs z katalogu.</p></div></div>
+        <div class="panel">
+          <div class="tip-admin-grid"><label>Wyszukaj mecz<input id="add-tip-search" autocomplete="off" placeholder="Zawodnik lub turniej (min. 2 znaki)"></label><label>Mecz<select id="add-tip-event" class="select"><option value="">Wpisz nazwisko lub turniej…</option></select></label></div>
+          <div id="add-tip-engine" class="review-meta"></div>
+          <div id="add-tip-markets" class="stack-list"></div>
+          <div class="tip-admin-grid"><label>Poziom dostępu<select id="add-tip-tier" class="select"><option value="free">Free</option><option value="premium">PRO</option></select></label><label>Po dodaniu<select id="add-tip-mode" class="select"><option value="publish">Opublikuj od razu</option><option value="draft">Zapisz jako wersję roboczą</option></select></label></div>
+          <label>Analiza (opcjonalnie, wspólna dla zaznaczonych typów)<textarea id="add-tip-analysis" rows="3" maxlength="4000"></textarea></label>
+          <div class="review-actions"><button class="button primary" id="add-tip-submit" type="button" disabled>Dodaj zaznaczone typy</button></div>
+          <p id="add-tip-message" class="review-meta" role="status"></p>
+        </div>
+      </section>
+      <section class="view" id="view-pick-engine">
+        <div class="section-intro"><div><h2>Silnik typów — progi, decyzje, walidacja</h2><p>Progi zmieniasz tutaj, bez zmian w kodzie. Silnik uruchamia się po każdej partii kursów; decyzje dla każdego meczu są zapisywane z powodem.</p></div><button class="button secondary" id="pick-run" type="button">Uruchom teraz</button></div>
+        <p id="pick-engine-message" class="review-meta" role="status"></p>
+        <div class="panel"><div class="panel-head"><div><h3>Progi i parametry</h3><p id="pick-config-meta">—</p></div></div><form id="pick-config-form" class="tip-admin-form"></form></div>
+        <div class="panel"><div class="panel-head"><div><h3>Raport decyzji</h3><p>Ostatnia decyzja dla każdego nadchodzącego meczu i powód.</p></div></div><div id="pick-runs" class="review-meta"></div><div id="pick-decisions" class="table-wrap"></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Walidacja trybu SHADOW (wewnętrzna)</h3><p>ROI, CLV, Brier i Log Loss tylko dla admina — nie są pokazywane użytkownikom.</p></div><label>Okres<select id="pick-report-days" class="select"><option value="30">30 dni</option><option value="90">90 dni</option><option value="365">365 dni</option></select></label></div><div id="pick-report"></div></div>
       </section>
       <section class="view" id="view-published-tips">
         <div class="section-intro"><div><h2>Publikacja i rozliczanie typów</h2><p>Wybierz istniejący mecz i predykcję ML, utwórz wersję roboczą, sprawdź snapshot, a następnie opublikuj. Rozliczenia są zapisywane jako kolejne rewizje.</p></div><button id="published-tips-refresh" class="button secondary" type="button">Odśwież listę</button></div>
