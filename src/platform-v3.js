@@ -22,6 +22,8 @@
   const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
   const odd = (v) => { const n = Number(v); return Number.isFinite(n) && n > 1 ? n.toFixed(2) : "—"; };
+  // Linia rynku: baza zwraca np. "22.5000" — pokazujemy "22,5" (bez zer na końcu, przecinek dziesiętny).
+  const fmtLine = (v) => { if (v == null || v === "") return ""; const n = Number(v); return Number.isFinite(n) ? String(n).replace(".", ",") : String(v); };
   const last = (name) => String(name || "").trim().split(/\s+/).pop();
   const flag = (code, label) => {
     const c = String(code || "").toUpperCase();
@@ -61,7 +63,7 @@
   }
   function title(t) {
     const m = String(t.market_key || t.market || "").toUpperCase(), sel = String(t.selection_key || "").toLowerCase();
-    const line = t.line_value != null && t.line_value !== "" ? String(t.line_value).replace(".", ",") : "";
+    const line = fmtLine(t.line_value);
     if (/WINNER/.test(m) || m === "") {
       if (sel === "player_a") return last(t.player_a) + " wygra";
       if (sel === "player_b") return last(t.player_b) + " wygra";
@@ -276,7 +278,7 @@
     $("#dd-btn").innerHTML = '<img class="logo" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
     document.querySelectorAll("#dd-list [data-book]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.book === b.provider)));
     const m = String(detail.mo.market || "");
-    const line = detail.mo.line != null ? String(detail.mo.line).replace(".", ",") : "";
+    const line = fmtLine(detail.mo.line);
     const labels = /WINNER/.test(m) ? [detail.a, detail.b] : ["Powyżej " + line, "Poniżej " + line];
     const pts = (b.history || []).map((h) => { const ia = 1 / h.a, ib = 1 / h.b; return { at: Date.parse(h.at), v: ia / (ia + ib) }; }).filter((p) => Number.isFinite(p.at) && Number.isFinite(p.v));
     if (!pts.length) { svg.innerHTML = ""; return; }
@@ -360,7 +362,7 @@
   }
   const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
   function dropLabel(e, d) {
-    const m = d.market || {}, line = m.canonical_line != null ? String(m.canonical_line).replace(".", ",") : "";
+    const m = d.market || {}, line = fmtLine(m.canonical_line);
     const sel = SEL[d.selection] ? SEL[d.selection](e) : String(d.selection || "");
     if (/TOTAL_GAMES/.test(m.canonical_market_id || "")) return sel + " " + line + " gema";
     if (/TOTAL_SETS/.test(m.canonical_market_id || "")) return sel + " " + line + " seta";
