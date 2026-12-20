@@ -94,7 +94,7 @@
       state.tips = (d.tips || []).map(normalize);
       status(state.tips.length ? "" : "");
     } catch (e) { state.tips = []; status(e.message, true); }
-    finally { state.loading = false; state.loaded = true; render(); route(); }
+    finally { state.loading = false; state.loaded = true; render(); home.loadedAt = 0; route(); }
   }
 
   // ---------- lista ----------
@@ -236,7 +236,7 @@
 
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
-    if (!t) { if (state.loaded) location.hash = ""; else showView("typy"); return; }
+    if (!t) { if (state.loaded) location.hash = "typy"; else showView("typy"); return; }
     detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
     const p = modelProbs(t);
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
@@ -301,7 +301,7 @@
     svg.setAttribute("aria-label", "Szansa wg kursu bez marży u " + (BOOK[b.provider] || b.provider) + ": " + labels.map((l, i) => l + " " + Math.round(series[i][series[i].length - 1].v * 100) + "%").join(", "));
   }
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#back")) { location.hash = ""; return; }
+    if (e.target.closest("#back")) { location.hash = "typy"; return; }
     const list = $("#dd-list");
     const ddb = e.target.closest("#dd-btn");
     if (ddb && list) { const open = list.hidden; list.hidden = !open; ddb.setAttribute("aria-expanded", String(open)); return; }
@@ -310,9 +310,93 @@
     if (list && !list.hidden && !e.target.closest(".dd")) list.hidden = true;
   });
 
+  // ---------- Home: newsy, Trending, Dropping odds ----------
+  // Newsy: opublikowane informacje prasowe (własne streszczenie admina + link do źródła). Okładka jest
+  // rysowana lokalnie z typu wpisu i meczu — nie kopiujemy zdjęć wydawców (prawa autorskie).
+  const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
+  const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", other: "#4b5563" };
+  const home = { news: null, drops: null, dropMeta: null, loadedAt: 0 };
+  const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " min temu" : m < 1440 ? Math.round(m / 60) + " h temu" : new Date(t).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }); };
+  function newsCover(n, big) {
+    const tone = NEWS_TONE[n.type] || NEWS_TONE.other;
+    return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + tone + '"><span class="news-type">' + esc(n.type_label || "Informacja") + '</span>'
+      + (n.match_label ? '<span class="news-match">' + esc(n.match_label) + '</span>' : '') + '<svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
+  }
+  function newsCard(n, big) {
+    return '<article class="news-card' + (big ? " big" : "") + '">' + newsCover(n, big)
+      + '<div class="news-body"><p class="news-summary">' + esc(n.summary || n.title || "") + '</p>'
+      + '<div class="news-meta"><span>' + esc(ago(n.reviewed_at || n.published_at)) + '</span>' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">Źródło: ' + esc(n.source || "link") + '</a>' : '') + '</div></div></article>';
+  }
+  function drawNews() {
+    const hero = $("#news-hero"), rail = $("#news-rail"), wrap = $("#news-rail-wrap");
+    if (!hero) return;
+    const items = home.news;
+    if (items === null) return;
+    if (!items.length) { hero.innerHTML = '<div class="placeholder">Brak opublikowanych newsów. Gdy pojawi się kontuzja, wycofanie albo zmiana godziny meczu z oferty, zobaczysz ją tutaj.</div>'; wrap.hidden = true; return; }
+    hero.innerHTML = newsCard(items[0], true);
+    const rest = items.slice(1);
+    wrap.hidden = !rest.length;
+    rail.innerHTML = rest.map((n) => newsCard(n, false)).join("");
+    railButtons();
+  }
+  function railButtons() {
+    const rail = $("#news-rail"); if (!rail) return;
+    const max = rail.scrollWidth - rail.clientWidth - 2;
+    $("#news-prev").disabled = rail.scrollLeft <= 2; $("#news-next").disabled = rail.scrollLeft >= max;
+  }
+  const railStep = (dir) => { const rail = $("#news-rail"); const card = rail?.querySelector(".news-card"); if (!card) return; rail.scrollBy({ left: dir * (card.getBoundingClientRect().width + 12), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  $("#news-prev")?.addEventListener("click", () => railStep(-1));
+  $("#news-next")?.addEventListener("click", () => railStep(1));
+  $("#news-rail")?.addEventListener("scroll", () => railButtons(), { passive: true });
+  $("#news-rail")?.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); railStep(-1); } if (e.key === "ArrowRight") { e.preventDefault(); railStep(1); } });
+  window.addEventListener("resize", () => railButtons());
+
+  function drawTrending() {
+    const host = $("#home-trending"); if (!host) return;
+    if (!state.loaded) return;
+    const top = state.tips.filter((t) => t.up > 0).sort((a, b) => b.up - a.up || Date.parse(a.start) - Date.parse(b.start)).slice(0, 6);
+    host.innerHTML = top.length ? top.map((t, i) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="rank-n">' + (i + 1) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small>' + esc(t.a + " – " + t.b) + (t.start ? " · " + esc(fmt(t.start)) : "") + '</small></span><span class="tile-up">' + UP + esc(t.up) + '</span></a></li>').join("")
+      : '<li class="tile-empty">' + (state.tips.length ? "Typy nie mają jeszcze kciuków w górę. Zagłosuj przy typach, które Ci się podobają." : "Brak typów. Trending pokaże typy z największą liczbą kciuków w górę.") + '</li>';
+  }
+  const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
+  function dropLabel(e, d) {
+    const m = d.market || {}, line = m.canonical_line != null ? String(m.canonical_line).replace(".", ",") : "";
+    const sel = SEL[d.selection] ? SEL[d.selection](e) : String(d.selection || "");
+    if (/TOTAL_GAMES/.test(m.canonical_market_id || "")) return sel + " " + line + " gema";
+    if (/TOTAL_SETS/.test(m.canonical_market_id || "")) return sel + " " + line + " seta";
+    return sel;
+  }
+  function drawDropping() {
+    const host = $("#home-dropping"); if (!host) return;
+    if (home.drops === null) return;
+    const rows = home.drops.flatMap((e) => (e.drops || []).map((d) => ({ e, d, pct: Number(d.best_drop?.drop_pct || 0) }))).sort((a, b) => b.pct - a.pct).slice(0, 8);
+    host.innerHTML = rows.length ? rows.map(({ e, d, pct }) => { const b = d.best_drop || {}, p = String(b.provider || "").toLowerCase();
+      return '<li><div class="tile-row"><span class="tile-main"><b>' + esc(dropLabel(e, d)) + '</b><small>' + esc((e.home_player || "") + " – " + (e.away_player || "")) + (e.event_start ? " · " + esc(fmt(e.event_start)) : "") + '</small></span>'
+        + '<span class="drop-odds"><del>' + odd(b.opening_odds) + '</del>→<b>' + odd(b.current_odds) + '</b>' + (BOOK[p] ? '<img class="logo" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + ' · ' + esc(d.bookmaker_count || 1) + ' bukm.">' : '') + '</span><span class="drop-pct">−' + pct.toFixed(1) + '%</span></div></li>'; }).join("")
+      : '<li class="tile-empty">Brak spadków kursów spełniających warunki (co najmniej 3 bukmacherów, spadek od 5%).</li>';
+    const note = $("#drop-note"); if (note) note.textContent = home.dropMeta?.limit != null && home.dropMeta?.total_count > home.dropMeta.limit ? "Free: " + home.dropMeta.limit + " z " + home.dropMeta.total_count : "";
+  }
+  async function renderHome() {
+    drawTrending(); drawNews(); drawDropping();
+    if (Date.now() - home.loadedAt < 60000 && home.news !== null) return;
+    home.loadedAt = Date.now();
+    request("/news?limit=12").then((d) => { home.news = d.items || []; }).catch(() => { home.news = []; }).finally(drawNews);
+    (state.session ? request("/dropping-odds") : fetch(PUBLIC_API + "/snapshot/dropping-odds", { cache: "no-store", credentials: "omit" }).then((r) => r.json()))
+      .then((d) => { home.drops = Array.isArray(d.events) ? d.events : []; home.dropMeta = { limit: d.limit ?? null, total_count: d.total_count ?? null }; })
+      .catch(() => { home.drops = []; }).finally(drawDropping);
+  }
+
+  // ---------- Alerty Telegram (okienko z menu użytkownika) ----------
+  const alertsModal = $("#alerts-modal");
+  function openAlerts() { if (!alertsModal) return; alertsModal.hidden = false; $("#alerts-close")?.focus(); window.dispatchEvent(new Event("owltips:alerts-open")); }
+  function closeAlerts() { if (!alertsModal || alertsModal.hidden) return; alertsModal.hidden = true; window.dispatchEvent(new Event("owltips:alerts-close")); }
+  $("#alerts-close")?.addEventListener("click", closeAlerts);
+  alertsModal?.addEventListener("click", (e) => { if (e.target === alertsModal) closeAlerts(); });
+
   // ---------- widoki i nawigacja ----------
   function showView(name) {
     $("#list-view").hidden = name !== "typy";
+    const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
     $("#community-view").hidden = name !== "community";
     const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
@@ -331,10 +415,11 @@
       showView("admin");
       window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
     }
-    else showView("typy");
+    else if (location.hash === "#typy") showView("typy");
+    else { showView("home"); renderHome(); }
   }
   window.addEventListener("hashchange", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.dataset.nav === "typy" ? "" : a.dataset.nav; if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.dataset.nav === "home" ? "" : a.dataset.nav; if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = "admin-" + a.dataset.adminView; if (location.hash === "#" + h) route(); else location.hash = h; });
 
@@ -351,11 +436,12 @@
   $("#up-settings")?.addEventListener("click", () => { setMenu(false); modal.hidden = false; $("#settings-close").focus(); });
   $("#settings-close")?.addEventListener("click", () => { modal.hidden = true; upToggle?.focus(); });
   modal?.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (modal) modal.hidden = true; setMenu(false); closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (modal) modal.hidden = true; closeAlerts(); setMenu(false); closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
   const guestBtns = document.querySelectorAll("#up-guest .up-btn");
   guestBtns[0]?.addEventListener("click", openLogin);
   guestBtns[1]?.addEventListener("click", () => { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="signup"]')?.click(); });
-  $("#up-logout")?.addEventListener("click", () => { setMenu(false); $("#auth-signout")?.click(); });
+  $("#up-logout")?.addEventListener("click", () => { setMenu(false); closeAlerts(); $("#auth-signout")?.click(); });
+  $("#up-alerts")?.addEventListener("click", () => { setMenu(false); openAlerts(); });
   const PLAN = { free: "FREE", premium: "PRO", pro: "PRO", admin: "ADMIN" };
   function renderUser() {
     const logged = !!state.session;

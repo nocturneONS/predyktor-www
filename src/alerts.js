@@ -135,5 +135,8 @@
 
   window.addEventListener("owltips:alerts-open", load);
   document.addEventListener("click", (e) => { if (e.target.closest("[data-section]:not([data-section=alerts])")) stopLinking(); });
-  window.addEventListener("predyktor:auth", () => { if (!$("#alerts-view")?.hidden) load(); });
+  // Widok alertów bywa w okienku (platforma v3): ładujemy tylko, gdy jest naprawdę widoczny.
+  const visible = () => { const v = $("#alerts-view"); return !!v && !v.hidden && !v.closest("[hidden]"); };
+  window.addEventListener("predyktor:auth", () => { if (visible()) load(); });
+  window.addEventListener("owltips:alerts-close", stopLinking);
 })();
