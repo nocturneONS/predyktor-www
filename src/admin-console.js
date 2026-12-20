@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261220-02";
+ const VERSION="20261220-03";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
@@ -73,7 +73,8 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   catch(error){alert(error.message||"Nie udało się otworzyć panelu administratora.")}
  }
  function unmount(){if(!mounted)return;if(host){host.innerHTML="";const n=document.getElementById("admin-subnav");if(n)n.innerHTML=""}else{mounted.root.remove();mounted.close?.remove()}mounted=false}
- function sync(profile){if(button)button.hidden=profile?.role!=="admin";if(profile&&profile.role!=="admin")unmount()}
+ // W platformie v3 panel otwiera się z lewego menu: techniczny przycisk zostaje ukryty (inaczej pojawiał się pod stroną).
+ function sync(profile){if(button)button.hidden=!!host||profile?.role!=="admin";if(profile&&profile.role!=="admin")unmount()}
  window.addEventListener("predyktor:profile",e=>sync(e.detail?.profile));
  window.addEventListener("predyktor:auth",e=>{if(!e.detail?.user){sync(null);unmount()}});
  if(button)button.addEventListener("click",open);
