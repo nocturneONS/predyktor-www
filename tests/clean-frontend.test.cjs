@@ -128,13 +128,14 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(js,/\/community\/ranking\?period=/);
  assert.match(js,/Users choice/);
  const detailMarkup=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('showView("detail")'));
- // 21.12.2026 22:45: Porównanie kursów obok H2H i statystyk; po prawej Predykcja modelu; bez wykresu i nagłówka typu.
+ // 21.12.2026 22:51: H2H i statystyki (65%) obok Porównania kursów (35%); po prawej Predykcja modelu i pod nią Analiza.
  assert.ok(js.includes('<article class="panel cmp-panel"><h3>Porównanie kursów</h3>'));
- assert.ok(detailMarkup.indexOf("+ cmpTile") >= 0 && detailMarkup.indexOf("+ cmpTile") < detailMarkup.indexOf('<h3>H2H i statystyki</h3>'));
+ assert.ok(detailMarkup.indexOf("+ cmpTile") > detailMarkup.indexOf('<h3>H2H i statystyki</h3>'));
  assert.equal(detailMarkup.split("<h3>H2H i statystyki</h3>").length - 1,1);
  assert.ok(!detailMarkup.includes('class="panel chart-panel"'), "chart tile removed");
  const side=detailMarkup.slice(detailMarkup.indexOf('<aside class="d-side">'));
  assert.ok(side.indexOf('<h3>Predykcja modelu</h3>') >= 0 && side.indexOf('<h3>H2H i statystyki</h3>') < 0);
+ assert.ok(side.indexOf('<h3>Analiza</h3>') > side.indexOf('<h3>Predykcja modelu</h3>'));
  assert.ok(!js.includes('<div class="d-head">'), "detail header removed");
  assert.ok(detailMarkup.includes('class="panel detail-analysis"'));
 
@@ -150,7 +151,7 @@ test("match detail: compact odds table (header with title, date and voting remov
  const js=read("src/platform-v3.js");
  const css=read("src/platform-v3.css");
  assert.ok(js.includes("</svg>Wstecz</button>"));
- assert.ok(js.includes('<table class="cmp cmp-grid"><colgroup><col class="c-chg"><col class="c-odds"><col class="c-logo"></colgroup><tbody>'));
+ assert.ok(js.includes('<table class="cmp cmp-grid"><colgroup><col class="c-logo"><col class="c-odds"><col class="c-chg"></colgroup><tbody>'));
  assert.doesNotMatch(js,/<th>Zmiana<|<th>Kurs<|<th>Bukmacher</);
  assert.ok(js.includes('<span class="cmp-open">\' + odd(b.open)'));
  assert.ok(js.includes('<span class="cmp-arrow" aria-hidden="true">→</span>'));
