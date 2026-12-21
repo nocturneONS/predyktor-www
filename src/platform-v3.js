@@ -264,14 +264,38 @@
         return '<div class="duel-row">' + val(p1(x), hot?.a, cA, true, tone(nx, cx)) + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + bar(hot?.a, cA, nx, cx) + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + bar(hot?.b, cB, ny, cy) + '" style="width:' + w(ny) + '%"></i></span></span>' + val(p1(y), hot?.b, cB, false, tone(ny, cy)) + '<small class="duel-l">' + esc(label) + '</small></div>';
       };
       const better = (s5, sAll) => s5 != null && sAll != null && Number(s5) > Number(sAll);
-      const block = (title, keyAll, key5) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("od 2020", sa[keyAll], sb[keyAll], null, sa[key5], sb[key5]) + duel("Ostatnie 5 meczów", sa[key5], sb[key5], { a: better(sa[key5], sa[keyAll]), b: better(sb[key5], sb[keyAll]) }, sa[keyAll], sb[keyAll]) + '</div>';
+      const block = (title, keyAll, key5, A = sa, B = sb) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("od 2020", A[keyAll], B[keyAll], null, A[key5], B[key5]) + duel("Ostatnie 5 meczów", A[key5], B[key5], { a: better(A[key5], A[keyAll]), b: better(B[key5], B[keyAll]) }, A[keyAll], B[keyAll]) + '</div>';
+      const gems = (A, B) => block("% wygranych gemów serwisowych", "service_games_won_pct_lifetime", "service_games_won_pct_last5", A, B)
+        + block("% wygranych gemów returnowych", "return_games_won_pct_lifetime", "return_games_won_pct_last5", A, B);
+      // Przełącznik nawierzchni (21.12.2026): Wszystkie / Hard / Clay / Grass; domyślnie nawierzchnia tego meczu.
+      const SURF = [["all", "Wszystkie nawierzchnie"], ["Hard", "Hard"], ["Clay", "Clay"], ["Grass", "Grass"]];
+      const hasSurf = !!(sa.by_surface || sb.by_surface);
+      const matchSurf = String(t.raw?.tournament?.surface || t.raw?.surface || "").trim();
+      const pick = hasSurf && SURF.some(([k]) => k !== "all" && k.toLowerCase() === matchSurf.toLowerCase()) ? SURF.find(([k]) => k.toLowerCase() === matchSurf.toLowerCase())[0] : "all";
+      const variant = (k) => k === "all" ? [sa, sb] : [sa.by_surface?.[k] || {}, sb.by_surface?.[k] || {}];
+      const surfHtml = !hasSurf ? gems(sa, sb)
+        : '<div class="surf-head"><div class="dd surf-dd"><button class="dd-btn surf-btn" type="button" aria-haspopup="listbox" aria-expanded="false">' + esc(SURF.find(([k]) => k === pick)[1]) + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-list surf-list" role="listbox" hidden>'
+          + SURF.map(([k, l]) => '<button type="button" role="option" data-surf="' + k + '" aria-selected="' + (k === pick) + '">' + esc(l) + '</button>').join("") + '</div></div></div>'
+          + SURF.map(([k]) => '<div class="surf-pane" data-surf="' + k + '"' + (k === pick ? "" : " hidden") + '>' + gems(...variant(k)) + '</div>').join("");
       out += '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>'
-        + block("% wygranych gemów serwisowych", "service_games_won_pct_lifetime", "service_games_won_pct_last5")
-        + block("% wygranych gemów returnowych", "return_games_won_pct_lifetime", "return_games_won_pct_last5");
+        + surfHtml;
     }
     return out;
   }
   function fmtDay(v) { const d = new Date(String(v || "") + (String(v || "").length === 10 ? "T00:00:00" : "")); return isNaN(d) ? String(v || "") : d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" }); }
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".surf-btn"), opt = e.target.closest(".surf-list [data-surf]");
+    if (btn) { const list = btn.parentElement.querySelector(".surf-list"); list.hidden = !list.hidden; btn.setAttribute("aria-expanded", String(!list.hidden)); return; }
+    if (opt) {
+      const box = opt.closest(".h2h-section"), k = opt.dataset.surf;
+      box.querySelectorAll(".surf-pane").forEach((p) => { p.hidden = p.dataset.surf !== k; });
+      box.querySelectorAll(".surf-list [data-surf]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.surf === k)));
+      const b = box.querySelector(".surf-btn"); b.firstChild.textContent = opt.textContent;
+      opt.parentElement.hidden = true; b.setAttribute("aria-expanded", "false");
+      return;
+    }
+    document.querySelectorAll(".surf-list:not([hidden])").forEach((l) => { l.hidden = true; l.parentElement.querySelector(".surf-btn")?.setAttribute("aria-expanded", "false"); });
+  });
   function signalsHtml(t) {
     const tiles = [];
     if (t.mo?.dropping_alert?.active) tiles.push('<div class="signal">' + DROP_ICON + '<div><b>Dropping alert</b><p>' + esc(t.mo.dropping_alert.books) + ' bukmacherów obniżyło kurs na to zdarzenie o co najmniej ' + esc(t.mo.dropping_alert.min_pct) + '%.</p></div></div>');

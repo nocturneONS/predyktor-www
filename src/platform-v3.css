@@ -819,3 +819,10 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .h2h-section .form{grid-auto-columns:15.5556px;gap:3.3333px}
 .h2h-section .form i{width:15.5556px!important;height:15.5556px!important;border-radius:3.3333px!important}
 @media (max-width:480px){.h2h-section .form{grid-auto-columns:12px;gap:2px}.h2h-section .form i{width:12px!important;height:12px!important;border-radius:3px!important}}
+
+/* Przełącznik nawierzchni w H2H */
+.surf-head{display:flex;justify-content:center;padding:12px 0 0;border-top:1px solid var(--line2)}
+.surf-head+.surf-pane .duel:first-child,.surf-pane .duel:first-child{border-top:0}
+.surf-btn{border:0;background:var(--hover);min-height:34px;padding:0 12px;font-size:12.5px}
+.surf-list{left:50%;right:auto;transform:translateX(-50%);min-width:200px}
+.surf-pane[hidden]{display:none}
