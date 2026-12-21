@@ -158,7 +158,7 @@
     const on = t.my === "up";
     const label = on ? "Cofnij sowę" : "Daj sowę";
     return '<button class="vote owl-btn" type="button" data-vote="up" data-tip="' + esc(t.id) + '"'
-      + ' aria-pressed="' + on + '"' + (t.open ? "" : " disabled") + ' title="' + esc(why || label) + '" aria-label="' + esc(label + " — sowy: " + t.up + (why ? " — " + why : "")) + '">' + OWL + '<span>' + t.up + '</span></button>';
+      + ' aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' title="' + esc(why || label) + '" aria-label="' + esc(label + " — sowy: " + t.up + (why ? " — " + why : "")) + '">' + OWL + '<span>' + t.up + '</span></button>';
   }
   const RESULT = { won: "Trafiony", lost: "Nietrafiony", void: "Zwrot" };
   function card(t) {
@@ -273,10 +273,18 @@
       // Aktualizacja w miejscu, żeby nie przerwać animacji mrugnięcia.
       const tmp = document.createElement("div"); tmp.innerHTML = voteButtons(t); const fresh = tmp.firstElementChild;
       ["aria-pressed", "title", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
-      b.disabled = fresh.disabled; b.querySelector("span").textContent = String(t.up);
+      if (fresh.hasAttribute("aria-disabled")) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+      b.querySelector("span").textContent = String(t.up);
       b.setAttribute("aria-busy", String(pending.has(t.id)));
     });
     if (state.trending) render();
+  }
+  // Krótki dymek przy przycisku (działa też w szczegółach typu, gdzie nie ma paska statusu).
+  function owlNote(b, text) {
+    document.querySelectorAll(".owl-note").forEach((n) => n.remove());
+    const n = document.createElement("span"); n.className = "owl-note"; n.setAttribute("role", "status"); n.textContent = text;
+    b.parentElement.style.position = "relative"; b.parentElement.appendChild(n);
+    setTimeout(() => n.remove(), 2600);
   }
   function blink(id) {
     document.querySelectorAll('.owl-btn[data-tip="' + CSS.escape(id) + '"]').forEach((b) => {
@@ -286,7 +294,11 @@
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".vote[data-vote]"); if (!b) return;
-    e.preventDefault(); e.stopPropagation(); if (!b.disabled) blink(b.dataset.tip); vote(b.dataset.tip, "up");
+    // Sowa zawsze mruga; głos zapisuje się tylko przed startem meczu (po starcie: komunikat).
+    e.preventDefault(); e.stopPropagation(); blink(b.dataset.tip);
+    if (b.getAttribute("aria-disabled") === "true") { owlNote(b, "Głosowanie zamknięte — mecz już się rozpoczął."); return; }
+    if (!state.session) { owlNote(b, "Zaloguj się, aby dać sowę."); }
+    vote(b.dataset.tip, "up");
   }, true);
 
   // ---------- ranking ----------
