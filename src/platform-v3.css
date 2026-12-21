@@ -855,3 +855,14 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .h2h-section .stats{margin-top:6px}
 .h2h-section .surf-head{border-top:1px solid var(--line2)}
 @media (max-width:480px){.h2h-col .form{grid-auto-columns:12px;gap:2px}}
+
+/* 22.12.2026: pełne nazwiska, bez rankingu, minuty wyśrodkowane, dropdown dopasowany, ikony social bez tła */
+.h2h-col b{font-size:15px;font-weight:700;white-space:normal;overflow:visible;line-height:1.25;overflow-wrap:anywhere}
+.h2h-section .stats{table-layout:fixed;width:100%}
+.h2h-section .stats td:first-child,.h2h-section .stats td:last-child{width:34%;text-align:center}
+.surf-dd{position:relative;display:inline-block}
+.surf-btn{min-width:132px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.surf-list{left:0;right:0;transform:none;min-width:0;width:100%}
+.surf-list button{justify-content:center;text-align:center;width:100%}
+.side-social,.side-social:hover,.side-social:disabled:hover{border:0;background:transparent}
+.side-social:hover{color:var(--text)}

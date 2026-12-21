@@ -232,7 +232,7 @@
       if (wa != null && wb != null) {
         head = { wa, wb };
         const ms = Array.isArray(h.matches) ? h.matches.slice(0, 5) : [];
-        if (ms.length) listHtml += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b title="' + esc(m.winner || "") + '">' + esc(initName(m.winner || "")) + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
+        if (ms.length) listHtml += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b title="' + esc(m.winner || "") + '">' + esc(m.winner || "") + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
       } else out += '<p class="h2h-note">Brak danych H2H — zawodnik nie jest jeszcze połączony z archiwum.</p>';
     }
     if (pa || pb) {
@@ -280,7 +280,7 @@
       out += surfHtml + '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>';
     }
     const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb, pl = side === "a" ? pa : pb;
-      return '<div class="h2h-col" title="' + esc(name) + '"><span class="p-ava">' + h2hFlag(c, name) + '</span><b>' + esc(initName(name)) + '</b>' + (pl ? '<span class="h2h-rank">' + esc(rank(pl)) + '</span>' + form(pl) : "") + '</div>'; };
+      return '<div class="h2h-col" title="' + esc(name) + '"><span class="p-ava">' + h2hFlag(c, name) + '</span><b>' + esc(name) + '</b>' + (pl ? form(pl) : "") + '</div>'; };
     const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "–") + '</strong>' + col("b") + '</div>';
     return header + listHtml + out;
   }
