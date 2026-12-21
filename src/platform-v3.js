@@ -337,7 +337,7 @@
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
     // Zawodnik w kółku jak avatar: flaga dopasowana do koła, bez flagi — inicjały.
     const ava = (c, name) => { const f = flag(c, name); return '<span class="p-ava">' + (f.includes("fi-neutral") ? '<span class="fi fi-world" role="img" aria-label="Kraj nieznany"></span>' : f) + '</span>'; };
-    const probRow = (name, c, v, pick, color) => '<div class="prob-row' + (pick ? " pick" : "") + '">' + ava(c, name) + '<b>' + esc(name) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%;background:' + color + '"></i></div></div>';
+    const probRow = (name, c, v, pick, color) => '<div class="prob-row' + (pick ? " pick" : "") + '">' + ava(c, name) + '<b title="' + esc(name) + '">' + esc((() => { const ch = Array.from(String(name || "")); return ch.length > 25 ? ch.slice(0, 25).join("") + "..." : ch.join(""); })()) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%;background:' + color + '"></i></div></div>';
     const books = t.mo?.books || [];
     const v = $("#detail-view");
     v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Wstecz</button>'
