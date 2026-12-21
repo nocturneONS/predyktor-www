@@ -25,6 +25,40 @@
   const title = (t) => { const h = $("page-title"); if (h) h.textContent = t; };
   const sideName = (row, key) => key === "player_a" ? row.player_a : key === "player_b" ? row.player_b : "—";
 
+  // ---------------- Silnik AI (22.12.2026) ----------------
+  // Szkic analizy z faktów typu; ostrzeżenia kontroli (liczby/nazwy spoza danych) pokazujemy przy polu — decyduje admin.
+  function aiStatus(el, r) {
+    if (!el) return;
+    el.innerHTML = r.error ? '<span class="ai-err">' + esc(r.error) + "</span>"
+      : esc((r.model || "AI") + (r.fallback ? " (zapasowy)" : "") + (r.ms ? " · " + (r.ms / 1000).toFixed(1).replace(".", ",") + " s" : ""))
+        + (r.warnings?.length ? ' · <span class="ai-warn">Do sprawdzenia: ' + r.warnings.map(esc).join(" · ") + "</span>" : ' · <span class="ai-ok">kontrola OK</span>');
+  }
+  async function aiDraft(payload, textarea, statusEl, btn) {
+    if (btn) btn.disabled = true;
+    if (statusEl) statusEl.textContent = "Generuję…";
+    try {
+      const r = await call("/admin/ai/tip-analysis", { method: "POST", body: JSON.stringify(payload) });
+      textarea.value = r.text || ""; aiStatus(statusEl, r);
+    } catch (e) { aiStatus(statusEl, { error: e.message }); }
+    finally { if (btn) btn.disabled = false; }
+  }
+  // Automatycznie: puste pola analizy w propozycjach „do decyzji” wypełniamy po kolei (bez równoległych wywołań).
+  let aiQueue = Promise.resolve();
+  function autoDraftProposals() {
+    document.querySelectorAll("#pick-list [data-pick-id]").forEach((card) => {
+      const ta = card.querySelector(".pick-analysis"); if (!ta || ta.value.trim()) return;
+      aiQueue = aiQueue.then(() => document.body.contains(card) && !ta.value.trim() ? aiDraft({ proposal_id: card.dataset.pickId }, ta, card.querySelector(".ai-status"), card.querySelector(".pick-ai")) : null);
+    });
+  }
+  async function loadAiSettings() {
+    try {
+      const d = await call("/admin/ai/settings");
+      const sel = $("ai-model"); if (sel) sel.innerHTML = (d.models || []).map((m) => '<option value="' + esc(m.key) + '"' + (m.key === d.model ? " selected" : "") + ">" + esc(m.label) + "</option>").join("");
+      const u = d.usage || {}; const el = $("ai-usage");
+      if (el) el.textContent = "Dziś: " + Math.round(u.today || 0) + " z " + (u.cap || d.cap || 0) + " neuronów (darmowa pula Cloudflare, reset o 1:00 czasu polskiego).";
+    } catch (e) { say("ai-message", e.message, true); }
+  }
+
   // ---------------- Propozycje ----------------
   function proposalCard(p) {
     const d = p.decision || {}, c = d.chosen || {};
@@ -50,7 +84,8 @@
       + (pending
         ? '<div class="tip-admin-grid"><label>Poziom dostępu<select class="select pick-tier"><option value="free"' + (premium ? "" : " selected") + '>Free</option><option value="premium"' + (premium ? " selected" : "") + '>PRO</option></select></label>'
           + '<label>Powód odrzucenia (wymagany przy odrzuceniu)<input class="pick-note" maxlength="500" placeholder="np. kontuzja, niepewny skład, kurs już nieosiągalny"></label></div>'
-          + '<label>Analiza do typu (opcjonalnie)<textarea class="pick-analysis" rows="3" maxlength="4000"></textarea></label>'
+          + '<label>Analiza do typu<textarea class="pick-analysis" rows="5" maxlength="4000"></textarea></label>'
+          + '<div class="ai-row"><button class="button secondary ai-gen pick-ai" type="button">Generuj ponownie</button><span class="ai-status" role="status"></span></div>'
           + '<div class="review-actions"><button class="button secondary pick-reject" type="button">Odrzuć</button><button class="button primary pick-approve" type="button">Zatwierdź i opublikuj</button></div>'
         : '<div class="review-meta">' + (p.status === "expired" ? "Wygasła: " + esc(p.expired_reason || "") : p.status === "rejected" ? "Odrzucona " + esc(when(p.reviewed_at)) + ": " + esc(p.review_note || "") : "Zatwierdzona " + esc(when(p.reviewed_at)) + (p.tip_id ? " · typ " + esc(p.tip_id.slice(0, 8)) : "")) + "</div>")
       + "</article>";
@@ -67,7 +102,7 @@
       const items = d.proposals || [];
       host.innerHTML = items.length ? items.map(proposalCard).join("")
         : '<div class="empty-state">' + (status === "pending" ? "Brak propozycji. Silnik nie znalazł meczu z wartością — to normalne: brak wartości oznacza NO BET." : "Brak propozycji w tej kategorii.") + "</div>";
-      if (status === "pending") { const c = $("pick-proposals-count"); if (c) c.textContent = String(items.length); }
+      if (status === "pending") { const c = $("pick-proposals-count"); if (c) c.textContent = String(items.length); autoDraftProposals(); }
       say("pick-message", d.mode === "shadow" ? "Tryb SHADOW: silnik nie jest jeszcze zwalidowany na historii kursów. Zatwierdzone typy dostają etykietę „model niezwalidowany” w danych publikacji." : "");
     } catch (e) { host.innerHTML = ""; say("pick-message", e.message, true); }
   }
@@ -171,6 +206,7 @@
   async function loadEngine() {
     title("Silnik typów");
     try { drawConfig(await call("/admin/picks/config")); } catch (e) { say("pick-engine-message", e.message, true); }
+    loadAiSettings();
     loadDecisions(); loadReport();
   }
   async function loadDecisions() {
@@ -202,6 +238,16 @@
 
   // ---------------- zdarzenia ----------------
   document.addEventListener("click", async (e) => {
+    const ai = e.target.closest(".pick-ai, #add-tip-ai");
+    if (ai) {
+      if (ai.id === "add-tip-ai") {
+        const x = document.querySelector(".add-tip-pick:checked"); if (!x || !addEvent) return;
+        const m = addMarkets[Number(x.dataset.m)], s = m.selections[Number(x.dataset.s)];
+        return aiDraft({ event_id: addEvent.id, market_key: m.market_key, selection_key: s.selection_key, line_value: m.line, odds: s.best?.odds ?? null, provider: s.best?.provider ?? null }, $("add-tip-analysis"), $("add-tip-ai-status"), ai);
+      }
+      const card = ai.closest("[data-pick-id]");
+      return aiDraft({ proposal_id: card.dataset.pickId }, card.querySelector(".pick-analysis"), card.querySelector(".ai-status"), ai);
+    }
     const b = e.target.closest(".pick-approve, .pick-reject, #pick-run, #add-tip-submit");
     if (!b) return;
     if (b.id === "add-tip-submit") return submitTips();
@@ -237,7 +283,8 @@
     if (e.target.id === "pick-status") loadProposals();
     if (e.target.id === "pick-report-days") loadReport();
     if (e.target.id === "add-tip-event") loadMarkets();
-    if (e.target.classList?.contains("add-tip-pick")) $("add-tip-submit").disabled = !document.querySelector(".add-tip-pick:checked");
+    if (e.target.classList?.contains("add-tip-pick")) { const any = !!document.querySelector(".add-tip-pick:checked"); $("add-tip-submit").disabled = !any; $("add-tip-ai").disabled = !any; }
+    if (e.target.id === "ai-model") call("/admin/ai/settings", { method: "PUT", body: JSON.stringify({ model: e.target.value }) }).then(() => say("ai-message", "Model zapisany.")).catch((err) => say("ai-message", err.message, true));
   });
   document.addEventListener("input", (e) => { if (e.target.id === "add-tip-search") { clearTimeout(searchTimer); searchTimer = setTimeout(searchEvents, 300); } });
   document.querySelector('[data-view="pick-proposals"]')?.addEventListener("click", loadProposals);

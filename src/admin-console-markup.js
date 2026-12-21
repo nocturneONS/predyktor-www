@@ -88,7 +88,8 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
           <div id="add-tip-engine" class="review-meta"></div>
           <div id="add-tip-markets" class="stack-list"></div>
           <div class="tip-admin-grid"><label>Poziom dostępu<select id="add-tip-tier" class="select"><option value="free">Free</option><option value="premium">PRO</option></select></label><label>Po dodaniu<select id="add-tip-mode" class="select"><option value="publish">Opublikuj od razu</option><option value="draft">Zapisz jako wersję roboczą</option></select></label></div>
-          <label>Analiza (opcjonalnie, wspólna dla zaznaczonych typów)<textarea id="add-tip-analysis" rows="3" maxlength="4000"></textarea></label>
+          <label>Analiza (wspólna dla zaznaczonych typów)<textarea id="add-tip-analysis" rows="5" maxlength="4000"></textarea></label>
+          <div class="ai-row"><button class="button secondary ai-gen" id="add-tip-ai" type="button" disabled>Generuj z AI</button><span class="ai-status" id="add-tip-ai-status" role="status"></span></div>
           <div class="review-actions"><button class="button primary" id="add-tip-submit" type="button" disabled>Dodaj zaznaczone typy</button></div>
           <p id="add-tip-message" class="review-meta" role="status"></p>
         </div>
@@ -96,6 +97,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <section class="view" id="view-pick-engine">
         <div class="section-intro"><div><h2>Silnik typów — progi, decyzje, walidacja</h2><p>Progi zmieniasz tutaj, bez zmian w kodzie. Silnik uruchamia się po każdej partii kursów; decyzje dla każdego meczu są zapisywane z powodem.</p></div><button class="button secondary" id="pick-run" type="button">Uruchom teraz</button></div>
         <p id="pick-engine-message" class="review-meta" role="status"></p>
+        <div class="panel"><div class="panel-head"><div><h3>Silnik AI — analizy i wpisy</h3><p id="ai-usage">—</p></div></div><div class="tip-admin-grid"><label>Model<select id="ai-model" class="select"></select></label></div><p id="ai-message" class="review-meta" role="status"></p></div>
         <div class="panel"><div class="panel-head"><div><h3>Progi i parametry</h3><p id="pick-config-meta">—</p></div></div><form id="pick-config-form" class="tip-admin-form"></form></div>
         <div class="panel"><div class="panel-head"><div><h3>Raport decyzji</h3><p>Ostatnia decyzja dla każdego nadchodzącego meczu i powód.</p></div></div><div id="pick-runs" class="review-meta"></div><div id="pick-decisions" class="table-wrap"></div></div>
         <div class="panel"><div class="panel-head"><div><h3>Walidacja trybu SHADOW (wewnętrzna)</h3><p>ROI, CLV, Brier i Log Loss tylko dla admina — nie są pokazywane użytkownikom.</p></div><label>Okres<select id="pick-report-days" class="select"><option value="30">30 dni</option><option value="90">90 dni</option><option value="365">365 dni</option></select></label></div><div id="pick-report"></div></div>
