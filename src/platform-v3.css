@@ -756,3 +756,9 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .duel-side i{display:block;height:100%;background:#2563eb;border-radius:6px}
 .duel-side i.hi{background:#f97316}
 .duel-l{grid-column:2;text-align:center;font-size:10.5px;color:var(--dim);margin-top:3px}
+
+/* Forma: kwadraciki bez liter, do 10 */
+.form i{font-size:0!important;width:12px!important;height:12px!important;border-radius:3px!important}
+.h2h-section .stats tr.form-row td:first-child,.h2h-section .stats tr.form-row td:last-child{width:auto;white-space:nowrap}
+.h2h-section .form{gap:3px;flex-wrap:nowrap}
+@media (max-width:480px){.h2h-section .form i{width:9px!important;height:9px!important;border-radius:2px!important}.h2h-section .form{gap:2px}}
