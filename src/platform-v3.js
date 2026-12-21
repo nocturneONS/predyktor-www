@@ -206,18 +206,37 @@
     return { a, b };
   }
   function h2hHtml(t) {
-    const h = t.snap.h2h || t.snap.head_to_head || t.snap.statistics?.h2h || null;
-    const stats = t.snap.statistics && typeof t.snap.statistics === "object" ? t.snap.statistics : null;
-    if (!h && !stats) return '<div class="placeholder">Brak H2H i statystyk dla tego typu.' + (t.raw.statistics_available === false ? " Statystyki są dostępne w planie PRO." : "") + '</div>';
+    const st = t.snap.statistics && typeof t.snap.statistics === "object" ? t.snap.statistics : null;
+    const h = st?.head_to_head || t.snap.h2h || t.snap.head_to_head || st?.h2h || null;
+    if (!h && !st) return '<div class="placeholder">Brak H2H i statystyk dla tego meczu.' + (t.raw.statistics_available === false ? " Statystyki są dostępne w planie PRO." : "") + '</div>';
     let out = "";
     if (h && typeof h === "object") {
-      const wa = h.a_wins ?? h.wins_a ?? h.player_a_wins ?? h.a, wb = h.b_wins ?? h.wins_b ?? h.player_b_wins ?? h.b;
-      if (wa != null && wb != null) out += '<div class="h2h-score"><b>' + flag(t.ca, t.a) + esc(last(t.a)) + '</b><strong>' + esc(wa) + ' – ' + esc(wb) + '</strong><b>' + esc(last(t.b)) + flag(t.cb, t.b) + '</b></div>';
-      else out += '<p class="ai">' + esc(JSON.stringify(h)) + '</p>';
-    } else if (h) out += '<p class="ai">' + esc(h) + '</p>';
-    if (stats) out += '<table class="stats"><tbody>' + Object.entries(stats).filter(([k]) => k !== "h2h").slice(0, 8).map(([k, v]) => '<tr><td colspan="2">' + esc(k.replace(/_/g, " ")) + '</td><td>' + esc(typeof v === "object" ? JSON.stringify(v) : v) + '</td></tr>').join("") + '</tbody></table>';
+      const wa = h.player_a_wins ?? h.a_wins ?? h.wins_a, wb = h.player_b_wins ?? h.b_wins ?? h.wins_b;
+      if (wa != null && wb != null) {
+        out += '<div class="h2h-score"><b>' + flag(t.ca, t.a) + esc(last(t.a)) + '</b><strong>' + esc(wa) + ' – ' + esc(wb) + '</strong><b>' + esc(last(t.b)) + flag(t.cb, t.b) + '</b></div>';
+        const ms = Array.isArray(h.matches) ? h.matches.slice(0, 5) : [];
+        if (!ms.length) out += '<p class="h2h-note">' + (Number(wa) + Number(wb) === 0 ? "Pierwsze spotkanie tych zawodników w naszym archiwum." : "") + '</p>';
+        else out += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b>' + esc(m.winner || "") + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
+      } else out += '<p class="h2h-note">Brak danych H2H — zawodnik nie jest jeszcze połączony z archiwum.</p>';
+    }
+    const pa = st?.players?.a, pb = st?.players?.b;
+    if (pa || pb) {
+      const rank = (p) => p?.ranking?.rank != null ? "#" + p.ranking.rank + (p.ranking.points != null ? "" : "") : "—";
+      const pct = (v) => v == null ? null : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + "%";
+      const num = (v) => v == null ? null : String(v);
+      const rows = [["Ranking", rank(pa), rank(pb)]];
+      const sa = pa?.stats || {}, sb = pb?.stats || {};
+      [["Mecze 7 dni", "matches_7d", num], ["Mecze 30 dni", "matches_30d", num], ["Minuty 30 dni", "court_minutes_30d", num],
+       ["1. serwis", "first_serve_in_pct_30d", pct], ["Pkt 1. serw.", "first_serve_points_won_pct_30d", pct], ["Pkt 2. serw.", "second_serve_points_won_pct_30d", pct]]
+        .forEach(([label, key, f]) => { const x = f(sa[key]), y = f(sb[key]); if (x != null || y != null) rows.push([label, x ?? "—", y ?? "—"]); });
+      const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 5) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" title="' + esc((m.opponent || "") + " " + (m.score || "") + " · " + (m.tournament || "")) + '">' + (m.result === "W" ? "W" : "P") + '</i>').join("") + '</span>';
+      rows.push(["Forma", form(pa), form(pb)]);
+      out += '<table class="stats"><tbody>' + rows.map(([l, x, y], i) => '<tr><td>' + (i === rows.length - 1 ? x : esc(x)) + '</td><td>' + esc(l) + '</td><td>' + (i === rows.length - 1 ? y : esc(y)) + '</td></tr>').join("") + '</tbody></table>';
+      if (st.ranking_date) out += '<p class="h2h-note dim">Ranking z dnia ' + esc(fmtDay(st.ranking_date)) + '. Dane z archiwum meczów OwlTips.</p>';
+    }
     return out;
   }
+  function fmtDay(v) { const d = new Date(String(v || "") + (String(v || "").length === 10 ? "T00:00:00" : "")); return isNaN(d) ? String(v || "") : d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" }); }
   function signalsHtml(t) {
     const tiles = [];
     if (t.mo?.dropping_alert?.active) tiles.push('<div class="signal">' + DROP_ICON + '<div><b>Dropping alert</b><p>' + esc(t.mo.dropping_alert.books) + ' bukmacherów obniżyło kurs na to zdarzenie o co najmniej ' + esc(t.mo.dropping_alert.min_pct) + '%.</p></div></div>');
