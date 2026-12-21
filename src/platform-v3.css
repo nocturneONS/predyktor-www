@@ -800,3 +800,11 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 /* Liczby w kolorze pasków */
 .duel-v.t-hi{color:#374151}.duel-v.t-lo{color:#9aa1ab}
 :root[data-theme=dark] .duel-v.t-hi{color:#f3f5f7}:root[data-theme=dark] .duel-v.t-lo{color:#7b8794}
+
+/* Forma +25%: kwadraty 12,22 px (11 px przy skali 90%) */
+.h2h-section .form{grid-auto-columns:12.2222px;gap:3.3333px}
+.h2h-section .form i{width:12.2222px!important;height:12.2222px!important;border-radius:2.2222px!important}
+@media (max-width:480px){.h2h-section .form{grid-auto-columns:11px;gap:2px}.h2h-section .form i{width:11px!important;height:11px!important;border-radius:2px!important}}
+/* Analiza + predykcja w jednym kafelku */
+.detail-analysis .pred-block{margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)}
+.detail-analysis .ai{margin:0}

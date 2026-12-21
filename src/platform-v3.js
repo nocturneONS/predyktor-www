@@ -246,21 +246,23 @@
         ["Forma|form", form(pa), form(pb)],
         ["Minuty na korcie|Ostatnie 5 meczów", esc(mins(sa.minutes_last5)), esc(mins(sb.minutes_last5))],
       ];
-      const duel = (label, x, y, hot) => {
+      const duel = (label, x, y, hot, ox, oy) => {
         const nx = x == null ? null : Number(x), ny = y == null ? null : Number(y);
         const w = (v) => v == null ? 0 : Math.max(0, Math.min(100, v));
         const cA = fav === "a" ? "fav" : "dog", cB = fav === "b" ? "fav" : "dog";
         // „On fire”: wartość z ostatnich 5 meczów wyższa niż od 2020 — liczba w kolorze zawodnika i płomień.
         // Płomień zawsze między liczbą a paskiem: lewa strona „76,5% 🔥 |pasek|”, prawa „|pasek| 🔥 69,8%”.
         // Liczba ma kolor swojego paska: biała (wyższa), ciemniejsza (niższa) albo kolor zawodnika przy „on fire”.
-        const val = (txt, isHot, cls, left, t) => '<span class="duel-v ' + (isHot ? "hot " + cls : "t-" + t) + '">' + (isHot && !left ? FLAME : "") + esc(txt) + (isHot && left ? FLAME : "") + '</span>';
+        const val = (txt, isHot, cls, left, t) => '<span class="duel-v ' + (isHot ? "hot " + cls : "t-" + t) + '">' + esc(txt) + '</span>';
         // Domyślnie neutralnie: wyższa wartość jaśniejsza, niższa ciemniejsza; kolor zawodnika tylko „on fire”.
         const tone = (me, other) => me == null ? "lo" : (other == null || me >= other ? "hi" : "lo");
         const bar = (isHot, cls, me, other) => isHot ? cls : tone(me, other);
-        return '<div class="duel-row">' + val(p1(x), hot?.a, cA, true, tone(nx, ny)) + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + bar(hot?.a, cA, nx, ny) + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + bar(hot?.b, cB, ny, nx) + '" style="width:' + w(ny) + '%"></i></span></span>' + val(p1(y), hot?.b, cB, false, tone(ny, nx)) + '<small class="duel-l">' + esc(label) + '</small></div>';
+        // Ton liczony względem drugiej wartości tego samego zawodnika (od 2020 vs ostatnie 5).
+        const cx = ox == null ? null : Number(ox), cy = oy == null ? null : Number(oy);
+        return '<div class="duel-row">' + val(p1(x), hot?.a, cA, true, tone(nx, cx)) + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + bar(hot?.a, cA, nx, cx) + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + bar(hot?.b, cB, ny, cy) + '" style="width:' + w(ny) + '%"></i></span></span>' + val(p1(y), hot?.b, cB, false, tone(ny, cy)) + '<small class="duel-l">' + esc(label) + '</small></div>';
       };
       const better = (s5, sAll) => s5 != null && sAll != null && Number(s5) > Number(sAll);
-      const block = (title, keyAll, key5) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("od 2020", sa[keyAll], sb[keyAll]) + duel("Ostatnie 5 meczów", sa[key5], sb[key5], { a: better(sa[key5], sa[keyAll]), b: better(sb[key5], sb[keyAll]) }) + '</div>';
+      const block = (title, keyAll, key5) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("od 2020", sa[keyAll], sb[keyAll], null, sa[key5], sb[key5]) + duel("Ostatnie 5 meczów", sa[key5], sb[key5], { a: better(sa[key5], sa[keyAll]), b: better(sb[key5], sb[keyAll]) }, sa[keyAll], sb[keyAll]) + '</div>';
       out += '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>'
         + block("% wygranych gemów serwisowych", "service_games_won_pct_lifetime", "service_games_won_pct_last5")
         + block("% wygranych gemów returnowych", "return_games_won_pct_lifetime", "return_games_won_pct_last5");
@@ -381,8 +383,8 @@
       + '</div>'
       + signalsHtml(t)
       + '</div><aside class="d-side">'
-      + '<article class="panel prediction-section"><h3>Predykcja modelu</h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</article>'
-      + '<article class="panel detail-analysis"><h3>Analiza</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '</article>'
+      // Jeden kafelek bez nagłówków (21.12.2026, 23:27): najpierw analiza, pod nią predykcja modelu z paskami.
+      + '<article class="panel prediction-section detail-analysis" aria-label="Analiza i predykcja modelu">' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</div></article>'
       + '</aside></div>';
     showView("detail");
     // Wykres kursów usunięty ze szczegółów typu (21.12.2026); drawChart zostaje nieużywany, gdyby wrócił.
