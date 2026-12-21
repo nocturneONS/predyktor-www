@@ -144,7 +144,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(html.includes('id="ranking"') && html.includes('id="rank-tabs"'),"missing ranking container");
  assert.doesNotMatch(html,/Ranking ruszy razem/);
 });
-test("match detail: compact odds table, full date and left-aligned voting",()=>{
+test("match detail: compact odds table, full date and right-aligned voting",()=>{
  const js=read("src/platform-v3.js");
  const css=read("src/platform-v3.css");
  assert.match(js,/weekday: "long"/);
@@ -158,7 +158,8 @@ test("match detail: compact odds table, full date and left-aligned voting",()=>{
  assert.ok(js.includes('<span class="cmp-arrow" aria-hidden="true">→</span>'));
  assert.ok(js.includes('<strong>\' + odd(b.current)'));
  assert.ok(css.includes(".d-head{display:flex;flex-direction:column;align-items:flex-start"));
- assert.ok(css.includes(".d-votes{align-self:flex-start;justify-content:flex-start}"));
+ assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
+ assert.ok(css.includes("#detail-view .d-head-info{width:100%;min-width:0;display:grid"));
  assert.ok(css.includes(".cmp td{vertical-align:middle}"));
  assert.ok(css.includes(".cmp-odds{display:inline-flex;align-items:center"));
  assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
