@@ -209,6 +209,9 @@
     return { a, b };
   }
   // H2H i statystyki: bez flag; nazwiska dłuższe niż 10 znaków skracane na końcu do „...”.
+  // Nazwa zawodnika z inicjałem imienia: „E.Alexandrova”, „J.Garland”.
+  const initName = (v) => { const w = String(v || "").trim().split(/\s+/).filter(Boolean); return w.length < 2 ? w.join("") : Array.from(w[0])[0].toUpperCase() + "." + w.slice(1).join(" "); };
+  const h2hFlag = (c, name) => { const f = flag(c, name); return f.includes("fi-neutral") ? '<span class="fi fi-world" role="img" aria-label="Kraj nieznany"></span>' : f; };
   const short10 = (v) => { const a = Array.from(String(v || "")); return a.length > 10 ? a.slice(0, 10).join("") + "..." : a.join(""); };
   function h2hHtml(t) {
     const st = t.snap.statistics && typeof t.snap.statistics === "object" ? t.snap.statistics : null;
@@ -218,9 +221,9 @@
     if (h && typeof h === "object") {
       const wa = h.player_a_wins ?? h.a_wins ?? h.wins_a, wb = h.player_b_wins ?? h.b_wins ?? h.wins_b;
       if (wa != null && wb != null) {
-        out += '<div class="h2h-score"><b title="' + esc(t.a) + '">' + esc(short10(last(t.a))) + '</b><strong>' + esc(wa) + ' – ' + esc(wb) + '</strong><b title="' + esc(t.b) + '">' + esc(short10(last(t.b))) + '</b></div>';
+        out += '<div class="h2h-score"><b title="' + esc(t.a) + '"><span class="p-ava">' + h2hFlag(t.ca, t.a) + '</span><span>' + esc(initName(t.a)) + '</span></b><strong>' + esc(wa) + ' – ' + esc(wb) + '</strong><b title="' + esc(t.b) + '"><span class="p-ava">' + h2hFlag(t.cb, t.b) + '</span><span>' + esc(initName(t.b)) + '</span></b></div>';
         const ms = Array.isArray(h.matches) ? h.matches.slice(0, 5) : [];
-        if (ms.length) out += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b title="' + esc(m.winner || "") + '">' + esc(short10(m.winner || "")) + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
+        if (ms.length) out += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b title="' + esc(m.winner || "") + '">' + esc(initName(m.winner || "")) + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
       } else out += '<p class="h2h-note">Brak danych H2H — zawodnik nie jest jeszcze połączony z archiwum.</p>';
     }
     const pa = st?.players?.a, pb = st?.players?.b;
@@ -337,13 +340,17 @@
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
     // Zawodnik w kółku jak avatar: flaga dopasowana do koła, bez flagi — inicjały.
     const ava = (c, name) => { const f = flag(c, name); return '<span class="p-ava">' + (f.includes("fi-neutral") ? '<span class="fi fi-world" role="img" aria-label="Kraj nieznany"></span>' : f) + '</span>'; };
-    const probRow = (name, c, v, pick, color) => '<div class="prob-row' + (pick ? " pick" : "") + '">' + ava(c, name) + '<b title="' + esc(name) + '">' + esc((() => { const ch = Array.from(String(name || "")); return ch.length > 25 ? ch.slice(0, 25).join("") + "..." : ch.join(""); })()) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%;background:' + color + '"></i></div></div>';
+    const probRow = (name, c, v, pick, color) => '<div class="prob-row' + (pick ? " pick" : "") + '"><b title="' + esc(name) + '">' + esc((() => { const ch = Array.from(String(name || "")); return ch.length > 25 ? ch.slice(0, 25).join("") + "..." : ch.join(""); })()) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%"></i></div></div>';
     const books = t.mo?.books || [];
+    // Kafelki (21.12.2026, 22:30): Porównanie kursów | wykres; po prawej Predykcja modelu nad H2H i statystykami.
+    const cmpTile = '<article class="panel cmp-panel"><h3>Porównanie kursów</h3>'
+      + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-chg"><col class="c-odds"><col class="c-logo"></colgroup><tbody>'
+        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Kurs bez zmian" : (dir === "up" ? "Kurs wzrósł" : "Kurs spadł")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
+        + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>') + '</article>';
     const v = $("#detail-view");
     v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Wstecz</button>'
-      // Kafelki (21.12.2026): H2H i statystyki | wykres; po prawej Predykcja modelu nad Porównaniem kursów.
       + '<div class="d-grid"><div class="d-main"><div class="d-row">'
-      + '<article class="panel h2h-section"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</article>'
+      + cmpTile
       + '<article class="panel chart-panel"><div class="hero-chart">'
       + (books.length ? '<div class="chart-head"><div class="legend" id="legend"></div><div class="dd"><button class="dd-btn" id="dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-list" id="dd-list" role="listbox" hidden>'
         + books.map((b) => '<button type="button" role="option" data-book="' + esc(b.provider) + '"><img class="logo" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '<small>' + odd(b.current) + '</small></button>').join("")
@@ -354,11 +361,8 @@
       + signalsHtml(t)
       + '</div><aside class="d-side">'
       + '<article class="panel prediction-section"><h3>Predykcja modelu</h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA, COLORS[0]) + probRow(t.b, t.cb, p.b, pickB, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</article>'
-      + '<article class="panel"><h3>Porównanie kursów</h3>'
-      + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-chg"><col class="c-odds"><col class="c-logo"></colgroup><tbody>'
-        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Kurs bez zmian" : (dir === "up" ? "Kurs wzrósł" : "Kurs spadł")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
-        + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>')
-      + '</article></aside></div>';
+      + '<article class="panel h2h-section"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</article>'
+      + '</aside></div>';
     showView("detail");
     if (books.length) {
       drawChart();
