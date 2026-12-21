@@ -127,7 +127,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(detailMarkup.includes('<section class="prediction-section">'));
  assert.ok(detailMarkup.includes('<section class="h2h-section"><h3>H2H i statystyki</h3>'));
  assert.ok(detailMarkup.indexOf('<h3>H2H i statystyki</h3>') < detailMarkup.indexOf('</div><div class="hero-chart">'));
- assert.equal((detailMarkup.match(/<h3>H2H i statystyki<\\/h3>/g)||[]).length,1);
+ assert.equal(detailMarkup.split("<h3>H2H i statystyki</h3>").length - 1,1);
  assert.ok(detailMarkup.indexOf('<h3>Analiza</h3>') < detailMarkup.indexOf('<h3>Porównanie kursów</h3>'));
 
  const mainDetail=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('showView("detail")'));
