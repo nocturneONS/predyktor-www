@@ -144,6 +144,23 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(html.includes('id="ranking"') && html.includes('id="rank-tabs"'),"missing ranking container");
  assert.doesNotMatch(html,/Ranking ruszy razem/);
 });
+test("match detail: compact odds table, full date and left-aligned voting",()=>{
+ const js=read("src/platform-v3.js");
+ const css=read("src/platform-v3.css");
+ assert.match(js,/weekday: "long"/);
+ assert.ok(js.includes("fmtFull(t.start)"));
+ assert.ok(js.includes('<div class="d-sub">\' + esc(t.a + " – " + t.b) + \'</div>\''));
+ assert.ok(js.includes('<div class="d-date">\' + esc(fmtFull(t.start)) + \'</div>\''));
+ assert.ok(js.includes('<table class="cmp"><tbody>'));
+ assert.doesNotMatch(js,/<th>Zmiana<|<th>Kurs<|<th>Bukmacher</);
+ assert.ok(js.includes('<span class="cmp-open">\' + odd(b.open)'));
+ assert.ok(js.includes('<span class="cmp-arrow" aria-hidden="true">→</span>'));
+ assert.ok(js.includes('<strong>\' + odd(b.current)'));
+ assert.ok(css.includes(".d-head{display:flex;flex-direction:column;align-items:flex-start"));
+ assert.ok(css.includes(".d-votes{align-self:flex-start;justify-content:flex-start}"));
+ assert.ok(css.includes(".cmp td{vertical-align:middle}"));
+ assert.ok(css.includes(".cmp-odds{display:inline-flex;align-items:center"));
+});
 test("OwlTips strategy library contains 13 complete articles and navigable detail routes",()=>{
  const html=read("platforma/index.html");
  const js=read("src/platform-v3.js");
