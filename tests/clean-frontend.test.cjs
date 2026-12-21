@@ -149,6 +149,7 @@ test("match detail: compact odds table, full date and left-aligned voting",()=>{
  const css=read("src/platform-v3.css");
  assert.match(js,/weekday: "long"/);
  assert.ok(js.includes("fmtFull(t.start)"));
+ assert.ok(js.includes("</svg>Wstecz</button>"));
  assert.ok(js.includes('<div class="d-sub">\' + esc(t.a + " – " + t.b) + \'</div>\''));
  assert.ok(js.includes('<div class="d-date">\' + esc(fmtFull(t.start)) + \'</div>\''));
  assert.ok(js.includes('<table class="cmp"><tbody>'));
@@ -160,6 +161,9 @@ test("match detail: compact odds table, full date and left-aligned voting",()=>{
  assert.ok(css.includes(".d-votes{align-self:flex-start;justify-content:flex-start}"));
  assert.ok(css.includes(".cmp td{vertical-align:middle}"));
  assert.ok(css.includes(".cmp-odds{display:inline-flex;align-items:center"));
+ assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
+ assert.ok(css.includes("#detail-view .cmp-arrow{display:inline-flex;align-items:center;justify-content:center;height:16px"));
+ assert.ok(css.includes("#detail-view>.back{"));
 });
 test("OwlTips strategy library contains 13 complete articles and navigable detail routes",()=>{
  const html=read("platforma/index.html");
@@ -183,7 +187,7 @@ test("OwlTips strategy library contains 13 complete articles and navigable detai
  assert.ok(css.includes(".strategy-grid{display:grid"));
  assert.ok(css.includes(".strategy-table-wrap"));
 });
-test("OwlTips promotions library contains seven detailed operator profiles and image cards",()=>{
+test("OwlTips promotions library contains six detailed operator profiles and image cards",()=>{
  const html=read("platforma/index.html");
  const js=read("src/platform-v3.js");
  const library=read("src/promotions-library.js");
@@ -196,8 +200,8 @@ test("OwlTips promotions library contains seven detailed operator profiles and i
  assert.ok(js.includes('location.hash = card.dataset.libraryRoute'));
  assert.ok(js.includes('location.hash === "#promocje"'));
  assert.ok(js.includes("function renderPromotionDetail"));
- assert.equal((library.match(/"id":"[^"]+"/g)||[]).length,7);
- for(const title of ["Superbet","Fortuna","STS","Betclic","LVBET","BETFAN","Fuksiarz"]) assert.ok(library.includes('"title":"'+title+'"'),"missing operator "+title);
+ assert.equal((library.match(/"id":"[^"]+"/g)||[]).length,6);
+ for(const title of ["Superbet","Fortuna","STS","Betclic","LVBET","BETFAN"]) assert.ok(library.includes('"title":"'+title+'"'),"missing operator "+title);
  assert.ok(library.includes("4x, 3x i 2x"));
  assert.ok(library.includes("jednokrotnego obrotu kuponem AKO"));
  assert.ok(library.includes("konsekwencjami prawnymi"));
@@ -206,6 +210,7 @@ test("OwlTips promotions library contains seven detailed operator profiles and i
  assert.ok(js.includes('class="library-card-title"'));
  assert.ok(css.includes(".library-grid{display:grid"));
  assert.ok(css.includes(".promotion-notices"));
+ assert.doesNotMatch(library,/Fuksiarz|FUKSIARZ|fuksiarz/);
  assert.doesNotMatch(js,/Czytaj promocję|Przejdź do bukmachera|Skorzystaj teraz/);
 });
 test("promotions library JavaScript passes Node syntax validation",()=>{
