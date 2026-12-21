@@ -280,7 +280,7 @@
     const probRow = (name, c, v, pick) => '<div class="prob-row' + (pick ? " pick" : "") + '">' + flag(c, name) + '<b>' + esc(name) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%"></i></div></div>';
     const books = t.mo?.books || [];
     const v = $("#detail-view");
-    v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Tips</button>'
+    v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Wstecz</button>'
       + '<div class="d-head"><div class="d-head-info"><div class="d-tour">' + esc(t.tour) + '</div><h1 class="d-title">' + esc(t.title) + '</h1><div class="d-sub">' + esc(t.a + " – " + t.b) + '</div>' + (t.start ? '<div class="d-date">' + esc(fmtFull(t.start)) + '</div>' : '') + '</div>'
       + '<div class="d-votes">' + voteButtons(t) + '</div></div>'
       + '<div class="d-grid"><div class="d-main"><article class="panel hero"><div class="hero-left">'
