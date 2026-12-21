@@ -129,7 +129,6 @@
    </div>
    <div class="set">
     <div><h4>Pseudonim</h4><p id="set-nick">—</p></div>
-    <button type="button" id="set-nick-btn">Zmień</button>
    </div>
    <div class="set">
     <div><h4>Adres e-mail</h4><p id="set-email">—</p></div>
@@ -191,18 +190,18 @@
 <div class="modal" id="nick-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="nick-title">
  <div class="dialog nick-card">
   <h2 id="nick-title">Wybierz pseudonim</h2>
-  <p>Pseudonim zobaczą inni użytkownicy na czacie i w rankingu. Adres e-mail nigdy nie jest pokazywany.</p>
-  <form id="nick-form" autocomplete="off"><label>Pseudonim<input id="nick-input" type="text" minlength="3" maxlength="24" required autocomplete="nickname"></label><p class="nick-hint">3–24 znaki: litery, cyfry oraz _ . -</p><div class="nick-actions"><button type="button" id="nick-cancel" class="ghost" hidden>Anuluj</button><button type="submit" id="nick-save" class="primary">Zapisz</button></div></form>
+  <p>Pseudonim zobaczą inni użytkownicy na czacie i w rankingu. <b>Ustawiasz go raz — nie można go później zmienić.</b> Adres e-mail nigdy nie jest pokazywany.</p>
+  <form id="nick-form" autocomplete="off"><label>Pseudonim<input id="nick-input" type="text" minlength="3" maxlength="24" required autocomplete="nickname" pattern="[A-Za-z0-9]{3,24}" title="3–24 znaki: tylko litery A–Z i cyfry"></label><p class="nick-hint">3–24 znaki: tylko litery A–Z i cyfry — bez polskich znaków, spacji, kropek, przecinków, - i _.</p><div class="nick-actions"><button type="button" id="nick-cancel" class="ghost" hidden>Anuluj</button><button type="submit" id="nick-save" class="primary">Zapisz</button></div></form>
   <p id="nick-msg" role="status"></p>
  </div>
 </div>
-<div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Pseudonim<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname" pattern="[A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż_.\-]{3,24}" title="3–24 znaki: litery, cyfry oraz _ . -"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
+<div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Pseudonim<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname" pattern="[A-Za-z0-9]{3,24}" title="3–24 znaki: tylko litery A–Z i cyfry"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="../src/auth.js?v=20261221-01"></script>
+<script src="../src/auth.js?v=20261221-02"></script>
 <script src="../src/vendor/qrcode.min.js"></script>
 <script src="../src/alerts.js?v=20261221-01"></script>
 <script src="../src/strategies-library.js?v=20261221-01"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
- <script src="../src/platform-v3.js?v=20261221-11"></script>
+ <script src="../src/platform-v3.js?v=20261221-12"></script>
 <script src="../src/admin-console.js?v=20261221-01"></script>
 </body></html>

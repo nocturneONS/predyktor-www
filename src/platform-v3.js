@@ -789,23 +789,23 @@
   }
 
   // ---------- pseudonim ----------
-  const NICK = /^[A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż_.-]{3,24}$/;
+  const NICK = /^[A-Za-z0-9]{3,24}$/;
+  // Pseudonim ustawia się raz (21.12.2026) — okno tylko dla kont, które go jeszcze nie mają.
   function nicknameCheck() { if (state.session && state.profile && !state.profile.display_name) openNickname(true); }
   function openNickname(required) {
     const d = $("#nick-dialog"); if (!d) return;
     d.dataset.required = String(!!required);
     $("#nick-cancel").hidden = !!required;
-    $("#nick-title").textContent = required ? "Wybierz pseudonim" : "Zmień pseudonim";
+    $("#nick-title").textContent = "Wybierz pseudonim";
     $("#nick-input").value = state.profile?.display_name || "";
     $("#nick-msg").textContent = "";
     d.hidden = false; setTimeout(() => $("#nick-input")?.focus(), 30);
   }
   $("#nick-cancel")?.addEventListener("click", () => { if ($("#nick-dialog").dataset.required !== "true") $("#nick-dialog").hidden = true; });
-  $("#set-nick-btn")?.addEventListener("click", () => openNickname(false));
   $("#nick-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("#nick-input").value.trim(), msg = $("#nick-msg"), btn = $("#nick-save");
-    if (!NICK.test(name)) { msg.textContent = "3–24 znaki: litery, cyfry oraz _ . -"; msg.dataset.error = "true"; return; }
+    if (!NICK.test(name)) { msg.textContent = "3–24 znaki, tylko litery A–Z i cyfry — bez polskich znaków, spacji i symboli."; msg.dataset.error = "true"; return; }
     btn.disabled = true; msg.textContent = "Zapisywanie…"; msg.dataset.error = "false";
     try {
       const d = await request("/me", { method: "PATCH", body: { display_name: name } });
@@ -815,7 +815,7 @@
       if (chat.ws) { chatDisconnect(); chatConnect(); }
     } catch (err) {
       msg.dataset.error = "true";
-      msg.textContent = err.code === "nickname_taken" ? "Ten pseudonim jest już zajęty. Wybierz inny." : err.code === "invalid_nickname" ? "3–24 znaki: litery, cyfry oraz _ . -" : "Nie udało się zapisać. Spróbuj ponownie.";
+      msg.textContent = err.code === "nickname_taken" ? "Ten pseudonim jest już zajęty. Wybierz inny." : err.code === "nickname_locked" ? "Pseudonimu nie można zmienić." : err.code === "invalid_nickname" ? "3–24 znaki, tylko litery A–Z i cyfry." : "Nie udało się zapisać. Spróbuj ponownie.";
     } finally { btn.disabled = false; }
   });
 
