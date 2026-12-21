@@ -218,8 +218,7 @@
       if (wa != null && wb != null) {
         out += '<div class="h2h-score"><b>' + flag(t.ca, t.a) + esc(last(t.a)) + '</b><strong>' + esc(wa) + ' – ' + esc(wb) + '</strong><b>' + esc(last(t.b)) + flag(t.cb, t.b) + '</b></div>';
         const ms = Array.isArray(h.matches) ? h.matches.slice(0, 5) : [];
-        if (!ms.length) out += '<p class="h2h-note">' + (Number(wa) + Number(wb) === 0 ? "Pierwsze spotkanie tych zawodników w naszym archiwum." : "") + '</p>';
-        else out += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b>' + esc(m.winner || "") + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
+        if (ms.length) out += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b>' + esc(m.winner || "") + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
       } else out += '<p class="h2h-note">Brak danych H2H — zawodnik nie jest jeszcze połączony z archiwum.</p>';
     }
     const pa = st?.players?.a, pb = st?.players?.b;
@@ -235,7 +234,6 @@
       const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 5) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" title="' + esc((m.opponent || "") + " " + (m.score || "") + " · " + (m.tournament || "")) + '">' + (m.result === "W" ? "W" : "P") + '</i>').join("") + '</span>';
       rows.push(["Forma", form(pa), form(pb)]);
       out += '<table class="stats"><tbody>' + rows.map(([l, x, y], i) => '<tr><td>' + (i === rows.length - 1 ? x : esc(x)) + '</td><td>' + esc(l) + '</td><td>' + (i === rows.length - 1 ? y : esc(y)) + '</td></tr>').join("") + '</tbody></table>';
-      if (st.ranking_date) out += '<p class="h2h-note dim">Ranking z dnia ' + esc(fmtDay(st.ranking_date)) + '. Dane z archiwum meczów OwlTips.</p>';
     }
     return out;
   }
@@ -336,7 +334,7 @@
     const p = modelProbs(t);
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
     // Zawodnik w kółku jak avatar: flaga dopasowana do koła, bez flagi — inicjały.
-    const ava = (c, name) => { const f = flag(c, name); return f.includes("fi-neutral") ? '<span class="p-ava p-ini" aria-hidden="true">' + esc(String(name || "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => Array.from(w)[0].toUpperCase()).join("")) + '</span>' : '<span class="p-ava">' + f + '</span>'; };
+    const ava = (c, name) => { const f = flag(c, name); return '<span class="p-ava">' + (f.includes("fi-neutral") ? '<span class="fi fi-world" role="img" aria-label="Kraj nieznany"></span>' : f) + '</span>'; };
     const probRow = (name, c, v, pick, color) => '<div class="prob-row' + (pick ? " pick" : "") + '">' + ava(c, name) + '<b>' + esc(name) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%;background:' + color + '"></i></div></div>';
     const books = t.mo?.books || [];
     const v = $("#detail-view");
