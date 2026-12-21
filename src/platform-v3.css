@@ -792,3 +792,7 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .duel-side i.lo{background:#b6bcc6}
 :root[data-theme=dark] .duel-side i.hi{background:#f3f5f7}
 :root[data-theme=dark] .duel-side i.lo{background:#7b8794}
+
+/* Etykiety Ranking / Forma / Minuty na korcie jak tytuły „% wygranych gemów…” (podpis „Ostatnie 5 meczów” bez zmian) */
+.h2h-section .stats td:nth-child(2){font-size:12px;font-weight:600;color:var(--muted)}
+.h2h-section .stats td:nth-child(2) small{font-weight:400}
