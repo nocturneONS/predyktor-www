@@ -2,3 +2,6 @@
 /platforma /home/ 301
 /platforma/ /home/ 301
 /platforma/* /home/:splat 301
+/home/klasyczny /home/ 301
+/home/klasyczny/ /home/ 301
+/home/klasyczny/* /home/ 301

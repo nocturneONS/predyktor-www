@@ -48,7 +48,7 @@
     if (!s) throw Object.assign(new Error("Zaloguj się, aby ustawić alerty."), { code: "signin" });
     const r = await fetch(API + path, { ...options, cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + s.access_token, ...(options.body ? { "content-type": "application/json" } : {}) } });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(data?.error?.message || "Nie udało się wykonać operacji."), { code: data?.error?.code || String(r.status) });
+    if (!r.ok) throw Object.assign(new Error(data?.error?.message || data?.message || "Nie udało się wykonać operacji."), { code: (typeof data?.error === "string" ? data.error : data?.error?.code) || String(r.status) });
     return data;
   }
   function setStatus(html) { const el = $("#alerts-status"); if (el) el.innerHTML = html; }
@@ -97,6 +97,7 @@
     catch (e) {
       $("#alerts-form").hidden = true;
       if (e.code === "signin") setStatus('<p>Zaloguj się, aby ustawić alerty Telegram.</p>');
+      else if (e.code === "alerts_vip_only") setStatus("<p><b>Alerty Telegram są w planie VIP.</b> VIP daje też typy PREMIUM oraz kanał VIP na czacie i Discordzie.</p>");
       else if (e.code === "alerts_not_available") setStatus("<p><b>Alerty Telegram wkrótce.</b> Na razie są dostępne dla kont testowych. Damy znać, gdy włączymy je dla wszystkich.</p>");
       else setStatus("<p>" + esc(e.message) + "</p>");
     } finally { busy = false; }

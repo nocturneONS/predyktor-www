@@ -42,7 +42,8 @@ test("product navigation exposes only the approved, active tip categories",()=>{
 test("signup validates and reads the display name field",()=>{
  const auth=read("src/auth.js");
  assert.match(auth,/displayName=\$\("auth-display-name"\)\.value\.trim\(\)/);
- assert.match(auth,/displayName\.length<3/);
+ assert.match(auth,/NICK\.test\(displayName\)/);
+ assert.match(auth,/nickname-available\?name=/);
 });
 test("dashboard and auth JavaScript pass Node syntax validation",()=>{
  for(const file of ["src/dashboard-v2.js","src/auth.js"]){
@@ -109,12 +110,15 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
  assert.ok(html.indexOf('id="theme"')>html.indexOf('id="up-menu"'),"theme switch must live in the user menu");
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
- for(const nav of [">Home<",">Value Bets<",">Community<",">PRO<",">Tips<"]) assert.ok(html.includes(nav),"missing nav "+nav);
+ for(const nav of [">Home<",">Value Bets<",">Community<",">VIP<",">Tips<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
  assert.doesNotMatch(html,/<h[12][^>]*>\s*(?:Newsy|Community|Typy)\s*<\/h[12]>/,"section titles are intentionally omitted");
  const js=read("src/platform-v3.js");
  assert.match(js,/request\("\/tips\?limit=100"\)/);
- assert.match(js,/request\("\/history\?limit=60"\)/);
+ assert.doesNotMatch(js,/request\("\/history\?limit=60"\)/, "no anonymous data loads");
+ assert.match(js,/function lockScreen\(\)/);
+ assert.match(html,/<body class="locked">/);
+ assert.match(js,/wss:\/\/predyktor-chat\.psz3ola4\.workers\.dev\/ws/);
  assert.match(js,/market_odds/);
  assert.match(js,/predyktor:auth/);
  assert.doesNotMatch(js,/Math\.random/);
@@ -313,7 +317,8 @@ test("platforma v3: Home (newsy, Trending, Dropping odds) i Alerty Telegram w za
   assert.ok(html.includes('id="up-settings"') && html.includes('id="up-logout"'), "profile menu exposes only Settings and Logout");
   assert.match(html, /src\/alerts\.js/);
   assert.match(js, /request\("\/news\?limit=12"\)/);
-  assert.match(js, /snapshot\/dropping-odds/);
+  assert.match(js, /request\("\/dropping-odds"\)/);
+  assert.doesNotMatch(js, /snapshot\/dropping-odds/, "no anonymous public snapshot");
   assert.match(js, /sort\(\(a, b\) => b\.up - a\.up/);
   assert.match(js, /sort\(\(a, b\) => b\.pct - a\.pct\)/);
   assert.match(js, /owltips:alerts-open/);
