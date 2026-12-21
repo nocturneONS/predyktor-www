@@ -252,14 +252,15 @@
       + '<div class="d-head"><div><div class="d-tour">' + esc(t.tour) + '</div><h1 class="d-title">' + esc(t.title) + '</h1><div class="d-sub">' + esc(t.a + " – " + t.b) + (t.start ? ' · ' + esc(fmt(t.start)) : '') + '</div></div>'
       + '<div class="d-votes">' + voteButtons(t) + '</div></div>'
       + '<div class="d-grid"><div class="d-main"><article class="panel hero"><div class="hero-left">'
-      + '<section><h3>Predykcja modelu <small>' + (t.raw.model_prediction && !t.snap.model_probabilities ? esc(t.raw.model_prediction.family === "ml_v2" ? "model ML v2" : "model ML v1") + ' · szansa na wygraną' : 'szansa na wygraną') + '</small></h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA) + probRow(t.b, t.cb, p.b, pickB) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</section>'
+      + '<section class="prediction-section"><h3>Predykcja modelu <small>' + (t.raw.model_prediction && !t.snap.model_probabilities ? esc(t.raw.model_prediction.family === "ml_v2" ? "model ML v2" : "model ML v1") + ' · szansa na wygraną' : 'szansa na wygraną') + '</small></h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA) + probRow(t.b, t.cb, p.b, pickB) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</section>'
+      + '<section class="h2h-section"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</section>'
       + '</div><div class="hero-chart">'
       + (books.length ? '<div class="chart-head"><div class="legend" id="legend"></div><div class="dd"><button class="dd-btn" id="dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-list" id="dd-list" role="listbox" hidden>'
         + books.map((b) => '<button type="button" role="option" data-book="' + esc(b.provider) + '"><img class="logo" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '<small>' + odd(b.current) + '</small></button>').join("")
         + '</div></div></div><svg class="chart" id="chart" role="img" aria-label="Wykres ruchu kursów"></svg>'
         : '<div class="placeholder" style="margin:auto">' + (state.session ? "Dla tego typu nie ma kursów w bieżącym katalogu (mecz mógł się już odbyć)." : "Historia kursów jest dostępna po zalogowaniu.") + '</div>')
       + '</div></article>'
-      + '<article class="panel"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</article>'
+
       + '<article class="panel detail-analysis"><h3>Analiza</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '</article>'
       + signalsHtml(t)
       + '</div><aside class="d-side">'
