@@ -22,9 +22,40 @@
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
-  const fmtFull = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
-  const odd = (v) => { const n = Number(v); return Number.isFinite(n) && n > 1 ? n.toFixed(2) : "—"; };
+  const PREF_KEY = "owltips-ui-preferences";
+  const preferences = (() => {
+    const defaults = { language: "pl", oddsFormat: "dec", timeZone: "Europe/Warsaw" };
+    try {
+      const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+      return {
+        language: "pl",
+        oddsFormat: ["dec", "frac", "american"].includes(saved.oddsFormat) ? saved.oddsFormat : defaults.oddsFormat,
+        timeZone: ["Europe/Warsaw", "Europe/Paris", "UTC"].includes(saved.timeZone) ? saved.timeZone : defaults.timeZone,
+      };
+    } catch { return defaults; }
+  })();
+  const savePreferences = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(preferences)); } catch {} };
+  const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: preferences.timeZone, weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
+  const fmtFull = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: preferences.timeZone, weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fractionalOdds = (n) => {
+    const target = n - 1;
+    let bestN = 1, bestD = 1, bestError = Infinity;
+    for (let d = 1; d <= 100; d++) {
+      const numerator = Math.max(1, Math.round(target * d));
+      const error = Math.abs(target - numerator / d);
+      if (error < bestError) { bestN = numerator; bestD = d; bestError = error; }
+    }
+    const divisor = gcd(bestN, bestD) || 1;
+    return (bestN / divisor) + "/" + (bestD / divisor);
+  };
+  const odd = (v) => {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n <= 1) return "—";
+    if (preferences.oddsFormat === "frac") return fractionalOdds(n);
+    if (preferences.oddsFormat === "american") return n >= 2 ? "+" + Math.round((n - 1) * 100) : "−" + Math.round(100 / (n - 1));
+    return n.toFixed(2);
+  };
   // Linia rynku: baza zwraca np. "22.5000" — pokazujemy "22,5" (bez zer na końcu, przecinek dziesiętny).
   const fmtLine = (v) => { if (v == null || v === "") return ""; const n = Number(v); return Number.isFinite(n) ? String(n).replace(".", ",") : String(v); };
   const last = (name) => String(name || "").trim().split(/\s+/).pop();
@@ -393,13 +424,6 @@
       .catch(() => { home.drops = []; }).finally(drawDropping);
   }
 
-  // ---------- Alerty Telegram (okienko z menu użytkownika) ----------
-  const alertsModal = $("#alerts-modal");
-  function openAlerts() { if (!alertsModal) return; alertsModal.hidden = false; $("#alerts-close")?.focus(); window.dispatchEvent(new Event("owltips:alerts-open")); }
-  function closeAlerts() { if (!alertsModal || alertsModal.hidden) return; alertsModal.hidden = true; window.dispatchEvent(new Event("owltips:alerts-close")); }
-  $("#alerts-close")?.addEventListener("click", closeAlerts);
-  alertsModal?.addEventListener("click", (e) => { if (e.target === alertsModal) closeAlerts(); });
-
   // ---------- biblioteka strategii bukmacherskich ----------
   const strategyLibrary = window.OWLTIPS_STRATEGIES || { items: [], disclaimer: "" };
   const strategyItems = Array.isArray(strategyLibrary.items) ? strategyLibrary.items : [];
@@ -560,20 +584,103 @@
   function closeMenu() { side?.classList.remove("open"); document.querySelector(".scrim")?.remove(); }
   $("#menu-open")?.addEventListener("click", () => { side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); });
 
-  // ---------- panel użytkownika ----------
+  // ---------- menu profilu i trzy zakładki ustawień ----------
   const upMenu = $("#up-menu"), upToggle = $("#up-toggle"), modal = $("#settings");
-  const setMenu = (open) => { if (!upMenu) return; upMenu.hidden = !open; upToggle.setAttribute("aria-expanded", String(open)); };
+  const setMenu = (open) => { if (!upMenu) return; upMenu.hidden = !open; upToggle?.setAttribute("aria-expanded", String(open)); };
+  let activeSettingsTab = "profile";
+  function setSettingsTab(name, focus = false) {
+    const allowed = ["profile", "config", "notifications"];
+    if (!allowed.includes(name)) name = "profile";
+    const previous = activeSettingsTab;
+    activeSettingsTab = name;
+    document.querySelectorAll("[data-settings-tab]").forEach((tab) => {
+      const selected = tab.dataset.settingsTab === name;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      if (selected && focus) tab.focus();
+    });
+    document.querySelectorAll(".settings-panel").forEach((panel) => { panel.hidden = panel.id !== "settings-panel-" + name; });
+    if (previous === "notifications" && name !== "notifications") window.dispatchEvent(new Event("owltips:alerts-close"));
+    if (name === "notifications") window.dispatchEvent(new Event("owltips:alerts-open"));
+  }
+  function openSettings(tab = "profile") {
+    setMenu(false);
+    if (!modal) return;
+    modal.hidden = false;
+    setSettingsTab(tab);
+    $("#settings-tab-" + tab)?.focus();
+  }
+  function closeSettings() {
+    if (!modal || modal.hidden) return;
+    window.dispatchEvent(new Event("owltips:alerts-close"));
+    modal.hidden = true;
+    upToggle?.focus();
+  }
   upToggle?.addEventListener("click", () => setMenu(upMenu.hidden));
   document.addEventListener("click", (e) => { if (upMenu && !upMenu.hidden && !e.target.closest("#userpanel")) setMenu(false); });
-  $("#up-settings")?.addEventListener("click", () => { setMenu(false); modal.hidden = false; $("#settings-close").focus(); });
-  $("#settings-close")?.addEventListener("click", () => { modal.hidden = true; upToggle?.focus(); });
-  modal?.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (modal) modal.hidden = true; closeAlerts(); setMenu(false); closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
+  $("#up-settings")?.addEventListener("click", () => openSettings("profile"));
+  $("#settings-close")?.addEventListener("click", closeSettings);
+  modal?.addEventListener("click", (e) => { if (e.target === modal) closeSettings(); });
+  document.querySelectorAll("[data-settings-tab]").forEach((tab) => {
+    tab.addEventListener("click", () => setSettingsTab(tab.dataset.settingsTab));
+    tab.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      e.preventDefault();
+      const tabs = [...document.querySelectorAll("[data-settings-tab]")];
+      const index = tabs.indexOf(tab);
+      const next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (index + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      setSettingsTab(tabs[next].dataset.settingsTab, true);
+    });
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSettings(); setMenu(false); closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
   const guestBtns = document.querySelectorAll("#up-guest .up-btn");
   guestBtns[0]?.addEventListener("click", openLogin);
   guestBtns[1]?.addEventListener("click", () => { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="signup"]')?.click(); });
-  $("#up-logout")?.addEventListener("click", () => { setMenu(false); closeAlerts(); $("#auth-signout")?.click(); });
-  $("#up-alerts")?.addEventListener("click", () => { setMenu(false); openAlerts(); });
+  $("#up-logout")?.addEventListener("click", () => { setMenu(false); closeSettings(); $("#auth-signout")?.click(); });
+
+  const setPasswordStatus = (message, error = false) => {
+    const el = $("#set-password-status");
+    if (el) { el.textContent = message || ""; el.dataset.error = String(error); }
+  };
+  $("#set-password-btn")?.addEventListener("click", async (e) => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    setPasswordStatus("");
+    try {
+      await window.PredyktorAuth?.requestPasswordReset?.();
+      setPasswordStatus("Wysłaliśmy link do ustawienia nowego hasła na adres e-mail przypisany do konta.");
+    } catch (error) {
+      setPasswordStatus(error?.message || "Nie udało się wysłać linku. Spróbuj ponownie.", true);
+    } finally { button.disabled = false; }
+  });
+
+  function applyAvatar(containerId, initialId, imageId, nick, url) {
+    const initial = $("#" + initialId), image = $("#" + imageId);
+    if (initial) initial.textContent = String(nick || "K").slice(0, 1).toUpperCase();
+    let safeUrl = "";
+    try {
+      const parsed = new URL(String(url || ""), location.href);
+      if (["https:", "http:"].includes(parsed.protocol)) safeUrl = parsed.href;
+    } catch {}
+    if (image) { image.hidden = !safeUrl; if (safeUrl) image.src = safeUrl; else image.removeAttribute("src"); }
+    if (initial) initial.hidden = !!safeUrl;
+  }
+  function renderSettingsPreferences() {
+    if ($("#up-lang")) $("#up-lang").value = preferences.language;
+    if ($("#up-odds")) $("#up-odds").value = preferences.oddsFormat;
+    if ($("#up-tz")) $("#up-tz").value = preferences.timeZone;
+  }
+  $("#up-lang")?.addEventListener("change", (e) => { preferences.language = e.target.value === "pl" ? "pl" : "pl"; savePreferences(); });
+  $("#up-odds")?.addEventListener("change", (e) => {
+    preferences.oddsFormat = ["dec", "frac", "american"].includes(e.target.value) ? e.target.value : "dec";
+    savePreferences(); render(); route();
+  });
+  $("#up-tz")?.addEventListener("change", (e) => {
+    preferences.timeZone = ["Europe/Warsaw", "Europe/Paris", "UTC"].includes(e.target.value) ? e.target.value : "Europe/Warsaw";
+    savePreferences(); render(); route();
+  });
+  renderSettingsPreferences();
+
   const PLAN = { free: "FREE", premium: "PRO", pro: "PRO", admin: "ADMIN" };
   function renderUser() {
     const logged = !!state.session;
@@ -583,9 +690,11 @@
     const p = state.profile || {};
     const nick = p.display_name || state.session.user?.email?.split("@")[0] || "Konto";
     const plan = p.role === "admin" ? "admin" : (p.plan === "premium" || p.plan === "pro" ? "pro" : "free");
+    const avatarUrl = p.avatar_url || p.avatar || p.photo_url || state.session.user?.user_metadata?.avatar_url || "";
     $("#up-nick").textContent = nick;
-    $("#up-avatar").textContent = nick.slice(0, 1).toUpperCase();
-    const sa = $("#set-avatar"); if (sa) sa.textContent = nick.slice(0, 1).toUpperCase();
+    applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avatarUrl);
+    applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avatarUrl);
+    const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     const b = $("#up-plan"); b.textContent = PLAN[plan]; b.className = "badge " + plan;
     $("#set-plan").textContent = plan === "pro" ? "Twój plan: PRO." : plan === "admin" ? "Twój plan: Admin. Płatne plany PRO uruchomimy po testach serwisu." : "Twój plan: Free. Płatne plany PRO uruchomimy po testach serwisu.";
   }
