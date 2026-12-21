@@ -139,7 +139,7 @@
     };
   }
   async function load() {
-    if (!state.session) return; // 21.12.2026: bez logowania nie pobieramy żadnych danych
+    // 22.12.2026: platforma znów widoczna bez logowania — gość dostaje zakres konta free.
     if (state.loading) return; state.loading = true;
     status("Ładowanie typów…");
     try {
@@ -363,7 +363,7 @@
 
   // ---------- ranking ----------
   async function loadRanking() {
-    const box = $("#ranking"); if (!box || !state.session) return;
+    const box = $("#ranking"); if (!box) return;
     const key = state.period + "|" + (state.session ? state.session.user?.id : "");
     if (state.rankingFor === key && state.ranking) return drawRanking();
     box.innerHTML = '<div class="placeholder">Ładowanie rankingu…</div>';
@@ -535,7 +535,6 @@
     const note = $("#drop-note"); if (note) note.textContent = home.dropMeta?.limit != null && home.dropMeta?.total_count > home.dropMeta.limit ? "Free: " + home.dropMeta.limit + " z " + home.dropMeta.total_count : "";
   }
   async function renderHome() {
-    if (!state.session) return;
     drawTrending(); drawNews(); drawDropping();
     if (Date.now() - home.loadedAt < 60000 && home.news !== null) return;
     home.loadedAt = Date.now();
@@ -664,7 +663,6 @@
     window.scrollTo(0, 0);
   }
   function route() {
-    if (!state.session) { if (state.profileLoaded) lockScreen(); return; }
     const promotionMatch = location.hash.match(/^#promocja-([a-z0-9-]+)$/i);
     if (promotionMatch) {
       const item = promotionItems.find((p) => p.id === promotionMatch[1]);
@@ -824,8 +822,7 @@
   }
 
 
-  // ---------- dostęp tylko po zalogowaniu (21.12.2026) ----------
-  // Bez sesji: strona rozmyta, niezamykalne okno logowania/rejestracji, żadnych zapytań o dane.
+  // ---------- dostęp (22.12.2026: wszystko widoczne bez logowania; lockScreen nieużywany) ----------
   function lockScreen() {
     document.body.classList.add("locked");
     if (window.PredyktorAuth) window.PredyktorAuth.locked = true;
@@ -914,12 +911,18 @@
     }).join("");
     if (atBottom || chat.justLoaded) { box.scrollTop = box.scrollHeight; chat.justLoaded = false; }
   }
+  // Gość: pole wiadomości zastąpione zaproszeniem do logowania (czytanie działa).
+  function chatGuestUi() {
+    const g = !state.session, input = $("#chat-input");
+    if (input) { input.readOnly = g; input.placeholder = g ? "Zaloguj się, aby pisać" : "Napisz wiadomość…"; }
+    $("#chat-form")?.classList.toggle("guest", g);
+  }
   function chatDisconnect() {
     chat.intended = false; clearTimeout(chat.timer);
     if (chat.ws) { try { chat.ws.onclose = null; chat.ws.close(1000); } catch {} chat.ws = null; }
   }
   function chatConnect() {
-    if (!state.session) return;
+    if (!state.session && chat.chan === "vip") chat.chan = "general";
     chatTabs();
     if (chat.ws && chat.ws.readyState <= 1 && chat.ws.channel === chat.chan) return;
     chatDisconnect(); chat.msgs = []; chatRender();
@@ -929,12 +932,12 @@
     ws.channel = chat.chan; chat.ws = ws;
     ws.onopen = async () => {
       let token = null; try { token = (await window.PredyktorAuth?.getSession?.())?.access_token; } catch {}
-      if (!token) { chatNote(CHAT_ERR.unauthorized, true); ws.close(); return; }
-      ws.send(JSON.stringify({ type: "auth", token }));
+      // Gość czyta kanał Ogólny; do pisania potrzebne logowanie.
+      ws.send(JSON.stringify(token ? { type: "auth", token } : { type: "guest" }));
     };
     ws.onmessage = (ev) => {
       let d; try { d = JSON.parse(ev.data); } catch { return; }
-      if (d.type === "ready") { chat.retry = 0; chat.me = d.nick; chat.admin = !!d.admin; chat.msgs = d.messages || []; chat.justLoaded = true; chatBanned(d.banned_until); if (!d.banned_until) chatNote(d.need_nickname ? CHAT_ERR.need_nickname : ""); chatRender(); }
+      if (d.type === "ready") { chat.guest = !!d.guest; chatGuestUi(); chat.retry = 0; chat.me = d.nick; chat.admin = !!d.admin; chat.msgs = d.messages || []; chat.justLoaded = true; chatBanned(d.banned_until); if (!d.banned_until) chatNote(d.need_nickname ? CHAT_ERR.need_nickname : ""); chatRender(); }
       else if (d.type === "banned") chatBanned(d.until);
       else if (d.type === "ban_ok") { $("#ban-dialog").hidden = true; chatNote("Zablokowano pisanie: " + d.nick + " na " + d.hours + " godz. (do " + banTime(d.until) + ")."); }
       else if (d.type === "msg") { chat.msgs.push(d.message); chat.msgs = chat.msgs.slice(-20); chatRender(); }
@@ -946,7 +949,7 @@
       if (chat.ws !== ws) return; chat.ws = null;
       if (ev.code === 4001) { chatNote(CHAT_ERR.unauthorized, true); return; }
       if (ev.code === 4003) { chatNote(CHAT_ERR.vip_only, true); return; }
-      if (!chat.intended || !state.session) return;
+      if (!chat.intended) return;
       const wait = Math.min(30000, 1000 * 2 ** chat.retry++);
       chatNote("Połączenie przerwane — ponawiam…");
       chat.timer = setTimeout(() => { if (location.hash === "#community") chatConnect(); }, wait);
@@ -976,12 +979,14 @@
   })();
   $("#chat-rules-btn")?.addEventListener("click", () => { $("#chat-rules").hidden = false; setTimeout(() => $("#chat-rules-close")?.focus(), 30); });
   $("#chat-rules-close")?.addEventListener("click", () => { $("#chat-rules").hidden = true; });
+  $("#chat-input")?.addEventListener("focus", () => { if (!state.session) openLogin(); });
   $("#chat-input")?.addEventListener("input", (e) => { const n = Array.from(e.target.value).length; const c = $("#chat-count"); if (c) { c.textContent = n + "/100"; c.dataset.over = String(n > 100); } });
   $("#chat-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const input = $("#chat-input"), text = input.value.trim();
     if (!text) return;
     if (Array.from(text).length > 100) { chatNote(CHAT_ERR.too_long, true); return; }
+    if (!state.session) { openLogin(); return; }
     const blocked = chatBlocked(text);
     if (blocked) { chatNote(CHAT_ERR[blocked], true); return; }
     if (!state.profile?.display_name) { openNickname(true); return; }
@@ -993,7 +998,7 @@
   function chatBanned(until) {
     const active = until && Date.parse(until) > Date.now();
     const input = $("#chat-input"), btn = $("#chat-form button");
-    if (input) { input.disabled = !!active; input.placeholder = active ? "Blokada pisania do " + banTime(until) : "Napisz wiadomość…"; }
+    if (input) { input.disabled = !!active; input.placeholder = active ? "Blokada pisania do " + banTime(until) : !state.session ? "Zaloguj się, aby pisać" : "Napisz wiadomość…"; }
     if (btn) btn.disabled = !!active;
     if (active) { chatNote("Masz blokadę pisania na czacie do " + banTime(until) + ".", true); clearTimeout(chat.banTimer); chat.banTimer = setTimeout(() => chatBanned(null), Math.min(2 ** 31 - 1, Date.parse(until) - Date.now() + 1000)); }
     else if (input && input.disabled === false && $("#chat-status")?.textContent.startsWith("Masz blokadę")) chatNote("");
@@ -1026,8 +1031,8 @@
     try { state.profile = state.session ? await window.PredyktorAuth?.getProfile?.() || null : null; } catch { state.profile = null; }
     renderUser();
     state.profileLoaded = true;
-    if (!state.session) { lockScreen(); chatDisconnect(); return; }
     unlockScreen();
+    if (!state.session) { if (chat.ws) { chatDisconnect(); if (location.hash === "#community") chatConnect(); } return; }
     nicknameCheck();
     if (/^#admin/.test(location.hash)) route();
   }

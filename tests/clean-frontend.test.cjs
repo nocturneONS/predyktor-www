@@ -116,8 +116,9 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  const js=read("src/platform-v3.js");
  assert.match(js,/request\("\/tips\?limit=100"\)/);
  assert.doesNotMatch(js,/request\("\/history\?limit=60"\)/, "no anonymous data loads");
- assert.match(js,/function lockScreen\(\)/);
- assert.match(html,/<body class="locked">/);
+ // 22.12.2026: platforma widoczna bez logowania; gość czyta czat Ogólny.
+ assert.doesNotMatch(html,/<body class="locked">/);
+ assert.match(js,/type: "guest"/);
  assert.match(js,/wss:\/\/predyktor-chat\.psz3ola4\.workers\.dev\/ws/);
  assert.match(js,/market_odds/);
  assert.match(js,/predyktor:auth/);
