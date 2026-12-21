@@ -259,15 +259,15 @@
         + '</div></div></div><svg class="chart" id="chart" role="img" aria-label="Wykres ruchu kursów"></svg>'
         : '<div class="placeholder" style="margin:auto">' + (state.session ? "Dla tego typu nie ma kursów w bieżącym katalogu (mecz mógł się już odbyć)." : "Historia kursów jest dostępna po zalogowaniu.") + '</div>')
       + '</div></article>'
+      + '<article class="panel"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</article>'
+      + '<article class="panel detail-analysis"><h3>Analiza</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '</article>'
       + signalsHtml(t)
       + '</div><aside class="d-side">'
-      + '<article class="panel"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</article>'
       + '<article class="panel"><h3>Porównanie kursów</h3>'
       + (books.length ? '<table class="cmp"><thead><tr><th>Zmiana</th><th>Kurs</th><th>Bukmacher</th></tr></thead><tbody>'
         + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="Otwarcie ' + odd(b.open) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td>' + odd(b.current) + '</td><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
         + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>')
-      + '</article></aside></div>'
-      + '<article class="panel detail-analysis"><h3>Analiza</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '</article>';
+      + '</article></aside></div>';
     showView("detail");
     if (books.length) {
       drawChart();
