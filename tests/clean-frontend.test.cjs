@@ -170,7 +170,10 @@ test("OwlTips strategy library contains 13 complete articles and navigable detai
  assert.ok(html.includes('id="strategies-view"'));
  assert.ok(html.includes('src/strategies-library.js'));
  assert.ok(js.includes("window.OWLTIPS_STRATEGIES"));
- assert.ok(js.includes('location.hash = "strategia-" + card.dataset.strategyId'));
+ assert.ok(js.includes('card.dataset.libraryRoute.startsWith("strategia-")'));
+ assert.ok(js.includes('location.hash = card.dataset.libraryRoute'));
+ assert.ok(js.includes('class="library-card-title"'));
+ assert.doesNotMatch(js,/strategy-number|strategy-card-type|Czytaj poradnik/);
  assert.ok(js.includes("data-strategy-back"));
  assert.equal((library.match(/id:"/g)||[]).length,13);
  for(const title of ["Arbitraż bukmacherski","Martingale","System Masaniello","Kryterium Kelly’ego","Value Betting","Zarządzanie bankrollem","Dutching","System D’Alemberta","System Fibonacciego","Hedging","Oscar’s Grind","Zakłady na gole w końcówce","Zakłady na underdogów"]) assert.ok(library.includes(title),"missing strategy "+title);
@@ -179,6 +182,35 @@ test("OwlTips strategy library contains 13 complete articles and navigable detai
  assert.ok(library.includes("favourite–longshot bias"));
  assert.ok(css.includes(".strategy-grid{display:grid"));
  assert.ok(css.includes(".strategy-table-wrap"));
+});
+test("OwlTips promotions library contains seven detailed operator profiles and image cards",()=>{
+ const html=read("platforma/index.html");
+ const js=read("src/platform-v3.js");
+ const library=read("src/promotions-library.js");
+ const css=read("src/platform-v3.css");
+ assert.ok(html.includes('href="#promocje" data-nav="promocje"'));
+ assert.ok(html.includes('id="promotions-view"'));
+ assert.ok(html.includes('src/promotions-library.js'));
+ assert.ok(html.indexOf("promotions-library.js") < html.indexOf("platform-v3.js"));
+ assert.ok(js.includes("window.OWLTIPS_PROMOTIONS"));
+ assert.ok(js.includes('location.hash = card.dataset.libraryRoute'));
+ assert.ok(js.includes('location.hash === "#promocje"'));
+ assert.ok(js.includes("function renderPromotionDetail"));
+ assert.equal((library.match(/"id":"[^"]+"/g)||[]).length,7);
+ for(const title of ["Superbet","Fortuna","STS","Betclic","LVBET","BETFAN","Fuksiarz"]) assert.ok(library.includes('"title":"'+title+'"'),"missing operator "+title);
+ assert.ok(library.includes("4x, 3x i 2x"));
+ assert.ok(library.includes("jednokrotnego obrotu kuponem AKO"));
+ assert.ok(library.includes("konsekwencjami prawnymi"));
+ assert.ok(library.includes("ryzykiem utraty pieniędzy"));
+ assert.ok(library.includes("18+"));
+ assert.ok(js.includes('class="library-card-title"'));
+ assert.ok(css.includes(".library-grid{display:grid"));
+ assert.ok(css.includes(".promotion-notices"));
+ assert.doesNotMatch(js,/Czytaj promocję|Przejdź do bukmachera|Skorzystaj teraz/);
+});
+test("promotions library JavaScript passes Node syntax validation",()=>{
+ const result=spawnSync(process.execPath,["--check",path.join(root,"src/promotions-library.js")],{encoding:"utf8"});
+ assert.equal(result.status,0,result.stderr);
 });
 test("strategy library JavaScript passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"src/strategies-library.js")],{encoding:"utf8"});
