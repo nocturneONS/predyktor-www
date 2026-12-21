@@ -134,7 +134,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(mainDetail.indexOf('<h3>Predykcja modelu') < mainDetail.indexOf('<h3>H2H i statystyki'));
  assert.ok(mainDetail.indexOf('<h3>H2H i statystyki') < mainDetail.indexOf('<h3>Analiza'));
  assert.ok(mainDetail.indexOf('<h3>Analiza') < mainDetail.indexOf('<h3>Porównanie kursów'));
- assert.ok(mainDetail.includes('class="detail-analysis"'));
+ assert.ok(mainDetail.includes('class="panel detail-analysis"'));
 
  const css=read("src/platform-v3.css");
  assert.ok(js.includes("<h3>Porównanie kursów</h3>"));
