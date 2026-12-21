@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261221-41">
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261222-01">
 </head><body class="locked">
 <div class="topbar">
  <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--brand)"/><circle cx="14.5" cy="18" r="6" fill="#fff"/><circle cx="25.5" cy="18" r="6" fill="#fff"/><circle cx="15.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><circle cx="24.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><path d="M17.5 26l2.5 3 2.5-3z" fill="var(--brand-ink)"/><path d="M8 11l5 3M32 11l-5 3" stroke="var(--brand-ink)" stroke-width="2.4" stroke-linecap="round"/></svg><b>OwlTips</b></a>
@@ -106,7 +106,7 @@
     <div class="chat-head"><div class="chat-tabs" id="chat-tabs" role="tablist" aria-label="Kanały czatu"><button type="button" role="tab" data-chan="general" aria-selected="true">Ogólny</button><button type="button" role="tab" data-chan="vip" aria-selected="false">VIP</button></div><span class="online" id="chat-online"><i></i><span>—</span></span></div>
     <div class="msgs" id="chat-msgs" aria-live="polite"><div class="placeholder">Łączenie z czatem…</div></div>
     <p class="chat-status" id="chat-status" role="status"></p>
-    <form class="chat-form" id="chat-form" autocomplete="off"><div class="emoji-wrap"><button type="button" class="emoji-btn" id="emoji-btn" aria-label="Emotikony" aria-haspopup="true" aria-expanded="false" title="Emotikony"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg></button><div class="emoji-pop" id="emoji-pop" hidden role="dialog" aria-label="Wybierz emotikonę"></div></div><input id="chat-input" type="text" maxlength="100" placeholder="Napisz wiadomość…" aria-label="Wiadomość (maks. 100 znaków)"><button type="submit">Wyślij</button></form>
+    <form class="chat-form" id="chat-form" autocomplete="off"><div class="chat-field"><input id="chat-input" type="text" maxlength="100" placeholder="Napisz wiadomość…" aria-label="Wiadomość (maks. 100 znaków)"><div class="emoji-wrap"><button type="button" class="emoji-btn" id="emoji-btn" aria-label="Emotikony" aria-haspopup="true" aria-expanded="false" title="Emotikony"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg></button><div class="emoji-pop" id="emoji-pop" hidden role="dialog" aria-label="Wybierz emotikonę"></div></div></div><button type="submit">Wyślij</button></form>
     <div class="chat-note"><span id="chat-count">0/100</span> · <button type="button" class="link-btn" id="chat-rules-btn">Regulamin czatu</button></div>
    </aside></div>
   </section>
@@ -193,7 +193,8 @@
   <ol>
    <li>Czat jest dla zalogowanych użytkowników. Piszesz pod swoim pseudonimem, którego nie można zmienić.</li>
    <li>Szanuj innych: bez obrażania, gróźb, mowy nienawiści i treści dla dorosłych.</li>
-   <li>Bez spamu i reklam: nie publikuj linków afiliacyjnych, kodów promocyjnych ani zaproszeń do innych serwisów.</li>
+   <li>Bez spamu i reklam: linki, adresy stron i e-maile są automatycznie blokowane, podobnie jak kody promocyjne i zaproszenia do innych serwisów.</li>
+   <li>Formuły, kod i znaki &lt; &gt; { } ` \ są niedozwolone — czat przyjmuje zwykły tekst i emotikony.</li>
    <li>Nie podawaj danych osobowych — swoich ani cudzych.</li>
    <li>Wiadomość może mieć do 100 znaków; można wysłać jedną wiadomość na 3 sekundy, a tej samej treści nie powtarzaj w ciągu minuty.</li>
    <li>Widać tylko 20 ostatnich wiadomości w kanale. Starsze znikają od razu i nie są zapisywane.</li>
@@ -230,6 +231,6 @@
 <script src="../src/alerts.js?v=20261221-01"></script>
 <script src="../src/strategies-library.js?v=20261221-01"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
- <script src="../src/platform-v3.js?v=20261221-41"></script>
+ <script src="../src/platform-v3.js?v=20261222-01"></script>
 <script src="../src/admin-console.js?v=20261221-01"></script>
 </body></html>
