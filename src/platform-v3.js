@@ -238,7 +238,7 @@
       // Kolejność (21.12.2026): ranking, forma, gemy serwisowe % (archiwum / 5 ost.), gemy returnowe % (archiwum / 5 ost.), minuty 5 ost.
       const sa = pa?.stats || {}, sb = pb?.stats || {};
       // Forma: same kolorowe kwadraciki (zielony = wygrana, czerwony = porażka), do 10 ostatnich meczów; szczegóły w dymku.
-      const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 10) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" role="img" aria-label="' + (m.result === "W" ? "Wygrana" : "Porażka") + '" title="' + esc([m.opponent, m.score, m.date ? fmtDay(m.date) : ""].filter(Boolean).join(" · ")) + '"></i>').join("") + '</span>';
+      const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 10) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" role="img" aria-label="' + (m.result === "W" ? "Wygrana" : "Porażka") + '" title="' + esc([m.date ? fmtDay(m.date) : "", m.opponent, m.score].filter(Boolean).join("\n")) + '"></i>').join("") + '</span>';
       const p1 = (v) => v == null ? "—" : String(Math.round(Number(v) * 10) / 10).replace(".", ",") + "%";
       const mins = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
       // Kolejność (21.12.2026, 23:00): ranking, forma, minuty (ostatnie 5 meczów), % wygranych gemów serwisowych
