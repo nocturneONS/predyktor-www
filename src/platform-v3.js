@@ -150,9 +150,9 @@
 
   // ---------- lista ----------
   function bestHtml(t) {
-    if (!t.best) return '<div class="best"><small>kurs<br>niedostępny</small></div>';
+    if (!t.best) return '<div class="best"><small style="text-align:left">kurs<br>niedostępny</small></div>';
     const p = t.best.provider ? String(t.best.provider).toLowerCase() : "";
-    return '<div class="best" title="Najwyższy kurs u bukmacherów"><span class="odds">' + odd(t.best.odds) + '</span>' + (BOOK[p] ? '<img class="logo" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + "</div>";
+    return '<div class="best" title="Najwyższy kurs u bukmacherów">' + (BOOK[p] ? '<img class="logo" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';
   }
   function voteButtons(t) {
     const why = !t.open ? "Głosowanie zamknięte — mecz się rozpoczął" : !state.session ? "Zaloguj się, aby dać sowę" : "";
@@ -168,7 +168,7 @@
       + '<div class="card-top"><span class="disc">' + TENNIS + 'Tenis' + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span><span class="tour" title="' + esc(t.tour + (t.tcountry ? " · " + t.tcountry : "")) + '">' + t.tflag + esc(t.tour) + '</span></div>'
       + '<h2 class="title">' + esc(t.title) + '</h2>'
       + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div>'
-      + '<div class="card-foot"><div class="votes">' + voteButtons(t) + '</div>' + bestHtml(t) + '</div></article>';
+      + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
   }
   function render() {
     const grid = $("#grid"); if (!grid) return;
