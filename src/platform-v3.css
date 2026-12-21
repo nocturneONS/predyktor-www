@@ -741,5 +741,5 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .cmp-grid td:nth-child(3){text-align:right}
 .cmp-grid td:nth-child(3) .arr{justify-content:flex-end}
 .cmp-grid td:nth-child(1) .logo-wide{margin-left:0;margin-right:auto}
-.prediction-section .prob-row:nth-child(1) .bar i{background:#2563eb!important}
-.prediction-section .prob-row:nth-child(2) .bar i{background:#f97316!important}
+.prediction-section .prob-row .bar i{background:#2563eb!important}
+.prediction-section .prob-row.hi .bar i{background:#f97316!important}

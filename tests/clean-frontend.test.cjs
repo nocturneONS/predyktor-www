@@ -129,18 +129,18 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(js,/Users choice/);
  const detailMarkup=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('showView("detail")'));
  // 21.12.2026 22:51: H2H i statystyki (65%) obok Porównania kursów (35%); po prawej Predykcja modelu i pod nią Analiza.
- assert.ok(js.includes('<article class="panel cmp-panel"><h3>Porównanie kursów</h3>'));
- assert.ok(detailMarkup.indexOf("+ cmpTile") > detailMarkup.indexOf('<h3>H2H i statystyki</h3>'));
- assert.equal(detailMarkup.split("<h3>H2H i statystyki</h3>").length - 1,1);
+ assert.ok(js.includes('<article class="panel cmp-panel" aria-label="Porównanie kursów">'));
+ assert.ok(detailMarkup.indexOf("+ cmpTile") > detailMarkup.indexOf('H2H i statystyki'));
+ assert.equal(detailMarkup.split("H2H i statystyki").length - 1,1);
  assert.ok(!detailMarkup.includes('class="panel chart-panel"'), "chart tile removed");
  const side=detailMarkup.slice(detailMarkup.indexOf('<aside class="d-side">'));
- assert.ok(side.indexOf('<h3>Predykcja modelu</h3>') >= 0 && side.indexOf('<h3>H2H i statystyki</h3>') < 0);
+ assert.ok(side.indexOf('<h3>Predykcja modelu</h3>') >= 0 && side.indexOf('H2H i statystyki') < 0);
  assert.ok(side.indexOf('<h3>Analiza</h3>') > side.indexOf('<h3>Predykcja modelu</h3>'));
  assert.ok(!js.includes('<div class="d-head">'), "detail header removed");
  assert.ok(detailMarkup.includes('class="panel detail-analysis"'));
 
  const css=read("src/platform-v3.css");
- assert.ok(js.includes("<h3>Porównanie kursów</h3>"));
+ assert.ok(js.includes("Porównanie kursów"));
  assert.doesNotMatch(js,/teraz vs otwarcie/);
  assert.ok(css.includes(".cmp th{font-size:11px;font-weight:600;color:var(--dim);text-align:center;"));
  assert.doesNotMatch(js,/Głosowanie wkrótce/);
