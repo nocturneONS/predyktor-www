@@ -251,11 +251,12 @@
         const w = (v) => v == null ? 0 : Math.max(0, Math.min(100, v));
         const cA = fav === "a" ? "fav" : "dog", cB = fav === "b" ? "fav" : "dog";
         // „On fire”: wartość z ostatnich 5 meczów wyższa niż od 2020 — liczba w kolorze zawodnika i płomień.
-        const val = (txt, isHot, cls) => '<span class="duel-v' + (isHot ? " hot " + cls : "") + '">' + (isHot ? FLAME : "") + esc(txt) + '</span>';
+        // Płomień zawsze między liczbą a paskiem: lewa strona „76,5% 🔥 |pasek|”, prawa „|pasek| 🔥 69,8%”.
+        const val = (txt, isHot, cls, left) => '<span class="duel-v' + (isHot ? " hot " + cls : "") + '">' + (isHot && !left ? FLAME : "") + esc(txt) + (isHot && left ? FLAME : "") + '</span>';
         // Domyślnie neutralnie: wyższa wartość jaśniejsza, niższa ciemniejsza; kolor zawodnika tylko „on fire”.
         const tone = (me, other) => me == null ? "lo" : (other == null || me >= other ? "hi" : "lo");
         const bar = (isHot, cls, me, other) => isHot ? cls : tone(me, other);
-        return '<div class="duel-row">' + val(p1(x), hot?.a, cA) + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + bar(hot?.a, cA, nx, ny) + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + bar(hot?.b, cB, ny, nx) + '" style="width:' + w(ny) + '%"></i></span></span>' + val(p1(y), hot?.b, cB) + '<small class="duel-l">' + esc(label) + '</small></div>';
+        return '<div class="duel-row">' + val(p1(x), hot?.a, cA, true) + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + bar(hot?.a, cA, nx, ny) + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + bar(hot?.b, cB, ny, nx) + '" style="width:' + w(ny) + '%"></i></span></span>' + val(p1(y), hot?.b, cB, false) + '<small class="duel-l">' + esc(label) + '</small></div>';
       };
       const better = (s5, sAll) => s5 != null && sAll != null && Number(s5) > Number(sAll);
       const block = (title, keyAll, key5) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("od 2020", sa[keyAll], sb[keyAll]) + duel("Ostatnie 5 meczów", sa[key5], sb[key5], { a: better(sa[key5], sa[keyAll]), b: better(sb[key5], sb[keyAll]) }) + '</div>';
