@@ -1,0 +1,4 @@
+# Stary adres platformy -> /home (21.12.2026)
+/platforma /home/ 301
+/platforma/ /home/ 301
+/platforma/* /home/:splat 301

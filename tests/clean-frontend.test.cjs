@@ -14,8 +14,8 @@ test("marketing homepage is the public product entrypoint",()=>{
  assert.match(landing,/Społeczność/);
  assert.ok(landing.includes("platforma/?auth=signup"));
 });
-test("classic dashboard is preserved under /platforma/klasyczny",()=>{
- const html=read("platforma/klasyczny/index.html");
+test("classic dashboard is preserved under /home/klasyczny",()=>{
+ const html=read("home/klasyczny/index.html");
  for(const token of ['src/dashboard-v2.css','src/auth.js','src/dashboard-v2.js','id="tip-list"','id="tip-filters"','id="auth-dialog"','data-tip-filter="value"','data-tip-filter="dropping_odds"']) assert.ok(html.includes(token),"missing entrypoint token "+token);
  assert.doesNotMatch(html,/id="match-list"|id="right-coupon"|id="show-leaderboard"/);
 });
@@ -33,7 +33,7 @@ test("dashboard is driven by authenticated published tips, not the general fixtu
   assert.match(js,/request\("\/strategy-picks"\)/);
 });
 test("product navigation exposes only the approved, active tip categories",()=>{
- const html=read("platforma/klasyczny/index.html");
+ const html=read("home/klasyczny/index.html");
  // strategic_value stays hidden until its methodology is validated (OwlTips OT-03).
  for(const category of ["all","value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
  assert.doesNotMatch(html,/Ulubione|Ranking użytkowników|Wczoraj|Jutro/);
@@ -71,7 +71,7 @@ test("admin console is not a public page and mounts only for administrators",()=
  assert.equal(fs.existsSync(path.join(root,"admin.html")),false,"admin.html must not be published");
  const loader=read("src/admin-console.js");
  assert.match(loader,/profile\?\.role!=="admin"/);
- const platform=read("platforma/klasyczny/index.html");
+ const platform=read("home/klasyczny/index.html");
  assert.match(platform,/id="admin-console-button" type="button" hidden/);
  assert.ok(platform.includes("src/admin-console.js"));
 });
@@ -84,11 +84,11 @@ test("OwlTips OT-01: Premium data is not published as public files",()=>{
  assert.match(dashboard,/request\("\/strategy-picks"\)/);
 });
 test("OwlTips OT-03: inactive Strategic Value module is not in the navigation",()=>{
- const html=read("platforma/klasyczny/index.html");
+ const html=read("home/klasyczny/index.html");
  assert.doesNotMatch(html,/data-tip-filter="strategic_value"|Stats Bets/);
 });
 test("OwlTips OT-13: the statistics view shows the real tip history, no demo numbers",()=>{
- const html=read("platforma/klasyczny/index.html");
+ const html=read("home/klasyczny/index.html");
  assert.match(html,/id="history-summary"/);
  assert.match(html,/Historia typów/);
  assert.doesNotMatch(html,/248,39|65,6%|Daniel|Najlepsza seria|OSTATNIE OSIĄGNIĘCIA/i);
@@ -97,13 +97,13 @@ test("OwlTips OT-13: the statistics view shows the real tip history, no demo num
  assert.match(js,/\/history\?limit=/);
 });
 test("placeholder sections without content are not in the navigation",()=>{
- const html=read("platforma/klasyczny/index.html");
+ const html=read("home/klasyczny/index.html");
  assert.match(html,/aria-label="Społeczność" hidden/);
  assert.match(html,/aria-label="Rynek" hidden/);
 });
 
 test("platforma v3: approved layout, light theme by default, real data sources",()=>{
- const html=read("platforma/index.html");
+ const html=read("home/index.html");
  for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="trending"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','id="admin-view"','id="admin-subnav"','id="nav-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
  // 20.12: panel admina jako zakładka platformy; bez linku do wersji klasycznej; motyw w menu użytkownika
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
@@ -167,7 +167,7 @@ test("match detail: compact odds table, full date and right-aligned voting",()=>
  assert.ok(css.includes("#detail-view>.back{"));
 });
 test("OwlTips strategy library contains 13 complete articles and navigable detail routes",()=>{
- const html=read("platforma/index.html");
+ const html=read("home/index.html");
  const js=read("src/platform-v3.js");
  const library=read("src/strategies-library.js");
  const css=read("src/platform-v3.css");
@@ -189,7 +189,7 @@ test("OwlTips strategy library contains 13 complete articles and navigable detai
  assert.ok(css.includes(".strategy-table-wrap"));
 });
 test("OwlTips promotions library contains six detailed operator profiles and image cards",()=>{
- const html=read("platforma/index.html");
+ const html=read("home/index.html");
  const js=read("src/platform-v3.js");
  const library=read("src/promotions-library.js");
  const css=read("src/platform-v3.css");
@@ -229,7 +229,7 @@ test("strategy library JavaScript passes Node syntax validation",()=>{
  assert.equal(result.status,0,result.stderr);
 });
 test("profile menu: two actions, three settings tabs and social shortcuts under profile",()=>{
- const html=read("platforma/index.html");
+ const html=read("home/index.html");
  const js=read("src/platform-v3.js");
  const css=read("src/platform-v3.css");
  const auth=read("src/auth.js");
@@ -276,7 +276,7 @@ test("profile and alert scripts pass Node syntax validation",()=>{
  }
 });
 test("Tips list separates filter toolbar from results grid",()=>{
- const html=read("platforma/index.html");
+ const html=read("home/index.html");
  const css=read("src/platform-v3.css");
  const list=html.slice(html.indexOf('id="list-view"'),html.indexOf('id="detail-view"'));
  assert.ok(list.indexOf('class="tips-filter-section"') >= 0);
@@ -306,7 +306,7 @@ test("admin: silnik typów Market-First — propozycje, dodaj typ, progi", () =>
 });
 
 test("platforma v3: Home (newsy, Trending, Dropping odds) i Alerty Telegram w zakładce ustawień", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "platforma", "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "home", "index.html"), "utf8");
   const js = fs.readFileSync(path.join(__dirname, "..", "src", "platform-v3.js"), "utf8");
   for (const id of ["home-view", "news-hero", "news-rail", "news-prev", "news-next", "home-trending", "home-dropping", "settings-panel-notifications", "settings-tab-notifications", "alerts-view", "alerts-form"]) assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(!html.includes('id="alerts-modal"') && !html.includes('id="up-alerts"'), "alerts are no longer separate profile-menu items or modal");

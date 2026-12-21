@@ -6,10 +6,10 @@ name: PREDYKTOR frontend checks
 
 on:
   pull_request:
-    paths: ["index.html", "platforma/**", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
+    paths: ["index.html", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
   push:
     branches: [main]
-    paths: ["index.html", "platforma/**", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
+    paths: ["index.html", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
   workflow_dispatch:
 
 permissions:
@@ -43,8 +43,8 @@ jobs:
           import re
 
           index = Path("index.html").read_text()
-          dashboard_index = Path("platforma/klasyczny/index.html").read_text()
-          platform_v3 = Path("platforma/index.html").read_text()
+          dashboard_index = Path("home/klasyczny/index.html").read_text()
+          platform_v3 = Path("home/index.html").read_text()
           dashboard = Path("src/dashboard-v2.js").read_text()
           auth = Path("src/auth.js").read_text()
 
