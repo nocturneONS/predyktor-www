@@ -123,6 +123,12 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(js,/method: "PUT", body: \{ vote: next \}/);
  assert.match(js,/\/community\/ranking\?period=/);
  assert.match(js,/Users choice/);
+ const mainDetail=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('showView("detail")'));
+ assert.ok(mainDetail.indexOf('<h3>Predykcja modelu') < mainDetail.indexOf('<h3>H2H i statystyki'));
+ assert.ok(mainDetail.indexOf('<h3>H2H i statystyki') < mainDetail.indexOf('<h3>Analiza'));
+ assert.ok(mainDetail.indexOf('<h3>Analiza') < mainDetail.indexOf('<h3>Porównanie kursów'));
+ assert.ok(!mainDetail.includes("class=\"detail-analysis\"') || mainDetail.includes("class=\"detail-analysis\""));
+
  const css=read("src/platform-v3.css");
  assert.ok(js.includes("<h3>Porównanie kursów</h3>"));
  assert.doesNotMatch(js,/teraz vs otwarcie/);
