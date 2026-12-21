@@ -514,3 +514,28 @@ a.tile-row:hover{background:var(--hover)}
  .settings-panel .set>button{margin-left:auto}
  .side-socials{gap:8px}
 }
+
+/* ---------- Wyrównanie nagłówka typu i porównania kursów ---------- */
+#detail-view>.back{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:38px;padding:0 12px;margin:0 0 10px;
+ border:1px solid var(--line);border-radius:10px;
+ background:var(--card);color:var(--text);font-size:13px;font-weight:650;
+ box-shadow:var(--shadow);
+}
+#detail-view>.back:hover{background:var(--hover);border-color:var(--dim)}
+#detail-view>.back svg{flex:none}
+#detail-view>.d-head{width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;margin:0 0 16px}
+#detail-view .d-head-info{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:4px}
+#detail-view .d-tour{margin:0;min-width:0;line-height:1.35}
+#detail-view .d-title{width:100%;max-width:100%;margin:0;line-height:1.15;overflow-wrap:anywhere}
+#detail-view .d-sub,#detail-view .d-date{margin:0;max-width:100%;line-height:1.4}
+#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end;align-items:center;gap:8px}
+#detail-view .d-votes .vote{flex:none}
+#detail-view .cmp-odds{min-height:20px;align-items:center;line-height:1}
+#detail-view .cmp-arrow{display:inline-flex;align-items:center;justify-content:center;height:16px;line-height:1;transform:translateY(-1px);vertical-align:middle}
+@media(max-width:600px){
+ #detail-view>.back{margin-bottom:8px}
+ #detail-view>.d-head{gap:9px}
+ #detail-view .d-votes{align-self:stretch;justify-content:flex-end;width:100%}
+}
