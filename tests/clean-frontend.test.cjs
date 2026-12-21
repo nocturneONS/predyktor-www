@@ -144,6 +144,29 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(html.includes('id="ranking"') && html.includes('id="rank-tabs"'),"missing ranking container");
  assert.doesNotMatch(html,/Ranking ruszy razem/);
 });
+test("OwlTips strategy library contains 13 complete articles and navigable detail routes",()=>{
+ const html=read("platforma/index.html");
+ const js=read("src/platform-v3.js");
+ const library=read("src/strategies-library.js");
+ const css=read("src/platform-v3.css");
+ assert.ok(html.includes('href="#strategie" data-nav="strategie"'));
+ assert.ok(html.includes('id="strategies-view"'));
+ assert.ok(html.includes('src/strategies-library.js'));
+ assert.ok(js.includes("window.OWLTIPS_STRATEGIES"));
+ assert.ok(js.includes('location.hash = "strategia-" + card.dataset.strategyId'));
+ assert.ok(js.includes("data-strategy-back"));
+ assert.equal((library.match(/id:"/g)||[]).length,13);
+ for(const title of ["Arbitraż bukmacherski","Martingale","System Masaniello","Kryterium Kelly’ego","Value Betting","Zarządzanie bankrollem","Dutching","System D’Alemberta","System Fibonacciego","Hedging","Oscar’s Grind","Zakłady na gole w końcówce","Zakłady na underdogów"]) assert.ok(library.includes(title),"missing strategy "+title);
+ assert.ok(library.includes("Stawkaᵢ = S × (1/Oᵢ) ÷ Q"));
+ assert.ok(library.includes("Quarter Kelly"));
+ assert.ok(library.includes("favourite–longshot bias"));
+ assert.ok(css.includes(".strategy-grid{display:grid"));
+ assert.ok(css.includes(".strategy-table-wrap"));
+});
+test("strategy library JavaScript passes Node syntax validation",()=>{
+ const result=spawnSync(process.execPath,["--check",path.join(root,"src/strategies-library.js")],{encoding:"utf8"});
+ assert.equal(result.status,0,result.stderr);
+});
 test("platforma v3 JavaScript passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"src/platform-v3.js")],{encoding:"utf8"});
  assert.equal(result.status,0,result.stderr);
