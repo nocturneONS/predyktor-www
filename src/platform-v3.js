@@ -231,14 +231,21 @@
       const rank = (p) => p?.ranking?.rank != null ? "#" + p.ranking.rank + (p.ranking.points != null ? "" : "") : "—";
       const pct = (v) => v == null ? null : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + "%";
       const num = (v) => v == null ? null : String(v);
-      const rows = [["Ranking", rank(pa), rank(pb)]];
+      // Kolejność (21.12.2026): ranking, forma, gemy serwisowe % (archiwum / 5 ost.), gemy returnowe % (archiwum / 5 ost.), minuty 5 ost.
       const sa = pa?.stats || {}, sb = pb?.stats || {};
-      [["Mecze 7 dni", "matches_7d", num], ["Mecze 30 dni", "matches_30d", num], ["Minuty 30 dni", "court_minutes_30d", num],
-       ["1. serwis", "first_serve_in_pct_30d", pct], ["Pkt 1. serw.", "first_serve_points_won_pct_30d", pct], ["Pkt 2. serw.", "second_serve_points_won_pct_30d", pct]]
-        .forEach(([label, key, f]) => { const x = f(sa[key]), y = f(sb[key]); if (x != null || y != null) rows.push([label, x ?? "—", y ?? "—"]); });
       const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 5) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" title="' + esc((m.opponent || "") + " " + (m.score || "") + " · " + (m.tournament || "")) + '">' + (m.result === "W" ? "W" : "P") + '</i>').join("") + '</span>';
-      rows.push(["Forma", form(pa), form(pb)]);
-      out += '<table class="stats"><tbody>' + rows.map(([l, x, y], i) => '<tr><td>' + (i === rows.length - 1 ? x : esc(x)) + '</td><td>' + esc(l) + '</td><td>' + (i === rows.length - 1 ? y : esc(y)) + '</td></tr>').join("") + '</tbody></table>';
+      const p1 = (v) => v == null ? "—" : String(Math.round(Number(v) * 10) / 10).replace(".", ",") + "%";
+      const mins = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
+      const rows = [
+        ["Ranking", esc(rank(pa)), esc(rank(pb))],
+        ["Forma", form(pa), form(pb)],
+        ["Gemy serwisowe|wygrane · od 2020", esc(p1(sa.service_games_won_pct_lifetime)), esc(p1(sb.service_games_won_pct_lifetime))],
+        ["Gemy serwisowe|wygrane · 5 ost. meczów", esc(p1(sa.service_games_won_pct_last5)), esc(p1(sb.service_games_won_pct_last5))],
+        ["Gemy returnowe|wygrane · od 2020", esc(p1(sa.return_games_won_pct_lifetime)), esc(p1(sb.return_games_won_pct_lifetime))],
+        ["Gemy returnowe|wygrane · 5 ost. meczów", esc(p1(sa.return_games_won_pct_last5)), esc(p1(sb.return_games_won_pct_last5))],
+        ["Minuty na korcie|5 ost. meczów", esc(mins(sa.minutes_last5)), esc(mins(sb.minutes_last5))],
+      ];
+      out += '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>';
     }
     return out;
   }
