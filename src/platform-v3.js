@@ -453,11 +453,13 @@
   $("#news-rail")?.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); railStep(-1); } if (e.key === "ArrowRight") { e.preventDefault(); railStep(1); } });
   window.addEventListener("resize", () => railButtons());
 
+  // Ikona dyscypliny zamiast numeru pozycji w kafelkach (21.12.2026). Nowe dyscypliny dopisujemy tutaj.
+  const SPORT = { tennis: { name: "Tenis", icon: TENNIS } };
   function drawTrending() {
     const host = $("#home-trending"); if (!host) return;
     if (!state.loaded) return;
     const top = state.tips.filter((t) => t.up > 0).sort((a, b) => b.up - a.up || Date.parse(a.start) - Date.parse(b.start)).slice(0, 6);
-    host.innerHTML = top.length ? top.map((t, i) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="rank-n">' + (i + 1) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small class="tile-match"><span>' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<time>' + esc(fmt(t.start)) + '</time>' : '') + '</small></span><span class="tile-up">' + OWL_MINI + esc(t.up) + '</span></a></li>').join("")
+    host.innerHTML = top.length ? top.map((t) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="sport-ic" title="' + esc(SPORT[t.discipline]?.name || "Tenis") + '">' + (SPORT[t.discipline]?.icon || TENNIS) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small class="tile-match"><span>' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<time>' + esc(fmt(t.start)) + '</time>' : '') + '</small></span><span class="tile-up">' + OWL_MINI + esc(t.up) + '</span></a></li>').join("")
       : '<li class="tile-empty">' + (state.tips.length ? "Typy nie mają jeszcze sów. Daj sowę typom, które Ci się podobają." : "Brak typów. Trending pokaże typy z największą liczbą sów.") + '</li>';
   }
   const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
