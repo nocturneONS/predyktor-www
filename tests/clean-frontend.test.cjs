@@ -282,15 +282,17 @@ test("admin: silnik typów Market-First — propozycje, dodaj typ, progi", () =>
   assert.doesNotMatch(js, /innerHTML = [^;]*\b(p|r|s|m)\.(player_a|reasons|tournament_name)\b(?![^;]*esc)/);
 });
 
-test("platforma v3: Home (newsy, Trending, Dropping odds) i Alerty Telegram w okienku", () => {
+test("platforma v3: Home (newsy, Trending, Dropping odds) i Alerty Telegram w zakładce ustawień", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "platforma", "index.html"), "utf8");
   const js = fs.readFileSync(path.join(__dirname, "..", "src", "platform-v3.js"), "utf8");
-  for (const id of ["home-view", "news-hero", "news-rail", "news-prev", "news-next", "home-trending", "home-dropping", "alerts-modal", "alerts-view", "alerts-form", "up-alerts"]) assert.ok(html.includes('id="' + id + '"'), id);
-  assert.ok(html.indexOf('id="up-settings"') < html.indexOf('id="up-alerts"') && html.indexOf('id="up-alerts"') < html.indexOf('id="up-logout"'), "alerts between settings and logout");
+  for (const id of ["home-view", "news-hero", "news-rail", "news-prev", "news-next", "home-trending", "home-dropping", "settings-panel-notifications", "settings-tab-notifications", "alerts-view", "alerts-form"]) assert.ok(html.includes('id="' + id + '"'), id);
+  assert.ok(!html.includes('id="alerts-modal"') && !html.includes('id="up-alerts"'), "alerts are no longer separate profile-menu items or modal");
+  assert.ok(html.includes('id="up-settings"') && html.includes('id="up-logout"'), "profile menu exposes only Settings and Logout");
   assert.match(html, /src\/alerts\.js/);
   assert.match(js, /request\("\/news\?limit=12"\)/);
   assert.match(js, /snapshot\/dropping-odds/);
   assert.match(js, /sort\(\(a, b\) => b\.up - a\.up/);
   assert.match(js, /sort\(\(a, b\) => b\.pct - a\.pct\)/);
+  assert.match(js, /owltips:alerts-open/);
   assert.doesNotMatch(js, /<img[^>]+news/i, "no publisher photos");
 });
