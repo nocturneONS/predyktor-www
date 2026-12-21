@@ -593,3 +593,38 @@ a.tile-row:hover{background:var(--hover)}
 .tour{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}
 .tour .fi{width:16px;height:16px}
 .d-tour .fi{width:20px;height:20px}
+
+/* 21.12.2026: platforma tylko po zalogowaniu — treść rozmyta, okno logowania bez zamykania */
+body.locked .app{filter:blur(14px) saturate(.7);pointer-events:none;user-select:none}
+body.locked #auth-dialog .close{display:none}
+body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,.35)}
+/* Pseudonim */
+#nick-dialog{z-index:60}
+.nick-card{padding:24px;width:min(420px,100%)}
+.nick-card h2{margin:0 0 6px;font-size:20px}
+.nick-card p{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.nick-card label{display:grid;gap:6px;font-weight:600;font-size:13px}
+.nick-card input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--text)}
+.nick-card .nick-hint{font-size:12px;margin:6px 0 14px}
+.nick-actions{display:flex;justify-content:flex-end;gap:8px}
+.nick-actions button{min-height:42px;border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.nick-actions .primary{background:var(--pill-on);color:var(--pill-on-text);border-color:var(--pill-on)}
+#nick-msg[data-error=true]{color:var(--down)}
+/* Czat live */
+.chat-tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.chat-tabs button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:13px;padding:6px 12px;border-radius:8px;cursor:pointer;min-height:32px}
+.chat-tabs button[aria-selected=true]{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chat-tabs .locked-tab::after{content:"";display:inline-block;width:9px;height:9px;margin-left:6px;border:1.6px solid currentColor;border-radius:2px;vertical-align:-1px;opacity:.6}
+.msg-body{min-width:0;flex:1;position:relative}
+.chat-badge{font-size:10px;font-weight:800;letter-spacing:.02em;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.chat-badge.vip{background:var(--brand);color:var(--brand-ink)}
+.chat-badge.admin{background:#111827;color:#fff}
+:root[data-theme=dark] .chat-badge.admin{background:#f3f5f7;color:#0b0e12}
+.msg.mine b{color:var(--text)}
+.msg-del{position:absolute;right:-4px;top:-4px;border:0;background:transparent;color:var(--dim);font-size:16px;width:28px;height:28px;cursor:pointer;border-radius:6px}
+.msg-del:hover{background:var(--hover);color:var(--down)}
+.chat-status{margin:0;padding:0 16px;font-size:12px;color:var(--muted);min-height:0}
+.chat-status:empty{display:none}
+.chat-status[data-error=true]{color:var(--down);padding-top:6px}
+#chat-count[data-over=true]{color:var(--down);font-weight:700}
+.chat-vip-lock b{color:var(--text)}

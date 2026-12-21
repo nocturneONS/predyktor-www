@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261221-11">
-</head><body>
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261221-12">
+</head><body class="locked">
 <div class="topbar">
  <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--brand)"/><circle cx="14.5" cy="18" r="6" fill="#fff"/><circle cx="25.5" cy="18" r="6" fill="#fff"/><circle cx="15.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><circle cx="24.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><path d="M17.5 26l2.5 3 2.5-3z" fill="var(--brand-ink)"/><path d="M8 11l5 3M32 11l-5 3" stroke="var(--brand-ink)" stroke-width="2.4" stroke-linecap="round"/></svg><b>OwlTips</b></a>
  <button class="icon-btn" id="menu-open" type="button" aria-label="Otwórz menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -22,7 +22,7 @@
    <a href="#" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg>Home</a>
    <a aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-6 4 4 6-8"/><path d="M15 8h5v5"/></svg>Value Bets</a>
    <a href="#community" data-nav="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 13.2c2.8.3 5 2.6 5 5.8"/></svg>Community</a>
-   <a aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z"/></svg>PRO</a>
+   <a aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z"/></svg>VIP</a>
 
    <a aria-disabled="true" title="Wkrótce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M16 3l-4 4-4-4M3 11h18"/></svg>Promocje</a>
    <a href="#strategie" data-nav="strategie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h17"/><path d="M7 15l4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg>Strategie</a>
@@ -102,9 +102,12 @@
      <div id="ranking" aria-live="polite"><div class="placeholder">Ładowanie rankingu…</div></div>
     </article>
    </div>
-   <aside class="panel chat" aria-label="Czat" style="height:auto;min-height:320px">
-    <div class="chat-head"><b>Czat</b></div>
-    <div class="msgs"><div class="placeholder">Czat społeczności uruchomimy wkrótce.</div></div>
+   <aside class="panel chat" aria-label="Czat">
+    <div class="chat-head"><div class="chat-tabs" id="chat-tabs" role="tablist" aria-label="Kanały czatu"><button type="button" role="tab" data-chan="general" aria-selected="true">Ogólny</button><button type="button" role="tab" data-chan="vip" aria-selected="false">VIP</button></div><span class="online" id="chat-online"><i></i><span>—</span></span></div>
+    <div class="msgs" id="chat-msgs" aria-live="polite"><div class="placeholder">Łączenie z czatem…</div></div>
+    <p class="chat-status" id="chat-status" role="status"></p>
+    <form class="chat-form" id="chat-form" autocomplete="off"><input id="chat-input" type="text" maxlength="50" placeholder="Napisz wiadomość…" aria-label="Wiadomość (maks. 50 znaków)"><button type="submit">Wyślij</button></form>
+    <div class="chat-note"><span id="chat-count">0/50</span> · Wiadomości znikają po 24 h · widać ostatnie 50</div>
    </aside></div>
   </section>
  </main>
@@ -123,6 +126,10 @@
    <div class="set">
     <div class="profile-photo-row"><span class="avatar avatar-large" id="set-avatar"><span id="set-avatar-initial">W</span><img id="set-avatar-img" alt="" hidden></span><div><h4>Zdjęcie profilowe</h4><p>JPG lub PNG. Dodawanie zdjęć zostanie włączone po konfiguracji bezpiecznego magazynu plików.</p></div></div>
     <button type="button" disabled title="Przechowywanie zdjęć nie jest jeszcze skonfigurowane">Wkrótce</button>
+   </div>
+   <div class="set">
+    <div><h4>Pseudonim</h4><p id="set-nick">—</p></div>
+    <button type="button" id="set-nick-btn">Zmień</button>
    </div>
    <div class="set">
     <div><h4>Adres e-mail</h4><p id="set-email">—</p></div>
@@ -181,13 +188,21 @@
 <!-- Elementy wymagane przez src/auth.js i src/admin-console.js -->
 <button id="auth-open-button" type="button" hidden aria-label="Otwórz konto"><span id="account-label"></span></button>
 <button id="admin-console-button" type="button" hidden aria-label="Otwórz panel administratora"></button>
-<div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Nazwa użytkownika<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
+<div class="modal" id="nick-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="nick-title">
+ <div class="dialog nick-card">
+  <h2 id="nick-title">Wybierz pseudonim</h2>
+  <p>Pseudonim zobaczą inni użytkownicy na czacie i w rankingu. Adres e-mail nigdy nie jest pokazywany.</p>
+  <form id="nick-form" autocomplete="off"><label>Pseudonim<input id="nick-input" type="text" minlength="3" maxlength="24" required autocomplete="nickname"></label><p class="nick-hint">3–24 znaki: litery, cyfry oraz _ . -</p><div class="nick-actions"><button type="button" id="nick-cancel" class="ghost" hidden>Anuluj</button><button type="submit" id="nick-save" class="primary">Zapisz</button></div></form>
+  <p id="nick-msg" role="status"></p>
+ </div>
+</div>
+<div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Pseudonim<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname" pattern="[A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż_.\-]{3,24}" title="3–24 znaki: litery, cyfry oraz _ . -"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="../src/auth.js?v=profile-settings-2"></script>
+<script src="../src/auth.js?v=20261221-01"></script>
 <script src="../src/vendor/qrcode.min.js"></script>
-<script src="../src/alerts.js?v=20261220-01"></script>
+<script src="../src/alerts.js?v=20261221-01"></script>
 <script src="../src/strategies-library.js?v=20261221-01"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
- <script src="../src/platform-v3.js?v=20261221-10"></script>
+ <script src="../src/platform-v3.js?v=20261221-11"></script>
 <script src="../src/admin-console.js?v=20261221-01"></script>
 </body></html>

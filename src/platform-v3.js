@@ -106,7 +106,7 @@
     if (opts.body !== undefined) headers["content-type"] = "application/json";
     const r = await fetch(USER_API + path, { cache: "no-store", method: opts.method || "GET", headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) { const err = Error(d?.error?.message || "Nie udało się pobrać danych."); err.code = d?.error?.code; err.status = r.status; throw err; }
+    if (!r.ok) { const err = Error(d?.error?.message || d?.message || "Nie udało się pobrać danych."); err.code = typeof d?.error === "string" ? d.error : d?.error?.code; err.status = r.status; throw err; }
     return d;
   }
   function title(t) {
@@ -137,10 +137,11 @@
     };
   }
   async function load() {
+    if (!state.session) return; // 21.12.2026: bez logowania nie pobieramy żadnych danych
     if (state.loading) return; state.loading = true;
     status("Ładowanie typów…");
     try {
-      const d = state.session ? await request("/tips?limit=100") : await request("/history?limit=60");
+      const d = await request("/tips?limit=100");
       state.tips = (d.tips || []).map(normalize);
       status(state.tips.length ? "" : "");
     } catch (e) { state.tips = []; status(e.message, true); }
@@ -210,7 +211,7 @@
   function h2hHtml(t) {
     const st = t.snap.statistics && typeof t.snap.statistics === "object" ? t.snap.statistics : null;
     const h = st?.head_to_head || t.snap.h2h || t.snap.head_to_head || st?.h2h || null;
-    if (!h && !st) return '<div class="placeholder">Brak H2H i statystyk dla tego meczu.' + (t.raw.statistics_available === false ? " Statystyki są dostępne w planie PRO." : "") + '</div>';
+    if (!h && !st) return '<div class="placeholder">Brak H2H i statystyk dla tego meczu.' + (t.raw.statistics_available === false ? "" : "") + '</div>';
     let out = "";
     if (h && typeof h === "object") {
       const wa = h.player_a_wins ?? h.a_wins ?? h.wins_a, wb = h.player_b_wins ?? h.b_wins ?? h.wins_b;
@@ -303,7 +304,7 @@
 
   // ---------- ranking ----------
   async function loadRanking() {
-    const box = $("#ranking"); if (!box) return;
+    const box = $("#ranking"); if (!box || !state.session) return;
     const key = state.period + "|" + (state.session ? state.session.user?.id : "");
     if (state.rankingFor === key && state.ranking) return drawRanking();
     box.innerHTML = '<div class="placeholder">Ładowanie rankingu…</div>';
@@ -478,11 +479,12 @@
     const note = $("#drop-note"); if (note) note.textContent = home.dropMeta?.limit != null && home.dropMeta?.total_count > home.dropMeta.limit ? "Free: " + home.dropMeta.limit + " z " + home.dropMeta.total_count : "";
   }
   async function renderHome() {
+    if (!state.session) return;
     drawTrending(); drawNews(); drawDropping();
     if (Date.now() - home.loadedAt < 60000 && home.news !== null) return;
     home.loadedAt = Date.now();
     request("/news?limit=12").then((d) => { home.news = d.items || []; }).catch(() => { home.news = []; }).finally(drawNews);
-    (state.session ? request("/dropping-odds") : fetch(PUBLIC_API + "/snapshot/dropping-odds", { cache: "no-store", credentials: "omit" }).then((r) => r.json()))
+    request("/dropping-odds")
       .then((d) => { home.drops = Array.isArray(d.events) ? d.events : []; home.dropMeta = { limit: d.limit ?? null, total_count: d.total_count ?? null }; })
       .catch(() => { home.drops = []; }).finally(drawDropping);
   }
@@ -606,6 +608,7 @@
     window.scrollTo(0, 0);
   }
   function route() {
+    if (!state.session) { if (state.profileLoaded) lockScreen(); return; }
     const promotionMatch = location.hash.match(/^#promocja-([a-z0-9-]+)$/i);
     if (promotionMatch) {
       const item = promotionItems.find((p) => p.id === promotionMatch[1]);
@@ -626,7 +629,7 @@
       else {
         const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
         if (m) openDetail(m[1]);
-        else if (location.hash === "#community") { showView("community"); loadRanking(); }
+        else if (location.hash === "#community") { showView("community"); loadRanking(); chatConnect(); }
         else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
           if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
           showView("admin");
@@ -744,23 +747,162 @@
   });
   renderSettingsPreferences();
 
-  const PLAN = { free: "FREE", premium: "PRO", pro: "PRO", admin: "ADMIN" };
+  const PLAN = { free: "FREE", premium: "VIP", pro: "VIP", admin: "ADMIN" };
   function renderUser() {
     const logged = !!state.session;
     $("#up-guest").hidden = logged; $("#up-user").hidden = !logged;
     const navAdminEl = $("#nav-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
     if (!logged) return;
     const p = state.profile || {};
-    const nick = p.display_name || state.session.user?.email?.split("@")[0] || "Konto";
-    const plan = p.role === "admin" ? "admin" : (p.plan === "premium" || p.plan === "pro" ? "pro" : "free");
+    // Nigdy nie pokazujemy fragmentu e-maila jako nazwy — tylko pseudonim.
+    const nick = p.display_name || "Twoje konto";
+    const plan = p.role === "admin" ? "admin" : (p.vip || p.plan === "premium" || p.role === "premium" ? "pro" : "free");
     const avatarUrl = p.avatar_url || p.avatar || p.photo_url || state.session.user?.user_metadata?.avatar_url || "";
     $("#up-nick").textContent = nick;
     applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avatarUrl);
     applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avatarUrl);
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     const b = $("#up-plan"); b.textContent = PLAN[plan]; b.className = "badge " + plan;
-    $("#set-plan").textContent = plan === "pro" ? "Twój plan: PRO." : plan === "admin" ? "Twój plan: Admin. Płatne plany PRO uruchomimy po testach serwisu." : "Twój plan: Free. Płatne plany PRO uruchomimy po testach serwisu.";
+    $("#set-plan").textContent = plan === "pro" ? "Twój plan: VIP — typy PREMIUM, kanał VIP na czacie i Discordzie, alerty Telegram." : plan === "admin" ? "Twój plan: Admin — pełny dostęp." : "Twój plan: Free. VIP daje typy PREMIUM, kanał VIP na czacie i Discordzie oraz alerty Telegram — płatności uruchomimy po testach serwisu.";
+    const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "nie ustawiono";
   }
+
+
+  // ---------- dostęp tylko po zalogowaniu (21.12.2026) ----------
+  // Bez sesji: strona rozmyta, niezamykalne okno logowania/rejestracji, żadnych zapytań o dane.
+  function lockScreen() {
+    document.body.classList.add("locked");
+    if (window.PredyktorAuth) window.PredyktorAuth.locked = true;
+    const dlg = $("#auth-dialog");
+    if (dlg && dlg.hidden) {
+      const wantsSignup = new URLSearchParams(location.search).get("auth") === "signup";
+      window.PredyktorAuth?.show?.(wantsSignup ? "signup" : "login");
+    }
+  }
+  function unlockScreen() {
+    if (window.PredyktorAuth) window.PredyktorAuth.locked = false;
+    if (document.body.classList.contains("locked")) {
+      document.body.classList.remove("locked");
+      const dlg = $("#auth-dialog"); if (dlg && !$("#auth-form-panel")?.hidden) dlg.hidden = true;
+      if (new URLSearchParams(location.search).has("auth")) history.replaceState(null, "", location.pathname + location.hash);
+    }
+  }
+
+  // ---------- pseudonim ----------
+  const NICK = /^[A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż_.-]{3,24}$/;
+  function nicknameCheck() { if (state.session && state.profile && !state.profile.display_name) openNickname(true); }
+  function openNickname(required) {
+    const d = $("#nick-dialog"); if (!d) return;
+    d.dataset.required = String(!!required);
+    $("#nick-cancel").hidden = !!required;
+    $("#nick-title").textContent = required ? "Wybierz pseudonim" : "Zmień pseudonim";
+    $("#nick-input").value = state.profile?.display_name || "";
+    $("#nick-msg").textContent = "";
+    d.hidden = false; setTimeout(() => $("#nick-input")?.focus(), 30);
+  }
+  $("#nick-cancel")?.addEventListener("click", () => { if ($("#nick-dialog").dataset.required !== "true") $("#nick-dialog").hidden = true; });
+  $("#set-nick-btn")?.addEventListener("click", () => openNickname(false));
+  $("#nick-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("#nick-input").value.trim(), msg = $("#nick-msg"), btn = $("#nick-save");
+    if (!NICK.test(name)) { msg.textContent = "3–24 znaki: litery, cyfry oraz _ . -"; msg.dataset.error = "true"; return; }
+    btn.disabled = true; msg.textContent = "Zapisywanie…"; msg.dataset.error = "false";
+    try {
+      const d = await request("/me", { method: "PATCH", body: { display_name: name } });
+      state.profile = { ...(state.profile || {}), ...(d.profile || {}), display_name: d.profile?.display_name || name };
+      window.PredyktorAuth?.setProfile?.(state.profile);
+      $("#nick-dialog").hidden = true; renderUser();
+      if (chat.ws) { chatDisconnect(); chatConnect(); }
+    } catch (err) {
+      msg.dataset.error = "true";
+      msg.textContent = err.code === "nickname_taken" ? "Ten pseudonim jest już zajęty. Wybierz inny." : err.code === "invalid_nickname" ? "3–24 znaki: litery, cyfry oraz _ . -" : "Nie udało się zapisać. Spróbuj ponownie.";
+    } finally { btn.disabled = false; }
+  });
+
+  // ---------- czat live (kanały Ogólny i VIP; 24 h, ostatnie 50, maks. 50 znaków) ----------
+  const CHAT_URL = "wss://predyktor-chat.psz3ola4.workers.dev/ws";
+  const chat = { chan: "general", ws: null, msgs: [], retry: 0, timer: null, admin: false, me: null, intended: false };
+  const CHAT_ERR = { too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 50 znaków.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", vip_only: "Kanał VIP jest dostępny w planie VIP.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
+  const isVip = () => state.profile?.role === "admin" || !!state.profile?.vip || state.profile?.plan === "premium" || state.profile?.role === "premium";
+  function chatNote(text, err) { const n = $("#chat-status"); if (n) { n.textContent = text || ""; n.dataset.error = String(!!err); } }
+  function chatTabs() {
+    document.querySelectorAll("#chat-tabs [data-chan]").forEach((b) => {
+      b.setAttribute("aria-selected", String(b.dataset.chan === chat.chan));
+      if (b.dataset.chan === "vip") b.classList.toggle("locked-tab", !isVip());
+    });
+  }
+  function chatRender() {
+    const box = $("#chat-msgs"); if (!box) return;
+    if (chat.chan === "vip" && !isVip()) {
+      box.innerHTML = '<div class="placeholder chat-vip-lock"><b>Kanał VIP</b><br>Dostępny w planie VIP razem z typami PREMIUM, kanałem VIP na Discordzie i alertami Telegram.</div>';
+      return;
+    }
+    if (!chat.msgs.length) { box.innerHTML = '<div class="placeholder">Brak wiadomości z ostatnich 24 godzin. Napisz pierwszą.</div>'; return; }
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    box.innerHTML = chat.msgs.map((m) => {
+      const mine = chat.me && m.nick === chat.me;
+      const color = AVA[Array.from(m.nick).reduce((a, c) => a + c.codePointAt(0), 0) % AVA.length];
+      const badge = m.badge === "admin" ? '<span class="chat-badge admin">ADMIN</span>' : m.badge === "vip" ? '<span class="chat-badge vip">VIP</span>' : "";
+      const time = new Date(m.ts).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: preferences.timeZone });
+      return '<div class="msg' + (mine ? " mine" : "") + '"><span class="ava" style="background:' + color + '">' + esc(Array.from(m.nick)[0].toUpperCase()) + '</span><div class="msg-body"><b>' + esc(m.nick) + '</b>' + badge + '<time>' + esc(time) + '</time>'
+        + (chat.admin ? '<button class="msg-del" type="button" data-del="' + Number(m.id) + '" aria-label="Usuń wiadomość" title="Usuń wiadomość">×</button>' : "") + '<p>' + esc(m.text) + '</p></div></div>';
+    }).join("");
+    if (atBottom || chat.justLoaded) { box.scrollTop = box.scrollHeight; chat.justLoaded = false; }
+  }
+  function chatDisconnect() {
+    chat.intended = false; clearTimeout(chat.timer);
+    if (chat.ws) { try { chat.ws.onclose = null; chat.ws.close(1000); } catch {} chat.ws = null; }
+  }
+  function chatConnect() {
+    if (!state.session) return;
+    chatTabs();
+    if (chat.ws && chat.ws.readyState <= 1 && chat.ws.channel === chat.chan) return;
+    chatDisconnect(); chat.msgs = []; chatRender();
+    if (chat.chan === "vip" && !isVip()) { $("#chat-online span").textContent = "—"; return; }
+    chat.intended = true; chatNote("Łączenie…");
+    let ws; try { ws = new WebSocket(CHAT_URL + "?channel=" + chat.chan); } catch { chatNote("Czat jest chwilowo niedostępny.", true); return; }
+    ws.channel = chat.chan; chat.ws = ws;
+    ws.onopen = async () => {
+      let token = null; try { token = (await window.PredyktorAuth?.getSession?.())?.access_token; } catch {}
+      if (!token) { chatNote(CHAT_ERR.unauthorized, true); ws.close(); return; }
+      ws.send(JSON.stringify({ type: "auth", token }));
+    };
+    ws.onmessage = (ev) => {
+      let d; try { d = JSON.parse(ev.data); } catch { return; }
+      if (d.type === "ready") { chat.retry = 0; chat.me = d.nick; chat.admin = !!d.admin; chat.msgs = d.messages || []; chat.justLoaded = true; chatNote(d.need_nickname ? CHAT_ERR.need_nickname : ""); chatRender(); }
+      else if (d.type === "msg") { chat.msgs.push(d.message); chat.msgs = chat.msgs.slice(-50); chatRender(); }
+      else if (d.type === "deleted") { chat.msgs = chat.msgs.filter((m) => m.id !== d.id); chatRender(); }
+      else if (d.type === "presence") { const o = $("#chat-online span"); if (o) o.textContent = d.online + " online"; }
+      else if (d.type === "error") chatNote(CHAT_ERR[d.error] || "Nie udało się wysłać wiadomości.", true);
+    };
+    ws.onclose = (ev) => {
+      if (chat.ws !== ws) return; chat.ws = null;
+      if (ev.code === 4001) { chatNote(CHAT_ERR.unauthorized, true); return; }
+      if (ev.code === 4003) { chatNote(CHAT_ERR.vip_only, true); return; }
+      if (!chat.intended || !state.session) return;
+      const wait = Math.min(30000, 1000 * 2 ** chat.retry++);
+      chatNote("Połączenie przerwane — ponawiam…");
+      chat.timer = setTimeout(() => { if (location.hash === "#community") chatConnect(); }, wait);
+    };
+  }
+  $("#chat-tabs")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-chan]"); if (!b || b.dataset.chan === chat.chan) return;
+    chat.chan = b.dataset.chan; chatNote(""); chatDisconnect(); chatConnect();
+  });
+  $("#chat-input")?.addEventListener("input", (e) => { const n = Array.from(e.target.value).length; const c = $("#chat-count"); if (c) { c.textContent = n + "/50"; c.dataset.over = String(n > 50); } });
+  $("#chat-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = $("#chat-input"), text = input.value.trim();
+    if (!text) return;
+    if (Array.from(text).length > 50) { chatNote(CHAT_ERR.too_long, true); return; }
+    if (!state.profile?.display_name) { openNickname(true); return; }
+    if (!chat.ws || chat.ws.readyState !== 1) { chatNote("Brak połączenia z czatem — ponawiam…", true); chatConnect(); return; }
+    chat.ws.send(JSON.stringify({ type: "msg", text })); input.value = ""; $("#chat-count").textContent = "0/50"; chatNote("");
+  });
+  $("#chat-msgs")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-del]"); if (!b || !chat.admin || !chat.ws) return;
+    chat.ws.send(JSON.stringify({ type: "delete", id: Number(b.dataset.del) }));
+  });
 
   // ---------- sesja ----------
   async function refreshSession() {
@@ -768,12 +910,15 @@
     try { state.profile = state.session ? await window.PredyktorAuth?.getProfile?.() || null : null; } catch { state.profile = null; }
     renderUser();
     state.profileLoaded = true;
+    if (!state.session) { lockScreen(); chatDisconnect(); return; }
+    unlockScreen();
+    nicknameCheck();
     if (/^#admin/.test(location.hash)) route();
   }
   let reloadTimer = null;
   const reload = () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { await refreshSession(); load(); }, 150); };
   window.addEventListener("predyktor:auth", reload);
-  window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); if (/^#admin/.test(location.hash)) route(); });
+  window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); nicknameCheck(); if (/^#admin/.test(location.hash)) route(); });
   renderUser();
   render();
   (async () => {
