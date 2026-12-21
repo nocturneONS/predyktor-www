@@ -743,3 +743,16 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .cmp-grid td:nth-child(1) .logo-wide{margin-left:0;margin-right:auto}
 .prediction-section .prob-row .bar i{background:#2563eb!important}
 .prediction-section .prob-row.hi .bar i{background:#f97316!important}
+
+/* H2H: % gemów — dwa paski (od 2020, ostatnie 5) rosnące od środka; pomarańczowy = wyższa wartość */
+.duel{padding:12px 0 2px;border-top:1px solid var(--line2)}
+.duel-title{text-align:center;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.duel-row{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;grid-template-rows:auto auto;align-items:center;column-gap:10px;margin-bottom:8px}
+.duel-v{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.duel-row .duel-v:last-of-type{text-align:right}
+.duel-bars{display:grid;grid-template-columns:1fr 1fr;gap:3px;height:8px}
+.duel-side{background:var(--line2);border-radius:6px;overflow:hidden;display:flex}
+.duel-side.a{justify-content:flex-end}
+.duel-side i{display:block;height:100%;background:#2563eb;border-radius:6px}
+.duel-side i.hi{background:#f97316}
+.duel-l{grid-column:2;text-align:center;font-size:10.5px;color:var(--dim);margin-top:3px}
