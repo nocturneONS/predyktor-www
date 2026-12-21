@@ -670,3 +670,23 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .cmp-grid td{vertical-align:middle!important}
 .cmp-grid .arr{display:flex;line-height:1;height:24px}
 .cmp-grid .cmp-odds{display:grid;line-height:1;height:24px}
+
+/* Szczegóły typu: sowa w jednym wierszu z nazwą typu */
+#detail-view .d-title-row{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;margin-top:4px;justify-self:stretch;width:100%}
+#detail-view .d-title-row .d-title{min-width:0;width:auto;flex:0 1 auto;overflow-wrap:break-word}
+#detail-view .d-title-row .d-votes{flex:none;width:auto;justify-content:flex-start}
+#detail-view .d-title-row .d-title{margin:0}
+#detail-view .d-title-row .d-votes{align-self:center}
+#detail-view .d-title-row .d-votes .vote{min-height:38px;padding:0 12px}
+/* Predykcja modelu: zawodnik w kole jak avatar, flaga wypełnia koło */
+.p-ava{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--hover);box-shadow:0 0 0 1px var(--line)}
+.p-ava .fi{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;background-size:cover!important;background-position:center!important;line-height:1}
+.p-ava .fi::before{content:none}
+.p-ini{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+/* Porównanie kursów: kolumny o stałej szerokości, równe odstępy między nimi */
+.cmp-grid tr{display:grid;grid-template-columns:62px 98px 56px;justify-content:space-between;align-items:center;border-top:1px solid var(--line2)}
+.cmp-grid tbody tr:first-child{border-top:0}
+.cmp-grid td{display:block;border-top:0!important;padding:9px 0!important;height:auto}
+.cmp-grid td:nth-child(2){padding-right:0!important}
+.cmp-grid .cmp-odds{grid-template-columns:32px 14px 38px;gap:7px;justify-content:stretch}
+.cmp-grid colgroup{display:none}

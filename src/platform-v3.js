@@ -335,12 +335,14 @@
     detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
     const p = modelProbs(t);
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
-    const probRow = (name, c, v, pick, color) => '<div class="prob-row' + (pick ? " pick" : "") + '">' + flag(c, name) + '<b>' + esc(name) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%;background:' + color + '"></i></div></div>';
+    // Zawodnik w kółku jak avatar: flaga dopasowana do koła, bez flagi — inicjały.
+    const ava = (c, name) => { const f = flag(c, name); return f.includes("fi-neutral") ? '<span class="p-ava p-ini" aria-hidden="true">' + esc(String(name || "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => Array.from(w)[0].toUpperCase()).join("")) + '</span>' : '<span class="p-ava">' + f + '</span>'; };
+    const probRow = (name, c, v, pick, color) => '<div class="prob-row' + (pick ? " pick" : "") + '">' + ava(c, name) + '<b>' + esc(name) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%;background:' + color + '"></i></div></div>';
     const books = t.mo?.books || [];
     const v = $("#detail-view");
     v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Wstecz</button>'
-      + '<div class="d-head"><div class="d-head-info"><div class="d-tour">' + t.tflag + esc(t.tour) + '</div><h1 class="d-title">' + esc(t.title) + '</h1><div class="d-sub">' + esc(t.a + " – " + t.b) + '</div>' + (t.start ? '<div class="d-date">' + esc(fmtFull(t.start)) + '</div>' : '') + '</div>'
-      + '<div class="d-votes">' + voteButtons(t) + '</div></div>'
+      + '<div class="d-head"><div class="d-head-info"><div class="d-tour">' + t.tflag + esc(t.tour) + '</div><div class="d-title-row"><h1 class="d-title">' + esc(t.title) + '</h1><div class="d-votes">' + voteButtons(t) + '</div></div><div class="d-sub">' + esc(t.a + " – " + t.b) + '</div>' + (t.start ? '<div class="d-date">' + esc(fmtFull(t.start)) + '</div>' : '') + '</div>'
+      + '</div>'
       + '<div class="d-grid"><div class="d-main"><article class="panel hero"><div class="hero-left">'
       + '<section class="prediction-section"><h3>Predykcja modelu</h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA, COLORS[0]) + probRow(t.b, t.cb, p.b, pickB, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</section>'
       + '<section class="h2h-section"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</section>'
