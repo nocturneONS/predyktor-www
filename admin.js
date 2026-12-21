@@ -70,6 +70,9 @@
     ].join("");
     $("players-count").textContent=String(state.overview.pending_identity_reviews||0);
     $("fixture-review-count").textContent=String(state.overview.pending_event_match_reviews||0);
+    $("archive-review-count").textContent=String(state.overview.pending_archive_identity_reviews||0);
+    // Licznik rankingu potrzebny od razu: zakładka Ranking pokazuje się tylko przy niepustej kolejce.
+    api("/admin/ranking-review?status=pending").then(d=>{$("ranking-review-count").textContent=String((d.reviews||[]).filter(r=>r.status==="pending").length)}).catch(()=>{});
     $("last-updated").textContent="Odczyt: "+new Date().toLocaleTimeString("pl-PL");
     $("audit-list").textContent="Dziennik operacji jest zapisywany po każdej decyzji. Widok historii zostanie rozszerzony w kolejnym etapie.";
   }

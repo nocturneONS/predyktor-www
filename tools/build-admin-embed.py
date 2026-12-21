@@ -90,6 +90,13 @@ tail = f"""
 {SCOPE} .toast.error{{color:var(--down)}}
 {SCOPE} .section-intro{{flex-wrap:wrap}}{SCOPE} .section-intro>label{{flex:none;min-width:170px}}{SCOPE} .section-intro>div{{flex:1 1 320px}}{SCOPE} .button{{white-space:nowrap}}
 {SCOPE} .view{{display:none}}{SCOPE} .view.active{{display:block}}
+/* Zwarte menu: zakładki funkcji w grupie (Typy, Zawodnicy, Mecze); Przegląd bez pozycji w menu. */
+{SCOPE} .admin-tabs{{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 16px;padding:4px;border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%}}
+{SCOPE} .admin-tabs[hidden],{SCOPE} #view-overview{{display:none!important}}
+{SCOPE} .admin-tabs a{{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:none}}
+{SCOPE} .admin-tabs a:hover{{color:var(--text)}}
+{SCOPE} .admin-tabs a[aria-current=page]{{background:var(--pill-on);color:var(--pill-on-text)}}
+{SCOPE} .admin-tabs .count{{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--hover);color:var(--text)}}
 """
 out = head + "\n".join(rules(parsed)) + tail
 (ROOT / "src" / "admin-embed.css").write_text(out)
