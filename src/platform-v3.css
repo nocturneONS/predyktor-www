@@ -698,3 +698,14 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .prediction-section .prob-row b{grid-row:1;grid-column:2}
 .prediction-section .prob-row strong{grid-row:1;grid-column:3}
 .prediction-section .prob-row .bar{grid-row:2;grid-column:2 / 4}
+
+/* Domyślna skala 90% na komputerach (21.12.2026): cały interfejs jak przy zoomie przeglądarki 90%.
+   Jednostki vh przeliczane przez 0,9, żeby pełna wysokość dalej wypełniała okno. Telefony bez zmian. */
+@media (min-width:1024px){
+ html{zoom:.9}
+ html,body{min-height:calc(100vh / .9)}
+ .app{min-height:calc(100vh / .9)}
+ .side{height:calc(100vh / .9)}
+ .chat{height:calc(100vh / .9 - 40px)}
+ .dialog,.dialog-settings{max-height:calc(100vh / .9 - 32px)}
+}
