@@ -124,9 +124,9 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(js,/\/community\/ranking\?period=/);
  assert.match(js,/Users choice/);
  const css=read("src/platform-v3.css");
- assert.match(js,/<h3>Porównanie kursów<\\/h3>/);
+ assert.ok(js.includes("<h3>Porównanie kursów</h3>"));
  assert.doesNotMatch(js,/teraz vs otwarcie/);
- assert.match(css,/[.]cmp th\\{[^}]*text-align:center/);
+ assert.ok(css.includes(".cmp th{font-size:11px;font-weight:600;color:var(--dim);text-align:center;"));
  assert.doesNotMatch(js,/Głosowanie wkrótce/);
  assert.ok(html.includes('id="ranking"') && html.includes('id="rank-tabs"'),"missing ranking container");
  assert.doesNotMatch(html,/Ranking ruszy razem/);
