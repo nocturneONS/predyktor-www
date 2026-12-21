@@ -208,6 +208,8 @@
     if (!Number.isFinite(b)) b = 1 - a; if (!Number.isFinite(a)) a = 1 - b;
     return { a, b };
   }
+  // H2H i statystyki: bez flag; nazwiska dłuższe niż 10 znaków skracane na końcu do „...”.
+  const short10 = (v) => { const a = Array.from(String(v || "")); return a.length > 10 ? a.slice(0, 10).join("") + "..." : a.join(""); };
   function h2hHtml(t) {
     const st = t.snap.statistics && typeof t.snap.statistics === "object" ? t.snap.statistics : null;
     const h = st?.head_to_head || t.snap.h2h || t.snap.head_to_head || st?.h2h || null;
@@ -216,9 +218,9 @@
     if (h && typeof h === "object") {
       const wa = h.player_a_wins ?? h.a_wins ?? h.wins_a, wb = h.player_b_wins ?? h.b_wins ?? h.wins_b;
       if (wa != null && wb != null) {
-        out += '<div class="h2h-score"><b>' + flag(t.ca, t.a) + esc(last(t.a)) + '</b><strong>' + esc(wa) + ' – ' + esc(wb) + '</strong><b>' + esc(last(t.b)) + flag(t.cb, t.b) + '</b></div>';
+        out += '<div class="h2h-score"><b title="' + esc(t.a) + '">' + esc(short10(last(t.a))) + '</b><strong>' + esc(wa) + ' – ' + esc(wb) + '</strong><b title="' + esc(t.b) + '">' + esc(short10(last(t.b))) + '</b></div>';
         const ms = Array.isArray(h.matches) ? h.matches.slice(0, 5) : [];
-        if (ms.length) out += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b>' + esc(m.winner || "") + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
+        if (ms.length) out += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b title="' + esc(m.winner || "") + '">' + esc(short10(m.winner || "")) + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
       } else out += '<p class="h2h-note">Brak danych H2H — zawodnik nie jest jeszcze połączony z archiwum.</p>';
     }
     const pa = st?.players?.a, pb = st?.players?.b;
