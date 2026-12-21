@@ -97,7 +97,7 @@ h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:22px 0 14px}
 /* Sowie oczy (głos): klik = mrugnięcie; wciśnięty = tęczówki w kolorze marki */
 .owl{width:30px;height:18px;overflow:visible;flex:none}
 .owl .tuft{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;opacity:.55}
-.owl .disc{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.45}
+.owl .ring{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.45}
 .owl .white{fill:#fff;stroke:currentColor;stroke-width:1.3}
 :root[data-theme=dark] .owl .white{fill:#dfe4e9}
 .owl .lid{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;opacity:0}
@@ -107,9 +107,16 @@ h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:22px 0 14px}
 .owl .beak{fill:currentColor;opacity:.75}
 .owl .eye,.owl .pupil,.owl .glint,.owl .tuft{transform-box:fill-box;transform-origin:center}
 .owl-btn:hover:not([disabled]) .pupil,.owl-btn:hover:not([disabled]) .glint{transform:translateY(-1.2px)}
-.owl-btn[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 22%,transparent);border-color:color-mix(in srgb,var(--brand) 70%,var(--line));color:var(--text)}
-.owl-btn[aria-pressed=true] .iris{fill:var(--brand)}
-.owl-btn[aria-pressed=true] .disc,.owl-btn[aria-pressed=true] .tuft{opacity:.9}
+/* Zaznaczona sowa: tło bez zmian; zielona ramka, oczy (tęczówki i obwódki) i liczba */
+.owl-btn[aria-pressed=true]{background:transparent;border-color:#16a34a;color:#16a34a}
+.owl-btn[aria-pressed=true] .iris{fill:#16a34a}
+.owl-btn[aria-pressed=true] span{color:#16a34a;font-weight:700}
+.owl-btn[aria-pressed=true] .owl{color:#16a34a}
+:root[data-theme=dark] .owl-btn[aria-pressed=true] .owl{color:#22c55e}
+:root[data-theme=dark] .owl-btn[aria-pressed=true]{border-color:#22c55e;color:#22c55e}
+:root[data-theme=dark] .owl-btn[aria-pressed=true] .iris{fill:#22c55e}
+:root[data-theme=dark] .owl-btn[aria-pressed=true] span{color:#22c55e}
+.owl-btn[aria-pressed=true] .ring,.owl-btn[aria-pressed=true] .tuft{opacity:.9}
 .owl-btn.blink .eye{animation:owl-blink .42s cubic-bezier(.4,0,.2,1)}
 .owl-btn.blink .tuft{animation:owl-tuft .42s ease}
 .owl-btn.blink .lid{animation:owl-lid .42s linear}
