@@ -399,30 +399,92 @@
   $("#alerts-close")?.addEventListener("click", closeAlerts);
   alertsModal?.addEventListener("click", (e) => { if (e.target === alertsModal) closeAlerts(); });
 
+  // ---------- biblioteka strategii bukmacherskich ----------
+  const strategyLibrary = window.OWLTIPS_STRATEGIES || { items: [], disclaimer: "" };
+  const strategyItems = Array.isArray(strategyLibrary.items) ? strategyLibrary.items : [];
+  function strategyTableHtml(table) {
+    if (!table?.headers?.length || !table?.rows?.length) return "";
+    return '<div class="strategy-table-wrap"><table class="strategy-table"><thead><tr>'
+      + table.headers.map((h) => '<th>' + esc(h) + '</th>').join("")
+      + '</tr></thead><tbody>'
+      + table.rows.map((row) => '<tr>' + row.map((cell) => '<td>' + esc(cell) + '</td>').join("") + '</tr>').join("")
+      + '</tbody></table></div>';
+  }
+  function strategySectionHtml(section) {
+    let html = '<section class="strategy-section"><h3>' + esc(section.title || "") + '</h3>';
+    (section.paragraphs || []).forEach((p) => { html += '<p>' + esc(p) + '</p>'; });
+    if (section.bullets?.length) html += '<ul>' + section.bullets.map((item) => '<li>' + esc(item) + '</li>').join("") + '</ul>';
+    if (section.steps?.length) html += '<ol>' + section.steps.map((item) => '<li>' + esc(item) + '</li>').join("") + '</ol>';
+    if (section.formula) html += '<div class="strategy-formula"><span>Wzór</span><code>' + esc(section.formula) + '</code></div>';
+    if (section.table) html += strategyTableHtml(section.table);
+    if (section.note) html += '<aside class="strategy-note">' + esc(section.note) + '</aside>';
+    html += '</section>';
+    return html;
+  }
+  function renderStrategiesList() {
+    const view = $("#strategies-view"); if (!view) return;
+    view.innerHTML = '<header class="strategy-library-head"><div class="strategy-eyebrow">OWLTIPS / BIBLIOTEKA WIEDZY</div>'
+      + '<div class="strategy-heading-row"><div><h1>Strategie bukmacherskie</h1><p>13 poradników o kursach, prawdopodobieństwie, stawkach i analizie meczu.</p></div><span class="strategy-count">13 poradników</span></div></header>'
+      + '<div class="strategy-grid" id="strategy-grid">' + strategyItems.map((item) => '<button class="strategy-card" type="button" data-strategy-id="' + esc(item.id) + '" aria-label="Otwórz poradnik: ' + esc(item.title) + '">'
+        + '<span class="strategy-card-top"><span class="strategy-number">' + esc(item.number) + '</span><span class="strategy-card-type">PORADNIK / STRATEGIE</span></span>'
+        + '<span class="strategy-card-title">' + esc(item.title) + '</span><span class="strategy-card-summary">' + esc(item.summary) + '</span>'
+        + '<span class="strategy-card-foot"><span>Czytaj poradnik</span><span aria-hidden="true">→</span></span></button>').join("") + '</div>'
+      + '<aside class="strategy-disclaimer"><b>Ważne zastrzeżenie</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside>';
+    if (!strategyItems.length) view.innerHTML = '<div class="empty">Nie udało się załadować biblioteki strategii.</div>';
+  }
+  function renderStrategyDetail(item) {
+    const view = $("#strategies-view"); if (!view) return;
+    view.innerHTML = '<div class="strategy-detail-wrap"><button type="button" class="strategy-back" data-strategy-back>← Wszystkie strategie</button>'
+      + '<header class="strategy-article-head"><div class="strategy-eyebrow">PORADNIK ' + esc(item.number) + ' / STRATEGIE I SYSTEMY</div>'
+      + '<h1>' + esc(item.title) + '</h1><p class="strategy-subtitle">' + esc(item.summary) + '</p>'
+      + '<div class="strategy-meta">Opracowanie autorskie na podstawie materiałów i literatury: ' + esc(item.sources || "materiały edukacyjne") + '</div></header>'
+      + '<article class="strategy-reading"><p class="strategy-lead">' + esc(item.intro || "") + '</p>'
+      + (item.sections || []).map(strategySectionHtml).join("")
+      + '<aside class="strategy-takeaway"><span>WNIOSEK</span><p>' + esc(item.takeaway || "") + '</p></aside>'
+      + '<aside class="strategy-disclaimer strategy-disclaimer-compact"><b>Informacja edukacyjna</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside></article></div>';
+  }
+  $("#strategies-view")?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-strategy-back]")) { location.hash = "strategie"; return; }
+    const card = e.target.closest("[data-strategy-id]");
+    if (card) location.hash = "strategia-" + card.dataset.strategyId;
+  });
+
   // ---------- widoki i nawigacja ----------
   function showView(name) {
     $("#list-view").hidden = name !== "typy";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
     $("#community-view").hidden = name !== "community";
+    const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategie" && name !== "strategia";
     const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
-    document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === (name === "detail" ? "typy" : name)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    const activeNav = name === "detail" ? "typy" : name === "strategia" ? "strategie" : name;
+    document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
     closeMenu();
     window.scrollTo(0, 0);
   }
   function route() {
-    const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
-    if (m) openDetail(m[1]);
-    else if (location.hash === "#community") { showView("community"); loadRanking(); }
-    else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
-      if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
-      showView("admin");
-      window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
+    const strategyMatch = location.hash.match(/^#strategia-([a-z0-9-]+)$/i);
+    if (strategyMatch) {
+      const item = strategyItems.find((s) => s.id === strategyMatch[1]);
+      if (!item) { location.hash = "strategie"; return; }
+      renderStrategyDetail(item);
+      showView("strategia");
     }
-    else if (location.hash === "#typy") showView("typy");
-    else { showView("home"); renderHome(); }
+    else if (location.hash === "#strategie") { renderStrategiesList(); showView("strategie"); }
+    else {
+      const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
+      if (m) openDetail(m[1]);
+      else if (location.hash === "#community") { showView("community"); loadRanking(); }
+      else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
+        if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
+        showView("admin");
+        window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
+      }
+      else if (location.hash === "#typy") showView("typy");
+      else { showView("home"); renderHome(); }
+    }
   }
   window.addEventListener("hashchange", route);
   document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.dataset.nav === "home" ? "" : a.dataset.nav; if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
