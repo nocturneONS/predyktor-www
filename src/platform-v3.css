@@ -539,3 +539,19 @@ a.tile-row:hover{background:var(--hover)}
  #detail-view>.d-head{gap:9px}
  #detail-view .d-votes{align-self:stretch;justify-content:flex-end;width:100%}
 }
+
+/* ---------- Separacja filtrów i listy typów ---------- */
+#list-view .tips-filter-section{padding:0 0 18px}
+#list-view .toolbar{gap:9px;padding-bottom:0}
+#list-view .tips-section-divider{height:1px;width:100%;background:var(--line);margin:0 0 20px}
+#list-view .tips-results-section{padding-top:0}
+#list-view .tips-results-section .grid{margin-top:0}
+@media(max-width:860px){
+ #list-view .tips-filter-section{padding-bottom:15px}
+ #list-view .tips-section-divider{margin-bottom:16px}
+}
+@media(max-width:560px){
+ #list-view .toolbar{gap:8px}
+ #list-view .tips-filter-section{padding-bottom:13px}
+ #list-view .tips-section-divider{margin-bottom:14px}
+}
