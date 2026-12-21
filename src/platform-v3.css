@@ -866,3 +866,9 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .surf-list button{justify-content:center;text-align:center;width:100%}
 .side-social,.side-social:hover,.side-social:disabled:hover{border:0;background:transparent}
 .side-social:hover{color:var(--text)}
+
+/* Silnik AI w panelu admina (22.12.2026) */
+.ai-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.ai-status{font-size:12.5px;color:var(--muted)}
+.ai-status .ai-warn{color:#b45309}.ai-status .ai-err{color:#dc2626}.ai-status .ai-ok{color:#16a34a}
+:root[data-theme=dark] .ai-status .ai-warn{color:#fbbf24}
