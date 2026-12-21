@@ -732,3 +732,14 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .h2h-section .stats td:first-child,.h2h-section .stats td:last-child{width:58px}
 .h2h-section .stats td:nth-child(2) small{display:block;font-size:10.5px;color:var(--dim);margin-top:1px;white-space:nowrap}
 .d-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media (max-width:760px){.d-row{grid-template-columns:minmax(0,1fr)}}
+
+/* 21.12.2026 22:51: H2H 65% / Porównanie kursów 35%; kolumny porównania: logo | kursy | zmiana; paski predykcji niebieski i pomarańczowy */
+.d-row{grid-template-columns:minmax(0,65fr) minmax(0,35fr)}
+@media (max-width:760px){.d-row{grid-template-columns:minmax(0,1fr)}}
+.cmp-grid tr{grid-template-columns:56px 98px 62px}
+.cmp-grid td:nth-child(1){text-align:left}
+.cmp-grid td:nth-child(3){text-align:right}
+.cmp-grid td:nth-child(3) .arr{justify-content:flex-end}
+.cmp-grid td:nth-child(1) .logo-wide{margin-left:0;margin-right:auto}
+.prediction-section .prob-row:nth-child(1) .bar i{background:#2563eb!important}
+.prediction-section .prob-row:nth-child(2) .bar i{background:#f97316!important}
