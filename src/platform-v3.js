@@ -878,8 +878,16 @@
   // ---------- czat live (kanały Ogólny i VIP; tylko 20 ostatnich wiadomości, maks. 100 znaków) ----------
   const CHAT_URL = "wss://predyktor-chat.psz3ola4.workers.dev/ws";
   const chat = { chan: "general", ws: null, msgs: [], retry: 0, timer: null, admin: false, me: null, intended: false };
-  const CHAT_ERR = { banned: "Masz blokadę pisania na czacie.", admin_only: "Tylko administrator może to zrobić.", cannot_ban_admin: "Nie można zbanować administratora.", invalid_hours: "Podaj liczbę godzin od 1 do 8760.", message_gone: "Ta wiadomość już zniknęła.", ban_failed: "Nie udało się nałożyć bana.", too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 100 znaków.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", vip_only: "Kanał VIP jest dostępny w planie VIP.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
+  const CHAT_ERR = { banned: "Masz blokadę pisania na czacie.", admin_only: "Tylko administrator może to zrobić.", cannot_ban_admin: "Nie można zbanować administratora.", invalid_hours: "Podaj liczbę godzin od 1 do 8760.", message_gone: "Ta wiadomość już zniknęła.", ban_failed: "Nie udało się nałożyć bana.", too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 100 znaków.", link_blocked: "Linki i adresy stron są na czacie zablokowane.", code_blocked: "Formuły, kod i znaki < > { } ` \\ są niedozwolone.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", vip_only: "Kanał VIP jest dostępny w planie VIP.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
   const isVip = () => state.profile?.role === "admin" || !!state.profile?.vip || state.profile?.plan === "premium" || state.profile?.role === "premium";
+  // Te same reguły co na serwerze (workers/chat/lib.ts) — tu tylko dla szybkiej podpowiedzi; decyduje serwer.
+  const CHAT_TLD = "com|pl|net|org|io|app|me|gg|ly|co|info|bet|xyz|ru|ua|eu|uk|de|fr|es|it|nl|cz|sk|tv|link|site|online|club|top|vip|win|biz|us|cc|to|ws|su|live|shop|store|pro|casino|games|news|ai|dev|page|tk|ml|ga|cf|gq|cn|in|br|ca|au|se|no|fi|dk|at|ch|be|lt|lv|ee|ro|hu|bg|gr|tr|il|jp|kr|ir|ph|vn|id|my|sg|hk|tw|mx|ar|cl|za";
+  const CHAT_LINK = [/[a-z][a-z0-9+.-]{1,15}:\/\//i, /\b(?:javascript|data|vbscript|file|mailto|tel|sms):/i, /\bwww\s*\./i, /[\p{L}\p{N}-]+\s*\.\s*[\p{L}]{2,}\s*\/\s*\S/iu,
+    new RegExp("[\\p{L}\\p{N}-]{2,}\\s*(?:\\.|\\(\\s*(?:dot|kropka)\\s*\\)|\\[\\s*(?:dot|kropka)\\s*\\]|\\s(?:dot|kropka)\\s)\\s*(?:" + CHAT_TLD + ")(?![\\p{L}\\p{N}])", "iu"),
+    /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+\.[\p{L}]{2,}/iu];
+  const CHAT_CODE = [/[<>{}`\\]/, /\]\s*\(/, /^[=@]/, /^[+-]\s*[\p{L}(]/u, /\p{L}[\p{L}\p{N}_.]*\s*\([^)]*[;,][^)]*\)/u, /--|\/\*|\*\//,
+    /\b(?:union\s+(?:all\s+)?select|select\s+.+\s+from|insert\s+into|delete\s+from|drop\s+(?:table|database)|update\s+\w+\s+set|alter\s+table|exec(?:ute)?\s*\(|or\s+['"]?\d+['"]?\s*=\s*['"]?\d+|sleep\s*\(|benchmark\s*\()/i, /\$\{|\{\{|<%|%>/];
+  function chatBlocked(text) { const t = text.normalize("NFKC"); return CHAT_LINK.some((r) => r.test(t)) ? "link_blocked" : CHAT_CODE.some((r) => r.test(t)) ? "code_blocked" : null; }
   function chatNote(text, err) { const n = $("#chat-status"); if (n) { n.textContent = text || ""; n.dataset.error = String(!!err); } }
   function chatTabs() {
     document.querySelectorAll("#chat-tabs [data-chan]").forEach((b) => {
@@ -974,6 +982,8 @@
     const input = $("#chat-input"), text = input.value.trim();
     if (!text) return;
     if (Array.from(text).length > 100) { chatNote(CHAT_ERR.too_long, true); return; }
+    const blocked = chatBlocked(text);
+    if (blocked) { chatNote(CHAT_ERR[blocked], true); return; }
     if (!state.profile?.display_name) { openNickname(true); return; }
     if (!chat.ws || chat.ws.readyState !== 1) { chatNote("Brak połączenia z czatem — ponawiam…", true); chatConnect(); return; }
     chat.ws.send(JSON.stringify({ type: "msg", text })); input.value = ""; $("#chat-count").textContent = "0/100"; chatNote("");
