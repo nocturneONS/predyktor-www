@@ -823,10 +823,10 @@
     } finally { btn.disabled = false; }
   });
 
-  // ---------- czat live (kanały Ogólny i VIP; 24 h, ostatnie 50, maks. 50 znaków) ----------
+  // ---------- czat live (kanały Ogólny i VIP; tylko 20 ostatnich wiadomości, maks. 100 znaków) ----------
   const CHAT_URL = "wss://predyktor-chat.psz3ola4.workers.dev/ws";
   const chat = { chan: "general", ws: null, msgs: [], retry: 0, timer: null, admin: false, me: null, intended: false };
-  const CHAT_ERR = { banned: "Masz blokadę pisania na czacie.", admin_only: "Tylko administrator może to zrobić.", cannot_ban_admin: "Nie można zbanować administratora.", invalid_hours: "Podaj liczbę godzin od 1 do 8760.", message_gone: "Ta wiadomość już zniknęła.", ban_failed: "Nie udało się nałożyć bana.", too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 50 znaków.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", vip_only: "Kanał VIP jest dostępny w planie VIP.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
+  const CHAT_ERR = { banned: "Masz blokadę pisania na czacie.", admin_only: "Tylko administrator może to zrobić.", cannot_ban_admin: "Nie można zbanować administratora.", invalid_hours: "Podaj liczbę godzin od 1 do 8760.", message_gone: "Ta wiadomość już zniknęła.", ban_failed: "Nie udało się nałożyć bana.", too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 100 znaków.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", vip_only: "Kanał VIP jest dostępny w planie VIP.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
   const isVip = () => state.profile?.role === "admin" || !!state.profile?.vip || state.profile?.plan === "premium" || state.profile?.role === "premium";
   function chatNote(text, err) { const n = $("#chat-status"); if (n) { n.textContent = text || ""; n.dataset.error = String(!!err); } }
   function chatTabs() {
@@ -841,7 +841,7 @@
       box.innerHTML = '<div class="placeholder chat-vip-lock"><b>Kanał VIP</b><br>Dostępny w planie VIP razem z typami PREMIUM, kanałem VIP na Discordzie i alertami Telegram.</div>';
       return;
     }
-    if (!chat.msgs.length) { box.innerHTML = '<div class="placeholder">Brak wiadomości z ostatnich 24 godzin. Napisz pierwszą.</div>'; return; }
+    if (!chat.msgs.length) { box.innerHTML = '<div class="placeholder">Brak wiadomości. Napisz pierwszą.</div>'; return; }
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.innerHTML = chat.msgs.map((m) => {
       const mine = chat.me && m.nick === chat.me;
@@ -877,7 +877,7 @@
       if (d.type === "ready") { chat.retry = 0; chat.me = d.nick; chat.admin = !!d.admin; chat.msgs = d.messages || []; chat.justLoaded = true; chatBanned(d.banned_until); if (!d.banned_until) chatNote(d.need_nickname ? CHAT_ERR.need_nickname : ""); chatRender(); }
       else if (d.type === "banned") chatBanned(d.until);
       else if (d.type === "ban_ok") { $("#ban-dialog").hidden = true; chatNote("Zablokowano pisanie: " + d.nick + " na " + d.hours + " godz. (do " + banTime(d.until) + ")."); }
-      else if (d.type === "msg") { chat.msgs.push(d.message); chat.msgs = chat.msgs.slice(-50); chatRender(); }
+      else if (d.type === "msg") { chat.msgs.push(d.message); chat.msgs = chat.msgs.slice(-20); chatRender(); }
       else if (d.type === "deleted") { chat.msgs = chat.msgs.filter((m) => m.id !== d.id); chatRender(); }
       else if (d.type === "presence") { const o = $("#chat-online span"); if (o) o.textContent = d.online + " online"; }
       else if (d.type === "error") { if (d.error === "banned") chatBanned(d.until); else { chatNote(CHAT_ERR[d.error] || "Nie udało się wysłać wiadomości.", true); const bm = $("#ban-msg"); if (bm && !$("#ban-dialog").hidden) bm.textContent = CHAT_ERR[d.error] || "Nie udało się nałożyć bana."; } }
@@ -896,15 +896,15 @@
     const b = e.target.closest("[data-chan]"); if (!b || b.dataset.chan === chat.chan) return;
     chat.chan = b.dataset.chan; chatNote(""); chatDisconnect(); chatConnect();
   });
-  $("#chat-input")?.addEventListener("input", (e) => { const n = Array.from(e.target.value).length; const c = $("#chat-count"); if (c) { c.textContent = n + "/50"; c.dataset.over = String(n > 50); } });
+  $("#chat-input")?.addEventListener("input", (e) => { const n = Array.from(e.target.value).length; const c = $("#chat-count"); if (c) { c.textContent = n + "/100"; c.dataset.over = String(n > 100); } });
   $("#chat-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const input = $("#chat-input"), text = input.value.trim();
     if (!text) return;
-    if (Array.from(text).length > 50) { chatNote(CHAT_ERR.too_long, true); return; }
+    if (Array.from(text).length > 100) { chatNote(CHAT_ERR.too_long, true); return; }
     if (!state.profile?.display_name) { openNickname(true); return; }
     if (!chat.ws || chat.ws.readyState !== 1) { chatNote("Brak połączenia z czatem — ponawiam…", true); chatConnect(); return; }
-    chat.ws.send(JSON.stringify({ type: "msg", text })); input.value = ""; $("#chat-count").textContent = "0/50"; chatNote("");
+    chat.ws.send(JSON.stringify({ type: "msg", text })); input.value = ""; $("#chat-count").textContent = "0/100"; chatNote("");
   });
   function banTime(iso) { return new Date(iso).toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: preferences.timeZone }); }
   // Ban dotyczy tylko pisania: czytanie zostaje, pole wiadomości jest zablokowane do końca bana.
