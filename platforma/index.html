@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261221-04">
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261221-05">
 </head><body>
 <div class="topbar">
  <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--brand)"/><circle cx="14.5" cy="18" r="6" fill="#fff"/><circle cx="25.5" cy="18" r="6" fill="#fff"/><circle cx="15.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><circle cx="24.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><path d="M17.5 26l2.5 3 2.5-3z" fill="var(--brand-ink)"/><path d="M8 11l5 3M32 11l-5 3" stroke="var(--brand-ink)" stroke-width="2.4" stroke-linecap="round"/></svg><b>OwlTips</b></a>
@@ -40,7 +40,6 @@
      <button class="up-toggle" type="button" id="up-toggle" aria-expanded="false" aria-controls="up-menu"><span class="avatar" id="up-avatar"><span id="up-avatar-initial">W</span><img id="up-avatar-img" alt="" hidden></span><span class="up-name"><b id="up-nick">Właściciel</b><span class="badge" id="up-plan">ADMIN</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button>
     </div>
    </div>
-  </div>
    <nav class="side-socials" aria-label="Social media OwlTips">
     <a class="side-social telegram" href="https://t.me/owltipsbot" target="_blank" rel="noopener" aria-label="OwlTips na Telegramie" title="Telegram">
      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 4.2 18.4 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-.9.5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.7l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6l19-7.3c.9-.3 1.7.2 1.3.9Z"/></svg>
@@ -52,7 +51,7 @@
      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.8 2h6.4l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg>
     </button>
    </nav>
-
+  </div>
  </aside>
 
  <main>
@@ -179,11 +178,11 @@
 <button id="admin-console-button" type="button" hidden aria-label="Otwórz panel administratora"></button>
 <div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Nazwa użytkownika<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="../src/auth.js?v=recovery-1"></script>
+<script src="../src/auth.js?v=profile-settings-2"></script>
 <script src="../src/vendor/qrcode.min.js"></script>
 <script src="../src/alerts.js?v=20261220-01"></script>
 <script src="../src/strategies-library.js?v=20261221-01"></script>
  <script src="../src/promotions-library.js?v=20261221-01"></script>
- <script src="../src/platform-v3.js?v=20261221-04"></script>
+ <script src="../src/platform-v3.js?v=20261221-05"></script>
 <script src="../src/admin-console.js?v=20261220-05"></script>
 </body></html>
