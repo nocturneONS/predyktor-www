@@ -127,14 +127,14 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(detailMarkup.includes('<section class="prediction-section">'));
  assert.ok(detailMarkup.includes('<section class="h2h-section"><h3>H2H i statystyki</h3>'));
  assert.ok(detailMarkup.indexOf('<h3>H2H i statystyki</h3>') < detailMarkup.indexOf('</div><div class="hero-chart">'));
- assert.equal((detailMarkup.match(/<h3>H2H i statystyki<\\/h3>/g)||[]).length,1);
+ assert.equal(detailMarkup.split("<h3>H2H i statystyki</h3>").length - 1,1);
  assert.ok(detailMarkup.indexOf('<h3>Analiza</h3>') < detailMarkup.indexOf('<h3>Porównanie kursów</h3>'));
 
  const mainDetail=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('showView("detail")'));
  assert.ok(mainDetail.indexOf('<h3>Predykcja modelu') < mainDetail.indexOf('<h3>H2H i statystyki'));
  assert.ok(mainDetail.indexOf('<h3>H2H i statystyki') < mainDetail.indexOf('<h3>Analiza'));
  assert.ok(mainDetail.indexOf('<h3>Analiza') < mainDetail.indexOf('<h3>Porównanie kursów'));
- assert.ok(!mainDetail.includes("class=\"detail-analysis\"') || mainDetail.includes("class=\"detail-analysis\""));
+ assert.ok(mainDetail.includes('class="panel detail-analysis"'));
 
  const css=read("src/platform-v3.css");
  assert.ok(js.includes("<h3>Porównanie kursów</h3>"));
