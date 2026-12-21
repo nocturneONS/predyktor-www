@@ -770,3 +770,19 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .duel-v.hot.fav{color:#f97316}
 .duel-v.hot.dog{color:#3b82f6}
 .duel-v .flame{width:14px;height:14px;fill:currentColor;flex:none;fill-rule:evenodd}
+
+/* Dymki w stylu strony (src/tooltips.js) */
+.ot-tip{position:fixed;z-index:200;max-width:260px;padding:7px 10px;border-radius:9px;background:var(--pill-on,#111827);color:var(--pill-on-text,#fff);font:600 12px/1.35 Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease;white-space:normal;overflow-wrap:anywhere}
+.ot-tip.on{opacity:1;transform:none}
+.ot-tip::after{content:"";position:absolute;left:var(--arrow-x,50%);width:8px;height:8px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+.ot-tip[data-place=top]::after{bottom:-4px}
+.ot-tip[data-place=bottom]::after{top:-4px}
+:root[data-theme=dark] .ot-tip{background:#f3f5f7;color:#0b0e12}
+@media (prefers-reduced-motion:reduce){.ot-tip{transition:none}}
+/* Forma: równe kwadraty (wymiary dają pełne piksele przy skali 90%), prawdziwa zieleń i czerwień */
+.h2h-section .form{display:inline-grid;grid-auto-flow:column;grid-auto-columns:10px;gap:3.3333px}
+.h2h-section .stats td:last-child .form{justify-content:end}
+.h2h-section .form i{width:10px!important;height:10px!important;border-radius:2.2222px!important;display:block}
+.form .w{background:#16a34a}.form .l{background:#dc2626}
+:root[data-theme=dark] .form .w{background:#22c55e}:root[data-theme=dark] .form .l{background:#ef4444}
+@media (max-width:480px){.h2h-section .form{grid-auto-columns:9px;gap:2px}.h2h-section .form i{width:9px!important;height:9px!important;border-radius:2px!important}}
