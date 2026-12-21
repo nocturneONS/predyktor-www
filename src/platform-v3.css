@@ -555,3 +555,10 @@ a.tile-row:hover{background:var(--hover)}
  #list-view .tips-filter-section{padding-bottom:13px}
  #list-view .tips-section-divider{margin-bottom:14px}
 }
+
+/* Flagi w kole (kwadratowy wariant flag-icons przycięty do koła) */
+.fi{width:18px;height:18px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 1px var(--line)}
+.fi-neutral{background:var(--line2)}
+.tour{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}
+.tour .fi{width:16px;height:16px}
+.d-tour .fi{width:20px;height:20px}

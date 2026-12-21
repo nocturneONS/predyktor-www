@@ -63,8 +63,21 @@
     const c = String(code || "").toUpperCase();
     const iso = IOC[c] || (c.length === 2 ? c.toLowerCase() : "");
     if (!iso || NEUTRAL.has(c)) return '<span class="fi fi-neutral" role="img" aria-label="' + esc(label || (NEUTRAL.has(c) ? "Flaga neutralna" : "Kraj nieznany")) + '"></span>';
-    return '<span class="fi fi-' + esc(iso) + '" role="img" aria-label="' + esc(label || c) + '"></span>';
+    return '<span class="fi fi-' + esc(iso) + ' fis" role="img" aria-label="' + esc(label || c) + '"></span>';
   };
+  // Kraj turnieju z kalendarza (nazwy angielskie) → kod ISO flagi.
+  const COUNTRY = { "argentina":"ar","australia":"au","austria":"at","belgium":"be","bolivia":"bo","brazil":"br","bulgaria":"bg","canada":"ca","chile":"cl","china":"cn","colombia":"co","croatia":"hr","czechia":"cz","czech republic":"cz","denmark":"dk","ecuador":"ec","egypt":"eg","finland":"fi","france":"fr","germany":"de","great britain":"gb","greece":"gr","hong kong":"hk","hungary":"hu","india":"in","indonesia":"id","ireland":"ie","israel":"il","italy":"it","japan":"jp","kazakhstan":"kz","mexico":"mx","monaco":"mc","morocco":"ma","netherlands":"nl","new caledonia":"nc","new zealand":"nz","norway":"no","paraguay":"py","peru":"pe","philippines":"ph","poland":"pl","portugal":"pt","qatar":"qa","romania":"ro","saudi arabia":"sa","serbia":"rs","singapore":"sg","slovakia":"sk","slovenia":"si","south africa":"za","south korea":"kr","korea":"kr","spain":"es","sweden":"se","switzerland":"ch","taiwan":"tw","chinese taipei":"tw","thailand":"th","tunisia":"tn","turkey":"tr","türkiye":"tr","ukraine":"ua","united arab emirates":"ae","united kingdom":"gb","united states":"us","usa":"us","uruguay":"uy","uzbekistan":"uz","vietnam":"vn" };
+  const countryFlag = (name) => { const iso = COUNTRY[String(name || "").trim().toLowerCase()]; return iso ? '<span class="fi fi-' + iso + ' fis" role="img" aria-label="' + esc(name) + '"></span>' : ""; };
+  // „WTA_125” → „WTA 125”; Wielki Szlem i finały po nazwie turnieju, reszta po mieście („La Paz 2” → „La Paz”).
+  function tourLabel(tn, fallback) {
+    if (!tn || (!tn.category && !tn.city)) return fallback || "Tenis";
+    const cat = String(tn.category || "").replace(/_/g, " ").replace(/^GRAND SLAM$/i, "Grand Slam").replace(/^WTA FINALS$/i, "WTA Finals").trim();
+    const city = String(tn.city || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+\d+$/, "").replace(/,.*$/, "").trim();
+    const proper = (x) => String(x || "").toLowerCase().replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
+    const named = /grand slam|finals|cup/i.test(cat) ? proper(tn.tournament_name) : city;
+    if (/cup$/i.test(cat) && named.toLowerCase().includes(cat.toLowerCase())) return named;
+    return [cat, named].filter(Boolean).join(" ");
+  }
   const UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 012 2v4h5.5a2 2 0 012 2.3l-1.2 7A2 2 0 0117.3 20H7"/></svg>';
   const DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleY(-1)"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 012 2v4h5.5a2 2 0 012 2.3l-1.2 7A2 2 0 0117.3 20H7"/></svg>';
   const TENNIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c3.5 3 3.5 10 0 13M18.5 5.5c-3.5 3-3.5 10 0 13"/></svg>';
@@ -114,7 +127,7 @@
       id: String(t.id), raw: t, snap, mo, discipline: "tennis",
       title: title(t), a: t.player_a || "Zawodnik A", b: t.player_b || "Zawodnik B",
       ca: t.player_a_country || snap.player_a_country || null, cb: t.player_b_country || snap.player_b_country || null,
-      tour: t.tournament_name || t.competition_label || "Tenis", start: t.scheduled_at || snap.event_start || t.published_at,
+      tour: tourLabel(t.tournament, t.tournament_name || t.competition_label || "Tenis"), tflag: countryFlag(t.tournament?.country), tcountry: t.tournament?.country || null, start: t.scheduled_at || snap.event_start || t.published_at,
       best: mo?.best ? { odds: mo.best.odds, provider: mo.best.provider } : (Number.isFinite(pub) && pub > 1 ? { odds: pub, provider: t.odds_source || t.odds_provider || null } : null),
       up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: t.my_vote === "up" || t.my_vote === "down" ? t.my_vote : null,
       open: typeof t.voting_open === "boolean" ? t.voting_open : Date.parse(t.scheduled_at || "") > Date.now(),
@@ -149,7 +162,7 @@
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
     return '<article class="card" tabindex="0" data-id="' + esc(t.id) + '">'
-      + '<div class="card-top"><span class="disc">' + TENNIS + 'Tenis' + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span><span class="tour" title="' + esc(t.tour) + '">' + esc(t.tour) + '</span></div>'
+      + '<div class="card-top"><span class="disc">' + TENNIS + 'Tenis' + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span><span class="tour" title="' + esc(t.tour + (t.tcountry ? " · " + t.tcountry : "")) + '">' + t.tflag + esc(t.tour) + '</span></div>'
       + '<h2 class="title">' + esc(t.title) + '</h2>'
       + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div>'
       + '<div class="card-foot"><div class="votes">' + voteButtons(t) + '</div>' + bestHtml(t) + '</div></article>';
@@ -277,14 +290,14 @@
     detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
     const p = modelProbs(t);
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
-    const probRow = (name, c, v, pick) => '<div class="prob-row' + (pick ? " pick" : "") + '">' + flag(c, name) + '<b>' + esc(name) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%"></i></div></div>';
+    const probRow = (name, c, v, pick, color) => '<div class="prob-row' + (pick ? " pick" : "") + '">' + flag(c, name) + '<b>' + esc(name) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%;background:' + color + '"></i></div></div>';
     const books = t.mo?.books || [];
     const v = $("#detail-view");
     v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Wstecz</button>'
-      + '<div class="d-head"><div class="d-head-info"><div class="d-tour">' + esc(t.tour) + '</div><h1 class="d-title">' + esc(t.title) + '</h1><div class="d-sub">' + esc(t.a + " – " + t.b) + '</div>' + (t.start ? '<div class="d-date">' + esc(fmtFull(t.start)) + '</div>' : '') + '</div>'
+      + '<div class="d-head"><div class="d-head-info"><div class="d-tour">' + t.tflag + esc(t.tour) + '</div><h1 class="d-title">' + esc(t.title) + '</h1><div class="d-sub">' + esc(t.a + " – " + t.b) + '</div>' + (t.start ? '<div class="d-date">' + esc(fmtFull(t.start)) + '</div>' : '') + '</div>'
       + '<div class="d-votes">' + voteButtons(t) + '</div></div>'
       + '<div class="d-grid"><div class="d-main"><article class="panel hero"><div class="hero-left">'
-      + '<section class="prediction-section"><h3>Predykcja modelu <small>' + (t.raw.model_prediction && !t.snap.model_probabilities ? esc(t.raw.model_prediction.family === "ml_v2" ? "model ML v2" : "model ML v1") + ' · szansa na wygraną' : 'szansa na wygraną') + '</small></h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA) + probRow(t.b, t.cb, p.b, pickB) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</section>'
+      + '<section class="prediction-section"><h3>Predykcja modelu</h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA, COLORS[0]) + probRow(t.b, t.cb, p.b, pickB, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</section>'
       + '<section class="h2h-section"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</section>'
       + '</div><div class="hero-chart">'
       + (books.length ? '<div class="chart-head"><div class="legend" id="legend"></div><div class="dd"><button class="dd-btn" id="dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-list" id="dd-list" role="listbox" hidden>'
@@ -326,9 +339,15 @@
     const x = (t) => L + (W - L - R) * (t - t0) / Math.max(1, t1 - t0), y = (v) => T + (H - T - B) * (1 - v);
     let g = "";
     for (const v of [0, .2, .4, .6, .8, 1]) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line2)"/><text x="' + (W - R + 6) + '" y="' + (y(v) + 4) + '">' + Math.round(v * 100) + '%</text>';
-    const df = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-    const ticks = [0, Math.floor((pts.length - 1) / 2), pts.length - 1].filter((k, i, a) => a.indexOf(k) === i);
-    ticks.forEach((k, i) => { g += '<text x="' + x(pts[k].at) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle") + '">' + df.format(new Date(pts[k].at)) + '</text>'; });
+    // Oś X: same pełne godziny (czas polski), np. 18 19 20 21; krok rośnie przy dłuższym zakresie.
+    const hf = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", hour: "numeric", hourCycle: "h23" });
+    const span = (t1 - t0) / 3600e3, maxTicks = Math.max(2, Math.floor((W - L - R) / 44));
+    const step = [1, 2, 3, 4, 6, 12, 24].find((h) => span / h <= maxTicks) || 24;
+    for (let h = Math.ceil(t0 / 3600e3) * 3600e3; h <= t1; h += 3600e3) {
+      const hr = Number(hf.format(new Date(h)));
+      if (hr % step) continue;
+      g += '<text x="' + x(h) + '" y="' + (H - 6) + '" text-anchor="middle">' + hr + '</text>';
+    }
     series.forEach((s, i) => {
       let d = "M" + x(s[0].at) + " " + y(s[0].v);
       for (let k = 1; k < s.length; k++) d += " H" + x(s[k].at) + " V" + y(s[k].v);
