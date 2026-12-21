@@ -11,7 +11,19 @@ function setUser(u){user=u;$("account-label").textContent=u?"Moje konto":"Konto"
 open.onclick=show;dialog.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 form.onsubmit=async e=>{e.preventDefault();let email=$("auth-email").value.trim().toLowerCase(),password=$("auth-password").value,confirm=$("auth-confirm").value,displayName=$("auth-display-name").value.trim(),btn=$("auth-submit");btn.disabled=true;msg("");try{if(mode==="signup"){if(password.length<10)throw Error("Hasło musi mieć co najmniej 10 znaków.");if(displayName.length<3||displayName.length>24)throw Error("Nazwa użytkownika musi mieć od 3 do 24 znaków.");let {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:displayName},emailRedirectTo:new globalThis.URL("./",location.href).href}});if(error)throw error;msg(data.session?"Konto utworzone.":"Wysłaliśmy link weryfikacyjny na e-mail.");form.reset()}else if(mode==="login"){let {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;close()}else if(mode==="reset"){let redirect=new globalThis.URL("./",location.href);redirect.searchParams.set("auth","reset-password");let {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:redirect.href});if(error)throw error;msg("Jeśli konto istnieje, otrzymasz link do zmiany hasła.")}else if(mode==="update"){if(password.length<10||password!==confirm)throw Error(password.length<10?"Hasło musi mieć co najmniej 10 znaków.":"Hasła nie są identyczne.");let {error}=await client.auth.updateUser({password});if(error)throw error;setMode("login");msg("Hasło zostało zmienione.")}}catch(err){msg(err.message||"Wystąpił błąd.",true)}finally{btn.disabled=false}};
 $("auth-signout").onclick=async()=>{let {error}=await client.auth.signOut();if(error)msg(error.message,true);else{setUser(null);setMode("login");close()}};
-window.PredyktorAuth={getSession:async()=>{const {data,error}=await client.auth.getSession();if(error)throw error;return data.session||null},getProfile:async()=>profileData};
+window.PredyktorAuth={
+getSession:async()=>{const {data,error}=await client.auth.getSession();if(error)throw error;return data.session||null},
+getProfile:async()=>profileData,
+requestPasswordReset:async()=>{
+ const email=user?.email;
+ if(!email)throw Error("Zaloguj się, aby zmienić hasło.");
+ const redirect=new globalThis.URL("./",location.href);
+ redirect.searchParams.set("auth","reset-password");
+ const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:redirect.href});
+ if(error)throw error;
+ return true;
+}
+};
 async function profile(session){let n=++seq;try{let r=await fetch(PROFILE+"/me",{headers:{authorization:"Bearer "+session.access_token,accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error();let d=await r.json();if(n!==seq||!user||user.id!==session.user.id)return;profileData=d?.profile||null;window.dispatchEvent(new CustomEvent("predyktor:profile",{detail:{profile:profileData}}));let roles={admin:"Administrator",premium:"Premium",user:"Użytkownik standardowy"};$("auth-account-role").textContent="Poziom dostępu: "+(roles[d?.profile?.role]||"nieznany")}catch{if(n===seq)$("auth-account-role").textContent="Poziom dostępu: niedostępny"}}
 client.auth.onAuthStateChange((event,session)=>{setUser(session?.user||null);if(session)profile(session);if(event==="PASSWORD_RECOVERY"){show();setMode("update")}});
 (async()=>{const here=new globalThis.URL(location.href),hash=new URLSearchParams(location.hash.replace(/^#/,""))
