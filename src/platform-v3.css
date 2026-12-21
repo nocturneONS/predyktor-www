@@ -709,3 +709,9 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
  .chat{height:calc(100vh / .9 - 40px)}
  .dialog,.dialog-settings{max-height:calc(100vh / .9 - 32px)}
 }
+
+/* Szczegóły typu jako osobne kafelki */
+.d-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:stretch}
+.chart-panel{padding:0;display:flex}
+.chart-panel .hero-chart{flex:1;min-width:0}
+@media (max-width:760px){.d-row{grid-template-columns:minmax(0,1fr)}}

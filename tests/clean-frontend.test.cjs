@@ -128,17 +128,15 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(js,/\/community\/ranking\?period=/);
  assert.match(js,/Users choice/);
  const detailMarkup=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('showView("detail")'));
- assert.ok(detailMarkup.includes('<section class="prediction-section">'));
- assert.ok(detailMarkup.includes('<section class="h2h-section"><h3>H2H i statystyki</h3>'));
- assert.ok(detailMarkup.indexOf('<h3>H2H i statystyki</h3>') < detailMarkup.indexOf('</div><div class="hero-chart">'));
+ // 21.12.2026: kafelki — H2H obok wykresu; Predykcja modelu po prawej nad Porównaniem kursów; bez nagłówka typu.
+ assert.ok(detailMarkup.includes('<article class="panel h2h-section"><h3>H2H i statystyki</h3>'));
+ assert.ok(detailMarkup.indexOf('<h3>H2H i statystyki</h3>') < detailMarkup.indexOf('<article class="panel chart-panel">'));
  assert.equal(detailMarkup.split("<h3>H2H i statystyki</h3>").length - 1,1);
+ const side=detailMarkup.slice(detailMarkup.indexOf('<aside class="d-side">'));
+ assert.ok(side.indexOf('<h3>Predykcja modelu</h3>') >= 0 && side.indexOf('<h3>Predykcja modelu</h3>') < side.indexOf('<h3>Porównanie kursów</h3>'));
  assert.ok(detailMarkup.indexOf('<h3>Analiza</h3>') < detailMarkup.indexOf('<h3>Porównanie kursów</h3>'));
-
- const mainDetail=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('showView("detail")'));
- assert.ok(mainDetail.indexOf('<h3>Predykcja modelu') < mainDetail.indexOf('<h3>H2H i statystyki'));
- assert.ok(mainDetail.indexOf('<h3>H2H i statystyki') < mainDetail.indexOf('<h3>Analiza'));
- assert.ok(mainDetail.indexOf('<h3>Analiza') < mainDetail.indexOf('<h3>Porównanie kursów'));
- assert.ok(mainDetail.includes('class="panel detail-analysis"'));
+ assert.ok(!js.includes('<div class="d-head">'), "detail header removed");
+ assert.ok(detailMarkup.includes('class="panel detail-analysis"'));
 
  const css=read("src/platform-v3.css");
  assert.ok(js.includes("<h3>Porównanie kursów</h3>"));
@@ -148,14 +146,10 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(html.includes('id="ranking"') && html.includes('id="rank-tabs"'),"missing ranking container");
  assert.doesNotMatch(html,/Ranking ruszy razem/);
 });
-test("match detail: compact odds table, full date and right-aligned voting",()=>{
+test("match detail: compact odds table (header with title, date and voting removed 21.12.2026)",()=>{
  const js=read("src/platform-v3.js");
  const css=read("src/platform-v3.css");
- assert.match(js,/weekday: "long"/);
- assert.ok(js.includes("fmtFull(t.start)"));
  assert.ok(js.includes("</svg>Wstecz</button>"));
- assert.ok(js.includes('<div class="d-sub">\' + esc(t.a + " – " + t.b) + \'</div>\''));
- assert.ok(js.includes('<div class="d-date">\' + esc(fmtFull(t.start)) + \'</div>\''));
  assert.ok(js.includes('<table class="cmp cmp-grid"><colgroup><col class="c-chg"><col class="c-odds"><col class="c-logo"></colgroup><tbody>'));
  assert.doesNotMatch(js,/<th>Zmiana<|<th>Kurs<|<th>Bukmacher</);
  assert.ok(js.includes('<span class="cmp-open">\' + odd(b.open)'));
