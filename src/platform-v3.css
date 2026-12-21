@@ -841,3 +841,15 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 #chat-rules{z-index:62}
 .rules-card{width:min(520px,100%)}
 .rules-card ol{margin:0 0 16px;padding-left:20px;display:grid;gap:8px;font-size:13.5px;line-height:1.45;color:var(--text)}
+
+/* H2H — nagłówek: flaga, nazwa, ranking, forma; wyśrodkowane w kolumnach */
+.h2h-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding-bottom:12px}
+.h2h-col{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
+.h2h-col b{font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h2h-col .p-ava{width:30px;height:30px}
+.h2h-rank{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.h2h-res{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.h2h-col .form{display:inline-grid;grid-auto-flow:column;grid-auto-columns:15.5556px;gap:3.3333px;justify-content:center}
+.h2h-section .stats{margin-top:6px}
+.h2h-section .surf-head{border-top:1px solid var(--line2)}
+@media (max-width:480px){.h2h-col .form{grid-auto-columns:12px;gap:2px}}
