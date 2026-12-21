@@ -156,7 +156,7 @@ test("match detail: compact odds table, full date and right-aligned voting",()=>
  assert.ok(js.includes("</svg>Wstecz</button>"));
  assert.ok(js.includes('<div class="d-sub">\' + esc(t.a + " – " + t.b) + \'</div>\''));
  assert.ok(js.includes('<div class="d-date">\' + esc(fmtFull(t.start)) + \'</div>\''));
- assert.ok(js.includes('<table class="cmp"><tbody>'));
+ assert.ok(js.includes('<table class="cmp cmp-grid"><colgroup><col class="c-chg"><col class="c-odds"><col class="c-logo"></colgroup><tbody>'));
  assert.doesNotMatch(js,/<th>Zmiana<|<th>Kurs<|<th>Bukmacher</);
  assert.ok(js.includes('<span class="cmp-open">\' + odd(b.open)'));
  assert.ok(js.includes('<span class="cmp-arrow" aria-hidden="true">→</span>'));
