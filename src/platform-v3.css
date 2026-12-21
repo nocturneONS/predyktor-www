@@ -786,3 +786,9 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .form .w{background:#16a34a}.form .l{background:#dc2626}
 :root[data-theme=dark] .form .w{background:#22c55e}:root[data-theme=dark] .form .l{background:#ef4444}
 @media (max-width:480px){.h2h-section .form{grid-auto-columns:9px;gap:2px}.h2h-section .form i{width:9px!important;height:9px!important;border-radius:2px!important}}
+
+/* Paski gemów: neutralne (wyższa wartość jaśniejsza w ciemnym motywie / ciemniejsza w jasnym), kolor tylko „on fire” */
+.duel-side i.hi{background:#374151}
+.duel-side i.lo{background:#b6bcc6}
+:root[data-theme=dark] .duel-side i.hi{background:#f3f5f7}
+:root[data-theme=dark] .duel-side i.lo{background:#7b8794}
