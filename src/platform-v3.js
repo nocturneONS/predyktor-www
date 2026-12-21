@@ -236,16 +236,23 @@
       const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 5) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" title="' + esc((m.opponent || "") + " " + (m.score || "") + " · " + (m.tournament || "")) + '">' + (m.result === "W" ? "W" : "P") + '</i>').join("") + '</span>';
       const p1 = (v) => v == null ? "—" : String(Math.round(Number(v) * 10) / 10).replace(".", ",") + "%";
       const mins = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
+      // Kolejność (21.12.2026, 23:00): ranking, forma, minuty (ostatnie 5 meczów), % wygranych gemów serwisowych
+      // i returnowych — każdy z dwoma paskami: od 2020 i ostatnie 5 meczów. Pomarańczowy = wyższa wartość.
       const rows = [
         ["Ranking", esc(rank(pa)), esc(rank(pb))],
         ["Forma", form(pa), form(pb)],
-        ["Gemy serwisowe|wygrane · od 2020", esc(p1(sa.service_games_won_pct_lifetime)), esc(p1(sb.service_games_won_pct_lifetime))],
-        ["Gemy serwisowe|wygrane · 5 ost. meczów", esc(p1(sa.service_games_won_pct_last5)), esc(p1(sb.service_games_won_pct_last5))],
-        ["Gemy returnowe|wygrane · od 2020", esc(p1(sa.return_games_won_pct_lifetime)), esc(p1(sb.return_games_won_pct_lifetime))],
-        ["Gemy returnowe|wygrane · 5 ost. meczów", esc(p1(sa.return_games_won_pct_last5)), esc(p1(sb.return_games_won_pct_last5))],
-        ["Minuty na korcie|5 ost. meczów", esc(mins(sa.minutes_last5)), esc(mins(sb.minutes_last5))],
+        ["Minuty na korcie|Ostatnie 5 meczów", esc(mins(sa.minutes_last5)), esc(mins(sb.minutes_last5))],
       ];
-      out += '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>';
+      const duel = (label, x, y) => {
+        const nx = x == null ? null : Number(x), ny = y == null ? null : Number(y);
+        const hiA = nx != null && (ny == null || nx >= ny), hiB = ny != null && (nx == null || ny > nx);
+        const w = (v) => v == null ? 0 : Math.max(0, Math.min(100, v));
+        return '<div class="duel-row"><span class="duel-v">' + esc(p1(x)) + '</span><span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + (hiA ? "hi" : "") + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + (hiB ? "hi" : "") + '" style="width:' + w(ny) + '%"></i></span></span><span class="duel-v">' + esc(p1(y)) + '</span><small class="duel-l">' + esc(label) + '</small></div>';
+      };
+      const block = (title, keyAll, key5) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("od 2020", sa[keyAll], sb[keyAll]) + duel("Ostatnie 5 meczów", sa[key5], sb[key5]) + '</div>';
+      out += '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>'
+        + block("% wygranych gemów serwisowych", "service_games_won_pct_lifetime", "service_games_won_pct_last5")
+        + block("% wygranych gemów returnowych", "return_games_won_pct_lifetime", "return_games_won_pct_last5");
     }
     return out;
   }
