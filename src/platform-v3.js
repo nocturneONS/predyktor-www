@@ -945,6 +945,26 @@
     const b = e.target.closest("[data-chan]"); if (!b || b.dataset.chan === chat.chan) return;
     chat.chan = b.dataset.chan; chatNote(""); chatDisconnect(); chatConnect();
   });
+  // Emotikony (podstawowy zestaw, bez sekwencji ZWJ — każda to 1–2 znaki z limitu 100).
+  const EMOJI = ["😀","😂","😉","😍","😎","🤔","😅","😢","😡","😱","👍","👎","👏","🙌","🙏","💪","🔥","💰","🎾","🏆","✅","❌","⚡","🍀","🦉","❤️","👀","🤞","😴","🎯"];
+  (() => {
+    const pop = $("#emoji-pop"), btn = $("#emoji-btn"), input = $("#chat-input"); if (!pop || !btn || !input) return;
+    pop.innerHTML = EMOJI.map((e) => '<button type="button" data-emoji="' + e + '" aria-label="' + e + '">' + e + '</button>').join("");
+    const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+    btn.addEventListener("click", (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute("aria-expanded", String(!pop.hidden)); });
+    pop.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-emoji]"); if (!b) return;
+      const em = b.dataset.emoji, start = input.selectionStart ?? input.value.length, end = input.selectionEnd ?? start;
+      if (Array.from(input.value).length + Array.from(em).length > 100) return;
+      input.value = input.value.slice(0, start) + em + input.value.slice(end);
+      const pos = start + em.length; input.focus(); input.setSelectionRange(pos, pos);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".emoji-wrap")) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { close(); const r = $("#chat-rules"); if (r) r.hidden = true; } });
+  })();
+  $("#chat-rules-btn")?.addEventListener("click", () => { $("#chat-rules").hidden = false; setTimeout(() => $("#chat-rules-close")?.focus(), 30); });
+  $("#chat-rules-close")?.addEventListener("click", () => { $("#chat-rules").hidden = true; });
   $("#chat-input")?.addEventListener("input", (e) => { const n = Array.from(e.target.value).length; const c = $("#chat-count"); if (c) { c.textContent = n + "/100"; c.dataset.over = String(n > 100); } });
   $("#chat-form")?.addEventListener("submit", (e) => {
     e.preventDefault();

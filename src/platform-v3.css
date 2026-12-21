@@ -826,3 +826,18 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .surf-btn{border:0;background:var(--hover);min-height:34px;padding:0 12px;font-size:12.5px}
 .surf-list{left:50%;right:auto;transform:translateX(-50%);min-width:200px}
 .surf-pane[hidden]{display:none}
+
+/* Czat: avatar wyśrodkowany względem nicku i wiadomości; emotikony; regulamin */
+.msg{align-items:center}
+.emoji-wrap{position:relative;display:flex}
+.emoji-btn{border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--muted)!important;width:44px;padding:0!important;display:grid;place-items:center}
+.emoji-btn:hover{color:var(--text)!important}
+.emoji-pop{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(6,36px);gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.emoji-pop[hidden]{display:none}
+.emoji-pop button{width:36px!important;min-height:36px!important;padding:0!important;border:0!important;background:transparent!important;font-size:20px!important;border-radius:8px!important;cursor:pointer;color:inherit!important}
+.emoji-pop button:hover{background:var(--hover)!important}
+.link-btn{border:0;background:none;padding:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer}
+.link-btn:hover{color:var(--text)}
+#chat-rules{z-index:62}
+.rules-card{width:min(520px,100%)}
+.rules-card ol{margin:0 0 16px;padding-left:20px;display:grid;gap:8px;font-size:13.5px;line-height:1.45;color:var(--text)}
