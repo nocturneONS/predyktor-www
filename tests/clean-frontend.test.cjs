@@ -216,6 +216,53 @@ test("strategy library JavaScript passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"src/strategies-library.js")],{encoding:"utf8"});
  assert.equal(result.status,0,result.stderr);
 });
+test("profile menu: two actions, three settings tabs and social shortcuts under profile",()=>{
+ const html=read("platforma/index.html");
+ const js=read("src/platform-v3.js");
+ const css=read("src/platform-v3.css");
+ const auth=read("src/auth.js");
+ const alerts=read("src/alerts.js");
+ const menu=html.slice(html.indexOf('id="up-menu"'),html.indexOf('id="up-toggle"'));
+ assert.ok(menu.includes('id="up-settings"'));
+ assert.ok(menu.includes('id="up-logout"'));
+ assert.doesNotMatch(menu,/up-alerts|up-lang|up-odds|up-tz|data-theme-toggle/);
+ assert.equal((menu.match(/class="up-item"/g)||[]).length,2);
+ for(const tab of ["profile","config","notifications"]) {
+  assert.ok(html.includes('data-settings-tab="'+tab+'"'));
+  assert.ok(html.includes('id="settings-panel-'+tab+'"'));
+ }
+ assert.ok(html.includes('id="settings-panel-notifications"'));
+ assert.ok(html.includes('id="alerts-view"') && html.includes('id="alerts-form"'));
+ assert.ok(!html.includes('id="alerts-modal"'));
+ assert.ok(!html.includes('id="up-alerts"'));
+ assert.ok(html.includes('id="theme"') && html.includes('data-theme-toggle'));
+ assert.ok(html.includes('id="up-lang"') && html.includes('id="up-odds"') && html.includes('id="up-tz"'));
+ assert.ok(html.includes('id="set-password-btn"') && html.includes('id="set-plan"') && html.includes('id="set-avatar"'));
+ assert.ok(html.includes('class="side-socials"'));
+ assert.ok(html.indexOf('class="side-socials"') < html.indexOf('<main>'));
+ assert.ok(!html.includes('class="socials"'));
+ const sideFoot=html.slice(html.indexOf('<div class="side-foot">'),html.indexOf('</aside>'));
+ assert.ok(sideFoot.indexOf('id="up-toggle"') < sideFoot.indexOf('class="side-socials"'));
+ for(const id of ["side-social telegram","side-social discord","side-social x-social"]) assert.ok(html.includes(id),"missing social shortcut "+id);
+ assert.ok(js.includes('function setSettingsTab'));
+ assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
+ assert.ok(js.includes('requestPasswordReset'));
+ assert.ok(js.includes('owltips-ui-preferences'));
+ assert.ok(js.includes('fractionalOdds'));
+ assert.ok(js.includes('preferences.timeZone'));
+ assert.ok(css.includes(".settings-tabs"));
+ assert.ok(css.includes(".side-socials"));
+ assert.ok(auth.includes("requestPasswordReset:async"));
+ assert.ok(auth.includes("resetPasswordForEmail"));
+ assert.ok(alerts.includes('window.addEventListener("owltips:alerts-open", load)'));
+ assert.ok(alerts.includes('window.addEventListener("owltips:alerts-close", stopLinking)'));
+});
+test("profile and alert scripts pass Node syntax validation",()=>{
+ for(const file of ["src/auth.js","src/alerts.js"]) {
+  const result=spawnSync(process.execPath,["--check",path.join(root,file)],{encoding:"utf8"});
+  assert.equal(result.status,0,result.stderr);
+ }
+});
 test("platforma v3 JavaScript passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"src/platform-v3.js")],{encoding:"utf8"});
  assert.equal(result.status,0,result.stderr);
@@ -235,15 +282,17 @@ test("admin: silnik typów Market-First — propozycje, dodaj typ, progi", () =>
   assert.doesNotMatch(js, /innerHTML = [^;]*\b(p|r|s|m)\.(player_a|reasons|tournament_name)\b(?![^;]*esc)/);
 });
 
-test("platforma v3: Home (newsy, Trending, Dropping odds) i Alerty Telegram w okienku", () => {
+test("platforma v3: Home (newsy, Trending, Dropping odds) i Alerty Telegram w zakładce ustawień", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "platforma", "index.html"), "utf8");
   const js = fs.readFileSync(path.join(__dirname, "..", "src", "platform-v3.js"), "utf8");
-  for (const id of ["home-view", "news-hero", "news-rail", "news-prev", "news-next", "home-trending", "home-dropping", "alerts-modal", "alerts-view", "alerts-form", "up-alerts"]) assert.ok(html.includes('id="' + id + '"'), id);
-  assert.ok(html.indexOf('id="up-settings"') < html.indexOf('id="up-alerts"') && html.indexOf('id="up-alerts"') < html.indexOf('id="up-logout"'), "alerts between settings and logout");
+  for (const id of ["home-view", "news-hero", "news-rail", "news-prev", "news-next", "home-trending", "home-dropping", "settings-panel-notifications", "settings-tab-notifications", "alerts-view", "alerts-form"]) assert.ok(html.includes('id="' + id + '"'), id);
+  assert.ok(!html.includes('id="alerts-modal"') && !html.includes('id="up-alerts"'), "alerts are no longer separate profile-menu items or modal");
+  assert.ok(html.includes('id="up-settings"') && html.includes('id="up-logout"'), "profile menu exposes only Settings and Logout");
   assert.match(html, /src\/alerts\.js/);
   assert.match(js, /request\("\/news\?limit=12"\)/);
   assert.match(js, /snapshot\/dropping-odds/);
   assert.match(js, /sort\(\(a, b\) => b\.up - a\.up/);
   assert.match(js, /sort\(\(a, b\) => b\.pct - a\.pct\)/);
+  assert.match(js, /owltips:alerts-open/);
   assert.doesNotMatch(js, /<img[^>]+news/i, "no publisher photos");
 });
