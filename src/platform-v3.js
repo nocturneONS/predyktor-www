@@ -213,7 +213,9 @@
   const initName = (v) => { const w = String(v || "").trim().split(/\s+/).filter(Boolean); return w.length < 2 ? w.join("") : Array.from(w[0])[0].toUpperCase() + "." + w.slice(1).join(" "); };
   const h2hFlag = (c, name) => { const f = flag(c, name); return f.includes("fi-neutral") ? '<span class="fi fi-world" role="img" aria-label="Kraj nieznany"></span>' : f; };
   const short10 = (v) => { const a = Array.from(String(v || "")); return a.length > 10 ? a.slice(0, 10).join("") + "..." : a.join(""); };
-  function h2hHtml(t) {
+  // fav: faworyt wg Predykcji modelu ("a"/"b") — jego paski są pomarańczowe, rywala niebieskie (21.12.2026).
+  const FLAME = '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22.5c-4.3 0-7.5-3-7.5-7.3 0-2.9 1.5-5.2 3.3-7.1.3 1.5 1.1 2.7 2.3 3.4-.3-3.6 1.2-7.1 4.3-10 .4 3.1 1.9 5.3 3.4 7.2 1.2 1.5 1.8 3 1.8 4.9 0 5-3.4 8.9-7.6 8.9zm.2-2.6c1.8 0 3.1-1.4 3.1-3.3 0-1.4-.7-2.4-1.6-3.4-.1 1-.6 1.8-1.4 2.1.2-1.6-.3-3.1-1.2-4.3-1.3 1.4-2.1 3-2.1 4.9 0 2.3 1.4 4 3.2 4z"/></svg>';
+  function h2hHtml(t, fav = "a") {
     const st = t.snap.statistics && typeof t.snap.statistics === "object" ? t.snap.statistics : null;
     const h = st?.head_to_head || t.snap.h2h || t.snap.head_to_head || st?.h2h || null;
     if (!h && !st) return '<div class="placeholder">Brak H2H i statystyk dla tego meczu.' + (t.raw.statistics_available === false ? "" : "") + '</div>';
@@ -244,13 +246,16 @@
         ["Forma|form", form(pa), form(pb)],
         ["Minuty na korcie|Ostatnie 5 meczów", esc(mins(sa.minutes_last5)), esc(mins(sb.minutes_last5))],
       ];
-      const duel = (label, x, y) => {
+      const duel = (label, x, y, hot) => {
         const nx = x == null ? null : Number(x), ny = y == null ? null : Number(y);
-        const hiA = nx != null && (ny == null || nx >= ny), hiB = ny != null && (nx == null || ny > nx);
         const w = (v) => v == null ? 0 : Math.max(0, Math.min(100, v));
-        return '<div class="duel-row"><span class="duel-v">' + esc(p1(x)) + '</span><span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + (hiA ? "hi" : "") + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + (hiB ? "hi" : "") + '" style="width:' + w(ny) + '%"></i></span></span><span class="duel-v">' + esc(p1(y)) + '</span><small class="duel-l">' + esc(label) + '</small></div>';
+        const cA = fav === "a" ? "fav" : "dog", cB = fav === "b" ? "fav" : "dog";
+        // „On fire”: wartość z ostatnich 5 meczów wyższa niż od 2020 — liczba w kolorze zawodnika i płomień.
+        const val = (txt, isHot, cls) => '<span class="duel-v' + (isHot ? " hot " + cls : "") + '">' + (isHot ? FLAME : "") + esc(txt) + '</span>';
+        return '<div class="duel-row">' + val(p1(x), hot?.a, cA) + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + cA + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + cB + '" style="width:' + w(ny) + '%"></i></span></span>' + val(p1(y), hot?.b, cB) + '<small class="duel-l">' + esc(label) + '</small></div>';
       };
-      const block = (title, keyAll, key5) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("od 2020", sa[keyAll], sb[keyAll]) + duel("Ostatnie 5 meczów", sa[key5], sb[key5]) + '</div>';
+      const better = (s5, sAll) => s5 != null && sAll != null && Number(s5) > Number(sAll);
+      const block = (title, keyAll, key5) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("od 2020", sa[keyAll], sb[keyAll]) + duel("Ostatnie 5 meczów", sa[key5], sb[key5], { a: better(sa[key5], sa[keyAll]), b: better(sb[key5], sb[keyAll]) }) + '</div>';
       out += '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>'
         + block("% wygranych gemów serwisowych", "service_games_won_pct_lifetime", "service_games_won_pct_last5")
         + block("% wygranych gemów returnowych", "return_games_won_pct_lifetime", "return_games_won_pct_last5");
@@ -366,7 +371,7 @@
     const v = $("#detail-view");
     v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Wstecz</button>'
       + '<div class="d-grid"><div class="d-main"><div class="d-row">'
-      + '<article class="panel h2h-section" aria-label="H2H i statystyki">' + h2hHtml(t) + '</article>'
+      + '<article class="panel h2h-section" aria-label="H2H i statystyki">' + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
       + cmpTile
       + '</div>'
       + signalsHtml(t)

@@ -753,8 +753,9 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .duel-bars{display:grid;grid-template-columns:1fr 1fr;gap:3px;height:8px}
 .duel-side{background:var(--line2);border-radius:6px;overflow:hidden;display:flex}
 .duel-side.a{justify-content:flex-end}
-.duel-side i{display:block;height:100%;background:#2563eb;border-radius:6px}
-.duel-side i.hi{background:#f97316}
+.duel-side i{display:block;height:100%;border-radius:6px}
+.duel-side i.fav{background:#f97316}
+.duel-side i.dog{background:#2563eb}
 .duel-l{grid-column:2;text-align:center;font-size:10.5px;color:var(--dim);margin-top:3px}
 
 /* Forma: kwadraciki bez liter, do 10 */
@@ -762,3 +763,10 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .h2h-section .stats tr.form-row td:first-child,.h2h-section .stats tr.form-row td:last-child{width:auto;white-space:nowrap}
 .h2h-section .form{gap:3px;flex-wrap:nowrap}
 @media (max-width:480px){.h2h-section .form i{width:9px!important;height:9px!important;border-radius:2px!important}.h2h-section .form{gap:2px}}
+
+/* „On fire” w H2H: liczba w kolorze zawodnika + płomień */
+.duel-v{display:inline-flex;align-items:center;gap:3px}
+.duel-row .duel-v:last-of-type{justify-content:flex-end}
+.duel-v.hot.fav{color:#f97316}
+.duel-v.hot.dog{color:#3b82f6}
+.duel-v .flame{width:14px;height:14px;fill:currentColor;flex:none;fill-rule:evenodd}
