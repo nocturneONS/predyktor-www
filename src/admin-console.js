@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261220-05";
+ const VERSION="20261221-01";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
@@ -42,27 +42,55 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   try{await loading}finally{loading=null}
  }
  // ---- tryb osadzony: funkcje panelu w lewym menu platformy ----
+ // Menu zwarte: 6 grup; widoki z kilkoma funkcjami mają zakładki nad treścią.
+ // Przegląd (stan systemu) nie ma pozycji w menu — liczniki kolejek są przy grupach.
+ // Ranking pojawia się w Zawodnikach tylko, gdy kolejka rankingu nie jest pusta.
+ const GROUPS=[
+  {id:"tips",label:"Typy",views:[["pick-proposals","Propozycje","pick-proposals-count"],["add-tip","Dodaj typ"],["published-tips","Opublikowane"],["pick-engine","Silnik"]]},
+  {id:"players",label:"Zawodnicy",views:[["players","Tożsamość","players-count"],["rankings","Ranking","ranking-review-count",true]]},
+  {id:"matches",label:"Mecze",views:[["fixtures","Nierozpoznane","fixture-review-count"],["events","Duplikaty"]]},
+  {id:"results",label:"Wyniki",views:[["results","Wyniki","result-review-count"]]},
+  {id:"archive",label:"Archiwum",views:[["csv","Archiwum","archive-review-count"]]},
+  {id:"news",label:"Prasa",views:[["news","Prasa","news-review-count"]]},
+ ];
+ const DEFAULT_VIEW="pick-proposals";
+ const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const num=id=>{const t=id&&document.getElementById(id)?.textContent;const n=parseInt(String(t||"").replace(/\D/g,""),10);return Number.isFinite(n)?n:0};
+ const groupOf=view=>GROUPS.find(g=>g.views.some(v=>v[0]===view))||GROUPS[0];
+ const visibleViews=g=>g.views.filter(v=>!v[3]||num(v[2])>0);
  function adminButtons(){return [...(mounted?.root||document).querySelectorAll("#admin-nav .nav-item[data-view]")]}
+ let current=DEFAULT_VIEW;
+ function renderTabs(){
+  let bar=document.getElementById("admin-tabs");
+  if(!bar){const first=mounted?.root?.querySelector(".view");if(!first)return;bar=document.createElement("nav");bar.id="admin-tabs";bar.className="admin-tabs";bar.setAttribute("aria-label","Funkcje w grupie");first.parentElement.insertBefore(bar,first);
+   bar.addEventListener("click",e=>{const a=e.target.closest("[data-admin-view]");if(!a)return;e.preventDefault();const h="#admin-"+a.dataset.adminView;if(location.hash===h)show(a.dataset.adminView);else location.hash=h})}
+  const views=visibleViews(groupOf(current));
+  bar.hidden=views.length<2;
+  bar.innerHTML=views.map(([v,l,c])=>'<a href="#admin-'+v+'" data-admin-view="'+v+'"'+(v===current?' aria-current="page"':"")+'>'+esc(l)+(c&&num(c)?'<span class="count">'+num(c)+'</span>':"")+"</a>").join("");
+ }
  function buildSubnav(){
   const nav=document.getElementById("admin-subnav");if(!nav)return;
-  nav.innerHTML=adminButtons().map(b=>{
-   const label=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim();
-   const count=b.querySelector("i");
-   return '<a href="#admin-'+b.dataset.view+'" data-admin-view="'+b.dataset.view+'"><span class="sub-dot" aria-hidden="true"></span>'+label.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))+(count?'<span class="count" data-count-for="'+(count.id||"")+'">'+(count.textContent||"")+'</span>':"")+"</a>";
-  }).join("");
-  // liczniki kolejek przepisywane z panelu do menu
-  const sync=()=>nav.querySelectorAll("[data-count-for]").forEach(c=>{const src=document.getElementById(c.dataset.countFor);if(src)c.textContent=src.textContent});
-  new MutationObserver(sync).observe(mounted.root,{subtree:true,characterData:true,childList:true});
-  sync();
+  const draw=()=>{
+   const g0=groupOf(current);
+   nav.innerHTML=GROUPS.map(g=>{const total=g.views.reduce((s,v)=>s+num(v[2]),0);
+    return '<a href="#admin-'+g.views[0][0]+'" data-admin-view="'+g.views[0][0]+'"'+(g===g0?' aria-current="page"':"")+'><span class="sub-dot" aria-hidden="true"></span>'+esc(g.label)+(total?'<span class="count">'+total+"</span>":"")+"</a>"}).join("");
+   renderTabs();
+  };
+  // liczniki kolejek przeliczane z panelu do menu i zakładek
+  let pending=false;
+  new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}).observe(document.getElementById("admin-nav")||mounted.root,{subtree:true,characterData:true,childList:true});
+  draw();
  }
  async function show(view){
   if(!host)return open();
   try{
    await mount();
-   const name=view||document.querySelector("#admin-nav .nav-item.active")?.dataset.view||"overview";
-   const btn=adminButtons().find(b=>b.dataset.view===name)||adminButtons()[0];
-   btn?.click();
-   document.querySelectorAll("#admin-subnav [data-admin-view]").forEach(a=>{if(a.dataset.adminView===btn?.dataset.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+   const known=adminButtons().map(b=>b.dataset.view);
+   const name=view&&view!=="overview"&&known.includes(view)?view:DEFAULT_VIEW;
+   current=name;
+   adminButtons().find(b=>b.dataset.view===name)?.click();
+   const nav=document.getElementById("admin-subnav");if(nav&&!nav.children.length)buildSubnav();
+   else{const g0=groupOf(current);nav?.querySelectorAll("[data-admin-view]").forEach(a=>{if(groupOf(a.dataset.adminView)===g0)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});renderTabs()}
   }catch(error){host.innerHTML='<p class="placeholder">'+String(error.message||"Nie udało się otworzyć panelu administratora.").replace(/[&<>]/g,"")+"</p>"}
  }
  async function open(){
