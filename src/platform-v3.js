@@ -455,24 +455,36 @@
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
     $("#community-view").hidden = name !== "community";
+    const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategie" && name !== "strategia";
     const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
-    document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === (name === "detail" ? "typy" : name)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    const activeNav = name === "detail" ? "typy" : name === "strategia" ? "strategie" : name;
+    document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
     closeMenu();
     window.scrollTo(0, 0);
   }
   function route() {
-    const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
-    if (m) openDetail(m[1]);
-    else if (location.hash === "#community") { showView("community"); loadRanking(); }
-    else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
-      if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
-      showView("admin");
-      window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
+    const strategyMatch = location.hash.match(/^#strategia-([a-z0-9-]+)$/i);
+    if (strategyMatch) {
+      const item = strategyItems.find((s) => s.id === strategyMatch[1]);
+      if (!item) { location.hash = "strategie"; return; }
+      renderStrategyDetail(item);
+      showView("strategia");
     }
-    else if (location.hash === "#typy") showView("typy");
-    else { showView("home"); renderHome(); }
+    else if (location.hash === "#strategie") { renderStrategiesList(); showView("strategie"); }
+    else {
+      const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
+      if (m) openDetail(m[1]);
+      else if (location.hash === "#community") { showView("community"); loadRanking(); }
+      else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
+        if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
+        showView("admin");
+        window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
+      }
+      else if (location.hash === "#typy") showView("typy");
+      else { showView("home"); renderHome(); }
+    }
   }
   window.addEventListener("hashchange", route);
   document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.dataset.nav === "home" ? "" : a.dataset.nav; if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
