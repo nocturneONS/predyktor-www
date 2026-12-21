@@ -253,7 +253,6 @@
       + '<div class="d-votes">' + voteButtons(t) + '</div></div>'
       + '<div class="d-grid"><div class="d-main"><article class="panel hero"><div class="hero-left">'
       + '<section><h3>Predykcja modelu <small>' + (t.raw.model_prediction && !t.snap.model_probabilities ? esc(t.raw.model_prediction.family === "ml_v2" ? "model ML v2" : "model ML v1") + ' · szansa na wygraną' : 'szansa na wygraną') + '</small></h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA) + probRow(t.b, t.cb, p.b, pickB) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</section>'
-      + '<section><h3>Analiza</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '</section>'
       + '</div><div class="hero-chart">'
       + (books.length ? '<div class="chart-head"><div class="legend" id="legend"></div><div class="dd"><button class="dd-btn" id="dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-list" id="dd-list" role="listbox" hidden>'
         + books.map((b) => '<button type="button" role="option" data-book="' + esc(b.provider) + '"><img class="logo" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '<small>' + odd(b.current) + '</small></button>').join("")
@@ -267,7 +266,8 @@
       + (books.length ? '<table class="cmp"><thead><tr><th>Zmiana</th><th>Kurs</th><th style="text-align:right">Bukmacher</th></tr></thead><tbody>'
         + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="Otwarcie ' + odd(b.open) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td>' + odd(b.current) + '</td><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
         + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>')
-      + '</article></aside></div>';
+      + '</article></aside></div>'
+      + '<article class="panel detail-analysis"><h3>Analiza</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '</article>';
     showView("detail");
     if (books.length) {
       drawChart();
