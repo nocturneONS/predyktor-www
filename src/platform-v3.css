@@ -796,3 +796,7 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 /* Etykiety Ranking / Forma / Minuty na korcie jak tytuły „% wygranych gemów…” (podpis „Ostatnie 5 meczów” bez zmian) */
 .h2h-section .stats td:nth-child(2){font-size:12px;font-weight:600;color:var(--muted)}
 .h2h-section .stats td:nth-child(2) small{font-weight:400}
+
+/* Liczby w kolorze pasków */
+.duel-v.t-hi{color:#374151}.duel-v.t-lo{color:#9aa1ab}
+:root[data-theme=dark] .duel-v.t-hi{color:#f3f5f7}:root[data-theme=dark] .duel-v.t-lo{color:#7b8794}
