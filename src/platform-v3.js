@@ -399,6 +399,56 @@
   $("#alerts-close")?.addEventListener("click", closeAlerts);
   alertsModal?.addEventListener("click", (e) => { if (e.target === alertsModal) closeAlerts(); });
 
+  // ---------- biblioteka strategii bukmacherskich ----------
+  const strategyLibrary = window.OWLTIPS_STRATEGIES || { items: [], disclaimer: "" };
+  const strategyItems = Array.isArray(strategyLibrary.items) ? strategyLibrary.items : [];
+  function strategyTableHtml(table) {
+    if (!table?.headers?.length || !table?.rows?.length) return "";
+    return '<div class="strategy-table-wrap"><table class="strategy-table"><thead><tr>'
+      + table.headers.map((h) => '<th>' + esc(h) + '</th>').join("")
+      + '</tr></thead><tbody>'
+      + table.rows.map((row) => '<tr>' + row.map((cell) => '<td>' + esc(cell) + '</td>').join("") + '</tr>').join("")
+      + '</tbody></table></div>';
+  }
+  function strategySectionHtml(section) {
+    let html = '<section class="strategy-section"><h3>' + esc(section.title || "") + '</h3>';
+    (section.paragraphs || []).forEach((p) => { html += '<p>' + esc(p) + '</p>'; });
+    if (section.bullets?.length) html += '<ul>' + section.bullets.map((item) => '<li>' + esc(item) + '</li>').join("") + '</ul>';
+    if (section.steps?.length) html += '<ol>' + section.steps.map((item) => '<li>' + esc(item) + '</li>').join("") + '</ol>';
+    if (section.formula) html += '<div class="strategy-formula"><span>Wzór</span><code>' + esc(section.formula) + '</code></div>';
+    if (section.table) html += strategyTableHtml(section.table);
+    if (section.note) html += '<aside class="strategy-note">' + esc(section.note) + '</aside>';
+    html += '</section>';
+    return html;
+  }
+  function renderStrategiesList() {
+    const view = $("#strategies-view"); if (!view) return;
+    view.innerHTML = '<header class="strategy-library-head"><div class="strategy-eyebrow">OWLTIPS / BIBLIOTEKA WIEDZY</div>'
+      + '<div class="strategy-heading-row"><div><h1>Strategie bukmacherskie</h1><p>13 poradników o kursach, prawdopodobieństwie, stawkach i analizie meczu.</p></div><span class="strategy-count">13 poradników</span></div></header>'
+      + '<div class="strategy-grid" id="strategy-grid">' + strategyItems.map((item) => '<button class="strategy-card" type="button" data-strategy-id="' + esc(item.id) + '" aria-label="Otwórz poradnik: ' + esc(item.title) + '">'
+        + '<span class="strategy-card-top"><span class="strategy-number">' + esc(item.number) + '</span><span class="strategy-card-type">PORADNIK / STRATEGIE</span></span>'
+        + '<span class="strategy-card-title">' + esc(item.title) + '</span><span class="strategy-card-summary">' + esc(item.summary) + '</span>'
+        + '<span class="strategy-card-foot"><span>Czytaj poradnik</span><span aria-hidden="true">→</span></span></button>').join("") + '</div>'
+      + '<aside class="strategy-disclaimer"><b>Ważne zastrzeżenie</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside>';
+    if (!strategyItems.length) view.innerHTML = '<div class="empty">Nie udało się załadować biblioteki strategii.</div>';
+  }
+  function renderStrategyDetail(item) {
+    const view = $("#strategies-view"); if (!view) return;
+    view.innerHTML = '<div class="strategy-detail-wrap"><button type="button" class="strategy-back" data-strategy-back>← Wszystkie strategie</button>'
+      + '<header class="strategy-article-head"><div class="strategy-eyebrow">PORADNIK ' + esc(item.number) + ' / STRATEGIE I SYSTEMY</div>'
+      + '<h1>' + esc(item.title) + '</h1><p class="strategy-subtitle">' + esc(item.summary) + '</p>'
+      + '<div class="strategy-meta">Opracowanie autorskie na podstawie materiałów i literatury: ' + esc(item.sources || "materiały edukacyjne") + '</div></header>'
+      + '<article class="strategy-reading"><p class="strategy-lead">' + esc(item.intro || "") + '</p>'
+      + (item.sections || []).map(strategySectionHtml).join("")
+      + '<aside class="strategy-takeaway"><span>WNIOSEK</span><p>' + esc(item.takeaway || "") + '</p></aside>'
+      + '<aside class="strategy-disclaimer strategy-disclaimer-compact"><b>Informacja edukacyjna</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside></article></div>';
+  }
+  $("#strategies-view")?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-strategy-back]")) { location.hash = "strategie"; return; }
+    const card = e.target.closest("[data-strategy-id]");
+    if (card) location.hash = "strategia-" + card.dataset.strategyId;
+  });
+
   // ---------- widoki i nawigacja ----------
   function showView(name) {
     $("#list-view").hidden = name !== "typy";
