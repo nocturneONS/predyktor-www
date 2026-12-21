@@ -422,23 +422,42 @@
     html += '</section>';
     return html;
   }
+  const LIBRARY_GLYPHS = [
+    '<path d="M32 92h58l22-30h54l24 30h76"/><circle cx="60" cy="92" r="13"/><circle cx="184" cy="92" r="13"/><path d="M120 45v35m-16-16 16-19 16 19"/>',
+    '<path d="M42 120l42-42 34 22 62-62"/><path d="M154 38h26v26"/><circle cx="84" cy="78" r="8"/><circle cx="118" cy="100" r="8"/>',
+    '<rect x="48" y="46" width="72" height="72" rx="12"/><rect x="142" y="46" width="72" height="72" rx="12"/><path d="M84 62v40m-20-20h40m74-20v40m-20-20h40"/>',
+    '<circle cx="132" cy="82" r="44"/><path d="M132 38v44l36 26"/><path d="M68 130h128"/>',
+    '<path d="M52 112l35-44 30 24 61-54"/><path d="M151 38h27v27"/><path d="M48 132h168"/>',
+    '<path d="M48 50h168v90H48z"/><path d="M70 74h80M70 96h120M70 118h58"/><circle cx="184" cy="75" r="12"/>',
+    '<path d="M44 70h176M44 94h132M44 118h92"/><circle cx="192" cy="118" r="24"/><path d="M192 104v28m-14-14h28"/>',
+    '<path d="M52 120V60m42 60V42m42 78V78m42 42V52"/><path d="M42 132h176"/><circle cx="94" cy="42" r="8"/>'
+  ];
+  function libraryArtSvg(index, tone) {
+    return '<svg viewBox="0 0 260 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+      + '<circle cx="205" cy="28" r="70" fill="white" opacity=".07"/>'
+      + '<circle cx="35" cy="140" r="84" fill="white" opacity=".05"/>'
+      + '<g fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".78">'
+      + LIBRARY_GLYPHS[index % LIBRARY_GLYPHS.length] + '</g></svg>';
+  }
+  function libraryCard(item, kind, index) {
+    const brand = kind === "promotion" && item.wordmark
+      ? '<span class="library-wordmark">' + esc(item.wordmark) + '</span>' : "";
+    const route = kind === "strategy" ? "strategia-" + item.id : "promocja-" + item.id;
+    return '<button class="library-card ' + kind + '-card ' + kind + '-tone-' + (index % 7) + '" type="button" data-library-route="' + esc(route) + '" aria-label="Otwórz: ' + esc(item.title) + '">'
+      + '<span class="library-art">' + libraryArtSvg(index, item.tone) + brand + '</span>'
+      + '<span class="library-card-title">' + esc(item.title) + '</span></button>';
+  }
   function renderStrategiesList() {
     const view = $("#strategies-view"); if (!view) return;
-    view.innerHTML = '<header class="strategy-library-head"><div class="strategy-eyebrow">OWLTIPS / BIBLIOTEKA WIEDZY</div>'
-      + '<div class="strategy-heading-row"><div><h1>Strategie bukmacherskie</h1><p>13 poradników o kursach, prawdopodobieństwie, stawkach i analizie meczu.</p></div><span class="strategy-count">13 poradników</span></div></header>'
-      + '<div class="strategy-grid" id="strategy-grid">' + strategyItems.map((item) => '<button class="strategy-card" type="button" data-strategy-id="' + esc(item.id) + '" aria-label="Otwórz poradnik: ' + esc(item.title) + '">'
-        + '<span class="strategy-card-top"><span class="strategy-number">' + esc(item.number) + '</span><span class="strategy-card-type">PORADNIK / STRATEGIE</span></span>'
-        + '<span class="strategy-card-title">' + esc(item.title) + '</span><span class="strategy-card-summary">' + esc(item.summary) + '</span>'
-        + '<span class="strategy-card-foot"><span>Czytaj poradnik</span><span aria-hidden="true">→</span></span></button>').join("") + '</div>'
-      + '<aside class="strategy-disclaimer"><b>Ważne zastrzeżenie</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside>';
+    view.innerHTML = '<header class="strategy-library-head"><div class="strategy-heading-row"><div><h1>Strategie</h1><p>Metody, modele i zasady zarządzania stawkami.</p></div></div></header>'
+      + '<div class="library-grid strategy-grid" id="strategy-grid">' + strategyItems.map((item, i) => libraryCard(item, "strategy", i)).join("") + '</div>'
+      + '<aside class="strategy-disclaimer"><b>Informacja edukacyjna</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside>';
     if (!strategyItems.length) view.innerHTML = '<div class="empty">Nie udało się załadować biblioteki strategii.</div>';
   }
   function renderStrategyDetail(item) {
     const view = $("#strategies-view"); if (!view) return;
     view.innerHTML = '<div class="strategy-detail-wrap"><button type="button" class="strategy-back" data-strategy-back>← Wszystkie strategie</button>'
-      + '<header class="strategy-article-head"><div class="strategy-eyebrow">PORADNIK ' + esc(item.number) + ' / STRATEGIE I SYSTEMY</div>'
-      + '<h1>' + esc(item.title) + '</h1><p class="strategy-subtitle">' + esc(item.summary) + '</p>'
-      + '<div class="strategy-meta">Opracowanie autorskie na podstawie materiałów i literatury: ' + esc(item.sources || "materiały edukacyjne") + '</div></header>'
+      + '<header class="strategy-article-head"><h1>' + esc(item.title) + '</h1><p class="strategy-subtitle">' + esc(item.summary) + '</p></header>'
       + '<article class="strategy-reading"><p class="strategy-lead">' + esc(item.intro || "") + '</p>'
       + (item.sections || []).map(strategySectionHtml).join("")
       + '<aside class="strategy-takeaway"><span>WNIOSEK</span><p>' + esc(item.takeaway || "") + '</p></aside>'
@@ -446,8 +465,41 @@
   }
   $("#strategies-view")?.addEventListener("click", (e) => {
     if (e.target.closest("[data-strategy-back]")) { location.hash = "strategie"; return; }
-    const card = e.target.closest("[data-strategy-id]");
-    if (card) location.hash = "strategia-" + card.dataset.strategyId;
+    const card = e.target.closest("[data-library-route]");
+    if (card && card.dataset.libraryRoute.startsWith("strategia-")) location.hash = card.dataset.libraryRoute;
+  });
+
+  // ---------- biblioteka informacji o promocjach ----------
+  const promotionLibrary = window.OWLTIPS_PROMOTIONS || { items: [], notices: [], intro: "", generalNote: "" };
+  const promotionItems = Array.isArray(promotionLibrary.items) ? promotionLibrary.items : [];
+  function promotionNoticesHtml() {
+    return '<aside class="promotion-notices"><div class="promotion-notice-title">18+ · Ważne informacje</div>'
+      + '<ul>' + (promotionLibrary.notices || []).map((n) => '<li>' + esc(n) + '</li>').join("") + '</ul>'
+      + '<p>Wykaz legalnych podmiotów: <a href="' + esc(promotionLibrary.legalSource || "https://www.gov.pl/web/finanse/legalny-hazard/") + '" target="_blank" rel="noopener">Ministerstwo Finansów</a>.</p></aside>';
+  }
+  function renderPromotionsList() {
+    const view = $("#promotions-view"); if (!view) return;
+    view.innerHTML = '<header class="strategy-library-head"><div class="strategy-heading-row"><div><h1>Promocje</h1><p>' + esc(promotionLibrary.intro || "") + '</p></div></div>'
+      + '<p class="promotion-source-date">Stan materiału: ' + esc(promotionLibrary.sourceDate || "brak daty") + '</p></header>'
+      + '<div class="library-grid promotion-grid" id="promotion-grid">' + promotionItems.map((item, i) => libraryCard(item, "promotion", i)).join("") + '</div>'
+      + promotionNoticesHtml()
+      + '<p class="promotion-general-note">' + esc(promotionLibrary.generalNote || "") + '</p>';
+    if (!promotionItems.length) view.innerHTML = '<div class="empty">Nie udało się załadować zestawienia promocji.</div>';
+  }
+  function renderPromotionDetail(item) {
+    const view = $("#promotions-view"); if (!view) return;
+    view.innerHTML = '<div class="strategy-detail-wrap"><button type="button" class="strategy-back" data-promotion-back>← Wszystkie promocje</button>'
+      + '<header class="strategy-article-head"><h1>' + esc(item.title) + '</h1><p class="strategy-subtitle">' + esc(item.summary || "") + '</p>'
+      + '<div class="promotion-source-date">Pakiet opisany w materiale z ' + esc(promotionLibrary.sourceDate || "21 grudnia 2026 r.") + ' · wartość maksymalna: ' + esc(item.total || "nie określono") + ' · minimalna wpłata: ' + esc(item.deposit || "nie określono") + '</div></header>'
+      + '<article class="strategy-reading"><p class="strategy-lead">' + esc(item.intro || "") + '</p>'
+      + (item.sections || []).map(strategySectionHtml).join("")
+      + '</article>' + promotionNoticesHtml()
+      + '<p class="promotion-general-note">' + esc(promotionLibrary.generalNote || "") + '</p></div>';
+  }
+  $("#promotions-view")?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-promotion-back]")) { location.hash = "promocje"; return; }
+    const card = e.target.closest("[data-library-route]");
+    if (card && card.dataset.libraryRoute.startsWith("promocja-")) location.hash = card.dataset.libraryRoute;
   });
 
   // ---------- widoki i nawigacja ----------
@@ -457,34 +509,45 @@
     $("#detail-view").hidden = name !== "detail";
     $("#community-view").hidden = name !== "community";
     const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategie" && name !== "strategia";
+    const promotionsView = $("#promotions-view"); if (promotionsView) promotionsView.hidden = name !== "promocje" && name !== "promocja";
     const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
-    const activeNav = name === "detail" ? "typy" : name === "strategia" ? "strategie" : name;
+    const activeNav = name === "detail" ? "typy" : name === "strategia" ? "strategie" : name === "promocja" ? "promocje" : name;
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
     closeMenu();
     window.scrollTo(0, 0);
   }
   function route() {
-    const strategyMatch = location.hash.match(/^#strategia-([a-z0-9-]+)$/i);
-    if (strategyMatch) {
-      const item = strategyItems.find((s) => s.id === strategyMatch[1]);
-      if (!item) { location.hash = "strategie"; return; }
-      renderStrategyDetail(item);
-      showView("strategia");
+    const promotionMatch = location.hash.match(/^#promocja-([a-z0-9-]+)$/i);
+    if (promotionMatch) {
+      const item = promotionItems.find((p) => p.id === promotionMatch[1]);
+      if (!item) { location.hash = "promocje"; return; }
+      renderPromotionDetail(item);
+      showView("promocja");
     }
-    else if (location.hash === "#strategie") { renderStrategiesList(); showView("strategie"); }
+    else if (location.hash === "#promocje") { renderPromotionsList(); showView("promocje"); }
     else {
-      const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
-      if (m) openDetail(m[1]);
-      else if (location.hash === "#community") { showView("community"); loadRanking(); }
-      else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
-        if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
-        showView("admin");
-        window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
+      const strategyMatch = location.hash.match(/^#strategia-([a-z0-9-]+)$/i);
+      if (strategyMatch) {
+        const item = strategyItems.find((s) => s.id === strategyMatch[1]);
+        if (!item) { location.hash = "strategie"; return; }
+        renderStrategyDetail(item);
+        showView("strategia");
       }
-      else if (location.hash === "#typy") showView("typy");
-      else { showView("home"); renderHome(); }
+      else if (location.hash === "#strategie") { renderStrategiesList(); showView("strategie"); }
+      else {
+        const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
+        if (m) openDetail(m[1]);
+        else if (location.hash === "#community") { showView("community"); loadRanking(); }
+        else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
+          if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
+          showView("admin");
+          window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
+        }
+        else if (location.hash === "#typy") showView("typy");
+        else { showView("home"); renderHome(); }
+      }
     }
   }
   window.addEventListener("hashchange", route);
