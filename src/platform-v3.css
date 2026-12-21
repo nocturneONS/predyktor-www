@@ -616,15 +616,30 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .chat-tabs button[aria-selected=true]{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .chat-tabs .locked-tab::after{content:"";display:inline-block;width:9px;height:9px;margin-left:6px;border:1.6px solid currentColor;border-radius:2px;vertical-align:-1px;opacity:.6}
 .msg-body{min-width:0;flex:1;position:relative}
-.chat-badge{font-size:10px;font-weight:800;letter-spacing:.02em;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:1px}
-.chat-badge.vip{background:var(--brand);color:var(--brand-ink)}
-.chat-badge.admin{background:#111827;color:#fff}
-:root[data-theme=dark] .chat-badge.admin{background:#f3f5f7;color:#0b0e12}
-.msg.mine b{color:var(--text)}
-.msg-del{position:absolute;right:-4px;top:-4px;border:0;background:transparent;color:var(--dim);font-size:16px;width:28px;height:28px;cursor:pointer;border-radius:6px}
+/* Kolory pseudonimów: admin czerwony, VIP złoty, free zwykły */
+.msg b.nick-admin{color:#dc2626}
+.msg b.nick-vip{color:#b7791f}
+:root[data-theme=dark] .msg b.nick-admin{color:#f87171}
+:root[data-theme=dark] .msg b.nick-vip{color:#f5c542}
+.msg-tools{position:absolute;right:-4px;top:-4px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.msg:hover .msg-tools,.msg-tools:focus-within{opacity:1}
+@media (hover:none){.msg-tools{opacity:1}}
+.msg-ban{border:1px solid var(--line);background:var(--card);color:var(--down);font-size:11px;font-weight:700;height:24px;padding:0 7px;border-radius:6px;cursor:pointer}
+.msg-ban:hover{background:var(--down-bg)}
+.msg-del{border:0;background:transparent;color:var(--dim);font-size:16px;width:24px;height:24px;cursor:pointer;border-radius:6px}
 .msg-del:hover{background:var(--hover);color:var(--down)}
 .chat-status{margin:0;padding:0 16px;font-size:12px;color:var(--muted);min-height:0}
 .chat-status:empty{display:none}
 .chat-status[data-error=true]{color:var(--down);padding-top:6px}
 #chat-count[data-over=true]{color:var(--down);font-weight:700}
 .chat-vip-lock b{color:var(--text)}
+
+/* Okno bana */
+#ban-dialog{z-index:61}
+.ban-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.ban-presets button{min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:600;cursor:pointer}
+.ban-presets button:hover{background:var(--hover)}
+.nick-actions .danger{background:#dc2626;border-color:#dc2626;color:#fff}
+#ban-msg{color:var(--down);font-size:13px;margin:10px 0 0}
+#chat-input:disabled{opacity:.6;cursor:not-allowed}
+#chat-form button:disabled{opacity:.45;cursor:not-allowed}
