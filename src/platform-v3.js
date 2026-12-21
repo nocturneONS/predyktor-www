@@ -355,7 +355,7 @@
       + signalsHtml(t)
       + '</div><aside class="d-side">'
       + '<article class="panel"><h3>Porównanie kursów</h3>'
-      + (books.length ? '<table class="cmp"><tbody>'
+      + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-chg"><col class="c-odds"><col class="c-logo"></colgroup><tbody>'
         + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Kurs bez zmian" : (dir === "up" ? "Kurs wzrósł" : "Kurs spadł")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
         + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>')
       + '</article></aside></div>';

@@ -651,3 +651,22 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 #ban-msg{color:var(--down);font-size:13px;margin:10px 0 0}
 #chat-input:disabled{opacity:.6;cursor:not-allowed}
 #chat-form button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Porównanie kursów: stałe kolumny (zmiana | kursy | logo), równe odstępy, mniejsze loga dopasowane do tekstu */
+.cmp-grid{table-layout:fixed}
+.cmp-grid col.c-chg{width:76px}
+.cmp-grid col.c-logo{width:64px}
+.cmp-grid td{padding:9px 0;height:44px}
+.cmp-grid td:nth-child(1){text-align:left}
+.cmp-grid td:nth-child(2){text-align:right;padding-right:16px}
+.cmp-grid td:nth-child(3){text-align:right}
+.cmp-grid .arr{font-size:13px;gap:3px;font-variant-numeric:tabular-nums}
+.cmp-grid .arr svg{width:14px;height:14px}
+.cmp-grid .cmp-odds{display:inline-grid;grid-template-columns:34px 14px 38px;align-items:center;gap:6px;justify-content:end}
+.cmp-grid .cmp-open{font-size:13px;text-align:right;color:var(--dim)}
+.cmp-grid .cmp-arrow{font-size:13px;text-align:center;transform:none;height:auto}
+.cmp-grid .cmp-odds strong{font-size:15px;text-align:right}
+.cmp-grid .logo-wide{width:56px;height:24px;border-radius:6px;object-fit:cover;display:block;margin-left:auto}
+.cmp-grid td{vertical-align:middle!important}
+.cmp-grid .arr{display:flex;line-height:1;height:24px}
+.cmp-grid .cmp-odds{display:grid;line-height:1;height:24px}
