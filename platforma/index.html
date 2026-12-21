@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261221-06">
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261221-07">
 </head><body>
 <div class="topbar">
  <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--brand)"/><circle cx="14.5" cy="18" r="6" fill="#fff"/><circle cx="25.5" cy="18" r="6" fill="#fff"/><circle cx="15.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><circle cx="24.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><path d="M17.5 26l2.5 3 2.5-3z" fill="var(--brand-ink)"/><path d="M8 11l5 3M32 11l-5 3" stroke="var(--brand-ink)" stroke-width="2.4" stroke-linecap="round"/></svg><b>OwlTips</b></a>
@@ -73,14 +73,18 @@
    </div>
   </section>
   <section id="list-view" hidden>
-  <div class="toolbar" role="toolbar" aria-label="Filtry typów">
-   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Szukaj zawodnika lub turnieju" autocomplete="off" aria-label="Szukaj typów"></label>
-   <button class="pill" id="trending" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Trending</button>
-   <span class="sep" aria-hidden="true"></span>
-   <div id="disciplines" style="display:contents"></div>
+  <div class="tips-filter-section">
+   <div class="toolbar" role="toolbar" aria-label="Filtry typów">
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Szukaj zawodnika lub turnieju" autocomplete="off" aria-label="Szukaj typów"></label>
+    <button class="pill" id="trending" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Trending</button>
+    <span class="sep" aria-hidden="true"></span>
+    <div id="disciplines" style="display:contents"></div>
+   </div>
   </div>
-  
-  <div class="grid" id="grid" aria-live="polite"></div>
+  <div class="tips-section-divider" aria-hidden="true"></div>
+  <div class="tips-results-section">
+   <div class="grid" id="grid" aria-live="polite"></div>
+  </div>
   <p class="status-line" id="status" role="status"></p>
   </section>
   <section id="detail-view" hidden aria-live="polite"></section>
