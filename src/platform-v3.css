@@ -812,3 +812,10 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 /* Kafelek typu: „Tenis | Hard Indoor” */
 .disc-sep{display:inline-block;width:1px;height:12px;background:var(--line);margin:0 2px}
 .disc-surf{font-weight:500;color:var(--muted)}
+
+/* Dymki wielowierszowe (np. forma: data / przeciwnik / wynik) */
+.ot-tip{white-space:pre-line}
+/* Forma: kolejne +25% — 15,56 px (14 px przy skali 90%) */
+.h2h-section .form{grid-auto-columns:15.5556px;gap:3.3333px}
+.h2h-section .form i{width:15.5556px!important;height:15.5556px!important;border-radius:3.3333px!important}
+@media (max-width:480px){.h2h-section .form{grid-auto-columns:12px;gap:2px}.h2h-section .form i{width:12px!important;height:12px!important;border-radius:3px!important}}
