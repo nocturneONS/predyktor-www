@@ -193,9 +193,12 @@ test("OwlTips promotions library contains six detailed operator profiles and ima
  const js=read("src/platform-v3.js");
  const library=read("src/promotions-library.js");
  const css=read("src/platform-v3.css");
- const promotionNav = html.match(/<a aria-disabled="true" title="Wkrótce">[\\s\\S]*?<\\/a>/);
- assert.ok(promotionNav && promotionNav[0].includes(">Promocje</a>"));
- assert.doesNotMatch(promotionNav[0], /href=|data-nav=/, "Promocje navigation remains visible but inactive");
+ const promoLabelAt = html.indexOf("</svg>Promocje</a>");
+ const promoStart = html.lastIndexOf("<a ", promoLabelAt);
+ const promoEnd = html.indexOf("</a>", promoLabelAt) + 4;
+ const promotionNav = html.slice(promoStart, promoEnd);
+ assert.ok(promoLabelAt >= 0 && promotionNav.includes('aria-disabled="true"') && promotionNav.includes('title="Wkrótce"'));
+ assert.doesNotMatch(promotionNav, /href=|data-nav=/, "Promocje navigation remains visible but inactive");
 
  assert.ok(html.includes('id="promotions-view"'));
  assert.ok(html.includes('src/promotions-library.js'));
