@@ -341,21 +341,19 @@
     const books = t.mo?.books || [];
     const v = $("#detail-view");
     v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Wstecz</button>'
-      + '<div class="d-head"><div class="d-head-info"><div class="d-tour">' + t.tflag + esc(t.tour) + '</div><div class="d-title-row"><h1 class="d-title">' + esc(t.title) + '</h1><div class="d-votes">' + voteButtons(t) + '</div></div><div class="d-sub">' + esc(t.a + " – " + t.b) + '</div>' + (t.start ? '<div class="d-date">' + esc(fmtFull(t.start)) + '</div>' : '') + '</div>'
-      + '</div>'
-      + '<div class="d-grid"><div class="d-main"><article class="panel hero"><div class="hero-left">'
-      + '<section class="prediction-section"><h3>Predykcja modelu</h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA, COLORS[0]) + probRow(t.b, t.cb, p.b, pickB, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</section>'
-      + '<section class="h2h-section"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</section>'
-      + '</div><div class="hero-chart">'
+      // Kafelki (21.12.2026): H2H i statystyki | wykres; po prawej Predykcja modelu nad Porównaniem kursów.
+      + '<div class="d-grid"><div class="d-main"><div class="d-row">'
+      + '<article class="panel h2h-section"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</article>'
+      + '<article class="panel chart-panel"><div class="hero-chart">'
       + (books.length ? '<div class="chart-head"><div class="legend" id="legend"></div><div class="dd"><button class="dd-btn" id="dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-list" id="dd-list" role="listbox" hidden>'
         + books.map((b) => '<button type="button" role="option" data-book="' + esc(b.provider) + '"><img class="logo" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '<small>' + odd(b.current) + '</small></button>').join("")
         + '</div></div></div><svg class="chart" id="chart" role="img" aria-label="Wykres ruchu kursów"></svg>'
         : '<div class="placeholder" style="margin:auto">' + (state.session ? "Dla tego typu nie ma kursów w bieżącym katalogu (mecz mógł się już odbyć)." : "Historia kursów jest dostępna po zalogowaniu.") + '</div>')
-      + '</div></article>'
-
+      + '</div></article></div>'
       + '<article class="panel detail-analysis"><h3>Analiza</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '</article>'
       + signalsHtml(t)
       + '</div><aside class="d-side">'
+      + '<article class="panel prediction-section"><h3>Predykcja modelu</h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA, COLORS[0]) + probRow(t.b, t.cb, p.b, pickB, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</article>'
       + '<article class="panel"><h3>Porównanie kursów</h3>'
       + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-chg"><col class="c-odds"><col class="c-logo"></colgroup><tbody>'
         + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Kurs bez zmian" : (dir === "up" ? "Kurs wzrósł" : "Kurs spadł")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
