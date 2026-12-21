@@ -217,35 +217,35 @@
   const short10 = (v) => { const a = Array.from(String(v || "")); return a.length > 10 ? a.slice(0, 10).join("") + "..." : a.join(""); };
   // fav: faworyt wg Predykcji modelu ("a"/"b") — jego paski są pomarańczowe, rywala niebieskie (21.12.2026).
   const FLAME = '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22.5c-4.3 0-7.5-3-7.5-7.3 0-2.9 1.5-5.2 3.3-7.1.3 1.5 1.1 2.7 2.3 3.4-.3-3.6 1.2-7.1 4.3-10 .4 3.1 1.9 5.3 3.4 7.2 1.2 1.5 1.8 3 1.8 4.9 0 5-3.4 8.9-7.6 8.9zm.2-2.6c1.8 0 3.1-1.4 3.1-3.3 0-1.4-.7-2.4-1.6-3.4-.1 1-.6 1.8-1.4 2.1.2-1.6-.3-3.1-1.2-4.3-1.3 1.4-2.1 3-2.1 4.9 0 2.3 1.4 4 3.2 4z"/></svg>';
+  const surfChoice = new Map(); // wybrana nawierzchnia per typ — przetrwa ponowne rysowanie (np. powrót na kartę)
   function h2hHtml(t, fav = "a") {
     const st = t.snap.statistics && typeof t.snap.statistics === "object" ? t.snap.statistics : null;
     const h = st?.head_to_head || t.snap.h2h || t.snap.head_to_head || st?.h2h || null;
     if (!h && !st) return '<div class="placeholder">Brak H2H i statystyk dla tego meczu.' + (t.raw.statistics_available === false ? "" : "") + '</div>';
-    let out = "";
+    let out = "", head = null, listHtml = "";
+    const pa = st?.players?.a, pb = st?.players?.b;
+    const rank = (p) => p?.ranking?.rank != null ? "#" + p.ranking.rank : "—";
+    // Forma: same kolorowe kwadraciki (zielony = wygrana, czerwony = porażka), do 10 ostatnich meczów; szczegóły w dymku.
+    const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 10) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" role="img" aria-label="' + (m.result === "W" ? "Wygrana" : "Porażka") + '" title="' + esc([m.date ? fmtDay(m.date) : "", m.opponent, m.score].filter(Boolean).join("\n")) + '"></i>').join("") + '</span>';
     if (h && typeof h === "object") {
       const wa = h.player_a_wins ?? h.a_wins ?? h.wins_a, wb = h.player_b_wins ?? h.b_wins ?? h.wins_b;
       if (wa != null && wb != null) {
-        out += '<div class="h2h-score"><b title="' + esc(t.a) + '"><span class="p-ava">' + h2hFlag(t.ca, t.a) + '</span><span>' + esc(initName(t.a)) + '</span></b><strong>' + esc(wa) + ' – ' + esc(wb) + '</strong><b title="' + esc(t.b) + '"><span class="p-ava">' + h2hFlag(t.cb, t.b) + '</span><span>' + esc(initName(t.b)) + '</span></b></div>';
+        head = { wa, wb };
         const ms = Array.isArray(h.matches) ? h.matches.slice(0, 5) : [];
-        if (ms.length) out += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b title="' + esc(m.winner || "") + '">' + esc(initName(m.winner || "")) + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
+        if (ms.length) listHtml += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b title="' + esc(m.winner || "") + '">' + esc(initName(m.winner || "")) + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
       } else out += '<p class="h2h-note">Brak danych H2H — zawodnik nie jest jeszcze połączony z archiwum.</p>';
     }
-    const pa = st?.players?.a, pb = st?.players?.b;
     if (pa || pb) {
-      const rank = (p) => p?.ranking?.rank != null ? "#" + p.ranking.rank + (p.ranking.points != null ? "" : "") : "—";
       const pct = (v) => v == null ? null : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + "%";
       const num = (v) => v == null ? null : String(v);
       // Kolejność (21.12.2026): ranking, forma, gemy serwisowe % (archiwum / 5 ost.), gemy returnowe % (archiwum / 5 ost.), minuty 5 ost.
       const sa = pa?.stats || {}, sb = pb?.stats || {};
-      // Forma: same kolorowe kwadraciki (zielony = wygrana, czerwony = porażka), do 10 ostatnich meczów; szczegóły w dymku.
-      const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 10) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" role="img" aria-label="' + (m.result === "W" ? "Wygrana" : "Porażka") + '" title="' + esc([m.date ? fmtDay(m.date) : "", m.opponent, m.score].filter(Boolean).join("\n")) + '"></i>').join("") + '</span>';
       const p1 = (v) => v == null ? "—" : String(Math.round(Number(v) * 10) / 10).replace(".", ",") + "%";
       const mins = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
       // Kolejność (21.12.2026, 23:00): ranking, forma, minuty (ostatnie 5 meczów), % wygranych gemów serwisowych
       // i returnowych — każdy z dwoma paskami: od 2020 i ostatnie 5 meczów. Pomarańczowy = wyższa wartość.
+      // Układ (21.12.2026, 23:55): nagłówek zawodników (flaga, nazwa, ranking, forma) → gemy (przełącznik nawierzchni) → minuty na końcu.
       const rows = [
-        ["Ranking", esc(rank(pa)), esc(rank(pb))],
-        ["Forma|form", form(pa), form(pb)],
         ["Minuty na korcie|Ostatnie 5 meczów", esc(mins(sa.minutes_last5)), esc(mins(sb.minutes_last5))],
       ];
       const duel = (label, x, y, hot, ox, oy) => {
@@ -268,19 +268,21 @@
       const gems = (A, B) => block("% wygranych gemów serwisowych", "service_games_won_pct_lifetime", "service_games_won_pct_last5", A, B)
         + block("% wygranych gemów returnowych", "return_games_won_pct_lifetime", "return_games_won_pct_last5", A, B);
       // Przełącznik nawierzchni (21.12.2026): Wszystkie / Hard / Clay / Grass; domyślnie nawierzchnia tego meczu.
-      const SURF = [["all", "Wszystkie nawierzchnie"], ["Hard", "Hard"], ["Clay", "Clay"], ["Grass", "Grass"]];
+      const SURF = [["all", "Wszystkie"], ["Hard", "Hard"], ["Clay", "Clay"], ["Grass", "Grass"]];
       const hasSurf = !!(sa.by_surface || sb.by_surface);
       const matchSurf = String(t.raw?.tournament?.surface || t.raw?.surface || "").trim();
-      const pick = hasSurf && SURF.some(([k]) => k !== "all" && k.toLowerCase() === matchSurf.toLowerCase()) ? SURF.find(([k]) => k.toLowerCase() === matchSurf.toLowerCase())[0] : "all";
+      const pick = surfChoice.get(t.id) || (hasSurf && SURF.some(([k]) => k !== "all" && k.toLowerCase() === matchSurf.toLowerCase()) ? SURF.find(([k]) => k.toLowerCase() === matchSurf.toLowerCase())[0] : "all");
       const variant = (k) => k === "all" ? [sa, sb] : [sa.by_surface?.[k] || {}, sb.by_surface?.[k] || {}];
       const surfHtml = !hasSurf ? gems(sa, sb)
-        : '<div class="surf-head"><div class="dd surf-dd"><button class="dd-btn surf-btn" type="button" aria-haspopup="listbox" aria-expanded="false">' + esc(SURF.find(([k]) => k === pick)[1]) + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-list surf-list" role="listbox" hidden>'
+        : '<div class="surf-head" data-tip-id="' + esc(t.id) + '"><div class="dd surf-dd"><button class="dd-btn surf-btn" type="button" aria-haspopup="listbox" aria-expanded="false">' + esc(SURF.find(([k]) => k === pick)[1]) + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-list surf-list" role="listbox" hidden>'
           + SURF.map(([k, l]) => '<button type="button" role="option" data-surf="' + k + '" aria-selected="' + (k === pick) + '">' + esc(l) + '</button>').join("") + '</div></div></div>'
           + SURF.map(([k]) => '<div class="surf-pane" data-surf="' + k + '"' + (k === pick ? "" : " hidden") + '>' + gems(...variant(k)) + '</div>').join("");
-      out += '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>'
-        + surfHtml;
+      out += surfHtml + '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>';
     }
-    return out;
+    const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb, pl = side === "a" ? pa : pb;
+      return '<div class="h2h-col" title="' + esc(name) + '"><span class="p-ava">' + h2hFlag(c, name) + '</span><b>' + esc(initName(name)) + '</b>' + (pl ? '<span class="h2h-rank">' + esc(rank(pl)) + '</span>' + form(pl) : "") + '</div>'; };
+    const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "–") + '</strong>' + col("b") + '</div>';
+    return header + listHtml + out;
   }
   function fmtDay(v) { const d = new Date(String(v || "") + (String(v || "").length === 10 ? "T00:00:00" : "")); return isNaN(d) ? String(v || "") : d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" }); }
   document.addEventListener("click", (e) => {
@@ -288,6 +290,7 @@
     if (btn) { const list = btn.parentElement.querySelector(".surf-list"); list.hidden = !list.hidden; btn.setAttribute("aria-expanded", String(!list.hidden)); return; }
     if (opt) {
       const box = opt.closest(".h2h-section"), k = opt.dataset.surf;
+      const tipId = box.querySelector(".surf-head")?.dataset.tipId; if (tipId) surfChoice.set(tipId, k);
       box.querySelectorAll(".surf-pane").forEach((p) => { p.hidden = p.dataset.surf !== k; });
       box.querySelectorAll(".surf-list [data-surf]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.surf === k)));
       const b = box.querySelector(".surf-btn"); b.firstChild.textContent = opt.textContent;
