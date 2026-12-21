@@ -349,7 +349,7 @@
     const ava = (c, name) => { const f = flag(c, name); return '<span class="p-ava">' + (f.includes("fi-neutral") ? '<span class="fi fi-world" role="img" aria-label="Kraj nieznany"></span>' : f) + '</span>'; };
     const probRow = (name, c, v, pick, color) => '<div class="prob-row' + (pick ? " pick" : "") + '"><b title="' + esc(name) + '">' + esc((() => { const ch = Array.from(String(name || "")); return ch.length > 25 ? ch.slice(0, 25).join("") + "..." : ch.join(""); })()) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%"></i></div></div>';
     const books = t.mo?.books || [];
-    // Kafelki (21.12.2026, 22:30): Porównanie kursów | wykres; po prawej Predykcja modelu nad H2H i statystykami.
+    // Kafelki (21.12.2026, 22:45): Porównanie kursów | H2H i statystyki; po prawej Predykcja modelu. Bez wykresu.
     const cmpTile = '<article class="panel cmp-panel"><h3>Porównanie kursów</h3>'
       + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-chg"><col class="c-odds"><col class="c-logo"></colgroup><tbody>'
         + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Kurs bez zmian" : (dir === "up" ? "Kurs wzrósł" : "Kurs spadł")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
@@ -358,23 +358,16 @@
     v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Wstecz</button>'
       + '<div class="d-grid"><div class="d-main"><div class="d-row">'
       + cmpTile
-      + '<article class="panel chart-panel"><div class="hero-chart">'
-      + (books.length ? '<div class="chart-head"><div class="legend" id="legend"></div><div class="dd"><button class="dd-btn" id="dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-list" id="dd-list" role="listbox" hidden>'
-        + books.map((b) => '<button type="button" role="option" data-book="' + esc(b.provider) + '"><img class="logo" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '<small>' + odd(b.current) + '</small></button>').join("")
-        + '</div></div></div><svg class="chart" id="chart" role="img" aria-label="Wykres ruchu kursów"></svg>'
-        : '<div class="placeholder" style="margin:auto">' + (state.session ? "Dla tego typu nie ma kursów w bieżącym katalogu (mecz mógł się już odbyć)." : "Historia kursów jest dostępna po zalogowaniu.") + '</div>')
-      + '</div></article></div>'
+      + '<article class="panel h2h-section"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</article>'
+      + '</div>'
       + '<article class="panel detail-analysis"><h3>Analiza</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '</article>'
       + signalsHtml(t)
       + '</div><aside class="d-side">'
       + '<article class="panel prediction-section"><h3>Predykcja modelu</h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA, COLORS[0]) + probRow(t.b, t.cb, p.b, pickB, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</article>'
-      + '<article class="panel h2h-section"><h3>H2H i statystyki</h3>' + h2hHtml(t) + '</article>'
       + '</aside></div>';
     showView("detail");
-    if (books.length) {
-      drawChart();
-      chartObserver?.disconnect(); chartObserver = new ResizeObserver(drawChart); chartObserver.observe($("#chart"));
-    }
+    // Wykres kursów usunięty ze szczegółów typu (21.12.2026); drawChart zostaje nieużywany, gdyby wrócił.
+    chartObserver?.disconnect();
   }
   function drawChart() {
     const svg = $("#chart"); if (!detail || !svg) return;
