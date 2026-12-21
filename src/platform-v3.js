@@ -2,8 +2,8 @@
 // OwlTips — platforma v3 (zatwierdzony projekt 19.12.2026): Typy, szczegóły typu, Community,
 // panel użytkownika, jasny motyw domyślnie z przełącznikiem na ciemny.
 // Dane: zalogowani — User API GET /tips (z market_odds), goście — publiczna historia typów.
-// Głosowanie kciukiem (PUT/DELETE /tips/:id/vote, do startu meczu), ranking głosujących (/community/ranking),
-// Trending (> 10 kciuków w górę), Users choice (≥ 5 kciuków od top 20). Czat: w planie.
+// Głosowanie sową — jeden przycisk (PUT/DELETE /tips/:id/vote, do startu meczu), ranking głosujących (/community/ranking),
+// Trending (> 10 sów), Users choice (≥ 5 sów od top 20). Czat: w planie.
 {
   const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
   const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : p) + ".webp";
@@ -78,8 +78,9 @@
     if (/cup$/i.test(cat) && named.toLowerCase().includes(cat.toLowerCase())) return named;
     return [cat, named].filter(Boolean).join(" ");
   }
-  const UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 012 2v4h5.5a2 2 0 012 2.3l-1.2 7A2 2 0 0117.3 20H7"/></svg>';
-  const DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleY(-1)"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 012 2v4h5.5a2 2 0 012 2.3l-1.2 7A2 2 0 0117.3 20H7"/></svg>';
+  // Sowie oczy zamiast kciuków: jeden przycisk „Daj sowę”; klik = mrugnięcie (CSS, .blink).
+  const OWL = '<svg class="owl" viewBox="0 0 44 26" aria-hidden="true"><path class="tuft" d="M3.5 3.5l5.5 4.2M40.5 3.5L35 7.7"/><circle class="disc" cx="12" cy="13.5" r="10.5"/><circle class="disc" cx="32" cy="13.5" r="10.5"/><g class="eye"><circle class="white" cx="12" cy="13.5" r="7.4"/><circle class="iris" cx="12" cy="13.5" r="5"/><circle class="pupil" cx="12" cy="13.5" r="2.5"/><circle class="glint" cx="13.6" cy="11.9" r="1.05"/></g><g class="eye"><circle class="white" cx="32" cy="13.5" r="7.4"/><circle class="iris" cx="32" cy="13.5" r="5"/><circle class="pupil" cx="32" cy="13.5" r="2.5"/><circle class="glint" cx="33.6" cy="11.9" r="1.05"/></g><path class="lid" d="M4.8 13.5q7.2 4.2 14.4 0M24.8 13.5q7.2 4.2 14.4 0"/><path class="beak" d="M19.6 17.6L22 22.4l2.4-4.8z"/></svg>';
+  const OWL_MINI = '<svg class="owl owl-mini" viewBox="0 0 44 26" aria-hidden="true"><circle class="white" cx="12" cy="13.5" r="7.4"/><circle class="white" cx="32" cy="13.5" r="7.4"/><circle class="pupil" cx="12" cy="13.5" r="3"/><circle class="pupil" cx="32" cy="13.5" r="3"/><path class="beak" d="M19.6 17.6L22 22.4l2.4-4.8z"/></svg>';
   const TENNIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c3.5 3 3.5 10 0 13M18.5 5.5c-3.5 3-3.5 10 0 13"/></svg>';
   const ARROW = { up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>', flat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>' };
   const DROP_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fee2e2"/><path d="M24 12v22M15 26l9 9 9-9" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -153,10 +154,11 @@
     return '<div class="best" title="Najwyższy kurs u bukmacherów"><span class="odds">' + odd(t.best.odds) + '</span>' + (BOOK[p] ? '<img class="logo" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + "</div>";
   }
   function voteButtons(t) {
-    const why = !t.open ? "Głosowanie zamknięte — mecz się rozpoczął" : !state.session ? "Zaloguj się, aby zagłosować" : "";
-    const btn = (dir, icon, n, label) => '<button class="vote ' + dir + '" type="button" data-vote="' + dir + '" data-tip="' + esc(t.id) + '"'
-      + ' aria-pressed="' + (t.my === dir) + '"' + (t.open ? "" : " disabled") + ' title="' + esc(why || label) + '" aria-label="' + esc(label + ": " + n + (why ? " — " + why : "")) + '">' + icon + '<span>' + n + '</span></button>';
-    return btn("up", UP, t.up, "Kciuk w górę") + btn("down", DOWN, t.down, "Kciuk w dół");
+    const why = !t.open ? "Głosowanie zamknięte — mecz się rozpoczął" : !state.session ? "Zaloguj się, aby dać sowę" : "";
+    const on = t.my === "up";
+    const label = on ? "Cofnij sowę" : "Daj sowę";
+    return '<button class="vote owl-btn" type="button" data-vote="up" data-tip="' + esc(t.id) + '"'
+      + ' aria-pressed="' + on + '"' + (t.open ? "" : " disabled") + ' title="' + esc(why || label) + '" aria-label="' + esc(label + " — sowy: " + t.up + (why ? " — " + why : "")) + '">' + OWL + '<span>' + t.up + '</span></button>';
   }
   const RESULT = { won: "Trafiony", lost: "Nietrafiony", void: "Zwrot" };
   function card(t) {
@@ -176,7 +178,7 @@
     const soon = DISC.find((d) => d.id === state.disc)?.soon;
     grid.innerHTML = rows.length ? rows.map(card).join("")
       : '<div class="empty">' + (state.loading ? "Ładowanie…" : soon ? "Ta dyscyplina pojawi się wkrótce."
-        : state.trending ? "Żaden typ nie ma jeszcze więcej niż " + TRENDING_MIN + " kciuków w górę."
+        : state.trending ? "Żaden typ nie ma jeszcze więcej niż " + TRENDING_MIN + " sów."
         : q ? "Brak typów pasujących do wyszukiwania." : state.session ? "Brak opublikowanych typów. Nowe typy pojawią się tutaj." : "Brak typów do pokazania. Zaloguj się, aby zobaczyć bieżące typy.") + '</div>';
     const h = $("#heading"); if (h) h.textContent = state.trending ? "Trending" : "Tips";
   }
@@ -240,7 +242,7 @@
   function signalsHtml(t) {
     const tiles = [];
     if (t.mo?.dropping_alert?.active) tiles.push('<div class="signal">' + DROP_ICON + '<div><b>Dropping alert</b><p>' + esc(t.mo.dropping_alert.books) + ' bukmacherów obniżyło kurs na to zdarzenie o co najmniej ' + esc(t.mo.dropping_alert.min_pct) + '%.</p></div></div>');
-    if (t.uc?.active) tiles.push('<div class="signal">' + USERS_ICON + '<div><b>Users choice</b><p>' + esc(t.uc.top_voters_up) + ' osób z top ' + esc(t.uc.top) + ' rankingu dało kciuk w górę.</p></div></div>');
+    if (t.uc?.active) tiles.push('<div class="signal">' + USERS_ICON + '<div><b>Users choice</b><p>' + esc(t.uc.top_voters_up) + ' osób z top ' + esc(t.uc.top) + ' rankingu dało sowę.</p></div></div>');
     return tiles.length ? '<div class="signals">' + tiles.join("") + '</div>' : "";
   }
   // ---------- głosowanie ----------
@@ -266,14 +268,25 @@
   function refreshVotes(t) {
     document.querySelectorAll('.card[data-id="' + CSS.escape(t.id) + '"] .votes, #detail-view .d-votes').forEach((box) => {
       if (box.closest("#detail-view") && detail?.id !== t.id) return;
-      box.innerHTML = voteButtons(t);
-      box.querySelectorAll(".vote").forEach((b) => { b.setAttribute("aria-busy", String(pending.has(t.id))); });
+      const b = box.querySelector(".owl-btn");
+      if (!b) { box.innerHTML = voteButtons(t); return; }
+      // Aktualizacja w miejscu, żeby nie przerwać animacji mrugnięcia.
+      const tmp = document.createElement("div"); tmp.innerHTML = voteButtons(t); const fresh = tmp.firstElementChild;
+      ["aria-pressed", "title", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
+      b.disabled = fresh.disabled; b.querySelector("span").textContent = String(t.up);
+      b.setAttribute("aria-busy", String(pending.has(t.id)));
     });
     if (state.trending) render();
   }
+  function blink(id) {
+    document.querySelectorAll('.owl-btn[data-tip="' + CSS.escape(id) + '"]').forEach((b) => {
+      b.classList.remove("blink"); void b.offsetWidth; b.classList.add("blink");
+      b.addEventListener("animationend", () => b.classList.remove("blink"), { once: true });
+    });
+  }
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".vote[data-vote]"); if (!b) return;
-    e.preventDefault(); e.stopPropagation(); vote(b.dataset.tip, b.dataset.vote);
+    e.preventDefault(); e.stopPropagation(); if (!b.disabled) blink(b.dataset.tip); vote(b.dataset.tip, "up");
   }, true);
 
   // ---------- ranking ----------
@@ -431,8 +444,8 @@
     const host = $("#home-trending"); if (!host) return;
     if (!state.loaded) return;
     const top = state.tips.filter((t) => t.up > 0).sort((a, b) => b.up - a.up || Date.parse(a.start) - Date.parse(b.start)).slice(0, 6);
-    host.innerHTML = top.length ? top.map((t, i) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="rank-n">' + (i + 1) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small class="tile-match"><span>' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<time>' + esc(fmt(t.start)) + '</time>' : '') + '</small></span><span class="tile-up">' + UP + esc(t.up) + '</span></a></li>').join("")
-      : '<li class="tile-empty">' + (state.tips.length ? "Typy nie mają jeszcze kciuków w górę. Zagłosuj przy typach, które Ci się podobają." : "Brak typów. Trending pokaże typy z największą liczbą kciuków w górę.") + '</li>';
+    host.innerHTML = top.length ? top.map((t, i) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="rank-n">' + (i + 1) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small class="tile-match"><span>' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<time>' + esc(fmt(t.start)) + '</time>' : '') + '</small></span><span class="tile-up">' + OWL_MINI + esc(t.up) + '</span></a></li>').join("")
+      : '<li class="tile-empty">' + (state.tips.length ? "Typy nie mają jeszcze sów. Daj sowę typom, które Ci się podobają." : "Brak typów. Trending pokaże typy z największą liczbą sów.") + '</li>';
   }
   const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
   function dropLabel(e, d) {
