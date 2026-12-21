@@ -23,6 +23,7 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
+  const fmtFull = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
   const odd = (v) => { const n = Number(v); return Number.isFinite(n) && n > 1 ? n.toFixed(2) : "—"; };
   // Linia rynku: baza zwraca np. "22.5000" — pokazujemy "22,5" (bez zer na końcu, przecinek dziesiętny).
   const fmtLine = (v) => { if (v == null || v === "") return ""; const n = Number(v); return Number.isFinite(n) ? String(n).replace(".", ",") : String(v); };
@@ -249,7 +250,7 @@
     const books = t.mo?.books || [];
     const v = $("#detail-view");
     v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Tips</button>'
-      + '<div class="d-head"><div><div class="d-tour">' + esc(t.tour) + '</div><h1 class="d-title">' + esc(t.title) + '</h1><div class="d-sub">' + esc(t.a + " – " + t.b) + (t.start ? ' · ' + esc(fmt(t.start)) : '') + '</div></div>'
+      + '<div class="d-head"><div class="d-head-info"><div class="d-tour">' + esc(t.tour) + '</div><h1 class="d-title">' + esc(t.title) + '</h1><div class="d-sub">' + esc(t.a + " – " + t.b) + '</div>' + (t.start ? '<div class="d-date">' + esc(fmtFull(t.start)) + '</div>' : '') + '</div>'
       + '<div class="d-votes">' + voteButtons(t) + '</div></div>'
       + '<div class="d-grid"><div class="d-main"><article class="panel hero"><div class="hero-left">'
       + '<section class="prediction-section"><h3>Predykcja modelu <small>' + (t.raw.model_prediction && !t.snap.model_probabilities ? esc(t.raw.model_prediction.family === "ml_v2" ? "model ML v2" : "model ML v1") + ' · szansa na wygraną' : 'szansa na wygraną') + '</small></h3>' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, pickA) + probRow(t.b, t.cb, p.b, pickB) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</section>'
@@ -265,8 +266,8 @@
       + signalsHtml(t)
       + '</div><aside class="d-side">'
       + '<article class="panel"><h3>Porównanie kursów</h3>'
-      + (books.length ? '<table class="cmp"><thead><tr><th>Zmiana</th><th>Kurs</th><th>Bukmacher</th></tr></thead><tbody>'
-        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="Otwarcie ' + odd(b.open) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td>' + odd(b.current) + '</td><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
+      + (books.length ? '<table class="cmp"><tbody>'
+        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Kurs bez zmian" : (dir === "up" ? "Kurs wzrósł" : "Kurs spadł")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td></tr>'; }).join("")
         + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>')
       + '</article></aside></div>';
     showView("detail");
