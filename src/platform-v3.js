@@ -128,7 +128,9 @@
       id: String(t.id), raw: t, snap, mo, discipline: "tennis",
       title: title(t), a: t.player_a || "Zawodnik A", b: t.player_b || "Zawodnik B",
       ca: t.player_a_country || snap.player_a_country || null, cb: t.player_b_country || snap.player_b_country || null,
-      tour: tourLabel(t.tournament, t.tournament_name || t.competition_label || "Tenis"), tflag: countryFlag(t.tournament?.country), tcountry: t.tournament?.country || null, start: t.scheduled_at || snap.event_start || t.published_at,
+      tour: tourLabel(t.tournament, t.tournament_name || t.competition_label || "Tenis"), tflag: countryFlag(t.tournament?.country),
+      // Nawierzchnia z kalendarza turniejów (np. „Hard Indoor”), inaczej z danych meczu.
+      surf: (() => { const sf = t.tournament?.surface || t.surface || ""; return sf ? sf + (t.tournament?.indoor ? " Indoor" : "") : ""; })(), tcountry: t.tournament?.country || null, start: t.scheduled_at || snap.event_start || t.published_at,
       best: mo?.best ? { odds: mo.best.odds, provider: mo.best.provider } : (Number.isFinite(pub) && pub > 1 ? { odds: pub, provider: t.odds_source || t.odds_provider || null } : null),
       up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: t.my_vote === "up" || t.my_vote === "down" ? t.my_vote : null,
       open: typeof t.voting_open === "boolean" ? t.voting_open : Date.parse(t.scheduled_at || "") > Date.now(),
@@ -165,7 +167,7 @@
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
     return '<article class="card" tabindex="0" data-id="' + esc(t.id) + '">'
-      + '<div class="card-top"><span class="disc">' + TENNIS + 'Tenis' + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span><span class="tour" title="' + esc(t.tour + (t.tcountry ? " · " + t.tcountry : "")) + '">' + t.tflag + esc(t.tour) + '</span></div>'
+      + '<div class="card-top"><span class="disc">' + TENNIS + 'Tenis' + (t.surf ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(t.surf) + '</span>' : '') + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span><span class="tour" title="' + esc(t.tour + (t.tcountry ? " · " + t.tcountry : "")) + '">' + t.tflag + esc(t.tour) + '</span></div>'
       + '<h2 class="title">' + esc(t.title) + '</h2>'
       + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div>'
       + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
@@ -236,7 +238,7 @@
       // Kolejność (21.12.2026): ranking, forma, gemy serwisowe % (archiwum / 5 ost.), gemy returnowe % (archiwum / 5 ost.), minuty 5 ost.
       const sa = pa?.stats || {}, sb = pb?.stats || {};
       // Forma: same kolorowe kwadraciki (zielony = wygrana, czerwony = porażka), do 10 ostatnich meczów; szczegóły w dymku.
-      const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 10) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" role="img" aria-label="' + (m.result === "W" ? "Wygrana" : "Porażka") + '" title="' + esc((m.result === "W" ? "Wygrana" : "Porażka") + " · " + (m.opponent || "") + " " + (m.score || "") + " · " + (m.tournament || "") + (m.date ? " · " + fmtDay(m.date) : "")) + '"></i>').join("") + '</span>';
+      const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 10) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" role="img" aria-label="' + (m.result === "W" ? "Wygrana" : "Porażka") + '" title="' + esc([m.opponent, m.score, m.date ? fmtDay(m.date) : ""].filter(Boolean).join(" · ")) + '"></i>').join("") + '</span>';
       const p1 = (v) => v == null ? "—" : String(Math.round(Number(v) * 10) / 10).replace(".", ",") + "%";
       const mins = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
       // Kolejność (21.12.2026, 23:00): ranking, forma, minuty (ostatnie 5 meczów), % wygranych gemów serwisowych
