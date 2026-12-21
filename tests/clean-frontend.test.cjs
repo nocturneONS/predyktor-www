@@ -275,6 +275,17 @@ test("profile and alert scripts pass Node syntax validation",()=>{
   assert.equal(result.status,0,result.stderr);
  }
 });
+test("Tips list separates filter toolbar from results grid",()=>{
+ const html=read("platforma/index.html");
+ const css=read("src/platform-v3.css");
+ const list=html.slice(html.indexOf('id="list-view"'),html.indexOf('id="detail-view"'));
+ assert.ok(list.indexOf('class="tips-filter-section"') >= 0);
+ assert.ok(list.indexOf('class="toolbar"') < list.indexOf('class="tips-section-divider"'));
+ assert.ok(list.indexOf('class="tips-section-divider"') < list.indexOf('class="tips-results-section"'));
+ assert.ok(list.indexOf('id="grid"') > list.indexOf('class="tips-results-section"'));
+ assert.ok(css.includes("#list-view .tips-section-divider{height:1px;width:100%;background:var(--line)"));
+ assert.ok(css.includes("#list-view .tips-filter-section{padding:0 0 18px}"));
+});
 test("platforma v3 JavaScript passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"src/platform-v3.js")],{encoding:"utf8"});
  assert.equal(result.status,0,result.stderr);
