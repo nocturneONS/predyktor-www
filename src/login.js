@@ -10,7 +10,7 @@
   const HOME = location.origin + "/home/";
   let mode = "login";
   const msg = (t, err = false) => { const m = $("lg-msg"); m.textContent = t; m.dataset.error = String(err); };
-  const go = () => { let to = "/home/"; try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(home|news)\//.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch {} location.replace(to); };
+  const go = () => { let to = "/home/"; try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(home|news)\//.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch {} window.OwlTransition ? window.OwlTransition.go(to) : location.replace(to); };
 
   // Kod polecający z linku ?ref= (ten sam zapis co na platformie: 30 dni).
   const params = new URLSearchParams(location.search);

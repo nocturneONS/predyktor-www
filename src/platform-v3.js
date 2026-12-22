@@ -954,13 +954,13 @@
     });
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSettings(); setMenu(false); closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
-  const guestBtns = document.querySelectorAll("#up-guest .up-btn");
-  guestBtns[0]?.addEventListener("click", openLogin);
-  guestBtns[1]?.addEventListener("click", () => { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="signup"]')?.click(); });
   $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); location.hash = "admin"; });
   // Wyloguj → strona logowania (owltips.app).
-  $("#up-logout")?.addEventListener("click", async () => { closeSettings(); closeMenu(); const b = $("#up-logout"); b.disabled = true;
-    try { if (window.PredyktorAuth?.signOutAll) await window.PredyktorAuth.signOutAll(); else $("#auth-signout")?.click(); } finally { location.replace("/"); } });
+  const leaveTo = (url) => window.OwlTransition ? window.OwlTransition.go(url) : location.replace(url);
+  // Strona jest „zamrożona” od kliknięcia (bez przerysowania na widok gościa), potem płynne przejście.
+  $("#up-logout")?.addEventListener("click", async () => { window.OwlTransition?.freeze(); closeSettings(); closeMenu();
+    try { if (window.PredyktorAuth?.signOutAll) await window.PredyktorAuth.signOutAll(); else $("#auth-signout")?.click(); }
+    finally { leaveTo("/"); } });
 
   const setPasswordStatus = (message, error = false) => {
     const el = $("#set-password-status");
@@ -1066,8 +1066,9 @@
 
   const PLAN = { free: "FREE", premium: "VIP", pro: "VIP", admin: "ADMIN" };
   function renderUser() {
+    if (window.OwlTransition?.leaving) return;
     const logged = !!state.session;
-    $("#up-guest").hidden = logged; // 22.12.2026: bez avatara i nicku w lewym menu
+    // 22.12.2026: bez avatara, nicku i przycisków gościa w lewym menu
     // 22.12.2026: Panel admina w rozwijanym menu użytkownika (między Ustawienia i Wyloguj).
     const navAdminEl = $("#up-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
     if (logged) setTimeout(() => claimReferral(), 0);
@@ -1378,14 +1379,14 @@
     if (/^#admin/.test(location.hash)) route();
   }
   let reloadTimer = null;
-  const reload = () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { await refreshSession(); load(); }, 150); };
+  const reload = () => { if (window.OwlTransition?.leaving) return; clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { await refreshSession(); load(); }, 150); };
   window.addEventListener("predyktor:auth", reload);
   // 22.12.2026: bez sesji (wylogowanie, wygaśnięcie, usunięcie konta) wracamy na ekran logowania.
   window.addEventListener("predyktor:auth", (e) => {
     if (e.detail?.user) return;
     let token = null; try { token = JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token") || "null"); } catch {}
     const q = new URLSearchParams(location.search);
-    if (!token && !q.has("code") && q.get("auth") !== "reset-password") location.replace("/");
+    if (!token && !q.has("code") && q.get("auth") !== "reset-password") leaveTo("/");
   });
   window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); nicknameCheck(); if (/^#admin/.test(location.hash)) route(); });
   renderUser();

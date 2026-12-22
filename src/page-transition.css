@@ -1,0 +1,15 @@
+/* Płynne przejście logowanie ↔ platforma (22.12.2026) */
+@view-transition{navigation:auto}
+html.vt-page::view-transition-old(root){animation:pt-old .26s cubic-bezier(.4,0,1,1) both}
+html.vt-page::view-transition-new(root){animation:pt-new .38s cubic-bezier(0,0,.2,1) both}
+@keyframes pt-old{to{opacity:0;transform:scale(.985)}}
+@keyframes pt-new{from{opacity:0;transform:scale(1.015)}}
+/* Bez View Transitions (np. Firefox) */
+html.pt-enter body{animation:pt-fade-in .32s ease-out both}
+html.pt-leave body{transition:opacity .22s ease-in,transform .22s ease-in;opacity:0;transform:scale(.99)}
+@keyframes pt-fade-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+ @view-transition{navigation:none}
+ html.pt-enter body{animation:none}
+ html.pt-leave body{transition:none}
+}
