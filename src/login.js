@@ -1,0 +1,76 @@
+"use strict";
+// Logowanie i rejestracja OwlTips (22.12.2026). Po zalogowaniu → /home/. Linki z e-maili wracają na /home/
+// (adres dozwolony w Supabase); tam auth.js kończy weryfikację i reset hasła.
+(() => {
+  const SUPABASE_URL = "https://aruivojpzsotaenoppti.supabase.co", KEY = "sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq";
+  const API = "https://predyktor-user-api.psz3ola4.workers.dev";
+  const NICK = /^[A-Za-z0-9]{3,24}$/;
+  const $ = (id) => document.getElementById(id);
+  const client = window.supabase?.createClient?.(SUPABASE_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
+  const HOME = location.origin + "/home/";
+  let mode = "login";
+  const msg = (t, err = false) => { const m = $("lg-msg"); m.textContent = t; m.dataset.error = String(err); };
+  const go = () => { let to = "/home/"; try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(home|news)\//.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch {} location.replace(to); };
+
+  // Kod polecający z linku ?ref= (ten sam zapis co na platformie: 30 dni).
+  const params = new URLSearchParams(location.search);
+  const ref = params.get("ref");
+  if (ref && NICK.test(ref)) { try { localStorage.setItem("owltips-ref", JSON.stringify({ code: ref, at: Date.now() })); } catch {} }
+  const savedRef = () => { try { const s = JSON.parse(localStorage.getItem("owltips-ref") || "null"); return s && Date.now() - (s.at || 0) < 30 * 86400e3 ? s.code : ""; } catch { return ""; } };
+
+  function setMode(m) {
+    mode = m;
+    const signup = m === "signup", reset = m === "reset";
+    $("tab-login").setAttribute("aria-selected", String(m === "login"));
+    $("tab-signup").setAttribute("aria-selected", String(signup));
+    document.querySelector(".lg-tabs").hidden = reset;
+    $("f-nick").hidden = !signup; $("f-ref").hidden = !signup; $("f-pass").hidden = reset;
+    $("lg-pass").autocomplete = signup ? "new-password" : "current-password";
+    $("lg-sub").textContent = reset ? "Wyślemy link do ustawienia nowego hasła" : signup ? "Załóż darmowe konto" : "Zaloguj się lub załóż konto";
+    $("lg-submit").textContent = reset ? "Wyślij link" : signup ? "Załóż konto" : "Zaloguj się";
+    $("lg-forgot").hidden = reset || signup; $("lg-back").hidden = !reset;
+    if (signup && !$("lg-ref").value) $("lg-ref").value = savedRef();
+    msg("");
+  }
+  document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  $("lg-forgot").addEventListener("click", () => setMode("reset"));
+  $("lg-back").addEventListener("click", () => setMode("login"));
+  setMode(params.get("mode") === "signup" || ref ? "signup" : params.get("mode") === "reset" ? "reset" : "login");
+
+  const ERR = { "Invalid login credentials": "Nieprawidłowy e-mail lub hasło.", "Email not confirmed": "Potwierdź adres e-mail — link wysłaliśmy w wiadomości po rejestracji.", "User already registered": "Konto z tym adresem już istnieje. Zaloguj się." };
+  $("lg-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!client) { msg("Logowanie jest chwilowo niedostępne. Odśwież stronę.", true); return; }
+    const email = $("lg-email").value.trim().toLowerCase(), password = $("lg-pass").value, nick = $("lg-nick").value.trim(), code = $("lg-ref").value.trim();
+    const btn = $("lg-submit"); btn.disabled = true; msg("");
+    try {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw Error("Podaj prawidłowy adres e-mail.");
+      if (mode === "login") {
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        go(); return;
+      }
+      if (mode === "reset") {
+        const redirect = new URL(HOME); redirect.searchParams.set("auth", "reset-password");
+        const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: redirect.href });
+        if (error) throw error;
+        msg("Jeśli konto istnieje, wysłaliśmy link do zmiany hasła."); return;
+      }
+      if (password.length < 10) throw Error("Hasło musi mieć co najmniej 10 znaków.");
+      if (!NICK.test(nick)) throw Error("Pseudonim: 3–24 znaki, tylko litery A–Z i cyfry (bez polskich znaków, spacji i symboli).");
+      if (code && !NICK.test(code)) throw Error("Kod polecający to pseudonim polecającego: 3–24 litery A–Z lub cyfry.");
+      if (code && code.toLowerCase() === nick.toLowerCase()) throw Error("Nie możesz polecić samego siebie.");
+      const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
+      if (a && a.available === false) throw Error("Ten pseudonim jest już zajęty. Wybierz inny.");
+      try { if (code) localStorage.setItem("owltips-ref", JSON.stringify({ code, at: Date.now() })); } catch {}
+      const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: nick }, emailRedirectTo: HOME } });
+      if (error) throw error;
+      if (data.session) { go(); return; }
+      msg("Wysłaliśmy link weryfikacyjny na " + email + ". Kliknij go, aby dokończyć rejestrację.");
+      $("lg-form").reset(); if (code) $("lg-ref").value = code;
+    } catch (err) {
+      msg(ERR[err?.message] || err?.message || "Coś poszło nie tak. Spróbuj ponownie.", true);
+    } finally { btn.disabled = false; }
+  });
+  client?.auth.getSession().then(({ data }) => { if (data?.session && mode !== "reset") go(); });
+})();
