@@ -17,6 +17,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="pick-engine"><span>⚙</span> Silnik typów</button>
       <button class="nav-item" data-view="published-tips"><span>✓</span> Publikacja typów</button>
       <button class="nav-item" data-view="news"><span>✎</span> Informacje prasowe <i id="news-review-count">—</i></button>
+      <button class="nav-item" data-view="news-posts"><span>✎</span> Wpisy</button>
       <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
     </nav>
     <div class="sidebar-bottom">
@@ -70,8 +71,44 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div class="section-intro"><div><h2>Zatwierdzanie rankingu ATP / WTA</h2><p>Przypadki, w których nazwa z oficjalnego PDF pasuje do więcej niż jednego profilu. Zatwierdzenie aktualizuje istniejącego zawodnika — nie tworzy nowego.</p></div><select id="ranking-review-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
         <div id="ranking-review-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać kolejkę.</div></div>
       </section>
+      <section class="view" id="view-news-posts">
+        <div class="section-intro"><div><h2>Wpisy</h2><p>Newsy jako wpisy na stronie owltips.app/news/… — szkic pisze AI z newsów z kolejki, Ty poprawiasz i publikujesz. Zdjęcie wyróżniające tylko własne (bez zdjęć wydawców); pod wpisem zawsze jest źródło.</p></div><div class="news-admin-actions"><select id="post-status" class="select"><option value="all">Wszystkie</option><option value="draft">Szkice</option><option value="scheduled">Zaplanowane</option><option value="published">Opublikowane</option></select><button id="post-new" class="button secondary" type="button">Nowy wpis</button></div></div>
+        <p id="post-message" class="review-meta" role="status"></p>
+        <div class="panel post-editor" id="post-editor" hidden>
+          <div class="post-grid">
+            <div class="post-main">
+              <label>Tytuł <small id="post-title-count" class="cnt"></small><input id="post-title" maxlength="140"></label>
+              <div class="post-alts" id="post-alts" aria-label="Inne tytuły od AI"></div>
+              <label>Adres wpisu<span class="post-slug-row">owltips.app/news/<input id="post-slug" maxlength="90" pattern="[a-z0-9-]+"></span></label>
+              <label>Lead (1–2 zdania)<textarea id="post-lead" rows="2" maxlength="400"></textarea></label>
+              <label>Treść (akapity; nagłówek: wiersz zaczynający się od „## ”; pogrubienie: **tekst**)<textarea id="post-body" rows="14" maxlength="20000"></textarea></label>
+              <label>Tagi (po przecinku)<input id="post-tags" maxlength="300"></label>
+              <label>Mecz<select id="post-event" class="select"></select></label>
+              <div class="review-meta">Źródła (pod wpisem):<ul id="post-sources" class="post-sources"></ul></div>
+            </div>
+            <div class="post-side">
+              <label>Zdjęcie wyróżniające (Twoje; kadr 1200×630, WebP)<input id="post-cover" type="file" accept="image/*"></label>
+              <img id="post-cover-preview" class="post-cover-preview" alt="" hidden>
+              <label>Tekst alternatywny zdjęcia<input id="post-alt" maxlength="200" placeholder="Co jest na zdjęciu"></label>
+              <label>Tytuł SEO <small id="post-seo-count" class="cnt"></small><input id="post-seo" maxlength="70"></label>
+              <label>Opis meta <small id="post-meta-count" class="cnt"></small><textarea id="post-meta" rows="3" maxlength="170"></textarea></label>
+              <div class="post-serp" id="post-serp" aria-label="Podgląd w Google"></div>
+              <label>Opublikuj o (puste = teraz)<input id="post-when" type="datetime-local"></label>
+              <p class="review-meta" id="post-state"></p>
+              <div class="review-actions post-actions">
+                <button class="button secondary" id="post-ai" type="button">Generuj ponownie z AI</button>
+                <button class="button secondary" id="post-save" type="button">Zapisz szkic</button>
+                <button class="button primary" id="post-publish" type="button">Opublikuj / zaplanuj</button>
+                <button class="button secondary" id="post-unpublish" type="button" hidden>Cofnij publikację</button>
+                <a class="button secondary" id="post-open" target="_blank" rel="noopener" hidden>Otwórz wpis</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel"><div id="post-list" class="table-wrap"></div></div>
+      </section>
       <section class="view" id="view-news">
-        <div class="section-intro"><div><h2>Informacje prasowe</h2><p>Nagłówki z kanałów RSS (BBC, ESPN, Guardian, Tennis.com, Tennis Majors, Tennis365) dopasowane do meczów z oferty. Publikujesz tylko z własnym streszczeniem (10–400 znaków) i linkiem do źródła — bez kopiowania treści artykułu. Po publikacji idzie alert do Telegrama.</p></div><div class="news-admin-actions"><select id="news-status" class="select"><option value="pending">Do przeglądu</option><option value="published">Opublikowane</option><option value="rejected">Odrzucone</option></select><button id="news-collect" class="button secondary" type="button">Pobierz teraz</button></div></div>
+        <div class="section-intro"><div><h2>Informacje prasowe</h2><p>Nagłówki z kanałów RSS (BBC, ESPN, Guardian, Tennis.com, Tennis Majors, Tennis365) dopasowane do meczów z oferty. Publikujesz tylko z własnym streszczeniem (10–400 znaków) i linkiem do źródła — bez kopiowania treści artykułu. Po publikacji idzie alert do Telegrama.</p></div><div class="news-admin-actions"><select id="news-status" class="select"><option value="pending">Do przeglądu</option><option value="published">Opublikowane</option><option value="rejected">Odrzucone</option></select><button id="news-collect" class="button secondary" type="button">Pobierz teraz</button><button id="news-ai-selected" class="button primary" type="button">Wpis z zaznaczonych (AI)</button></div></div>
         <p id="news-admin-message" class="review-meta" role="status"></p>
         <div id="news-admin-list" class="review-list"></div>
       </section>
