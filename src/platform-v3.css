@@ -1153,3 +1153,12 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 @media (min-width:861px) and (max-height:560px){
  .nav a,.nav .nav-btn{min-height:30px;padding-top:4px;padding-bottom:4px;font-size:13.5px}
 }
+/* 22.12.2026: lewe menu nie „podskakuje” przy zmianie widoku — ma własną warstwę przejścia, bez animacji */
+.side{view-transition-name:side-menu}
+::view-transition-group(side-menu),::view-transition-old(side-menu),::view-transition-new(side-menu){animation:none}
+/* przy przejściu logowanie ↔ platforma menu przenika się razem z resztą strony */
+html.vt-page::view-transition-old(side-menu){animation:pt-old .26s cubic-bezier(.4,0,1,1) both}
+html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(0,0,.2,1) both}
+/* tylko logo, wyśrodkowane */
+.side .side-brand{justify-content:center;padding:2px 0 6px}
+@media (max-width:860px){.side{view-transition-name:none}}
