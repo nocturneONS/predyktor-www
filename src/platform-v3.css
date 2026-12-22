@@ -884,3 +884,6 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .signals-panel .signal{box-shadow:none;border:0;background:transparent;padding:6px 4px;filter:grayscale(1);opacity:.5}
 .signals-panel .signal.on{filter:none;opacity:1}
 .signals-panel .signal svg{width:34px;height:34px}
+
+/* 22.12.2026: delikatny separator w lewym menu */
+.nav .nav-sep{border:0;border-top:1px solid var(--line2);margin:8px 12px}
