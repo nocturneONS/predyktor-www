@@ -1,9 +1,7 @@
-# 22.12.2026: wpisy (newsy) są indeksowane; reszta serwisu jak dotąd poza wyszukiwarkami.
+# 22.12.2026: cały serwis otwarty dla wyszukiwarek (decyzja właściciela).
+# /data/ to pliki pomocnicze JSON i obrazy — nie są stronami do indeksowania.
 User-agent: *
-Allow: /news/
-Allow: /src/
-Allow: /assets/
-Allow: /sitemap.xml
-Disallow: /
+Allow: /
+Disallow: /data/
 
 Sitemap: https://owltips.app/sitemap.xml
