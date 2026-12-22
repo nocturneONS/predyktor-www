@@ -432,7 +432,8 @@
         + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Kurs bez zmian" : (dir === "up" ? "Kurs wzrósł" : "Kurs spadł")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
         + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>') + '</article>';
     const v = $("#detail-view");
-    v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Wstecz</button>'
+    // 22.12.2026 (08:44): bez przycisku Wstecz.
+    v.innerHTML = ''
       + '<div class="d-grid"><div class="d-main"><div class="d-row">'
       + '<article class="panel h2h-section" aria-label="H2H i statystyki">' + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
       // 22.12.2026 (08:35): porównanie kursów dopasowane do treści, pod nim kafelek sygnałów.
@@ -484,7 +485,6 @@
     svg.setAttribute("aria-label", "Szansa wg kursu bez marży u " + (BOOK[b.provider] || b.provider) + ": " + labels.map((l, i) => l + " " + Math.round(series[i][series[i].length - 1].v * 100) + "%").join(", "));
   }
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#back")) { location.hash = "typy"; return; }
     const list = $("#dd-list");
     const ddb = e.target.closest("#dd-btn");
     if (ddb && list) { const open = list.hidden; list.hidden = !open; ddb.setAttribute("aria-expanded", String(open)); return; }
