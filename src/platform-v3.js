@@ -1316,6 +1316,13 @@
   let reloadTimer = null;
   const reload = () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { await refreshSession(); load(); }, 150); };
   window.addEventListener("predyktor:auth", reload);
+  // 22.12.2026: bez sesji (wylogowanie, wygaśnięcie, usunięcie konta) wracamy na ekran logowania.
+  window.addEventListener("predyktor:auth", (e) => {
+    if (e.detail?.user) return;
+    let token = null; try { token = JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token") || "null"); } catch {}
+    const q = new URLSearchParams(location.search);
+    if (!token && !q.has("code") && q.get("auth") !== "reset-password") location.replace("/login/");
+  });
   window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); nicknameCheck(); if (/^#admin/.test(location.hash)) route(); });
   renderUser();
   render();

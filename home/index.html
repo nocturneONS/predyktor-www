@@ -5,6 +5,7 @@
 <meta name="description" content="Odkryj OwlTips – platformę analiz i prognoz bukmacherskich. Zaawansowane modele predykcyjne, statystyki zawodników, analiza kursów i wyszukiwanie wartościowych zakładów.">
 <meta name="theme-color" content="#f4f5f7">
 <meta name="robots" content="noindex, nofollow">
+<script>/* 22.12.2026: platforma tylko po zalogowaniu — bez sesji przejście na /login/ (wyjątek: powrót z linku e-mail Supabase). */try{var q=new URLSearchParams(location.search),k="sb-aruivojpzsotaenoppti-auth-token",t=JSON.parse(localStorage.getItem(k)||"null");if(!(t&&(t.refresh_token||t.access_token))&&!q.has("code")&&!q.has("token_hash")&&!q.has("error")&&q.get("auth")!=="reset-password"&&!/access_token|error_description/.test(location.hash)){try{sessionStorage.setItem("owltips-after-login",location.pathname+location.hash)}catch(e){}var n=new URLSearchParams();if(q.get("ref"))n.set("ref",q.get("ref"));if(q.get("auth")==="signup")n.set("mode","signup");location.replace("/login/"+(n.toString()?"?"+n:""))}}catch(e){}</script>
 <!--home-meta--><link rel="canonical" href="https://owltips.app/home/"><meta property="og:type" content="website"><meta property="og:site_name" content="OwlTips"><meta property="og:title" content="OwlTips – Analizy i prognozy bukmacherskie"><meta property="og:description" content="Analizy meczów tenisowych, porównanie kursów, dropping odds i typy z uzasadnieniem."><meta property="og:url" content="https://owltips.app/home/"><!--/home-meta-->
 
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
@@ -267,6 +268,6 @@
 <script src="../src/alerts.js?v=20261221-01"></script>
 <script src="../src/strategies-library.js?v=20261222-20"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
- <script src="../src/platform-v3.js?v=20261222-22"></script>
+ <script src="../src/platform-v3.js?v=20261222-23"></script>
 <script src="../src/admin-console.js?v=20261222-22"></script>
 </body></html>
