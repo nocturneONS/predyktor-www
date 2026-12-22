@@ -181,7 +181,7 @@ test("OwlTips strategy library contains 13 complete articles and navigable detai
  assert.doesNotMatch(js,/strategy-number|strategy-card-type|Czytaj poradnik/);
  assert.ok(js.includes("data-strategy-back"));
  assert.equal((library.match(/id:"/g)||[]).length,13);
- for(const title of ["Arbitraż bukmacherski","Martingale","System Masaniello","Kryterium Kelly’ego","Value Betting","Zarządzanie bankrollem","Dutching","System D’Alemberta","System Fibonacciego","Hedging","Oscar’s Grind","Zakłady na gole w końcówce","Zakłady na underdogów"]) assert.ok(library.includes(title),"missing strategy "+title);
+ for(const title of ["Arbitraż bukmacherski","Martingale","System Masaniello","Kryterium Kelly’ego","Value Betting","Zarządzanie bankrollem","Dutching","System D’Alemberta","System Fibonacciego","Hedging","Oscar’s Grind","Gole w końcówkach","Underdogi"]) assert.ok(library.includes(title),"missing strategy "+title);
  assert.ok(library.includes("Stawkaᵢ = S × (1/Oᵢ) ÷ Q"));
  assert.ok(library.includes("Quarter Kelly"));
  assert.ok(library.includes("favourite–longshot bias"));
