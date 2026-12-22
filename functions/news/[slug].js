@@ -1,11 +1,12 @@
 // /news/<slug> — strona wpisu renderowana na serwerze (SEO), w powłoce platformy: lewe menu zostaje.
 import { API, SITE, esc, md, coverUrl, plDate } from "../_post.js";
+const HOME_META = /<!--home-meta-->[\s\S]*?<!--\/home-meta-->\n?/;
 
 export async function onRequestGet({ params, env, request }) {
   const slug = String(params.slug || "");
   const notFound = async () => {
     const shell = await (await env.ASSETS.fetch(new URL("/home/", request.url))).text();
-    return new Response(shell.replace("<head>", '<head>\n<base href="/home/"><meta name="robots" content="noindex">'), { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
+    return new Response(shell.replace(HOME_META, "").replace("<head>", '<head>\n<base href="/home/"><meta name="robots" content="noindex">'), { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
   };
   if (!/^[a-z0-9-]{3,90}$/.test(slug)) return notFound();
   let post = null;
@@ -54,7 +55,7 @@ export async function onRequestGet({ params, env, request }) {
     + ((post.tags || []).length ? '<p class="post-tags">' + post.tags.map((t) => "<span>" + esc(t) + "</span>").join("") + "</p>" : "")
     + "</article>";
   let html = await (await env.ASSETS.fetch(new URL("/home/", request.url))).text();
-  html = html.replace("<head>", "<head>\n" + '<base href="/home/">')
+  html = html.replace(HOME_META, "").replace("<head>", "<head>\n" + '<base href="/home/">')
     .replace(/<title>[^<]*<\/title>/, "<title>" + esc(title) + " | OwlTips</title>")
     .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(desc) + '">')
     .replace("</head>", head.replace('<base href="/home/">\n', "") + "\n</head>")
