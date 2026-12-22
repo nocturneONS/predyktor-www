@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261222-10">
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261222-11">
 </head><body>
 <div class="topbar">
  <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--brand)"/><circle cx="14.5" cy="18" r="6" fill="#fff"/><circle cx="25.5" cy="18" r="6" fill="#fff"/><circle cx="15.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><circle cx="24.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><path d="M17.5 26l2.5 3 2.5-3z" fill="var(--brand-ink)"/><path d="M8 11l5 3M32 11l-5 3" stroke="var(--brand-ink)" stroke-width="2.4" stroke-linecap="round"/></svg><b>OwlTips</b></a>
@@ -27,15 +27,14 @@
    <a href="#community" data-nav="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 13.2c2.8.3 5 2.6 5 5.8"/></svg>Społeczność</a>
    <a aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z"/></svg>VIP</a>
    <a aria-disabled="true" title="Wkrótce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M16 3l-4 4-4-4M3 11h18"/></svg>Promocje</a>
-   <a href="#admin" data-nav="admin" id="nav-admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Panel admina</a>
   </nav>
-  <nav class="nav nav-sub" id="admin-subnav" hidden aria-label="Funkcje panelu admina"></nav>
   <div class="side-foot">
    <div class="up" id="userpanel">
     <div class="up-guest" id="up-guest"><button class="up-btn ghost" type="button">Zaloguj się</button><button class="up-btn solid" type="button">Załóż konto</button><button class="up-btn ghost theme-mini" type="button" data-theme-toggle aria-label="Przełącz motyw jasny / ciemny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div>
     <div class="up-user" id="up-user" hidden>
      <div class="up-menu" id="up-menu" hidden role="menu">
       <button class="up-item" type="button" id="up-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Ustawienia</button>
+      <button class="up-item" type="button" id="up-admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Panel admina</button>
       <button class="up-item" type="button" id="up-logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Wyloguj</button>
      </div>
      <button class="up-toggle" type="button" id="up-toggle" aria-expanded="false" aria-controls="up-menu"><span class="avatar" id="up-avatar"><span id="up-avatar-initial">W</span><img id="up-avatar-img" alt="" hidden></span><span class="up-name"><b id="up-nick">Właściciel</b><span class="badge" id="up-plan">ADMIN</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button>
@@ -91,6 +90,7 @@
   <section id="detail-view" hidden aria-live="polite"></section>
    <section id="strategies-view" hidden aria-label="Strategie"></section>
   <section id="promotions-view" hidden aria-label="Promocje"></section>
+  <nav class="admin-groups" id="admin-subnav" hidden aria-label="Funkcje panelu admina"></nav>
   <section id="admin-view" hidden aria-label="Panel admina"></section>
   <section id="community-view" hidden>
    
@@ -228,6 +228,6 @@
 <script src="../src/alerts.js?v=20261221-01"></script>
 <script src="../src/strategies-library.js?v=20261221-01"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
- <script src="../src/platform-v3.js?v=20261222-10"></script>
+ <script src="../src/platform-v3.js?v=20261222-11"></script>
 <script src="../src/admin-console.js?v=20261222-05"></script>
 </body></html>

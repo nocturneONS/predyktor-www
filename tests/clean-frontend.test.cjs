@@ -105,7 +105,7 @@ test("placeholder sections without content are not in the navigation",()=>{
 
 test("platforma v3: approved layout, light theme by default, real data sources",()=>{
  const html=read("home/index.html");
- for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="trending"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','id="admin-view"','id="admin-subnav"','id="nav-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
+ for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="trending"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
  // 20.12: panel admina jako zakładka platformy; bez linku do wersji klasycznej; motyw w menu użytkownika
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
  assert.ok(html.indexOf('id="theme"')>html.indexOf('id="up-menu"'),"theme switch must live in the user menu");
@@ -238,7 +238,9 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(menu.includes('id="up-settings"'));
  assert.ok(menu.includes('id="up-logout"'));
  assert.doesNotMatch(menu,/up-alerts|up-lang|up-odds|up-tz|data-theme-toggle/);
- assert.equal((menu.match(/class="up-item"/g)||[]).length,2);
+ // 22.12.2026: Panel admina (tylko admin) między Ustawienia i Wyloguj.
+ assert.equal((menu.match(/class="up-item"/g)||[]).length,3);
+ assert.ok(menu.indexOf('id="up-settings"')<menu.indexOf('id="up-admin"') && menu.indexOf('id="up-admin"')<menu.indexOf('id="up-logout"'));
  for(const tab of ["profile","config","notifications"]) {
   assert.ok(html.includes('data-settings-tab="'+tab+'"'));
   assert.ok(html.includes('id="settings-panel-'+tab+'"'));

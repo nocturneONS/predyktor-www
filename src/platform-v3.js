@@ -775,6 +775,7 @@
   const guestBtns = document.querySelectorAll("#up-guest .up-btn");
   guestBtns[0]?.addEventListener("click", openLogin);
   guestBtns[1]?.addEventListener("click", () => { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="signup"]')?.click(); });
+  $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); location.hash = "admin"; });
   $("#up-logout")?.addEventListener("click", () => { setMenu(false); closeSettings(); $("#auth-signout")?.click(); });
 
   const setPasswordStatus = (message, error = false) => {
@@ -842,7 +843,8 @@
   function renderUser() {
     const logged = !!state.session;
     $("#up-guest").hidden = logged; $("#up-user").hidden = !logged;
-    const navAdminEl = $("#nav-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
+    // 22.12.2026: Panel admina w rozwijanym menu użytkownika (między Ustawienia i Wyloguj).
+    const navAdminEl = $("#up-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
     if (!logged) return;
     const p = state.profile || {};
     // Nigdy nie pokazujemy fragmentu e-maila jako nazwy — tylko pseudonim.
