@@ -151,7 +151,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
 test("match detail: compact odds table (header with title, date and voting removed 21.12.2026)",()=>{
  const js=read("src/platform-v3.js");
  const css=read("src/platform-v3.css");
- assert.ok(js.includes("</svg>Wstecz</button>"));
+ assert.ok(!js.includes("</svg>Wstecz</button>")); // 22.12.2026: bez przycisku Wstecz
  assert.ok(js.includes('<table class="cmp cmp-grid"><colgroup><col class="c-logo"><col class="c-odds"><col class="c-chg"></colgroup><tbody>'));
  assert.doesNotMatch(js,/<th>Zmiana<|<th>Kurs<|<th>Bukmacher</);
  assert.ok(js.includes('<span class="cmp-open">\' + odd(b.open)'));
