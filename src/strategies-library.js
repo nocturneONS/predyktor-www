@@ -135,7 +135,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Oscar’s Grind ogranicza tempo wzrostu stawek po stratach w porównaniu z Martingale, lecz nie gwarantuje sesyjnego zysku. Wynik nadal zależy od prawdopodobieństwa i ceny zakładu."
     },
     {
-      id:"gole-w-koncowce", number:"12", title:"Zakłady na gole w końcówce",
+      id:"gole-w-koncowce", number:"12", title:"Gole w końcówkach",
       summary:"Analiza rynków na kolejną bramkę i sumę goli w ostatnich minutach meczu.",
       sources:"[18], [19]",
       intro:"Zakłady na gole w końcówce wykorzystują zmiany tempa i taktyki, które mogą pojawić się pod koniec spotkania. Drużyna przegrywająca często podejmuje większe ryzyko, a zespół prowadzący może cofnąć się do obrony lub szukać kontrataków. To nie oznacza jednak, że każdy mecz staje się automatycznie bardziej bramkowy wraz z upływem czasu.",
@@ -147,7 +147,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Nie obstawiaj „gola, bo jest 80. minuta”. Szukaj konkretnego powodu, dla którego prawdopodobieństwo kolejnej bramki jest wyższe niż wynika z aktualnego kursu. Brak przewagi oznacza brak zakładu."
     },
     {
-      id:"zaklady-na-underdogow", number:"13", title:"Zakłady na underdogów",
+      id:"zaklady-na-underdogow", number:"13", title:"Underdogi",
       summary:"Jak szukać wartości po stronie niedocenianego zawodnika lub zespołu, zamiast grać przeciwko faworytowi dla samej sensacji.",
       sources:"[9], [20]",
       intro:"Underdog to zawodnik lub drużyna uznawani przez rynek za mniej prawdopodobnych zwycięzców. Wyższy kurs oznacza niższą implikowaną szansę, ale sam w sobie nie czyni zakładu atrakcyjnym. Wartość pojawia się dopiero wtedy, gdy realna szansa outsidera jest wyższa niż sugeruje dostępna cena.",

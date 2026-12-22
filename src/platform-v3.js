@@ -675,7 +675,8 @@
   }
   // Grafiki kafelków strategii (22.12.2026, od właściciela, 500×500 WebP); strategie bez grafiki zostają przy rysowanym tle.
   const STRATEGY_IMG = { "arbitraz-bukmacherski": "arbitraz", masaniello: "system-masaniello", "value-betting": "value-betting", dutching: "dutching",
-    "system-dalemberta": "system-dalemberta", hedging: "hedging", "gole-w-koncowce": "gole-w-koncowce", "zaklady-na-underdogow": "underdogowie" };
+    "system-dalemberta": "system-dalemberta", hedging: "hedging", "gole-w-koncowce": "gole-w-koncowce", "zaklady-na-underdogow": "underdogowie",
+    martingale: "martingale", "kryterium-kellyego": "kryterium-kellyego", "zarzadzanie-bankrollem": "zarzadzanie-bankrollem", "system-fibonacciego": "system-fibonacciego", "oscars-grind": "oscars-grind" };
   function libraryCard(item, kind, index) {
     const brand = kind === "promotion" && item.wordmark
       ? '<span class="library-wordmark">' + esc(item.wordmark) + '</span>' : "";
@@ -686,8 +687,8 @@
   }
   function renderStrategiesList() {
     const view = $("#strategies-view"); if (!view) return;
-    view.innerHTML = '<header class="strategy-library-head"><div class="strategy-heading-row"><div><h1>Strategie</h1><p>Metody, modele i zasady zarządzania stawkami.</p></div></div></header>'
-      + '<div class="library-grid strategy-grid" id="strategy-grid">' + strategyItems.map((item, i) => libraryCard(item, "strategy", i)).join("") + '</div>'
+    // 22.12.2026 (09:03): bez nagłówka strony.
+    view.innerHTML = '<h1 class="sr-only">Strategie</h1><div class="library-grid strategy-grid" id="strategy-grid">' + strategyItems.map((item, i) => libraryCard(item, "strategy", i)).join("") + '</div>'
       + '<aside class="strategy-disclaimer"><b>Informacja edukacyjna</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside>';
     if (!strategyItems.length) view.innerHTML = '<div class="empty">Nie udało się załadować biblioteki strategii.</div>';
   }
