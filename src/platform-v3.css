@@ -1133,3 +1133,10 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 .chat-form{padding-bottom:env(safe-area-inset-bottom)}
 @media (max-width:860px){main{padding-bottom:max(40px,calc(24px + env(safe-area-inset-bottom)))}}
 .tile-list .skel-row{padding:11px 16px}
+/* 22.12.2026: Panel admina, Ustawienia, Wyloguj w lewym menu; blok z nickiem bez rozwijania */
+.nav .nav-btn{appearance:none;border:0;background:transparent;width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:var(--muted);font:inherit;font-weight:500;font-size:14px;min-height:40px;cursor:pointer}
+.nav .nav-btn svg{width:18px;height:18px;flex:none}
+.nav .nav-btn:hover{background:var(--hover);color:var(--text)}
+.nav .nav-btn:disabled{opacity:.5;cursor:progress}
+.up-toggle.up-static{cursor:default}
+.up-toggle.up-static:hover{background:transparent}

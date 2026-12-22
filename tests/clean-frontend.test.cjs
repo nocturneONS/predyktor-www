@@ -7,12 +7,10 @@ const {spawnSync}=require("node:child_process");
 const root=path.join(__dirname,"..");
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 
-test("marketing homepage is the public product entrypoint",()=>{
+test("owltips.app opens the login page (22.12.2026)",()=>{
  const landing=read("index.html");
- assert.match(landing,/Nie obstawiaj/);
- assert.match(landing,/Pulpit/);
- assert.match(landing,/Społeczność/);
- assert.ok(landing.includes("platforma/?auth=signup"));
+ for(const id of ['id="lg-form"','id="lg-email"','id="lg-pass"','id="tab-signup"','src/login.js','noindex']) assert.ok(landing.includes(id),"missing "+id);
+ assert.match(read("login/index.html"),/location\.replace\("\/"/);
 });
 test("classic dashboard is preserved under /home/klasyczny",()=>{
  const html=read("home/klasyczny/index.html");
@@ -108,7 +106,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="trending"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
  // 20.12: panel admina jako zakładka platformy; bez linku do wersji klasycznej; motyw w menu użytkownika
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
- assert.ok(html.indexOf('id="theme"')>html.indexOf('id="up-menu"'),"theme switch must live in the user menu");
+ assert.ok(html.indexOf('id="theme"')>html.indexOf('id="settings"'),"theme switch lives in settings");
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
  for(const nav of [">Home<",">Value Bets<",">Typy<",">Strategie<",">Społeczność<",">VIP<",">Promocje<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
@@ -234,13 +232,12 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  const css=read("src/platform-v3.css");
  const auth=read("src/auth.js");
  const alerts=read("src/alerts.js");
- const menu=html.slice(html.indexOf('id="up-menu"'),html.indexOf('id="up-toggle"'));
- assert.ok(menu.includes('id="up-settings"'));
- assert.ok(menu.includes('id="up-logout"'));
- assert.doesNotMatch(menu,/up-alerts|up-lang|up-odds|up-tz|data-theme-toggle/);
- // 22.12.2026: Panel admina (tylko admin) między Ustawienia i Wyloguj.
- assert.equal((menu.match(/class="up-item"/g)||[]).length,3);
- assert.ok(menu.indexOf('id="up-settings"')<menu.indexOf('id="up-admin"') && menu.indexOf('id="up-admin"')<menu.indexOf('id="up-logout"'));
+ // 22.12.2026 (11:37): pod Promocjami separator, potem Panel admina, Ustawienia, Wyloguj; nick bez rozwijanego menu.
+ const nav=html.slice(html.indexOf('>Promocje<'),html.indexOf('<div class="side-foot">'));
+ assert.ok(nav.includes('class="nav-sep"'));
+ assert.ok(nav.indexOf('id="up-admin"')<nav.indexOf('id="up-settings"') && nav.indexOf('id="up-settings"')<nav.indexOf('id="up-logout"'));
+ assert.doesNotMatch(nav,/up-alerts|up-lang|up-odds|up-tz|data-theme-toggle/);
+ assert.ok(!html.includes('id="up-menu"') && !html.includes('aria-controls="up-menu"'));
  for(const tab of ["profile","config","notifications"]) {
   assert.ok(html.includes('data-settings-tab="'+tab+'"'));
   assert.ok(html.includes('id="settings-panel-'+tab+'"'));

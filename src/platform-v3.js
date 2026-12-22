@@ -935,9 +935,9 @@
     window.dispatchEvent(new Event("owltips:alerts-close"));
     modal.hidden = true;
     delReset();
-    upToggle?.focus();
+    $("#up-settings")?.focus();
   }
-  upToggle?.addEventListener("click", () => setMenu(upMenu.hidden));
+  // 22.12.2026: pole z nickiem nie rozwija już menu (Panel admina, Ustawienia, Wyloguj są w lewym menu).
   document.addEventListener("click", (e) => { if (upMenu && !upMenu.hidden && !e.target.closest("#userpanel")) setMenu(false); });
   $("#up-settings")?.addEventListener("click", () => openSettings("profile"));
   $("#settings-close")?.addEventListener("click", closeSettings);
@@ -957,8 +957,10 @@
   const guestBtns = document.querySelectorAll("#up-guest .up-btn");
   guestBtns[0]?.addEventListener("click", openLogin);
   guestBtns[1]?.addEventListener("click", () => { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="signup"]')?.click(); });
-  $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); location.hash = "admin"; });
-  $("#up-logout")?.addEventListener("click", () => { setMenu(false); closeSettings(); $("#auth-signout")?.click(); });
+  $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); location.hash = "admin"; });
+  // Wyloguj → strona logowania (owltips.app).
+  $("#up-logout")?.addEventListener("click", async () => { closeSettings(); closeMenu(); const b = $("#up-logout"); b.disabled = true;
+    try { if (window.PredyktorAuth?.signOutAll) await window.PredyktorAuth.signOutAll(); else $("#auth-signout")?.click(); } finally { location.replace("/"); } });
 
   const setPasswordStatus = (message, error = false) => {
     const el = $("#set-password-status");
@@ -1385,7 +1387,7 @@
     if (e.detail?.user) return;
     let token = null; try { token = JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token") || "null"); } catch {}
     const q = new URLSearchParams(location.search);
-    if (!token && !q.has("code") && q.get("auth") !== "reset-password") location.replace("/login/");
+    if (!token && !q.has("code") && q.get("auth") !== "reset-password") location.replace("/");
   });
   window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); nicknameCheck(); if (/^#admin/.test(location.hash)) route(); });
   renderUser();
