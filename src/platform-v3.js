@@ -88,6 +88,7 @@
   const OWL_MINI = '<svg class="owl owl-mini" viewBox="0 0 44 26" aria-hidden="true"><circle class="white" cx="12" cy="13.5" r="7.4"/><circle class="white" cx="32" cy="13.5" r="7.4"/><circle class="pupil" cx="12" cy="13.5" r="3"/><circle class="pupil" cx="32" cy="13.5" r="3"/><path class="beak" d="M19.6 17.6L22 22.4l2.4-4.8z"/></svg>';
   const TENNIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c3.5 3 3.5 10 0 13M18.5 5.5c-3.5 3-3.5 10 0 13"/></svg>';
   const ARROW = { up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>', flat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>' };
+  const WHALE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dbeafe"/><path d="M9 26c0-5 5-9 12-9 8 0 12 4 14 9l4-4v10l-4-3c-2 5-7 8-14 8-7 0-12-5-12-11z" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round"/><circle cx="17" cy="24" r="1.6" fill="#2563eb"/><path d="M21 17c0-3 1-5 3-6M24 17c1-2 3-3 5-3" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const DROP_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fee2e2"/><path d="M24 12v22M15 26l9 9 9-9" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   const state = { q: "", trending: false, disc: "all", tips: [], session: null, profile: null, loading: false, loaded: false, period: "30d", ranking: null, rankingFor: null };
@@ -320,12 +321,15 @@
   // Sygnały (22.12.2026): zawsze widoczne we własnym kafelku nad analizą; wyszarzone, kolor gdy reguła spełniona.
   function signalsHtml(t) {
     const da = t.mo?.dropping_alert || null, uc = t.uc || null;
-    const sig = (on, icon, name, onText, offText) => '<div class="signal' + (on ? " on" : "") + '" title="' + esc(on ? onText : offText) + '">' + icon
-      + '<div><b>' + esc(name) + '</b><p>' + esc(on ? onText : offText) + '</p></div></div>';
+    // 22.12.2026 (08:41): tylko ikona i nazwa (wyśrodkowane w pionie); opis reguły w dymku.
+    const sig = (on, icon, name, onText, offText) => '<div class="signal' + (on ? " on" : "") + '" title="' + esc(on ? onText : offText) + '" tabindex="0" aria-label="' + esc(name + ": " + (on ? onText : offText)) + '">' + icon
+      + '<b>' + esc(name) + '</b></div>';
     const minBooks = da?.min_books ?? 3, minPct = da?.min_pct ?? 5, top = uc?.top ?? 10, minUp = uc?.min_up ?? 3;
     return '<article class="panel signals-panel" aria-label="Sygnały"><div class="signals">'
       + sig(!!da?.active, DROP_ICON, "Dropping alert", (da?.books ?? 0) + " bukmacherów obniżyło kurs na to zdarzenie o co najmniej " + minPct + "%.", "Gdy co najmniej " + minBooks + " bukmacherów obniży kurs o " + minPct + "% lub więcej.")
       + sig(!!uc?.active, USERS_ICON, "Users choice", (uc?.top_voters_up ?? 0) + " osób z top " + top + " rankingu dało sowę.", "Gdy co najmniej " + minUp + " osoby z top " + top + " rankingu dadzą sowę.")
+      // Whale alert: jeszcze nieaktywny (brak źródła danych do pokazywania użytkownikom).
+      + sig(false, WHALE_ICON, "Whale alert", "", "Sygnał w przygotowaniu — jeszcze nieaktywny.")
       + '</div></article>';
   }
   // ---------- głosowanie ----------
