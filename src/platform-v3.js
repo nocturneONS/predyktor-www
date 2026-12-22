@@ -740,6 +740,41 @@
     if (card && card.dataset.libraryRoute.startsWith("promocja-")) location.hash = card.dataset.libraryRoute;
   });
 
+  // ---------- VIP (22.12.2026): co daje plan; zakup wyłączony do uruchomienia płatności (Etap 10) ----------
+  // Zakres zgodny z User API: Free widzi do 3 typów FREE dziennie w każdej kategorii i 3 typy ze strategii;
+  // VIP — wszystkie typy (z PREMIUM), kanał VIP na czacie i alerty Telegram. Discord VIP: link później.
+  const VIP_ROWS = [
+    ["Typy FREE z uzasadnieniem", "do 3 dziennie w każdej kategorii", "wszystkie"],
+    ["Typy PREMIUM", false, true],
+    ["Typy ze strategii", "3 pierwsze", "wszystkie"],
+    ["Value Bets, Dropping Odds, porównanie kursów", true, true],
+    ["Historia typów i statystyki", true, true],
+    ["Czat", "kanał Ogólny", "Ogólny i VIP"],
+    ["Alerty Telegram", false, true],
+    ["Kanał VIP na Discordzie", false, "wkrótce"],
+  ];
+  const vipCell = (v) => v === true ? '<span class="vip-yes" aria-label="Tak">✓</span>' : v === false ? '<span class="vip-no" aria-label="Nie">—</span>' : esc(v);
+  function renderVip() {
+    const host = $("#vip-view"); if (!host) return;
+    const logged = !!state.session, p = state.profile || {};
+    const plan = !logged ? "guest" : p.role === "admin" ? "admin" : isVip() ? "vip" : "free";
+    const status = { guest: "", admin: "Twój plan: Admin — pełny dostęp.", vip: "Masz VIP. Dziękujemy!", free: "Twój plan: Free." }[plan];
+    const cta = plan === "guest"
+      ? '<div class="empty-actions"><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż darmowe konto</button><button type="button" class="pill" data-auth="login">Zaloguj się</button></div>'
+      : plan === "free" ? '<button type="button" class="vip-buy" disabled aria-describedby="vip-buy-note">Kup VIP — wkrótce</button><p class="vip-note" id="vip-buy-note">Płatności uruchomimy po zakończeniu testów serwisu. Cenę podamy przy starcie sprzedaży.</p>' : "";
+    host.innerHTML = '<div class="vip-hero"><div class="vip-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z"/></svg></div>'
+      + '<div><h1>VIP</h1><p>Wszystkie typy, także PREMIUM, kanał VIP na czacie i alerty na Telegramie.</p>' + (status ? '<p class="vip-status vip-status-' + plan + '">' + esc(status) + '</p>' : "") + cta + '</div></div>'
+      + '<div class="vip-table" role="table" aria-label="Free i VIP"><div class="vip-row vip-head" role="row"><span role="columnheader">Funkcja</span><span role="columnheader">Free</span><span role="columnheader">VIP</span></div>'
+      + VIP_ROWS.map((r) => '<div class="vip-row" role="row"><span role="cell">' + esc(r[0]) + '</span><span role="cell" data-l="Free">' + vipCell(r[1]) + '</span><span role="cell" data-l="VIP">' + vipCell(r[2]) + '</span></div>').join("") + '</div>'
+      + (logged ? '<div class="vip-ref"><div><b>Miesiąc VIP za polecenie</b><p>Twój kod polecający to Twój pseudonim. Za każdą poleconą osobę, która kupi VIP (co najmniej na miesiąc), dostajesz miesiąc VIP za darmo.</p></div><button type="button" class="pill" data-vip-ref>Moje polecenia</button></div>' : "")
+      + '<p class="vip-foot">Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.</p>';
+  }
+  $("#vip-view")?.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-auth]");
+    if (a) { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="' + a.dataset.auth + '"]')?.click(); return; }
+    if (e.target.closest("[data-vip-ref]")) openSettings("referrals");
+  });
+
   // ---------- widoki i nawigacja ----------
   function showView(name) {
     $("#list-view").hidden = name !== "typy";
@@ -752,6 +787,7 @@
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
     const postView = $("#post-view"); if (postView) postView.hidden = name !== "post";
     const valueView = $("#value-view"); if (valueView) valueView.hidden = name !== "value";
+    const vipView = $("#vip-view"); if (vipView) vipView.hidden = name !== "vip";
     const activeNav = name === "detail" ? "typy" : name === "strategia" ? "strategie" : name === "promocja" ? "promocje" : name;
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
@@ -789,6 +825,7 @@
         }
         else if (location.hash === "#typy") showView("typy");
         else if (location.hash === "#value") { showView("value"); loadValue(); }
+        else if (location.hash === "#vip") { renderVip(); showView("vip"); }
         else { showView("home"); renderHome(); }
       }
     }
@@ -833,6 +870,7 @@
     if (!modal || modal.hidden) return;
     window.dispatchEvent(new Event("owltips:alerts-close"));
     modal.hidden = true;
+    delReset();
     upToggle?.focus();
   }
   upToggle?.addEventListener("click", () => setMenu(upMenu.hidden));
@@ -980,7 +1018,46 @@
     const b = $("#up-plan"); b.textContent = PLAN[plan]; b.className = "badge " + plan;
     $("#set-plan").textContent = plan === "pro" ? "Twój plan: VIP — typy PREMIUM, kanał VIP na czacie i Discordzie, alerty Telegram." : plan === "admin" ? "Twój plan: Admin — pełny dostęp." : "Twój plan: Free. VIP daje typy PREMIUM, kanał VIP na czacie i Discordzie oraz alerty Telegram — płatności uruchomimy po testach serwisu.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "nie ustawiono";
+    const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
+    const delOpen = $("#del-open"), delDesc = $("#del-desc");
+    if (delOpen) delOpen.hidden = p.role === "admin";
+    if (delDesc && p.role === "admin") delDesc.textContent = "Konta administratora nie można usunąć w ustawieniach.";
+    if (location.hash === "#vip") renderVip();
   }
+
+  // ---------- usunięcie konta (22.12.2026) ----------
+  const delExpected = () => String(state.profile?.display_name || state.session?.user?.email || "").trim().toLowerCase();
+  function delReset() {
+    const f = $("#del-form"); if (f) f.hidden = true;
+    const o = $("#del-open"); if (o && state.profile?.role !== "admin") o.hidden = false;
+    const i = $("#del-confirm"); if (i) i.value = "";
+    const b = $("#del-submit"); if (b) b.disabled = true;
+    const m = $("#del-msg"); if (m) { m.textContent = ""; m.dataset.error = "false"; }
+  }
+  $("#del-open")?.addEventListener("click", () => { $("#del-form").hidden = false; $("#del-open").hidden = true; setTimeout(() => $("#del-confirm")?.focus(), 20); });
+  $("#del-cancel")?.addEventListener("click", delReset);
+  $("#del-confirm")?.addEventListener("input", (e) => { $("#del-submit").disabled = !delExpected() || e.target.value.trim().toLowerCase() !== delExpected(); });
+  $("#del-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = $("#del-confirm"), btn = $("#del-submit"), msg = $("#del-msg");
+    if (input.value.trim().toLowerCase() !== delExpected()) return;
+    btn.disabled = true; $("#del-cancel").disabled = true; msg.dataset.error = "false"; msg.textContent = "Usuwanie konta…";
+    try {
+      await request("/me", { method: "DELETE", body: { confirm: input.value.trim() } });
+      msg.textContent = "Konto zostało usunięte.";
+      chatDisconnect?.();
+      try { localStorage.removeItem("owltips-ref"); } catch {}
+      setTimeout(async () => { closeSettings(); delReset(); await window.PredyktorAuth?.signOutLocal?.(); location.hash = ""; }, 1200);
+    } catch (err) {
+      msg.dataset.error = "true";
+      msg.textContent = err.code === "admin_cannot_delete" ? "Konta administratora nie można usunąć w ustawieniach."
+        : err.code === "confirm_mismatch" ? "Pseudonim się nie zgadza."
+        : err.code === "auth_delete_failed" ? "Dane zostały usunięte, ale nie udało się usunąć logowania. Spróbuj ponownie za chwilę."
+        : "Nie udało się usunąć konta. Spróbuj ponownie.";
+      btn.disabled = false;
+    } finally { $("#del-cancel").disabled = false; }
+  });
+  $("#set-plan-vip")?.addEventListener("click", () => { closeSettings(); location.hash = "vip"; });
 
 
   // ---------- dostęp (22.12.2026: wszystko widoczne bez logowania; lockScreen nieużywany) ----------
