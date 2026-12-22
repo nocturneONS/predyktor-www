@@ -429,10 +429,10 @@
     v.innerHTML = '<button class="back" type="button" id="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Wstecz</button>'
       + '<div class="d-grid"><div class="d-main"><div class="d-row">'
       + '<article class="panel h2h-section" aria-label="H2H i statystyki">' + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
-      + cmpTile
+      // 22.12.2026 (08:35): porównanie kursów dopasowane do treści, pod nim kafelek sygnałów.
+      + '<div class="d-col">' + cmpTile + signalsHtml(t) + '</div>'
       + '</div>'
       + '</div><aside class="d-side">'
-      + signalsHtml(t)
       // Jeden kafelek bez nagłówków (21.12.2026, 23:27): najpierw analiza, pod nią predykcja modelu z paskami.
       + '<article class="panel prediction-section detail-analysis" aria-label="Analiza i predykcja modelu"><h3 class="tile-h">Analiza i predykcja:</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</div></article>'
       + '</aside></div>';
