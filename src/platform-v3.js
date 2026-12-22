@@ -108,6 +108,8 @@
   // ---------- dane ----------
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
   async function request(path, opts = {}) {
+    // Zawsze aktualny token (Supabase odświeża go w tle, bez przeładowania widoku).
+    if (state.session) { try { const fresh = await window.PredyktorAuth?.getSession?.(); if (fresh?.access_token) state.session = fresh; } catch {} }
     const headers = { accept: "application/json", ...(state.session ? { authorization: "Bearer " + state.session.access_token } : {}) };
     if (opts.body !== undefined) headers["content-type"] = "application/json";
     const r = await fetch(USER_API + path, { cache: "no-store", method: opts.method || "GET", headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
@@ -1380,7 +1382,8 @@
   }
   let reloadTimer = null;
   const reload = () => { if (window.OwlTransition?.leaving) return; clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { await refreshSession(); load(); }, 150); };
-  window.addEventListener("predyktor:auth", reload);
+  // Przeładowanie tylko przy zmianie użytkownika (nie przy odświeżeniu tokenu po powrocie do karty).
+  window.addEventListener("predyktor:auth", (e) => { const id = e.detail?.user?.id || null; if (id && state.session?.user?.id === id) return; reload(); });
   // 22.12.2026: bez sesji (wylogowanie, wygaśnięcie, usunięcie konta) wracamy na ekran logowania.
   window.addEventListener("predyktor:auth", (e) => {
     if (e.detail?.user) return;

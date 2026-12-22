@@ -30,7 +30,7 @@ requestPasswordReset:async()=>{
 }
 };
 async function profile(session){let n=++seq;try{let r=await fetch(PROFILE+"/me",{headers:{authorization:"Bearer "+session.access_token,accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error();let d=await r.json();if(n!==seq||!user||user.id!==session.user.id)return;profileData=d?.profile||null;window.dispatchEvent(new CustomEvent("predyktor:profile",{detail:{profile:profileData,settings:d?.settings||null}}));let roles={admin:"Administrator",premium:"VIP",user:"Free"};$("auth-account-role").textContent="Poziom dostępu: "+(roles[d?.profile?.role]||"nieznany")}catch{if(n===seq)$("auth-account-role").textContent="Poziom dostępu: niedostępny"}}
-client.auth.onAuthStateChange((event,session)=>{setUser(session?.user||null);if(session)profile(session);if(event==="PASSWORD_RECOVERY"){show();setMode("update")}});
+client.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){setUser(session?.user||null);if(session)profile(session);show();setMode("update");return}/* 22.12.2026: odświeżenie tokenu i powrót do karty (ten sam użytkownik) nie przeładowują platformy */const id=session?.user?.id||null;if(id&&user&&user.id===id&&event!=="USER_UPDATED"){user=session.user;return}setUser(session?.user||null);if(session)profile(session)});
 (async()=>{const here=new globalThis.URL(location.href),hash=new URLSearchParams(location.hash.replace(/^#/,""))
 const isRecovery=here.searchParams.get("auth")==="reset-password"||here.searchParams.get("type")==="recovery"||hash.get("type")==="recovery"
 const linkError=here.searchParams.get("error_description")||hash.get("error_description")
