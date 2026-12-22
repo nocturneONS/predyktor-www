@@ -981,3 +981,26 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .vb-filters select{font:inherit;font-size:13px;font-weight:500;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:0 30px 0 10px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px;background-size:5px 5px;background-repeat:no-repeat}
 .vb-filters select:focus-visible{outline:2px solid var(--text);outline-offset:1px}
 .vb-filters input[type=checkbox]{width:16px;height:16px;accent-color:#16a34a}
+
+/* 22.12.2026 (08:31): Value Bets jako kafelki; H2H: imię/nazwisko, separator, „Forma”; czat bez przewijania strony */
+.vb-grid{margin-top:4px}
+.vb-card .card-top{justify-content:space-between}
+.vb-card .title small.vb-mk{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+.vb-foot{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.vb-evbig{font-size:16px;font-weight:800;color:#16a34a;font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .vb-evbig{color:#4ade80}
+.vb-fair{font-size:11.5px;color:var(--muted)}
+.vb-grid > .placeholder{grid-column:1/-1}
+.h2h-name{display:flex;flex-direction:column;align-items:center;gap:1px}
+.h2h-first{font-size:12px;font-weight:500;color:var(--muted);line-height:1.2}
+.h2h-last{font-size:16px;font-weight:700;line-height:1.2}
+.h2h-col{gap:6px}
+.h2h-formrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;border-top:1px solid var(--line2);padding:12px 0 4px}
+.h2h-fcol{display:flex;justify-content:center;min-width:0}
+.h2h-flabel{font-size:12px;font-weight:600;color:var(--muted)}
+.h2h-head{padding-bottom:12px}
+.chat{height:calc(100vh - 60px)}
+@media (min-width:1024px){.chat{height:calc(100vh / .9 - 60px)}}
+@media (max-width:1100px){.chat{height:520px}}
+.h2h-fcol .form{display:inline-grid;grid-auto-flow:column;grid-auto-columns:15.5556px;gap:3.3333px;justify-content:center}
+@media (max-width:480px){.h2h-fcol .form{grid-auto-columns:12px;gap:2px}}
