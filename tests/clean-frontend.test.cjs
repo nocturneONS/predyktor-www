@@ -110,7 +110,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
  assert.ok(html.indexOf('id="theme"')>html.indexOf('id="up-menu"'),"theme switch must live in the user menu");
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
- for(const nav of [">Home<",">Value Bets<",">Community<",">VIP<",">Tips<"]) assert.ok(html.includes(nav),"missing nav "+nav);
+ for(const nav of [">Home<",">Value Bets<",">Typy<",">Strategie<",">Społeczność<",">VIP<",">Promocje<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
  assert.doesNotMatch(html,/<h[12][^>]*>\s*(?:Newsy|Community|Typy)\s*<\/h[12]>/,"section titles are intentionally omitted");
  const js=read("src/platform-v3.js");
