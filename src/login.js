@@ -34,17 +34,24 @@
   }
   document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
   $("lg-forgot").addEventListener("click", () => setMode("reset"));
+  $("lg-eye").addEventListener("click", () => { const i = $("lg-pass"), show = i.type === "password"; i.type = show ? "text" : "password"; $("lg-eye").setAttribute("aria-pressed", String(show)); $("lg-eye").setAttribute("aria-label", show ? "Ukryj hasło" : "Pokaż hasło"); i.focus(); });
+  // Błąd przy konkretnym polu: oznaczenie i fokus na nim.
+  const fieldErr = (id) => { document.querySelectorAll("#lg-form input").forEach((x) => x.removeAttribute("aria-invalid")); const el = id && $(id); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
   $("lg-back").addEventListener("click", () => setMode("login"));
   setMode(params.get("mode") === "signup" || ref ? "signup" : params.get("mode") === "reset" ? "reset" : "login");
 
-  const ERR = { "Invalid login credentials": "Nieprawidłowy e-mail lub hasło.", "Email not confirmed": "Potwierdź adres e-mail — link wysłaliśmy w wiadomości po rejestracji.", "User already registered": "Konto z tym adresem już istnieje. Zaloguj się." };
+  const ERR = { "Invalid login credentials": "Nieprawidłowy e-mail lub hasło.", "Email not confirmed": "Potwierdź adres e-mail — link wysłaliśmy w wiadomości po rejestracji.", "User already registered": "Konto z tym adresem już istnieje. Zaloguj się.",
+    "Email rate limit exceeded": "Wysłaliśmy już kilka wiadomości. Spróbuj ponownie za kilka minut.",
+    "For security purposes, you can only request this after 60 seconds.": "Ze względów bezpieczeństwa poczekaj minutę i spróbuj ponownie.",
+    "Password should be at least 10 characters.": "Hasło musi mieć co najmniej 10 znaków.",
+    "Unable to validate email address: invalid format": "Podaj prawidłowy adres e-mail, np. jan@poczta.pl." };
   $("lg-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!client) { msg("Logowanie jest chwilowo niedostępne. Odśwież stronę.", true); return; }
     const email = $("lg-email").value.trim().toLowerCase(), password = $("lg-pass").value, nick = $("lg-nick").value.trim(), code = $("lg-ref").value.trim();
-    const btn = $("lg-submit"); btn.disabled = true; msg("");
+    const btn = $("lg-submit"), label = btn.textContent; btn.disabled = true; btn.textContent = mode === "reset" ? "Wysyłanie…" : mode === "signup" ? "Zakładanie konta…" : "Logowanie…"; msg(""); fieldErr(null);
     try {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw Error("Podaj prawidłowy adres e-mail.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fieldErr("lg-email"); throw Error("Podaj prawidłowy adres e-mail, np. jan@poczta.pl."); }
+      if (!client) throw Error("Logowanie jest chwilowo niedostępne. Odśwież stronę.");
       if (mode === "login") {
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -56,12 +63,12 @@
         if (error) throw error;
         msg("Jeśli konto istnieje, wysłaliśmy link do zmiany hasła."); return;
       }
-      if (password.length < 10) throw Error("Hasło musi mieć co najmniej 10 znaków.");
-      if (!NICK.test(nick)) throw Error("Pseudonim: 3–24 znaki, tylko litery A–Z i cyfry (bez polskich znaków, spacji i symboli).");
+      if (password.length < 10) { fieldErr("lg-pass"); throw Error("Hasło musi mieć co najmniej 10 znaków."); }
+      if (!NICK.test(nick)) { fieldErr("lg-nick"); throw Error("Pseudonim: 3–24 znaki, tylko litery A–Z i cyfry (bez polskich znaków, spacji i symboli)."); }
       if (code && !NICK.test(code)) throw Error("Kod polecający to pseudonim polecającego: 3–24 litery A–Z lub cyfry.");
       if (code && code.toLowerCase() === nick.toLowerCase()) throw Error("Nie możesz polecić samego siebie.");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
-      if (a && a.available === false) throw Error("Ten pseudonim jest już zajęty. Wybierz inny.");
+      if (a && a.available === false) { fieldErr("lg-nick"); throw Error("Ten pseudonim jest już zajęty. Wybierz inny."); }
       try { if (code) localStorage.setItem("owltips-ref", JSON.stringify({ code, at: Date.now() })); } catch {}
       const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: nick }, emailRedirectTo: HOME } });
       if (error) throw error;
@@ -70,7 +77,7 @@
       $("lg-form").reset(); if (code) $("lg-ref").value = code;
     } catch (err) {
       msg(ERR[err?.message] || err?.message || "Coś poszło nie tak. Spróbuj ponownie.", true);
-    } finally { btn.disabled = false; }
+    } finally { btn.disabled = false; btn.textContent = label; }
   });
   client?.auth.getSession().then(({ data }) => { if (data?.session && mode !== "reset") go(); });
 })();
