@@ -908,3 +908,13 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 
 /* 22.12.2026: gość w Typach */
 .empty-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
+
+/* 22.12.2026: grupy panelu admina jako przyciski u góry strony panelu */
+.admin-groups{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.admin-groups[hidden]{display:none}
+.admin-groups a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:13px;font-weight:600;text-decoration:none}
+.admin-groups a:hover{color:var(--text);background:var(--hover)}
+.admin-groups a[aria-current=page]{background:var(--pill-on);border-color:var(--pill-on);color:var(--pill-on-text)}
+.admin-groups .sub-dot{display:none}
+.admin-groups .count{font-size:11px;font-weight:700;background:var(--down);color:#fff;border-radius:999px;padding:1px 6px}
+.admin-groups .count:empty{display:none}
