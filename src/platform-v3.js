@@ -899,8 +899,10 @@
 
   // ---------- czat live (kanały Ogólny i VIP; tylko 20 ostatnich wiadomości, maks. 100 znaków) ----------
   const CHAT_URL = "wss://predyktor-chat.psz3ola4.workers.dev/ws";
-  const chat = { chan: "general", ws: null, msgs: [], retry: 0, timer: null, admin: false, me: null, intended: false };
-  const CHAT_ERR = { banned: "Masz blokadę pisania na czacie.", admin_only: "Tylko administrator może to zrobić.", cannot_ban_admin: "Nie można zbanować administratora.", invalid_hours: "Podaj liczbę godzin od 1 do 8760.", message_gone: "Ta wiadomość już zniknęła.", ban_failed: "Nie udało się nałożyć bana.", too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 100 znaków.", link_blocked: "Linki i adresy stron są na czacie zablokowane.", code_blocked: "Formuły, kod i znaki < > { } ` \\ są niedozwolone.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", vip_only: "Kanał VIP jest dostępny w planie VIP.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
+  // 22.12.2026: kanał Mod i rola Moderator; pamięć ostatnich wiadomości per kanał — po powrocie widać je od razu.
+  const chat = { chan: "general", ws: null, msgs: [], cache: {}, retry: 0, timer: null, admin: false, mod: false, me: null, intended: false };
+  const isMod = () => state.profile?.role === "admin" || !!state.profile?.chat_mod || chat.mod || chat.admin;
+  const CHAT_ERR = { banned: "Masz blokadę pisania na czacie.", admin_only: "Tylko administrator może to zrobić.", cannot_ban_admin: "Nie można zbanować administratora.", invalid_hours: "Podaj liczbę godzin od 1 do 8760.", message_gone: "Ta wiadomość już zniknęła.", ban_failed: "Nie udało się nałożyć bana.", too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 100 znaków.", link_blocked: "Linki i adresy stron są na czacie zablokowane.", code_blocked: "Formuły, kod i znaki < > { } ` \\ są niedozwolone.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", vip_only: "Kanał VIP jest dostępny w planie VIP.", mod_only: "Kanał Mod jest tylko dla moderatorów.", cannot_ban_mod: "Moderator nie może zablokować innego moderatora.", cannot_mod_admin: "Admin nie potrzebuje roli Moderator.", mod_failed: "Nie udało się zmienić roli.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
   const isVip = () => state.profile?.role === "admin" || !!state.profile?.vip || state.profile?.plan === "premium" || state.profile?.role === "premium";
   // Te same reguły co na serwerze (workers/chat/lib.ts) — tu tylko dla szybkiej podpowiedzi; decyduje serwer.
   const CHAT_TLD = "com|pl|net|org|io|app|me|gg|ly|co|info|bet|xyz|ru|ua|eu|uk|de|fr|es|it|nl|cz|sk|tv|link|site|online|club|top|vip|win|biz|us|cc|to|ws|su|live|shop|store|pro|casino|games|news|ai|dev|page|tk|ml|ga|cf|gq|cn|in|br|ca|au|se|no|fi|dk|at|ch|be|lt|lv|ee|ro|hu|bg|gr|tr|il|jp|kr|ir|ph|vn|id|my|sg|hk|tw|mx|ar|cl|za";
@@ -915,6 +917,7 @@
     document.querySelectorAll("#chat-tabs [data-chan]").forEach((b) => {
       b.setAttribute("aria-selected", String(b.dataset.chan === chat.chan));
       if (b.dataset.chan === "vip") b.classList.toggle("locked-tab", !isVip());
+      if (b.dataset.chan === "mod") b.hidden = !isMod();
     });
   }
   function chatRender() {
@@ -923,16 +926,22 @@
       box.innerHTML = '<div class="placeholder chat-vip-lock"><b>Kanał VIP</b><br>Dostępny w planie VIP razem z typami PREMIUM, kanałem VIP na Discordzie i alertami Telegram.</div>';
       return;
     }
-    if (!chat.msgs.length) { box.innerHTML = '<div class="placeholder">Brak wiadomości. Napisz pierwszą.</div>'; return; }
+    if (chat.chan === "mod" && !isMod()) { box.innerHTML = '<div class="placeholder">Kanał tylko dla moderatorów.</div>'; return; }
+    if (!chat.msgs.length) { box.innerHTML = '<div class="placeholder">' + (chat.loading ? "Ładowanie…" : "Brak wiadomości. Napisz pierwszą.") + '</div>'; return; }
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.innerHTML = chat.msgs.map((m) => {
       const mine = chat.me && m.nick === chat.me;
       const color = AVA[Array.from(m.nick).reduce((a, c) => a + c.codePointAt(0), 0) % AVA.length];
-      // Kolor pseudonimu zamiast etykiet: admin czerwony, VIP złoty, free zwykły.
-      const nickCls = m.badge === "admin" ? "nick-admin" : m.badge === "vip" ? "nick-vip" : "";
+      // Kolor pseudonimu zamiast etykiet: admin czerwony, Moderator zielony, VIP złoty, free zwykły.
+      const nickCls = m.badge === "admin" ? "nick-admin" : m.badge === "mod" ? "nick-mod" : m.badge === "vip" ? "nick-vip" : "";
+      // Admin i Moderator klikają nick innej osoby (menu: Zablokuj, u admina także Moderator); × usuwa wiadomość.
+      const canAct = (chat.admin || chat.mod) && !mine && m.badge !== "admin" && (chat.admin || m.badge !== "mod");
+      const canDel = (chat.admin || chat.mod) && (chat.admin || m.badge !== "admin");
       const time = new Date(m.ts).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: preferences.timeZone });
-      return '<div class="msg' + (mine ? " mine" : "") + '"><span class="ava" style="background:' + color + '">' + esc(Array.from(m.nick)[0].toUpperCase()) + '</span><div class="msg-body"><b class="' + nickCls + '">' + esc(m.nick) + '</b><time>' + esc(time) + '</time>'
-        + (chat.admin ? '<span class="msg-tools">' + (m.badge === "admin" ? "" : '<button class="msg-ban" type="button" data-ban="' + Number(m.id) + '" data-nick="' + esc(m.nick) + '" title="Zablokuj pisanie">Ban</button>') + '<button class="msg-del" type="button" data-del="' + Number(m.id) + '" aria-label="Usuń wiadomość" title="Usuń wiadomość">×</button></span>' : "") + '<p>' + esc(m.text) + '</p></div></div>';
+      return '<div class="msg' + (mine ? " mine" : "") + '"><span class="ava" style="background:' + color + '">' + esc(Array.from(m.nick)[0].toUpperCase()) + '</span><div class="msg-body">'
+        + (canAct ? '<button type="button" class="nick-btn ' + nickCls + '" data-nick-menu="' + Number(m.id) + '" data-nick="' + esc(m.nick) + '" data-badge="' + esc(m.badge || "") + '" aria-haspopup="menu">' + esc(m.nick) + '</button>' : '<b class="' + nickCls + '">' + esc(m.nick) + '</b>')
+        + '<time>' + esc(time) + '</time>'
+        + (canDel ? '<span class="msg-tools"><button class="msg-del" type="button" data-del="' + Number(m.id) + '" aria-label="Usuń wiadomość" title="Usuń wiadomość">×</button></span>' : "") + '<p>' + esc(m.text) + '</p></div></div>';
     }).join("");
     if (atBottom || chat.justLoaded) { box.scrollTop = box.scrollHeight; chat.justLoaded = false; }
   }
@@ -947,33 +956,38 @@
     if (chat.ws) { try { chat.ws.onclose = null; chat.ws.close(1000); } catch {} chat.ws = null; }
   }
   function chatConnect() {
-    if (!state.session && chat.chan === "vip") chat.chan = "general";
+    if (!state.session && chat.chan !== "general") chat.chan = "general";
     chatTabs();
     if (chat.ws && chat.ws.readyState <= 1 && chat.ws.channel === chat.chan) return;
-    chatDisconnect(); chat.msgs = []; chatRender();
-    if (chat.chan === "vip" && !isVip()) { $("#chat-online span").textContent = "—"; return; }
+    chatDisconnect(); chat.msgs = chat.cache[chat.chan] || []; chat.loading = !chat.msgs.length; chat.justLoaded = true; chatRender();
+    if ((chat.chan === "vip" && !isVip()) || (chat.chan === "mod" && !isMod())) { $("#chat-online span").textContent = "—"; return; }
     chat.intended = true; chatNote("Łączenie…");
     let ws; try { ws = new WebSocket(CHAT_URL + "?channel=" + chat.chan); } catch { chatNote("Czat jest chwilowo niedostępny.", true); return; }
     ws.channel = chat.chan; chat.ws = ws;
     ws.onopen = async () => {
-      let token = null; try { token = (await window.PredyktorAuth?.getSession?.())?.access_token; } catch {}
+      let token = state.session?.access_token || null;
+      if (!token) { try { token = (await window.PredyktorAuth?.getSession?.())?.access_token; } catch {} }
       // Gość czyta kanał Ogólny; do pisania potrzebne logowanie.
       ws.send(JSON.stringify(token ? { type: "auth", token } : { type: "guest" }));
     };
     ws.onmessage = (ev) => {
       let d; try { d = JSON.parse(ev.data); } catch { return; }
-      if (d.type === "ready") { chat.guest = !!d.guest; chatGuestUi(); chat.retry = 0; chat.me = d.nick; chat.admin = !!d.admin; chat.msgs = d.messages || []; chat.justLoaded = true; chatBanned(d.banned_until); if (!d.banned_until) chatNote(d.need_nickname ? CHAT_ERR.need_nickname : ""); chatRender(); }
+      if (d.type === "history") { if (!ws.ready) { chat.msgs = d.messages || []; chat.cache[chat.chan] = chat.msgs; chat.loading = false; chat.justLoaded = true; chatRender(); } }
+      else if (d.type === "ready") { ws.ready = true; chat.guest = !!d.guest; chatGuestUi(); chat.retry = 0; chat.me = d.nick; chat.admin = !!d.admin; chat.mod = !!d.mod; chatTabs(); chat.msgs = d.messages || []; chat.cache[chat.chan] = chat.msgs; chat.loading = false; chat.justLoaded = true; chatBanned(d.banned_until); if (!d.banned_until) chatNote(d.need_nickname ? CHAT_ERR.need_nickname : ""); chatRender(); }
       else if (d.type === "banned") chatBanned(d.until);
       else if (d.type === "ban_ok") { $("#ban-dialog").hidden = true; chatNote("Zablokowano pisanie: " + d.nick + " na " + d.hours + " godz. (do " + banTime(d.until) + ")."); }
-      else if (d.type === "msg") { chat.msgs.push(d.message); chat.msgs = chat.msgs.slice(-20); chatRender(); }
-      else if (d.type === "deleted") { chat.msgs = chat.msgs.filter((m) => m.id !== d.id); chatRender(); }
+      else if (d.type === "msg") { chat.msgs.push(d.message); chat.msgs = chat.msgs.slice(-20); chat.cache[chat.chan] = chat.msgs; chatRender(); }
+      else if (d.type === "deleted") { chat.msgs = chat.msgs.filter((m) => m.id !== d.id); chat.cache[chat.chan] = chat.msgs; chatRender(); }
+      else if (d.type === "badge") { chat.msgs.forEach((m) => { if (m.nick === d.nick && m.badge !== "admin") m.badge = d.badge; }); chatRender(); }
+      else if (d.type === "role") { chat.mod = !!d.mod; if (state.profile) state.profile.chat_mod = chat.mod; chatTabs(); chatRender(); chatNote(chat.mod ? "Otrzymujesz rolę Moderator." : "Rola Moderator została odebrana."); }
+      else if (d.type === "mod_ok") chatNote((d.on ? "Nadano rolę Moderator: " : "Odebrano rolę Moderator: ") + d.nick + ".");
       else if (d.type === "presence") { const o = $("#chat-online span"); if (o) o.textContent = d.online + " online"; }
       else if (d.type === "error") { if (d.error === "banned") chatBanned(d.until); else { chatNote(CHAT_ERR[d.error] || "Nie udało się wysłać wiadomości.", true); const bm = $("#ban-msg"); if (bm && !$("#ban-dialog").hidden) bm.textContent = CHAT_ERR[d.error] || "Nie udało się nałożyć bana."; } }
     };
     ws.onclose = (ev) => {
       if (chat.ws !== ws) return; chat.ws = null;
       if (ev.code === 4001) { chatNote(CHAT_ERR.unauthorized, true); return; }
-      if (ev.code === 4003) { chatNote(CHAT_ERR.vip_only, true); return; }
+      if (ev.code === 4003) { chatNote(chat.chan === "mod" ? CHAT_ERR.mod_only : CHAT_ERR.vip_only, true); return; }
       if (!chat.intended) return;
       const wait = Math.min(30000, 1000 * 2 ** chat.retry++);
       chatNote("Połączenie przerwane — ponawiam…");
@@ -1028,17 +1042,41 @@
     if (active) { chatNote("Masz blokadę pisania na czacie do " + banTime(until) + ".", true); clearTimeout(chat.banTimer); chat.banTimer = setTimeout(() => chatBanned(null), Math.min(2 ** 31 - 1, Date.parse(until) - Date.now() + 1000)); }
     else if (input && input.disabled === false && $("#chat-status")?.textContent.startsWith("Masz blokadę")) chatNote("");
   }
+  // Menu nicku (admin, Moderator): Zablokuj; u admina także nadanie/odebranie roli Moderator.
+  function closeNickMenu() { const m = $("#nick-menu"); if (m) m.hidden = true; }
+  function openBan(id, nick) {
+    const d = $("#ban-dialog"); d.dataset.id = id;
+    $("#ban-nick").textContent = nick; $("#ban-hours").value = "24"; $("#ban-msg").textContent = "";
+    d.hidden = false; setTimeout(() => $("#ban-hours").focus(), 30);
+  }
   $("#chat-msgs")?.addEventListener("click", (e) => {
-    if (!chat.admin || !chat.ws) return;
+    if (!(chat.admin || chat.mod) || !chat.ws) return;
     const del = e.target.closest("[data-del]");
     if (del) { chat.ws.send(JSON.stringify({ type: "delete", id: Number(del.dataset.del) })); return; }
-    const ban = e.target.closest("[data-ban]");
-    if (ban) {
-      const d = $("#ban-dialog"); d.dataset.id = ban.dataset.ban;
-      $("#ban-nick").textContent = ban.dataset.nick; $("#ban-hours").value = "24"; $("#ban-msg").textContent = "";
-      d.hidden = false; setTimeout(() => $("#ban-hours").focus(), 30);
-    }
+    const nb = e.target.closest("[data-nick-menu]");
+    if (!nb) return;
+    let menu = $("#nick-menu");
+    if (!menu) { menu = document.createElement("div"); menu.id = "nick-menu"; menu.className = "nick-menu"; menu.setAttribute("role", "menu"); document.body.appendChild(menu); }
+    const isModTarget = nb.dataset.badge === "mod";
+    menu.dataset.id = nb.dataset.nickMenu; menu.dataset.nick = nb.dataset.nick; menu.dataset.on = String(!isModTarget);
+    menu.innerHTML = '<div class="nick-menu-h">' + esc(nb.dataset.nick) + '</div><button type="button" role="menuitem" data-act="ban">Zablokuj</button>'
+      + (chat.admin ? '<button type="button" role="menuitem" data-act="mod">' + (isModTarget ? "Odbierz rolę Moderator" : "Moderator") + '</button>' : "");
+    const r = nb.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    menu.style.left = Math.round(r.left / z) + "px"; menu.style.top = Math.round(r.bottom / z + 4 + window.scrollY / z) + "px";
+    menu.hidden = false; menu.querySelector("button")?.focus();
+    e.stopPropagation();
   });
+  document.addEventListener("click", (e) => {
+    const item = e.target.closest("#nick-menu [data-act]");
+    if (item) {
+      const menu = $("#nick-menu");
+      if (item.dataset.act === "ban") openBan(menu.dataset.id, menu.dataset.nick);
+      else if (item.dataset.act === "mod" && chat.admin && chat.ws) chat.ws.send(JSON.stringify({ type: "set_mod", id: Number(menu.dataset.id), on: menu.dataset.on === "true" }));
+      closeNickMenu(); return;
+    }
+    if (!e.target.closest("#nick-menu")) closeNickMenu();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeNickMenu(); });
   $("#ban-presets")?.addEventListener("click", (e) => { const b = e.target.closest("[data-h]"); if (b) $("#ban-hours").value = b.dataset.h; });
   $("#ban-cancel")?.addEventListener("click", () => { $("#ban-dialog").hidden = true; });
   $("#ban-form")?.addEventListener("submit", (e) => {
