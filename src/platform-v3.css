@@ -1162,3 +1162,18 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 /* tylko logo, wyśrodkowane */
 .side .side-brand{justify-content:center;padding:2px 0 6px}
 @media (max-width:860px){.side{view-transition-name:none}}
+/* 22.12.2026: Home — kafelki równo u góry, zdjęcie wpisu wypełnia całą górę karty, czytelniejsza hierarchia */
+.home-head:empty{display:none}
+.news-cover.news-photo,.news-cover.news-photo.big{padding:0;height:auto;aspect-ratio:1200/630;background:var(--line2)}
+.news-cover.news-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.news-card .news-link{display:flex;flex-direction:column;color:inherit;text-decoration:none;flex:1}
+.news-card.big .news-body{padding:18px 22px 10px;gap:8px}
+.news-card.big .news-title{font-size:clamp(19px,1.7vw,24px);line-height:1.22;letter-spacing:-.015em;margin:0}
+.news-card.big .news-summary{font-size:15px;line-height:1.55;color:var(--muted);-webkit-line-clamp:3}
+.news-card.big .news-meta-post{padding:6px 22px 18px}
+.news-meta-post{padding:4px 14px 12px}
+.news-card .news-title{text-wrap:balance}
+.news-card:has(.news-link:hover) .news-photo img{transform:scale(1.02)}
+.news-photo img{transition:transform .35s ease}
+@media (prefers-reduced-motion:reduce){.news-photo img{transition:none}.news-card:has(.news-link:hover) .news-photo img{transform:none}}
+.news-photo .news-match{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);font-size:13px!important;font-weight:700;padding:6px 10px;border-radius:9px;background:rgba(11,14,18,.72);backdrop-filter:blur(4px)}
