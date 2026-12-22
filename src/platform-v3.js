@@ -558,6 +558,61 @@
       : '<li class="tile-empty">Brak spadków kursów spełniających warunki (co najmniej 3 bukmacherów, spadek od 5%).</li>';
     const note = $("#drop-note"); if (note) note.textContent = home.dropMeta?.limit != null && home.dropMeta?.total_count > home.dropMeta.limit ? "Free: " + home.dropMeta.limit + " z " + home.dropMeta.total_count : "";
   }
+  // ---------- Value Bets (22.12.2026): value rynkowe, dla zalogowanych (Free i VIP — cała lista) ----------
+  const vb = { data: null, at: 0, loading: false, error: null };
+  const VB_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów" };
+  function vbSelection(ev, s) {
+    const line = s.market?.canonical_line != null ? fmtLine(s.market.canonical_line) : "";
+    if (s.selection === "player_a") return String(ev.home_player || "Gracz A");
+    if (s.selection === "player_b") return String(ev.away_player || "Gracz B");
+    const unit = s.market?.canonical_market_id === "TENNIS_MATCH_TOTAL_SETS" ? " setów" : " gemów";
+    return (s.selection === "over" ? "Powyżej " : "Poniżej ") + line + unit;
+  }
+  async function loadValue(force = false) {
+    const host = $("#vb-list"); if (!host) return;
+    if (!state.session) {
+      host.innerHTML = '<div class="placeholder"><b>Value Bets dostępne po zalogowaniu.</b><br>Załóż darmowe konto albo zaloguj się — Free i VIP widzą całą listę.<div class="empty-actions"><button type="button" class="pill" data-auth="login">Zaloguj się</button><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż konto</button></div></div>';
+      $("#vb-upd").textContent = ""; return;
+    }
+    if (!force && vb.data && Date.now() - vb.at < 120000) { drawValue(); return; }
+    if (vb.loading) return; vb.loading = true;
+    if (!vb.data) host.innerHTML = '<div class="placeholder">Ładowanie…</div>';
+    try { vb.data = await request("/value"); vb.at = Date.now(); vb.error = null; }
+    catch (e) { vb.error = e.message || "Błąd"; }
+    finally { vb.loading = false; }
+    drawValue();
+  }
+  function drawValue() {
+    const host = $("#vb-list"); if (!host) return;
+    if (vb.error && !vb.data) { host.innerHTML = '<div class="placeholder">Nie udało się pobrać Value Bets. Spróbuj za chwilę.</div>'; return; }
+    const d = vb.data || {}; const events = d.market?.events || [];
+    $("#vb-upd").textContent = d.generated_at ? "Kursy z " + fmt(d.generated_at) : "";
+    const books = [...new Set(events.flatMap((e) => e.signals.map((s) => s.provider)))].sort();
+    const bookSel = $("#vb-book"); const cur = bookSel.value;
+    bookSel.innerHTML = '<option value="">Wszyscy</option>' + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
+    const market = $("#vb-market").value, minEv = Number($("#vb-ev").value) || 3, book = bookSel.value, staleOnly = $("#vb-stale").checked;
+    const rows = events.map((e) => ({ e, sig: e.signals.filter((s) => s.ev_pct >= minEv && (!market || s.market?.canonical_market_id === market) && (!book || s.provider === book) && (!staleOnly || s.signal_type === "stale_bookmaker")) }))
+      .filter((r) => r.sig.length);
+    if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start));
+    else rows.sort((a, b) => Math.max(...b.sig.map((s) => s.ev_pct)) - Math.max(...a.sig.map((s) => s.ev_pct)));
+    if (!rows.length) {
+      host.innerHTML = '<div class="placeholder">' + (events.length ? "Żaden sygnał nie spełnia filtrów." + (staleOnly ? " Spróbuj wyłączyć „Tylko spóźniony bukmacher”." : "") : "Brak sygnałów value w tej chwili. Pojawią się, gdy któryś bukmacher wyraźnie odstanie od rynku — w przerwie między sezonami meczów jest mało.") + '</div>';
+      return;
+    }
+    host.innerHTML = rows.map(({ e, sig }) => '<article class="panel vb-event"><header><div><b>' + esc(e.home_player) + ' – ' + esc(e.away_player) + '</b><span>' + esc([e.tour, e.tournament_name].filter(Boolean).join(" · ")) + '</span></div><time>' + esc(fmt(e.event_start)) + '</time></header>'
+      + '<div class="vb-rows">' + sig.map((s) => '<div class="vb-row">'
+        + '<div class="vb-sel"><b>' + esc(vbSelection(e, s)) + '</b><span>' + esc(VB_MARKET[s.market?.canonical_market_id] || s.market?.name || "") + '</span></div>'
+        + '<img class="vb-logo" src="' + LOGO_WIDE(s.provider) + '" alt="' + esc(BOOK[s.provider] || s.provider) + '" width="84" height="24" loading="lazy">'
+        + '<div class="vb-num"><b>' + esc(odd(s.odds)) + '</b><span>kurs</span></div>'
+        + '<div class="vb-num"><b>' + esc(odd(s.fair_odds)) + '</b><span>uczciwy</span></div>'
+        + '<div class="vb-num vb-ev"><b>+' + esc(String(s.ev_pct).replace(".", ",")) + '%</b><span>EV</span></div>'
+        + '<div class="vb-meta"><span class="vb-type ' + (s.signal_type === "stale_bookmaker" ? "stale" : "own") + '" title="' + (s.signal_type === "stale_bookmaker" ? "Kurs bukmachera stoi, a rynek już się przesunął." : "Przewagę dał świeży ruch kursu samego bukmachera.") + '">' + (s.signal_type === "stale_bookmaker" ? "Spóźniony bukmacher" : "Własny ruch") + '</span>'
+        + '<span>' + esc(s.reference_count) + ' bukm. w porównaniu' + (s.quote_last_change_at ? " · ostatnia zmiana kursu: " + esc(ago(s.quote_last_change_at)) : "") + '</span></div>'
+        + '</div>').join("") + '</div></article>').join("");
+  }
+  ["vb-market", "vb-ev", "vb-book", "vb-sort", "vb-stale"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
+  $("#vb-list")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="' + b.dataset.auth + '"]')?.click(); });
+
   async function renderHome() {
     drawTrending(); drawNews(); drawDropping();
     if (Date.now() - home.loadedAt < 60000 && home.news !== null) return;
@@ -681,6 +736,7 @@
     const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
     const postView = $("#post-view"); if (postView) postView.hidden = name !== "post";
+    const valueView = $("#value-view"); if (valueView) valueView.hidden = name !== "value";
     const activeNav = name === "detail" ? "typy" : name === "strategia" ? "strategie" : name === "promocja" ? "promocje" : name;
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
@@ -717,6 +773,7 @@
           window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
         }
         else if (location.hash === "#typy") showView("typy");
+        else if (location.hash === "#value") { showView("value"); loadValue(); }
         else { showView("home"); renderHome(); }
       }
     }

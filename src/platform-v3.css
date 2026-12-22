@@ -953,3 +953,31 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .post-body{font-size:16px;line-height:1.7}.post-body h2{font-size:20px;margin:22px 0 8px}.post-body p{margin:0 0 14px}
 .post-source{font-size:13px;color:var(--muted);border-top:1px solid var(--line2);padding-top:12px;margin-top:18px}
 .post-tags{display:flex;flex-wrap:wrap;gap:6px}.post-tags span{font-size:12px;background:var(--hover);border-radius:999px;padding:3px 10px}
+
+/* 22.12.2026: Value Bets */
+#value-view{max-width:1100px}
+.vb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.vb-head h1{margin:0 0 4px;font-size:24px}
+.vb-sub{margin:0;color:var(--muted);font-size:13.5px;max-width:680px}
+.vb-upd{margin:0;color:var(--muted);font-size:12.5px}
+.vb-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+.vb-filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.vb-filters .vb-check{flex-direction:row;align-items:center;gap:8px;min-height:38px;color:var(--text)}
+.vb-list{display:flex;flex-direction:column;gap:10px}
+.vb-event header{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line2);margin-bottom:6px}
+.vb-event header b{display:block;font-size:14.5px}.vb-event header span,.vb-event time{font-size:12.5px;color:var(--muted)}
+.vb-row{display:grid;grid-template-columns:minmax(0,1.6fr) 92px repeat(3,minmax(64px,.5fr)) minmax(0,1.4fr);gap:10px;align-items:center;padding:8px 0}
+.vb-row + .vb-row{border-top:1px dashed var(--line2)}
+.vb-sel b{display:block;font-size:13.5px}.vb-sel span{font-size:12px;color:var(--muted)}
+.vb-logo{width:84px;height:24px;object-fit:contain;border-radius:6px}
+.vb-num{text-align:center}.vb-num b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.vb-num span{font-size:11px;color:var(--muted)}
+.vb-ev b{color:#16a34a}
+.vb-meta{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.vb-type{align-self:flex-start;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
+.vb-type.stale{background:rgba(22,163,74,.12);color:#15803d}.vb-type.own{background:var(--hover);color:var(--muted)}
+:root[data-theme=dark] .vb-type.stale{color:#4ade80}
+.vb-how{margin-top:16px;font-size:13px;color:var(--muted)}.vb-how summary{cursor:pointer;font-weight:600;color:var(--text)}.vb-how p{max-width:780px}
+@media (max-width:760px){.vb-row{grid-template-columns:repeat(4,minmax(0,1fr))}.vb-sel,.vb-meta{grid-column:1/-1}}
+.vb-filters select{font:inherit;font-size:13px;font-weight:500;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:0 30px 0 10px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px;background-size:5px 5px;background-repeat:no-repeat}
+.vb-filters select:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+.vb-filters input[type=checkbox]{width:16px;height:16px;accent-color:#16a34a}
