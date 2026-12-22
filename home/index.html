@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261222-05">
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261222-06">
 </head><body>
 <div class="topbar">
  <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--brand)"/><circle cx="14.5" cy="18" r="6" fill="#fff"/><circle cx="25.5" cy="18" r="6" fill="#fff"/><circle cx="15.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><circle cx="24.5" cy="18.5" r="2.6" fill="var(--brand-ink)"/><path d="M17.5 26l2.5 3 2.5-3z" fill="var(--brand-ink)"/><path d="M8 11l5 3M32 11l-5 3" stroke="var(--brand-ink)" stroke-width="2.4" stroke-linecap="round"/></svg><b>OwlTips</b></a>
@@ -150,7 +150,7 @@
    <label class="settings-pref-row"><span><b>Język</b><small>Język interfejsu.</small></span><select id="up-lang"><option value="pl" selected>Polski</option><option value="en" disabled>English — wkrótce</option></select></label>
    <label class="settings-pref-row"><span><b>Format kursów</b><small>Sposób wyświetlania kursów bukmacherskich.</small></span><select id="up-odds"><option value="dec">Dziesiętny (1.66)</option><option value="frac">Ułamkowy (4/6)</option><option value="american">Amerykański (+150 / −150)</option></select></label>
    <label class="settings-pref-row"><span><b>Strefa czasowa</b><small>Godziny rozpoczęcia meczów i daty.</small></span><select id="up-tz"><option value="Europe/Warsaw">Europa/Warszawa</option><option value="Europe/Paris">Europa/Paryż</option><option value="UTC">UTC</option></select></label>
-   <p class="settings-local-note">Preferencje konfiguracji są zapisywane lokalnie w tej przeglądarce.</p>
+   <p class="settings-local-note">Preferencje zapisują się na Twoim koncie — są takie same na każdym urządzeniu po zalogowaniu.</p>
   </section>
   <section class="settings-panel" id="settings-panel-notifications" role="tabpanel" aria-labelledby="settings-tab-notifications" hidden>
    <section id="alerts-view" class="alerts-view" aria-live="polite">
@@ -222,12 +222,12 @@
 </div>
 <div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close>×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Pseudonim<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname" pattern="[A-Za-z0-9]{3,24}" title="3–24 znaki: tylko litery A–Z i cyfry"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="../src/auth.js?v=20261221-02"></script>
+<script src="../src/auth.js?v=20261222-06"></script>
 <script src="../src/vendor/qrcode.min.js"></script>
 <script src="../src/tooltips.js?v=20261221-01"></script>
 <script src="../src/alerts.js?v=20261221-01"></script>
 <script src="../src/strategies-library.js?v=20261221-01"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
- <script src="../src/platform-v3.js?v=20261222-05"></script>
+ <script src="../src/platform-v3.js?v=20261222-06"></script>
 <script src="../src/admin-console.js?v=20261222-05"></script>
 </body></html>

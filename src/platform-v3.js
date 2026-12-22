@@ -34,7 +34,12 @@
       };
     } catch { return defaults; }
   })();
-  const savePreferences = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(preferences)); } catch {} };
+  // 22.12.2026: preferencje zapisywane na koncie (PATCH /settings); localStorage tylko jako pamięć podręczna i dla gości.
+  const savePreferences = (patch) => {
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(preferences)); } catch {}
+    if (patch && window.PredyktorAuth) window.PredyktorAuth.getSession?.().then((s) => s && fetch(USER_API + "/settings", { method: "PATCH", cache: "no-store",
+      headers: { accept: "application/json", "content-type": "application/json", authorization: "Bearer " + s.access_token }, body: JSON.stringify(patch) })).catch(() => {});
+  };
   const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: preferences.timeZone, weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
   const fmtFull = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: preferences.timeZone, weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
   const gcd = (a, b) => b ? gcd(b, a % b) : a;
@@ -97,7 +102,7 @@
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b0e12" : "#f4f5f7");
   }
   applyTheme(root.dataset.theme === "dark");
-  document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} }));
+  document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); }));
 
   // ---------- dane ----------
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
@@ -274,8 +279,9 @@
       const pick = surfChoice.get(t.id) || (hasSurf && SURF.some(([k]) => k !== "all" && k.toLowerCase() === matchSurf.toLowerCase()) ? SURF.find(([k]) => k.toLowerCase() === matchSurf.toLowerCase())[0] : "all");
       const variant = (k) => k === "all" ? [sa, sb] : [sa.by_surface?.[k] || {}, sb.by_surface?.[k] || {}];
       const surfHtml = !hasSurf ? gems(sa, sb)
-        : '<div class="surf-head" data-tip-id="' + esc(t.id) + '"><div class="dd surf-dd"><button class="dd-btn surf-btn" type="button" aria-haspopup="listbox" aria-expanded="false">' + esc(SURF.find(([k]) => k === pick)[1]) + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-list surf-list" role="listbox" hidden>'
-          + SURF.map(([k, l]) => '<button type="button" role="option" data-surf="' + k + '" aria-selected="' + (k === pick) + '">' + esc(l) + '</button>').join("") + '</div></div></div>'
+        // 22.12.2026: cztery przyciski w jednym wierszu zamiast dropdownu.
+        : '<div class="surf-head" data-tip-id="' + esc(t.id) + '"><div class="surf-seg" role="tablist" aria-label="Nawierzchnia">'
+          + SURF.map(([k, l]) => '<button type="button" role="tab" data-surf="' + k + '" aria-selected="' + (k === pick) + '">' + esc(l) + '</button>').join("") + '</div></div>'
           + SURF.map(([k]) => '<div class="surf-pane" data-surf="' + k + '"' + (k === pick ? "" : " hidden") + '>' + gems(...variant(k)) + '</div>').join("");
       out += surfHtml + '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>';
     }
@@ -286,24 +292,25 @@
   }
   function fmtDay(v) { const d = new Date(String(v || "") + (String(v || "").length === 10 ? "T00:00:00" : "")); return isNaN(d) ? String(v || "") : d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" }); }
   document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".surf-btn"), opt = e.target.closest(".surf-list [data-surf]");
-    if (btn) { const list = btn.parentElement.querySelector(".surf-list"); list.hidden = !list.hidden; btn.setAttribute("aria-expanded", String(!list.hidden)); return; }
+    const opt = e.target.closest(".surf-seg [data-surf]");
     if (opt) {
       const box = opt.closest(".h2h-section"), k = opt.dataset.surf;
       const tipId = box.querySelector(".surf-head")?.dataset.tipId; if (tipId) surfChoice.set(tipId, k);
       box.querySelectorAll(".surf-pane").forEach((p) => { p.hidden = p.dataset.surf !== k; });
-      box.querySelectorAll(".surf-list [data-surf]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.surf === k)));
-      const b = box.querySelector(".surf-btn"); b.firstChild.textContent = opt.textContent;
-      opt.parentElement.hidden = true; b.setAttribute("aria-expanded", "false");
+      box.querySelectorAll(".surf-seg [data-surf]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.surf === k)));
       return;
     }
-    document.querySelectorAll(".surf-list:not([hidden])").forEach((l) => { l.hidden = true; l.parentElement.querySelector(".surf-btn")?.setAttribute("aria-expanded", "false"); });
   });
+  // Sygnały (22.12.2026): zawsze widoczne we własnym kafelku nad analizą; wyszarzone, kolor gdy reguła spełniona.
   function signalsHtml(t) {
-    const tiles = [];
-    if (t.mo?.dropping_alert?.active) tiles.push('<div class="signal">' + DROP_ICON + '<div><b>Dropping alert</b><p>' + esc(t.mo.dropping_alert.books) + ' bukmacherów obniżyło kurs na to zdarzenie o co najmniej ' + esc(t.mo.dropping_alert.min_pct) + '%.</p></div></div>');
-    if (t.uc?.active) tiles.push('<div class="signal">' + USERS_ICON + '<div><b>Users choice</b><p>' + esc(t.uc.top_voters_up) + ' osób z top ' + esc(t.uc.top) + ' rankingu dało sowę.</p></div></div>');
-    return tiles.length ? '<div class="signals">' + tiles.join("") + '</div>' : "";
+    const da = t.mo?.dropping_alert || null, uc = t.uc || null;
+    const sig = (on, icon, name, onText, offText) => '<div class="signal' + (on ? " on" : "") + '" title="' + esc(on ? onText : offText) + '">' + icon
+      + '<div><b>' + esc(name) + '</b><p>' + esc(on ? onText : offText) + '</p></div></div>';
+    const minBooks = da?.min_books ?? 3, minPct = da?.min_pct ?? 5, top = uc?.top ?? 10, minUp = uc?.min_up ?? 3;
+    return '<article class="panel signals-panel" aria-label="Sygnały"><div class="signals">'
+      + sig(!!da?.active, DROP_ICON, "Dropping alert", (da?.books ?? 0) + " bukmacherów obniżyło kurs na to zdarzenie o co najmniej " + minPct + "%.", "Gdy co najmniej " + minBooks + " bukmacherów obniży kurs o " + minPct + "% lub więcej.")
+      + sig(!!uc?.active, USERS_ICON, "Users choice", (uc?.top_voters_up ?? 0) + " osób z top " + top + " rankingu dało sowę.", "Gdy co najmniej " + minUp + " osoby z top " + top + " rankingu dadzą sowę.")
+      + '</div></article>';
   }
   // ---------- głosowanie ----------
   function openLogin() { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="login"]')?.click(); }
@@ -410,10 +417,10 @@
       + '<article class="panel h2h-section" aria-label="H2H i statystyki">' + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
       + cmpTile
       + '</div>'
-      + signalsHtml(t)
       + '</div><aside class="d-side">'
+      + signalsHtml(t)
       // Jeden kafelek bez nagłówków (21.12.2026, 23:27): najpierw analiza, pod nią predykcja modelu z paskami.
-      + '<article class="panel prediction-section detail-analysis" aria-label="Analiza i predykcja modelu">' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</div></article>'
+      + '<article class="panel prediction-section detail-analysis" aria-label="Analiza i predykcja modelu"><h3 class="tile-h">Analiza i predykcja:</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</div></article>'
       + '</aside></div>';
     showView("detail");
     // Wykres kursów usunięty ze szczegółów typu (21.12.2026); drawChart zostaje nieużywany, gdyby wrócił.
@@ -793,13 +800,31 @@
   $("#up-lang")?.addEventListener("change", (e) => { preferences.language = e.target.value === "pl" ? "pl" : "pl"; savePreferences(); });
   $("#up-odds")?.addEventListener("change", (e) => {
     preferences.oddsFormat = ["dec", "frac", "american"].includes(e.target.value) ? e.target.value : "dec";
-    savePreferences(); render(); route();
+    savePreferences({ odds_format: preferences.oddsFormat }); render(); route();
   });
   $("#up-tz")?.addEventListener("change", (e) => {
     preferences.timeZone = ["Europe/Warsaw", "Europe/Paris", "UTC"].includes(e.target.value) ? e.target.value : "Europe/Warsaw";
-    savePreferences(); render(); route();
+    savePreferences({ timezone: preferences.timeZone }); render(); route();
   });
   renderSettingsPreferences();
+  // Ustawienia z konta nadpisują lokalne po zalogowaniu (na każdym urządzeniu te same).
+  function applyAccountSettings(st) {
+    if (!st) return;
+    // Pierwsze logowanie po zmianie: konto nie ma jeszcze zapisanego motywu — przenosimy lokalne preferencje na konto.
+    if (st.theme == null) {
+      const theme = root.dataset.theme === "dark" ? "dark" : "light";
+      savePreferences({ odds_format: preferences.oddsFormat, timezone: preferences.timeZone, theme });
+      return;
+    }
+    let changed = false;
+    if (["dec", "frac", "american"].includes(st.odds_format) && st.odds_format !== preferences.oddsFormat) { preferences.oddsFormat = st.odds_format; changed = true; }
+    if (["Europe/Warsaw", "Europe/Paris", "UTC"].includes(st.timezone) && st.timezone !== preferences.timeZone) { preferences.timeZone = st.timezone; changed = true; }
+    if (st.theme === "dark" || st.theme === "light") { applyTheme(st.theme === "dark"); try { localStorage.setItem("owltips-theme", st.theme); } catch {} }
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(preferences)); } catch {}
+    renderSettingsPreferences();
+    if (changed) { render(); route(); }
+  }
+  window.addEventListener("predyktor:profile", (e) => applyAccountSettings(e.detail?.settings));
 
   const PLAN = { free: "FREE", premium: "VIP", pro: "VIP", admin: "ADMIN" };
   function renderUser() {

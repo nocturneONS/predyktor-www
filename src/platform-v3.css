@@ -872,3 +872,15 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .ai-status{font-size:12.5px;color:var(--muted)}
 .ai-status .ai-warn{color:#b45309}.ai-status .ai-err{color:#dc2626}.ai-status .ai-ok{color:#16a34a}
 :root[data-theme=dark] .ai-status .ai-warn{color:#fbbf24}
+
+/* 22.12.2026: nawierzchnia jako 4 przyciski; nagłówek analizy; sygnały zawsze widoczne */
+.surf-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--hover);border-radius:10px;padding:3px;width:100%;max-width:360px}
+.surf-seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;min-height:32px;border-radius:8px;cursor:pointer}
+.surf-seg button[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.surf-seg button:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+.tile-h{margin:0 0 10px;font-size:14px;font-weight:700}
+.signals-panel{padding:12px}
+.signals-panel .signals{grid-template-columns:minmax(0,1fr);gap:8px}
+.signals-panel .signal{box-shadow:none;border:0;background:transparent;padding:6px 4px;filter:grayscale(1);opacity:.5}
+.signals-panel .signal.on{filter:none;opacity:1}
+.signals-panel .signal svg{width:34px;height:34px}
