@@ -106,7 +106,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="trending"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
  // 20.12: panel admina jako zakładka platformy; bez linku do wersji klasycznej; motyw w menu użytkownika
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
- assert.ok(html.indexOf('id="theme"')>html.indexOf('id="settings"'),"theme switch lives in settings");
+ assert.ok(html.indexOf('id="theme"')>html.indexOf('class="side-row"') && html.indexOf('id="theme"')<html.indexOf('</aside>'),"theme switch lives in the side menu row (22.12.2026)");
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
  for(const nav of [">Home<",">Value Bets<",">Typy<",">Strategie<",">Społeczność<",">VIP<",">Promocje<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
