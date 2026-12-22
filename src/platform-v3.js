@@ -262,7 +262,7 @@
       // i returnowych — każdy z dwoma paskami: od 2020 i ostatnie 5 meczów. Pomarańczowy = wyższa wartość.
       // Układ (21.12.2026, 23:55): nagłówek zawodników (flaga, nazwa, ranking, forma) → gemy (przełącznik nawierzchni) → minuty na końcu.
       const rows = [
-        ["Minuty na korcie|Ostatnie 5 meczów", esc(mins(sa.minutes_last5)), esc(mins(sb.minutes_last5))],
+        // 22.12.2026 (08:38): minuty na korcie przeniesione pod formę (wiersz w nagłówku H2H).
       ];
       const duel = (label, x, y, hot, ox, oy) => {
         const nx = x == null ? null : Number(x), ny = y == null ? null : Number(y);
@@ -301,7 +301,9 @@
     const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb;
       return '<div class="h2h-col"><span class="p-ava">' + h2hFlag(c, name) + '</span><b class="h2h-name">' + nameHtml(name) + '</b></div>'; };
     const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "–") + '</strong>' + col("b") + '</div>'
-      + (pa || pb ? '<div class="h2h-formrow"><div class="h2h-fcol">' + (pa ? form(pa) : "") + '</div><span class="h2h-flabel">Forma</span><div class="h2h-fcol">' + (pb ? form(pb) : "") + '</div></div>' : "");
+      + (pa || pb ? '<div class="h2h-formrow"><div class="h2h-fcol">' + (pa ? form(pa) : "") + '</div><span class="h2h-flabel">Forma</span><div class="h2h-fcol">' + (pb ? form(pb) : "") + '</div></div>' : "")
+      + (pa?.stats?.minutes_last5 != null || pb?.stats?.minutes_last5 != null ? (() => { const m = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
+          return '<div class="h2h-minrow"><b>' + esc(m(pa?.stats?.minutes_last5)) + '</b><span class="h2h-flabel">Minuty na korcie<small>Ostatnie 5 meczów</small></span><b>' + esc(m(pb?.stats?.minutes_last5)) + '</b></div>'; })() : "");
     return header + listHtml + out;
   }
   function fmtDay(v) { const d = new Date(String(v || "") + (String(v || "").length === 10 ? "T00:00:00" : "")); return isNaN(d) ? String(v || "") : d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" }); }
