@@ -799,7 +799,7 @@
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const VIEW_EL = { home: "#home-view", typy: "#list-view", detail: "#detail-view", community: "#community-view", strategie: "#strategies-view", strategia: "#strategies-view",
-    promocje: "#promotions-view", promocja: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", vip: "#vip-view" };
+    promocje: "#promotions-view", promocja: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
     if (prev === name) { showViewNow(name, prev); return; }
@@ -820,6 +820,9 @@
     const postView = $("#post-view"); if (postView) postView.hidden = name !== "post";
     const valueView = $("#value-view"); if (valueView) valueView.hidden = name !== "value";
     const vipView = $("#vip-view"); if (vipView) vipView.hidden = name !== "vip";
+    const setView = $("#settings"); if (setView) setView.hidden = name !== "settings";
+    if (prev === "settings" && name !== "settings") leaveSettings();
+    $("#up-settings")?.toggleAttribute("aria-current", name === "settings");
     const activeNav = name === "detail" ? "typy" : name === "strategia" ? "strategie" : name === "promocja" ? "promocje" : name;
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
@@ -861,6 +864,7 @@
         else if (location.hash === "#typy") showView("typy");
         else if (location.hash === "#value") { showView("value"); loadValue(); }
         else if (location.hash === "#vip") { renderVip(); showView("vip"); }
+        else if (/^#ustawienia(-(config|notifications|referrals))?$/.test(location.hash)) { const tab = location.hash.split("-")[1] || "profile"; showView("settings"); setSettingsTab(tab); }
         else { showView("home"); renderHome(); }
       }
     }
@@ -922,28 +926,25 @@
       if (selected && focus) tab.focus();
     });
     document.querySelectorAll(".settings-panel").forEach((panel) => { panel.hidden = panel.id !== "settings-panel-" + name; });
+    if (/^#ustawienia/.test(location.hash)) { const h = "#ustawienia" + (name !== "profile" ? "-" + name : ""); if (location.hash !== h) history.replaceState(null, "", h); }
     if (previous === "notifications" && name !== "notifications") window.dispatchEvent(new Event("owltips:alerts-close"));
-    if (name === "notifications") window.dispatchEvent(new Event("owltips:alerts-open"));
+    if (name === "notifications" && (previous !== name || $("#settings")?.dataset.shown !== "1")) window.dispatchEvent(new Event("owltips:alerts-open"));
+    if (name === "referrals" && previous !== name) loadReferrals();
+    const sv = $("#settings"); if (sv) sv.dataset.shown = "1";
   }
+  // 22.12.2026: Ustawienia to zwykły widok strony (#ustawienia, #ustawienia-<zakładka>), nie okno.
   function openSettings(tab = "profile") {
-    setMenu(false);
-    if (!modal) return;
-    modal.hidden = false;
-    setSettingsTab(tab);
-    $("#settings-tab-" + tab)?.focus();
+    setMenu(false); closeMenu();
+    const h = "ustawienia" + (tab && tab !== "profile" ? "-" + tab : "");
+    if (location.hash === "#" + h) route(); else location.hash = h;
   }
-  function closeSettings() {
-    if (!modal || modal.hidden) return;
-    window.dispatchEvent(new Event("owltips:alerts-close"));
-    modal.hidden = true;
-    delReset();
-    $("#up-settings")?.focus();
-  }
+  // Zostaje dla zgodności wywołań: opuszczenie widoku obsługuje showView.
+  function closeSettings() {}
+  function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; activeSettingsTab = null; }
   // 22.12.2026: pole z nickiem nie rozwija już menu (Panel admina, Ustawienia, Wyloguj są w lewym menu).
   document.addEventListener("click", (e) => { if (upMenu && !upMenu.hidden && !e.target.closest("#userpanel")) setMenu(false); });
   $("#up-settings")?.addEventListener("click", () => openSettings("profile"));
-  $("#settings-close")?.addEventListener("click", closeSettings);
-  modal?.addEventListener("click", (e) => { if (e.target === modal) closeSettings(); });
+
   document.querySelectorAll("[data-settings-tab]").forEach((tab) => {
     tab.addEventListener("click", () => setSettingsTab(tab.dataset.settingsTab));
     tab.addEventListener("keydown", (e) => {
@@ -1059,7 +1060,7 @@
     } catch {}
   }
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#settings-tab-referrals")) loadReferrals();
+    // (Polecenia wczytuje setSettingsTab)
     if (e.target.closest("#ref-copy")) {
       const v = $("#ref-link").value; if (!/^https:/.test(v)) return;
       navigator.clipboard?.writeText(v).then(() => { const b = $("#ref-copy"); b.textContent = "Skopiowano"; setTimeout(() => { b.textContent = "Kopiuj"; }, 1500); }).catch(() => { $("#ref-link").select(); });
