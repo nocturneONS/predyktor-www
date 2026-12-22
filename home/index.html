@@ -5,14 +5,14 @@
 <meta name="description" content="Odkryj OwlTips – platformę analiz i prognoz bukmacherskich. Zaawansowane modele predykcyjne, statystyki zawodników, analiza kursów i wyszukiwanie wartościowych zakładów.">
 <meta name="theme-color" content="#f4f5f7">
 <meta name="robots" content="noindex, nofollow">
-<script>/* 22.12.2026: platforma tylko po zalogowaniu — bez sesji przejście na /login/ (wyjątek: powrót z linku e-mail Supabase). */try{var q=new URLSearchParams(location.search),k="sb-aruivojpzsotaenoppti-auth-token",t=JSON.parse(localStorage.getItem(k)||"null");if(!(t&&(t.refresh_token||t.access_token))&&!q.has("code")&&!q.has("token_hash")&&!q.has("error")&&q.get("auth")!=="reset-password"&&!/access_token|error_description/.test(location.hash)){try{sessionStorage.setItem("owltips-after-login",location.pathname+location.hash)}catch(e){}var n=new URLSearchParams();if(q.get("ref"))n.set("ref",q.get("ref"));if(q.get("auth")==="signup")n.set("mode","signup");location.replace("/login/"+(n.toString()?"?"+n:""))}}catch(e){}</script>
+<script>/* 22.12.2026: platforma tylko po zalogowaniu — bez sesji przejście na stronę logowania (/) (wyjątek: powrót z linku e-mail Supabase). */try{var q=new URLSearchParams(location.search),k="sb-aruivojpzsotaenoppti-auth-token",t=JSON.parse(localStorage.getItem(k)||"null");if(!(t&&(t.refresh_token||t.access_token))&&!q.has("code")&&!q.has("token_hash")&&!q.has("error")&&q.get("auth")!=="reset-password"&&!/access_token|error_description/.test(location.hash)){try{sessionStorage.setItem("owltips-after-login",location.pathname+location.hash)}catch(e){}var n=new URLSearchParams();if(q.get("ref"))n.set("ref",q.get("ref"));if(q.get("auth")==="signup")n.set("mode","signup");location.replace("/"+(n.toString()?"?"+n:""))}}catch(e){}</script>
 <!--home-meta--><link rel="canonical" href="https://owltips.app/home/"><meta property="og:type" content="website"><meta property="og:site_name" content="OwlTips"><meta property="og:title" content="OwlTips – Analizy i prognozy bukmacherskie"><meta property="og:description" content="Analizy meczów tenisowych, porównanie kursów, dropping odds i typy z uzasadnieniem."><meta property="og:url" content="https://owltips.app/home/"><!--/home-meta-->
 
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261222-24">
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261222-25">
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <div class="topbar">
@@ -32,17 +32,16 @@
    <a href="#community" data-nav="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 13.2c2.8.3 5 2.6 5 5.8"/></svg>Społeczność</a>
    <a href="#vip" data-nav="vip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z"/></svg>VIP</a>
    <a aria-disabled="true" title="Wkrótce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M16 3l-4 4-4-4M3 11h18"/></svg>Promocje</a>
+   <hr class="nav-sep" aria-hidden="true">
+   <button class="nav-btn" type="button" id="up-admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Panel admina</button>
+   <button class="nav-btn" type="button" id="up-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Ustawienia</button>
+   <button class="nav-btn" type="button" id="up-logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Wyloguj</button>
   </nav>
   <div class="side-foot">
    <div class="up" id="userpanel">
     <div class="up-guest" id="up-guest"><button class="up-btn ghost" type="button">Zaloguj się</button><button class="up-btn solid" type="button">Załóż konto</button><button class="up-btn ghost theme-mini" type="button" data-theme-toggle aria-label="Przełącz motyw jasny / ciemny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div>
     <div class="up-user" id="up-user" hidden>
-     <div class="up-menu" id="up-menu" hidden role="menu">
-      <button class="up-item" type="button" id="up-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Ustawienia</button>
-      <button class="up-item" type="button" id="up-admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Panel admina</button>
-      <button class="up-item" type="button" id="up-logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Wyloguj</button>
-     </div>
-     <button class="up-toggle" type="button" id="up-toggle" aria-expanded="false" aria-controls="up-menu"><span class="avatar" id="up-avatar"><span id="up-avatar-initial">W</span><img id="up-avatar-img" alt="" hidden></span><span class="up-name"><b id="up-nick">Właściciel</b><span class="badge" id="up-plan">ADMIN</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button>
+     <div class="up-toggle up-static" id="up-toggle"><span class="avatar" id="up-avatar"><span id="up-avatar-initial">W</span><img id="up-avatar-img" alt="" hidden></span><span class="up-name"><b id="up-nick">Właściciel</b><span class="badge" id="up-plan" hidden>ADMIN</span></span></div>
     </div>
    </div>
    <nav class="side-socials" aria-label="Social media OwlTips">
@@ -263,12 +262,12 @@
 </div>
 <div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close aria-label="Zamknij okno" tabindex="-1"></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close aria-label="Zamknij">×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Pseudonim<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname" pattern="[A-Za-z0-9]{3,24}" title="3–24 znaki: tylko litery A–Z i cyfry"></label><label id="ref-field" hidden>Kod polecający (opcjonalnie)<input id="auth-ref" type="text" maxlength="24" autocomplete="off" pattern="[A-Za-z0-9]{3,24}" title="Pseudonim osoby, która Cię poleciła"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="../src/auth.js?v=20261222-22"></script>
+<script src="../src/auth.js?v=20261222-23"></script>
 <script src="../src/vendor/qrcode.min.js"></script>
 <script src="../src/tooltips.js?v=20261221-01"></script>
 <script src="../src/alerts.js?v=20261221-01"></script>
 <script src="../src/strategies-library.js?v=20261222-20"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
- <script src="../src/platform-v3.js?v=20261222-24"></script>
+ <script src="../src/platform-v3.js?v=20261222-25"></script>
 <script src="../src/admin-console.js?v=20261222-22"></script>
 </body></html>

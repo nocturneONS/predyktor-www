@@ -50,8 +50,10 @@ jobs:
 
           for token in ('src/dashboard-v2.css', 'src/dashboard-v2.js', 'src/auth.js', 'id="tip-list"', 'id="auth-dialog"', 'data-tip-filter="value"'):
               assert token in dashboard_index, f"Missing dashboard wiring: {token}"
-          assert 'Pulpit' in index and 'Społeczność' in index, 'Marketing homepage sections are missing'
-          assert 'src/marketing.css' in index and 'platforma/?auth=signup' in index
+          # 22.12.2026: owltips.app to strona logowania (decyzja właściciela), platforma pod /home/ po zalogowaniu.
+          for token in ('id="lg-form"', 'id="lg-email"', 'id="lg-pass"', 'src/login.js', 'src/login.css', 'noindex'):
+              assert token in index, f"Missing login page wiring: {token}"
+          assert 'location.replace("/"' in Path("login/index.html").read_text(), '/login must redirect to /'
 
           assert "predyktor-user-api.psz3ola4.workers.dev" in dashboard
           assert 'request("/tips?limit=100' in dashboard
