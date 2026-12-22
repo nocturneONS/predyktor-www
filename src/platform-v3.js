@@ -148,20 +148,20 @@
     // 22.12.2026 (01:23): typy tylko po zalogowaniu; gość widzi na Home newsy i Dropping odds.
     if (!state.session) { state.tips = []; state.loaded = true; render(); home.loadedAt = 0; route(); return; }
     if (state.loading) return; state.loading = true;
-    status("Ładowanie typów…");
+    status(""); render();
     try {
       const d = await request("/tips?limit=100");
       state.tips = (d.tips || []).map(normalize);
       status(state.tips.length ? "" : "");
     } catch (e) { state.tips = []; status(e.message, true); }
-    finally { state.loading = false; state.loaded = true; render(); home.loadedAt = 0; route(); }
+    finally { state.loading = false; state.loaded = true; render(); appear($("#grid")); home.loadedAt = 0; route(); }
   }
 
   // ---------- lista ----------
   function bestHtml(t) {
     if (!t.best) return '<div class="best"><small style="text-align:left">kurs<br>niedostępny</small></div>';
     const p = t.best.provider ? String(t.best.provider).toLowerCase() : "";
-    return '<div class="best" title="Najwyższy kurs u bukmacherów">' + (BOOK[p] ? '<img class="logo" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';
+    return '<div class="best" title="Najwyższy kurs u bukmacherów">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';
   }
   function voteButtons(t) {
     const why = !t.open ? "Głosowanie zamknięte — mecz się rozpoczął" : !state.session ? "Zaloguj się, aby dać sowę" : "";
@@ -194,6 +194,7 @@
       && (!state.trending || t.up > TRENDING_MIN)
       && (!q || matchesQuery(t, q)));
     const soon = DISC.find((d) => d.id === state.disc)?.soon;
+    if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { grid.innerHTML = loadingBox(SKEL.cards(6), "Ładowanie typów…"); return; }
     grid.innerHTML = rows.length ? rows.map(card).join("")
       : '<div class="empty">' + (state.loading ? "Ładowanie…" : soon ? "Ta dyscyplina pojawi się wkrótce."
         : state.trending ? "Żaden typ nie ma jeszcze więcej niż " + TRENDING_MIN + " sów."
@@ -231,7 +232,7 @@
   // Nazwa zawodnika z inicjałem imienia: „E.Alexandrova”, „J.Garland”.
   const initName = (v) => { const w = String(v || "").trim().split(/\s+/).filter(Boolean); return w.length < 2 ? w.join("") : Array.from(w[0])[0].toUpperCase() + "." + w.slice(1).join(" "); };
   const h2hFlag = (c, name) => { const f = flag(c, name); return f.includes("fi-neutral") ? '<span class="fi fi-world" role="img" aria-label="Kraj nieznany"></span>' : f; };
-  const short10 = (v) => { const a = Array.from(String(v || "")); return a.length > 10 ? a.slice(0, 10).join("") + "..." : a.join(""); };
+  const short10 = (v) => { const a = Array.from(String(v || "")); return a.length > 10 ? a.slice(0, 10).join("") + "…" : a.join(""); };
   // fav: faworyt wg Predykcji modelu ("a"/"b") — jego paski są pomarańczowe, rywala niebieskie (21.12.2026).
   const FLAME = '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22.5c-4.3 0-7.5-3-7.5-7.3 0-2.9 1.5-5.2 3.3-7.1.3 1.5 1.1 2.7 2.3 3.4-.3-3.6 1.2-7.1 4.3-10 .4 3.1 1.9 5.3 3.4 7.2 1.2 1.5 1.8 3 1.8 4.9 0 5-3.4 8.9-7.6 8.9zm.2-2.6c1.8 0 3.1-1.4 3.1-3.3 0-1.4-.7-2.4-1.6-3.4-.1 1-.6 1.8-1.4 2.1.2-1.6-.3-3.1-1.2-4.3-1.3 1.4-2.1 3-2.1 4.9 0 2.3 1.4 4 3.2 4z"/></svg>';
   const surfChoice = new Map(); // wybrana nawierzchnia per typ — przetrwa ponowne rysowanie (np. powrót na kartę)
@@ -393,7 +394,7 @@
     const box = $("#ranking"); if (!box) return;
     const key = state.period + "|" + (state.session ? state.session.user?.id : "");
     if (state.rankingFor === key && state.ranking) return drawRanking();
-    box.innerHTML = '<div class="placeholder">Ładowanie rankingu…</div>';
+    box.innerHTML = loadingBox('<ol class="tile-list">' + SKEL.rows(6) + '</ol>', "Ładowanie rankingu…");
     try { const d = await request("/community/ranking?period=" + state.period); state.ranking = d.ranking || []; state.rankingFor = key; }
     catch { state.ranking = null; box.innerHTML = '<div class="placeholder">Nie udało się pobrać rankingu. Spróbuj ponownie później.</div>'; return; }
     drawRanking();
@@ -429,7 +430,7 @@
     // Kafelki (21.12.2026, 22:51): H2H i statystyki (65%) | Porównanie kursów (35%); po prawej Predykcja modelu, pod nią Analiza.
     const cmpTile = '<article class="panel cmp-panel" aria-label="Porównanie kursów">'
       + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-logo"><col class="c-odds"><col class="c-chg"></colgroup><tbody>'
-        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><img class="logo-wide" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Kurs bez zmian" : (dir === "up" ? "Kurs wzrósł" : "Kurs spadł")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
+        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><img class="logo-wide" width="72" height="31" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Kurs bez zmian" : (dir === "up" ? "Kurs wzrósł" : "Kurs spadł")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
         + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>') + '</article>';
     const v = $("#detail-view");
     // 22.12.2026 (08:44): bez przycisku Wstecz.
@@ -451,7 +452,7 @@
     const svg = $("#chart"); if (!detail || !svg) return;
     const books = detail.mo?.books || [];
     const b = books.find((x) => x.provider === chartBook) || books[0]; if (!b) return;
-    $("#dd-btn").innerHTML = '<img class="logo" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
+    $("#dd-btn").innerHTML = '<img class="logo" width="28" height="28" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
     document.querySelectorAll("#dd-list [data-book]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.book === b.provider)));
     const m = String(detail.mo.market || "");
     const line = fmtLine(detail.mo.line);
@@ -501,7 +502,7 @@
   const home = { news: null, drops: null, dropMeta: null, loadedAt: 0 };
   const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " min temu" : m < 1440 ? Math.round(m / 60) + " h temu" : new Date(t).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }); };
   function newsCover(n, big) {
-    if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '" loading="lazy" width="1200" height="630">' + (n.match_label ? '<span class="news-match">' + esc(n.match_label) + '</span>' : '') + '</div>';
+    if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630">' + (n.match_label ? '<span class="news-match">' + esc(n.match_label) + '</span>' : '') + '</div>';
     const tone = NEWS_TONE[n.type] || NEWS_TONE.other;
     return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + tone + '"><span class="news-type">' + esc(n.type_label || "Informacja") + '</span>'
       + (n.match_label ? '<span class="news-match">' + esc(n.match_label) + '</span>' : '') + '<svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
@@ -520,11 +521,13 @@
     if (!hero) return;
     const items = home.news;
     if (items === null) return;
+    const wasLoading = !!hero.querySelector(".skel-wrap");
     if (!items.length) { hero.innerHTML = '<div class="placeholder">Brak opublikowanych newsów. Gdy pojawi się kontuzja, wycofanie albo zmiana godziny meczu z oferty, zobaczysz ją tutaj.</div>'; wrap.hidden = true; return; }
     hero.innerHTML = newsCard(items[0], true);
     const rest = items.slice(1);
     wrap.hidden = !rest.length;
     rail.innerHTML = rest.map((n) => newsCard(n, false)).join("");
+    if (wasLoading) { appear(hero); appear(rail); }
     railButtons();
   }
   function railButtons() {
@@ -545,6 +548,7 @@
     const host = $("#home-trending"); if (!host) return;
     const tile = host.closest(".tile"); if (tile) tile.hidden = !state.session;
     if (!state.loaded) return;
+    const wasLoading = !!host.querySelector(".skel-row"); if (wasLoading) setTimeout(() => appear(host), 0);
     const top = state.tips.filter((t) => t.up > 0).sort((a, b) => b.up - a.up || Date.parse(a.start) - Date.parse(b.start)).slice(0, 6);
     host.innerHTML = top.length ? top.map((t) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="sport-ic" title="' + esc(SPORT[t.discipline]?.name || "Tenis") + '">' + (SPORT[t.discipline]?.icon || TENNIS) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small class="tile-match"><span>' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<time>' + esc(fmt(t.start)) + '</time>' : '') + '</small></span><span class="tile-up">' + OWL_MINI + esc(t.up) + '</span></a></li>').join("")
       : '<li class="tile-empty">' + (state.tips.length ? "Typy nie mają jeszcze sów. Daj sowę typom, które Ci się podobają." : "Brak typów. Tu pokażą się typy z największą liczbą sów.") + '</li>';
@@ -560,10 +564,11 @@
   function drawDropping() {
     const host = $("#home-dropping"); if (!host) return;
     if (home.drops === null) return;
+    if (host.querySelector(".skel-row")) setTimeout(() => appear(host), 0);
     const rows = home.drops.flatMap((e) => (e.drops || []).map((d) => ({ e, d, pct: Number(d.best_drop?.drop_pct || 0) }))).sort((a, b) => b.pct - a.pct).slice(0, 8);
     host.innerHTML = rows.length ? rows.map(({ e, d, pct }) => { const b = d.best_drop || {}, p = String(b.provider || "").toLowerCase();
       return '<li><div class="tile-row"><span class="tile-main"><b>' + esc(dropLabel(e, d)) + '</b><small>' + esc((e.home_player || "") + " – " + (e.away_player || "")) + (e.event_start ? " · " + esc(fmt(e.event_start)) : "") + '</small></span>'
-        + '<span class="drop-odds"><del>' + odd(b.opening_odds) + '</del>→<b>' + odd(b.current_odds) + '</b>' + (BOOK[p] ? '<img class="logo" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + ' · ' + esc(d.bookmaker_count || 1) + ' bukm.">' : '') + '</span><span class="drop-pct">−' + pct.toFixed(1) + '%</span></div></li>'; }).join("")
+        + '<span class="drop-odds"><del>' + odd(b.opening_odds) + '</del>→<b>' + odd(b.current_odds) + '</b>' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + ' · ' + esc(d.bookmaker_count || 1) + ' bukm.">' : '') + '</span><span class="drop-pct">−' + pct.toFixed(1) + '%</span></div></li>'; }).join("")
       : '<li class="tile-empty">Brak spadków kursów spełniających warunki (co najmniej 3 bukmacherów, spadek od 5%).</li>';
     const note = $("#drop-note"); if (note) note.textContent = home.dropMeta?.limit != null && home.dropMeta?.total_count > home.dropMeta.limit ? "Free: " + home.dropMeta.limit + " z " + home.dropMeta.total_count : "";
   }
@@ -585,7 +590,7 @@
     }
     if (!force && vb.data && Date.now() - vb.at < 120000) { drawValue(); return; }
     if (vb.loading) return; vb.loading = true;
-    if (!vb.data) host.innerHTML = '<div class="placeholder">Ładowanie…</div>';
+    if (!vb.data) host.innerHTML = loadingBox(SKEL.cards(4), "Ładowanie Value Bets…");
     try { vb.data = await request("/value"); vb.at = Date.now(); vb.error = null; }
     catch (e) { vb.error = e.message || "Błąd"; }
     finally { vb.loading = false; }
@@ -616,7 +621,7 @@
         + '<span class="vb-type ' + (stale ? "stale" : "own") + '" title="' + (stale ? "Kurs bukmachera stoi, a rynek już się przesunął." : "Przewagę dał świeży ruch kursu samego bukmachera.") + '">' + (stale ? "Spóźniony bukmacher" : "Własny ruch") + '</span></div>'
         + '<h2 class="title">' + esc(vbSelection(e, s)) + '<small class="vb-mk">' + esc(VB_MARKET[s.market?.canonical_market_id] || s.market?.name || "") + '</small></h2>'
         + '<div class="match"><span class="match-players">' + esc(e.home_player + " vs. " + e.away_player) + '</span><span class="match-date">' + esc([e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + '</span></div>'
-        + '<div class="card-foot"><div class="best"><img class="logo" src="' + LOGO(s.provider) + '" alt="' + esc(BOOK[s.provider] || s.provider) + '"><span class="odds">' + odd(s.odds) + '</span></div>'
+        + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(s.provider) + '" alt="' + esc(BOOK[s.provider] || s.provider) + '"><span class="odds">' + odd(s.odds) + '</span></div>'
         + '<div class="vb-foot"><span class="vb-evbig">+' + esc(String(s.ev_pct).replace(".", ",")) + '% EV</span><span class="vb-fair" title="Kurs bez marży z mediany ' + esc(s.reference_count) + ' innych bukmacherów">uczciwy ' + esc(odd(s.fair_odds)) + ' · ' + esc(s.reference_count) + ' bukm.</span></div></div>'
         + '</article>';
     }).join("");
@@ -775,8 +780,33 @@
     if (e.target.closest("[data-vip-ref]")) openSettings("referrals");
   });
 
+  // ---------- szkielety ładowania i pojawianie się treści (22.12.2026) ----------
+  const SKEL = {
+    cards: (n = 6) => Array.from({ length: n }, () => '<div class="card skel-card" aria-hidden="true"><span class="skel skel-line w40"></span><span class="skel skel-line w80 h18"></span><span class="skel skel-line w60"></span><span class="skel skel-block"></span></div>').join(""),
+    rows: (n = 5) => Array.from({ length: n }, () => '<li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li>').join(""),
+    lines: (n = 6) => Array.from({ length: n }, (_, i) => '<div class="skel-msg" aria-hidden="true"><span class="skel skel-line w20"></span><span class="skel skel-line ' + ["w70", "w50", "w80"][i % 3] + '"></span></div>').join(""),
+  };
+  const loadingBox = (inner, label) => '<div class="skel-wrap" role="status" aria-label="' + esc(label) + '">' + inner + '</div>';
+  // Krótkie pojawienie się nowo wczytanej treści (bez animacji przy ograniczonym ruchu — CSS).
+  function appear(el) { if (!el) return; el.classList.remove("appear"); void el.offsetWidth; el.classList.add("appear"); }
+
   // ---------- widoki i nawigacja ----------
+  // 22.12.2026: płynna zmiana widoku (View Transitions; bez niej — natychmiast), pamięć przewinięcia listy typów,
+  // fokus na nowym widoku dla klawiatury i czytników.
+  let currentView = null;
+  const scrollPos = {};
+  const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const VIEW_EL = { home: "#home-view", typy: "#list-view", detail: "#detail-view", community: "#community-view", strategie: "#strategies-view", strategia: "#strategies-view",
+    promocje: "#promotions-view", promocja: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", vip: "#vip-view" };
   function showView(name) {
+    const prev = currentView;
+    if (prev === name) { showViewNow(name, prev); return; }
+    if (prev) scrollPos[prev] = window.scrollY;
+    if (prev && document.startViewTransition && !reducedMotion()) document.startViewTransition(() => showViewNow(name, prev));
+    else showViewNow(name, prev);
+  }
+  function showViewNow(name, prev) {
+    currentView = name;
     $("#list-view").hidden = name !== "typy";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
@@ -792,7 +822,10 @@
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
     closeMenu();
-    window.scrollTo(0, 0);
+    if (prev === name) return;
+    window.scrollTo(0, name === "typy" && prev === "detail" ? scrollPos.typy || 0 : 0);
+    const viewEl = $(VIEW_EL[name] || ""); 
+    if (prev && viewEl) { if (!viewEl.hasAttribute("tabindex")) viewEl.setAttribute("tabindex", "-1"); viewEl.focus({ preventScroll: true }); }
   }
   function route() {
     // Wpis /news/<slug> (22.12.2026): treść wyrenderowana na serwerze; bez hasha zostajemy na wpisie.
@@ -837,8 +870,39 @@
 
   // ---------- menu na telefonie ----------
   const side = $("#side");
-  function closeMenu() { side?.classList.remove("open"); document.querySelector(".scrim")?.remove(); }
-  $("#menu-open")?.addEventListener("click", () => { side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); });
+  const mobileNav = window.matchMedia("(max-width:860px)");
+  // Zamknięte menu na telefonie jest poza ekranem — nie może łapać fokusu (inert).
+  const syncSide = () => { if (!side) return; const open = side.classList.contains("open"); side.inert = mobileNav.matches && !open; $("#menu-open")?.setAttribute("aria-expanded", String(open)); };
+  function closeMenu() { const was = side?.classList.contains("open"); side?.classList.remove("open"); document.querySelector(".scrim")?.remove(); syncSide(); if (was) $("#menu-open")?.focus(); }
+  $("#menu-open")?.addEventListener("click", () => { side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); syncSide(); side.querySelector(".nav a:not([aria-disabled])")?.focus(); });
+  mobileNav.addEventListener?.("change", syncSide); syncSide();
+
+  // Link „Przejdź do treści”: bez zmiany adresu (hash steruje widokami).
+  $("#skip-link")?.addEventListener("click", (e) => { e.preventDefault(); $("#main")?.focus(); });
+
+  // ---------- okna (22.12.2026): fokus zostaje w oknie, tło się nie przewija, po zamknięciu fokus wraca ----------
+  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const openModals = () => [...document.querySelectorAll(".modal")].filter((m) => !m.hidden);
+  const modalReturn = new WeakMap();
+  const modalObserver = new MutationObserver((records) => {
+    for (const r of records) {
+      const m = r.target;
+      if (!m.hidden && !modalReturn.has(m)) modalReturn.set(m, document.activeElement);
+      if (m.hidden && modalReturn.has(m)) { const el = modalReturn.get(m); modalReturn.delete(m); if (el && document.contains(el) && !openModals().length) el.focus?.({ preventScroll: true }); }
+    }
+    document.documentElement.classList.toggle("modal-open", openModals().length > 0);
+  });
+  document.querySelectorAll(".modal").forEach((m) => modalObserver.observe(m, { attributes: true, attributeFilter: ["hidden"] }));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const m = openModals().pop(); if (!m) return;
+    const items = [...m.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null && !el.closest("[hidden]"));
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (!m.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   // ---------- menu profilu i trzy zakładki ustawień ----------
   const upMenu = $("#up-menu"), upToggle = $("#up-toggle"), modal = $("#settings");
@@ -1141,7 +1205,7 @@
       return;
     }
     if (chat.chan === "mod" && !isMod()) { box.innerHTML = '<div class="placeholder">Kanał tylko dla moderatorów.</div>'; return; }
-    if (!chat.msgs.length) { box.innerHTML = '<div class="placeholder">' + (chat.loading ? "Ładowanie…" : "Brak wiadomości. Napisz pierwszą.") + '</div>'; return; }
+    if (!chat.msgs.length) { box.innerHTML = chat.loading ? loadingBox(SKEL.lines(6), "Ładowanie wiadomości…") : '<div class="placeholder">Brak wiadomości. Napisz pierwszą.</div>'; return; }
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.innerHTML = chat.msgs.map((m) => {
       const mine = chat.me && m.nick === chat.me;
@@ -1329,6 +1393,7 @@
   (async () => {
     for (let i = 0; i < 40 && !window.PredyktorAuth; i++) await new Promise((r) => setTimeout(r, 50));
     await refreshSession();
+    route(); // widok od razu (ze szkieletem), dane dochodzą w tle
     load();
   })();
 }

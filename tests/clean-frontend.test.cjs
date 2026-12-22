@@ -253,7 +253,7 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.includes('id="up-lang"') && html.includes('id="up-odds"') && html.includes('id="up-tz"'));
  assert.ok(html.includes('id="set-password-btn"') && html.includes('id="set-plan"') && html.includes('id="set-avatar"'));
  assert.ok(html.includes('class="side-socials"'));
- assert.ok(html.indexOf('class="side-socials"') < html.indexOf('<main>'));
+ assert.ok(html.indexOf('class="side-socials"') < html.indexOf('<main'));
  assert.ok(!html.includes('class="socials"'));
  const sideFoot=html.slice(html.indexOf('<div class="side-foot">'),html.indexOf('</aside>'));
  assert.ok(sideFoot.indexOf('id="up-toggle"') < sideFoot.indexOf('class="side-socials"'));
