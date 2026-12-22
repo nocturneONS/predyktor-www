@@ -177,12 +177,20 @@
       + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div>'
       + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
   }
+  // Wyszukiwanie (22.12.2026): każde wpisane słowo musi wystąpić w nazwach graczy, tytule typu albo turnieju
+  // (kategoria, nazwa, miasto, kraj, nawierzchnia) — np. „wta limoges”, „limo”, „ekaterina”. Bez polskich znaków i wielkości liter.
+  function matchesQuery(t, q) {
+    const tn = t.raw?.tournament || {};
+    const hay = norm([t.title, t.a, t.b, t.tour, t.surf, t.raw?.tournament_name, t.raw?.competition_label,
+      tn.tournament_name, tn.city, tn.country, tn.tour, String(tn.category || "").replace(/_/g, " ")].filter(Boolean).join(" "));
+    return q.split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+  }
   function render() {
     const grid = $("#grid"); if (!grid) return;
     const q = norm(state.q.trim());
     const rows = state.tips.filter((t) => (state.disc === "all" || t.discipline === state.disc)
       && (!state.trending || t.up > TRENDING_MIN)
-      && (!q || norm(t.title + " " + t.a + " " + t.b + " " + t.tour).includes(q)));
+      && (!q || matchesQuery(t, q)));
     const soon = DISC.find((d) => d.id === state.disc)?.soon;
     grid.innerHTML = rows.length ? rows.map(card).join("")
       : '<div class="empty">' + (state.loading ? "Ładowanie…" : soon ? "Ta dyscyplina pojawi się wkrótce."
@@ -191,7 +199,7 @@
     const h = $("#heading"); if (h) h.textContent = state.trending ? "Trending" : "Tips";
   }
   $("#disciplines").innerHTML = DISC.map((d) => '<button class="pill' + (d.soon ? " soon" : "") + '" type="button" data-disc="' + d.id + '" aria-pressed="' + (d.id === "all") + '">' + (d.id === "tennis" ? TENNIS : "") + esc(d.name) + "</button>").join("");
-  $("#q")?.addEventListener("input", (e) => { state.q = e.target.value; render(); });
+  ["input", "search", "keyup", "compositionend"].forEach((ev) => $("#q")?.addEventListener(ev, (e) => { if (state.q === e.target.value) return; state.q = e.target.value; render(); }));
   $("#trending")?.addEventListener("click", (e) => { state.trending = !state.trending; e.currentTarget.setAttribute("aria-pressed", String(state.trending)); render(); });
   $("#disciplines")?.addEventListener("click", (e) => {
     const b = e.target.closest("[data-disc]"); if (!b) return;
@@ -286,7 +294,7 @@
       out += surfHtml + '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>';
     }
     const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb, pl = side === "a" ? pa : pb;
-      return '<div class="h2h-col" title="' + esc(name) + '"><span class="p-ava">' + h2hFlag(c, name) + '</span><b>' + esc(name) + '</b>' + (pl ? form(pl) : "") + '</div>'; };
+      return '<div class="h2h-col" title="' + esc(name) + '"><span class="p-ava">' + h2hFlag(c, name) + '</span><b>' + (() => { const parts = String(name || "").trim().split(/\s+/); return parts.length > 1 ? esc(parts[0]) + "<br>" + esc(parts.slice(1).join(" ")) : esc(name); })() + '</b>' + (pl ? form(pl) : "") + '</div>'; };
     const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "–") + '</strong>' + col("b") + '</div>';
     return header + listHtml + out;
   }
