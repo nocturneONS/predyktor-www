@@ -14,6 +14,7 @@ $("auth-signout").onclick=async()=>{let {error}=await client.auth.signOut();if(e
 window.PredyktorAuth={
 getSession:async()=>{const {data,error}=await client.auth.getSession();if(error)throw error;return data.session||null},
 getProfile:async()=>profileData,
+signOutLocal:async()=>{try{await client.auth.signOut({scope:"local"})}catch{}setUser(null);setMode("login")},
 locked:false,
 show:(m)=>{show();if(m)setMode(m)},
 setProfile:(p)=>{profileData=p;window.dispatchEvent(new CustomEvent("predyktor:profile",{detail:{profile:p}}))},
