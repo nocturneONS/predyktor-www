@@ -1004,3 +1004,7 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 @media (max-width:1100px){.chat{height:520px}}
 .h2h-fcol .form{display:inline-grid;grid-auto-flow:column;grid-auto-columns:15.5556px;gap:3.3333px;justify-content:center}
 @media (max-width:480px){.h2h-fcol .form{grid-auto-columns:12px;gap:2px}}
+
+/* 22.12.2026: kolumna porównania kursów + sygnały */
+.d-col{display:flex;flex-direction:column;gap:14px;min-width:0;align-self:start}
+.d-col > .panel{margin:0}
