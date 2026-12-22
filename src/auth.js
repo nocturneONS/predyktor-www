@@ -27,7 +27,7 @@ requestPasswordReset:async()=>{
  return true;
 }
 };
-async function profile(session){let n=++seq;try{let r=await fetch(PROFILE+"/me",{headers:{authorization:"Bearer "+session.access_token,accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error();let d=await r.json();if(n!==seq||!user||user.id!==session.user.id)return;profileData=d?.profile||null;window.dispatchEvent(new CustomEvent("predyktor:profile",{detail:{profile:profileData}}));let roles={admin:"Administrator",premium:"VIP",user:"Free"};$("auth-account-role").textContent="Poziom dostępu: "+(roles[d?.profile?.role]||"nieznany")}catch{if(n===seq)$("auth-account-role").textContent="Poziom dostępu: niedostępny"}}
+async function profile(session){let n=++seq;try{let r=await fetch(PROFILE+"/me",{headers:{authorization:"Bearer "+session.access_token,accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error();let d=await r.json();if(n!==seq||!user||user.id!==session.user.id)return;profileData=d?.profile||null;window.dispatchEvent(new CustomEvent("predyktor:profile",{detail:{profile:profileData,settings:d?.settings||null}}));let roles={admin:"Administrator",premium:"VIP",user:"Free"};$("auth-account-role").textContent="Poziom dostępu: "+(roles[d?.profile?.role]||"nieznany")}catch{if(n===seq)$("auth-account-role").textContent="Poziom dostępu: niedostępny"}}
 client.auth.onAuthStateChange((event,session)=>{setUser(session?.user||null);if(session)profile(session);if(event==="PASSWORD_RECOVERY"){show();setMode("update")}});
 (async()=>{const here=new globalThis.URL(location.href),hash=new URLSearchParams(location.hash.replace(/^#/,""))
 const isRecovery=here.searchParams.get("auth")==="reset-password"||here.searchParams.get("type")==="recovery"||hash.get("type")==="recovery"
