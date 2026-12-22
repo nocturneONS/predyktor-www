@@ -144,7 +144,8 @@
     };
   }
   async function load() {
-    // 22.12.2026: platforma znów widoczna bez logowania — gość dostaje zakres konta free.
+    // 22.12.2026 (01:23): typy tylko po zalogowaniu; gość widzi na Home newsy i Dropping odds.
+    if (!state.session) { state.tips = []; state.loaded = true; render(); home.loadedAt = 0; route(); return; }
     if (state.loading) return; state.loading = true;
     status("Ładowanie typów…");
     try {
@@ -195,10 +196,12 @@
     grid.innerHTML = rows.length ? rows.map(card).join("")
       : '<div class="empty">' + (state.loading ? "Ładowanie…" : soon ? "Ta dyscyplina pojawi się wkrótce."
         : state.trending ? "Żaden typ nie ma jeszcze więcej niż " + TRENDING_MIN + " sów."
-        : q ? "Brak typów pasujących do wyszukiwania." : state.session ? "Brak opublikowanych typów. Nowe typy pojawią się tutaj." : "Brak typów do pokazania. Zaloguj się, aby zobaczyć bieżące typy.") + '</div>';
+        : !state.session ? '<b>Typy dostępne po zalogowaniu.</b><br>Załóż darmowe konto albo zaloguj się, aby zobaczyć bieżące typy.<div class="empty-actions"><button type="button" class="pill" data-auth="login">Zaloguj się</button><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż konto</button></div>'
+        : q ? "Brak typów pasujących do wyszukiwania." : "Brak opublikowanych typów. Nowe typy pojawią się tutaj.") + '</div>';
     const h = $("#heading"); if (h) h.textContent = state.trending ? "Trending" : "Tips";
   }
   $("#disciplines").innerHTML = DISC.map((d) => '<button class="pill' + (d.soon ? " soon" : "") + '" type="button" data-disc="' + d.id + '" aria-pressed="' + (d.id === "all") + '">' + (d.id === "tennis" ? TENNIS : "") + esc(d.name) + "</button>").join("");
+  $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="' + b.dataset.auth + '"]')?.click(); });
   ["input", "search", "keyup", "compositionend"].forEach((ev) => $("#q")?.addEventListener(ev, (e) => { if (state.q === e.target.value) return; state.q = e.target.value; render(); }));
   $("#trending")?.addEventListener("click", (e) => { state.trending = !state.trending; e.currentTarget.setAttribute("aria-pressed", String(state.trending)); render(); });
   $("#disciplines")?.addEventListener("click", (e) => {
@@ -526,10 +529,11 @@
   const SPORT = { tennis: { name: "Tenis", icon: TENNIS } };
   function drawTrending() {
     const host = $("#home-trending"); if (!host) return;
+    const tile = host.closest(".tile"); if (tile) tile.hidden = !state.session;
     if (!state.loaded) return;
     const top = state.tips.filter((t) => t.up > 0).sort((a, b) => b.up - a.up || Date.parse(a.start) - Date.parse(b.start)).slice(0, 6);
     host.innerHTML = top.length ? top.map((t) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="sport-ic" title="' + esc(SPORT[t.discipline]?.name || "Tenis") + '">' + (SPORT[t.discipline]?.icon || TENNIS) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small class="tile-match"><span>' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<time>' + esc(fmt(t.start)) + '</time>' : '') + '</small></span><span class="tile-up">' + OWL_MINI + esc(t.up) + '</span></a></li>').join("")
-      : '<li class="tile-empty">' + (state.tips.length ? "Typy nie mają jeszcze sów. Daj sowę typom, które Ci się podobają." : "Brak typów. Trending pokaże typy z największą liczbą sów.") + '</li>';
+      : '<li class="tile-empty">' + (state.tips.length ? "Typy nie mają jeszcze sów. Daj sowę typom, które Ci się podobają." : "Brak typów. Tu pokażą się typy z największą liczbą sów.") + '</li>';
   }
   const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
   function dropLabel(e, d) {
@@ -924,7 +928,8 @@
   function chatTabs() {
     document.querySelectorAll("#chat-tabs [data-chan]").forEach((b) => {
       b.setAttribute("aria-selected", String(b.dataset.chan === chat.chan));
-      if (b.dataset.chan === "vip") b.classList.toggle("locked-tab", !isVip());
+      // VIP tylko dla VIP (i admina) — gość i Free nie widzą tej zakładki.
+      if (b.dataset.chan === "vip") b.hidden = !isVip();
       if (b.dataset.chan === "mod") b.hidden = !isMod();
     });
   }
@@ -964,7 +969,7 @@
     if (chat.ws) { try { chat.ws.onclose = null; chat.ws.close(1000); } catch {} chat.ws = null; }
   }
   function chatConnect() {
-    if (!state.session && chat.chan !== "general") chat.chan = "general";
+    if ((!state.session || (chat.chan === "vip" && !isVip())) && chat.chan !== "general") chat.chan = "general";
     chatTabs();
     if (chat.ws && chat.ws.readyState <= 1 && chat.ws.channel === chat.chan) return;
     chatDisconnect(); chat.msgs = chat.cache[chat.chan] || []; chat.loading = !chat.msgs.length; chat.justLoaded = true; chatRender();
