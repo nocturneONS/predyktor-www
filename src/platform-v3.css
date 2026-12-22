@@ -901,3 +901,7 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .nick-menu button{border:0;background:transparent;text-align:left;font:inherit;font-size:13px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--text)}
 .nick-menu button:hover,.nick-menu button:focus-visible{background:var(--hover);outline:0}
 .nick-menu button[data-act="ban"]{color:var(--down)}
+
+/* 22.12.2026: flaga w H2H większa o 50%, imię i nazwisko w dwóch liniach */
+.h2h-col .p-ava{width:45px;height:45px}
+.h2h-col b{line-height:1.2}
