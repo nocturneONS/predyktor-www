@@ -296,9 +296,12 @@
           + SURF.map(([k]) => '<div class="surf-pane" data-surf="' + k + '"' + (k === pick ? "" : " hidden") + '>' + gems(...variant(k)) + '</div>').join("");
       out += surfHtml + '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>';
     }
-    const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb, pl = side === "a" ? pa : pb;
-      return '<div class="h2h-col" title="' + esc(name) + '"><span class="p-ava">' + h2hFlag(c, name) + '</span><b>' + (() => { const parts = String(name || "").trim().split(/\s+/); return parts.length > 1 ? esc(parts[0]) + "<br>" + esc(parts.slice(1).join(" ")) : esc(name); })() + '</b>' + (pl ? form(pl) : "") + '</div>'; };
-    const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "–") + '</strong>' + col("b") + '</div>';
+    // 22.12.2026 (08:31): bez dymka na graczu; imię mniejsze od nazwiska; separator; „Forma” między kwadratami.
+    const nameHtml = (name) => { const parts = String(name || "").trim().split(/\s+/); return parts.length > 1 ? '<small class="h2h-first">' + esc(parts[0]) + '</small><span class="h2h-last">' + esc(parts.slice(1).join(" ")) + '</span>' : '<span class="h2h-last">' + esc(name) + '</span>'; };
+    const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb;
+      return '<div class="h2h-col"><span class="p-ava">' + h2hFlag(c, name) + '</span><b class="h2h-name">' + nameHtml(name) + '</b></div>'; };
+    const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "–") + '</strong>' + col("b") + '</div>'
+      + (pa || pb ? '<div class="h2h-formrow"><div class="h2h-fcol">' + (pa ? form(pa) : "") + '</div><span class="h2h-flabel">Forma</span><div class="h2h-fcol">' + (pb ? form(pb) : "") + '</div></div>' : "");
     return header + listHtml + out;
   }
   function fmtDay(v) { const d = new Date(String(v || "") + (String(v || "").length === 10 ? "T00:00:00" : "")); return isNaN(d) ? String(v || "") : d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" }); }
@@ -572,7 +575,7 @@
     const host = $("#vb-list"); if (!host) return;
     if (!state.session) {
       host.innerHTML = '<div class="placeholder"><b>Value Bets dostępne po zalogowaniu.</b><br>Załóż darmowe konto albo zaloguj się — Free i VIP widzą całą listę.<div class="empty-actions"><button type="button" class="pill" data-auth="login">Zaloguj się</button><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż konto</button></div></div>';
-      $("#vb-upd").textContent = ""; return;
+      return;
     }
     if (!force && vb.data && Date.now() - vb.at < 120000) { drawValue(); return; }
     if (vb.loading) return; vb.loading = true;
@@ -586,7 +589,6 @@
     const host = $("#vb-list"); if (!host) return;
     if (vb.error && !vb.data) { host.innerHTML = '<div class="placeholder">Nie udało się pobrać Value Bets. Spróbuj za chwilę.</div>'; return; }
     const d = vb.data || {}; const events = d.market?.events || [];
-    $("#vb-upd").textContent = d.generated_at ? "Kursy z " + fmt(d.generated_at) : "";
     const books = [...new Set(events.flatMap((e) => e.signals.map((s) => s.provider)))].sort();
     const bookSel = $("#vb-book"); const cur = bookSel.value;
     bookSel.innerHTML = '<option value="">Wszyscy</option>' + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
@@ -599,16 +601,19 @@
       host.innerHTML = '<div class="placeholder">' + (events.length ? "Żaden sygnał nie spełnia filtrów." + (staleOnly ? " Spróbuj wyłączyć „Tylko spóźniony bukmacher”." : "") : "Brak sygnałów value w tej chwili. Pojawią się, gdy któryś bukmacher wyraźnie odstanie od rynku — w przerwie między sezonami meczów jest mało.") + '</div>';
       return;
     }
-    host.innerHTML = rows.map(({ e, sig }) => '<article class="panel vb-event"><header><div><b>' + esc(e.home_player) + ' – ' + esc(e.away_player) + '</b><span>' + esc([e.tour, e.tournament_name].filter(Boolean).join(" · ")) + '</span></div><time>' + esc(fmt(e.event_start)) + '</time></header>'
-      + '<div class="vb-rows">' + sig.map((s) => '<div class="vb-row">'
-        + '<div class="vb-sel"><b>' + esc(vbSelection(e, s)) + '</b><span>' + esc(VB_MARKET[s.market?.canonical_market_id] || s.market?.name || "") + '</span></div>'
-        + '<img class="vb-logo" src="' + LOGO_WIDE(s.provider) + '" alt="' + esc(BOOK[s.provider] || s.provider) + '" width="84" height="24" loading="lazy">'
-        + '<div class="vb-num"><b>' + esc(odd(s.odds)) + '</b><span>kurs</span></div>'
-        + '<div class="vb-num"><b>' + esc(odd(s.fair_odds)) + '</b><span>uczciwy</span></div>'
-        + '<div class="vb-num vb-ev"><b>+' + esc(String(s.ev_pct).replace(".", ",")) + '%</b><span>EV</span></div>'
-        + '<div class="vb-meta"><span class="vb-type ' + (s.signal_type === "stale_bookmaker" ? "stale" : "own") + '" title="' + (s.signal_type === "stale_bookmaker" ? "Kurs bukmachera stoi, a rynek już się przesunął." : "Przewagę dał świeży ruch kursu samego bukmachera.") + '">' + (s.signal_type === "stale_bookmaker" ? "Spóźniony bukmacher" : "Własny ruch") + '</span>'
-        + '<span>' + esc(s.reference_count) + ' bukm. w porównaniu' + (s.quote_last_change_at ? " · ostatnia zmiana kursu: " + esc(ago(s.quote_last_change_at)) : "") + '</span></div>'
-        + '</div>').join("") + '</div></article>').join("");
+    // 22.12.2026 (08:31): kafelki jak Typy — jeden kafelek na sygnał.
+    const cards = rows.flatMap(({ e, sig }) => sig.map((s) => ({ e, s })));
+    host.innerHTML = cards.map(({ e, s }) => {
+      const stale = s.signal_type === "stale_bookmaker";
+      return '<article class="card vb-card">'
+        + '<div class="card-top"><span class="disc">' + TENNIS + 'Tenis' + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + '</span>' : '') + '</span>'
+        + '<span class="vb-type ' + (stale ? "stale" : "own") + '" title="' + (stale ? "Kurs bukmachera stoi, a rynek już się przesunął." : "Przewagę dał świeży ruch kursu samego bukmachera.") + '">' + (stale ? "Spóźniony bukmacher" : "Własny ruch") + '</span></div>'
+        + '<h2 class="title">' + esc(vbSelection(e, s)) + '<small class="vb-mk">' + esc(VB_MARKET[s.market?.canonical_market_id] || s.market?.name || "") + '</small></h2>'
+        + '<div class="match"><span class="match-players">' + esc(e.home_player + " vs. " + e.away_player) + '</span><span class="match-date">' + esc([e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + '</span></div>'
+        + '<div class="card-foot"><div class="best"><img class="logo" src="' + LOGO(s.provider) + '" alt="' + esc(BOOK[s.provider] || s.provider) + '"><span class="odds">' + odd(s.odds) + '</span></div>'
+        + '<div class="vb-foot"><span class="vb-evbig">+' + esc(String(s.ev_pct).replace(".", ",")) + '% EV</span><span class="vb-fair" title="Kurs bez marży z mediany ' + esc(s.reference_count) + ' innych bukmacherów">uczciwy ' + esc(odd(s.fair_odds)) + ' · ' + esc(s.reference_count) + ' bukm.</span></div></div>'
+        + '</article>';
+    }).join("");
   }
   ["vb-market", "vb-ev", "vb-book", "vb-sort", "vb-stale"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
   $("#vb-list")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="' + b.dataset.auth + '"]')?.click(); });
