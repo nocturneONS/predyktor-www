@@ -905,3 +905,6 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 /* 22.12.2026: flaga w H2H większa o 50%, imię i nazwisko w dwóch liniach */
 .h2h-col .p-ava{width:45px;height:45px}
 .h2h-col b{line-height:1.2}
+
+/* 22.12.2026: gość w Typach */
+.empty-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
