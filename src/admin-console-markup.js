@@ -18,6 +18,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="published-tips"><span>✓</span> Publikacja typów</button>
       <button class="nav-item" data-view="news"><span>✎</span> Informacje prasowe <i id="news-review-count">—</i></button>
       <button class="nav-item" data-view="news-posts"><span>✎</span> Wpisy</button>
+      <button class="nav-item" data-view="referrals"><span>↗</span> Polecenia</button>
       <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
     </nav>
     <div class="sidebar-bottom">
@@ -70,6 +71,11 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <section class="view" id="view-rankings">
         <div class="section-intro"><div><h2>Zatwierdzanie rankingu ATP / WTA</h2><p>Przypadki, w których nazwa z oficjalnego PDF pasuje do więcej niż jednego profilu. Zatwierdzenie aktualizuje istniejącego zawodnika — nie tworzy nowego.</p></div><select id="ranking-review-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
         <div id="ranking-review-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać kolejkę.</div></div>
+      </section>
+      <section class="view" id="view-referrals">
+        <div class="section-intro"><div><h2>Polecenia</h2><p>Kto kogo polecił (kod = pseudonim). Nagroda +1 miesiąc VIP przyznaje się sama po opłaconym VIP poleconego (od startu płatności). Cofnięcie unieważnia nagrodę i przelicza VIP polecającego.</p></div><div class="news-admin-actions"><button id="ref-admin-refresh" class="button secondary" type="button">Odśwież</button></div></div>
+        <p id="ref-admin-message" class="review-meta" role="status"></p>
+        <div class="panel"><div id="ref-admin-list" class="table-wrap"></div></div>
       </section>
       <section class="view" id="view-news-posts">
         <div class="section-intro"><div><h2>Wpisy</h2><p>Newsy jako wpisy na stronie owltips.app/news/… — szkic pisze AI z newsów z kolejki, Ty poprawiasz i publikujesz. Zdjęcie wyróżniające tylko własne (bez zdjęć wydawców); pod wpisem zawsze jest źródło.</p></div><div class="news-admin-actions"><select id="post-status" class="select"><option value="all">Wszystkie</option><option value="draft">Szkice</option><option value="scheduled">Zaplanowane</option><option value="published">Opublikowane</option></select><button id="post-new" class="button secondary" type="button">Nowy wpis</button></div></div>

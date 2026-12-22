@@ -808,7 +808,7 @@
   const setMenu = (open) => { if (!upMenu) return; upMenu.hidden = !open; upToggle?.setAttribute("aria-expanded", String(open)); };
   let activeSettingsTab = "profile";
   function setSettingsTab(name, focus = false) {
-    const allowed = ["profile", "config", "notifications"];
+    const allowed = ["profile", "config", "notifications", "referrals"];
     if (!allowed.includes(name)) name = "profile";
     const previous = activeSettingsTab;
     activeSettingsTab = name;
@@ -919,12 +919,54 @@
   }
   window.addEventListener("predyktor:profile", (e) => applyAccountSettings(e.detail?.settings));
 
+  // ---------- program poleceń (22.12.2026) ----------
+  // Link ?ref=Nick zapamiętujemy (30 dni); po zalogowaniu nowego konta zgłaszamy polecenie na serwerze (raz).
+  (() => {
+    try {
+      const u = new URL(location.href), code = (u.searchParams.get("ref") || "").trim();
+      if (/^[A-Za-z0-9]{3,24}$/.test(code)) {
+        localStorage.setItem("owltips-ref", JSON.stringify({ code, at: Date.now() }));
+        u.searchParams.delete("ref"); history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
+        setTimeout(() => { if (state.session) return; $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="signup"]')?.click(); }, 1800);
+      }
+    } catch {}
+  })();
+  async function claimReferral() {
+    let saved = null; try { saved = JSON.parse(localStorage.getItem("owltips-ref") || "null"); } catch {}
+    if (!saved?.code || !state.session) return;
+    if (Date.now() - (saved.at || 0) > 30 * 86400e3) { try { localStorage.removeItem("owltips-ref"); } catch {} return; }
+    try {
+      const s = state.session;
+      const r = await fetch(USER_API + "/referrals/claim", { method: "POST", cache: "no-store", headers: { accept: "application/json", "content-type": "application/json", authorization: "Bearer " + s.access_token }, body: JSON.stringify({ code: saved.code }) });
+      if (r.status < 500) { try { localStorage.removeItem("owltips-ref"); } catch {} }
+    } catch {}
+  }
+  window.addEventListener("predyktor:profile", () => { claimReferral(); });
+  async function loadReferrals() {
+    if (!state.session) return;
+    try {
+      const d = await request("/referrals");
+      $("#ref-link").value = d.link || "Ustaw pseudonim, aby dostać link";
+      $("#ref-registered").textContent = String(d.registered || 0); $("#ref-rewarded").textContent = String(d.rewarded || 0);
+      $("#ref-list").innerHTML = (d.items || []).map((i) => '<li><b>' + esc(i.nick) + '</b><span>' + esc(i.created_at ? new Date(i.created_at).toLocaleDateString("pl-PL") : "") + '</span></li>').join("") || '<li class="ref-empty">Nikt jeszcze nie zarejestrował się z Twoim kodem.</li>';
+      const by = $("#ref-by"); by.hidden = !d.referred_by; if (d.referred_by) by.textContent = "Poleca Cię: " + d.referred_by;
+    } catch {}
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#settings-tab-referrals")) loadReferrals();
+    if (e.target.closest("#ref-copy")) {
+      const v = $("#ref-link").value; if (!/^https:/.test(v)) return;
+      navigator.clipboard?.writeText(v).then(() => { const b = $("#ref-copy"); b.textContent = "Skopiowano"; setTimeout(() => { b.textContent = "Kopiuj"; }, 1500); }).catch(() => { $("#ref-link").select(); });
+    }
+  });
+
   const PLAN = { free: "FREE", premium: "VIP", pro: "VIP", admin: "ADMIN" };
   function renderUser() {
     const logged = !!state.session;
     $("#up-guest").hidden = logged; $("#up-user").hidden = !logged;
     // 22.12.2026: Panel admina w rozwijanym menu użytkownika (między Ustawienia i Wyloguj).
     const navAdminEl = $("#up-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
+    if (logged) setTimeout(() => claimReferral(), 0);
     if (!logged) return;
     const p = state.profile || {};
     // Nigdy nie pokazujemy fragmentu e-maila jako nazwy — tylko pseudonim.
