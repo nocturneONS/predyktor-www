@@ -253,7 +253,7 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.indexOf('class="side-socials"') < html.indexOf('<main'));
  assert.ok(!html.includes('class="socials"'));
  const sideFoot=html.slice(html.indexOf('<div class="side-foot">'),html.indexOf('</aside>'));
- assert.ok(sideFoot.indexOf('id="up-toggle"') < sideFoot.indexOf('class="side-socials"'));
+ assert.ok(!sideFoot.includes('id="up-toggle"') && !sideFoot.includes('id="up-nick"'),"no avatar/nick in the side menu (22.12.2026)");
  for(const id of ["side-social telegram","side-social discord","side-social x-social"]) assert.ok(html.includes(id),"missing social shortcut "+id);
  assert.ok(js.includes('function setSettingsTab'));
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
