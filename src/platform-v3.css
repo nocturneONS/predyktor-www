@@ -1020,3 +1020,12 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .cmp-grid td:nth-child(2){text-align:center}
 .cmp-grid .cmp-odds{grid-template-columns:30px 12px 36px;gap:5px;justify-content:center}
 @media (max-width:760px){.d-row{grid-template-columns:minmax(0,1fr)}}
+
+/* 22.12.2026: kafelki strategii kwadratowe, pod grafiki 500×500 */
+.strategy-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1300px){.strategy-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.strategy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.strategy-grid .library-card{aspect-ratio:1/1;min-height:0}
+.strategy-grid .library-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.strategy-grid .library-art::after{inset:45% 0 0}
+@media(max-width:560px){.strategy-grid .library-card-title{font-size:15px;padding:30px 12px 12px}}
