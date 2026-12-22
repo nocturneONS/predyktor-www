@@ -1067,7 +1067,7 @@
   const PLAN = { free: "FREE", premium: "VIP", pro: "VIP", admin: "ADMIN" };
   function renderUser() {
     const logged = !!state.session;
-    $("#up-guest").hidden = logged; $("#up-user").hidden = !logged;
+    $("#up-guest").hidden = logged; // 22.12.2026: bez avatara i nicku w lewym menu
     // 22.12.2026: Panel admina w rozwijanym menu użytkownika (między Ustawienia i Wyloguj).
     const navAdminEl = $("#up-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
     if (logged) setTimeout(() => claimReferral(), 0);
@@ -1077,11 +1077,9 @@
     const nick = p.display_name || "Twoje konto";
     const plan = p.role === "admin" ? "admin" : (p.vip || p.plan === "premium" || p.role === "premium" ? "pro" : "free");
     const avatarUrl = p.avatar_url || p.avatar || p.photo_url || state.session.user?.user_metadata?.avatar_url || "";
-    $("#up-nick").textContent = nick;
-    applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avatarUrl);
     applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avatarUrl);
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
-    const b = $("#up-plan"); b.textContent = PLAN[plan]; b.className = "badge " + plan;
+    
     $("#set-plan").textContent = plan === "pro" ? "Twój plan: VIP — typy PREMIUM, kanał VIP na czacie i Discordzie, alerty Telegram." : plan === "admin" ? "Twój plan: Admin — pełny dostęp." : "Twój plan: Free. VIP daje typy PREMIUM, kanał VIP na czacie i Discordzie oraz alerty Telegram — płatności uruchomimy po testach serwisu.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "nie ustawiono";
     const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
