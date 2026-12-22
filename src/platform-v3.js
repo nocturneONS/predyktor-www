@@ -492,11 +492,16 @@
   const home = { news: null, drops: null, dropMeta: null, loadedAt: 0 };
   const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " min temu" : m < 1440 ? Math.round(m / 60) + " h temu" : new Date(t).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }); };
   function newsCover(n, big) {
+    if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '" loading="lazy" width="1200" height="630">' + (n.match_label ? '<span class="news-match">' + esc(n.match_label) + '</span>' : '') + '</div>';
     const tone = NEWS_TONE[n.type] || NEWS_TONE.other;
     return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + tone + '"><span class="news-type">' + esc(n.type_label || "Informacja") + '</span>'
       + (n.match_label ? '<span class="news-match">' + esc(n.match_label) + '</span>' : '') + '<svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
   }
   function newsCard(n, big) {
+    // Wpis blogowy: tytuł i lead z linkiem do /news/<slug>; dawne streszczenia jak dotąd.
+    if (n.kind === "post") return '<article class="news-card' + (big ? " big" : "") + '"><a class="news-link" href="/news/' + esc(n.slug) + '">' + newsCover(n, big)
+      + '<div class="news-body"><h3 class="news-title">' + esc(n.title) + '</h3><p class="news-summary">' + esc(n.lead || n.summary || "") + '</p></div></a>'
+      + '<div class="news-meta news-meta-post"><span>' + esc(ago(n.reviewed_at || n.published_at)) + '</span>' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener nofollow">Źródło: ' + esc(n.source || "link") + '</a>' : '') + '</div></article>';
     return '<article class="news-card' + (big ? " big" : "") + '">' + newsCover(n, big)
       + '<div class="news-body"><p class="news-summary">' + esc(n.summary || n.title || "") + '</p>'
       + '<div class="news-meta"><span>' + esc(ago(n.reviewed_at || n.published_at)) + '</span>' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">Źródło: ' + esc(n.source || "link") + '</a>' : '') + '</div></div></article>';
@@ -675,6 +680,7 @@
     const promotionsView = $("#promotions-view"); if (promotionsView) promotionsView.hidden = name !== "promocje" && name !== "promocja";
     const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
+    const postView = $("#post-view"); if (postView) postView.hidden = name !== "post";
     const activeNav = name === "detail" ? "typy" : name === "strategia" ? "strategie" : name === "promocja" ? "promocje" : name;
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
@@ -682,6 +688,8 @@
     window.scrollTo(0, 0);
   }
   function route() {
+    // Wpis /news/<slug> (22.12.2026): treść wyrenderowana na serwerze; bez hasha zostajemy na wpisie.
+    if (window.__OWLTIPS_POST__ && !location.hash) { showView("post"); return; }
     const promotionMatch = location.hash.match(/^#promocja-([a-z0-9-]+)$/i);
     if (promotionMatch) {
       const item = promotionItems.find((p) => p.id === promotionMatch[1]);

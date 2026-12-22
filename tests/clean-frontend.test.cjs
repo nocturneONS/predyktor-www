@@ -320,5 +320,7 @@ test("platforma v3: Home (newsy, Trending, Dropping odds) i Alerty Telegram w za
   assert.match(js, /sort\(\(a, b\) => b\.up - a\.up/);
   assert.match(js, /sort\(\(a, b\) => b\.pct - a\.pct\)/);
   assert.match(js, /owltips:alerts-open/);
-  assert.doesNotMatch(js, /<img[^>]+news/i, "no publisher photos");
+  // 22.12.2026: zdjęcia wpisów tylko własne (upload admina do R2, /news/cover/); nigdy obrazki wydawców z RSS.
+  for (const m of js.match(/<img[^>]+news[^;]*/gi) || []) assert.match(m, /\/news\/cover\//, "no publisher photos");
+  assert.doesNotMatch(js, /image_url|thumbnail|media:content|enclosure/i, "no publisher photos");
 });

@@ -22,13 +22,13 @@
     const typeSel = '<select class="select news-type">' + Object.entries(TYPES).map(([k, v]) => '<option value="' + k + '"' + ((n.type || n.suggested_type) === k ? " selected" : "") + ">" + esc(v) + "</option>").join("") + "</select>";
     const matchSel = '<select class="select news-match"><option value="">Bez powiązania z meczem</option>' + cands.map((c, i) => '<option value="' + esc(c.event_id) + '"' + (i === 0 ? " selected" : "") + ">" + esc(c.label) + " · " + esc(when(c.event_start)) + "</option>").join("") + "</select>";
     return '<article class="review-card" data-news-id="' + esc(n.id) + '">'
-      + '<div class="review-top"><div><div class="review-title"><a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + "</a></div>"
+      + '<div class="review-top"><div><div class="review-title">' + (pending ? '<input type="checkbox" class="news-pick" aria-label="Zaznacz do wpisu"> ' : "") + '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + "</a></div>"
       + '<div class="review-meta">' + esc(n.source) + " · " + esc(when(n.published_at)) + " · sugerowany typ: " + esc(TYPES[n.suggested_type] || "Inne") + "</div></div></div>"
       + (n.description ? '<div class="review-meta">Opis ze źródła (tylko do wglądu, nie publikujemy): ' + esc(n.description) + "</div>" : "")
       + (pending
         ? '<div class="tip-admin-grid"><label>Typ wpisu' + typeSel + "</label><label>Mecz" + matchSel + "</label></div>"
           + '<label>Twoje streszczenie (10–400 znaków, własnymi słowami)<textarea class="news-summary-input" rows="3" maxlength="400" placeholder="Np. Moriya zgłosił uraz kostki po treningu; start w meczu z Sharipovem niepewny."></textarea></label>'
-          + '<div class="review-actions"><button class="button secondary news-reject" type="button">Odrzuć</button><button class="button primary news-publish" type="button">Opublikuj i wyślij alert</button></div>'
+          + '<div class="review-actions"><button class="button secondary news-reject" type="button">Odrzuć</button><button class="button primary news-ai-post" type="button">Napisz wpis z AI</button><button class="button primary news-publish" type="button">Opublikuj i wyślij alert</button></div>'
         : '<div class="review-meta">' + (n.status === "published" ? "Opublikowano " + esc(when(n.reviewed_at)) + (n.match_label ? " · " + esc(n.match_label) : "") + " · " + esc(TYPES[n.type] || "") + "<br>" + esc(n.summary) : "Odrzucono") + "</div>")
       + "</article>";
   }

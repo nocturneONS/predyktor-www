@@ -1,2 +1,9 @@
+# 22.12.2026: wpisy (newsy) są indeksowane; reszta serwisu jak dotąd poza wyszukiwarkami.
 User-agent: *
+Allow: /news/
+Allow: /src/
+Allow: /assets/
+Allow: /sitemap.xml
 Disallow: /
+
+Sitemap: https://owltips.app/sitemap.xml

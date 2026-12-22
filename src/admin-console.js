@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261222-05";
+ const VERSION="20261222-12";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
@@ -35,6 +35,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    await loadScript(BASE+"admin.js?v="+VERSION);
    await loadScript(BASE+"admin-tips.js?v="+VERSION);
    await loadScript(BASE+"src/admin-news.js?v="+VERSION);
+   await loadScript(BASE+"src/admin-posts.js?v="+VERSION);
    await loadScript(BASE+"src/admin-picks.js?v="+VERSION);
    mounted={root,close};
    if(host)buildSubnav();
@@ -51,7 +52,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   {id:"matches",label:"Mecze",views:[["fixtures","Nierozpoznane","fixture-review-count"],["events","Duplikaty"]]},
   {id:"results",label:"Wyniki",views:[["results","Wyniki","result-review-count"]]},
   {id:"archive",label:"Archiwum",views:[["csv","Archiwum","archive-review-count"]]},
-  {id:"news",label:"Prasa",views:[["news","Prasa","news-review-count"]]},
+  {id:"news",label:"Prasa",views:[["news","Kolejka","news-review-count"],["news-posts","Wpisy"]]},
  ];
  const DEFAULT_VIEW="pick-proposals";
  const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
