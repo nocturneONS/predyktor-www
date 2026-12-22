@@ -145,3 +145,4 @@
 @media(max-width:600px){.pick-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pick-card textarea,#view-add-tip textarea{width:100%;background:#0b1524;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;resize:vertical}
 #pick-status,#pick-report-days{min-width:150px}
+.vt-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}.vt-h{font-size:13px;margin:18px 0 8px}@media(max-width:1000px){.vt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

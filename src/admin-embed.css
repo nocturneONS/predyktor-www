@@ -175,6 +175,9 @@
 @media (max-width:600px){#admin-view .pick-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #admin-view .pick-card textarea,#admin-view #view-add-tip textarea{width:100%;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;resize:vertical}
 #admin-view #pick-status,#admin-view #pick-report-days{min-width:150px}
+#admin-view .vt-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+#admin-view .vt-h{font-size:13px;margin:18px 0 8px}
+@media (max-width:1000px){#admin-view .vt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Osadzenie w platformie: bez własnego paska bocznego, logowania i wylogowania panelu. */
 #admin-view .admin-shell{display:block}
 #admin-view main.main{padding:0;min-width:0}
