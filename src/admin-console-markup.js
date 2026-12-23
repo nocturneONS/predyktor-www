@@ -75,7 +75,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div id="ranking-review-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać kolejkę.</div></div>
       </section>
       <section class="view" id="view-football">
-        <div class="section-intro"><div><h2>Piłka: prognozy modelu</h2><p>Tryb próbny, widoczny tylko dla administratora. Model liczy szanse bez znajomości kursów; przy każdym rynku widać bardziej prawdopodobny typ i kurs Superbetu. Remisów nie typujemy. Wyróżnione są typy z pewnością od 60%. Sygnały są do obserwacji, ich zysk nie jest potwierdzony.</p></div><div class="news-admin-actions"><label class="fb-check"><input id="fb-signals" type="checkbox"> Tylko z sygnałem</label><button id="fb-refresh" class="button secondary" type="button">Odśwież</button></div></div>
+        <div class="section-intro"><div><h2>Piłka: prognozy modelu</h2><p>Tryb próbny, widoczny tylko dla administratora. Model liczy szanse bez znajomości kursów; przy każdym rynku widać bardziej prawdopodobny typ i najlepszy kurs z nazwą bukmachera. Remisów nie typujemy. Wyróżnione są typy z pewnością od 60%. Sygnały są do obserwacji, ich zysk nie jest potwierdzony.</p></div><div class="news-admin-actions"><label class="fb-check"><input id="fb-signals" type="checkbox"> Tylko z sygnałem</label><button id="fb-refresh" class="button secondary" type="button">Odśwież</button></div></div>
         <p id="fb-message" class="review-meta" role="status"></p>
         <div class="panel"><div id="fb-upcoming" class="table-wrap"></div></div>
         <h3 class="vt-h">Skuteczność z ostatnich 90 dni</h3>
