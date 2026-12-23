@@ -149,7 +149,7 @@
     };
   }
   async function load() {
-    // 22.12.2026 (01:23): typy tylko po zalogowaniu; gość widzi na Home newsy i Dropping odds.
+    // 22.12.2026 (01:23): typy tylko po zalogowaniu; gość widzi newsy i Dropping odds.
     if (!state.session) { state.tips = []; state.loaded = true; render(); home.loadedAt = 0; route(); return; }
     if (state.loading) return; state.loading = true;
     status(""); render();
@@ -331,7 +331,7 @@
       + '<b>' + esc(name) + '</b></div>';
     const minPct = ma?.min_pct ?? 5, top = uc?.top ?? 10, minUp = uc?.min_up ?? 3;
     return '<article class="panel signals-panel" aria-label="Sygnały"><div class="signals">'
-      // 23.12.2026: Massive = wszyscy bukmacherzy z tym zakładem obniżyli kurs. Kafelek Dropping odds na Home ma starą regułę (min. 3).
+      // 23.12.2026: Massive = wszyscy bukmacherzy z tym zakładem obniżyli kurs. Zakładka Dropping odds ma starą regułę (min. 3).
       + sig(!!ma?.active, DROP_ICON, "Massive", "Wszyscy bukmacherzy (" + (ma?.books ?? 0) + ") obniżyli kurs na to zdarzenie o co najmniej " + minPct + "%.", "Gdy wszyscy bukmacherzy obniżą kurs o co najmniej " + minPct + "%." + (ma?.dropped ? " Teraz: " + ma.dropped + " z " + ma.books + "." : ""))
       + sig(!!uc?.active, USERS_ICON, "Users choice", (uc?.top_voters_up ?? 0) + " osób z top " + top + " rankingu dało sowę.", "Gdy co najmniej " + minUp + " osoby z top " + top + " rankingu dadzą sowę.")
       // Whale alert: jeszcze nieaktywny (brak źródła danych do pokazywania użytkownikom).
@@ -499,64 +499,29 @@
     if (list && !list.hidden && !e.target.closest(".dd")) list.hidden = true;
   });
 
-  // ---------- Home: newsy, Trending, Dropping odds ----------
-  // Newsy: opublikowane informacje prasowe (własne streszczenie admina + link do źródła). Okładka jest
-  // rysowana lokalnie z typu wpisu i meczu — nie kopiujemy zdjęć wydawców (prawa autorskie).
+  // ---------- Home: newsy (23.12.2026): duży news, a mniejsze opływają go z prawej i na dole ----------
+  // Zdjęcia tylko własne; dawne streszczenia bez zdjęcia dostają okładkę rysowaną lokalnie.
   const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
-  const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", other: "#4b5563" };
-  const home = { news: null, drops: null, dropMeta: null, loadedAt: 0 };
+  const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
+  const home = { news: null, loadedAt: 0 };
   const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " min temu" : m < 1440 ? Math.round(m / 60) + " h temu" : new Date(t).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }); };
   function newsCover(n, big) {
-    if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630">' + (n.match_label ? '<span class="news-match">' + esc(n.match_label) + '</span>' : '') + '</div>';
-    const tone = NEWS_TONE[n.type] || NEWS_TONE.other;
-    return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + tone + '"><span class="news-type">' + esc(n.type_label || "Informacja") + '</span>'
-      + (n.match_label ? '<span class="news-match">' + esc(n.match_label) + '</span>' : '') + '<svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
+    if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
+    return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + (NEWS_TONE[n.type] || NEWS_TONE.other) + '"><span class="news-type">' + esc(n.type_label || "Informacja") + '</span><svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
   }
   function newsCard(n, big) {
-    // Wpis blogowy: tytuł i lead z linkiem do /news/<slug>; dawne streszczenia jak dotąd.
-    if (n.kind === "post") return '<article class="news-card' + (big ? " big" : "") + '"><a class="news-link" href="/news/' + esc(n.slug) + '">' + newsCover(n, big)
-      + '<div class="news-body"><h3 class="news-title">' + esc(n.title) + '</h3><p class="news-summary">' + esc(n.lead || n.summary || "") + '</p></div></a>'
-      + '<div class="news-meta news-meta-post"><span>' + esc(ago(n.reviewed_at || n.published_at)) + '</span>' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener nofollow">Źródło: ' + esc(n.source || "link") + '</a>' : '') + '</div></article>';
-    return '<article class="news-card' + (big ? " big" : "") + '">' + newsCover(n, big)
-      + '<div class="news-body"><p class="news-summary">' + esc(n.summary || n.title || "") + '</p>'
-      + '<div class="news-meta"><span>' + esc(ago(n.reviewed_at || n.published_at)) + '</span>' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">Źródło: ' + esc(n.source || "link") + '</a>' : '') + '</div></div></article>';
+    // Wpis prowadzi do /news/<slug>; dawne streszczenie (bez własnej strony) do źródła. Źródło wpisu jest na jego stronie.
+    const post = n.kind === "post", url = post ? "/news/" + n.slug : /^https:\/\//.test(n.url || "") ? n.url : "", when = n.reviewed_at || n.published_at, t = Date.parse(when || "");
+    const title = post ? n.title : n.summary || n.title, body = newsCover(n, big) + '<div class="news-body"><h2 class="news-title">' + esc(title || "") + '</h2>'
+      + (big ? (Number.isFinite(t) ? '<time class="news-date" datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "") + (post && n.lead ? '<p class="news-summary">' + esc(n.lead) + '</p>' : "") : "") + '</div>';
+    return '<article class="news-card' + (big ? " big" : "") + '">' + (url ? '<a class="news-link" href="' + esc(url) + '"' + (post ? "" : ' target="_blank" rel="noopener nofollow"') + '>' + body + '</a>' : '<div class="news-link">' + body + '</div>') + '</article>';
   }
   function drawNews() {
-    const hero = $("#news-hero"), rail = $("#news-rail"), wrap = $("#news-rail-wrap");
-    if (!hero) return;
-    const items = home.news;
-    if (items === null) return;
-    const wasLoading = !!hero.querySelector(".skel-wrap");
-    if (!items.length) { hero.innerHTML = '<div class="placeholder">Brak opublikowanych newsów. Gdy pojawi się kontuzja, wycofanie albo zmiana godziny meczu z oferty, zobaczysz ją tutaj.</div>'; wrap.hidden = true; return; }
-    hero.innerHTML = newsCard(items[0], true);
-    const rest = items.slice(1);
-    wrap.hidden = !rest.length;
-    rail.innerHTML = rest.map((n) => newsCard(n, false)).join("");
-    if (wasLoading) { appear(hero); appear(rail); }
-    railButtons();
-  }
-  function railButtons() {
-    const rail = $("#news-rail"); if (!rail) return;
-    const max = rail.scrollWidth - rail.clientWidth - 2;
-    $("#news-prev").disabled = rail.scrollLeft <= 2; $("#news-next").disabled = rail.scrollLeft >= max;
-  }
-  const railStep = (dir) => { const rail = $("#news-rail"); const card = rail?.querySelector(".news-card"); if (!card) return; rail.scrollBy({ left: dir * (card.getBoundingClientRect().width + 12), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
-  $("#news-prev")?.addEventListener("click", () => railStep(-1));
-  $("#news-next")?.addEventListener("click", () => railStep(1));
-  $("#news-rail")?.addEventListener("scroll", () => railButtons(), { passive: true });
-  $("#news-rail")?.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); railStep(-1); } if (e.key === "ArrowRight") { e.preventDefault(); railStep(1); } });
-  window.addEventListener("resize", () => railButtons());
-
-  // Ikona dyscypliny zamiast numeru pozycji w kafelkach (21.12.2026). Nowe dyscypliny dopisujemy tutaj.
-  const SPORT = { tennis: { name: "Tenis", icon: TENNIS } };
-  function drawTrending() {
-    const host = $("#home-trending"); if (!host) return;
-    const tile = host.closest(".tile"); if (tile) tile.hidden = !state.session;
-    if (!state.loaded) return;
-    const wasLoading = !!host.querySelector(".skel-row"); if (wasLoading) setTimeout(() => appear(host), 0);
-    const top = state.tips.filter((t) => t.up > 0 && notStarted(t)).sort((a, b) => b.up - a.up || Date.parse(a.start) - Date.parse(b.start)).slice(0, 6);
-    host.innerHTML = top.length ? top.map((t) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="sport-ic" title="' + esc(SPORT[t.discipline]?.name || "Tenis") + '">' + (SPORT[t.discipline]?.icon || TENNIS) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small class="tile-match"><span>' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<time>' + esc(fmt(t.start)) + '</time>' : '') + '</small></span><span class="tile-up">' + OWL_MINI + esc(t.up) + '</span></a></li>').join("")
-      : '<li class="tile-empty">' + (state.tips.length ? "Typy nie mają jeszcze sów. Daj sowę typom, które Ci się podobają." : "Brak typów. Tu pokażą się typy z największą liczbą sów.") + '</li>';
+    const grid = $("#news-grid"), items = home.news; if (!grid || items === null) return;
+    const wasLoading = !!grid.querySelector(".news-skel");
+    grid.classList.toggle("single", items.length < 2);
+    grid.innerHTML = items.length ? items.map((n, i) => newsCard(n, i === 0)).join("") : '<div class="placeholder">Brak newsów z ostatnich 14 dni. Nowe wpisy pojawią się tutaj.</div>';
+    if (wasLoading) appear(grid);
   }
   const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
   function dropLabel(e, d) {
@@ -566,17 +531,39 @@
     if (/TOTAL_SETS/.test(m.canonical_market_id || "")) return sel + " " + line + " seta";
     return sel;
   }
-  function drawDropping() {
-    const host = $("#home-dropping"); if (!host) return;
-    if (home.drops === null) return;
-    if (host.querySelector(".skel-row")) setTimeout(() => appear(host), 0);
-    const rows = home.drops.flatMap((e) => (e.drops || []).map((d) => ({ e, d, pct: Number(d.best_drop?.drop_pct || 0) }))).sort((a, b) => b.pct - a.pct).slice(0, 8);
-    host.innerHTML = rows.length ? rows.map(({ e, d, pct }) => { const b = d.best_drop || {}, p = String(b.provider || "").toLowerCase();
-      return '<li><div class="tile-row"><span class="tile-main"><b>' + esc(dropLabel(e, d)) + '</b><small>' + esc((e.home_player || "") + " – " + (e.away_player || "")) + (e.event_start ? " · " + esc(fmt(e.event_start)) : "") + '</small></span>'
-        + '<span class="drop-odds"><del>' + odd(b.opening_odds) + '</del>→<b>' + odd(b.current_odds) + '</b>' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + ' · ' + esc(d.bookmaker_count || 1) + ' bukm.">' : '') + '</span><span class="drop-pct">−' + pct.toFixed(1) + '%</span></div></li>'; }).join("")
-      : '<li class="tile-empty">Brak spadków kursów spełniających warunki (co najmniej 3 bukmacherów, spadek od 5%).</li>';
-    const note = $("#drop-note"); if (note) note.textContent = home.dropMeta?.limit != null && home.dropMeta?.total_count > home.dropMeta.limit ? "Free: " + home.dropMeta.limit + " z " + home.dropMeta.total_count : "";
+  // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; zakres (Free/VIP) przycina serwer ----------
+  const dp = { data: null, at: 0, loading: false, error: null };
+  const DO_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów", TENNIS_MATCH_SET_SCORE: "Dokładny wynik" };
+  async function loadDropping() {
+    const host = $("#do-list"); if (!host) return;
+    if (dp.data && Date.now() - dp.at < 120000) { drawDropping(); return; }
+    if (dp.loading) return; dp.loading = true;
+    if (!dp.data) host.innerHTML = loadingBox(SKEL.cards(4), "Ładowanie spadków kursów…");
+    try { dp.data = await request("/dropping-odds"); dp.at = Date.now(); dp.error = null; }
+    catch (e) { dp.error = e.message || "Błąd"; }
+    finally { dp.loading = false; }
+    drawDropping();
   }
+  function drawDropping() {
+    const host = $("#do-list"); if (!host) return;
+    if (dp.error && !dp.data) { host.innerHTML = '<div class="placeholder">Nie udało się pobrać spadków kursów. Spróbuj za chwilę.</div>'; return; }
+    const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d, books: Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [] })));
+    const bookSel = $("#do-book"), cur = bookSel.value, books = [...new Set(lists.flatMap((x) => x.books.map((b) => String(b.provider).toLowerCase())))].sort();
+    bookSel.innerHTML = '<option value="">Wszyscy</option>' + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
+    const market = $("#do-market").value, min = Number($("#do-min").value) || 5, book = bookSel.value;
+    const rows = lists.filter((x) => !market || x.d.market?.canonical_market_id === market)
+      .map((x) => ({ ...x, b: book ? x.books.find((b) => String(b.provider).toLowerCase() === book) : [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
+    rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
+    const note = $("#do-note"), more = dp.data?.limit != null && dp.data?.total_count > dp.data.limit; note.hidden = !more; note.textContent = more ? "W planie Free widzisz " + dp.data.limit + " z " + dp.data.total_count + " meczów." : "";
+    if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.") + "</div>"; return; }
+    host.innerHTML = rows.map(({ e, d, b }) => { const p = String(b.provider || "").toLowerCase(), n = Number(d.bookmaker_count) || 1;
+      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + TENNIS + "Tenis" + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + "</span>" : "") + '</span><span class="vb-type own">' + n + " bukmacherów</span></div>"
+        + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || d.market?.name || "") + "</small></h2>"
+        + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc([e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + "</span></div>"
+        + '<div class="card-foot"><div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(b.current_odds) + "</span></div>"
+        + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>"; }).join("");
+  }
+  ["do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
   // ---------- Value Bets: rozbieżności model–bukmacherzy i value rynkowe, dla zalogowanych (Free i VIP — cała lista) ----------
   const vb = { data: null, at: 0, loading: false, error: null };
   const VB_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów" };
@@ -660,13 +647,10 @@
   $("#vb-list")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="' + b.dataset.auth + '"]')?.click(); });
 
   async function renderHome() {
-    drawTrending(); drawNews(); drawDropping();
+    drawNews();
     if (Date.now() - home.loadedAt < 60000 && home.news !== null) return;
     home.loadedAt = Date.now();
-    request("/news?limit=12").then((d) => { home.news = d.items || []; }).catch(() => { home.news = []; }).finally(drawNews);
-    request("/dropping-odds")
-      .then((d) => { home.drops = Array.isArray(d.events) ? d.events : []; home.dropMeta = { limit: d.limit ?? null, total_count: d.total_count ?? null }; })
-      .catch(() => { home.drops = []; }).finally(drawDropping);
+    request("/news?limit=60").then((d) => { home.news = d.items || []; }).catch(() => { home.news ??= []; }).finally(drawNews);
   }
 
   // ---------- biblioteka strategii bukmacherskich ----------
@@ -816,7 +800,7 @@
     if (document.hidden || !state.loaded) return;
     const n = state.tips.filter((t) => !notStarted(t)).length;
     if (n === startedCount) return;
-    startedCount = n; render(); drawTrending();
+    startedCount = n; render();
   }, 60000);
 
   // ---------- szkielety ładowania i pojawianie się treści (22.12.2026) ----------
@@ -836,7 +820,7 @@
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const VIEW_EL = { home: "#home-view", typy: "#list-view", detail: "#detail-view", community: "#community-view", strategie: "#strategies-view", strategia: "#strategies-view",
-    promocje: "#promotions-view", promocja: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", vip: "#vip-view", settings: "#settings" };
+    promocje: "#promotions-view", promocja: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", dropping: "#dropping-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
     if (prev === name) { showViewNow(name, prev); return; }
@@ -856,6 +840,7 @@
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
     const postView = $("#post-view"); if (postView) postView.hidden = name !== "post";
     const valueView = $("#value-view"); if (valueView) valueView.hidden = name !== "value";
+    const droppingView = $("#dropping-view"); if (droppingView) droppingView.hidden = name !== "dropping";
     const vipView = $("#vip-view"); if (vipView) vipView.hidden = name !== "vip";
     const setView = $("#settings"); if (setView) setView.hidden = name !== "settings";
     if (prev === "settings" && name !== "settings") leaveSettings();
@@ -900,6 +885,7 @@
         }
         else if (location.hash === "#typy") showView("typy");
         else if (location.hash === "#value") { showView("value"); loadValue(); }
+        else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
         else if (location.hash === "#vip") { renderVip(); showView("vip"); }
         else if (/^#ustawienia(-(config|notifications|referrals))?$/.test(location.hash)) { const tab = location.hash.split("-")[1] || "profile"; showView("settings"); setSettingsTab(tab); }
         else { showView("home"); renderHome(); }

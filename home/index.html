@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261223-01"><link rel="stylesheet" href="../src/page-transition.css?v=20261222-01"><script src="../src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261223-02"><link rel="stylesheet" href="../src/page-transition.css?v=20261222-01"><script src="../src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <div class="topbar">
@@ -26,6 +26,7 @@
   <nav class="nav">
    <a href="#" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg>Home</a>
    <a href="#value" data-nav="value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-6 4 4 6-8"/><path d="M15 8h5v5"/></svg>Value Bets</a>
+   <a href="#dropping" data-nav="dropping"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l6 6 4-4 6 8"/><path d="M15 16h5v-5"/></svg>Dropping odds</a>
    <a href="#typy" data-nav="typy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>Typy</a>
    <a href="#strategie" data-nav="strategie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h17"/><path d="M7 15l4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg>Strategie</a>
    <hr class="nav-sep" aria-hidden="true">
@@ -59,21 +60,8 @@
 
  <main id="main" tabindex="-1">
   <section id="home-view" aria-label="Home">
-   <div class="home-grid">
-    <div class="home-news">
-     <div class="home-head"></div>
-     <div id="news-hero"><div class="skel-wrap" role="status" aria-label="Ładowanie newsów…"><div class="skel skel-hero"></div><span class="skel skel-line w60 h18"></span><span class="skel skel-line w80"></span></div></div>
-     <div class="news-rail-wrap" id="news-rail-wrap" hidden>
-      <button class="rail-btn" type="button" id="news-prev" aria-label="Poprzednie newsy"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <div class="news-rail" id="news-rail" tabindex="0" aria-label="Pozostałe newsy"></div>
-      <button class="rail-btn" type="button" id="news-next" aria-label="Następne newsy"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
-     </div>
-    </div>
-    <div class="home-side">
-     <section class="tile" aria-labelledby="trend-title"><header><h3 id="trend-title">Popularne</h3></header><ol class="tile-list" id="home-trending"><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li></ol></section>
-     <section class="tile" aria-labelledby="drop-title"><header><h3 id="drop-title">Dropping odds</h3><span class="tile-more" id="drop-note"></span></header><ol class="tile-list" id="home-dropping"><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li></ol></section>
-    </div>
-   </div>
+   <h1 class="sr-only">Newsy</h1>
+   <div class="news-grid" id="news-grid" aria-live="polite"><div class="news-skel big" role="status" aria-label="Ładowanie newsów…"><div class="skel skel-hero"></div><span class="skel skel-line w60 h18"></span><span class="skel skel-line w80"></span></div><div class="news-skel" aria-hidden="true"><div class="skel skel-thumb"></div><span class="skel skel-line w80"></span></div><div class="news-skel" aria-hidden="true"><div class="skel skel-thumb"></div><span class="skel skel-line w80"></span></div></div>
   </section>
   <section id="value-view" hidden aria-label="Value Bets">
    <div class="vb-filters" role="group" aria-label="Filtry">
@@ -93,6 +81,21 @@
     <p><b>Bukmacher a rynek (tenis).</b> Dla każdego meczu i rynku (zwycięzca, liczba gemów, liczba setów z tą samą linią) bierzemy kursy co najmniej 3 innych bukmacherów, usuwamy z nich marżę i liczymy medianę — to „uczciwy” kurs. Sygnał pojawia się, gdy kurs bukmachera jest wyższy o co najmniej 3% wartości oczekiwanej (EV = kurs × prawdopodobieństwo rynku − 1), w przedziale kursów 1,30–6,00, a kursy są nie starsze niż 6 godzin. Kursy odświeżamy co około 2 godziny.</p>
     <p><b>Spóźniony bukmacher</b> — jego kurs stoi, a reszta rynku już się przesunęła. <b>Własny ruch</b> — przewagę dał świeży ruch kursu samego bukmachera; takie sygnały częściej są szumem.</p>
     <p>EV jest liczone względem rynku i nie jest gwarancją wygranej. Kurs u bukmachera mógł się już zmienić — sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.</p>
+   </details>
+  </section>
+  <section id="dropping-view" hidden aria-label="Dropping odds">
+   <h1 class="sr-only">Dropping odds</h1>
+   <div class="vb-filters" role="group" aria-label="Filtry">
+    <label>Rynek<select id="do-market" class="select"><option value="">Wszystkie</option><option value="TENNIS_MATCH_WINNER">Zwycięzca meczu</option><option value="TENNIS_MATCH_TOTAL_GAMES">Liczba gemów</option><option value="TENNIS_MATCH_TOTAL_SETS">Liczba setów</option><option value="TENNIS_MATCH_SET_SCORE">Dokładny wynik</option></select></label>
+    <label>Min. spadek<select id="do-min" class="select"><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option><option value="20">20%</option></select></label>
+    <label>Bukmacher<select id="do-book" class="select"><option value="">Wszyscy</option></select></label>
+    <label>Sortuj<select id="do-sort" class="select"><option value="drop">Największy spadek</option><option value="time">Najbliższe mecze</option></select></label>
+   </div>
+   <p class="vb-limit" id="do-note" hidden></p>
+   <div id="do-list" class="grid vb-grid" aria-live="polite"></div>
+   <details class="vb-how"><summary>Jak to liczymy</summary>
+    <p>Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem, a po wybraniu bukmachera w filtrze jego własny spadek. Na razie śledzimy tenis. Kursy odświeżamy co około 2 godziny.</p>
+    <p>Spadek kursu nie jest gwarancją wygranej, a kurs mógł się już zmienić. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.</p>
    </details>
   </section>
   <section id="vip-view" hidden aria-label="VIP"></section>
@@ -268,6 +271,6 @@
 <script src="../src/alerts.js?v=20261221-01"></script>
 <script src="../src/strategies-library.js?v=20261222-20"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
- <script src="../src/platform-v3.js?v=20261223-03"></script>
-<script src="../src/admin-console.js?v=20261223-26"></script>
+ <script src="../src/platform-v3.js?v=20261223-04"></script>
+<script src="../src/admin-console.js?v=20261223-27"></script>
 </body></html>

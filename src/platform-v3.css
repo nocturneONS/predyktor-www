@@ -327,10 +327,6 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .up-guest .theme-mini{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px}
 .up-guest .theme-mini svg{width:16px;height:16px}
 /* ---------- Home ---------- */
-.home-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:20px;align-items:start}
-.home-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
-.home-head h2{margin:0;font-size:22px;letter-spacing:-.01em}
-.home-sub{color:var(--muted);font-size:13px}
 .news-card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
 .news-cover{--tone:#4b5563;position:relative;height:120px;background:linear-gradient(135deg,var(--tone),color-mix(in srgb,var(--tone) 55%,#0b0e12));color:#fff;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
 .news-cover.big{height:clamp(200px,26vw,300px);padding:18px 20px}
@@ -345,13 +341,6 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .news-card.big .news-summary{font-size:16px;-webkit-line-clamp:5}
 .news-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .news-meta a{color:var(--muted)}
-.news-rail-wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:14px}
-.news-rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 24px)/3);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}
-.news-rail::-webkit-scrollbar{display:none}
-.news-rail>.news-card{scroll-snap-align:start}
-.rail-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
-.rail-btn:disabled{opacity:.35;cursor:default}
-.home-side{display:grid;gap:16px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
 .tile header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line2)}
 .tile h3{margin:0;font-size:16px}
@@ -372,8 +361,8 @@ a.tile-row:hover{background:var(--hover)}
 .drop-odds .logo{width:20px;height:20px;border-radius:5px;margin-left:4px}
 .drop-pct{color:var(--down);background:var(--down-bg);border-radius:999px;padding:3px 8px;font-weight:700;font-size:12px;flex:none;min-width:58px;text-align:center}
 .tile-empty{padding:14px 16px;color:var(--muted);font-size:13px}
-@media(max-width:1100px){.home-grid{grid-template-columns:minmax(0,1fr)}.news-rail{grid-auto-columns:calc((100% - 12px)/2)}}
-@media(max-width:600px){.news-rail{grid-auto-columns:82%}.rail-btn{display:none}.news-rail-wrap{grid-template-columns:minmax(0,1fr)}}
+
+
 /* ---------- Alerty Telegram w okienku ---------- */
 .dialog-wide{width:min(680px,100%)}
 #alerts-view{padding:14px 18px 18px;display:grid;gap:12px}
@@ -1165,7 +1154,6 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .side .side-brand{justify-content:center;padding:2px 0 6px}
 @media (max-width:860px){.side{view-transition-name:none}}
 /* 22.12.2026: Home — kafelki równo u góry, zdjęcie wpisu wypełnia całą górę karty, czytelniejsza hierarchia */
-.home-head:empty{display:none}
 .news-cover.news-photo,.news-cover.news-photo.big{padding:0;height:auto;aspect-ratio:1200/630;background:var(--line2)}
 .news-cover.news-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .news-card .news-link{display:flex;flex-direction:column;color:inherit;text-decoration:none;flex:1}
@@ -1200,3 +1188,18 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .theme-mini-switch[aria-checked=true] .sw::after{left:16px;background:#0b0e12}
 .theme-mini-switch[aria-checked=false] .ic-sun,.theme-mini-switch[aria-checked=true] .ic-moon{color:var(--text)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Home: newsy (23.12.2026). Duży news zajmuje 2 kolumny i 2 rzędy, mniejsze opływają go z prawej i na dole. */
+.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.news-grid>.big{grid-column:span 2;grid-row:span 2}.news-grid.single>.big{grid-row:auto}
+.news-grid>.placeholder{grid-column:1/-1}
+.news-card .news-title{font-size:15px;line-height:1.3;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news-card.big .news-title{display:block}
+.news-card:not(.big) .news-cover:not(.news-photo){height:auto;aspect-ratio:1200/630}
+.news-date{font-size:13px;color:var(--muted)}
+.news-card.big .news-body{padding:18px 22px 20px}
+.news-link:focus-visible{outline:2px solid var(--text);outline-offset:-2px;border-radius:16px}
+.news-skel{display:grid;gap:10px;align-content:start}.skel-thumb{aspect-ratio:1200/630;border-radius:16px}
+.vb-evbig.drop:not(.minus){color:var(--down)}.vb-limit{margin:0 0 12px;font-size:13px;color:var(--muted)}
+@media(max-width:900px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.news-grid>.big{grid-row:auto}}
+@media(max-width:480px){.news-card:not(.big) .news-body{padding:10px 12px 12px}.news-card:not(.big) .news-title{font-size:14px;-webkit-line-clamp:4}}
