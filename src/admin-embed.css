@@ -201,3 +201,14 @@
 #admin-view .admin-tabs a:hover{color:var(--text)}
 #admin-view .admin-tabs a[aria-current=page]{background:var(--pill-on);color:var(--pill-on-text)}
 #admin-view .admin-tabs .count{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--hover);color:var(--text)}
+/* Piłka (tryb próbny) */
+#admin-view #fb-upcoming .table,#admin-view #fb-settled .table{min-width:820px}
+#admin-view .fb-strong b{color:var(--accent)}
+#admin-view .fb-signal{display:block}
+#admin-view .fb-signal+.fb-signal{margin-top:6px}
+#admin-view .fb-check{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-size:12px;min-height:40px;white-space:nowrap}
+#admin-view .fb-check input{width:16px;height:16px;min-height:0;margin:0;flex:none}
+#admin-view #view-football .news-admin-actions{flex:none;align-items:center}
+#admin-view #view-football .section-intro>div:first-child{flex:0 1 auto}
+#admin-view .fb-won{color:var(--up)}
+#admin-view .fb-lost{color:var(--down)}
