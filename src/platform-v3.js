@@ -23,6 +23,10 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const PREF_KEY = "owltips-ui-preferences";
+  // Strefa: "auto" = strefa urządzenia; pozostałe to nazwy IANA. zone() zwraca nazwę do formatowania dat.
+  const validZone = (z) => { if (z === "auto") return true; if (typeof z !== "string" || !z) return false; try { new Intl.DateTimeFormat("pl-PL", { timeZone: z }); return true; } catch { return false; } };
+  const deviceZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Warsaw"; } catch { return "Europe/Warsaw"; } };
+  const zone = () => preferences.timeZone === "auto" ? deviceZone() : preferences.timeZone;
   const preferences = (() => {
     const defaults = { language: "pl", oddsFormat: "dec", timeZone: "Europe/Warsaw" };
     try {
@@ -30,7 +34,7 @@
       return {
         language: "pl",
         oddsFormat: ["dec", "frac", "american"].includes(saved.oddsFormat) ? saved.oddsFormat : defaults.oddsFormat,
-        timeZone: ["Europe/Warsaw", "Europe/Paris", "UTC"].includes(saved.timeZone) ? saved.timeZone : defaults.timeZone,
+        timeZone: validZone(saved.timeZone) ? saved.timeZone : defaults.timeZone,
       };
     } catch { return defaults; }
   })();
@@ -40,19 +44,16 @@
     if (patch && window.PredyktorAuth) window.PredyktorAuth.getSession?.().then((s) => s && fetch(USER_API + "/settings", { method: "PATCH", cache: "no-store",
       headers: { accept: "application/json", "content-type": "application/json", authorization: "Bearer " + s.access_token }, body: JSON.stringify(patch) })).catch(() => {});
   };
-  const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: preferences.timeZone, weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
-  const fmtFull = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: preferences.timeZone, weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
-  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
+  const fmtFull = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
+  // Ułamki, jakich używają bukmacherzy; najbliższy, gdy różni się najwyżej o 0,5% kursu. Inaczej najprostszy ułamek o tej dokładności.
+  const FRACTIONS = "1/100 1/50 1/33 1/25 1/20 1/16 1/14 1/12 1/11 1/10 1/9 1/8 2/15 1/7 2/13 1/6 2/11 1/5 2/9 1/4 2/7 3/10 1/3 4/11 2/5 4/9 1/2 8/15 4/7 8/13 4/6 8/11 10/13 4/5 5/6 17/20 9/10 10/11 1/1 21/20 11/10 6/5 5/4 11/8 7/5 6/4 8/5 13/8 7/4 9/5 15/8 2/1 21/10 11/5 9/4 12/5 5/2 13/5 11/4 14/5 3/1 10/3 7/2 4/1 9/2 5/1 11/2 6/1 13/2 7/1 15/2 8/1 17/2 9/1 10/1 11/1 12/1 14/1 16/1 18/1 20/1 22/1 25/1 28/1 33/1 40/1 50/1 66/1 80/1 100/1"
+    .split(" ").map((f) => { const [a, b] = f.split("/").map(Number); return [f, a / b]; });
   const fractionalOdds = (n) => {
-    const target = n - 1;
-    let bestN = 1, bestD = 1, bestError = Infinity;
-    for (let d = 1; d <= 100; d++) {
-      const numerator = Math.max(1, Math.round(target * d));
-      const error = Math.abs(target - numerator / d);
-      if (error < bestError) { bestN = numerator; bestD = d; bestError = error; }
-    }
-    const divisor = gcd(bestN, bestD) || 1;
-    return (bestN / divisor) + "/" + (bestD / divisor);
+    const target = n - 1, limit = n * 0.005, near = FRACTIONS.reduce((p, q) => Math.abs(q[1] - target) < Math.abs(p[1] - target) ? q : p);
+    if (Math.abs(near[1] - target) <= limit) return near[0];
+    for (let d = 1; d <= 100; d++) { const a = Math.max(1, Math.round(target * d)); if (Math.abs(target - a / d) <= limit) return a + "/" + d; }
+    return Math.round(target * 100) + "/100";
   };
   const odd = (v) => {
     const n = Number(v);
@@ -467,8 +468,8 @@
     const x = (t) => L + (W - L - R) * (t - t0) / Math.max(1, t1 - t0), y = (v) => T + (H - T - B) * (1 - v);
     let g = "";
     for (const v of [0, .2, .4, .6, .8, 1]) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line2)"/><text x="' + (W - R + 6) + '" y="' + (y(v) + 4) + '">' + Math.round(v * 100) + '%</text>';
-    // Oś X: same pełne godziny (czas polski), np. 18 19 20 21; krok rośnie przy dłuższym zakresie.
-    const hf = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", hour: "numeric", hourCycle: "h23" });
+    // Oś X: same pełne godziny (w wybranej strefie), np. 18 19 20 21; krok rośnie przy dłuższym zakresie.
+    const hf = new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), hour: "numeric", hourCycle: "h23" });
     const span = (t1 - t0) / 3600e3, maxTicks = Math.max(2, Math.floor((W - L - R) / 44));
     const step = [1, 2, 3, 4, 6, 12, 24].find((h) => span / h <= maxTicks) || 24;
     for (let h = Math.ceil(t0 / 3600e3) * 3600e3; h <= t1; h += 3600e3) {
@@ -1026,19 +1027,35 @@
     if (image) { image.hidden = !safeUrl; if (safeUrl) image.src = safeUrl; else image.removeAttribute("src"); }
     if (initial) initial.hidden = !!safeUrl;
   }
+  // Lista stref: najpierw automatyczna i częste, potem wszystkie według kontynentów, z aktualnym przesunięciem.
+  const ZONE_NAMES = { "Europe/Warsaw": "Warszawa", "Europe/London": "Londyn", "Europe/Berlin": "Berlin", "Europe/Paris": "Paryż", "Europe/Dublin": "Dublin", "Europe/Oslo": "Oslo", "Europe/Kyiv": "Kijów", "America/New_York": "Nowy Jork", "America/Chicago": "Chicago", "America/Los_Angeles": "Los Angeles", "UTC": "UTC" };
+  const ZONE_GROUPS = { Europe: "Europa", America: "Ameryka", Asia: "Azja", Africa: "Afryka", Australia: "Australia", Pacific: "Pacyfik", Atlantic: "Atlantyk", Indian: "Ocean Indyjski", Antarctica: "Antarktyda", Arctic: "Arktyka" };
+  const zoneOffset = (z) => { try { return new Intl.DateTimeFormat("en", { timeZone: z, timeZoneName: "shortOffset" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName").value.replace("GMT", "UTC").replace("-", "−"); } catch { return ""; } };
+  const zoneLabel = (z) => (ZONE_NAMES[z] || z.split("/").slice(1).join(", ").replace(/_/g, " ") || z) + (z === "UTC" ? "" : " (" + (zoneOffset(z) || "UTC") + ")");
+  function fillZones() {
+    const sel = $("#up-tz"); if (!sel || sel.dataset.filled) return; sel.dataset.filled = "1";
+    let all = []; try { all = Intl.supportedValuesOf("timeZone"); } catch { /* starsza przeglądarka: same częste strefy */ }
+    const opt = (z, t) => '<option value="' + esc(z) + '">' + esc(t) + "</option>", common = Object.keys(ZONE_NAMES).filter(validZone);
+    const rest = all.filter((z) => !common.includes(z) && ZONE_GROUPS[z.split("/")[0]]);
+    if (preferences.timeZone !== "auto" && !common.includes(preferences.timeZone) && !rest.includes(preferences.timeZone)) common.push(preferences.timeZone);
+    sel.innerHTML = opt("auto", "Automatycznie: " + zoneLabel(deviceZone())) + '<optgroup label="Najczęściej wybierane">' + common.map((z) => opt(z, zoneLabel(z))).join("") + "</optgroup>"
+      + Object.entries(ZONE_GROUPS).map(([k, t]) => { const x = rest.filter((z) => z.startsWith(k + "/")); return x.length ? '<optgroup label="' + t + '">' + x.map((z) => opt(z, zoneLabel(z))).join("") + "</optgroup>" : ""; }).join("");
+  }
   function renderSettingsPreferences() {
     if ($("#up-lang")) $("#up-lang").value = preferences.language;
     if ($("#up-odds")) $("#up-odds").value = preferences.oddsFormat;
-    if ($("#up-tz")) $("#up-tz").value = preferences.timeZone;
+    fillZones(); if ($("#up-tz")) $("#up-tz").value = preferences.timeZone;
+    if ($("#up-tz-now")) $("#up-tz-now").textContent = "Godziny meczów i daty. Teraz jest tam " + new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), hour: "2-digit", minute: "2-digit" }).format(new Date()) + ".";
+    if ($("#up-odds-now")) $("#up-odds-now").textContent = "Przykład: " + [1.5, 1.91, 2.75].map(odd).join(", ") + ". Zapis nie zmienia wartości kursu.";
   }
   $("#up-lang")?.addEventListener("change", (e) => { preferences.language = e.target.value === "pl" ? "pl" : "pl"; savePreferences(); });
   $("#up-odds")?.addEventListener("change", (e) => {
     preferences.oddsFormat = ["dec", "frac", "american"].includes(e.target.value) ? e.target.value : "dec";
-    savePreferences({ odds_format: preferences.oddsFormat }); render(); route();
+    savePreferences({ odds_format: preferences.oddsFormat }); renderSettingsPreferences(); render(); route();
   });
   $("#up-tz")?.addEventListener("change", (e) => {
-    preferences.timeZone = ["Europe/Warsaw", "Europe/Paris", "UTC"].includes(e.target.value) ? e.target.value : "Europe/Warsaw";
-    savePreferences({ timezone: preferences.timeZone }); render(); route();
+    preferences.timeZone = validZone(e.target.value) ? e.target.value : "Europe/Warsaw";
+    savePreferences({ timezone: preferences.timeZone }); renderSettingsPreferences(); render(); route();
   });
   renderSettingsPreferences();
   // Ustawienia z konta nadpisują lokalne po zalogowaniu (na każdym urządzeniu te same).
@@ -1052,7 +1069,7 @@
     }
     let changed = false;
     if (["dec", "frac", "american"].includes(st.odds_format) && st.odds_format !== preferences.oddsFormat) { preferences.oddsFormat = st.odds_format; changed = true; }
-    if (["Europe/Warsaw", "Europe/Paris", "UTC"].includes(st.timezone) && st.timezone !== preferences.timeZone) { preferences.timeZone = st.timezone; changed = true; }
+    if (validZone(st.timezone) && st.timezone !== preferences.timeZone) { preferences.timeZone = st.timezone; changed = true; }
     if (st.theme === "dark" || st.theme === "light") { applyTheme(st.theme === "dark"); try { localStorage.setItem("owltips-theme", st.theme); } catch {} }
     try { localStorage.setItem(PREF_KEY, JSON.stringify(preferences)); } catch {}
     renderSettingsPreferences();
@@ -1253,7 +1270,7 @@
       // Admin i Moderator klikają nick innej osoby (menu: Zablokuj, u admina także Moderator); × usuwa wiadomość.
       const canAct = (chat.admin || chat.mod) && !mine && m.badge !== "admin" && (chat.admin || m.badge !== "mod");
       const canDel = (chat.admin || chat.mod) && (chat.admin || m.badge !== "admin");
-      const time = new Date(m.ts).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: preferences.timeZone });
+      const time = new Date(m.ts).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: zone() });
       return '<div class="msg' + (mine ? " mine" : "") + '"><span class="ava" style="background:' + color + '">' + esc(Array.from(m.nick)[0].toUpperCase()) + '</span><div class="msg-body">'
         + (canAct ? '<button type="button" class="nick-btn ' + nickCls + '" data-nick-menu="' + Number(m.id) + '" data-nick="' + esc(m.nick) + '" data-badge="' + esc(m.badge || "") + '" aria-haspopup="menu">' + esc(m.nick) + '</button>' : '<b class="' + nickCls + '">' + esc(m.nick) + '</b>')
         + '<time>' + esc(time) + '</time>'
@@ -1348,7 +1365,7 @@
     if (!chat.ws || chat.ws.readyState !== 1) { chatNote("Brak połączenia z czatem — ponawiam…", true); chatConnect(); return; }
     chat.ws.send(JSON.stringify({ type: "msg", text })); input.value = ""; $("#chat-count").textContent = "0/100"; chatNote("");
   });
-  function banTime(iso) { return new Date(iso).toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: preferences.timeZone }); }
+  function banTime(iso) { return new Date(iso).toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: zone() }); }
   // Ban dotyczy tylko pisania: czytanie zostaje, pole wiadomości jest zablokowane do końca bana.
   function chatBanned(until) {
     const active = until && Date.parse(until) > Date.now();

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261223-14"><link rel="stylesheet" href="../src/page-transition.css?v=20261222-01"><script src="../src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261223-15"><link rel="stylesheet" href="../src/page-transition.css?v=20261222-01"><script src="../src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <div class="topbar">
@@ -183,8 +183,8 @@
   <section class="settings-panel" id="settings-panel-config" role="tabpanel" aria-labelledby="settings-tab-config" hidden>
    <div class="settings-section-head"><h3>Konfiguracja</h3><p>Dostosuj sposób prezentowania danych. Motyw jasny/ciemny przełączysz na dole lewego menu.</p></div>
    <label class="settings-pref-row"><span><b>Język</b><small>Język interfejsu.</small></span><select id="up-lang"><option value="pl" selected>Polski</option><option value="en" disabled>English — wkrótce</option></select></label>
-   <label class="settings-pref-row"><span><b>Format kursów</b><small>Sposób wyświetlania kursów bukmacherskich.</small></span><select id="up-odds"><option value="dec">Dziesiętny (1.66)</option><option value="frac">Ułamkowy (4/6)</option><option value="american">Amerykański (+150 / −150)</option></select></label>
-   <label class="settings-pref-row"><span><b>Strefa czasowa</b><small>Godziny rozpoczęcia meczów i daty.</small></span><select id="up-tz"><option value="Europe/Warsaw">Europa/Warszawa</option><option value="Europe/Paris">Europa/Paryż</option><option value="UTC">UTC</option></select></label>
+   <label class="settings-pref-row"><span><b>Format kursów</b><small id="up-odds-now">Sposób wyświetlania kursów bukmacherskich.</small></span><select id="up-odds"><option value="dec">Dziesiętny (1.91)</option><option value="frac">Ułamkowy (10/11)</option><option value="american">Amerykański (−110)</option></select></label>
+   <label class="settings-pref-row"><span><b>Strefa czasowa</b><small id="up-tz-now">Godziny rozpoczęcia meczów i daty.</small></span><select id="up-tz"><option value="Europe/Warsaw">Warszawa</option></select></label>
    <p class="settings-local-note">Preferencje zapisują się na Twoim koncie — są takie same na każdym urządzeniu po zalogowaniu.</p>
   </section>
   <section class="settings-panel" id="settings-panel-referrals" role="tabpanel" aria-labelledby="settings-tab-referrals" hidden>
@@ -274,6 +274,6 @@
 <script src="../src/strategies-library.js?v=20261223-10"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
  <script src="../src/owl-eyes.js?v=20261223-02"></script>
- <script src="../src/platform-v3.js?v=20261223-09"></script>
+ <script src="../src/platform-v3.js?v=20261223-10"></script>
 <script src="../src/admin-console.js?v=20261223-28"></script>
 </body></html>
