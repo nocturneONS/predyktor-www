@@ -134,18 +134,18 @@
     catch (e) { $("add-tip-event").innerHTML = '<option value="">Nie udało się pobrać meczów</option>'; say("add-tip-message", e.message, true); }
   }
   function drawSportMarkets() {
-    const chosen = $("add-tip-event").value, m = sportMatches[Number(chosen)], host = $("add-tip-markets"), manual = sport() === "cs2";
+    const chosen = $("add-tip-event").value, m = sportMatches[Number(chosen)], host = $("add-tip-markets");
     addEvent = null; addMarkets = []; $("add-tip-submit").disabled = true; host.innerHTML = "";
     if (chosen === "" || !m) return;
     addEvent = m; addMarkets = m.markets;
     host.innerHTML = addMarkets.map((k, mi) => '<div class="panel add-tip-market"><div class="panel-head"><div><h3>' + esc(k.name) + "</h3></div></div>"
       + k.selections.map((s, si) => '<div class="result-candidate"><label class="add-tip-choice"><input type="checkbox" class="add-tip-pick" data-m="' + mi + '" data-s="' + si + '"><span class="result-candidate-main"><b>' + esc(s.label) + (s.best ? " · najlepszy kurs " + odds(s.best.odds) + " (" + esc(BOOKS[s.best.provider] || s.best.provider) + ")" : "") + "</b><small>"
         + s.books.map((b) => esc(BOOKS[b.provider] || b.provider) + " " + odds(b.current)).join(" · ") + "</small></span></label>"
-        + (manual ? '<span class="add-tip-odds"><input type="text" inputmode="decimal" class="add-tip-price" placeholder="Kurs" aria-label="Kurs: ' + esc(s.label) + '"><select class="select add-tip-book" aria-label="Bukmacher: ' + esc(s.label) + '">' + Object.entries(BOOKS).map(([v, n]) => '<option value="' + v + '">' + n + "</option>").join("") + "</select></span>" : "") + "</div>").join("") + "</div>").join("");
+        + (!s.best ? '<span class="add-tip-odds"><input type="text" inputmode="decimal" class="add-tip-price" placeholder="Kurs" aria-label="Kurs: ' + esc(s.label) + '"><select class="select add-tip-book" aria-label="Bukmacher: ' + esc(s.label) + '">' + Object.entries(BOOKS).map(([v, n]) => '<option value="' + v + '">' + n + "</option>").join("") + "</select></span>" : "") + "</div>").join("") + "</div>").join("");
   }
   async function submitSportTip(box, k, s, tier, publish, analysis) {
     const body = { sport: sport(), match_key: addEvent.match_key, market_key: k.market_key, selection_key: s.selection_key, line_value: s.line, access_tier: tier, analysis_text: analysis || null, publish };
-    if (body.sport === "cs2") {
+    if (!s.best) { // kursu nie ma w bazie (CS2)
       const row = box.closest(".result-candidate"), price = Number(row.querySelector(".add-tip-price").value.trim().replace(",", "."));
       if (!(price > 1)) throw Error("wpisz kurs większy niż 1");
       body.odds = price; body.odds_source = row.querySelector(".add-tip-book").value;
