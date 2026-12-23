@@ -128,6 +128,8 @@
     if (/TOTAL_SETS/.test(m) && line) return (sel === "over" ? "Powyżej " : "Poniżej ") + line + " seta";
     return t.selection_label || t.publication_snapshot?.selection_label || t.selection_key || "Typ";
   }
+  // 23.12.2026: typ znika z listy i z „Popularnych”, gdy mecz się zaczyna (historia rozliczeń zostaje w Społeczności).
+  const notStarted = (t) => { const ms = Date.parse(t.start); return !Number.isFinite(ms) || ms > Date.now(); };
   function normalize(t) {
     const snap = t.publication_snapshot && typeof t.publication_snapshot === "object" ? t.publication_snapshot : {};
     const mo = t.market_odds || null;
@@ -192,7 +194,7 @@
   function render() {
     const grid = $("#grid"); if (!grid) return;
     const q = norm(state.q.trim());
-    const rows = state.tips.filter((t) => (state.disc === "all" || t.discipline === state.disc)
+    const rows = state.tips.filter((t) => notStarted(t) && (state.disc === "all" || t.discipline === state.disc)
       && (!state.trending || t.up > TRENDING_MIN)
       && (!q || matchesQuery(t, q)));
     const soon = DISC.find((d) => d.id === state.disc)?.soon;
@@ -551,7 +553,7 @@
     const tile = host.closest(".tile"); if (tile) tile.hidden = !state.session;
     if (!state.loaded) return;
     const wasLoading = !!host.querySelector(".skel-row"); if (wasLoading) setTimeout(() => appear(host), 0);
-    const top = state.tips.filter((t) => t.up > 0).sort((a, b) => b.up - a.up || Date.parse(a.start) - Date.parse(b.start)).slice(0, 6);
+    const top = state.tips.filter((t) => t.up > 0 && notStarted(t)).sort((a, b) => b.up - a.up || Date.parse(a.start) - Date.parse(b.start)).slice(0, 6);
     host.innerHTML = top.length ? top.map((t) => '<li><a class="tile-row" href="#typ-' + esc(t.id) + '"><span class="sport-ic" title="' + esc(SPORT[t.discipline]?.name || "Tenis") + '">' + (SPORT[t.discipline]?.icon || TENNIS) + '</span><span class="tile-main"><b>' + esc(t.title) + '</b><small class="tile-match"><span>' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<time>' + esc(fmt(t.start)) + '</time>' : '') + '</small></span><span class="tile-up">' + OWL_MINI + esc(t.up) + '</span></a></li>').join("")
       : '<li class="tile-empty">' + (state.tips.length ? "Typy nie mają jeszcze sów. Daj sowę typom, które Ci się podobają." : "Brak typów. Tu pokażą się typy z największą liczbą sów.") + '</li>';
   }
@@ -781,6 +783,15 @@
     if (a) { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="' + a.dataset.auth + '"]')?.click(); return; }
     if (e.target.closest("[data-vip-ref]")) openSettings("referrals");
   });
+
+  // Co minutę: typy meczów, które właśnie się zaczęły, znikają bez odświeżania strony.
+  let startedCount = -1;
+  setInterval(() => {
+    if (document.hidden || !state.loaded) return;
+    const n = state.tips.filter((t) => !notStarted(t)).length;
+    if (n === startedCount) return;
+    startedCount = n; render(); drawTrending();
+  }, 60000);
 
   // ---------- szkielety ładowania i pojawianie się treści (22.12.2026) ----------
   const SKEL = {
