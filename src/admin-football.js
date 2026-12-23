@@ -10,6 +10,8 @@
   const when = (t) => new Date(t).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const LEAGUE = { E0: "Anglia · Premier League", E1: "Anglia · Championship", SC0: "Szkocja · Premiership", D1: "Niemcy · Bundesliga", I1: "Włochy · Serie A", SP1: "Hiszpania · LaLiga", F1: "Francja · Ligue 1", N1: "Holandia · Eredivisie", B1: "Belgia · Pro League", P1: "Portugalia · Primeira Liga", T1: "Turcja · Süper Lig", G1: "Grecja · Super League" };
   const TYPE = { market_against_model: "Kursy przeciw modelowi", odds_drop: "Spadek kursu" };
+  const BOOK = { superbet: "Superbet", sts: "STS", efortuna: "Fortuna", lvbet: "LVBet", betfan: "BETFAN", betclic: "Betclic" };
+  const book = (id) => id ? " " + (BOOK[id] || id) : "";
   const MARKET = { "1x2": "Zwycięzca", goals: "Gole 2,5", btts: "Obie strzelą" };
   const pickName = (pick, m) => ({ home: m.home, away: m.away, over25: "powyżej 2,5", under25: "poniżej 2,5", btts_yes: "obie strzelą", btts_no: "nie obie strzelą" }[pick] || pick);
   const prob = (m, k) => Number(m["p_" + k]);
@@ -19,15 +21,15 @@
     const r = await fetch(API + path, { cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + s.access_token } });
     const d = await r.json().catch(() => ({})); if (!r.ok) throw Error(d?.error?.message || "Błąd API (" + r.status + ")"); return d;
   }
-  const match = (m) => '<strong>' + esc(m.home) + ' – ' + esc(m.away) + '</strong><br><small class="review-meta">' + esc(LEAGUE[m.league] || m.league) + '</small>';
+  const match = (m) => '<strong>' + esc(m.home) + ' – ' + esc(m.away) + '</strong><br><small class="review-meta">' + esc(LEAGUE[m.league] || m.league) + (m.providers?.length > 1 ? " · bukmacherzy: " + m.providers.length : "") + '</small>';
   function cell(m, a, b) {
     const k = best(m, a, b), o = m.odds?.[k];
-    return '<td' + (prob(m, k) >= 0.6 ? ' class="fb-strong"' : "") + '>' + esc(pickName(k, m)) + ' <b>' + p0(prob(m, k)) + '</b><br><small class="review-meta">kurs ' + (o && o.active ? odd(o.price) : "—") + '</small></td>';
+    return '<td' + (prob(m, k) >= 0.6 ? ' class="fb-strong"' : "") + '>' + esc(pickName(k, m)) + ' <b>' + p0(prob(m, k)) + '</b><br><small class="review-meta">kurs ' + (o && o.active ? odd(o.price) + esc(book(o.provider)) : "—") + '</small></td>';
   }
   function signal(s, m) {
     const d = s.detail || {};
     const why = s.type === "odds_drop" ? odd(d.from) + " → " + odd(d.to) : "model " + p0(d.model) + ", kursy " + p0(d.market);
-    return '<span class="fb-signal">' + esc(TYPE[s.type] || s.type) + ': <b>' + esc(pickName(s.pick, m)) + '</b> @ ' + odd(s.price) + '<small class="review-meta"> (' + esc(why) + ')</small></span>';
+    return '<span class="fb-signal">' + esc(TYPE[s.type] || s.type) + ': <b>' + esc(pickName(s.pick, m)) + '</b> @ ' + odd(s.price) + esc(book(s.provider)) + '<small class="review-meta"> (' + esc(why) + ')</small></span>';
   }
   const table = (head, rows) => '<table class="table"><thead><tr>' + head.map((h) => "<th>" + h + "</th>").join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody></table>";
   function render(d) {
