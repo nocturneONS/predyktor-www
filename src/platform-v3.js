@@ -522,6 +522,11 @@
   const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
   function dropLabel(e, d) {
     const m = d.market || {}, line = fmtLine(m.canonical_line);
+    if (e.sport === "nba" || e.sport === "nhl") {
+      const side = /^(hcp_)?home/.test(d.selection) ? e.home_player : /^(hcp_)?away/.test(d.selection) ? e.away_player : null, v = Number(m.canonical_line);
+      if (side) return /^hcp_/.test(d.selection) ? side + " " + (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : side;
+      return (/^over/.test(d.selection) ? "Powyżej " : "Poniżej ") + line + (e.sport === "nba" ? " punktu" : " gola");
+    }
     if (footballDrop(e)) return d.selection === "home" ? e.home_player : d.selection === "away" ? e.away_player : VB_PICK[d.selection] || String(d.selection || "");
     const sel = SEL[d.selection] ? SEL[d.selection](e) : String(d.selection || "");
     if (/TOTAL_GAMES/.test(m.canonical_market_id || "")) return sel + " " + line + " gema";
@@ -530,8 +535,9 @@
   }
   // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; zakres (Free/VIP) przycina serwer ----------
   const dp = { data: null, at: 0, loading: false, error: null };
-  const DO_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów", TENNIS_MATCH_SET_SCORE: "Dokładny wynik", FOOTBALL_WINNER: "Zwycięzca meczu", FOOTBALL_GOALS: "Liczba goli", FOOTBALL_BTTS: "Obie drużyny strzelą" };
-  const footballDrop = (e) => e.sport === "football";
+  const DO_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów", TENNIS_MATCH_SET_SCORE: "Dokładny wynik", FOOTBALL_WINNER: "Zwycięzca meczu", FOOTBALL_GOALS: "Liczba goli", FOOTBALL_BTTS: "Obie drużyny strzelą", NBA_WINNER: "Zwycięzca meczu", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Liczba punktów", NHL_WINNER: "Zwycięzca meczu", NHL_REGULATION: "Wynik po 60 minutach", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Liczba goli", NHL_TOTAL60: "Liczba goli po 60 minutach" };
+  const footballDrop = (e) => e.sport === "football", dropSport = (e) => e.sport || "tennis";
+  const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL" };
   async function loadDropping() {
     const host = $("#do-list"); if (!host) return;
     if (dp.data && Date.now() - dp.at < 120000) { drawDropping(); return; }
@@ -550,18 +556,18 @@
     bookSel.innerHTML = '<option value="">Wszyscy</option>' + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
     // Rynki zależą od dyscypliny; ta sama nazwa (Zwycięzca meczu) łączy oba sporty.
     const sport = $("#do-sport").value, marketSel = $("#do-market"), chosen = marketSel.value;
-    const names = [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(sport === "football" ? "FOOTBALL" : "TENNIS")).map(([, n]) => n))];
+    const names = [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(DO_PREFIX[sport] + "_")).map(([, n]) => n))];
     marketSel.innerHTML = '<option value="">Wszystkie</option>' + names.map((n) => '<option value="' + esc(n) + '"' + (n === chosen ? " selected" : "") + ">" + esc(n) + "</option>").join("");
     const market = marketSel.value, min = Number($("#do-min").value) || 5, book = bookSel.value;
-    const rows = lists.filter((x) => (!sport || (sport === "football") === footballDrop(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market))
+    const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market))
       .map((x) => ({ ...x, b: book ? x.books.find((b) => String(b.provider).toLowerCase() === book) : [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
     rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
     const note = $("#do-note"), more = dp.data?.limit != null && dp.data?.total_count > dp.data.limit; note.hidden = !more; note.textContent = more ? "W planie Free widzisz " + dp.data.limit + " z " + dp.data.total_count + " meczów." : "";
     if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.") + "</div>"; return; }
     host.innerHTML = rows.map(({ e, d, b }) => { const p = String(b.provider || "").toLowerCase(), n = Number(d.bookmaker_count) || 1;
-      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + (footballDrop(e) ? BALL + "Piłka nożna" : TENNIS + "Tenis") + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + "</span>" : "") + '</span><span class="vb-type own">' + n + " bukmacherów</span></div>"
+      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + (DO_SPORT[dropSport(e)] || DO_SPORT.tennis)() + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + "</span>" : "") + '</span><span class="vb-type own">' + n + " bukmacherów</span></div>"
         + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || d.market?.name || "") + "</small></h2>"
-        + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc([footballDrop(e) ? VB_LEAGUE[e.tournament_name] || e.tournament_name : e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + "</span></div>"
+        + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc([footballDrop(e) ? VB_LEAGUE[e.tournament_name] || e.tournament_name : e.sport === "nba" || e.sport === "nhl" ? "" : e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + "</span></div>"
         + '<div class="card-foot"><div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(b.current_odds) + "</span></div>"
         + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>"; }).join("");
   }
@@ -591,6 +597,9 @@
     drawValue();
   }
   // 23.12.2026: rozbieżności model–bukmacherzy. Różnica dotyczy typu modelu: + model wyżej, − bukmacherzy wyżej.
+  const BASKET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c3.6 3.4 3.6 9.4 0 12.8M18.4 5.6c-3.6 3.4-3.6 9.4 0 12.8"/></svg>';
+  const HOCKEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3 12 16.2c-.3.8-1 1.3-1.900 1.300H4.500a1.500 1.500 0 0 0 0 3h6.400c1.800 0 3.400-1.100 4-2.800L20 4"/><ellipse cx="18.500" cy="19" rx="3" ry="1.500"/></svg>';
+  const DO_SPORT = { football: () => BALL + "Piłka nożna", tennis: () => TENNIS + "Tenis", nba: () => BASKET + "NBA", nhl: () => HOCKEY + "NHL" };
   const BALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.5 4.4H9.7l-1.5-4.4zM12 3v5M20.6 9.2l-4.8 1.6M17.3 19.3l-3-4.1M6.7 19.3l3-4.1M3.4 9.2l4.8 1.6"/></svg>';
   const VB_LEAGUE = { E0: "Premier League", E1: "Championship", SC0: "Szkocja, Premiership", D1: "Bundesliga", I1: "Serie A", SP1: "LaLiga", F1: "Ligue 1", N1: "Eredivisie", B1: "Belgia, Pro League", P1: "Portugalia, Primeira Liga", T1: "Turcja, Süper Lig", G1: "Grecja, Super League" };
   const VB_PICK = { over25: "Powyżej 2,5 gola", under25: "Poniżej 2,5 gola", btts_yes: "Obie drużyny strzelą", btts_no: "Nie obie drużyny strzelą" };
