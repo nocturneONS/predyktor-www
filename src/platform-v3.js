@@ -325,13 +325,14 @@
   });
   // Sygnały (22.12.2026): zawsze widoczne we własnym kafelku nad analizą; wyszarzone, kolor gdy reguła spełniona.
   function signalsHtml(t) {
-    const da = t.mo?.dropping_alert || null, uc = t.uc || null;
+    const ma = t.mo?.massive_alert || null, uc = t.uc || null;
     // 22.12.2026 (08:41): tylko ikona i nazwa (wyśrodkowane w pionie); opis reguły w dymku.
     const sig = (on, icon, name, onText, offText) => '<div class="signal' + (on ? " on" : "") + '" title="' + esc(on ? onText : offText) + '" tabindex="0" aria-label="' + esc(name + ": " + (on ? onText : offText)) + '">' + icon
       + '<b>' + esc(name) + '</b></div>';
-    const minBooks = da?.min_books ?? 3, minPct = da?.min_pct ?? 5, top = uc?.top ?? 10, minUp = uc?.min_up ?? 3;
+    const minPct = ma?.min_pct ?? 5, top = uc?.top ?? 10, minUp = uc?.min_up ?? 3;
     return '<article class="panel signals-panel" aria-label="Sygnały"><div class="signals">'
-      + sig(!!da?.active, DROP_ICON, "Dropping alert", (da?.books ?? 0) + " bukmacherów obniżyło kurs na to zdarzenie o co najmniej " + minPct + "%.", "Gdy co najmniej " + minBooks + " bukmacherów obniży kurs o " + minPct + "% lub więcej.")
+      // 23.12.2026: Massive = wszyscy bukmacherzy z tym zakładem obniżyli kurs. Kafelek Dropping odds na Home ma starą regułę (min. 3).
+      + sig(!!ma?.active, DROP_ICON, "Massive", "Wszyscy bukmacherzy (" + (ma?.books ?? 0) + ") obniżyli kurs na to zdarzenie o co najmniej " + minPct + "%.", "Gdy wszyscy bukmacherzy obniżą kurs o co najmniej " + minPct + "%." + (ma?.dropped ? " Teraz: " + ma.dropped + " z " + ma.books + "." : ""))
       + sig(!!uc?.active, USERS_ICON, "Users choice", (uc?.top_voters_up ?? 0) + " osób z top " + top + " rankingu dało sowę.", "Gdy co najmniej " + minUp + " osoby z top " + top + " rankingu dadzą sowę.")
       // Whale alert: jeszcze nieaktywny (brak źródła danych do pokazywania użytkownikom).
       + sig(false, WHALE_ICON, "Whale alert", "", "Sygnał w przygotowaniu — jeszcze nieaktywny.")
