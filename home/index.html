@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261222-31"><link rel="stylesheet" href="../src/page-transition.css?v=20261222-01"><script src="../src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261223-01"><link rel="stylesheet" href="../src/page-transition.css?v=20261222-01"><script src="../src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <div class="topbar">
@@ -77,15 +77,20 @@
   </section>
   <section id="value-view" hidden aria-label="Value Bets">
    <div class="vb-filters" role="group" aria-label="Filtry">
-    <label>Rynek<select id="vb-market" class="select"><option value="">Wszystkie</option><option value="TENNIS_MATCH_WINNER">Zwycięzca meczu</option><option value="TENNIS_MATCH_TOTAL_GAMES">Liczba gemów</option><option value="TENNIS_MATCH_TOTAL_SETS">Liczba setów</option></select></label>
-    <label>Min. EV<select id="vb-ev" class="select"><option value="3">3%</option><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option></select></label>
-    <label>Bukmacher<select id="vb-book" class="select"><option value="">Wszyscy</option></select></label>
-    <label>Sortuj<select id="vb-sort" class="select"><option value="ev">Najwyższe EV</option><option value="time">Najbliższe mecze</option></select></label>
-    <label class="vb-check"><input type="checkbox" id="vb-stale" checked> Tylko spóźniony bukmacher</label>
+    <label>Porównanie<select id="vb-kind" class="select"><option value="model">Model a bukmacherzy</option><option value="market">Bukmacher a rynek</option></select></label>
+    <label data-vb="model">Dyscyplina<select id="vb-sport" class="select"><option value="">Wszystkie</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option></select></label>
+    <label data-vb="model">Kierunek<select id="vb-sign" class="select"><option value="">+pp i −pp</option><option value="plus">+pp: model wyżej</option><option value="minus">−pp: bukmacher wyżej</option></select></label>
+    <label data-vb="model">Min. różnica<select id="vb-diff" class="select"><option value="3">3 pp</option><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
+    <label data-vb="market" hidden>Rynek<select id="vb-market" class="select"><option value="">Wszystkie</option><option value="TENNIS_MATCH_WINNER">Zwycięzca meczu</option><option value="TENNIS_MATCH_TOTAL_GAMES">Liczba gemów</option><option value="TENNIS_MATCH_TOTAL_SETS">Liczba setów</option></select></label>
+    <label data-vb="market" hidden>Min. EV<select id="vb-ev" class="select"><option value="3">3%</option><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option></select></label>
+    <label data-vb="market" hidden>Bukmacher<select id="vb-book" class="select"><option value="">Wszyscy</option></select></label>
+    <label>Sortuj<select id="vb-sort" class="select"><option value="ev">Największa różnica</option><option value="time">Najbliższe mecze</option></select></label>
+    <label class="vb-check" data-vb="market" hidden><input type="checkbox" id="vb-stale" checked> Tylko spóźniony bukmacher</label>
    </div>
    <div id="vb-list" class="grid vb-grid" aria-live="polite"></div>
    <details class="vb-how"><summary>Jak to liczymy</summary>
-    <p>Dla każdego meczu i rynku (zwycięzca, liczba gemów, liczba setów z tą samą linią) bierzemy kursy co najmniej 3 innych bukmacherów, usuwamy z nich marżę i liczymy medianę — to „uczciwy” kurs. Sygnał pojawia się, gdy kurs bukmachera jest wyższy o co najmniej 3% wartości oczekiwanej (EV = kurs × prawdopodobieństwo rynku − 1), w przedziale kursów 1,30–6,00, a kursy są nie starsze niż 6 godzin. Kursy odświeżamy co około 2 godziny.</p>
+    <p><b>Model a bukmacherzy.</b> Porównujemy szansę z naszego modelu ze medianą szans z kursów bukmacherów po odjęciu marży. <b>+pp</b>: model daje typowi więcej niż bukmacherzy. <b>−pp</b>: bukmacherzy dają mu więcej niż model. Pokazujemy różnice od 3 punktów procentowych. Różnica nie mówi, kto ma rację: w naszym teście na 23 673 meczach piłkarskich (2019–2025) przy różnicach od 10 pp bliżej wyniku byli bukmacherzy.</p>
+    <p><b>Bukmacher a rynek (tenis).</b> Dla każdego meczu i rynku (zwycięzca, liczba gemów, liczba setów z tą samą linią) bierzemy kursy co najmniej 3 innych bukmacherów, usuwamy z nich marżę i liczymy medianę — to „uczciwy” kurs. Sygnał pojawia się, gdy kurs bukmachera jest wyższy o co najmniej 3% wartości oczekiwanej (EV = kurs × prawdopodobieństwo rynku − 1), w przedziale kursów 1,30–6,00, a kursy są nie starsze niż 6 godzin. Kursy odświeżamy co około 2 godziny.</p>
     <p><b>Spóźniony bukmacher</b> — jego kurs stoi, a reszta rynku już się przesunęła. <b>Własny ruch</b> — przewagę dał świeży ruch kursu samego bukmachera; takie sygnały częściej są szumem.</p>
     <p>EV jest liczone względem rynku i nie jest gwarancją wygranej. Kurs u bukmachera mógł się już zmienić — sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.</p>
    </details>
@@ -263,6 +268,6 @@
 <script src="../src/alerts.js?v=20261221-01"></script>
 <script src="../src/strategies-library.js?v=20261222-20"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
- <script src="../src/platform-v3.js?v=20261223-01"></script>
-<script src="../src/admin-console.js?v=20261223-24"></script>
+ <script src="../src/platform-v3.js?v=20261223-02"></script>
+<script src="../src/admin-console.js?v=20261223-25"></script>
 </body></html>
