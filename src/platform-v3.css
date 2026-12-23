@@ -1150,7 +1150,7 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 html.vt-page::view-transition-old(side-menu){animation:pt-old .26s cubic-bezier(.4,0,1,1) both}
 html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(0,0,.2,1) both}
 /* tylko logo, wyśrodkowane */
-.side .side-brand{padding:2px 10px 6px}
+.side .side-brand{justify-content:space-between;padding:2px 10px 6px}
 @media (max-width:860px){.side{view-transition-name:none}}
 /* 22.12.2026: Home — kafelki równo u góry, zdjęcie wpisu wypełnia całą górę karty, czytelniejsza hierarchia */
 .news-cover.news-photo,.news-cover.news-photo.big{padding:0;height:auto;aspect-ratio:1200/630;background:var(--line2)}
@@ -1189,7 +1189,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 /* 23.12.2026: nowe logo (sowa, jeden kolor, bez tła): limonkowe; w jasnym motywie linie szare jak ikony menu (--muted) */
 .brand-owl{--owl-line:var(--muted);display:block;flex:none;width:46px;aspect-ratio:712/564;background:url(../assets/owltips-logo-limonka-szary.svg) center/contain no-repeat}
 :root[data-theme=dark] .brand-owl{--owl-line:#0b0e12;background-image:url(../assets/owltips-logo-limonka.svg)}
-.side .side-brand .brand-owl{width:58px}.side .side-brand b{font-size:21px}
+.side .side-brand .brand-owl{width:58px}.side .side-brand b{font-size:26px;letter-spacing:-.03em;line-height:1}
 .brand .tm{font-size:.5em;font-weight:600;vertical-align:super;margin-left:1px;letter-spacing:0;color:var(--muted)}
 @media (min-width:861px) and (max-height:560px){.side .side-brand .brand-owl{width:44px}}
 
@@ -1219,5 +1219,4 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 /* 23.12.2026: własne ikony menu Owltips — pełne sylwetki, siatka 24 px; aktywna zakładka = cała ikona limonkowa */
 :root{--nav-lime:#94b300}:root[data-theme=dark]{--nav-lime:#d2f51d}
 .nav a svg.ic,.nav .nav-btn svg.ic{width:20.4px;height:20.4px;position:relative}
-@media (max-resolution:1.4dppx){.nav a svg.ic,.nav .nav-btn svg.ic{top:1px}}
 .nav a[aria-current=page] svg.ic,.nav .nav-btn[aria-current] svg.ic{color:var(--nav-lime)}
