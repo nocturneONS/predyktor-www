@@ -304,18 +304,20 @@ test("admin: silnik typów Market-First — propozycje, dodaj typ, progi", () =>
   assert.doesNotMatch(js, /innerHTML = [^;]*\b(p|r|s|m)\.(player_a|reasons|tournament_name)\b(?![^;]*esc)/);
 });
 
-test("platforma v3: Home (newsy, Trending, Dropping odds) i Alerty Telegram w zakładce ustawień", () => {
+test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Telegram w zakładce ustawień", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "home", "index.html"), "utf8");
   const js = fs.readFileSync(path.join(__dirname, "..", "src", "platform-v3.js"), "utf8");
-  for (const id of ["home-view", "news-hero", "news-rail", "news-prev", "news-next", "home-trending", "home-dropping", "settings-panel-notifications", "settings-tab-notifications", "alerts-view", "alerts-form"]) assert.ok(html.includes('id="' + id + '"'), id);
+  for (const id of ["home-view", "news-grid", "dropping-view", "do-list", "do-market", "settings-panel-notifications", "settings-tab-notifications", "alerts-view", "alerts-form"]) assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(!html.includes('id="alerts-modal"') && !html.includes('id="up-alerts"'), "alerts are no longer separate profile-menu items or modal");
   assert.ok(html.includes('id="up-settings"') && html.includes('id="up-logout"'), "profile menu exposes only Settings and Logout");
   assert.match(html, /src\/alerts\.js/);
-  assert.match(js, /request\("\/news\?limit=12"\)/);
+  assert.match(js, /request\("\/news\?limit=60"\)/);
+  // Decyzja właściciela 23.12.2026: Home bez kafelków Popularne i Dropping odds oraz bez strzałek.
+  for (const id of ["home-trending", "home-dropping", "news-prev", "news-next"]) assert.ok(!html.includes('id="' + id + '"'), id);
+  assert.ok(html.indexOf('data-nav="value"') < html.indexOf('data-nav="dropping"') && html.indexOf('data-nav="dropping"') < html.indexOf('data-nav="typy"'), "Dropping odds pod Value Bets");
   assert.match(js, /request\("\/dropping-odds"\)/);
   assert.doesNotMatch(js, /snapshot\/dropping-odds/, "no anonymous public snapshot");
-  assert.match(js, /sort\(\(a, b\) => b\.up - a\.up/);
-  assert.match(js, /sort\(\(a, b\) => b\.pct - a\.pct\)/);
+  assert.match(js, /b\.b\.drop_pct - a\.b\.drop_pct/, "największy spadek pierwszy");
   assert.match(js, /owltips:alerts-open/);
   // 22.12.2026: zdjęcia wpisów tylko własne (upload admina do R2, /news/cover/); nigdy obrazki wydawców z RSS.
   for (const m of js.match(/<img[^>]+news[^;]*/gi) || []) assert.match(m, /\/news\/cover\//, "no publisher photos");
