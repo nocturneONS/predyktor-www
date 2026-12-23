@@ -1,4 +1,4 @@
-/* OwlTips — biblioteka poradników edukacyjnych. Treść opracowana na podstawie dokumentu OwlTips. */
+/* Owltips — biblioteka poradników edukacyjnych. Treść opracowana na podstawie dokumentu Owltips. */
 window.OWLTIPS_STRATEGIES = {
   disclaimer: "Materiał ma charakter wyłącznie edukacyjny. Przykłady liczbowe nie są prognozą wyników ani obietnicą zysku. Żaden system progresji, kalkulator ani model nie usuwa losowości wydarzeń sportowych. Zakłady są przeznaczone wyłącznie dla osób pełnoletnich. Nie finansuj ich kredytem, pożyczką ani pieniędzmi potrzebnymi na bieżące wydatki. W praktyce uwzględniaj zasady rynku, podatek, prowizję, limity, anulowania oraz reguły dotyczące kreczów i przerw w grze.",
   items: [

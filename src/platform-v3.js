@@ -1,5 +1,5 @@
 "use strict";
-// OwlTips — platforma v3 (zatwierdzony projekt 19.12.2026): Typy, szczegóły typu, Community,
+// Owltips — platforma v3 (zatwierdzony projekt 19.12.2026): Typy, szczegóły typu, Community,
 // panel użytkownika, jasny motyw domyślnie z przełącznikiem na ciemny.
 // Dane: zalogowani — User API GET /tips (z market_odds), goście — publiczna historia typów.
 // Głosowanie sową — jeden przycisk (PUT/DELETE /tips/:id/vote, do startu meczu), ranking głosujących (/community/ranking),
@@ -91,7 +91,7 @@
   const WHALE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dbeafe"/><path d="M9 26c0-5 5-9 12-9 8 0 12 4 14 9l4-4v10l-4-3c-2 5-7 8-14 8-7 0-12-5-12-11z" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round"/><circle cx="17" cy="24" r="1.6" fill="#2563eb"/><path d="M21 17c0-3 1-5 3-6M24 17c1-2 3-3 5-3" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const DROP_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fee2e2"/><path d="M24 12v22M15 26l9 9 9-9" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  const state = { q: "", trending: false, disc: "all", tips: [], session: null, profile: null, loading: false, loaded: false, period: "30d", ranking: null, rankingFor: null };
+  const state = { q: "", trending: false, disc: "all", tips: [], session: null, profile: null, loading: false, loaded: false, ranking: null, rankingFor: null };
   const USERS_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dcfce7"/><circle cx="19" cy="19" r="5" fill="none" stroke="#16a34a" stroke-width="3"/><path d="M10 35c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><path d="M30 22l3 3 6-7" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // ---------- motyw ----------
@@ -397,17 +397,17 @@
   // ---------- ranking ----------
   async function loadRanking() {
     const box = $("#ranking"); if (!box) return;
-    const key = state.period + "|" + (state.session ? state.session.user?.id : "");
+    const key = "all|" + (state.session ? state.session.user?.id : "");
     if (state.rankingFor === key && state.ranking) return drawRanking();
     box.innerHTML = loadingBox('<ol class="tile-list">' + SKEL.rows(6) + '</ol>', "Ładowanie rankingu…");
-    try { const d = await request("/community/ranking?period=" + state.period); state.ranking = d.ranking || []; state.rankingFor = key; }
+    try { const d = await request("/community/ranking?period=all"); state.ranking = d.ranking || []; state.rankingFor = key; }
     catch { state.ranking = null; box.innerHTML = '<div class="placeholder">Nie udało się pobrać rankingu. Spróbuj ponownie później.</div>'; return; }
     drawRanking();
   }
   const AVA = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0891b2"];
   function drawRanking() {
     const box = $("#ranking"), rows = state.ranking || [];
-    if (!rows.length) { box.innerHTML = '<div class="placeholder">' + (state.period === "30d" ? "W ostatnich 30 dniach nie rozliczono jeszcze żadnego typu z głosami." : "Ranking pojawi się po rozliczeniu pierwszych typów z głosami.") + ' Zagłosuj przy typach, zanim zaczną się mecze.</div>'; return; }
+    if (!rows.length) { box.innerHTML = '<div class="placeholder">' + "Ranking pojawi się po rozliczeniu pierwszych typów z głosami." + ' Zagłosuj przy typach, zanim zaczną się mecze.</div>'; return; }
     box.innerHTML = '<div style="overflow-x:auto"><table class="rank"><thead><tr><th>#</th><th>Użytkownik</th><th>Trafione</th><th>Głosy</th><th>Trafność</th></tr></thead><tbody>'
       + rows.map((r) => { const nick = String(r.display_name || "Użytkownik"); let h = 0; for (const c of nick) h = (h * 31 + c.charCodeAt(0)) >>> 0;
         return '<tr' + (r.is_me ? ' class="me"' : '') + '><td><span class="pos' + (r.position <= 3 ? " p" + r.position : "") + '">' + r.position + '</span></td>'
@@ -415,11 +415,6 @@
         + '<td>' + r.hits + '</td><td>' + r.votes + '</td><td><span class="rate">' + Math.round(r.accuracy * 100) + '%<span class="bar"><i style="width:' + (r.accuracy * 100).toFixed(0) + '%"></i></span></span></td></tr>'; }).join("")
       + '</tbody></table></div>';
   }
-  document.querySelectorAll("#rank-tabs [data-period]").forEach((b) => b.addEventListener("click", () => {
-    state.period = b.dataset.period;
-    document.querySelectorAll("#rank-tabs [data-period]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-    loadRanking();
-  }));
 
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
@@ -1370,8 +1365,8 @@
     let menu = $("#nick-menu");
     if (!menu) { menu = document.createElement("div"); menu.id = "nick-menu"; menu.className = "nick-menu"; menu.setAttribute("role", "menu"); document.body.appendChild(menu); }
     const isModTarget = nb.dataset.badge === "mod";
-    menu.dataset.id = nb.dataset.nickMenu; menu.dataset.nick = nb.dataset.nick; menu.dataset.on = String(!isModTarget);
-    menu.innerHTML = '<div class="nick-menu-h">' + esc(nb.dataset.nick) + '</div><button type="button" role="menuitem" data-act="ban">Zablokuj</button>'
+    menu.setAttribute("aria-label", nb.dataset.nick); menu.dataset.id = nb.dataset.nickMenu; menu.dataset.nick = nb.dataset.nick; menu.dataset.on = String(!isModTarget);
+    menu.innerHTML = '<button type="button" role="menuitem" data-act="ban">Zablokuj</button>'
       + (chat.admin ? '<button type="button" role="menuitem" data-act="mod">' + (isModTarget ? "Odbierz rolę Moderator" : "Moderator") + '</button>' : "");
     const r = nb.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
     menu.style.left = Math.round(r.left / z) + "px"; menu.style.top = Math.round(r.bottom / z + 4 + window.scrollY / z) + "px";

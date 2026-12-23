@@ -1,4 +1,4 @@
-/* OwlTips — własne dymki zamiast domyślnych podpowiedzi przeglądarki (21.12.2026).
+/* Owltips — własne dymki zamiast domyślnych podpowiedzi przeglądarki (21.12.2026).
    Każdy element z atrybutem title dostaje dymek w stylu strony (mysz, dotyk długi i klawiatura).
    Tekst przenosimy do data-tip, żeby przeglądarka nie pokazywała własnego dymka. */
 (function () {

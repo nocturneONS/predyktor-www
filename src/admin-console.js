@@ -1,10 +1,10 @@
 const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||location.href).href;
-// Panel admina OwlTips. W platformie v3 (element #admin-view) panel działa jak zwykła zakładka:
+// Panel admina Owltips. W platformie v3 (element #admin-view) panel działa jak zwykła zakładka:
 // ta sama sesja i wylogowanie co platforma, kolorystyka platformy (jasny/ciemny), a funkcje panelu
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261223-27";
+ const VERSION="20261223-28";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");

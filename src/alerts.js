@@ -1,5 +1,5 @@
 "use strict";
-// OwlTips — Alerty Telegram (@owltipsbot). Ustawienia i łączenie konta przez User API;
+// Owltips — Alerty Telegram (@owltipsbot). Ustawienia i łączenie konta przez User API;
 // bot dostaje plan i rolę z serwera, nie z przeglądarki.
 (() => {
   const API = "https://predyktor-user-api.psz3ola4.workers.dev";
