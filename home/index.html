@@ -86,7 +86,8 @@
   <section id="dropping-view" hidden aria-label="Dropping odds">
    <h1 class="sr-only">Dropping odds</h1>
    <div class="vb-filters" role="group" aria-label="Filtry">
-    <label>Rynek<select id="do-market" class="select"><option value="">Wszystkie</option><option value="TENNIS_MATCH_WINNER">Zwycięzca meczu</option><option value="TENNIS_MATCH_TOTAL_GAMES">Liczba gemów</option><option value="TENNIS_MATCH_TOTAL_SETS">Liczba setów</option><option value="TENNIS_MATCH_SET_SCORE">Dokładny wynik</option></select></label>
+    <label>Dyscyplina<select id="do-sport" class="select"><option value="">Wszystkie</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option></select></label>
+    <label>Rynek<select id="do-market" class="select"><option value="">Wszystkie</option></select></label>
     <label>Min. spadek<select id="do-min" class="select"><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option><option value="20">20%</option></select></label>
     <label>Bukmacher<select id="do-book" class="select"><option value="">Wszyscy</option></select></label>
     <label>Sortuj<select id="do-sort" class="select"><option value="drop">Największy spadek</option><option value="time">Najbliższe mecze</option></select></label>
@@ -94,7 +95,7 @@
    <p class="vb-limit" id="do-note" hidden></p>
    <div id="do-list" class="grid vb-grid" aria-live="polite"></div>
    <details class="vb-how"><summary>Jak to liczymy</summary>
-    <p>Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem, a po wybraniu bukmachera w filtrze jego własny spadek. Na razie śledzimy tenis. Kursy odświeżamy co około 2 godziny.</p>
+    <p>Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem, a po wybraniu bukmachera w filtrze jego własny spadek. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów) i tenis. Kursy odświeżamy co około 2 godziny.</p>
     <p>Spadek kursu nie jest gwarancją wygranej, a kurs mógł się już zmienić. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.</p>
    </details>
   </section>
@@ -272,6 +273,6 @@
 <script src="../src/strategies-library.js?v=20261222-20"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
  <script src="../src/owl-eyes.js?v=20261223-02"></script>
- <script src="../src/platform-v3.js?v=20261223-06"></script>
+ <script src="../src/platform-v3.js?v=20261223-07"></script>
 <script src="../src/admin-console.js?v=20261223-27"></script>
 </body></html>
