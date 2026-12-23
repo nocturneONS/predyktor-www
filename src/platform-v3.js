@@ -527,6 +527,7 @@
   const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
   function dropLabel(e, d) {
     const m = d.market || {}, line = fmtLine(m.canonical_line);
+    if (footballDrop(e)) return d.selection === "home" ? e.home_player : d.selection === "away" ? e.away_player : VB_PICK[d.selection] || String(d.selection || "");
     const sel = SEL[d.selection] ? SEL[d.selection](e) : String(d.selection || "");
     if (/TOTAL_GAMES/.test(m.canonical_market_id || "")) return sel + " " + line + " gema";
     if (/TOTAL_SETS/.test(m.canonical_market_id || "")) return sel + " " + line + " seta";
@@ -534,7 +535,8 @@
   }
   // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; zakres (Free/VIP) przycina serwer ----------
   const dp = { data: null, at: 0, loading: false, error: null };
-  const DO_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów", TENNIS_MATCH_SET_SCORE: "Dokładny wynik" };
+  const DO_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów", TENNIS_MATCH_SET_SCORE: "Dokładny wynik", FOOTBALL_WINNER: "Zwycięzca meczu", FOOTBALL_GOALS: "Liczba goli", FOOTBALL_BTTS: "Obie drużyny strzelą" };
+  const footballDrop = (e) => e.sport === "football";
   async function loadDropping() {
     const host = $("#do-list"); if (!host) return;
     if (dp.data && Date.now() - dp.at < 120000) { drawDropping(); return; }
@@ -551,20 +553,24 @@
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d, books: Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [] })));
     const bookSel = $("#do-book"), cur = bookSel.value, books = [...new Set(lists.flatMap((x) => x.books.map((b) => String(b.provider).toLowerCase())))].sort();
     bookSel.innerHTML = '<option value="">Wszyscy</option>' + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
-    const market = $("#do-market").value, min = Number($("#do-min").value) || 5, book = bookSel.value;
-    const rows = lists.filter((x) => !market || x.d.market?.canonical_market_id === market)
+    // Rynki zależą od dyscypliny; ta sama nazwa (Zwycięzca meczu) łączy oba sporty.
+    const sport = $("#do-sport").value, marketSel = $("#do-market"), chosen = marketSel.value;
+    const names = [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(sport === "football" ? "FOOTBALL" : "TENNIS")).map(([, n]) => n))];
+    marketSel.innerHTML = '<option value="">Wszystkie</option>' + names.map((n) => '<option value="' + esc(n) + '"' + (n === chosen ? " selected" : "") + ">" + esc(n) + "</option>").join("");
+    const market = marketSel.value, min = Number($("#do-min").value) || 5, book = bookSel.value;
+    const rows = lists.filter((x) => (!sport || (sport === "football") === footballDrop(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market))
       .map((x) => ({ ...x, b: book ? x.books.find((b) => String(b.provider).toLowerCase() === book) : [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
     rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
     const note = $("#do-note"), more = dp.data?.limit != null && dp.data?.total_count > dp.data.limit; note.hidden = !more; note.textContent = more ? "W planie Free widzisz " + dp.data.limit + " z " + dp.data.total_count + " meczów." : "";
     if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.") + "</div>"; return; }
     host.innerHTML = rows.map(({ e, d, b }) => { const p = String(b.provider || "").toLowerCase(), n = Number(d.bookmaker_count) || 1;
-      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + TENNIS + "Tenis" + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + "</span>" : "") + '</span><span class="vb-type own">' + n + " bukmacherów</span></div>"
+      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + (footballDrop(e) ? BALL + "Piłka nożna" : TENNIS + "Tenis") + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + "</span>" : "") + '</span><span class="vb-type own">' + n + " bukmacherów</span></div>"
         + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || d.market?.name || "") + "</small></h2>"
-        + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc([e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + "</span></div>"
+        + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc([footballDrop(e) ? VB_LEAGUE[e.tournament_name] || e.tournament_name : e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + "</span></div>"
         + '<div class="card-foot"><div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(b.current_odds) + "</span></div>"
         + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>"; }).join("");
   }
-  ["do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
+  ["do-sport", "do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
   // ---------- Value Bets: rozbieżności model–bukmacherzy i value rynkowe, dla zalogowanych (Free i VIP — cała lista) ----------
   const vb = { data: null, at: 0, loading: false, error: null };
   const VB_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów" };
