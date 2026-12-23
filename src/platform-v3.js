@@ -576,7 +576,7 @@
       : '<li class="tile-empty">Brak spadków kursów spełniających warunki (co najmniej 3 bukmacherów, spadek od 5%).</li>';
     const note = $("#drop-note"); if (note) note.textContent = home.dropMeta?.limit != null && home.dropMeta?.total_count > home.dropMeta.limit ? "Free: " + home.dropMeta.limit + " z " + home.dropMeta.total_count : "";
   }
-  // ---------- Value Bets (22.12.2026): value rynkowe, dla zalogowanych (Free i VIP — cała lista) ----------
+  // ---------- Value Bets: rozbieżności model–bukmacherzy i value rynkowe, dla zalogowanych (Free i VIP — cała lista) ----------
   const vb = { data: null, at: 0, loading: false, error: null };
   const VB_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów" };
   function vbSelection(ev, s) {
@@ -600,9 +600,34 @@
     finally { vb.loading = false; }
     drawValue();
   }
+  // 23.12.2026: rozbieżności model–bukmacherzy. Różnica dotyczy typu modelu: + model wyżej, − bukmacherzy wyżej.
+  const BALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.5 4.4H9.7l-1.5-4.4zM12 3v5M20.6 9.2l-4.8 1.6M17.3 19.3l-3-4.1M6.7 19.3l3-4.1M3.4 9.2l4.8 1.6"/></svg>';
+  const VB_LEAGUE = { E0: "Premier League", E1: "Championship", SC0: "Szkocja, Premiership", D1: "Bundesliga", I1: "Serie A", SP1: "LaLiga", F1: "Ligue 1", N1: "Eredivisie", B1: "Belgia, Pro League", P1: "Portugalia, Primeira Liga", T1: "Turcja, Süper Lig", G1: "Grecja, Super League" };
+  const VB_PICK = { over25: "Powyżej 2,5 gola", under25: "Poniżej 2,5 gola", btts_yes: "Obie drużyny strzelą", btts_no: "Nie obie drużyny strzelą" };
+  const VB_KIND = { winner: "Zwycięzca meczu", goals: "Liczba goli", btts: "Obie drużyny strzelą" };
+  const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + " pp";
+  const share = (v) => Math.round(v) + "%";
+  function drawDifferences(host) {
+    const all = vb.data?.differences?.items || [], sport = $("#vb-sport").value, sign = $("#vb-sign").value, min = Number($("#vb-diff").value) || 3;
+    const rows = all.filter((d) => Date.parse(d.event_start) > Date.now() && (!sport || d.sport === sport) && (!sign || (sign === "plus") === (d.diff_pp > 0)) && Math.abs(d.diff_pp) >= min);
+    if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
+    if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między modelem a bukmacherami w tej chwili.") + "</div>"; return; }
+    host.innerHTML = rows.map((d) => {
+      const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
+      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + (d.sport === "tennis" ? TENNIS + "Tenis" : BALL + "Piłka nożna") + '</span>'
+        + '<span class="vb-type ' + (plus ? "stale" : "minus") + '">' + (plus ? "Model wyżej" : "Bukmacher wyżej") + '</span></div>'
+        + '<h2 class="title">' + esc(name) + '<small class="vb-mk">' + esc(VB_KIND[d.market] || "") + '</small></h2>'
+        + '<div class="match"><span class="match-players">' + esc(d.home + " vs. " + d.away) + '</span><span class="match-date">' + esc([VB_LEAGUE[d.competition] || d.competition, fmt(d.event_start)].filter(Boolean).join(" · ")) + '</span></div>'
+        + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><span class="odds">' + odd(d.odds) + '</span></div>'
+        + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</span><span class="vb-fair" title="Szansa z kursów bez marży, liczba bukmacherów: ' + esc(d.books) + '">model ' + share(d.model_pct) + ' · kursy ' + share(d.market_pct) + '</span></div></div></article>';
+    }).join("");
+  }
   function drawValue() {
     const host = $("#vb-list"); if (!host) return;
     if (vb.error && !vb.data) { host.innerHTML = '<div class="placeholder">Nie udało się pobrać Value Bets. Spróbuj za chwilę.</div>'; return; }
+    const kind = $("#vb-kind").value;
+    document.querySelectorAll("#value-view [data-vb]").forEach((el) => { el.hidden = el.dataset.vb !== kind; });
+    if (kind === "model") { drawDifferences(host); return; }
     const d = vb.data || {}; const events = d.market?.events || [];
     const books = [...new Set(events.flatMap((e) => e.signals.map((s) => s.provider)))].sort();
     const bookSel = $("#vb-book"); const cur = bookSel.value;
@@ -630,7 +655,7 @@
         + '</article>';
     }).join("");
   }
-  ["vb-market", "vb-ev", "vb-book", "vb-sort", "vb-stale"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
+  ["vb-kind", "vb-sport", "vb-sign", "vb-diff", "vb-market", "vb-ev", "vb-book", "vb-sort", "vb-stale"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
   $("#vb-list")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="' + b.dataset.auth + '"]')?.click(); });
 
   async function renderHome() {
