@@ -1211,5 +1211,6 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @media(max-width:480px){.news-card:not(.big) .news-body{padding:10px 12px 12px}.news-card:not(.big) .news-title{font-size:14px;-webkit-line-clamp:4}}
 /* 23.12.2026: własne ikony menu OwlTips — pełne sylwetki, siatka 24 px; aktywna zakładka = cała ikona limonkowa */
 :root{--nav-lime:#94b300}:root[data-theme=dark]{--nav-lime:#d2f51d}
-.nav a svg.ic,.nav .nav-btn svg.ic{width:24px;height:24px}
+.nav a svg.ic,.nav .nav-btn svg.ic{width:24px;height:24px;position:relative}
+@media (max-resolution:1.4dppx){.nav a svg.ic,.nav .nav-btn svg.ic{top:1px}}
 .nav a[aria-current=page] svg.ic,.nav .nav-btn[aria-current] svg.ic{color:var(--nav-lime)}
