@@ -1237,3 +1237,21 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @keyframes vip-dance{0%,89%,100%{transform:none}89.9%{transform:translateY(-3px) rotate(-12deg)}91%{transform:rotate(10deg)}92.1%{transform:translateY(-3px) rotate(-10deg)}93.2%{transform:rotate(9deg)}94.5%{transform:translateY(-4px) scale(1.08)}95.6%{transform:rotate(-8deg)}96.7%{transform:translateY(-2px) rotate(7deg)}97.8%{transform:rotate(-4deg)}98.9%{transform:rotate(2deg)}}
 .nav a[data-nav=vip] svg.ic{transform-origin:50% 90%;animation:vip-dance 15s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.nav a[data-nav=vip] svg.ic{animation:none}}
+/* Powiadomienia na stronie (23.12.2026) */
+.ntf-box{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:90;display:flex;flex-direction:column;gap:10px;width:min(320px,calc(100vw - 32px));pointer-events:none}
+.ntf{pointer-events:auto;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.28);animation:ntf-in .28s cubic-bezier(.2,.8,.3,1)}
+.ntf header{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 12px;background:var(--hover);font-size:13px}
+.ntf header svg{width:17px;height:17px;flex:none;color:var(--nav-lime)}
+.ntf header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ntf-x{flex:none;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.ntf-x:hover{color:var(--text)}
+.ntf-body{display:grid;gap:3px;padding:10px 12px 12px;color:inherit;text-decoration:none}
+.ntf-body strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.ntf-body span{font-size:13px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.ntf-body span:empty{display:none}
+.ntf-body:hover strong{text-decoration:underline;text-underline-offset:3px}
+.ntf.out{opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s}
+@keyframes ntf-in{from{opacity:0;transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.ntf{animation:none}.ntf.out{transition:none}}
+.ntf-h{margin:18px 0 4px;font-size:16px}
+#ntf-form{margin-top:12px}

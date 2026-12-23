@@ -108,11 +108,11 @@
 
   // Język w menu: skrót (PL, EN…) w kole; lista z flagami i pełnymi nazwami rozwija się do góry.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
-  const LANGS = [["pl", "PL", "pl", "Polski", true], ["en", "EN", "gb", "English"], ["es", "ES", "es", "Español"], ["pt-PT", "PT", "pt", "Português"],
-    ["de", "DE", "de", "Deutsch"], ["pt-BR", "BR", "br", "Português (Brasil)"], ["it", "IT", "it", "Italiano"], ["fr", "FR", "fr", "Français"]];
+  const LANGS = [["de", "DE", "de", "Deutsch"], ["en", "EN", "gb", "English"], ["es", "ES", "es", "Español"], ["fr", "FR", "fr", "Français"], ["it", "IT", "it", "Italiano"], ["pl", "PL", "pl", "Polski", true],
+    ["pt-PT", "PT", "pt", "Português"], ["pt-BR", "BR", "br", "Português"]];
   (() => {
     const box = $("#lang"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!box || !btn || !menu) return;
-    const now = LANGS.find((l) => l[0] === preferences.language) || LANGS[0];
+    const now = LANGS.find((l) => l[0] === preferences.language) || LANGS.find((l) => l[4]);
     btn.textContent = now[1]; btn.setAttribute("aria-label", "Język: " + now[3]);
     menu.innerHTML = LANGS.map(([code, , fl, name, ready]) => '<button type="button" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '"' + (ready ? "" : " disabled") + '><span class="fi fi-' + fl + '" aria-hidden="true"></span><span>' + name + '</span>' + (ready ? "" : '<small lang="pl">wkrótce</small>') + '</button>').join("");
     const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
@@ -181,7 +181,7 @@
       state.tips = (d.tips || []).map(normalize);
       status(state.tips.length ? "" : "");
     } catch (e) { state.tips = []; status(e.message, true); }
-    finally { state.loading = false; state.loaded = true; render(); appear($("#grid")); home.loadedAt = 0; route(); }
+    finally { state.loading = false; state.loaded = true; render(); appear($("#grid")); home.loadedAt = 0; route(); window.dispatchEvent(new Event("owltips:tips")); }
   }
 
   // ---------- lista ----------
@@ -374,7 +374,7 @@
     try {
       const d = await request("/tips/" + encodeURIComponent(id) + "/vote", next ? { method: "PUT", body: { vote: next } } : { method: "DELETE" });
       t.up = Number(d.votes_up ?? t.up); t.down = Number(d.votes_down ?? t.down); t.my = d.my_vote ?? null;
-      status("");
+      status(""); window.dispatchEvent(new Event("owltips:tips"));
     } catch (e) {
       Object.assign(t, prev);
       if (e.code === "voting_closed") { t.open = false; status("Głosowanie przy tym typie jest zamknięte — mecz się rozpoczął.", true); }
@@ -829,6 +829,18 @@
     if (e.target.closest("[data-vip-ref]")) openSettings("referrals");
   });
 
+  // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
+  window.OwlPlatform = {
+    tips: () => state.tips, signedIn: () => !!state.session, me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
+    dropLabel: (d) => dropLabel({ sport: d.sport, home_player: d.home, away_player: d.away }, { market: { canonical_market_id: d.market, canonical_line: d.line }, selection: d.selection }),
+    saveShowVotes: (on) => savePreferences({ show_votes: on }),
+    reload: async () => {
+      dp.at = 0; vb.at = 0; if (!state.session) return;
+      try { state.tips = ((await request("/tips?limit=100")).tips || []).map(normalize); } catch { return; }
+      if (location.hash === "#typy") render();
+      window.dispatchEvent(new Event("owltips:tips"));
+    },
+  };
   // Co minutę: typy, Value Bets i spadki kursów meczów, które właśnie się zaczęły, znikają bez odświeżania strony.
   const begun = (rows) => (rows || []).filter((e) => !(Date.parse(e.event_start) > Date.now())).length;
   const startedNow = () => [state.tips.filter((t) => !notStarted(t)).length, begun(dp.data?.events), begun(vb.data?.market?.events) + begun(vb.data?.differences?.items)];
