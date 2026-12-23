@@ -8,7 +8,7 @@
   const $ = (id) => document.getElementById(id);
   const client = window.supabase?.createClient?.(SUPABASE_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
   const HOME = location.origin + "/home/";
-  let mode = "login";
+  let mode = "login", socialOn = false;
   const msg = (t, err = false) => { const m = $("lg-msg"); m.textContent = t; m.dataset.error = String(err); };
   const go = () => { let to = "/home/"; try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(home|news)\//.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch {} window.OwlTransition ? window.OwlTransition.go(to) : location.replace(to); };
 
@@ -28,7 +28,7 @@
     $("lg-pass").autocomplete = signup ? "new-password" : "current-password";
     $("lg-sub").textContent = reset ? "Wyślemy link do ustawienia nowego hasła" : signup ? "Załóż darmowe konto" : "Zaloguj się lub załóż konto";
     $("lg-submit").textContent = reset ? "Wyślij link" : signup ? "Załóż konto" : "Zaloguj się";
-    $("lg-forgot").hidden = reset || signup; $("lg-back").hidden = !reset;
+    $("lg-forgot").hidden = reset || signup; $("lg-back").hidden = !reset; $("lg-social").hidden = reset || !socialOn;
     if (signup && !$("lg-ref").value) $("lg-ref").value = savedRef();
     msg("");
   }
@@ -79,5 +79,28 @@
       msg(ERR[err?.message] || err?.message || "Coś poszło nie tak. Spróbuj ponownie.", true);
     } finally { btn.disabled = false; btn.textContent = label; }
   });
+  // Google, Discord, X i Telegram (23.12.2026). Przycisk pokazuje się dopiero, gdy dostawca jest włączony w Supabase.
+  // Telegram to własny dostawca (custom:telegram), którego lista ustawień może nie podawać — włącza go stała poniżej.
+  const TELEGRAM_ON = false;
+  const social = $("lg-social"), oauth = [...document.querySelectorAll("[data-oauth]")];
+  fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: KEY } }).then((r) => r.ok ? r.json() : null).then((d) => {
+    oauth.forEach((b) => { b.hidden = b.dataset.oauth === "custom:telegram" ? !TELEGRAM_ON : d?.external?.[b.dataset.oauth] !== true; });
+    socialOn = oauth.some((b) => !b.hidden); social.hidden = !socialOn || mode === "reset";
+  }).catch(() => {});
+  oauth.forEach((b) => b.addEventListener("click", async () => {
+    const code = $("lg-ref").value.trim();
+    msg(""); fieldErr(null);
+    if (mode === "signup" && code && !NICK.test(code)) { fieldErr("lg-ref"); msg("Kod polecający to pseudonim polecającego: 3–24 litery A–Z lub cyfry.", true); return; }
+    oauth.forEach((x) => { x.disabled = true; });
+    try {
+      if (!client) throw Error("Logowanie jest chwilowo niedostępne. Odśwież stronę.");
+      try { if (mode === "signup" && code) localStorage.setItem("owltips-ref", JSON.stringify({ code, at: Date.now() })); sessionStorage.setItem("owltips-oauth", "1"); } catch {}
+      const { error } = await client.auth.signInWithOAuth({ provider: b.dataset.oauth, options: { redirectTo: HOME } });
+      if (error) throw error;
+    } catch { oauth.forEach((x) => { x.disabled = false; }); msg("Nie udało się otworzyć logowania. Spróbuj ponownie albo użyj e-maila.", true); }
+  }));
+  // Powrót przyciskiem „wstecz” ze strony dostawcy: przyciski znów aktywne.
+  addEventListener("pageshow", () => oauth.forEach((x) => { x.disabled = false; }));
+  if (params.get("oauth") === "error") { msg("Logowanie zostało przerwane. Spróbuj ponownie albo użyj e-maila.", true); history.replaceState(null, "", location.pathname); }
   client?.auth.getSession().then(({ data }) => { if (data?.session && mode !== "reset") go(); });
 })();
