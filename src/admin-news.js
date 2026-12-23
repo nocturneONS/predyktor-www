@@ -5,7 +5,8 @@
   const API = "https://predyktor-user-api.psz3ola4.workers.dev";
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const TYPES = { injury: "Kontuzja", withdrawal: "Wycofanie", walkover: "Walkower", schedule: "Zmiana godziny lub kortu", coach: "Zmiana trenera", organizer: "Komunikat organizatora", other: "Inne" };
+  const TYPES = { injury: "Kontuzja", withdrawal: "Wycofanie", walkover: "Walkower", schedule: "Zmiana terminu lub miejsca", coach: "Zmiana trenera", organizer: "Komunikat organizatora", suspension: "Zawieszenie", transfer: "Transfer", other: "Inne" };
+  const SPORTS = { tennis: "Tenis", football: "Piłka nożna", nba: "NBA", nhl: "NHL" };
   const when = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Date(t).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"; };
   async function call(path, options = {}) {
     const session = await window.PredyktorAuth?.getSession?.();
@@ -23,7 +24,7 @@
     const matchSel = '<select class="select news-match"><option value="">Bez powiązania z meczem</option>' + cands.map((c, i) => '<option value="' + esc(c.event_id) + '"' + (i === 0 ? " selected" : "") + ">" + esc(c.label) + " · " + esc(when(c.event_start)) + "</option>").join("") + "</select>";
     return '<article class="review-card" data-news-id="' + esc(n.id) + '">'
       + '<div class="review-top"><div><div class="review-title">' + (pending ? '<input type="checkbox" class="news-pick" aria-label="Zaznacz do wpisu"> ' : "") + '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + "</a></div>"
-      + '<div class="review-meta">' + esc(n.source) + " · " + esc(when(n.published_at)) + " · sugerowany typ: " + esc(TYPES[n.suggested_type] || "Inne") + "</div></div></div>"
+      + '<div class="review-meta"><b>' + esc(SPORTS[n.sport] || "Tenis") + "</b> · " + esc(n.source) + " · "+ esc(when(n.published_at)) + " · sugerowany typ: " + esc(TYPES[n.suggested_type] || "Inne") + "</div></div></div>"
       + (n.description ? '<div class="review-meta">Opis ze źródła (tylko do wglądu, nie publikujemy): ' + esc(n.description) + "</div>" : "")
       + (pending
         ? '<div class="tip-admin-grid"><label>Typ wpisu' + typeSel + "</label><label>Mecz" + matchSel + "</label></div>"
@@ -36,10 +37,12 @@
     const host = $("news-admin-list"); if (!host) return;
     const status = $("news-status")?.value || "pending";
     try {
-      const d = await call("/admin/news?status=" + encodeURIComponent(status));
-      const items = d.items || [];
+      const sport = $("news-sport")?.value || "";
+      const d = await call("/admin/news?limit=100&status=" + encodeURIComponent(status) + (sport ? "&sport=" + sport : ""));
+      const items = d.items || [], counts = d.counts || {}, total = Object.values(counts).reduce((a, b) => a + b, 0);
+      for (const o of $("news-sport")?.options || []) o.textContent = (SPORTS[o.value] || "Wszystkie dyscypliny") + " (" + (o.value ? counts[o.value] || 0 : total) + ")";
       host.innerHTML = items.length ? items.map(card).join("") : '<p class="review-meta">Brak wpisów w tej kategorii.</p>';
-      if (status === "pending") { const c = $("news-review-count"); if (c) c.textContent = String(items.length); }
+      if (status === "pending") { const c = $("news-review-count"); if (c) c.textContent = String(total); }
       msg("");
     } catch (e) { msg(e.message, true); }
   }
@@ -65,7 +68,7 @@
     } catch (err) { msg(err.message === "summary_length" ? "Streszczenie musi mieć 10–400 znaków." : err.message, true); }
     finally { b.disabled = false; }
   });
-  document.addEventListener("change", (e) => { if (e.target.id === "news-status") load(); });
+  document.addEventListener("change", (e) => { if (e.target.id === "news-status" || e.target.id === "news-sport") load(); });
   document.querySelector('[data-view="news"]')?.addEventListener("click", load);
   load();
 })();
