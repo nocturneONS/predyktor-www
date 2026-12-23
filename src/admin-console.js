@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261222-22";
+ const VERSION="20261223-23";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
@@ -38,6 +38,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    await loadScript(BASE+"src/admin-posts.js?v="+VERSION);
    await loadScript(BASE+"src/admin-referrals.js?v="+VERSION);
    await loadScript(BASE+"src/admin-value-tracking.js?v="+VERSION);
+   await loadScript(BASE+"src/admin-football.js?v="+VERSION);
    await loadScript(BASE+"src/admin-picks.js?v="+VERSION);
    mounted={root,close};
    if(host)buildSubnav();
@@ -50,6 +51,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
  // Ranking pojawia się w Zawodnikach tylko, gdy kolejka rankingu nie jest pusta.
  const GROUPS=[
   {id:"tips",label:"Typy",views:[["pick-proposals","Propozycje","pick-proposals-count"],["add-tip","Dodaj typ"],["published-tips","Opublikowane"],["pick-engine","Silnik"],["value-tracking","Skuteczność Value"]]},
+  {id:"football",label:"Piłka",views:[["football","Piłka"]]},
   {id:"players",label:"Zawodnicy",views:[["players","Tożsamość","players-count"],["rankings","Ranking","ranking-review-count",true]]},
   {id:"matches",label:"Mecze",views:[["fixtures","Nierozpoznane","fixture-review-count"],["events","Duplikaty"]]},
   {id:"results",label:"Wyniki",views:[["results","Wyniki","result-review-count"]]},

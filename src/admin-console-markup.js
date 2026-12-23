@@ -20,6 +20,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="news-posts"><span>✎</span> Wpisy</button>
       <button class="nav-item" data-view="referrals"><span>↗</span> Polecenia</button>
       <button class="nav-item" data-view="value-tracking"><span>%</span> Skuteczność Value</button>
+      <button class="nav-item" data-view="football"><span>⚽</span> Piłka</button>
       <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
     </nav>
     <div class="sidebar-bottom">
@@ -72,6 +73,15 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <section class="view" id="view-rankings">
         <div class="section-intro"><div><h2>Zatwierdzanie rankingu ATP / WTA</h2><p>Przypadki, w których nazwa z oficjalnego PDF pasuje do więcej niż jednego profilu. Zatwierdzenie aktualizuje istniejącego zawodnika — nie tworzy nowego.</p></div><select id="ranking-review-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
         <div id="ranking-review-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać kolejkę.</div></div>
+      </section>
+      <section class="view" id="view-football">
+        <div class="section-intro"><div><h2>Piłka: prognozy modelu</h2><p>Tryb próbny, widoczny tylko dla administratora. Model liczy szanse bez znajomości kursów; przy każdym rynku widać bardziej prawdopodobny typ i kurs Superbetu. Remisów nie typujemy. Wyróżnione są typy z pewnością od 60%. Sygnały są do obserwacji, ich zysk nie jest potwierdzony.</p></div><div class="news-admin-actions"><label class="fb-check"><input id="fb-signals" type="checkbox"> Tylko z sygnałem</label><button id="fb-refresh" class="button secondary" type="button">Odśwież</button></div></div>
+        <p id="fb-message" class="review-meta" role="status"></p>
+        <div class="panel"><div id="fb-upcoming" class="table-wrap"></div></div>
+        <h3 class="vt-h">Skuteczność z ostatnich 90 dni</h3>
+        <div class="panel"><div id="fb-stats" class="table-wrap"></div></div>
+        <h3 class="vt-h">Rozliczone mecze</h3>
+        <div class="panel"><div id="fb-settled" class="table-wrap"></div></div>
       </section>
       <section class="view" id="view-value-tracking">
         <div class="section-intro"><div><h2>Skuteczność Value Bets</h2><p>Wewnętrzna statystyka sygnałów rynkowych (nie pokazujemy jej użytkownikom). Kurs i EV z chwili wykrycia; „zamknięcie” to ostatnia obserwacja kursu przed startem meczu. Stawka płaska 1 j. na sygnał. Krecz, walkower i odwołanie liczymy jako zwrot. CLV = kurs wzięty × p rynku na zamknięciu − 1.</p></div><div class="news-admin-actions"><select id="vt-days" class="select"><option value="7">7 dni</option><option value="30" selected>30 dni</option><option value="90">90 dni</option><option value="365">365 dni</option></select><button id="vt-refresh" class="button secondary" type="button">Odśwież</button></div></div>
