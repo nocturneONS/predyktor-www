@@ -8,8 +8,10 @@ button,input{font:inherit;color:inherit}
 .lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100%}
 .lg-form{background:#16191d;display:flex;align-items:center;justify-content:center;padding:48px max(5vw,20px)}
 .lg-inner{width:100%;max-width:380px;display:flex;flex-direction:column}
-.lg-logo{align-self:center;width:56px;height:56px;margin-bottom:18px}
-.lg-logo svg{width:56px;height:56px;display:block}
+.lg-logo{align-self:center;width:184px;margin-bottom:18px}
+.lg-logo img{width:100%;height:auto;display:block}
+@media(max-width:860px){.lg-logo{width:140px;margin-bottom:14px}}
+@media(max-height:760px){.lg-logo{width:96px;margin-bottom:12px}}
 .lg h1{margin:0;text-align:center;font-size:32px;line-height:1.1;letter-spacing:-.02em}
 .lg-sub{margin:8px 0 24px;text-align:center;color:#a3adb7;font-size:14px}
 .lg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0f1215;border:1px solid #2a2f36;border-radius:12px;padding:4px;margin-bottom:18px}
