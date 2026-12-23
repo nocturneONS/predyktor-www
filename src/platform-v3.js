@@ -512,8 +512,9 @@
   function newsCard(n, big) {
     // Wpis prowadzi do /news/<slug>; dawne streszczenie (bez własnej strony) do źródła. Źródło wpisu jest na jego stronie.
     const post = n.kind === "post", url = post ? "/news/" + n.slug : /^https:\/\//.test(n.url || "") ? n.url : "", when = n.reviewed_at || n.published_at, t = Date.parse(when || "");
-    const title = post ? n.title : n.summary || n.title, body = newsCover(n, big) + '<div class="news-body">' + (big && Number.isFinite(t) ? '<time class="news-date" datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "")
-      + '<h2 class="news-title">' + esc(title || "") + '</h2>' + (big ? (post && n.lead ? '<p class="news-summary">' + esc(n.lead) + '</p>' : "") : "") + '</div>';
+    const title = post ? n.title : n.summary || n.title, body = newsCover(n, big) + '<div class="news-body"><h2 class="news-title">' + esc(title || "") + '</h2>'
+      + (post && n.lead ? '<p class="news-summary">' + esc(n.lead) + '</p>' : "")
+      + (Number.isFinite(t) ? '<time class="news-date" datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "") + '</div>';
     return '<article class="news-card' + (big ? " big" : "") + '">' + (url ? '<a class="news-link" href="' + esc(url) + '"' + (post ? "" : ' target="_blank" rel="noopener nofollow"') + '>' + body + '</a>' : '<div class="news-link">' + body + '</div>') + '</article>';
   }
   function drawNews() {
