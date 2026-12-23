@@ -23,23 +23,23 @@ export async function onRequestGet({ params, env, request }) {
   const ld = {
     "@context": "https://schema.org", "@type": "NewsArticle", headline: post.title.slice(0, 110), description: desc,
     datePublished: published, dateModified: post.updated_at || published, mainEntityOfPage: url, inLanguage: "pl-PL",
-    image: img ? [img] : undefined, author: { "@type": "Organization", name: "OwlTips", url: SITE },
-    publisher: { "@type": "Organization", name: "OwlTips", url: SITE }, keywords: (post.tags || []).join(", ") || undefined,
+    image: img ? [img] : undefined, author: { "@type": "Organization", name: "Owltips", url: SITE },
+    publisher: { "@type": "Organization", name: "Owltips", url: SITE }, keywords: (post.tags || []).join(", ") || undefined,
     isBasedOn: (post.source_items || []).map((s) => s.url).filter(Boolean),
   };
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-    { "@type": "ListItem", position: 1, name: "OwlTips", item: SITE + "/home/" },
+    { "@type": "ListItem", position: 1, name: "Owltips", item: SITE + "/home/" },
     { "@type": "ListItem", position: 2, name: "Newsy", item: SITE + "/home/" },
     { "@type": "ListItem", position: 3, name: post.title, item: url } ] };
   const head = [
     '<base href="/home/">',
     '<link rel="canonical" href="' + esc(url) + '">',
-    '<meta property="og:type" content="article"><meta property="og:site_name" content="OwlTips"><meta property="og:locale" content="pl_PL">',
+    '<meta property="og:type" content="article"><meta property="og:site_name" content="Owltips"><meta property="og:locale" content="pl_PL">',
     '<meta property="og:title" content="' + esc(post.title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + esc(url) + '">',
     img ? '<meta property="og:image" content="' + esc(img) + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="' + esc(post.cover_alt || post.title) + '">' : "",
     '<meta name="twitter:card" content="' + (img ? "summary_large_image" : "summary") + '">',
     published ? '<meta property="article:published_time" content="' + esc(published) + '">' : "",
-    '<link rel="alternate" type="application/rss+xml" title="OwlTips — newsy" href="' + SITE + '/news/rss.xml">',
+    '<link rel="alternate" type="application/rss+xml" title="Owltips — newsy" href="' + SITE + '/news/rss.xml">',
     '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>",
     '<script type="application/ld+json">' + JSON.stringify(crumbs).replace(/</g, "\\u003c") + "</script>",
     '<script>window.__OWLTIPS_POST__=' + JSON.stringify(post).replace(/</g, "\\u003c") + ";</script>",
@@ -56,7 +56,7 @@ export async function onRequestGet({ params, env, request }) {
     + "</article>";
   let html = await (await env.ASSETS.fetch(new URL("/home/", request.url))).text();
   html = html.replace(HOME_META, "").replace("<head>", "<head>\n" + '<base href="/home/">')
-    .replace(/<title>[^<]*<\/title>/, "<title>" + esc(title) + " | OwlTips</title>")
+    .replace(/<title>[^<]*<\/title>/, "<title>Owltips</title>")
     .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(desc) + '">')
     .replace("</head>", head.replace('<base href="/home/">\n', "") + "\n</head>")
     .replace('<section id="post-view" hidden aria-label="Wpis"></section>', '<section id="post-view" aria-label="Wpis">' + article + "</section>");

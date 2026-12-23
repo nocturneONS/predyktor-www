@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Buduje src/admin-embed.css z admin.css: panel admina osadzony w platformie OwlTips.
+"""Buduje src/admin-embed.css z admin.css: panel admina osadzony w platformie Owltips.
 
 - każdy selektor zawężony do #admin-view (body i :root → #admin-view),
 - ciemne kolory zaszyte w admin.css zamienione na zmienne motywu platformy (jasny i ciemny),

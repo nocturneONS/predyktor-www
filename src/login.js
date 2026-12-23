@@ -1,5 +1,5 @@
 "use strict";
-// Logowanie i rejestracja OwlTips (22.12.2026). Po zalogowaniu → /home/. Linki z e-maili wracają na /home/
+// Logowanie i rejestracja Owltips (22.12.2026). Po zalogowaniu → /home/. Linki z e-maili wracają na /home/
 // (adres dozwolony w Supabase); tam auth.js kończy weryfikację i reset hasła.
 (() => {
   const SUPABASE_URL = "https://aruivojpzsotaenoppti.supabase.co", KEY = "sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq";

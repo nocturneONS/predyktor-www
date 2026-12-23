@@ -186,7 +186,7 @@
  if(!$("#tips-view")?.hidden)document.querySelectorAll("[data-tip-filter]").forEach(b=>b.classList.toggle("active",b.dataset.tipFilter===state.type));
  }
  async function loadStrategyTips(){
-  // OwlTips OT-01: picks come from the User API with the plan scope (Free: first 3, Premium: all).
+  // Owltips OT-01: picks come from the User API with the plan scope (Free: first 3, Premium: all).
   if(!state.session)return [];
   const strategyData=await request("/strategy-picks");
   const now=Date.now();
@@ -220,7 +220,7 @@
   catch(e){status(e.message,true)}finally{button.disabled=false}
  }
 
- // OwlTips OT-13: public, complete history of settled and withdrawn tips from the
+ // Owltips OT-13: public, complete history of settled and withdrawn tips from the
  // User API (no sign-in needed). Replaces the former static demo statistics.
  const resultLabel={won:"Wygrany",lost:"Przegrany",void:"Zwrot"};
  const voidLabel={retirement:"krecz",cancelled:"mecz odwołany",walkover:"walkower",other:"inny powód"};

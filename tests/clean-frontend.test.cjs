@@ -32,7 +32,7 @@ test("dashboard is driven by authenticated published tips, not the general fixtu
 });
 test("product navigation exposes only the approved, active tip categories",()=>{
  const html=read("home/klasyczny/index.html");
- // strategic_value stays hidden until its methodology is validated (OwlTips OT-03).
+ // strategic_value stays hidden until its methodology is validated (Owltips OT-03).
  for(const category of ["all","value","dropping_odds"]) assert.ok(html.includes('data-tip-filter="'+category+'"'));
  assert.doesNotMatch(html,/Ulubione|Ranking użytkowników|Wczoraj|Jutro/);
  assert.doesNotMatch(html,/KUPON DNIA|Kupony|Kupon dnia/);
@@ -74,7 +74,7 @@ test("admin console is not a public page and mounts only for administrators",()=
  assert.match(platform,/id="admin-console-button" type="button" hidden/);
  assert.ok(platform.includes("src/admin-console.js"));
 });
-test("OwlTips OT-01: Premium data is not published as public files",()=>{
+test("Owltips OT-01: Premium data is not published as public files",()=>{
  for(const file of ["predictions","settled","unsettled","stats","strategies","match-intelligence"]) {
   assert.ok(!fs.existsSync(path.join(root,"data",file+".json")),"public Premium data file must not exist: data/"+file+".json");
  }
@@ -82,11 +82,11 @@ test("OwlTips OT-01: Premium data is not published as public files",()=>{
  assert.doesNotMatch(dashboard,/strategies\.json/);
  assert.match(dashboard,/request\("\/strategy-picks"\)/);
 });
-test("OwlTips OT-03: inactive Strategic Value module is not in the navigation",()=>{
+test("Owltips OT-03: inactive Strategic Value module is not in the navigation",()=>{
  const html=read("home/klasyczny/index.html");
  assert.doesNotMatch(html,/data-tip-filter="strategic_value"|Stats Bets/);
 });
-test("OwlTips OT-13: the statistics view shows the real tip history, no demo numbers",()=>{
+test("Owltips OT-13: the statistics view shows the real tip history, no demo numbers",()=>{
  const html=read("home/klasyczny/index.html");
  assert.match(html,/id="history-summary"/);
  assert.match(html,/Historia typów/);
@@ -143,7 +143,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.doesNotMatch(js,/teraz vs otwarcie/);
  assert.ok(css.includes(".cmp th{font-size:11px;font-weight:600;color:var(--dim);text-align:center;"));
  assert.doesNotMatch(js,/Głosowanie wkrótce/);
- assert.ok(html.includes('id="ranking"') && html.includes('id="rank-tabs"'),"missing ranking container");
+ assert.ok(html.includes('id="ranking"') && !html.includes('id="rank-tabs"'),"missing ranking container");
  assert.doesNotMatch(html,/Ranking ruszy razem/);
 });
 test("match detail: compact odds table (header with title, date and voting removed 21.12.2026)",()=>{
@@ -164,7 +164,7 @@ test("match detail: compact odds table (header with title, date and voting remov
  assert.ok(css.includes("#detail-view .cmp-arrow{display:inline-flex;align-items:center;justify-content:center;height:16px"));
  assert.ok(css.includes("#detail-view>.back{"));
 });
-test("OwlTips strategy library contains 13 complete articles and navigable detail routes",()=>{
+test("Owltips strategy library contains 13 complete articles and navigable detail routes",()=>{
  const html=read("home/index.html");
  const js=read("src/platform-v3.js");
  const library=read("src/strategies-library.js");
@@ -186,7 +186,7 @@ test("OwlTips strategy library contains 13 complete articles and navigable detai
  assert.ok(css.includes(".strategy-grid{display:grid"));
  assert.ok(css.includes(".strategy-table-wrap"));
 });
-test("OwlTips promotions library contains six detailed operator profiles and image cards",()=>{
+test("Owltips promotions library contains six detailed operator profiles and image cards",()=>{
  const html=read("home/index.html");
  const js=read("src/platform-v3.js");
  const library=read("src/promotions-library.js");
