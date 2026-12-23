@@ -106,9 +106,15 @@
   applyTheme(root.dataset.theme === "dark");
   document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); }));
 
-  // Język w menu: koło z flagą, lista rozwija się do góry. Angielski włączymy, gdy będzie tłumaczenie.
+  // Język w menu: skrót (PL, EN…) w kole; lista z flagami i pełnymi nazwami rozwija się do góry.
+  // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
+  const LANGS = [["pl", "PL", "pl", "Polski", true], ["en-GB", "EN", "gb", "English (UK)"], ["en-US", "US", "us", "English (US)"], ["de", "DE", "de", "Deutsch"], ["fr", "FR", "fr", "Français"], ["es", "ES", "es", "Español"],
+    ["it", "IT", "it", "Italiano"], ["pt", "PT", "pt", "Português"], ["ru", "RU", "ru", "Русский"], ["ja", "JA", "jp", "日本語"], ["zh", "ZH", "cn", "中文"]];
   (() => {
     const box = $("#lang"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!box || !btn || !menu) return;
+    const now = LANGS.find((l) => l[0] === preferences.language) || LANGS[0];
+    btn.textContent = now[1]; btn.setAttribute("aria-label", "Język: " + now[3]);
+    menu.innerHTML = LANGS.map(([code, , fl, name, ready]) => '<button type="button" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '"' + (ready ? "" : " disabled") + '><span class="fi fi-' + fl + '" aria-hidden="true"></span><span>' + name + '</span>' + (ready ? "" : '<small lang="pl">wkrótce</small>') + '</button>').join("");
     const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
     btn.addEventListener("click", () => open(menu.hidden));
     menu.addEventListener("click", (e) => { if (e.target.closest("[data-lang]")) { open(false); btn.focus(); } });
@@ -645,7 +651,7 @@
     const kind = $("#vb-kind").value;
     document.querySelectorAll("#value-view [data-vb]").forEach((el) => { el.hidden = el.dataset.vb !== kind; });
     if (kind === "model") { drawDifferences(host); return; }
-    const d = vb.data || {}; const events = d.market?.events || [];
+    const d = vb.data || {}; const events = (d.market?.events || []).filter((e) => Date.parse(e.event_start) > Date.now());
     const books = [...new Set(events.flatMap((e) => e.signals.map((s) => s.provider)))].sort();
     const bookSel = $("#vb-book"); const cur = bookSel.value;
     bookSel.innerHTML = '<option value="">Wszyscy</option>' + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
@@ -823,13 +829,16 @@
     if (e.target.closest("[data-vip-ref]")) openSettings("referrals");
   });
 
-  // Co minutę: typy meczów, które właśnie się zaczęły, znikają bez odświeżania strony.
-  let startedCount = -1;
+  // Co minutę: typy, Value Bets i spadki kursów meczów, które właśnie się zaczęły, znikają bez odświeżania strony.
+  const begun = (rows) => (rows || []).filter((e) => !(Date.parse(e.event_start) > Date.now())).length;
+  const startedNow = () => [state.tips.filter((t) => !notStarted(t)).length, begun(dp.data?.events), begun(vb.data?.market?.events) + begun(vb.data?.differences?.items)];
+  let startedCount = [];
   setInterval(() => {
     if (document.hidden || !state.loaded) return;
-    const n = state.tips.filter((t) => !notStarted(t)).length;
-    if (n === startedCount) return;
-    startedCount = n; render();
+    const n = startedNow(), was = startedCount; startedCount = n;
+    if (n[0] !== was[0]) render();
+    if (n[1] !== was[1] && dp.data) drawDropping();
+    if (n[2] !== was[2] && vb.data) drawValue();
   }, 60000);
 
   // ---------- szkielety ładowania i pojawianie się treści (22.12.2026) ----------
