@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261223-25";
+ const VERSION="20261223-26";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
@@ -39,6 +39,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    await loadScript(BASE+"src/admin-referrals.js?v="+VERSION);
    await loadScript(BASE+"src/admin-value-tracking.js?v="+VERSION);
    await loadScript(BASE+"src/admin-football.js?v="+VERSION);
+   await loadScript(BASE+"src/admin-system.js?v="+VERSION);
    await loadScript(BASE+"src/admin-picks.js?v="+VERSION);
    mounted={root,close};
    if(host)buildSubnav();
@@ -46,7 +47,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   try{await loading}finally{loading=null}
  }
  // ---- tryb osadzony: funkcje panelu w lewym menu platformy ----
- // Menu zwarte: 6 grup; widoki z kilkoma funkcjami mają zakładki nad treścią.
+ // Menu zwarte; widoki z kilkoma funkcjami mają zakładki nad treścią.
  // Przegląd (stan systemu) nie ma pozycji w menu — liczniki kolejek są przy grupach.
  // Ranking pojawia się w Zawodnikach tylko, gdy kolejka rankingu nie jest pusta.
  const GROUPS=[
@@ -57,6 +58,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   {id:"results",label:"Wyniki",views:[["results","Wyniki","result-review-count"]]},
   {id:"archive",label:"Archiwum",views:[["csv","Archiwum","archive-review-count"]]},
   {id:"news",label:"Prasa",views:[["news","Kolejka","news-review-count"],["news-posts","Wpisy"]]},{id:"referrals",label:"Polecenia",views:[["referrals","Polecenia"]]},
+  {id:"system",label:"System",views:[["system","Stan systemu"]]},
  ];
  const DEFAULT_VIEW="pick-proposals";
  const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

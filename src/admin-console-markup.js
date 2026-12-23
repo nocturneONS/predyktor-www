@@ -7,6 +7,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
     <div class="sidebar-caption">ZARZĄDZANIE</div>
     <nav id="admin-nav">
       <button class="nav-item active" data-view="overview"><span>◫</span> Przegląd</button>
+      <button class="nav-item" data-view="system"><span>◉</span> Stan systemu</button>
       <button class="nav-item" data-view="players"><span>♙</span> Zawodnicy <i id="players-count">—</i></button>
       <button class="nav-item" data-view="events"><span>⇄</span> Dopasowanie meczów</button>
       <button class="nav-item" data-view="fixtures"><span>⌕</span> Nierozpoznane mecze <i id="fixture-review-count">—</i></button>
@@ -73,6 +74,16 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <section class="view" id="view-rankings">
         <div class="section-intro"><div><h2>Zatwierdzanie rankingu ATP / WTA</h2><p>Przypadki, w których nazwa z oficjalnego PDF pasuje do więcej niż jednego profilu. Zatwierdzenie aktualizuje istniejącego zawodnika — nie tworzy nowego.</p></div><select id="ranking-review-status" class="select"><option value="pending">Oczekujące</option><option value="resolved">Zatwierdzone</option><option value="rejected">Odrzucone</option></select></div>
         <div id="ranking-review-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać kolejkę.</div></div>
+      </section>
+      <section class="view" id="view-system">
+        <div class="section-intro"><div><h2>Przepływ danych</h2><p>Dane płyną z góry na dół. Kliknij element, aby zobaczyć szczegóły i połączenia. Pasek pod nazwą to ostatnie 7 dni.</p></div><div class="news-admin-actions"><button id="sys-refresh" class="button secondary" type="button">Sprawdź teraz</button></div></div>
+        <div id="sys-summary" class="sys-summary s-unknown" role="status"></div>
+        <div id="sys-alerts"></div>
+        <div id="sys-map" class="sys-map"></div>
+        <div id="sys-detail" class="panel sys-detail" hidden></div>
+        <p class="sys-legend"><span class="s-ok"><i></i>działa</span><span class="s-warn"><i></i>uwaga</span><span class="s-error"><i></i>błąd</span><span class="s-unknown"><i></i>brak danych</span></p>
+        <div id="sys-limits" class="sys-limits"></div>
+        <p id="sys-message" class="review-meta"></p>
       </section>
       <section class="view" id="view-football">
         <div class="section-intro"><div><h2>Piłka: prognozy modelu</h2><p>Tryb próbny, widoczny tylko dla administratora. Model liczy szanse bez znajomości kursów; przy każdym rynku widać bardziej prawdopodobny typ i najlepszy kurs z nazwą bukmachera. Remisów nie typujemy. Wyróżnione są typy z pewnością od 60%. Sygnały są do obserwacji, ich zysk nie jest potwierdzony.</p></div><div class="news-admin-actions"><label class="fb-check"><input id="fb-signals" type="checkbox"> Tylko z sygnałem</label><button id="fb-refresh" class="button secondary" type="button">Odśwież</button></div></div>

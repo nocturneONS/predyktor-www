@@ -178,6 +178,71 @@
 #admin-view .vt-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
 #admin-view .vt-h{font-size:13px;margin:18px 0 8px}
 @media (max-width:1000px){#admin-view .vt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#admin-view #fb-upcoming .table,#admin-view #fb-settled .table{min-width:820px}
+#admin-view .fb-strong b{color:var(--accent)}
+#admin-view .fb-signal{display:block}
+#admin-view .fb-signal+.fb-signal{margin-top:6px}
+#admin-view .fb-check{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-size:12px;min-height:40px;white-space:nowrap}
+#admin-view .fb-check input{width:16px;height:16px;min-height:0;margin:0;flex:none}
+#admin-view #view-football .news-admin-actions,#admin-view #view-system .news-admin-actions{flex:none;align-items:center}
+#admin-view #view-football .section-intro>div:first-child,#admin-view #view-system .section-intro>div:first-child{flex:0 1 auto}
+#admin-view .fb-won{color:var(--up)}
+#admin-view .fb-lost{color:var(--down)}
+#admin-view .s-ok{--st:#15803d;--sb:rgba(22,163,74,.10)}
+#admin-view .s-warn{--st:#b45309;--sb:rgba(217,119,6,.12)}
+#admin-view .s-error{--st:#b91c1c;--sb:rgba(220,38,38,.10)}
+#admin-view .s-unknown{--st:#64748b;--sb:rgba(100,116,139,.10)}
+#admin-view .sys-ico{width:22px;height:22px;flex:none;padding:4px;border-radius:50%;background:var(--st);color:white}
+#admin-view .sys-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:var(--sb);border:1px solid var(--st);margin-bottom:14px}
+#admin-view .sys-summary h3{margin:0;font-size:16px}
+#admin-view .sys-summary p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+#admin-view .sys-summary > div{flex:1 1 220px}
+#admin-view .sys-msg{margin:0 0 10px;padding:9px 12px;border-radius:8px;background:var(--sb);color:var(--text);font-size:13px}
+#admin-view .sys-map{position:relative}
+#admin-view #sys-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+#admin-view #sys-lines path{fill:none;stroke:var(--text);stroke-width:1.6;opacity:.55}
+#admin-view #sys-lines circle{fill:var(--text);opacity:.8}
+#admin-view .sys-row h4{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+#admin-view .sys-nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#admin-view .sys-nodes.books{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+#admin-view .sys-group{border:1px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+#admin-view .sys-glabel{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+#admin-view .sys-node{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;padding:11px 12px;border-radius:10px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-top:3px solid var(--st);transition:opacity .15s}
+#admin-view .sys-node:hover{border-color:var(--st)}
+#admin-view .sys-node:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+#admin-view .sys-node[aria-expanded=true]{border-color:var(--st);background:var(--sb)}
+#admin-view .sys-focus .sys-node:not(.rel){opacity:.4}
+#admin-view .sys-top{display:flex;align-items:center;gap:8px;font-size:14px}
+#admin-view .sys-node .sys-ico{width:18px;height:18px;padding:3px}
+#admin-view .sys-head{font-size:12.5px;line-height:1.35;color:var(--muted);flex:1}
+#admin-view .sys-node.s-error .sys-head,#admin-view .sys-node.s-warn .sys-head{color:var(--text)}
+#admin-view .sys-hist{display:flex;gap:3px}
+#admin-view .sys-hist i{flex:1;height:5px;border-radius:2px;background:var(--st)}
+#admin-view .sys-hist i.s-unknown{opacity:.3}
+#admin-view .sys-hist i.s-ok{opacity:.65}
+#admin-view .sys-arrow{height:26px;position:relative}
+#admin-view .sys-arrow::before{content:"";position:absolute;left:50%;top:5px;height:12px;border-left:2px solid var(--line)}
+#admin-view .sys-arrow::after{content:"";position:absolute;left:calc(50% - 4px);top:12px;width:8px;height:8px;border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+#admin-view .sys-detail{margin-top:16px}
+#admin-view .sys-dhead{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+#admin-view .sys-dhead h3{margin:0;font-size:16px}
+#admin-view .sys-dhead p{margin:0;color:var(--muted);font-size:13px}
+#admin-view .sys-dhead > div{flex:1}
+#admin-view .sys-detail dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+#admin-view .sys-detail dt{font-size:12px;color:var(--muted)}
+#admin-view .sys-detail dd{margin:2px 0 0;font-size:13.5px}
+#admin-view .sys-detail code{display:block;margin-top:8px;padding:10px;border-radius:8px;background:var(--surface-2);font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+#admin-view .sys-detail a{color:inherit;text-decoration:underline}
+#admin-view .sys-legend{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0;font-size:12.5px;color:var(--muted)}
+#admin-view .sys-legend span{display:flex;align-items:center;gap:6px}
+#admin-view .sys-legend i{width:12px;height:12px;border-radius:50%;background:var(--st)}
+#admin-view .sys-limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:12px}
+#admin-view .sys-limit{font-size:13px;display:grid;gap:6px}
+#admin-view .sys-bar{height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+#admin-view .sys-bar i{display:block;height:100%;background:var(--st)}
+#admin-view .sys-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:640px){#admin-view .sys-nodes,#admin-view .sys-nodes.books{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){#admin-view .sys-node{transition:none}}
 /* Osadzenie w platformie: bez własnego paska bocznego, logowania i wylogowania panelu. */
 #admin-view .admin-shell{display:block}
 #admin-view main.main{padding:0;min-width:0}
@@ -201,14 +266,3 @@
 #admin-view .admin-tabs a:hover{color:var(--text)}
 #admin-view .admin-tabs a[aria-current=page]{background:var(--pill-on);color:var(--pill-on-text)}
 #admin-view .admin-tabs .count{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--hover);color:var(--text)}
-/* Piłka (tryb próbny) */
-#admin-view #fb-upcoming .table,#admin-view #fb-settled .table{min-width:820px}
-#admin-view .fb-strong b{color:var(--accent)}
-#admin-view .fb-signal{display:block}
-#admin-view .fb-signal+.fb-signal{margin-top:6px}
-#admin-view .fb-check{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-size:12px;min-height:40px;white-space:nowrap}
-#admin-view .fb-check input{width:16px;height:16px;min-height:0;margin:0;flex:none}
-#admin-view #view-football .news-admin-actions{flex:none;align-items:center}
-#admin-view #view-football .section-intro>div:first-child{flex:0 1 auto}
-#admin-view .fb-won{color:var(--up)}
-#admin-view .fb-lost{color:var(--down)}
