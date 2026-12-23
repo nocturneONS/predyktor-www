@@ -123,20 +123,6 @@
     box.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { e.stopPropagation(); open(false); btn.focus(); } });
   })();
 
-  // Ikona VIP w menu co jakiś czas przez chwilę podryguje (23.12.2026): pierwszy raz po 20 s, potem co 75–120 s.
-  // Bez ruchu, gdy ktoś wyłączył animacje, patrzy na VIP albo karta jest w tle.
-  (() => {
-    const link = document.querySelector('.nav a[data-nav="vip"]'), icon = link?.querySelector("svg"); if (!icon) return;
-    const calm = matchMedia("(prefers-reduced-motion: reduce)");
-    icon.addEventListener("animationend", () => icon.classList.remove("dance"));
-    let turn = 0;
-    const next = (ms) => setTimeout(() => {
-      if (!document.hidden && !calm.matches && link.getAttribute("aria-current") !== "page") icon.classList.add("dance");
-      next([90000, 120000, 75000][turn++ % 3]);
-    }, ms);
-    next(20000);
-  })();
-
   // ---------- dane ----------
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
   async function request(path, opts = {}) {
