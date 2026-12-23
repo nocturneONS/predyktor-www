@@ -109,7 +109,7 @@
   // Język w menu: skrót (PL, EN…) w kole; lista z flagami i pełnymi nazwami rozwija się do góry.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
   const LANGS = [["de", "DE", "de", "Deutsch"], ["en", "EN", "gb", "English"], ["es", "ES", "es", "Español"], ["fr", "FR", "fr", "Français"], ["it", "IT", "it", "Italiano"], ["pl", "PL", "pl", "Polski", true],
-    ["pt-PT", "PT", "pt", "Português"], ["pt-BR", "BR", "br", "Português"]];
+    ["pt", "PT", "pt", "Português"]];
   (() => {
     const box = $("#lang"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!box || !btn || !menu) return;
     const now = LANGS.find((l) => l[0] === preferences.language) || LANGS.find((l) => l[4]);
