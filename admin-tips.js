@@ -25,7 +25,7 @@
   return '<article class="review-card published-tip-card" data-tip-id="'+esc(t.id)+'">'+
    '<div class="review-top"><div><div class="review-title">'+esc(match)+'</div><div class="review-meta">'+esc(t.tournament_name||t.competition_label||"Mecz")+' · '+esc(when)+' · '+esc(t.surface||"")+'</div></div><span class="pill">'+esc(statusLabel[t.status]||t.status)+'</span></div>'+
    '<div class="review-meta">'+esc(categoryLabel[t.tip_type]||t.tip_type)+' · '+esc(t.market_key)+' · selekcja: '+esc(t.selection_key)+' · dostęp: '+esc(t.access_tier)+'</div>'+
-   '<div class="review-meta">Źródło: '+esc(t.source_model_family)+(t.source_prediction_ref?' / '+esc(t.source_prediction_ref):'')+' · event: '+esc(t.event_id)+'</div>'+
+   '<div class="review-meta">Źródło: '+esc(t.source_model_family)+(t.source_prediction_ref?' / '+esc(t.source_prediction_ref):'')+' · mecz: '+esc(t.event_id||t.match_id)+'</div>'+
    (t.settlement_result?'<div class="review-meta">Ostatnie rozliczenie: <b>'+esc(t.settlement_result)+'</b> · rewizja '+Number(t.settlement_revision||0)+' · '+esc(t.settlement_source||"")+'</div>':'')+
    '<details><summary>Snapshot publikacji / dane audytowe</summary><pre class="tip-json">'+esc(JSON.stringify(t.publication_snapshot||{},null,2))+'</pre></details>'+
    (canPublish?'<div class="review-actions"><button type="button" class="button primary tip-publish">Opublikuj typ</button></div>':'')+

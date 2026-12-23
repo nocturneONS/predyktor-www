@@ -171,6 +171,11 @@
 #admin-view .pick-check{display:flex!important;align-items:center;gap:8px;align-self:end}
 #admin-view .add-tip-market{margin:0}
 #admin-view .add-tip-market .result-candidate{margin-top:8px!important}
+#admin-view .add-tip-choice{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;cursor:pointer}
+#admin-view .add-tip-odds{display:flex;gap:8px;flex:none}
+#admin-view .add-tip-odds .add-tip-price{width:84px;height:auto;margin:0}
+#admin-view .add-tip-odds .add-tip-book{width:120px}
+@media (max-width:600px){#admin-view .add-tip-market .result-candidate:has(.add-tip-odds){flex-wrap:wrap}#admin-view .add-tip-odds{flex:1 1 100%}#admin-view .add-tip-choice{flex:1 1 100%}}
 @media (max-width:1000px){#admin-view .pick-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}#admin-view .pick-segs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){#admin-view .pick-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #admin-view .pick-card textarea,#admin-view #view-add-tip textarea{width:100%;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;resize:vertical}

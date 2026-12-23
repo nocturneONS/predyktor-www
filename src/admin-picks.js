@@ -112,7 +112,48 @@
   const selLabel = (ev, m, s) => s.selection_key === "player_a" ? ev.player_a : s.selection_key === "player_b" ? ev.player_b
     : (s.selection_key === "over" ? "Powyżej " : "Poniżej ") + (m.line == null ? "" : String(Number(m.line)).replace(".", ",")) + (m.market_key.includes("SETS") ? " seta" : " gema");
   let searchTimer = null;
+  // Piłka, NBA, NHL i CS2 (23.12.2026): cała lista meczów naraz, wyszukiwarka tylko ją zawęża. Kursy sprawdza i zapisuje serwer.
+  const BOOKS = { sts: "STS", efortuna: "Fortuna", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "BETFAN" };
+  const sport = () => $("add-tip-sport")?.value || "tennis";
+  const plain = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  let sportMatches = [];
+  function drawSportMatches() {
+    const words = plain($("add-tip-search")?.value).split(/\s+/).filter(Boolean), sel = $("add-tip-event");
+    const rows = sportMatches.map((m, i) => [m, i]).filter(([m]) => { const t = plain(m.home + " " + m.away + " " + m.league); return words.every((w) => t.includes(w)); });
+    sel.innerHTML = '<option value="">' + (rows.length ? "Wybierz mecz (" + rows.length + ")" : sportMatches.length ? "Brak pasujących meczów" : "Brak nadchodzących meczów w bazie") + "</option>"
+      + rows.map(([m, i]) => '<option value="' + i + '">' + esc(m.home) + " – " + esc(m.away) + " · " + esc(m.league) + " · " + esc(when(m.start_at)) + "</option>").join("");
+    drawSportMarkets();
+  }
+  async function changeSport() {
+    const s = sport(); addEvent = null; addMarkets = []; sportMatches = [];
+    $("add-tip-markets").innerHTML = ""; $("add-tip-submit").disabled = true; $("add-tip-ai").disabled = true; $("add-tip-search").value = ""; say("add-tip-message", "");
+    say("add-tip-engine", s === "tennis" ? "" : "Analizę wpisz sam: AI pisze na razie tylko o tenisie.");
+    if (s === "tennis") { searchEvents(); return; }
+    $("add-tip-event").innerHTML = '<option value="">Ładowanie meczów…</option>';
+    try { const d = await call("/admin/tips/sport-matches?sport=" + s); if (sport() !== s) return; sportMatches = d.matches || []; drawSportMatches(); }
+    catch (e) { $("add-tip-event").innerHTML = '<option value="">Nie udało się pobrać meczów</option>'; say("add-tip-message", e.message, true); }
+  }
+  function drawSportMarkets() {
+    const chosen = $("add-tip-event").value, m = sportMatches[Number(chosen)], host = $("add-tip-markets"), manual = sport() === "cs2";
+    addEvent = null; addMarkets = []; $("add-tip-submit").disabled = true; host.innerHTML = "";
+    if (chosen === "" || !m) return;
+    addEvent = m; addMarkets = m.markets;
+    host.innerHTML = addMarkets.map((k, mi) => '<div class="panel add-tip-market"><div class="panel-head"><div><h3>' + esc(k.name) + "</h3></div></div>"
+      + k.selections.map((s, si) => '<div class="result-candidate"><label class="add-tip-choice"><input type="checkbox" class="add-tip-pick" data-m="' + mi + '" data-s="' + si + '"><span class="result-candidate-main"><b>' + esc(s.label) + (s.best ? " · najlepszy kurs " + odds(s.best.odds) + " (" + esc(BOOKS[s.best.provider] || s.best.provider) + ")" : "") + "</b><small>"
+        + s.books.map((b) => esc(BOOKS[b.provider] || b.provider) + " " + odds(b.current)).join(" · ") + "</small></span></label>"
+        + (manual ? '<span class="add-tip-odds"><input type="text" inputmode="decimal" class="add-tip-price" placeholder="Kurs" aria-label="Kurs: ' + esc(s.label) + '"><select class="select add-tip-book" aria-label="Bukmacher: ' + esc(s.label) + '">' + Object.entries(BOOKS).map(([v, n]) => '<option value="' + v + '">' + n + "</option>").join("") + "</select></span>" : "") + "</div>").join("") + "</div>").join("");
+  }
+  async function submitSportTip(box, k, s, tier, publish, analysis) {
+    const body = { sport: sport(), match_key: addEvent.match_key, market_key: k.market_key, selection_key: s.selection_key, line_value: s.line, access_tier: tier, analysis_text: analysis || null, publish };
+    if (body.sport === "cs2") {
+      const row = box.closest(".result-candidate"), price = Number(row.querySelector(".add-tip-price").value.trim().replace(",", "."));
+      if (!(price > 1)) throw Error("wpisz kurs większy niż 1");
+      body.odds = price; body.odds_source = row.querySelector(".add-tip-book").value;
+    }
+    return call("/admin/tips/sport", { method: "POST", body: JSON.stringify(body) });
+  }
   async function searchEvents() {
+    if (sport() !== "tennis") return drawSportMatches();
     const q = ($("add-tip-search")?.value || "").trim();
     const sel = $("add-tip-event");
     if (q.length < 2) { sel.innerHTML = '<option value="">Wpisz nazwisko lub turniej…</option>'; return; }
@@ -124,6 +165,7 @@
     } catch (e) { say("add-tip-message", e.message, true); }
   }
   async function loadMarkets() {
+    if (sport() !== "tennis") return drawSportMarkets();
     const id = $("add-tip-event")?.value; const host = $("add-tip-markets");
     addEvent = null; addMarkets = []; $("add-tip-submit").disabled = true; host.innerHTML = ""; say("add-tip-engine", "");
     if (!id) return;
@@ -140,14 +182,18 @@
     } catch (e) { host.innerHTML = ""; say("add-tip-message", e.message, true); }
   }
   async function submitTips() {
-    const picks = [...document.querySelectorAll(".add-tip-pick:checked")].map((x) => ({ m: addMarkets[Number(x.dataset.m)], s: addMarkets[Number(x.dataset.m)].selections[Number(x.dataset.s)] }));
+    const picks = [...document.querySelectorAll(".add-tip-pick:checked")].map((x) => ({ x, m: addMarkets[Number(x.dataset.m)], s: addMarkets[Number(x.dataset.m)].selections[Number(x.dataset.s)] }));
     if (!addEvent || !picks.length) return;
     const tier = $("add-tip-tier").value, publish = $("add-tip-mode").value === "publish", analysis = $("add-tip-analysis").value.trim();
     const btn = $("add-tip-submit"); btn.disabled = true;
     const done = [], failed = [];
-    for (const { m, s } of picks) {
-      const label = selLabel(addEvent, m, s);
+    for (const { x, m, s } of picks) {
+      const label = s.label || selLabel(addEvent, m, s);
       try {
+        if (sport() !== "tennis") {
+          const r = await submitSportTip(x, m, s, tier, publish, analysis); x.checked = false;
+          done.push(label + (r.duplicate ? " (już istniał)" : "")); continue;
+        }
         const created = await call("/admin/tips", { method: "POST", body: JSON.stringify({
           event_id: addEvent.id, source_model_family: "manual", tip_type: "standard", market_key: m.market_key, selection_key: s.selection_key,
           line_value: m.line, access_tier: tier, analysis_text: analysis || null,
@@ -160,8 +206,8 @@
       } catch (e) { failed.push(label + ": " + e.message); }
     }
     say("add-tip-message", (done.length ? (publish ? "Opublikowano: " : "Zapisano jako robocze: ") + done.join(", ") + ". " : "") + (failed.length ? "Błędy: " + failed.join("; ") : ""), failed.length > 0);
-    document.querySelectorAll(".add-tip-pick:checked").forEach((x) => { x.checked = false; });
-    btn.disabled = true;
+    if (sport() === "tennis") document.querySelectorAll(".add-tip-pick:checked").forEach((x) => { x.checked = false; });
+    btn.disabled = !document.querySelector(".add-tip-pick:checked");
   }
 
   // ---------------- Silnik: progi, decyzje, walidacja ----------------
@@ -283,7 +329,8 @@
     if (e.target.id === "pick-status") loadProposals();
     if (e.target.id === "pick-report-days") loadReport();
     if (e.target.id === "add-tip-event") loadMarkets();
-    if (e.target.classList?.contains("add-tip-pick")) { const any = !!document.querySelector(".add-tip-pick:checked"); $("add-tip-submit").disabled = !any; $("add-tip-ai").disabled = !any; }
+    if (e.target.classList?.contains("add-tip-pick")) { const any = !!document.querySelector(".add-tip-pick:checked"); $("add-tip-submit").disabled = !any; $("add-tip-ai").disabled = !any || sport() !== "tennis"; }
+    if (e.target.id === "add-tip-sport") changeSport();
     if (e.target.id === "ai-model") call("/admin/ai/settings", { method: "PUT", body: JSON.stringify({ model: e.target.value }) }).then(() => say("ai-message", "Model zapisany.")).catch((err) => say("ai-message", err.message, true));
   });
   document.addEventListener("input", (e) => { if (e.target.id === "add-tip-search") { clearTimeout(searchTimer); searchTimer = setTimeout(searchEvents, 300); } });

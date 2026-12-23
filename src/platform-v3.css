@@ -1226,3 +1226,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 :root{--nav-lime:#94b300}:root[data-theme=dark]{--nav-lime:#d2f51d}
 .nav a svg.ic,.nav .nav-btn svg.ic{width:20.4px;height:20.4px;position:relative}
 .nav a[aria-current=page] svg.ic,.nav .nav-btn[aria-current] svg.ic{color:var(--nav-lime)}
+/* Typy z innych dyscyplin (23.12.2026): bez kafelka H2H */
+.d-row.d-row-solo{grid-template-columns:minmax(0,1fr)}
+.match-panel{display:grid;gap:10px}.match-panel .title{margin:0}
+.cmp-note{margin:10px 0 0;font-size:12px;color:var(--muted)}
