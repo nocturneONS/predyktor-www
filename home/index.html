@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="../src/platform-v3.css?v=20261223-20"><link rel="stylesheet" href="../src/page-transition.css?v=20261222-01"><script src="../src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="../src/platform-v3.css?v=20261223-21"><link rel="stylesheet" href="../src/page-transition.css?v=20261222-01"><script src="../src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <div class="topbar">
@@ -199,6 +199,25 @@
    <p class="ref-by" id="ref-by" hidden></p>
   </section>
   <section class="settings-panel" id="settings-panel-notifications" role="tabpanel" aria-labelledby="settings-tab-notifications" hidden>
+   <section class="alerts-view" aria-labelledby="ntf-title">
+    <h2 id="ntf-title" class="ntf-h">Na stronie</h2>
+    <p class="alerts-intro">Małe okienko w prawym dolnym rogu, gdy masz otwarte Owltips. Ustawienia dotyczą tej przeglądarki.</p>
+    <form id="ntf-form" class="alerts-card">
+     <fieldset><legend>Pokazuj powiadomienia</legend>
+      <label class="alerts-check"><input type="checkbox" name="ntf_on"> Włączone</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_tips"> Nowy typ</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_start"> Mecz z sekcji Typy zaczyna się za pół godziny</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_odds"> Kurs typu, na który oddałeś sowę, zmienił się o co najmniej 5%</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_drops"> Spadek kursu (Dropping odds)</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_votes"> Ktoś dał sowę</label>
+     </fieldset>
+     <fieldset><legend>Prywatność</legend>
+      <label class="alerts-check"><input type="checkbox" name="ntf_show" checked> Pokazuj innym mój pseudonim, gdy daję sowę</label>
+     </fieldset>
+     <div class="alerts-actions"><button type="button" id="ntf-test">Pokaż przykład</button></div>
+    </form>
+    <h2 class="ntf-h">Telegram</h2>
+   </section>
    <section id="alerts-view" class="alerts-view" aria-live="polite">
     <p class="alerts-intro">Sygnały z Owltips prosto do Telegrama, przez bota <b>@owltipsbot</b>. Wybierz, co chcesz dostawać.</p>
     <div id="alerts-status" class="alerts-card" role="status"><p>Otwórz zakładkę Powiadomienia, aby wczytać ustawienia.</p></div>
@@ -278,6 +297,7 @@
 <script src="../src/strategies-library.js?v=20261223-10"></script>
  <script src="../src/promotions-library.js?v=20261221-02"></script>
  <script src="../src/owl-eyes.js?v=20261223-02"></script>
- <script src="../src/platform-v3.js?v=20261223-15"></script>
+ <script src="../src/platform-v3.js?v=20261223-16"></script>
+<script src="../src/notify.js?v=20261223-01"></script>
 <script src="../src/admin-console.js?v=20261223-30"></script>
 </body></html>
