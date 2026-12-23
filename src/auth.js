@@ -21,7 +21,7 @@ show:(m)=>{show();if(m)setMode(m)},
 setProfile:(p)=>{profileData=p;window.dispatchEvent(new CustomEvent("predyktor:profile",{detail:{profile:p}}))},
 requestPasswordReset:async()=>{
  const email=user?.email;
- if(!email)throw Error("Zaloguj się, aby zmienić hasło.");
+ if(!email)throw Error(user?"To konto nie ma adresu e-mail, więc nie ma też hasła. Logujesz się przez Telegram.":"Zaloguj się, aby zmienić hasło.");
  const redirect=new globalThis.URL("./",location.href);
  redirect.searchParams.set("auth","reset-password");
  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:redirect.href});
@@ -35,11 +35,16 @@ client.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){
 const isRecovery=here.searchParams.get("auth")==="reset-password"||here.searchParams.get("type")==="recovery"||hash.get("type")==="recovery"
 const linkError=here.searchParams.get("error_description")||hash.get("error_description")
 const tokenHash=here.searchParams.get("token_hash")
+// Powrót z logowania przez Google, Discord, X lub Telegram: błąd wraca na ekran logowania, sukces na stronę, z której ktoś przyszedł.
+let oauthBack=false,after="";try{oauthBack=sessionStorage.getItem("owltips-oauth")==="1";sessionStorage.removeItem("owltips-oauth");if(oauthBack){after=sessionStorage.getItem("owltips-after-login")||"";sessionStorage.removeItem("owltips-after-login")}}catch{}
+if(oauthBack&&(linkError||here.searchParams.has("error"))&&!isRecovery){location.replace("/?oauth=error");return}
 // Cross-device recovery: an email template that links here with token_hash works in any browser (PKCE links only work in the browser that requested them).
 if(tokenHash&&here.searchParams.get("type")==="recovery"){const {error}=await client.auth.verifyOtp({token_hash:tokenHash,type:"recovery"})
 if(error){history.replaceState(null,"",location.pathname);show();setMode("reset");msg("Link do zmiany hasła wygasł albo został już użyty. Wyślij nowy link.",true);return}}
 const {data}=await client.auth.getSession()
 setUser(data.session?.user||null)
+if(oauthBack&&!data.session&&!isRecovery){location.replace("/?oauth=error");return}
+if(oauthBack&&data.session&&/^\/(home|news)\//.test(after)&&after!=="/home/"){location.replace(after);return}
 if(data.session)profile(data.session)
 if(isRecovery||linkError){show()
 if(data.session&&isRecovery&&!linkError){setMode("update")

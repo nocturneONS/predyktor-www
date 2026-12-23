@@ -31,6 +31,13 @@ button,input{font:inherit;color:inherit}
 .lg-submit:disabled{opacity:.6;cursor:progress}
 .lg-msg{margin:0;min-height:20px;font-size:13px;color:#d2f51d}
 .lg-msg[data-error=true]{color:#ff9aa9}
+.lg-social{margin-top:6px}
+.lg-social p{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:13px;color:#a3adb7}
+.lg-social p::before,.lg-social p::after{content:"";flex:1;height:1px;background:#2a2f36}
+.lg-social div{display:flex;flex-wrap:wrap;gap:10px}
+.lg-social button{flex:1 1 40%;min-height:44px;border:1px solid #343a42;border-radius:10px;background:#1f2327;font-weight:600;font-size:14px;cursor:pointer}
+.lg-social button:hover{border-color:#6f7d89}
+.lg-social button:disabled{opacity:.6;cursor:progress}
 .lg-links{display:flex;justify-content:center;gap:16px;margin-top:4px}
 .lg-links button{border:0;background:none;color:#a3adb7;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:36px}
 .lg-links button:hover{color:#fff}
