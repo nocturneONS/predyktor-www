@@ -7,7 +7,7 @@
   const owls = [...document.querySelectorAll("[data-owl-eyes]")].map((el) => {
     el.style.position = "relative";
     el.insertAdjacentHTML("beforeend", '<svg viewBox="156 230 712 564" aria-hidden="true" focusable="false" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">' + EYES.map(([x, y]) =>
-      '<g transform="translate(' + x + " " + y + ')"><path d="M-30 4Q0 20 30 4" fill="none" stroke="#0b0e12" stroke-width="6" stroke-linecap="round"/><g data-lid><circle r="' + IRIS + '" fill="#ffb020"/><g data-pupil><circle r="' + PUPIL + '" fill="#0b0e12"/><circle cx="-6" cy="-7" r="4.5" fill="#fff3d6"/></g></g></g>').join("") + "</svg>");
+      '<g transform="translate(' + x + " " + y + ')"><path d="M-30 4Q0 20 30 4" fill="none" style="stroke:var(--owl-line,#0b0e12)" stroke-width="6" stroke-linecap="round"/><g data-lid><circle r="' + IRIS + '" fill="#fff"/><g data-pupil><circle r="' + PUPIL + '" fill="#0b0e12"/><circle cx="-6" cy="-7" r="4.5" fill="#fff"/></g></g></g>').join("") + "</svg>");
     return { el, lids: [...el.querySelectorAll("[data-lid]")], eyes: [...el.querySelectorAll("[data-pupil]")].map((n) => ({ n, dot: n.firstChild, x: 0, y: 0, r: PUPIL })) };
   });
   if (!owls.length) return;
