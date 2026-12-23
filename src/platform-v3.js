@@ -11,8 +11,8 @@
   const LOGO_WIDE = (p) => "/assets/bookmakers-detail/" + (p === "efortuna" ? "fortuna" : p) + "-detail.webp";
   const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna" };
   const DISC = [
-    { id: "all", name: "Wszystkie" }, { id: "tennis", name: "Tenis" }, { id: "football", name: "Piłka nożna", soon: true },
-    { id: "basketball", name: "Koszykówka", soon: true }, { id: "hockey", name: "Hokej", soon: true }, { id: "cs2", name: "CS2", soon: true },
+    { id: "all", name: "Wszystkie" }, { id: "tennis", name: "Tenis" }, { id: "football", name: "Piłka nożna" },
+    { id: "basketball", name: "Koszykówka" }, { id: "hockey", name: "Hokej" }, { id: "cs2", name: "CS2" },
   ];
   const TRENDING_MIN = 10;
   // Kody olimpijskie (tennis_players.country_code) → ISO 3166-1 alfa-2 dla flag-icons. RUS/BLR: flaga neutralna.
@@ -129,7 +129,12 @@
     if (!r.ok) { const err = Error(d?.error?.message || d?.message || "Nie udało się pobrać danych."); err.code = typeof d?.error === "string" ? d.error : d?.error?.code; err.status = r.status; throw err; }
     return d;
   }
+  // Typy spoza tenisa: nazwę typu układa serwer przy publikacji.
+  const SPORT_DISC = { tennis: "tennis", football: "football", nba: "basketball", nhl: "hockey", cs2: "cs2" };
+  const AIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>';
+  const discTag = (d) => ({ tennis: TENNIS, football: BALL, basketball: BASKET, hockey: HOCKEY, cs2: AIM }[d] || "") + esc(DISC.find((x) => x.id === d)?.name || "");
   function title(t) {
+    if (t.sport && t.sport !== "tennis") return t.selection_label || t.publication_snapshot?.selection_label || "Typ";
     const m = String(t.market_key || t.market || "").toUpperCase(), sel = String(t.selection_key || "").toLowerCase();
     const line = fmtLine(t.line_value);
     if (/WINNER/.test(m) || m === "") {
@@ -147,7 +152,7 @@
     const mo = t.market_odds || null;
     const pub = Number(t.publication_odds ?? snap.publication_odds);
     return {
-      id: String(t.id), raw: t, snap, mo, discipline: "tennis",
+      id: String(t.id), raw: t, snap, mo, discipline: SPORT_DISC[t.sport] || "tennis",
       title: title(t), a: t.player_a || "Zawodnik A", b: t.player_b || "Zawodnik B",
       ca: t.player_a_country || snap.player_a_country || null, cb: t.player_b_country || snap.player_b_country || null,
       tour: tourLabel(t.tournament, t.tournament_name || t.competition_label || "Tenis"), tflag: countryFlag(t.tournament?.country),
@@ -190,7 +195,7 @@
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
     return '<article class="card" tabindex="0" data-id="' + esc(t.id) + '">'
-      + '<div class="card-top"><span class="disc">' + TENNIS + 'Tenis' + (t.surf ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(t.surf) + '</span>' : '') + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span><span class="tour" title="' + esc(t.tour + (t.tcountry ? " · " + t.tcountry : "")) + '">' + t.tflag + esc(t.tour) + '</span></div>'
+      + '<div class="card-top"><span class="disc">' + discTag(t.discipline) + (t.surf ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(t.surf) + '</span>' : '') + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span><span class="tour" title="' + esc(t.tour + (t.tcountry ? " · " + t.tcountry : "")) + '">' + t.tflag + esc(t.tour) + '</span></div>'
       + '<h2 class="title">' + esc(t.title) + '</h2>'
       + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div>'
       + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
@@ -432,7 +437,7 @@
     const t = state.tips.find((x) => x.id === id);
     if (!t) { if (state.loaded) location.hash = "typy"; else showView("typy"); return; }
     detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
-    const p = modelProbs(t);
+    const p = modelProbs(t), tennis = t.discipline === "tennis"; // H2H, statystyki i predykcja modelu są na razie tylko w tenisie
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
     // Zawodnik w kółku jak avatar: flaga dopasowana do koła, bez flagi — inicjały.
     const ava = (c, name) => { const f = flag(c, name); return '<span class="p-ava">' + (f.includes("fi-neutral") ? '<span class="fi fi-world" role="img" aria-label="Kraj nieznany"></span>' : f) + '</span>'; };
@@ -443,18 +448,19 @@
     const cmpTile = '<article class="panel cmp-panel" aria-label="Porównanie kursów">'
       + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-logo"><col class="c-odds"><col class="c-chg"></colgroup><tbody>'
         + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><img class="logo-wide" width="72" height="31" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Kurs bez zmian" : (dir === "up" ? "Kurs wzrósł" : "Kurs spadł")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
-        + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>') + '</article>';
+        + '</tbody></table>' : '<div class="placeholder">Brak kursów do porównania.</div>') + (t.mo?.frozen ? '<p class="cmp-note">Kursy z chwili publikacji typu.</p>' : "") + '</article>';
     const v = $("#detail-view");
     // 22.12.2026 (08:44): bez przycisku Wstecz.
     v.innerHTML = ''
-      + '<div class="d-grid"><div class="d-main"><div class="d-row">'
-      + '<article class="panel h2h-section" aria-label="H2H i statystyki">' + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
+      + '<div class="d-grid"><div class="d-main"><div class="d-row' + (tennis ? "" : " d-row-solo") + '">'
+      + (tennis ? '<article class="panel h2h-section" aria-label="H2H i statystyki">' + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
+        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + discTag(t.discipline) + '</span><span class="tour">' + esc(t.tour) + '</span></div><h2 class="title">' + esc(t.title) + '</h2><div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + '</div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
       // 22.12.2026 (08:35): porównanie kursów dopasowane do treści, pod nim kafelek sygnałów.
       + '<div class="d-col">' + cmpTile + signalsHtml(t) + '</div>'
       + '</div>'
       + '</div><aside class="d-side">'
       // Jeden kafelek bez nagłówków (21.12.2026, 23:27): najpierw analiza, pod nią predykcja modelu z paskami.
-      + '<article class="panel prediction-section detail-analysis" aria-label="Analiza i predykcja modelu"><h3 class="tile-h">Analiza i predykcja:</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</div></article>'
+      + '<article class="panel prediction-section detail-analysis" aria-label="' + (tennis ? "Analiza i predykcja modelu" : "Analiza") + '"><h3 class="tile-h">' + (tennis ? "Analiza i predykcja:" : "Analiza:") + '</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + (tennis ? '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : '<div class="placeholder">Predykcja modelu nie jest dostępna dla tego meczu.</div>') + '</div>' : "") + '</article>'
       + '</aside></div>';
     showView("detail");
     // Wykres kursów usunięty ze szczegółów typu (21.12.2026); drawChart zostaje nieużywany, gdyby wrócił.

@@ -133,7 +133,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.equal(detailMarkup.split("H2H i statystyki").length - 1,1);
  assert.ok(!detailMarkup.includes('class="panel chart-panel"'), "chart tile removed");
  const side=detailMarkup.slice(detailMarkup.indexOf('<aside class="d-side">'));
- assert.ok(side.includes('aria-label="Analiza i predykcja modelu"') && side.indexOf('H2H i statystyki') < 0);
+ assert.ok(side.includes('tennis ? "Analiza i predykcja modelu" : "Analiza"') && side.indexOf('H2H i statystyki') < 0);
  assert.ok(side.indexOf('t.raw.analysis') < side.indexOf('<div class="prob">'), "analysis above prediction");
  assert.ok(!js.includes('<div class="d-head">'), "detail header removed");
  assert.ok(detailMarkup.includes('class="panel prediction-section detail-analysis"'));

@@ -153,9 +153,9 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div id="pick-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać propozycje.</div></div>
       </section>
       <section class="view" id="view-add-tip">
-        <div class="section-intro"><div><h2>Dodaj typ ręcznie</h2><p>Wyszukaj mecz z terminarza, zaznacz jedną lub kilka pozycji z dostępnych rynków i dodaj je naraz. Kurs i bukmacher w publikacji to najlepszy aktualny kurs z katalogu.</p></div></div>
+        <div class="section-intro"><div><h2>Dodaj typ ręcznie</h2><p>Wybierz dyscyplinę i mecz, zaznacz jedną lub kilka pozycji i dodaj je naraz. Kurs i bukmacher w publikacji to najlepszy aktualny kurs. W CS2 nie zbieramy kursów, więc kurs wpisujesz ręcznie.</p></div></div>
         <div class="panel">
-          <div class="tip-admin-grid"><label>Wyszukaj mecz<input id="add-tip-search" autocomplete="off" placeholder="Zawodnik lub turniej (min. 2 znaki)"></label><label>Mecz<select id="add-tip-event" class="select"><option value="">Wpisz nazwisko lub turniej…</option></select></label></div>
+          <div class="tip-admin-grid"><label>Dyscyplina<select id="add-tip-sport" class="select"><option value="tennis">Tenis</option><option value="football">Piłka nożna</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select></label><label>Wyszukaj mecz<input id="add-tip-search" autocomplete="off" placeholder="Zawodnik, drużyna lub turniej"></label><label>Mecz<select id="add-tip-event" class="select"><option value="">Wpisz nazwisko lub turniej…</option></select></label></div>
           <div id="add-tip-engine" class="review-meta"></div>
           <div id="add-tip-markets" class="stack-list"></div>
           <div class="tip-admin-grid"><label>Poziom dostępu<select id="add-tip-tier" class="select"><option value="free">Free</option><option value="premium">PRO</option></select></label><label>Po dodaniu<select id="add-tip-mode" class="select"><option value="publish">Opublikuj od razu</option><option value="draft">Zapisz jako wersję roboczą</option></select></label></div>
