@@ -100,11 +100,22 @@
   function applyTheme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
     $("#theme")?.setAttribute("aria-checked", String(dark));
-    const l = $("#theme-label"); if (l) l.textContent = dark ? "Jasny motyw" : "Ciemny motyw";
+    const t = $("#theme"); if (t) t.title = dark ? "Włącz jasny motyw" : "Włącz ciemny motyw";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b0e12" : "#f4f5f7");
   }
   applyTheme(root.dataset.theme === "dark");
   document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); }));
+
+  // Język w menu: koło z flagą, lista rozwija się do góry. Angielski włączymy, gdy będzie tłumaczenie.
+  (() => {
+    const box = $("#lang"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!box || !btn || !menu) return;
+    const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
+    btn.addEventListener("click", () => open(menu.hidden));
+    menu.addEventListener("click", (e) => { if (e.target.closest("[data-lang]")) { open(false); btn.focus(); } });
+    document.addEventListener("click", (e) => { if (!box.contains(e.target)) open(false); });
+    box.addEventListener("focusout", (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget)) open(false); });
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { e.stopPropagation(); open(false); btn.focus(); } });
+  })();
 
   // ---------- dane ----------
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
