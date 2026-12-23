@@ -1231,3 +1231,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .d-row.d-row-solo{grid-template-columns:minmax(0,1fr)}
 .match-panel{display:grid;gap:10px}.match-panel .title{margin:0}
 .cmp-note{margin:10px 0 0;font-size:12px;color:var(--muted)}
+/* Ikona VIP: krótki taniec na zwrócenie uwagi (23.12.2026) */
+@keyframes vip-dance{0%,100%{transform:none}8%{transform:translateY(-3px) rotate(-12deg)}18%{transform:translateY(0) rotate(10deg)}28%{transform:translateY(-3px) rotate(-10deg)}38%{transform:translateY(0) rotate(9deg)}50%{transform:translateY(-4px) scale(1.08)}60%{transform:translateY(0) rotate(-8deg)}70%{transform:translateY(-2px) rotate(7deg)}80%{transform:rotate(-4deg)}90%{transform:rotate(2deg)}}
+.nav a .dance{transform-origin:50% 90%;animation:vip-dance 1.6s ease-in-out}
+@media (prefers-reduced-motion:reduce){.nav a .dance{animation:none}}

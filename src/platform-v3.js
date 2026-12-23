@@ -108,8 +108,8 @@
 
   // Język w menu: skrót (PL, EN…) w kole; lista z flagami i pełnymi nazwami rozwija się do góry.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
-  const LANGS = [["pl", "PL", "pl", "Polski", true], ["en-GB", "EN", "gb", "English (UK)"], ["en-US", "US", "us", "English (US)"], ["de", "DE", "de", "Deutsch"], ["fr", "FR", "fr", "Français"], ["es", "ES", "es", "Español"],
-    ["it", "IT", "it", "Italiano"], ["pt", "PT", "pt", "Português"], ["ru", "RU", "ru", "Русский"], ["ja", "JA", "jp", "日本語"], ["zh", "ZH", "cn", "中文"]];
+  const LANGS = [["pl", "PL", "pl", "Polski", true], ["en", "EN", "gb", "English"], ["es", "ES", "es", "Español"], ["pt-PT", "PT", "pt", "Português"],
+    ["de", "DE", "de", "Deutsch"], ["pt-BR", "BR", "br", "Português (Brasil)"], ["it", "IT", "it", "Italiano"], ["fr", "FR", "fr", "Français"]];
   (() => {
     const box = $("#lang"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!box || !btn || !menu) return;
     const now = LANGS.find((l) => l[0] === preferences.language) || LANGS[0];
@@ -121,6 +121,20 @@
     document.addEventListener("click", (e) => { if (!box.contains(e.target)) open(false); });
     box.addEventListener("focusout", (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget)) open(false); });
     box.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { e.stopPropagation(); open(false); btn.focus(); } });
+  })();
+
+  // Ikona VIP w menu co jakiś czas przez chwilę podryguje (23.12.2026): pierwszy raz po 20 s, potem co 75–120 s.
+  // Bez ruchu, gdy ktoś wyłączył animacje, patrzy na VIP albo karta jest w tle.
+  (() => {
+    const link = document.querySelector('.nav a[data-nav="vip"]'), icon = link?.querySelector("svg"); if (!icon) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    icon.addEventListener("animationend", () => icon.classList.remove("dance"));
+    let turn = 0;
+    const next = (ms) => setTimeout(() => {
+      if (!document.hidden && !calm.matches && link.getAttribute("aria-current") !== "page") icon.classList.add("dance");
+      next([90000, 120000, 75000][turn++ % 3]);
+    }, ms);
+    next(20000);
   })();
 
   // ---------- dane ----------
