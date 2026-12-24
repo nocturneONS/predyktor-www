@@ -19,7 +19,7 @@
     return el.dataset.tip || "";
   }
   function show(el) {
-    const text = adopt(el); if (!text) return;
+    const text = adopt(el); if (!text || !el.isConnected) return;
     const t = ensure(); current = el;
     t.textContent = text; t.hidden = false; t.dataset.place = "top";
     el.setAttribute("aria-describedby", "ot-tip");
@@ -39,13 +39,16 @@
     current = null;
     if (tip) { tip.classList.remove("on"); tip.hidden = true; }
   }
+  window.addEventListener("hashchange", hide);
   const target = (e) => e.target instanceof Element ? e.target.closest("[title],[data-tip]") : null;
   document.addEventListener("pointerover", (e) => {
+    if (current && !current.isConnected) hide();   // element zniknął razem z przerysowaną listą
     const el = target(e); if (!el || el === current) return;
     adopt(el); clearTimeout(timer);
     timer = setTimeout(() => show(el), e.pointerType === "touch" ? 0 : 250);
   });
   document.addEventListener("pointerout", (e) => {
+    if (e.pointerType === "touch") return;   // po dotknięciu dymek zostaje do następnego dotknięcia albo przewinięcia
     const el = target(e); if (!el) return;
     if (e.relatedTarget instanceof Node && el.contains(e.relatedTarget)) return;
     hide();
@@ -54,5 +57,5 @@
   document.addEventListener("focusout", hide);
   document.addEventListener("scroll", hide, true);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
-  document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "touch") hide(); });
+  document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "touch" || !target(e)) hide(); });
 })();

@@ -439,10 +439,10 @@
   const FORM = ["Forma", "Ostatnie 5 meczów, najnowszy z prawej", tbForm];
   const tbStreak = (v) => v ? '<span class="tb-st ' + v[0] + '" title="' + RES[v[0]][1] + '">' + RES[v[0]][0] + v.slice(1) + '</span>' : "";
   // Przesunięcie stoi po lewej stronie miejsca: w ligach względem tabeli sprzed ostatniego meczu drużyny, w tenisie i CS2 względem poprzedniego notowania.
-  const tbMove = (r, kind) => {
+  const tbMove = (r) => {
     if (!r.prev || r.prev === r.pos) return '<span class="tb-mv"></span>';
-    const up = r.prev > r.pos, n = Math.abs(r.prev - r.pos), was = (kind === "tennis" || kind === "cs2" ? "W poprzednim notowaniu: " : "Przed ostatnim meczem: ") + r.prev + ". miejsce";
-    return '<span class="tb-mv ' + (up ? "up" : "down") + '" role="img" aria-label="' + (up ? "Awans o " : "Spadek o ") + n + '" title="' + was + '">' + (up ? "▲" : "▼") + n + '</span>';
+    const up = r.prev > r.pos, n = Math.abs(r.prev - r.pos);
+    return '<span class="tb-mv ' + (up ? "up" : "down") + '" role="img" aria-label="' + (up ? "Awans o " : "Spadek o ") + n + '">' + (up ? "▲" : "▼") + n + '</span>';
   };
   // Tarcza w barwach drużyny: nasz prosty znak, nie herb klubu. Kolory: standings/colors.py w repo predyktor.
   const TB_ART = { s: '<path d="M4.4 0h3.2v24H4.4zM12.4 0h3.2v24h-3.2z"/>', h: '<path d="M0 4.6h20v3.6H0zM0 12h20v3.6H0z"/>', v: '<path d="M10 0h10v24H10z"/>', d: '<path d="M0 15L20 1v6L0 21z"/>', p: '<path d="M0 0h20v6.4H0z"/>' };
@@ -481,7 +481,7 @@
       if (!rows.length) return '<div class="placeholder">Nie ma takiej pozycji w tym rankingu.</div>';
       return (t.title ? '<h3 class="tb-sub">' + esc(t.title) + '</h3>' : "") + '<table class="tb tb-' + d.kind + '"><thead><tr><th scope="col"><abbr title="Miejsce">#</abbr></th><th scope="col">' + who + '</th>'
         + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
-        + rows.map((r) => '<tr><td><span class="tb-pos">' + tbMove(r, d.kind) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : d.kind === "cs2" ? tbCountry(r.cc) : tbBadge(r.k)) + '<span class="nick">' + esc(r.name || r.team) + (r.roster ? '<small>' + esc(r.roster) + '</small>' : "") + '</span>'
+        + rows.map((r) => '<tr><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : d.kind === "cs2" ? tbCountry(r.cc) : tbBadge(r.k)) + '<span class="nick">' + esc(r.name || r.team) + (r.roster ? '<small>' + esc(r.roster) + '</small>' : "") + '</span>'
           + (r.adj ? '<span class="tb-adj" title="Punkty odjęte lub dodane decyzją ligi">' + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>').join("")
         + '</tbody></table>' + (rows.length < found.length ? '<button type="button" class="pill tb-more" data-tb-more>Pokaż wszystkie (' + found.length + ')</button>' : "");
     }).join("");
@@ -503,19 +503,6 @@
     try { const d = await request("/standings?id=" + next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
     catch { if (tb.id === next && !tb.data[next]) box.innerHTML = '<div class="placeholder">Nie udało się pobrać tabeli. Spróbuj ponownie później.</div>'; }
   }
-  // Dymek z meczem: najechanie myszą albo dotknięcie.
-  const tbTip = document.createElement("div"); tbTip.className = "tb-tip"; tbTip.hidden = true; tbTip.setAttribute("aria-hidden", "true"); document.body.append(tbTip);
-  const showTip = (el) => {
-    if (!el) { tbTip.hidden = true; return; }
-    tbTip.textContent = el.dataset.tip; tbTip.hidden = false; tbTip.style.left = "0"; tbTip.style.top = "0"; // pomiar zawsze w tym samym miejscu, inaczej przy krawędzi szerokość się zmienia
-    const b = el.getBoundingClientRect(), t = tbTip.getBoundingClientRect(), above = b.top - t.height - 8;
-    tbTip.style.left = Math.max(8, Math.min(b.left + b.width / 2 - t.width / 2, document.documentElement.clientWidth - t.width - 8)) + "px"; tbTip.style.top = (above > 8 ? above : b.bottom + 8) + "px";
-  };
-  $("#tb-main")?.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") showTip(e.target.closest("[data-tip]")); });
-  $("#tb-main")?.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") showTip(null); });
-  document.addEventListener("click", (e) => showTip(e.target.closest?.("#tb-main [data-tip]")));
-  window.addEventListener("scroll", () => showTip(null), { passive: true });
-  window.addEventListener("hashchange", () => showTip(null));
   $("#tb-menu")?.addEventListener("click", (e) => { const b = e.target.closest("[data-tb-disc]"); if (b) tbOpen(b.dataset.tbDisc, b.getAttribute("aria-expanded") !== "true"); });
   $("#tb-select")?.addEventListener("change", (e) => { location.hash = "tabele-" + e.target.value; });
   $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
