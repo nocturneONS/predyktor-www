@@ -125,9 +125,9 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  const js=read("src/platform-v3.js");
  assert.match(js,/request\("\/tips\?limit=100"\)/);
  assert.doesNotMatch(js,/request\("\/history\?limit=60"\)/, "no anonymous data loads");
- // 22.12.2026: platforma widoczna bez logowania; gość czyta czat Ogólny.
+ // 24.12.2026: platforma widoczna bez logowania, ale czat, Typy i Społeczność tylko dla zalogowanych.
  assert.doesNotMatch(html,/<body class="locked">/);
- assert.match(js,/type: "guest"/);
+ assert.doesNotMatch(js,/type: "guest"/); assert.match(js,/MEMBERS = \/\^#\(typy\|typ-\|community\)/);
  assert.match(js,/wss:\/\/predyktor-chat\.psz3ola4\.workers\.dev\/ws/);
  assert.match(js,/market_odds/);
  assert.match(js,/predyktor:auth/);
@@ -249,11 +249,10 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(nav.indexOf('id="up-admin"')<nav.indexOf('id="up-settings"') && nav.indexOf('id="up-settings"')<nav.indexOf('id="up-logout"'));
  assert.doesNotMatch(nav,/up-alerts|up-lang|up-odds|up-tz|data-theme-toggle/);
  assert.ok(!html.includes('id="up-menu"') && !html.includes('aria-controls="up-menu"'));
- for(const tab of ["profile","config","notifications"]) {
-  assert.ok(html.includes('data-settings-tab="'+tab+'"'));
-  assert.ok(html.includes('id="settings-panel-'+tab+'"'));
- }
- assert.ok(html.includes('id="settings-panel-notifications"'));
+ // 24.12.2026: ustawienia bez zakładek; konto w wąskiej kolumnie, powiadomienia w szerokiej.
+ assert.ok(!html.includes('data-settings-tab')); const st=html.slice(html.indexOf('id="settings"')),aside=st.indexOf('<aside');
+ assert.ok(st.indexOf('id="alerts-form"')<aside && st.indexOf('id="ntf-form"')<aside);
+ for(const id of ["set-avatar","set-nick","set-email","set-password-btn","set-plan","set-delete","ref-link","up-lang","up-odds","up-tz"]) assert.ok(st.indexOf('id="'+id+'"')>aside,id);
  assert.ok(html.includes('id="alerts-view"') && html.includes('id="alerts-form"'));
  assert.ok(!html.includes('id="alerts-modal"'));
  assert.ok(!html.includes('id="up-alerts"'));
@@ -266,13 +265,11 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  const sideFoot=html.slice(html.indexOf('<div class="side-foot">'),html.indexOf('</aside>'));
  assert.ok(!sideFoot.includes('id="up-toggle"') && !sideFoot.includes('id="up-nick"'),"no avatar/nick in the side menu (22.12.2026)");
  for(const id of ["side-social telegram","side-social discord","side-social x-social"]) assert.ok(html.includes(id),"missing social shortcut "+id);
- assert.ok(js.includes('function setSettingsTab'));
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
  assert.ok(js.includes('requestPasswordReset'));
  assert.ok(js.includes('owltips-ui-preferences'));
  assert.ok(js.includes('fractionalOdds'));
  assert.ok(js.includes('preferences.timeZone'));
- assert.ok(css.includes(".settings-tabs"));
  assert.ok(css.includes(".side-socials"));
  assert.ok(auth.includes("requestPasswordReset:async"));
  assert.ok(auth.includes("resetPasswordForEmail"));
@@ -318,7 +315,7 @@ test("admin: silnik typów Market-First — propozycje, dodaj typ, progi", () =>
 test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Telegram w zakładce ustawień", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const js = fs.readFileSync(path.join(__dirname, "..", "src", "platform-v3.js"), "utf8");
-  for (const id of ["home-view", "news-grid", "dropping-view", "do-list", "do-market", "settings-panel-notifications", "settings-tab-notifications", "alerts-view", "alerts-form"]) assert.ok(html.includes('id="' + id + '"'), id);
+  for (const id of ["home-view", "news-grid", "dropping-view", "do-list", "do-market", "alerts-view", "alerts-form"]) assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(!html.includes('id="alerts-modal"') && !html.includes('id="up-alerts"'), "alerts are no longer separate profile-menu items or modal");
   assert.ok(html.includes('id="up-settings"') && html.includes('id="up-logout"'), "profile menu exposes only Settings and Logout");
   assert.match(html, /src\/alerts\.js/);
