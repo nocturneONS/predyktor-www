@@ -936,39 +936,31 @@
     if (card && card.dataset.libraryRoute.startsWith("promocja-")) location.hash = card.dataset.libraryRoute;
   });
 
-  // ---------- VIP (22.12.2026): co daje plan; zakup wyłączony do uruchomienia płatności (Etap 10) ----------
-  // Zakres zgodny z User API: Free widzi do 3 typów FREE dziennie w każdej kategorii i 3 typy ze strategii;
-  // Premium (24.12.2026, wcześniej VIP; nazwa VIP została tylko w kanale czatu): wszystkie typy, kanał VIP na czacie i alerty Telegram. Discord: link później.
-  const VIP_ROWS = [
-    ["Typy FREE z uzasadnieniem", "do 3 dziennie w każdej kategorii", "wszystkie"],
-    ["Typy Premium", false, true],
-    ["Typy ze strategii", "3 pierwsze", "wszystkie"],
-    ["Value Bets, Dropping Odds, porównanie kursów", true, true],
-    ["Historia typów i statystyki", true, true],
-    ["Czat", "kanał Ogólny", "Ogólny i VIP"],
-    ["Alerty Telegram", false, true],
-    ["Kanał Premium na Discordzie", false, "wkrótce"],
+  // ---------- Premium (24.12.2026): samo porównanie planów; zakup wyłączony do uruchomienia płatności (Etap 10) ----------
+  // Ceny w USD z cennika Etapu 10, wstępne: zmienia się je tylko tutaj.
+  const PLANS = [
+    { id: "free", name: "Free", price: 0, per: "na zawsze" },
+    { id: "month", name: "Premium miesiąc", price: 19.99, per: "za miesiąc" },
+    { id: "year", name: "Premium rok", price: 119.99, per: "za rok" },
+    { id: "life", name: "Premium dożywotni", price: 199, per: "jednorazowo" },
   ];
-  const vipCell = (v) => v === true ? '<span class="vip-yes" aria-label="Tak">✓</span>' : v === false ? '<span class="vip-no" aria-label="Nie">—</span>' : esc(v);
+  // [opis, czy jest w planie Free]; Premium ma wszystko.
+  const PLAN_ROWS = [["Darmowe typy, Value Bets, Dropping odds, rankingi i czat", true], ["Brak reklam", false], ["Typy Premium", false], ["Kanał VIP na czacie", false], ["Alerty na Telegramie", false]];
+  const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
-    const logged = !!state.session, p = state.profile || {};
-    const plan = !logged ? "guest" : p.role === "admin" ? "admin" : isVip() ? "vip" : "free";
-    const status = { guest: "", admin: "Twój plan: Admin — pełny dostęp.", vip: "Masz plan Premium. Dziękujemy!", free: "Twój plan: Free." }[plan];
-    const cta = plan === "guest"
-      ? '<div class="empty-actions"><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż darmowe konto</button><button type="button" class="pill" data-auth="login">Zaloguj się</button></div>'
-      : plan === "free" ? '<button type="button" class="vip-buy" disabled aria-describedby="vip-buy-note">Kup Premium — wkrótce</button><p class="vip-note" id="vip-buy-note">Płatności uruchomimy po zakończeniu testów serwisu. Cenę podamy przy starcie sprzedaży.</p>' : "";
-    host.innerHTML = '<div class="vip-hero"><div class="vip-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z"/></svg></div>'
-      + '<div><h1>Premium</h1><p>Wszystkie typy, także te oznaczone Premium, kanał VIP na czacie i alerty na Telegramie.</p>' + (status ? '<p class="vip-status vip-status-' + plan + '">' + esc(status) + '</p>' : "") + cta + '</div></div>'
-      + '<div class="vip-table" role="table" aria-label="Free i Premium"><div class="vip-row vip-head" role="row"><span role="columnheader">Funkcja</span><span role="columnheader">Free</span><span role="columnheader">Premium</span></div>'
-      + VIP_ROWS.map((r) => '<div class="vip-row" role="row"><span role="cell">' + esc(r[0]) + '</span><span role="cell" data-l="Free">' + vipCell(r[1]) + '</span><span role="cell" data-l="Premium">' + vipCell(r[2]) + '</span></div>').join("") + '</div>'
-      + (logged ? '<div class="vip-ref"><div><b>Miesiąc Premium za polecenie</b><p>Twój kod polecający to Twój pseudonim. Za każdą poleconą osobę, która kupi Premium (co najmniej na miesiąc), dostajesz miesiąc Premium za darmo.</p></div><button type="button" class="pill" data-vip-ref>Moje polecenia</button></div>' : "")
-      + '<p class="vip-foot">Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.</p>';
+    const plan = !state.session ? "guest" : isVip() ? "premium" : "free", month = PLANS[1].price, year = PLANS[2].price, save = Math.round((1 - year / (month * 12)) * 100);
+    const button = (p) => p.id === "free"
+      ? (plan === "guest" ? '<button type="button" class="plan-btn" data-auth="signup">Załóż konto</button>' : '<button type="button" class="plan-btn" disabled>' + (plan === "free" ? "Twój plan" : "W Twoim planie") + '</button>')
+      : '<button type="button" class="plan-btn main" disabled>' + (plan === "premium" ? "Masz Premium" : "Wkrótce") + '</button>';
+    host.innerHTML = '<h1 class="sr-only">Porównanie planów</h1><div class="plans">' + PLANS.map((p) => '<article class="plan' + (p.id === "free" ? "" : " paid") + '"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + '</h2>'
+      + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", czyli " + usd(Math.round(year / 12 * 100) / 100) + " miesięcznie" : "") + '</span></p>' + button(p)
+      + '<ul>' + PLAN_ROWS.map(([text, free]) => { const has = free || p.id !== "free"; return '<li class="' + (has ? "yes" : "no") + '"><span aria-hidden="true">' + (has ? "✓" : "—") + '</span>' + (has ? "" : '<span class="sr-only">Brak: </span>') + text + '</li>'; }).join("") + '</ul></article>').join("") + '</div>'
+      + '<p class="vip-foot">Zakup będzie możliwy po uruchomieniu płatności. Ceny są wstępne i mogą się zmienić. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.</p>';
   }
   $("#vip-view")?.addEventListener("click", (e) => {
     const a = e.target.closest("[data-auth]");
-    if (a) { openLogin(a.dataset.auth); return; }
-    if (e.target.closest("[data-vip-ref]")) openSettings("referrals");
+    if (a) openLogin(a.dataset.auth);
   });
 
   // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
@@ -1294,7 +1286,7 @@
     applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avatarUrl);
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     
-    $("#set-plan").textContent = plan === "pro" ? "Twój plan: Premium. Masz wszystkie typy, kanał VIP na czacie i alerty Telegram." : plan === "admin" ? "Twój plan: Admin — pełny dostęp." : "Twój plan: Free. Premium daje wszystkie typy, kanał VIP na czacie i alerty Telegram. Płatności uruchomimy po testach serwisu.";
+    $("#set-plan").textContent = plan === "pro" ? "Twój plan: Premium. Bez reklam, z typami Premium, kanałem VIP na czacie i alertami na Telegramie." : plan === "admin" ? "Twój plan: Admin — pełny dostęp." : "Twój plan: Free. Premium to brak reklam, typy Premium, kanał VIP na czacie i alerty na Telegramie. Płatności uruchomimy po testach serwisu.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "nie ustawiono";
     const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
     const delOpen = $("#del-open"), delDesc = $("#del-desc");
