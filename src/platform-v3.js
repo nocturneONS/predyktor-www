@@ -138,6 +138,17 @@
   const SPORT_DISC = { tennis: "tennis", football: "football", nba: "basketball", nhl: "hockey", cs2: "cs2" };
   const AIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>';
   const discTag = (d) => ({ tennis: TENNIS, football: BALL, basketball: BASKET, hockey: HOCKEY, cs2: AIM }[d] || "") + esc(DISC.find((x) => x.id === d)?.name || "");
+  // Na kafelkach zamiast ikony dyscypliny stoi flaga i nazwa ligi (24.12.2026); w tenisie kraj i nazwa turnieju, bez znanego kraju globus.
+  const LEAGUES = { E0: ["Premier League", "gb-eng"], E1: ["Championship", "gb-eng"], SC0: ["Scottish Premiership", "gb-sct"], D1: ["Bundesliga", "de"], I1: ["Serie A", "it"], SP1: ["LaLiga", "es"], F1: ["Ligue 1", "fr"], N1: ["Eredivisie", "nl"], B1: ["Jupiler Pro League", "be"], P1: ["Liga Portugal", "pt"],
+    T1: ["Süper Lig", "tr"], G1: ["Super League", "gr"], POL: ["Ekstraklasa", "pl"], "La Liga": ["LaLiga", "es"], "Super League (Grecja)": ["Super League", "gr"], NBA: ["NBA", "us"], NHL: ["NHL", "us"] };
+  Object.values(LEAGUES).forEach((l) => { LEAGUES[l[0]] ??= l; });
+  const leagueTag = (name, iso) => '<span class="fi fi-' + (iso || "neutral") + '" aria-hidden="true"></span><span class="lg-name" title="' + esc(name) + '">' + esc(name) + '</span>';
+  function leagueOf(sport, league, tournament, fallback) {
+    if (sport === "nba" || sport === "nhl") return leagueTag(...LEAGUES[sport.toUpperCase()]);
+    if (sport === "tennis") return leagueTag(tourLabel(tournament, fallback || "Tenis"), COUNTRY[String(tournament?.country || "").trim().toLowerCase()]);
+    const known = LEAGUES[String(league || "").trim()]; return known ? leagueTag(...known) : leagueTag(league || (sport === "cs2" ? "CS2" : "Piłka nożna"));
+  }
+  const tipLeague = (t) => leagueOf(t.raw.sport || "tennis", t.raw.tournament_name, t.raw.tournament, t.tour);
   function title(t) {
     if (t.sport && t.sport !== "tennis") return t.selection_label || t.publication_snapshot?.selection_label || "Typ";
     const m = String(t.market_key || t.market || "").toUpperCase(), sel = String(t.selection_key || "").toLowerCase();
@@ -160,9 +171,9 @@
       id: String(t.id), raw: t, snap, mo, discipline: SPORT_DISC[t.sport] || "tennis",
       title: title(t), a: t.player_a || "Zawodnik A", b: t.player_b || "Zawodnik B",
       ca: t.player_a_country || snap.player_a_country || null, cb: t.player_b_country || snap.player_b_country || null,
-      tour: tourLabel(t.tournament, t.tournament_name || t.competition_label || "Tenis"), tflag: countryFlag(t.tournament?.country),
+      tour: tourLabel(t.tournament, t.tournament_name || t.competition_label || "Tenis"),
       // Nawierzchnia z kalendarza turniejów (np. „Hard Indoor”), inaczej z danych meczu.
-      surf: (() => { const sf = t.tournament?.surface || t.surface || ""; return sf ? sf + (t.tournament?.indoor ? " Indoor" : "") : ""; })(), tcountry: t.tournament?.country || null, start: t.scheduled_at || snap.event_start || t.published_at,
+      surf: (() => { const sf = t.tournament?.surface || t.surface || ""; return sf ? sf + (t.tournament?.indoor ? " Indoor" : "") : ""; })(), start: t.scheduled_at || snap.event_start || t.published_at,
       best: mo?.best ? { odds: mo.best.odds, provider: mo.best.provider } : (Number.isFinite(pub) && pub > 1 ? { odds: pub, provider: t.odds_source || t.odds_provider || null } : null),
       up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: t.my_vote === "up" || t.my_vote === "down" ? t.my_vote : null,
       open: typeof t.voting_open === "boolean" ? t.voting_open : Date.parse(t.scheduled_at || "") > Date.now(),
@@ -200,7 +211,7 @@
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
     return '<article class="card" tabindex="0" data-id="' + esc(t.id) + '">'
-      + '<div class="card-top"><span class="disc">' + discTag(t.discipline) + (t.surf ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(t.surf) + '</span>' : '') + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span><span class="tour" title="' + esc(t.tour + (t.tcountry ? " · " + t.tcountry : "")) + '">' + t.tflag + esc(t.tour) + '</span></div>'
+      + '<div class="card-top"><span class="disc">' + tipLeague(t) + (t.surf ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(t.surf) + '</span>' : '') + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
       + '<h2 class="title">' + esc(t.title) + '</h2>'
       + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div>'
       + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
@@ -572,7 +583,7 @@
     v.innerHTML = ''
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (tennis ? "" : " d-row-solo") + '">'
       + (tennis ? '<article class="panel h2h-section" aria-label="H2H i statystyki">' + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
-        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + discTag(t.discipline) + '</span><span class="tour">' + esc(t.tour) + '</span></div><h2 class="title">' + esc(t.title) + '</h2><div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + '</div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
+        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div><h2 class="title">' + esc(t.title) + '</h2><div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + '</div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
       // 22.12.2026 (08:35): porównanie kursów dopasowane do treści, pod nim kafelek sygnałów.
       + '<div class="d-col">' + cmpTile + signalsHtml(t) + '</div>'
       + '</div>'
@@ -729,9 +740,9 @@
     if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.") + "</div>"; return; }
     host.innerHTML = rows.map(({ e, d, b }) => { const p = String(b.provider || "").toLowerCase(), n = Number(d.bookmaker_count) || 1;
       const id = dropId(e, d), on = dp.open.has(id);
-      return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + (DO_SPORT[dropSport(e)] || DO_SPORT.tennis)() + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + "</span>" : "") + '</span><span class="vb-type own">' + n + " bukmacherów" + TURN + "</span></div>"
+      return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")) + '</span><span class="vb-type own">' + n + " bukmacherów" + TURN + "</span></div>"
         + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || d.market?.name || "") + "</small></h2>"
-        + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc([footballDrop(e) ? VB_LEAGUE[e.tournament_name] || e.tournament_name : e.sport === "nba" || e.sport === "nhl" ? "" : e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + "</span></div>"
+        + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc(fmt(e.event_start)) + "</span></div>"
         + '<div class="card-foot"><div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(b.current_odds) + "</span></div>"
         + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>" + dropBack(e, d, on) + "</div></div>"; }).join("") + locked;
   }
@@ -761,9 +772,7 @@
   // 23.12.2026: rozbieżności model–bukmacherzy. Różnica dotyczy typu modelu: + model wyżej, − bukmacherzy wyżej.
   const BASKET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c3.6 3.4 3.6 9.4 0 12.8M18.4 5.6c-3.6 3.4-3.6 9.4 0 12.8"/></svg>';
   const HOCKEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3 12 16.2c-.3.8-1 1.3-1.900 1.300H4.500a1.500 1.500 0 0 0 0 3h6.400c1.800 0 3.400-1.100 4-2.800L20 4"/><ellipse cx="18.500" cy="19" rx="3" ry="1.500"/></svg>';
-  const DO_SPORT = { football: () => BALL + "Piłka nożna", tennis: () => TENNIS + "Tenis", nba: () => BASKET + "NBA", nhl: () => HOCKEY + "NHL" };
   const BALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.5 4.4H9.7l-1.5-4.4zM12 3v5M20.6 9.2l-4.8 1.6M17.3 19.3l-3-4.1M6.7 19.3l3-4.1M3.4 9.2l4.8 1.6"/></svg>';
-  const VB_LEAGUE = { E0: "Premier League", E1: "Championship", SC0: "Szkocja, Premiership", D1: "Bundesliga", I1: "Serie A", SP1: "LaLiga", F1: "Ligue 1", N1: "Eredivisie", B1: "Belgia, Pro League", P1: "Portugalia, Primeira Liga", T1: "Turcja, Süper Lig", G1: "Grecja, Super League" };
   const VB_PICK = { over25: "Powyżej 2,5 gola", under25: "Poniżej 2,5 gola", btts_yes: "Obie drużyny strzelą", btts_no: "Nie obie drużyny strzelą" };
   const VB_KIND = { winner: "Zwycięzca meczu", goals: "Liczba goli", btts: "Obie drużyny strzelą" };
   const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + " pp";
@@ -776,10 +785,10 @@
     if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między Owl a bukmacherami w tej chwili.") + "</div>"; return; }
     host.innerHTML = rows.map((d) => {
       const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
-      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + (d.sport === "tennis" ? TENNIS + "Tenis" : BALL + "Piłka nożna") + '</span>'
+      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + leagueOf(d.sport, d.competition, d.tournament, d.competition) + '</span>'
         + '<span class="vb-type ' + (plus ? "stale" : "minus") + '">' + (plus ? "Owl wyżej" : "Bukmacher wyżej") + '</span></div>'
         + '<h2 class="title">' + esc(name) + '<small class="vb-mk">' + esc(VB_KIND[d.market] || "") + '</small></h2>'
-        + '<div class="match"><span class="match-players">' + esc(d.home + " vs. " + d.away) + '</span><span class="match-date">' + esc([VB_LEAGUE[d.competition] || d.competition, fmt(d.event_start)].filter(Boolean).join(" · ")) + '</span></div>'
+        + '<div class="match"><span class="match-players">' + esc(d.home + " vs. " + d.away) + '</span><span class="match-date">' + esc(fmt(d.event_start)) + '</span></div>'
         + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><span class="odds">' + odd(d.odds) + '</span></div>'
         + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</span><span class="vb-fair" title="Szansa z kursów bez marży, liczba bukmacherów: ' + esc(d.books) + '">Owl ' + share(d.model_pct) + ' · kursy ' + share(d.market_pct) + '</span></div></div></article>';
     }).join("") + locked;
@@ -811,10 +820,10 @@
     host.innerHTML = cards.map(({ e, s }) => {
       const stale = s.signal_type === "stale_bookmaker";
       return '<article class="card vb-card">'
-        + '<div class="card-top"><span class="disc">' + TENNIS + 'Tenis' + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + '</span>' : '') + '</span>'
+        + '<div class="card-top"><span class="disc">' + leagueOf("tennis", "", e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")) + '</span>'
         + '<span class="vb-type ' + (stale ? "stale" : "own") + '" title="' + (stale ? "Kurs bukmachera stoi, a rynek już się przesunął." : "Przewagę dał świeży ruch kursu samego bukmachera.") + '">' + (stale ? "Spóźniony bukmacher" : "Własny ruch") + '</span></div>'
         + '<h2 class="title">' + esc(vbSelection(e, s)) + '<small class="vb-mk">' + esc(VB_MARKET[s.market?.canonical_market_id] || s.market?.name || "") + '</small></h2>'
-        + '<div class="match"><span class="match-players">' + esc(e.home_player + " vs. " + e.away_player) + '</span><span class="match-date">' + esc([e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + '</span></div>'
+        + '<div class="match"><span class="match-players">' + esc(e.home_player + " vs. " + e.away_player) + '</span><span class="match-date">' + esc(fmt(e.event_start)) + '</span></div>'
         + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(s.provider) + '" alt="' + esc(BOOK[s.provider] || s.provider) + '"><span class="odds">' + odd(s.odds) + '</span></div>'
         + '<div class="vb-foot"><span class="vb-evbig">+' + esc(String(s.ev_pct).replace(".", ",")) + '% EV</span><span class="vb-fair" title="Kurs bez marży z mediany ' + esc(s.reference_count) + ' innych bukmacherów">uczciwy ' + esc(odd(s.fair_odds)) + ' · ' + esc(s.reference_count) + ' bukm.</span></div></div>'
         + '</article>';

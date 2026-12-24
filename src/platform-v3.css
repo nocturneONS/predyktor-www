@@ -1377,3 +1377,5 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .flip-l{list-style:none;margin:0;padding:0;font-size:13px;font-variant-numeric:tabular-nums}.flip-l li{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto 62px;align-items:center;gap:6px;min-height:28px;border-top:1px solid var(--line2)}
 .flip-l .logo{width:22px;height:22px;border-radius:5px}.flip-l .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.flip-l .was{color:var(--muted);white-space:nowrap}.flip-l b,.flip-l .ch{text-align:right}.flip-l .ch{font-size:12px;color:var(--muted)}.flip-l .dn{color:var(--down)}.flip-l .up{color:var(--up)}.flip-l .best b{color:var(--up)}
 @media (prefers-reduced-motion:reduce){.flip-in{transition:none}}
+/* Flaga i nazwa ligi na kafelkach */
+.card-top>.disc{min-width:0}.disc>.fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}.lg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.disc-surf,.disc-sep,.card-top>.vb-type{flex:none;white-space:nowrap}.card-top>.vb-type{align-self:center}
