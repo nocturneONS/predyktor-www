@@ -146,11 +146,6 @@
    "Intl.DisplayNames(\"es\""
   ],
   [
-   "index.html",
-   ">PL</button>",
-   ">ES</button>"
-  ],
-  [
    "src/platform-v3.js",
    "[\"ZD\", ",
    "[\"VP\", "
@@ -244,6 +239,10 @@
   "post": "Artículo"
  },
  "text": {
+  "Język i motyw": "Idioma y tema",
+  "Analiza typów": "Análisis de pronósticos",
+  "Statystyki": "Estadísticas",
+  "Discord: wkrótce": "Discord: próximamente",
   "Przejdź do treści": "Ir al contenido",
   "Otwórz menu": "Abrir menú",
   "Menu": "Menú",
@@ -262,7 +261,6 @@
   "Wybierz język": "Elegir idioma",
   "Social media Owltips": "Owltips en redes sociales",
   "Owltips na Telegramie": "Owltips en Telegram",
-  "Owltips na Discordzie": "Owltips en Discord",
   "Owltips na X": "Owltips en X",
   "Motyw ciemny": "Tema oscuro",
   "Ciemny motyw": "Tema oscuro",
@@ -440,7 +438,6 @@
   "Włącz jasny motyw": "Activar tema claro",
   "Włącz ciemny motyw": "Activar tema oscuro",
   "Język:": "Idioma:",
-  "wkrótce": "próximamente",
   "Nie udało się pobrać danych.": "No se han podido cargar los datos.",
   "Typ": "Pronóstico",
   "Powyżej": "Más de",
@@ -620,22 +617,16 @@
   "· wartość maksymalna:": "· valor máximo:",
   "nie określono": "no especificado",
   "· minimalna wpłata:": "· depósito mínimo:",
-  "na zawsze": "para siempre",
   "Premium miesiąc": "Premium mensual",
   "za miesiąc": "al mes",
   "Premium rok": "Premium anual",
   "za rok": "al año",
   "Premium dożywotni": "Premium de por vida",
-  "Darmowe typy, Market Edge, Value Bets, Dropping odds, rankingi i czat": "Pronósticos gratis, Market Edge, Value Bets, Dropping odds, rankings y chat",
   "Brak reklam": "Sin publicidad",
-  "Kanał VIP na czacie": "Canal VIP en el chat",
   "Alerty na Telegramie": "Alertas en Telegram",
-  "Twój plan": "Tu plan",
-  "W Twoim planie": "En tu plan",
   "Masz Premium": "Tienes Premium",
   "Porównanie planów": "Comparación de planes",
   "miesięcznie": "al mes",
-  "Brak:": "No incluye:",
   "Zakup będzie możliwy po uruchomieniu płatności. Ceny są wstępne i mogą się zmienić. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "La compra será posible cuando se activen los pagos. Los precios son provisionales y pueden cambiar. Los pronósticos son análisis, no una garantía de ganar. Juega con responsabilidad, 18+.",
   "Wysłaliśmy link do ustawienia nowego hasła na adres e-mail przypisany do konta.": "Hemos enviado un enlace para crear una nueva contraseña al correo de tu cuenta.",
   "Nie udało się wysłać linku. Spróbuj ponownie.": "No se ha podido enviar el enlace. Inténtalo de nuevo.",

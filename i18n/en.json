@@ -151,11 +151,6 @@
    "Intl.DisplayNames(\"en\""
   ],
   [
-   "index.html",
-   ">PL</button>",
-   ">EN</button>"
-  ],
-  [
    "src/platform-v3.js",
    "=> (v % 1 ? v.toFixed(2).replace(\".\", \",\") : String(v)) + \" $\"",
    "=> \"$\" + (v % 1 ? v.toFixed(2) : String(v))"
@@ -254,6 +249,10 @@
   "post": "Article"
  },
  "text": {
+  "Język i motyw": "Language and theme",
+  "Analiza typów": "Tip analysis",
+  "Statystyki": "Statistics",
+  "Discord: wkrótce": "Discord: coming soon",
   "Przejdź do treści": "Skip to content",
   "Otwórz menu": "Open menu",
   "Typy": "Tips",
@@ -271,7 +270,6 @@
   "Wybierz język": "Choose language",
   "Social media Owltips": "Owltips on social media",
   "Owltips na Telegramie": "Owltips on Telegram",
-  "Owltips na Discordzie": "Owltips on Discord",
   "Owltips na X": "Owltips on X",
   "Motyw ciemny": "Dark theme",
   "Ciemny motyw": "Dark theme",
@@ -449,7 +447,6 @@
   "Włącz jasny motyw": "Switch to light theme",
   "Włącz ciemny motyw": "Switch to dark theme",
   "Język:": "Language:",
-  "wkrótce": "coming soon",
   "Nie udało się pobrać danych.": "Could not load the data.",
   "Typ": "Tip",
   "Powyżej": "Over",
@@ -629,22 +626,16 @@
   "· wartość maksymalna:": "· maximum value:",
   "nie określono": "not specified",
   "· minimalna wpłata:": "· minimum deposit:",
-  "na zawsze": "forever",
   "Premium miesiąc": "Premium monthly",
   "za miesiąc": "per month",
   "Premium rok": "Premium yearly",
   "za rok": "per year",
   "Premium dożywotni": "Premium lifetime",
-  "Darmowe typy, Market Edge, Value Bets, Dropping odds, rankingi i czat": "Free tips, Market Edge, Value Bets, Dropping odds, rankings and chat",
   "Brak reklam": "No ads",
-  "Kanał VIP na czacie": "VIP chat channel",
   "Alerty na Telegramie": "Telegram alerts",
-  "Twój plan": "Your plan",
-  "W Twoim planie": "In your plan",
   "Masz Premium": "You have Premium",
   "Porównanie planów": "Plan comparison",
   "miesięcznie": "per month",
-  "Brak:": "Not included:",
   "Zakup będzie możliwy po uruchomieniu płatności. Ceny są wstępne i mogą się zmienić. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "You will be able to buy once payments are live. Prices are preliminary and may change. Tips are analysis, not a guarantee of winning. Play responsibly, 18+.",
   "Wysłaliśmy link do ustawienia nowego hasła na adres e-mail przypisany do konta.": "We have sent a link for setting a new password to the email address of your account.",
   "Nie udało się wysłać linku. Spróbuj ponownie.": "Could not send the link. Try again.",

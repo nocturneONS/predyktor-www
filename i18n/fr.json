@@ -144,11 +144,6 @@
    "Intl.DisplayNames(\"fr\""
   ],
   [
-   "index.html",
-   ">PL</button>",
-   ">FR</button>"
-  ],
-  [
    "src/platform-v3.js",
    "[\"ZD\", ",
    "[\"VP\", "
@@ -242,6 +237,10 @@
   "post": "Article"
  },
  "text": {
+  "Język i motyw": "Langue et thème",
+  "Analiza typów": "Analyse des pronostics",
+  "Statystyki": "Statistiques",
+  "Discord: wkrótce": "Discord : bientôt",
   "Przejdź do treści": "Aller au contenu",
   "Otwórz menu": "Ouvrir le menu",
   "Typy": "Pronostics",
@@ -259,7 +258,6 @@
   "Wybierz język": "Choisir la langue",
   "Social media Owltips": "Owltips sur les réseaux sociaux",
   "Owltips na Telegramie": "Owltips sur Telegram",
-  "Owltips na Discordzie": "Owltips sur Discord",
   "Owltips na X": "Owltips sur X",
   "Motyw ciemny": "Thème sombre",
   "Ciemny motyw": "Thème sombre",
@@ -439,7 +437,6 @@
   "Włącz jasny motyw": "Activer le thème clair",
   "Włącz ciemny motyw": "Activer le thème sombre",
   "Język:": "Langue :",
-  "wkrótce": "bientôt",
   "Nie udało się pobrać danych.": "Impossible de charger les données.",
   "Typ": "Pronostic",
   "Powyżej": "Plus de",
@@ -619,22 +616,16 @@
   "· wartość maksymalna:": "· valeur maximale :",
   "nie określono": "non précisé",
   "· minimalna wpłata:": "· dépôt minimum :",
-  "na zawsze": "pour toujours",
   "Premium miesiąc": "Premium mensuel",
   "za miesiąc": "par mois",
   "Premium rok": "Premium annuel",
   "za rok": "par an",
   "Premium dożywotni": "Premium à vie",
-  "Darmowe typy, Market Edge, Value Bets, Dropping odds, rankingi i czat": "Pronostics gratuits, Market Edge, Value Bets, Dropping odds, classements et chat",
   "Brak reklam": "Sans publicité",
-  "Kanał VIP na czacie": "Canal VIP dans le chat",
   "Alerty na Telegramie": "Alertes Telegram",
-  "Twój plan": "Votre offre",
-  "W Twoim planie": "Dans votre offre",
   "Masz Premium": "Vous avez Premium",
   "Porównanie planów": "Comparaison des offres",
   "miesięcznie": "par mois",
-  "Brak:": "Non inclus :",
   "Zakup będzie możliwy po uruchomieniu płatności. Ceny są wstępne i mogą się zmienić. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "L'achat sera possible une fois les paiements activés. Les prix sont provisoires et peuvent changer. Les pronostics sont des analyses, pas une garantie de gain. Jouez de manière responsable, 18+.",
   "Wysłaliśmy link do ustawienia nowego hasła na adres e-mail przypisany do konta.": "Nous avons envoyé un lien pour définir un nouveau mot de passe à l'adresse e-mail de votre compte.",
   "Nie udało się wysłać linku. Spróbuj ponownie.": "Impossible d'envoyer le lien. Réessayez.",

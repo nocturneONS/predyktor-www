@@ -3,7 +3,7 @@ window.OWLTIPS_STRATEGIES = {
   disclaimer: "Materiał ma charakter wyłącznie edukacyjny. Przykłady liczbowe nie są prognozą wyników ani obietnicą zysku. Żaden system progresji, kalkulator ani model nie usuwa losowości wydarzeń sportowych. Zakłady są przeznaczone wyłącznie dla osób pełnoletnich. Nie finansuj ich kredytem, pożyczką ani pieniędzmi potrzebnymi na bieżące wydatki. W praktyce uwzględniaj zasady rynku, podatek, prowizję, limity, anulowania oraz reguły dotyczące kreczów i przerw w grze.",
   items: [
     {
-      id:"arbitraz-bukmacherski", number:"01", title:"Arbitraż bukmacherski",
+      id:"arbitrage-betting", number:"01", title:"Arbitraż bukmacherski",
       summary:"Jak obliczyć podział stawek, gdy różni bukmacherzy oferują odmienne kursy na ten sam rynek.",
       sources:"[1], [2]",
       intro:"Arbitraż (surebet) występuje, gdy różne kursy pozwalają pokryć wszystkie możliwe wyniki za łączną stawkę niższą od jednakowej wypłaty. Wynik opiera się na zestawieniu cen, a nie na wskazaniu zwycięzcy.",
@@ -40,7 +40,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Masaniello porządkuje rozkład stawek w serii, ale nie sprawia, że typy stają się bardziej prawdopodobne. Wynik zależy od jakości selekcji i od tego, czy założona skuteczność oraz średnie kursy są realistyczne."
     },
     {
-      id:"kryterium-kellyego", number:"04", title:"Kryterium Kelly’ego",
+      id:"kelly-criterion", number:"04", title:"Kryterium Kelly’ego",
       summary:"Model matematyczny, który wyznacza część kapitału przeznaczaną na zakład przy oszacowanej przewadze.",
       sources:"[6], [7]",
       intro:"Kryterium Kelly’ego odpowiada na pytanie nie tylko „czy zakład ma dodatnią wartość oczekiwaną?”, ale także „jaką część dostępnego kapitału przeznaczyć na taki zakład?”. Jego celem jest maksymalizowanie długoterminowego tempa wzrostu kapitału przy założeniu, że prawdopodobieństwo i kurs są poprawnie oszacowane.",
@@ -64,7 +64,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Value to relacja między prawdopodobieństwem a ceną, nie etykieta przypisana do konkretnego typu. Bez wiarygodnego modelu prawdopodobieństwa „value” pozostaje jedynie przypuszczeniem."
     },
     {
-      id:"zarzadzanie-bankrollem", number:"06", title:"Zarządzanie bankrollem",
+      id:"bankroll-management", number:"06", title:"Zarządzanie bankrollem",
       summary:"Zasady oddzielania budżetu gry, kontrolowania stawek i ograniczania ryzyka serii strat.",
       sources:"[10], [11]",
       intro:"Bankroll to z góry wydzielona kwota przeznaczona na zakłady. Zarządzanie nim polega na takim planowaniu stawek, aby pojedynczy nietrafiony typ lub krótka seria porażek nie kończyły całej aktywności. Nie jest to sposób na uzyskanie przewagi nad kursem, lecz system kontroli ekspozycji.",
@@ -87,7 +87,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Dutching pomaga rozłożyć budżet na kilka scenariuszy, ale nie zwiększa prawdopodobieństwa, że któryś z nich nastąpi. Najpierw sprawdź, czy pokrywasz cały rynek, czy tylko wybrane wyniki."
     },
     {
-      id:"system-dalemberta", number:"08", title:"System D’Alemberta",
+      id:"dalembert-system", number:"08", title:"System D’Alemberta",
       summary:"Łagodniejsza progresja: po przegranej stawka rośnie o jedną jednostkę, a po wygranej maleje o jedną.",
       sources:"[13]",
       intro:"D’Alembert to progresywny system stawkowania, który w odróżnieniu od Martingale nie podwaja kwoty po każdej porażce. Zmiany są liniowe: przegrana przesuwa stawkę o jedną jednostkę w górę, a wygrana o jedną jednostkę w dół. Zwykle opisuje się go dla rynków o kursach zbliżonych do 2.00.",
@@ -99,7 +99,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"D’Alembert porządkuje zmianę stawek, ale nie poprawia jakości selekcji. Ostateczny wynik nadal zależy od prawdopodobieństw, kursów i kosztów."
     },
     {
-      id:"system-fibonacciego", number:"09", title:"System Fibonacciego",
+      id:"fibonacci-system", number:"09", title:"System Fibonacciego",
       summary:"Progresja oparta na ciągu, w którym każda kolejna liczba jest sumą dwóch poprzednich.",
       sources:"[14], [15]",
       intro:"System Fibonacciego wykorzystuje sekwencję 1, 1, 2, 3, 5, 8, 13, 21 i kolejnych wartości. Stawka jest mnożona przez ustaloną jednostkę, a po rozstrzygnięciu zakładu przesuwa się po ciągu. W popularnym wariancie po przegranej przechodzi się o jedno miejsce do przodu, a po wygranej cofa o dwa miejsca.",
@@ -135,7 +135,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Oscar’s Grind ogranicza tempo wzrostu stawek po stratach w porównaniu z Martingale, lecz nie gwarantuje sesyjnego zysku. Wynik nadal zależy od prawdopodobieństwa i ceny zakładu."
     },
     {
-      id:"gole-w-koncowce", number:"12", title:"Gole w końcówkach",
+      id:"late-goals", number:"12", title:"Gole w końcówkach",
       summary:"Analiza rynków na kolejną bramkę i sumę goli w ostatnich minutach meczu.",
       sources:"[18], [19]",
       intro:"Zakłady na gole w końcówce wykorzystują zmiany tempa i taktyki, które mogą pojawić się pod koniec spotkania. Drużyna przegrywająca często podejmuje większe ryzyko, a zespół prowadzący może cofnąć się do obrony lub szukać kontrataków. To nie oznacza jednak, że każdy mecz staje się automatycznie bardziej bramkowy wraz z upływem czasu.",
@@ -147,7 +147,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Nie obstawiaj „gola, bo jest 80. minuta”. Szukaj konkretnego powodu, dla którego prawdopodobieństwo kolejnej bramki jest wyższe niż wynika z aktualnego kursu. Brak przewagi oznacza brak zakładu."
     },
     {
-      id:"zaklady-na-underdogow", number:"13", title:"Underdogi",
+      id:"underdog-betting", number:"13", title:"Underdogi",
       summary:"Jak szukać wartości po stronie niedocenianego zawodnika lub zespołu, zamiast grać przeciwko faworytowi dla samej sensacji.",
       sources:"[9], [20]",
       intro:"Underdog to zawodnik lub drużyna uznawani przez rynek za mniej prawdopodobnych zwycięzców. Wyższy kurs oznacza niższą implikowaną szansę, ale sam w sobie nie czyni zakładu atrakcyjnym. Wartość pojawia się dopiero wtedy, gdy realna szansa outsidera jest wyższa niż sugeruje dostępna cena.",

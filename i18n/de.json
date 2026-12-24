@@ -148,11 +148,6 @@
    "Intl.DisplayNames(\"de\""
   ],
   [
-   "index.html",
-   ">PL</button>",
-   ">DE</button>"
-  ],
-  [
    "src/platform-v3.js",
    "[\"ZD\", ",
    "[\"SV\", "
@@ -246,6 +241,10 @@
   "post": "Beitrag"
  },
  "text": {
+  "Język i motyw": "Sprache und Design",
+  "Analiza typów": "Tipp-Analysen",
+  "Statystyki": "Statistiken",
+  "Discord: wkrótce": "Discord: demnächst",
   "Przejdź do treści": "Zum Inhalt springen",
   "Otwórz menu": "Menü öffnen",
   "Menu": "Menü",
@@ -264,7 +263,6 @@
   "Wybierz język": "Sprache wählen",
   "Social media Owltips": "Owltips in sozialen Netzwerken",
   "Owltips na Telegramie": "Owltips auf Telegram",
-  "Owltips na Discordzie": "Owltips auf Discord",
   "Owltips na X": "Owltips auf X",
   "Motyw ciemny": "Dunkles Design",
   "Ciemny motyw": "Dunkles Design",
@@ -444,7 +442,6 @@
   "Włącz jasny motyw": "Helles Design einschalten",
   "Włącz ciemny motyw": "Dunkles Design einschalten",
   "Język:": "Sprache:",
-  "wkrótce": "demnächst",
   "Nie udało się pobrać danych.": "Daten konnten nicht geladen werden.",
   "Typ": "Tipp",
   "Powyżej": "Über",
@@ -624,22 +621,16 @@
   "· wartość maksymalna:": "· Höchstwert:",
   "nie określono": "nicht angegeben",
   "· minimalna wpłata:": "· Mindesteinzahlung:",
-  "na zawsze": "für immer",
   "Premium miesiąc": "Premium Monat",
   "za miesiąc": "pro Monat",
   "Premium rok": "Premium Jahr",
   "za rok": "pro Jahr",
   "Premium dożywotni": "Premium lebenslang",
-  "Darmowe typy, Market Edge, Value Bets, Dropping odds, rankingi i czat": "Kostenlose Tipps, Market Edge, Value Bets, Dropping odds, Ranglisten und Chat",
   "Brak reklam": "Keine Werbung",
-  "Kanał VIP na czacie": "VIP-Kanal im Chat",
   "Alerty na Telegramie": "Telegram-Alerts",
-  "Twój plan": "Dein Tarif",
-  "W Twoim planie": "In deinem Tarif",
   "Masz Premium": "Du hast Premium",
   "Porównanie planów": "Tarifvergleich",
   "miesięcznie": "pro Monat",
-  "Brak:": "Nicht enthalten:",
   "Zakup będzie możliwy po uruchomieniu płatności. Ceny są wstępne i mogą się zmienić. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "Der Kauf wird möglich, sobald Zahlungen freigeschaltet sind. Die Preise sind vorläufig und können sich ändern. Tipps sind Analysen, keine Gewinngarantie. Spiele verantwortungsvoll, 18+.",
   "Wysłaliśmy link do ustawienia nowego hasła na adres e-mail przypisany do konta.": "Wir haben einen Link zum Festlegen eines neuen Passworts an die E-Mail-Adresse deines Kontos gesendet.",
   "Nie udało się wysłać linku. Spróbuj ponownie.": "Der Link konnte nicht gesendet werden. Versuche es erneut.",

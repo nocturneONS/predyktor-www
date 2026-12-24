@@ -122,23 +122,27 @@
   applyTheme(root.dataset.theme === "dark");
   document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); }));
 
-  // Język w menu: skrót (PL, EN…) w kole; lista z flagami i pełnymi nazwami rozwija się do góry.
+  // Dół menu (24.12.2026): przycisk z kreskami rozwija do góry flagę i motyw; flaga rozwija obok okrągłe flagi języków.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
   const LANGS = [["de", "DE", "de", "Deutsch", true], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español", true], ["fr", "FR", "fr", "Français", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
     ["pt", "PT", "pt", "Português", true]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
   (() => {
-    const box = $("#lang"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!box || !btn || !menu) return;
-    const now = siteLang();
-    btn.textContent = now[1]; btn.setAttribute("aria-label", "Lingua: " + now[3]);
-    menu.innerHTML = LANGS.map(([code, , fl, name, ready]) => '<button type="button" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '"' + (ready ? "" : " disabled") + '><span class="fi fi-' + fl + '" aria-hidden="true"></span><span>' + name + '</span>' + (ready ? "" : "<small lang=\"pl\">prossimamente</small>") + '</button>').join("");
-    const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
-    btn.addEventListener("click", () => open(menu.hidden));
-    menu.addEventListener("click", (e) => { const b = e.target.closest("[data-lang]"); if (b) { open(false); btn.focus(); setLang(b.dataset.lang); } });
-    document.addEventListener("click", (e) => { if (!box.contains(e.target)) open(false); });
-    box.addEventListener("focusout", (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget)) open(false); });
-    box.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { e.stopPropagation(); open(false); btn.focus(); } });
+    const more = $("#side-more"), pop = $("#side-pop"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!more || !pop || !btn || !menu) return;
+    const now = siteLang(), disc = (fl) => '<span class="fi fi-' + fl + ' fis" aria-hidden="true"></span>';
+    btn.innerHTML = disc(now[2]); btn.setAttribute("aria-label", "Lingua: " + now[3]); btn.title = now[3];
+    menu.innerHTML = LANGS.filter((l) => l[4]).map(([code, , fl, name]) => '<button type="button" class="side-round" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '" aria-label="' + name + '" title="' + name + '">' + disc(fl) + '</button>').join("");
+    // Oba okienka są w górnej warstwie (popover), więc nie przycina ich przewijane menu; położenie liczymy od przycisku.
+    const place = () => {
+      if (pop.matches(":popover-open")) { const r = more.getBoundingClientRect(); pop.style.left = r.left + r.width / 2 - pop.offsetWidth / 2 + "px"; pop.style.top = r.top - pop.offsetHeight - 8 + "px"; }
+      if (menu.matches(":popover-open")) { const r = pop.getBoundingClientRect(); menu.style.left = Math.min(r.right + 8, innerWidth - menu.offsetWidth - 8) + "px"; menu.style.top = Math.max(8, r.bottom - menu.offsetHeight) + "px"; }
+    };
+    [[pop, more], [menu, btn]].forEach(([p, b]) => p.addEventListener("toggle", (e) => { b.setAttribute("aria-expanded", String(e.newState === "open")); place(); }));
+    window.addEventListener("resize", place); $("#side")?.addEventListener("scroll", place, { passive: true });
+    menu.addEventListener("click", (e) => { const b = e.target.closest("[data-lang]"); if (b) { pop.hidePopover(); setLang(b.dataset.lang); } });
+    // Escape zamyka tylko okienko, nie całe menu na telefonie.
+    pop.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); }); more.addEventListener("keydown", (e) => { if (e.key === "Escape" && pop.matches(":popover-open")) e.stopPropagation(); });
   })();
 
   // ---------- dane ----------
@@ -268,8 +272,8 @@
     document.querySelectorAll("[data-disc]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     render();
   });
-  $("#grid")?.addEventListener("click", (e) => { if (e.target.closest(".vote")) return; const c = e.target.closest(".card"); if (c) location.hash = "typ-" + c.dataset.id; });
-  $("#grid")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("card")) location.hash = "typ-" + e.target.dataset.id; });
+  $("#grid")?.addEventListener("click", (e) => { if (e.target.closest(".vote")) return; const c = e.target.closest(".card"); if (c) location.hash = "tip-" + c.dataset.id; });
+  $("#grid")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("card")) location.hash = "tip-" + e.target.dataset.id; });
 
   // ---------- szczegóły ----------
   let detail = null, chartBook = null, chartObserver = null;
@@ -494,7 +498,7 @@
   function tbMenu() {
     const box = $("#tb-menu"), sel = $("#tb-select");
     if (!box.innerHTML) {
-      box.innerHTML = TB_MENU.map(([d, l]) => d === "cs2" ? '<a class="tb-disc" href="#tabele-cs2" data-tb="cs2">' + tbDisc(d) + '</a>' : '<button type="button" class="tb-disc" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + '<svg class="tb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#tabele-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>').join("");
+      box.innerHTML = TB_MENU.map(([d, l]) => d === "cs2" ? '<a class="tb-disc" href="#rankings-cs2" data-tb="cs2">' + tbDisc(d) + '</a>' : '<button type="button" class="tb-disc" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + '<svg class="tb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#rankings-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>').join("");
       sel.innerHTML = TB_MENU.map(([d, l]) => '<optgroup label="' + (d === "cs2" ? "Counter-Strike" : esc(DISC.find((x) => x.id === d).name)) + '">' + l.map((x) => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join("") + '</optgroup>').join("");
     }
     sel.value = tb.id;
@@ -534,7 +538,7 @@
     catch { if (tb.id === next && !tb.data[next]) box.innerHTML = "<div class=\"placeholder\">Impossibile caricare la tabella. Riprova più tardi.</div>"; }
   }
   $("#tb-menu")?.addEventListener("click", (e) => { const b = e.target.closest("[data-tb-disc]"); if (b) tbOpen(b.dataset.tbDisc, b.getAttribute("aria-expanded") !== "true"); });
-  $("#tb-select")?.addEventListener("change", (e) => { location.hash = "tabele-" + e.target.value; });
+  $("#tb-select")?.addEventListener("change", (e) => { location.hash = "rankings-" + e.target.value; });
   $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
   $("#tb-main")?.addEventListener("click", (e) => {
     // Counter-Strike: skład pod nazwą drużyny po kliknięciu wiersza.
@@ -584,7 +588,7 @@
 
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
-    if (!t) { if (state.loaded) location.hash = "typy"; else showView("typy"); return; }
+    if (!t) { if (state.loaded) location.hash = "tips"; else showView("tips"); return; }
     detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
     const p = modelProbs(t), tennis = t.discipline === "tennis"; // H2H, statystyki i predykcja modelu są na razie tylko w tenisie
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
@@ -893,13 +897,13 @@
       + LIBRARY_GLYPHS[index % LIBRARY_GLYPHS.length] + '</g></svg>';
   }
   // Grafiki kafelków strategii (24.12.2026, od właściciela, przycięte do wnętrza ramki); strategie bez grafiki zostają przy rysowanym tle.
-  const STRATEGY_IMG = { "arbitraz-bukmacherski": "arbitraz", masaniello: "system-masaniello", "value-betting": "value-betting", dutching: "dutching",
-    "system-dalemberta": "system-dalemberta", hedging: "hedging", "gole-w-koncowce": "gole-w-koncowce", "zaklady-na-underdogow": "underdogowie",
-    martingale: "martingale", "kryterium-kellyego": "kryterium-kellyego", "zarzadzanie-bankrollem": "zarzadzanie-bankrollem", "system-fibonacciego": "system-fibonacciego", "oscars-grind": "oscars-grind" };
+  const STRATEGY_IMG = { "arbitrage-betting": "arbitraz", masaniello: "system-masaniello", "value-betting": "value-betting", dutching: "dutching",
+    "dalembert-system": "system-dalemberta", hedging: "hedging", "late-goals": "gole-w-koncowce", "underdog-betting": "underdogowie",
+    martingale: "martingale", "kelly-criterion": "kryterium-kellyego", "bankroll-management": "zarzadzanie-bankrollem", "fibonacci-system": "system-fibonacciego", "oscars-grind": "oscars-grind" };
   function libraryCard(item, kind, index) {
     const brand = kind === "promotion" && item.wordmark
       ? '<span class="library-wordmark">' + esc(item.wordmark) + '</span>' : "";
-    const route = kind === "strategy" ? "strategia-" + item.id : "promocja-" + item.id;
+    const route = kind === "strategy" ? "strategy-" + item.id : "promotion-" + item.id;
     return '<button class="library-card ' + kind + '-card ' + kind + '-tone-' + (index % 7) + '" type="button" data-library-route="' + esc(route) + "\" aria-label=\"Apri: " + esc(item.title) + '">'
       + '<span class="library-art">' + (kind === "strategy" && STRATEGY_IMG[item.id] ? '<img src="/assets/strategies/' + STRATEGY_IMG[item.id] + '.webp?v=20261224" alt="" width="450" height="483" loading="lazy" decoding="async">' : libraryArtSvg(index, item.tone)) + brand + '</span>'
       + '<span class="library-card-title">' + esc(item.title) + '</span></button>';
@@ -921,9 +925,9 @@
       + "<aside class=\"strategy-disclaimer strategy-disclaimer-compact\"><b>Informazione educativa</b><p>" + esc(strategyLibrary.disclaimer) + '</p></aside></article></div>';
   }
   $("#strategies-view")?.addEventListener("click", (e) => {
-    if (e.target.closest("[data-strategy-back]")) { location.hash = "strategie"; return; }
+    if (e.target.closest("[data-strategy-back]")) { location.hash = "strategies"; return; }
     const card = e.target.closest("[data-library-route]");
-    if (card && card.dataset.libraryRoute.startsWith("strategia-")) location.hash = card.dataset.libraryRoute;
+    if (card && card.dataset.libraryRoute.startsWith("strategy-")) location.hash = card.dataset.libraryRoute;
   });
 
   // ---------- biblioteka informacji o promocjach ----------
@@ -954,37 +958,30 @@
       + '<p class="promotion-general-note">' + esc(promotionLibrary.generalNote || "") + '</p></div>';
   }
   $("#promotions-view")?.addEventListener("click", (e) => {
-    if (e.target.closest("[data-promotion-back]")) { location.hash = "promocje"; return; }
+    if (e.target.closest("[data-promotion-back]")) { location.hash = "promotions"; return; }
     const card = e.target.closest("[data-library-route]");
-    if (card && card.dataset.libraryRoute.startsWith("promocja-")) location.hash = card.dataset.libraryRoute;
+    if (card && card.dataset.libraryRoute.startsWith("promotion-")) location.hash = card.dataset.libraryRoute;
   });
 
   // ---------- Premium (24.12.2026): samo porównanie planów; zakup wyłączony do uruchomienia płatności (Etap 10) ----------
   // Ceny w USD z cennika Etapu 10, wstępne: zmienia się je tylko tutaj.
   const PLANS = [
-    { id: "free", name: "Free", price: 0, per: "per sempre" },
     { id: "month", name: "Premium mensile", price: 19.99, per: "al mese" },
     { id: "year", name: "Premium annuale", price: 119.99, per: "all'anno" },
     { id: "life", name: "Premium a vita", price: 199, per: "pagamento unico" },
   ];
-  // [opis, czy jest w planie Free]; Premium ma wszystko.
-  const PLAN_ROWS = [["Pronostici gratis, Market Edge, Value Bets, Dropping odds, classifiche e chat", true], ["Niente pubblicità", false], ["Pronostici Premium", false], ["Canale VIP in chat", false], ["Avvisi su Telegram", false]];
+  // Korzyści Premium, takie same w każdym okresie (decyzja właściciela 24.12.2026).
+  const PLAN_ROWS = ["Niente pubblicità", "Pronostici Premium", "Canale VIP", "Avvisi su Telegram", "Analisi dei pronostici", "Statistiche"];
   const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
-    const plan = !state.session ? "guest" : isVip() ? "premium" : "free", month = PLANS[1].price, year = PLANS[2].price, save = Math.round((1 - year / (month * 12)) * 100);
-    const button = (p) => p.id === "free"
-      ? (plan === "guest" ? "<button type=\"button\" class=\"plan-btn\" data-auth=\"signup\">Crea account</button>" : '<button type="button" class="plan-btn" disabled>' + (plan === "free" ? "Il tuo piano" : "Nel tuo piano") + '</button>')
-      : '<button type="button" class="plan-btn main" disabled>' + (plan === "premium" ? "Hai Premium" : "Prossimamente") + '</button>';
-    host.innerHTML = "<h1 class=\"sr-only\">Confronto dei piani</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan' + (p.id === "free" ? "" : " paid") + '"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + '</h2>'
-      + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", cioè " + usd(Math.round(year / 12 * 100) / 100) + " al mese" : "") + '</span></p>' + button(p)
-      + '<ul>' + PLAN_ROWS.map(([text, free]) => { const has = free || p.id !== "free"; return '<li class="' + (has ? "yes" : "no") + '"><span aria-hidden="true">' + (has ? "✓" : "—") + '</span>' + (has ? "" : "<span class=\"sr-only\">Non incluso: </span>") + text + '</li>'; }).join("") + '</ul></article>').join("") + '</div>'
+    const month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
+    host.innerHTML = "<h1 class=\"sr-only\">Confronto dei piani</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + '</h2>'
+      + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", cioè " + usd(Math.round(year / 12 * 100) / 100) + " al mese" : "") + '</span></p>'
+      + '<button type="button" class="plan-btn main" disabled>' + (state.session && isVip() ? "Hai Premium" : "Prossimamente") + '</button>'
+      + '<ul>' + PLAN_ROWS.map((text) => '<li class="yes"><span aria-hidden="true">✓</span>' + text + '</li>').join("") + '</ul></article>').join("") + '</div>'
       + "<p class=\"vip-foot\">L'acquisto sarà possibile dopo l'attivazione dei pagamenti. I prezzi sono provvisori e possono cambiare. I pronostici sono analisi, non una garanzia di vincita. Gioca responsabilmente, 18+.</p>";
   }
-  $("#vip-view")?.addEventListener("click", (e) => {
-    const a = e.target.closest("[data-auth]");
-    if (a) openLogin(a.dataset.auth);
-  });
 
   // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
   window.OwlPlatform = {
@@ -994,7 +991,7 @@
     reload: async () => {
       dp.at = 0; vb.at = 0; if (!state.session) return;
       try { state.tips = ((await request(langQuery("/tips?limit=100"))).tips || []).map(normalize); } catch { return; }
-      if (location.hash === "#typy") render();
+      if (location.hash === "#tips") render();
       window.dispatchEvent(new Event("owltips:tips"));
     },
   };
@@ -1026,8 +1023,8 @@
   let currentView = null;
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const VIEW_EL = { home: "#home-view", typy: "#list-view", detail: "#detail-view", community: "#community-view", tabele: "#tables-view", strategie: "#strategies-view", strategia: "#strategies-view",
-    promocje: "#promotions-view", promocja: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", vip: "#vip-view", settings: "#settings" };
+  const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", community: "#community-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view",
+    promotions: "#promotions-view", promotion: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
     if (prev === name) { showViewNow(name, prev); return; }
@@ -1037,13 +1034,13 @@
   }
   function showViewNow(name, prev) {
     currentView = name;
-    $("#list-view").hidden = name !== "typy";
+    $("#list-view").hidden = name !== "tips";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
     $("#community-view").hidden = name !== "community";
-    const tablesView = $("#tables-view"); if (tablesView) tablesView.hidden = name !== "tabele";
-    const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategie" && name !== "strategia";
-    const promotionsView = $("#promotions-view"); if (promotionsView) promotionsView.hidden = name !== "promocje" && name !== "promocja";
+    const tablesView = $("#tables-view"); if (tablesView) tablesView.hidden = name !== "rankings";
+    const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategies" && name !== "strategy";
+    const promotionsView = $("#promotions-view"); if (promotionsView) promotionsView.hidden = name !== "promotions" && name !== "promotion";
     const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
     const postView = $("#post-view"); if (postView) postView.hidden = name !== "post";
@@ -1054,59 +1051,67 @@
     const setView = $("#settings"); if (setView) setView.hidden = name !== "settings";
     if (prev === "settings" && name !== "settings") leaveSettings();
     $("#up-settings")?.toggleAttribute("aria-current", name === "settings");
-    const activeNav = name === "detail" ? "typy" : name === "strategia" ? "strategie" : name === "promocja" ? "promocje" : name;
+    const activeNav = name === "detail" ? "tips" : name === "strategy" ? "strategies" : name === "promotion" ? "promotions" : name;
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
     closeMenu();
     if (prev === name) return;
-    window.scrollTo(0, name === "typy" && prev === "detail" ? scrollPos.typy || 0 : 0);
+    window.scrollTo(0, name === "tips" && prev === "detail" ? scrollPos.tips || 0 : 0);
     const viewEl = $(VIEW_EL[name] || ""); 
     if (prev && viewEl) { if (!viewEl.hasAttribute("tabindex")) viewEl.setAttribute("tabindex", "-1"); viewEl.focus({ preventScroll: true }); }
   }
   // Gość: Typy, Społeczność i czat wymagają konta. To tylko wygoda; danych bez sesji odmawia serwer (GUEST_READ_ROUTES w User API i czat).
-  const MEMBERS = /^#(typy|typ-|community)/;
+  const MEMBERS = /^#(tips|tip-|community)/;
+  // Adresy sekcji są po angielsku (24.12.2026). Dawne polskie (zakładki, linki w wiadomościach) prowadzą w to samo miejsce.
+  const OLD_ROUTE = { typy: "tips", typ: "tip", strategie: "strategies", strategia: "strategy", tabele: "rankings", promocje: "promotions", promocja: "promotion", ustawienia: "settings", vip: "premium" };
+  const OLD_STRATEGY = { "arbitraz-bukmacherski": "arbitrage-betting", "gole-w-koncowce": "late-goals", "kryterium-kellyego": "kelly-criterion", "zaklady-na-underdogow": "underdog-betting", "zarzadzanie-bankrollem": "bankroll-management", "system-dalemberta": "dalembert-system", "system-fibonacciego": "fibonacci-system" };
+  function englishHash(hash) {
+    const m = /^#([a-z]+)(?:-(.+))?$/i.exec(hash), to = m && Object.hasOwn(OLD_ROUTE, m[1]) && OLD_ROUTE[m[1]]; if (!to) return hash;
+    return "#" + to + (m[2] ? "-" + (to === "strategy" && Object.hasOwn(OLD_STRATEGY, m[2]) ? OLD_STRATEGY[m[2]] : m[2]) : "");
+  }
   function route() {
+    const hash = englishHash(location.hash); if (hash !== location.hash) history.replaceState(history.state, "", location.pathname + location.search + hash);
     if (MEMBERS.test(location.hash) && !state.session) { if (state.profileLoaded) { const back = location.pathname + location.hash; history.replaceState(null, "", location.pathname); openLogin(null, back); } return; }
     // Wpis /news/<slug> (22.12.2026): treść wyrenderowana na serwerze; bez hasha zostajemy na wpisie.
     if (window.__OWLTIPS_POST__ && !location.hash) { showView("post"); return; }
-    const promotionMatch = location.hash.match(/^#promocja-([a-z0-9-]+)$/i);
+    const promotionMatch = location.hash.match(/^#promotion-([a-z0-9-]+)$/i);
     if (promotionMatch) {
       const item = promotionItems.find((p) => p.id === promotionMatch[1]);
-      if (!item) { location.hash = "promocje"; return; }
+      if (!item) { location.hash = "promotions"; return; }
       renderPromotionDetail(item);
-      showView("promocja");
+      showView("promotion");
     }
-    else if (location.hash === "#promocje") { renderPromotionsList(); showView("promocje"); }
+    else if (location.hash === "#promotions") { renderPromotionsList(); showView("promotions"); }
     else {
-      const strategyMatch = location.hash.match(/^#strategia-([a-z0-9-]+)$/i);
+      const strategyMatch = location.hash.match(/^#strategy-([a-z0-9-]+)$/i);
       if (strategyMatch) {
         const item = strategyItems.find((s) => s.id === strategyMatch[1]);
-        if (!item) { location.hash = "strategie"; return; }
+        if (!item) { location.hash = "strategies"; return; }
         renderStrategyDetail(item);
-        showView("strategia");
+        showView("strategy");
       }
-      else if (location.hash === "#strategie") { renderStrategiesList(); showView("strategie"); }
+      else if (location.hash === "#strategies") { renderStrategiesList(); showView("strategies"); }
       else {
-        const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
+        const m = location.hash.match(/^#tip-([0-9a-f-]{36})$/i);
         if (m) openDetail(m[1]);
-        else if (/^#tabele(-[a-z0-9-]+)?$/.test(location.hash)) { showView("tabele"); loadTable(location.hash.slice(8)); }
+        else if (/^#rankings(-[a-z0-9-]+)?$/.test(location.hash)) { showView("rankings"); loadTable(location.hash.slice(10)); }
         else if (location.hash === "#community") { showView("community"); loadRanking(); }
         else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
           if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
           showView("admin");
           window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
         }
-        else if (location.hash === "#typy") showView("typy");
+        else if (location.hash === "#tips") showView("tips");
         else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
         else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
-        else if (location.hash === "#premium" || location.hash === "#vip") { renderVip(); showView("vip"); }
-        else if (/^#ustawienia(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
+        else if (location.hash === "#premium") { renderVip(); showView("vip"); }
+        else if (/^#settings(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
         else { showView("home"); renderHome(); }
       }
     }
   }
   window.addEventListener("hashchange", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.dataset.nav === "home" ? "" : a.dataset.nav; if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.getAttribute("href").slice(1); if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = "admin-" + a.dataset.adminView; if (location.hash === "#" + h) route(); else location.hash = h; });
 
@@ -1149,14 +1154,14 @@
   // ---------- menu profilu i trzy zakładki ustawień ----------
   const upMenu = $("#up-menu"), upToggle = $("#up-toggle"), modal = $("#settings");
   const setMenu = (open) => { if (!upMenu) return; upMenu.hidden = !open; upToggle?.setAttribute("aria-expanded", String(open)); };
-  // 24.12.2026: jedna strona bez zakładek: 2/3 powiadomienia, 1/3 konto. Dawne adresy (#ustawienia-notifications itd.) przewijają do swojej części.
+  // 24.12.2026: jedna strona bez zakładek: 2/3 powiadomienia, 1/3 konto. Dawne adresy (#settings-notifications itd.) przewijają do swojej części.
   function showSettings(part) {
     const sv = $("#settings"); if (sv && sv.dataset.shown !== "1") { sv.dataset.shown = "1"; window.dispatchEvent(new Event("owltips:alerts-open")); loadReferrals(); }
     const target = part && $("#settings-" + part); if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }));
   }
   function openSettings(part) {
     setMenu(false); closeMenu();
-    const h = "ustawienia" + (part ? "-" + part : "");
+    const h = "settings" + (part ? "-" + part : "");
     if (location.hash === "#" + h) route(); else location.hash = h;
   }
   // Zostaje dla zgodności wywołań: opuszczenie widoku obsługuje showView.

@@ -3,7 +3,7 @@ window.OWLTIPS_STRATEGIES = {
   disclaimer: "Este material tem fins exclusivamente educativos. Os exemplos numéricos não são uma previsão de resultados nem uma promessa de lucro. Nenhum sistema de progressão, calculadora ou modelo elimina a aleatoriedade dos eventos desportivos. As apostas são só para maiores de idade. Não as financie com crédito, empréstimos ou dinheiro necessário para as despesas correntes. Na prática, tenha em conta as regras do mercado, os impostos, as comissões, os limites, as anulações e as regras sobre desistências e interrupções.",
   items: [
     {
-      id:"arbitraz-bukmacherski", number:"01", title:"Arbitragem de apostas",
+      id:"arbitrage-betting", number:"01", title:"Arbitragem de apostas",
       summary:"Como calcular a divisão das apostas quando várias casas oferecem odds diferentes para o mesmo mercado.",
       sources:"[1], [2]",
       intro:"A arbitragem (surebet) ocorre quando odds diferentes permitem cobrir todos os resultados possíveis com uma aposta total inferior ao pagamento igualado. O resultado assenta na comparação de preços, não na escolha do vencedor.",
@@ -40,7 +40,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"O Masaniello organiza a distribuição das apostas numa série, mas não torna os prognósticos mais prováveis. O resultado depende da qualidade da seleção e de a taxa de acerto e as odds médias assumidas serem realistas."
     },
     {
-      id:"kryterium-kellyego", number:"04", title:"Critério de Kelly",
+      id:"kelly-criterion", number:"04", title:"Critério de Kelly",
       summary:"Modelo matemático que define a parte do capital a destinar a uma aposta conforme a vantagem estimada.",
       sources:"[6], [7]",
       intro:"O critério de Kelly responde não só à pergunta «a aposta tem valor esperado positivo?», mas também a «que parte do capital disponível lhe destinar?». O objetivo é maximizar o crescimento do capital a longo prazo, supondo que a probabilidade e a odd estão bem estimadas.",
@@ -64,7 +64,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Value é a relação entre probabilidade e preço, não um rótulo de um prognóstico concreto. Sem um modelo de probabilidade fiável, o «value» não passa de uma suposição."
     },
     {
-      id:"zarzadzanie-bankrollem", number:"06", title:"Gestão da bankroll",
+      id:"bankroll-management", number:"06", title:"Gestão da bankroll",
       summary:"Regras para separar o orçamento de jogo, controlar as apostas e limitar o risco de séries de derrotas.",
       sources:"[10], [11]",
       intro:"A bankroll é um valor reservado antecipadamente para apostas. Geri-la consiste em planear as apostas de modo que um prognóstico falhado ou uma curta série de derrotas não ponha fim a toda a atividade. Não é uma forma de obter vantagem sobre a odd, mas um sistema de controlo da exposição.",
@@ -87,7 +87,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"O dutching ajuda a distribuir o orçamento por vários cenários, mas não aumenta a probabilidade de algum deles acontecer. Verifique primeiro se cobre todo o mercado ou só os resultados escolhidos."
     },
     {
-      id:"system-dalemberta", number:"08", title:"Sistema D’Alembert",
+      id:"dalembert-system", number:"08", title:"Sistema D’Alembert",
       summary:"Uma progressão mais suave: após uma derrota a aposta sobe uma unidade, após uma vitória desce uma.",
       sources:"[13]",
       intro:"O D’Alembert é um sistema progressivo que, ao contrário da Martingale, não duplica o valor após cada derrota. As alterações são lineares: uma derrota sobe a aposta uma unidade e uma vitória desce-a uma unidade. Costuma ser descrito para mercados com odds próximas de 2.00.",
@@ -99,7 +99,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"O D’Alembert organiza as alterações da aposta, mas não melhora a qualidade da seleção. O resultado final continua a depender das probabilidades, das odds e dos custos."
     },
     {
-      id:"system-fibonacciego", number:"09", title:"Sistema Fibonacci",
+      id:"fibonacci-system", number:"09", title:"Sistema Fibonacci",
       summary:"Uma progressão baseada numa sequência em que cada número é a soma dos dois anteriores.",
       sources:"[14], [15]",
       intro:"O sistema Fibonacci usa a sequência 1, 1, 2, 3, 5, 8, 13, 21 e assim por diante. A aposta é multiplicada por uma unidade fixa e, depois de resolvida, avança-se na sequência. Na variante mais popular avança-se uma posição após uma derrota e recua-se duas após uma vitória.",
@@ -135,7 +135,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"O Oscar’s Grind limita o ritmo de crescimento das apostas após perdas em comparação com a Martingale, mas não garante lucro na sessão. O resultado continua a depender da probabilidade e do preço da aposta."
     },
     {
-      id:"gole-w-koncowce", number:"12", title:"Golos nos minutos finais",
+      id:"late-goals", number:"12", title:"Golos nos minutos finais",
       summary:"Análise dos mercados do próximo golo e do total de golos nos últimos minutos.",
       sources:"[18], [19]",
       intro:"As apostas em golos no final aproveitam as mudanças de ritmo e de tática que podem surgir perto do fim do jogo. A equipa em desvantagem arrisca muitas vezes mais, enquanto a que está a ganhar pode recuar ou procurar contra-ataques. Isso não significa que cada jogo passe automaticamente a ter mais golos com o tempo.",
@@ -147,7 +147,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Não aposte «num golo porque é o minuto 80». Procure uma razão concreta para o próximo golo ser mais provável do que indica a odd atual. Sem vantagem não há aposta."
     },
     {
-      id:"zaklady-na-underdogow", number:"13", title:"Underdogs",
+      id:"underdog-betting", number:"13", title:"Underdogs",
       summary:"Como procurar valor do lado de um jogador ou equipa subvalorizados, em vez de jogar contra o favorito só pela surpresa.",
       sources:"[9], [20]",
       intro:"Um underdog é um jogador ou equipa que o mercado considera menos provável vencedor. Uma odd mais alta significa menor probabilidade implícita, mas por si só não torna a aposta atrativa. O valor só aparece quando a probabilidade real do não favorito é maior do que sugere o preço disponível.",
