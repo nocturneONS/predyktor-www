@@ -147,8 +147,13 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div id="news-admin-list" class="review-list"></div>
       </section>
       <section class="view" id="view-pick-proposals">
-        <div class="section-intro"><div><h2>Propozycje typów — Market-First</h2><p>Silnik proponuje tylko VALUE CONFIRMED i PREMIUM: rynek bez marży jako punkt odniesienia, EV przy realnym kursie, kontrola jakości. Zatwierdzenie publikuje typ; odrzucenie wymaga powodu.</p></div>
+        <div class="section-intro"><div><h2>Propozycje typów</h2><p>Poczekalnia: nic nie publikuje się samo. Zatwierdzasz albo odrzucasz każdą propozycję.</p></div>
           <label>Status<select id="pick-status" class="select"><option value="pending">Do decyzji</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="expired">Wygasłe</option><option value="all">Wszystkie</option></select></label></div>
+        <div class="rule-head"><h3>Reguły spadków <span id="rule-count"></span></h3><div class="rule-tools"><select id="rule-sport" class="select" aria-label="Dyscyplina"><option value="">Wszystkie dyscypliny</option><option value="tennis">Tenis</option><option value="football">Piłka nożna</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select><button class="button secondary" id="rule-run" type="button">Policz teraz</button></div></div>
+        <p class="review-meta">Spadek potwierdzony u co najmniej 3 bukmacherów. Propozycja wygasa, gdy warunki przestają być spełnione albo mecz się zaczyna. Zatwierdzony typ też znika wtedy z listy, a po meczu trafia rozliczony do Historii.</p>
+        <p id="rule-message" class="review-meta" role="status"></p>
+        <div id="rule-list" class="rule-list"><div class="empty-state">Ładowanie…</div></div>
+        <div class="rule-head"><h3>Silnik tenisowy (Market-First)</h3></div>
         <p id="pick-message" class="review-meta" role="status"></p>
         <div id="pick-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać propozycje.</div></div>
       </section>
