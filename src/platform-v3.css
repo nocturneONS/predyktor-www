@@ -1319,19 +1319,19 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .tb-panel .tb-sub{margin:26px 0 4px}.tb-panel .tb-sub:first-child{margin-top:6px}
 .tb-pick select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:16px}
 @media (min-width:1101px){.c-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
-/* Limonkowe konfetti przy tańczącej ikonie VIP (24.12.2026): dwie salwy, ten sam 15-sekundowy cykl co taniec */
+/* Limonkowe konfetti przy tańczącej ikonie VIP (24.12.2026): co drugi taniec, czyli co 30 sekund (taniec co 15) */
 .nav a[data-nav=vip]{position:relative}
-.nav a[data-nav=vip]::before,.nav a[data-nav=vip]::after{content:"";position:absolute;left:18px;top:50%;width:4px;height:4px;margin-top:-4px;border-radius:1px;pointer-events:none;opacity:0;animation:vip-confetti 15s linear infinite}
+.nav a[data-nav=vip]::before,.nav a[data-nav=vip]::after{content:"";position:absolute;left:18px;top:50%;width:4px;height:4px;margin-top:-4px;border-radius:1px;pointer-events:none;opacity:0;animation:vip-confetti 30s linear infinite}
 .nav a[data-nav=vip]::after{width:3px;height:5px;border-radius:50%;animation-name:vip-confetti2}
 @keyframes vip-confetti{
-0%,90%{opacity:0;transform:none;box-shadow:0 0 #d2f51d,0 0 #d2f51d,0 0 #a8d400,0 0 #eaff70,0 0 #d2f51d,0 0 #a8d400,0 0 #eaff70,0 0 #d2f51d}
-90.4%{opacity:1}
-93.5%{opacity:1;transform:rotate(25deg);box-shadow:-13px -17px #d2f51d,3px -23px #d2f51d,17px -18px #a8d400,29px -9px #eaff70,-17px -5px #d2f51d,24px 7px #a8d400,41px -15px #eaff70,12px -11px #d2f51d}
-98.6%,100%{opacity:0;transform:rotate(40deg) translateY(12px);box-shadow:-19px -9px #d2f51d,5px -13px #d2f51d,26px -8px #a8d400,43px 4px #eaff70,-24px 7px #d2f51d,34px 19px #a8d400,60px -3px #eaff70,18px 1px #d2f51d}}
+0%,95%{opacity:0;transform:none;box-shadow:0 0 #d2f51d,0 0 #d2f51d,0 0 #a8d400,0 0 #eaff70,0 0 #d2f51d,0 0 #a8d400,0 0 #eaff70,0 0 #d2f51d}
+95.2%{opacity:1}
+96.75%{opacity:1;transform:rotate(25deg);box-shadow:-13px -17px #d2f51d,3px -23px #d2f51d,17px -18px #a8d400,29px -9px #eaff70,-17px -5px #d2f51d,24px 7px #a8d400,41px -15px #eaff70,12px -11px #d2f51d}
+99.3%,100%{opacity:0;transform:rotate(40deg) translateY(12px);box-shadow:-19px -9px #d2f51d,5px -13px #d2f51d,26px -8px #a8d400,43px 4px #eaff70,-24px 7px #d2f51d,34px 19px #a8d400,60px -3px #eaff70,18px 1px #d2f51d}}
 @keyframes vip-confetti2{
-0%,93%{opacity:0;transform:none;box-shadow:0 0 #d2f51d,0 0 #eaff70,0 0 #a8d400,0 0 #d2f51d,0 0 #eaff70,0 0 #d2f51d}
-93.3%{opacity:1}
-96.2%{opacity:1;transform:rotate(-20deg);box-shadow:-9px -20px #d2f51d,10px -21px #eaff70,22px -13px #a8d400,-18px -10px #d2f51d,35px -3px #eaff70,49px -9px #d2f51d}
+0%,96.5%{opacity:0;transform:none;box-shadow:0 0 #d2f51d,0 0 #eaff70,0 0 #a8d400,0 0 #d2f51d,0 0 #eaff70,0 0 #d2f51d}
+96.65%{opacity:1}
+98.1%{opacity:1;transform:rotate(-20deg);box-shadow:-9px -20px #d2f51d,10px -21px #eaff70,22px -13px #a8d400,-18px -10px #d2f51d,35px -3px #eaff70,49px -9px #d2f51d}
 100%{opacity:0;transform:rotate(-34deg) translateY(12px);box-shadow:-14px -11px #d2f51d,15px -12px #eaff70,33px -3px #a8d400,-25px 1px #d2f51d,50px 10px #eaff70,68px 3px #d2f51d}}
 @media (prefers-reduced-motion:reduce){.nav a[data-nav=vip]::before,.nav a[data-nav=vip]::after{animation:none}}
 /* Ustawienia: 2/3 powiadomienia, 1/3 konto (24.12.2026) */
@@ -1373,3 +1373,14 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @media (max-width:700px){.tb-tennis .tb-form,.tb-cs2 .tb-form{gap:2px}.tb-tennis .tb-form i,.tb-cs2 .tb-form i{width:16px;height:22px;font-size:10px}.tb-tennis .nick,.tb-cs2 .nick{white-space:normal;overflow-wrap:break-word;font-size:13px;line-height:1.25}.tb-cs2 .nick small{white-space:nowrap}.tb-tennis .tb-who,.tb-cs2 .tb-who{gap:7px}.tb-tennis td,.tb-cs2 td{padding-left:3px;padding-right:3px}.tb-tennis .tb-pos,.tb-cs2 .tb-pos{gap:1px}}
 .strategy-grid .library-card:focus,.strategy-grid .library-card:focus-visible{outline:2px solid var(--nav-lime);outline-offset:0;border-color:var(--nav-lime)}
 .strategy-grid .library-card:hover{border-color:var(--nav-lime)}
+/* Rozwijane listy (24.12.2026): jeden wygląd pola i listy na całej stronie, src/select.js */
+:root{--sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}:root[data-theme=dark]{--sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3adb7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+.app select:not([multiple]):not([size]),.app .vb-filters select,.app .settings-pref-row select,.app .tb-pick select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:10px;background:var(--card) var(--sel-arrow) no-repeat right 10px center/16px;color:var(--text);font-family:inherit;font-weight:500;padding:0 34px 0 12px;text-overflow:ellipsis;cursor:pointer;transition:border-color .15s ease}
+.app select:not([multiple]):not([size]):hover:not(:disabled),.app select.sel-open:not([multiple]){border-color:var(--dim)}
+.app select:not([multiple]):not([size]):focus-visible{outline:2px solid var(--nav-lime);outline-offset:1px}
+.app select:disabled{opacity:.55;cursor:not-allowed}
+.sel-pop{position:fixed;z-index:95;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;max-width:min(420px,calc(100vw - 16px));padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:14px;outline:none}.sel-pop[hidden]{display:none}
+.sel-opt{display:flex;align-items:center;min-height:36px;padding:5px 34px 5px 10px;border-radius:8px;cursor:pointer;position:relative}.sel-opt.on{background:var(--hover)}
+.sel-opt[aria-selected=true]{font-weight:700}.sel-opt[aria-selected=true]::after{content:"";position:absolute;right:13px;top:50%;width:5px;height:10px;margin-top:-7px;border:solid var(--nav-lime);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sel-opt[aria-disabled=true]{color:var(--muted);cursor:not-allowed}.sel-group{padding:10px 10px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+#admin-view select:not([multiple]):not([size]){background-image:var(--sel-arrow)!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px!important;padding-right:34px!important}
