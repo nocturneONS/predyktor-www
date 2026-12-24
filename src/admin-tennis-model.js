@@ -7,7 +7,7 @@
   const num = (v, d = 1) => v === null || v === undefined ? "—" : Number(v).toFixed(d).replace(".", ",");
   const pct = (v, d = 1) => v === null || v === undefined ? "—" : num(v, d) + "%";
   const when = (iso) => new Date(iso).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-  const NAME = { simple: "Prosty (Elo + ranking)", v1: "Starszy model", v2: "Nowszy model (Value Bets)", market: "Kursy" };
+  const NAME = { simple: "Prosty (Elo + ranking)", v1: "Starszy model", v2: "Nowszy model (Market Edge)", market: "Kursy" };
   const SURFACE = { Hard: "twarda", Clay: "mączka", Grass: "trawa", Carpet: "dywan" };
   async function call(path) {
     const s = await window.PredyktorAuth?.getSession?.(); if (!s) throw Error("Zaloguj się ponownie.");
