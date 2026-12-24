@@ -255,6 +255,7 @@
   "post": "Article"
  },
  "text": {
+  "Po kliknięciu kafel się obraca: przy każdym bukmacherze jest szansa z jego kursu bez marży, sam kurs i różnica. Przy Owl stoi kurs, który odpowiada jego szansie.": "Click a tile to turn it over: for each bookmaker you see the probability from its margin-free odds, the odds and the difference. Next to Owl are the odds that match its probability.",
   "Awatar": "Avatar",
   "Widać go na czacie i w rankingu.": "Shown in the chat and in the ranking.",
   "Usuń": "Remove",
@@ -631,7 +632,6 @@
   "Brak różnic między Owl a bukmacherami w tej chwili.": "No differences between Owl and the bookmakers right now.",
   "Owl wyżej": "Owl higher",
   "Bukmacher wyżej": "Bookmaker higher",
-  "Szansa z kursów bez marży, liczba bukmacherów:": "Probability from margin-free odds, number of bookmakers:",
   "Żaden kurs nie spełnia filtrów.": "No odds match the filters.",
   "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny.": "The odds are waiting to be checked. We do this about every 2 hours.",
   "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.": "No bookmaker is behind the rest right now. We check the odds about every 2 hours.",

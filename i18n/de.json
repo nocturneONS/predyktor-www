@@ -247,6 +247,7 @@
   "post": "Beitrag"
  },
  "text": {
+  "Po kliknięciu kafel się obraca: przy każdym bukmacherze jest szansa z jego kursu bez marży, sam kurs i różnica. Przy Owl stoi kurs, który odpowiada jego szansie.": "Klicke auf eine Kachel, um sie umzudrehen: Bei jedem Buchmacher stehen die Wahrscheinlichkeit aus seiner Quote ohne Marge, die Quote und die Differenz. Bei Owl steht die Quote, die seiner Wahrscheinlichkeit entspricht.",
   "Awatar": "Avatar",
   "Widać go na czacie i w rankingu.": "Sichtbar im Chat und in der Rangliste.",
   "Usuń": "Entfernen",
@@ -626,7 +627,6 @@
   "Brak różnic między Owl a bukmacherami w tej chwili.": "Derzeit keine Differenzen zwischen Owl und den Buchmachern.",
   "Owl wyżej": "Owl höher",
   "Bukmacher wyżej": "Buchmacher höher",
-  "Szansa z kursów bez marży, liczba bukmacherów:": "Wahrscheinlichkeit aus Quoten ohne Marge, Anzahl Buchmacher:",
   "Żaden kurs nie spełnia filtrów.": "Keine Quote entspricht den Filtern.",
   "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny.": "Die Quoten warten auf die Prüfung. Das machen wir etwa alle 2 Stunden.",
   "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.": "Derzeit hinkt kein Buchmacher den anderen hinterher. Wir prüfen die Quoten etwa alle 2 Stunden.",
