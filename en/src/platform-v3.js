@@ -152,7 +152,7 @@
     if (state.session) { try { const fresh = await window.PredyktorAuth?.getSession?.(); if (fresh?.access_token) state.session = fresh; } catch {} }
     const headers = { accept: "application/json", ...(state.session ? { authorization: "Bearer " + state.session.access_token } : {}) };
     if (opts.body !== undefined) headers["content-type"] = "application/json";
-    const r = await fetch(USER_API + path, { cache: "no-store", method: opts.method || "GET", headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
+    const r = await fetch(USER_API + path, { cache: "no-store", method: opts.method || "GET", headers, body: opts.file || (opts.body !== undefined ? JSON.stringify(opts.body) : undefined) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { const err = Error(d?.error?.message || d?.message || "Could not load the data."); err.code = typeof d?.error === "string" ? d.error : d?.error?.code; err.status = r.status; throw err; }
     return d;
@@ -558,7 +558,11 @@
   }
   const AVA = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0891b2"];
   // Użytkownik miesiąca (24.12.2026): prowadzący w tym miesiącu i zwycięzcy zakończonych miesięcy, te same zasady co w rankingu.
-  const nickAva = (nick) => { let h = 0; for (const c of nick) h = (h * 31 + c.charCodeAt(0)) >>> 0; return '<span class="ava" style="background:' + AVA[h % AVA.length] + '">' + esc(nick.slice(0, 1).toUpperCase()) + '</span>'; };
+  // Awatar leży na literze: gdy obraz się nie wczyta, zostaje litera (nasłuch "error" niżej).
+  const avaUrl = (file) => /^[0-9a-f]{32}\.(webp|jpg)$/.test(String(file || "")) ? USER_API + "/avatar/" + file : "";
+  const avaImg = (file) => { const u = avaUrl(file); return u ? '<img src="' + u + '" alt="" width="150" height="150" loading="lazy" decoding="async">' : ""; };
+  document.addEventListener("error", (e) => { if (e.target.matches?.(".ava img")) e.target.remove(); }, true);
+  const nickAva = (nick, file) => { let h = 0; for (const c of nick) h = (h * 31 + c.charCodeAt(0)) >>> 0; return '<span class="ava" style="background:' + AVA[h % AVA.length] + '">' + esc(nick.slice(0, 1).toUpperCase()) + avaImg(file) + '</span>'; };
   const hitsText = (r) => r.hits + " of " + r.votes + " correct, " + Math.round(r.accuracy * 100) + "%";
   const you = (r) => r.is_me ? " <span class=\"you\">You</span>" : "";
   function drawMonths() {
@@ -567,12 +571,12 @@
     const top = m?.current?.top || [], first = top[0];
     now.innerHTML = !m ? "<p class=\"month-rule\">Could not load this month. Try again later.</p>"
       : '<p class="month-name">' + esc(monthName(m.current.month)) + '</p>' + (first
-        ? '<div class="month-first">' + nickAva(first.display_name) + '<div><b>' + esc(first.display_name) + you(first) + '</b><span>' + hitsText(first) + '</span></div></div>'
-          + (top.length > 1 ? '<ol class="month-list" start="2">' + top.slice(1).map((r, i) => '<li><span class="pos p' + (i + 2) + '">' + (i + 2) + '</span>' + nickAva(r.display_name) + '<b>' + esc(r.display_name) + you(r) + '</b><span>' + r.hits + "/" + r.votes + '</span></li>').join("") + '</ol>' : "")
+        ? '<div class="month-first">' + nickAva(first.display_name, first.avatar) + '<div><b>' + esc(first.display_name) + you(first) + '</b><span>' + hitsText(first) + '</span></div></div>'
+          + (top.length > 1 ? '<ol class="month-list" start="2">' + top.slice(1).map((r, i) => '<li><span class="pos p' + (i + 2) + '">' + (i + 2) + '</span>' + nickAva(r.display_name, r.avatar) + '<b>' + esc(r.display_name) + you(r) + '</b><span>' + r.hits + "/" + r.votes + '</span></li>').join("") + '</ol>' : "")
         : "<p class=\"month-rule\">Nobody has a correct vote this month yet.</p>")
       + '<p class="month-rule">' + (first ? "This is today's standing. " : "") + "The person with the most correct votes at the end of the month wins; in a tie, the one with the higher accuracy. A thumbs up is correct when the tip wins, and a thumbs down when it loses.</p>";
     const w = m?.winners || []; $("#month-past-panel").hidden = !w.length;
-    past.innerHTML = w.map((r) => '<li>' + nickAva(r.display_name) + '<div><b>' + esc(r.display_name) + you(r) + '</b><small>' + esc(monthName(r.month)) + '</small></div><span>' + r.hits + "/" + r.votes + '</span></li>').join("");
+    past.innerHTML = w.map((r) => '<li>' + nickAva(r.display_name, r.avatar) + '<div><b>' + esc(r.display_name) + you(r) + '</b><small>' + esc(monthName(r.month)) + '</small></div><span>' + r.hits + "/" + r.votes + '</span></li>').join("");
   }
   function drawRanking() {
     drawMonths();
@@ -581,7 +585,7 @@
     box.innerHTML = "<div style=\"overflow-x:auto\"><table class=\"rank\"><thead><tr><th>#</th><th>User</th><th>Correct</th><th>Votes</th><th>Accuracy</th></tr></thead><tbody>"
       + rows.map((r) => { const nick = String(r.display_name || "User"); 
         return '<tr' + (r.is_me ? ' class="me"' : '') + '><td><span class="pos' + (r.position <= 3 ? " p" + r.position : "") + '">' + r.position + '</span></td>'
-        + '<td><span class="user">' + nickAva(nick) + '<span class="nick">' + esc(nick) + '</span>' + (r.is_me ? " <span class=\"you\">You</span>" : '') + '</span></td>'
+        + '<td><span class="user">' + nickAva(nick, r.avatar) + '<span class="nick">' + esc(nick) + '</span>' + (r.is_me ? " <span class=\"you\">You</span>" : '') + '</span></td>'
         + '<td>' + r.hits + '</td><td>' + r.votes + '</td><td><span class="rate">' + Math.round(r.accuracy * 100) + '%<span class="bar"><i style="width:' + (r.accuracy * 100).toFixed(0) + '%"></i></span></span></td></tr>'; }).join("")
       + '</tbody></table></div>';
   }
@@ -1201,12 +1205,75 @@
     if (initial) initial.textContent = String(nick || "K").slice(0, 1).toUpperCase();
     let safeUrl = "";
     try {
-      const parsed = new URL(String(url || ""), location.href);
+      const parsed = new URL(String(url || "")); // pusty adres to brak obrazu, nie adres strony
       if (["https:", "http:"].includes(parsed.protocol)) safeUrl = parsed.href;
     } catch {}
     if (image) { image.hidden = !safeUrl; if (safeUrl) image.src = safeUrl; else image.removeAttribute("src"); }
     if (initial) initial.hidden = !!safeUrl;
   }
+  // ---------- awatar (25.12.2026): jeden na konto, 150×150, przycinany tutaj; następny zastępuje poprzedni ----------
+  (() => {
+    const file = $("#ava-file"), dialog = $("#ava-dialog"), stage = $("#ava-crop"), img = $("#ava-img"), zoom = $("#ava-zoom"), save = $("#ava-save"); if (!file || !dialog || !stage) return;
+    const SIDE = 150, view = { x: 0, y: 0, z: 1 }, fingers = new Map(); let gap = 0, url = "";
+    const say = (text, err) => { const m = $("#ava-status"); m.textContent = text; m.dataset.error = String(!!err); }, note = (text) => { $("#ava-msg").textContent = text; };
+    // Położenie liczymy w częściach koła, więc kadr nie zależy od jego wielkości na ekranie. Zdjęcie zawsze wypełnia całe koło.
+    const size = () => { const k = view.z / Math.min(img.naturalWidth, img.naturalHeight); return [img.naturalWidth * k, img.naturalHeight * k]; };
+    function draw() {
+      const [w, h] = size(), keep = (v, side) => Math.max(-(side - 1) / 2, Math.min((side - 1) / 2, v)), S = stage.clientWidth;
+      view.x = keep(view.x, w); view.y = keep(view.y, h);
+      img.style.width = w * S + "px"; img.style.height = h * S + "px"; img.style.transform = "translate(-50%,-50%) translate(" + view.x * S + "px," + view.y * S + "px)";
+    }
+    function setZoom(z) { const next = Math.max(1, Math.min(4, z)), k = next / view.z; view.z = next; view.x *= k; view.y *= k; zoom.value = String(next); draw(); }
+    const close = () => { dialog.hidden = true; if (url) URL.revokeObjectURL(url); url = ""; img.removeAttribute("src"); };
+    const fail = (text) => { if (dialog.hidden) say(text, true); else note(text); };
+    async function open(f) {
+      if (!f) return; say(""); note("");
+      if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) return fail("Choose a JPG, PNG, WebP or GIF photo.");
+      if (f.size > 20e6) return fail("The photo is too large. Choose a file up to 20 MB.");
+      const next = URL.createObjectURL(f), test = new Image(); test.src = next;
+      try { await test.decode(); } catch { URL.revokeObjectURL(next); return fail("This photo could not be opened."); }
+      if (url) URL.revokeObjectURL(url); url = next; img.src = next; await img.decode().catch(() => {});
+      Object.assign(view, { x: 0, y: 0, z: 1 }); zoom.value = "1"; dialog.hidden = false; draw(); setTimeout(() => stage.focus(), 30);
+    }
+    const pick = () => { file.value = ""; file.click(); };
+    $("#ava-pick").addEventListener("click", pick); $("#ava-other").addEventListener("click", pick); $("#ava-cancel").addEventListener("click", close);
+    file.addEventListener("change", () => open(file.files?.[0]));
+    dialog.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    window.addEventListener("resize", () => { if (!dialog.hidden) draw(); });
+    zoom.addEventListener("input", () => setZoom(Number(zoom.value)));
+    stage.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(view.z * Math.exp(-e.deltaY / 500)); }, { passive: false });
+    stage.addEventListener("keydown", (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d) { e.preventDefault(); view.x += d[0] * .03; view.y += d[1] * .03; draw(); } else if (e.key === "+" || e.key === "=" || e.key === "-") { e.preventDefault(); setZoom(view.z * (e.key === "-" ? 1 / 1.1 : 1.1)); } });
+    // Jeden palec albo mysz przesuwa, dwa palce powiększają.
+    const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    stage.addEventListener("pointerdown", (e) => { stage.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 2) gap = spread(); });
+    stage.addEventListener("pointermove", (e) => {
+      const from = fingers.get(e.pointerId); if (!from) return; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (fingers.size === 2) { const now = spread(); if (gap > 0) setZoom(view.z * now / gap); gap = now; return; }
+      const S = stage.getBoundingClientRect().width; view.x += (e.clientX - from[0]) / S; view.y += (e.clientY - from[1]) / S; draw();
+    });
+    ["pointerup", "pointercancel"].forEach((n) => stage.addEventListener(n, (e) => fingers.delete(e.pointerId)));
+    const blobOf = (c, type) => new Promise((done) => c.toBlob(done, type, .9));
+    async function cut() {
+      const [w, h] = size(), c = document.createElement("canvas"); c.width = c.height = SIDE;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, SIDE, SIDE); g.imageSmoothingQuality = "high";
+      g.drawImage(img, (.5 + view.x - w / 2) * SIDE, (.5 + view.y - h / 2) * SIDE, w * SIDE, h * SIDE);
+      const webp = await blobOf(c, "image/webp"); return webp?.type === "image/webp" ? webp : blobOf(c, "image/jpeg"); // Safari nie zapisuje WebP
+    }
+    const changed = (avatar) => { state.profile = { ...(state.profile || {}), avatar }; state.rankingFor = null; renderUser(); };
+    const ERR = { invalid_image: "This photo could not be saved. Choose another one.", too_fast: "Wait a few seconds and save again." };
+    save.addEventListener("click", async () => {
+      save.disabled = true; note("Saving…");
+      try { const d = await request("/me/avatar", { method: "PUT", file: await cut() }); changed(d.avatar); close(); say("Avatar saved."); }
+      catch (err) { note(ERR[err.code] || "The avatar could not be saved. Try again."); }
+      finally { save.disabled = false; }
+    });
+    $("#ava-remove").addEventListener("click", async (e) => {
+      const b = e.currentTarget; b.disabled = true;
+      try { await request("/me/avatar", { method: "DELETE" }); changed(null); say("Avatar removed."); $("#ava-pick").focus(); } catch { say("The avatar could not be removed. Try again.", true); }
+      finally { b.disabled = false; }
+    });
+  })();
+
   // Lista stref: najpierw automatyczna i częste, potem wszystkie według kontynentów, z aktualnym przesunięciem.
   const ZONE_NAMES = { "Europe/Warsaw": "Warsaw", "Europe/London": "London", "Europe/Berlin": "Berlin", "Europe/Paris": "Paris", "Europe/Dublin": "Dublin", "Europe/Oslo": "Oslo", "Europe/Kyiv": "Kyiv", "America/New_York": "New York", "America/Chicago": "Chicago", "America/Los_Angeles": "Los Angeles", "UTC": "UTC" };
   const ZONE_GROUPS = { Europe: "Europe", America: "America", Asia: "Asia", Africa: "Africa", Australia: "Australia", Pacific: "Pacific", Atlantic: "Atlantic", Indian: "Indian Ocean", Antarctica: "Antarctica", Arctic: "Arctic" };
@@ -1313,8 +1380,9 @@
     // Nigdy nie pokazujemy fragmentu e-maila jako nazwy — tylko pseudonim.
     const nick = p.display_name || "Your account";
     const plan = p.role === "admin" ? "admin" : (p.vip || p.plan === "premium" || p.role === "premium" ? "pro" : "free");
-    const avatarUrl = p.avatar_url || p.avatar || p.photo_url || state.session.user?.user_metadata?.avatar_url || "";
-    applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avatarUrl);
+    // Tylko awatar z Owltips: zdjęcia z Google czy Discorda nie widzą inni, więc nie pokazujemy go też właścicielowi.
+    applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avaUrl(p.avatar));
+    const avaPick = $("#ava-pick"), avaRemove = $("#ava-remove"); if (avaPick) avaPick.textContent = p.avatar ? "Change" : "Add"; if (avaRemove) avaRemove.hidden = !p.avatar;
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     
     $("#set-plan").textContent = plan === "pro" ? "Your plan: Premium. No ads, Premium tips, the VIP chat channel and Telegram alerts." : plan === "admin" ? "Your plan: Admin, full access." : "Your plan: Free. Premium means no ads, Premium tips, the VIP chat channel and Telegram alerts. We will turn on payments after testing the site.";
@@ -1416,7 +1484,7 @@
   // 22.12.2026: kanał Mod i rola Moderator; pamięć ostatnich wiadomości per kanał — po powrocie widać je od razu.
   const chat = { chan: "general", ws: null, msgs: [], cache: {}, open: false, retry: 0, timer: null, admin: false, mod: false, me: null, intended: false };
   const isMod = () => state.profile?.role === "admin" || !!state.profile?.chat_mod || chat.mod || chat.admin;
-  const CHAT_ERR = { banned: "You are banned from writing in the chat.", admin_only: "Only an administrator can do this.", cannot_ban_admin: "An administrator cannot be banned.", invalid_hours: "Enter a number of hours from 1 to 8760.", message_gone: "This message is already gone.", ban_failed: "Could not apply the ban.", too_fast: "Slow down: one message every 3 seconds.", duplicate: "The same message was sent a moment ago.", too_long: "Maximum 100 characters.", link_blocked: "Links and website addresses are blocked in the chat.", code_blocked: "Formulas, code and the characters < > { } ` \\ are not allowed.", empty: "Type a message.", need_nickname: "Choose a nickname first.", vip_only: "The VIP channel is available in the Premium plan.", mod_only: "The Mod channel is for moderators only.", cannot_ban_mod: "A moderator cannot ban another moderator.", cannot_mod_admin: "An admin does not need the Moderator role.", mod_failed: "Could not change the role.", unauthorized: "Your session has expired. Log in again." };
+  const CHAT_ERR = { avatar_failed: "The avatar could not be removed. Try again.", banned: "You are banned from writing in the chat.", admin_only: "Only an administrator can do this.", cannot_ban_admin: "An administrator cannot be banned.", invalid_hours: "Enter a number of hours from 1 to 8760.", message_gone: "This message is already gone.", ban_failed: "Could not apply the ban.", too_fast: "Slow down: one message every 3 seconds.", duplicate: "The same message was sent a moment ago.", too_long: "Maximum 100 characters.", link_blocked: "Links and website addresses are blocked in the chat.", code_blocked: "Formulas, code and the characters < > { } ` \\ are not allowed.", empty: "Type a message.", need_nickname: "Choose a nickname first.", vip_only: "The VIP channel is available in the Premium plan.", mod_only: "The Mod channel is for moderators only.", cannot_ban_mod: "A moderator cannot ban another moderator.", cannot_mod_admin: "An admin does not need the Moderator role.", mod_failed: "Could not change the role.", unauthorized: "Your session has expired. Log in again." };
   const isVip = () => state.profile?.role === "admin" || !!state.profile?.vip || state.profile?.plan === "premium" || state.profile?.role === "premium";
   // Te same reguły co na serwerze (workers/chat/lib.ts) — tu tylko dla szybkiej podpowiedzi; decyduje serwer.
   const CHAT_TLD = "com|pl|net|org|io|app|me|gg|ly|co|info|bet|xyz|ru|ua|eu|uk|de|fr|es|it|nl|cz|sk|tv|link|site|online|club|top|vip|win|biz|us|cc|to|ws|su|live|shop|store|pro|casino|games|news|ai|dev|page|tk|ml|ga|cf|gq|cn|in|br|ca|au|se|no|fi|dk|at|ch|be|lt|lv|ee|ro|hu|bg|gr|tr|il|jp|kr|ir|ph|vn|id|my|sg|hk|tw|mx|ar|cl|za";
@@ -1454,7 +1522,7 @@
       const canAct = (chat.admin || chat.mod) && !mine && m.badge !== "admin" && (chat.admin || m.badge !== "mod");
       const canDel = (chat.admin || chat.mod) && (chat.admin || m.badge !== "admin");
       const time = new Date(m.ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: zone() });
-      return '<div class="msg' + (mine ? " mine" : "") + '"><span class="ava" style="background:' + color + '">' + esc(Array.from(m.nick)[0].toUpperCase()) + '</span><div class="msg-body">'
+      return '<div class="msg' + (mine ? " mine" : "") + '"><span class="ava" style="background:' + color + '">' + esc(Array.from(m.nick)[0].toUpperCase()) + avaImg(m.avatar) + '</span><div class="msg-body">'
         + (canAct ? '<button type="button" class="nick-btn ' + nickCls + '" data-nick-menu="' + Number(m.id) + '" data-nick="' + esc(m.nick) + '" data-badge="' + esc(m.badge || "") + '" aria-haspopup="menu">' + esc(m.nick) + '</button>' : '<b class="' + nickCls + '">' + esc(m.nick) + '</b>')
         + '<time>' + esc(time) + '</time>'
         + (canDel ? '<span class="msg-tools"><button class="msg-del" type="button" data-del="' + Number(m.id) + "\" aria-label=\"Delete message\" title=\"Delete message\">×</button></span>" : "") + '<p>' + esc(m.text) + '</p></div></div>';
@@ -1503,6 +1571,7 @@
       else if (d.type === "msg") { chat.msgs.push(d.message); chat.msgs = chat.msgs.slice(-20); chat.cache[chat.chan] = chat.msgs; chatRender(); }
       else if (d.type === "deleted") { chat.msgs = chat.msgs.filter((m) => m.id !== d.id); chat.cache[chat.chan] = chat.msgs; chatRender(); }
       else if (d.type === "badge") { chat.msgs.forEach((m) => { if (m.nick === d.nick && m.badge !== "admin") m.badge = d.badge; }); chatRender(); }
+      else if (d.type === "avatar") { Object.values(chat.cache).concat([chat.msgs]).forEach((l) => l.forEach((m) => { if (m.nick === d.nick) m.avatar = d.avatar; })); chatRender(); }
       else if (d.type === "role") { chat.mod = !!d.mod; if (state.profile) state.profile.chat_mod = chat.mod; vipFilter(); chatTabs(); chatRender(); chatNote(chat.mod ? "You are now a Moderator." : "Your Moderator role has been removed."); }
       else if (d.type === "mod_ok") chatNote((d.on ? "Moderator role given to: " : "Moderator role removed from: ") + d.nick + ".");
       else if (d.type === "presence") { const o = $("#chat-online span"); if (o) o.textContent = d.online + " online"; }
@@ -1583,7 +1652,8 @@
     const isModTarget = nb.dataset.badge === "mod";
     menu.setAttribute("aria-label", nb.dataset.nick); menu.dataset.id = nb.dataset.nickMenu; menu.dataset.nick = nb.dataset.nick; menu.dataset.on = String(!isModTarget);
     menu.innerHTML = "<button type=\"button\" role=\"menuitem\" data-act=\"ban\">Ban</button>"
-      + (chat.admin ? '<button type="button" role="menuitem" data-act="mod">' + (isModTarget ? "Remove Moderator role" : "Moderator") + '</button>' : "");
+      + (chat.admin ? '<button type="button" role="menuitem" data-act="mod">' + (isModTarget ? "Remove Moderator role" : "Moderator") + '</button>' : "")
+      + (chat.msgs.find((m) => m.id === Number(nb.dataset.nickMenu))?.avatar ? "<button type=\"button\" role=\"menuitem\" data-act=\"avatar\">Remove avatar</button>" : "");
     const r = nb.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
     menu.style.left = Math.round(r.left / z) + "px"; menu.style.top = Math.round(r.bottom / z + 4 + window.scrollY / z) + "px";
     menu.hidden = false; menu.querySelector("button")?.focus();
@@ -1595,6 +1665,7 @@
       const menu = $("#nick-menu");
       if (item.dataset.act === "ban") openBan(menu.dataset.id, menu.dataset.nick);
       else if (item.dataset.act === "mod" && chat.admin && chat.ws) chat.ws.send(JSON.stringify({ type: "set_mod", id: Number(menu.dataset.id), on: menu.dataset.on === "true" }));
+      else if (item.dataset.act === "avatar" && chat.ws) chat.ws.send(JSON.stringify({ type: "avatar_remove", id: Number(menu.dataset.id) }));
       closeNickMenu(); return;
     }
     if (!e.target.closest("#nick-menu")) closeNickMenu();

@@ -345,3 +345,9 @@ test("adresy sekcji po angielsku, dawne polskie prowadzą w to samo miejsce (24.
  for(const id of [...read("src/strategies-library.js").matchAll(/id:"([a-z0-9-]+)"/g)].map(m=>m[1])) assert.ok(js.includes(id),"brak grafiki lub skrótu: "+id);
  assert.deepEqual([...html.matchAll(/<a href="#([a-z-]*)" data-nav/g)].map(m=>m[1]),["","market-edge","value","dropping","tips","strategies","rankings","premium","community"]);
 });
+
+test("awatar: jeden plik 150×150 z przeglądarki, widoczny w czacie i rankingu (25.12.2026)",()=>{
+ const js=read("src/platform-v3.js"),html=read("index.html");
+ for(const id of ["ava-pick","ava-remove","ava-file","ava-dialog","ava-crop","ava-zoom","ava-save"]) assert.ok(html.includes('id="'+id+'"'),"brak "+id);
+ assert.match(js,/SIDE = 150/); assert.match(js,/avaImg\(m\.avatar\)/); assert.match(js,/nickAva\(nick, r\.avatar\)/); assert.doesNotMatch(js,/user_metadata\?\.avatar_url/);
+});
