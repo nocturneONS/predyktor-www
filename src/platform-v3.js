@@ -108,9 +108,11 @@
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
   const LANGS = [["de", "DE", "de", "Deutsch"], ["en", "EN", "gb", "English"], ["es", "ES", "es", "Español"], ["fr", "FR", "fr", "Français"], ["it", "IT", "it", "Italiano"], ["pl", "PL", "pl", "Polski", true],
     ["pt", "PT", "pt", "Português"]];
+  // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
+  const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
   (() => {
     const box = $("#lang"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!box || !btn || !menu) return;
-    const now = LANGS.find((l) => l[0] === preferences.language) || LANGS.find((l) => l[4]);
+    const now = siteLang();
     btn.textContent = now[1]; btn.setAttribute("aria-label", "Język: " + now[3]);
     menu.innerHTML = LANGS.map(([code, , fl, name, ready]) => '<button type="button" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '"' + (ready ? "" : " disabled") + '><span class="fi fi-' + fl + '" aria-hidden="true"></span><span>' + name + '</span>' + (ready ? "" : '<small lang="pl">wkrótce</small>') + '</button>').join("");
     const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
@@ -204,8 +206,6 @@
     return ["up", "down"].map((d) => { const on = t.my === d, name = d === "up" ? "Kciuk w górę" : "Kciuk w dół", label = on ? "Cofnij: " + name.toLowerCase() : name;
       return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' title="' + esc(why || label) + '" aria-label="' + esc(label + ", razem: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
   }
-  /** Do Trending: każdy kciuk w dół odejmuje jeden w górę. Same liczniki zostają bez zmian. */
-  const netVotes = (t) => t.up - t.down;
   const RESULT = { won: "Trafiony", lost: "Nietrafiony", void: "Zwrot" };
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
@@ -228,25 +228,21 @@
     const q = norm(state.q.trim());
     const rows = state.tips.filter((t) => notStarted(t) && (state.disc === "all" || t.discipline === state.disc)
       && (!state.vip || t.access_tier === "premium")
-      && (!state.trending || netVotes(t) > 0)
       && (!q || matchesQuery(t, q)));
-    if (state.trending) rows.sort((a, b) => netVotes(b) - netVotes(a) || b.up - a.up);
     const soon = DISC.find((d) => d.id === state.disc)?.soon;
     if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { grid.innerHTML = loadingBox(SKEL.cards(6), "Ładowanie typów…"); return; }
     grid.innerHTML = rows.length ? rows.map(card).join("")
       : '<div class="empty">' + (state.loading ? "Ładowanie…" : soon ? "Ta dyscyplina pojawi się wkrótce."
-        : state.trending && state.session ? "Żaden typ nie ma teraz przewagi kciuków w górę."
-        : state.vip ? "Nie ma teraz typów VIP."
+        : state.vip ? "Nie ma teraz typów Premium."
         : !state.session ? '<b>Typy dostępne po zalogowaniu.</b><br>Załóż darmowe konto albo zaloguj się, aby zobaczyć bieżące typy.<div class="empty-actions"><button type="button" class="pill" data-auth="login">Zaloguj się</button><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż konto</button></div>'
         : q ? "Brak typów pasujących do wyszukiwania." : "Brak opublikowanych typów. Nowe typy pojawią się tutaj.") + '</div>';
-    const h = $("#heading"); if (h) h.textContent = state.vip ? "Typy VIP" : "Typy";
+    const h = $("#heading"); if (h) h.textContent = state.vip ? "Typy Premium" : "Typy";
   }
   $("#disciplines").innerHTML = DISC.map((d) => '<button class="pill' + (d.soon ? " soon" : "") + '" type="button" data-disc="' + d.id + '" aria-pressed="' + (d.id === "all") + '">' + (d.id === "tennis" ? TENNIS : "") + esc(d.name) + "</button>").join("");
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
   ["input", "search", "keyup", "compositionend"].forEach((ev) => $("#q")?.addEventListener(ev, (e) => { if (state.q === e.target.value) return; state.q = e.target.value; render(); }));
-  $("#tips-trending")?.addEventListener("click", (e) => { state.trending = !state.trending; e.currentTarget.setAttribute("aria-pressed", String(state.trending)); render(); });
   $("#tips-vip")?.addEventListener("click", (e) => { state.vip = !state.vip; e.currentTarget.setAttribute("aria-pressed", String(state.vip)); render(); });
-  // Filtr VIP widzą Premium, moderatorzy i admin (24.12.2026).
+  // Filtr Premium widzą Premium, moderatorzy i admin (24.12.2026).
   function vipFilter() { const b = $("#tips-vip"); if (!b) return; b.hidden = !(isVip() || !!state.profile?.chat_mod); if (b.hidden && state.vip) { state.vip = false; b.setAttribute("aria-pressed", "false"); render(); } }
   $("#disciplines")?.addEventListener("click", (e) => {
     const b = e.target.closest("[data-disc]"); if (!b) return;
@@ -1403,6 +1399,7 @@
   function chatBlocked(text) { const t = text.normalize("NFKC"); return CHAT_LINK.some((r) => r.test(t)) ? "link_blocked" : CHAT_CODE.some((r) => r.test(t)) ? "code_blocked" : null; }
   function chatNote(text, err) { const n = $("#chat-status"); if (n) { n.textContent = text || ""; n.dataset.error = String(!!err); } }
   function chatTabs() {
+    const own = $("#chat-lang"), lang = siteLang(); if (own) { own.dataset.chan = "lang-" + lang[0]; own.textContent = lang[3]; own.lang = lang[0]; }
     document.querySelectorAll("#chat-tabs [data-chan]").forEach((b) => {
       b.setAttribute("aria-selected", String(b.dataset.chan === chat.chan));
       // VIP tylko dla VIP (i admina) — gość i Free nie widzą tej zakładki.
