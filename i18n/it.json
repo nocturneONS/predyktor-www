@@ -1,5 +1,6 @@
 {
  "same": [
+  "Українська",
   ", top 100",
   "Australia",
   "Auth initialization failed",
@@ -72,6 +73,11 @@
   "x wide"
  ],
  "patches": [
+  [
+   "src/platform-v3.js",
+   "[\"Z\", \"Zwycięstwa w 60",
+   "[\"V\", \"Zwycięstwa w 60"
+  ],
   [
    "src/platform-v3.js",
    "{ w: [\"Z\",",
@@ -279,7 +285,6 @@
   "Social media Owltips": "Owltips sui social",
   "Owltips na Telegramie": "Owltips su Telegram",
   "Owltips na X": "Owltips su X",
-  "Motyw ciemny": "Tema scuro",
   "Ciemny motyw": "Tema scuro",
   "Najnowsze newsy": "Ultime notizie",
   "Ładowanie newsów…": "Caricamento notizie…",
@@ -454,8 +459,6 @@
   "Hokej": "Hockey",
   "Flaga neutralna": "Bandiera neutrale",
   "Kraj nieznany": "Paese sconosciuto",
-  "Włącz jasny motyw": "Attiva tema chiaro",
-  "Włącz ciemny motyw": "Attiva tema scuro",
   "Język:": "Lingua:",
   "Nie udało się pobrać danych.": "Impossibile caricare i dati.",
   "Typ": "Pronostico",

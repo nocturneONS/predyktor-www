@@ -41,5 +41,11 @@ export const TEXT = {
   "source": "Fonte: ",
   "post": "Artigo",
   "locale": "pt-PT"
+ },
+ "uk": {
+  "news": "Новини",
+  "source": "Джерело: ",
+  "post": "Допис",
+  "locale": "uk-UA"
  }
 };
