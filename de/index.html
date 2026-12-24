@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261224-24"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-1"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Zum Inhalt springen</a>
 <div class="topbar">
@@ -214,6 +214,7 @@
    <aside class="c-side" aria-label="Konto">
     <article class="panel st-acc" aria-labelledby="st-account"><h2 id="st-account">Konto</h2>
      <div class="st-me"><span class="avatar avatar-large" id="set-avatar"><span id="set-avatar-initial">W</span><img id="set-avatar-img" alt="" hidden></span><div><b id="set-nick">—</b><span id="set-email">—</span></div></div>
+     <div class="set"><div><h4>Avatar</h4><p>Sichtbar im Chat und in der Rangliste.</p><p id="ava-status" class="settings-feedback" role="status"></p></div><div class="ava-actions"><button type="button" id="ava-remove" hidden>Entfernen</button><button type="button" id="ava-pick">Hinzufügen</button><input type="file" id="ava-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Foto auswählen"></div></div>
      <div class="set"><div><h4>Passwort</h4><p>Wir senden einen Link an deine E-Mail-Adresse.</p><p id="set-password-status" class="settings-feedback" role="status"></p></div><button type="button" id="set-password-btn">Passwort ändern</button></div>
      <div class="set"><div><h4>Tarif</h4><p id="set-plan">Dein Tarif: Free.</p></div><button type="button" id="set-plan-vip">Premium ansehen</button></div>
     </article>
@@ -284,6 +285,16 @@
   <p id="ban-msg" role="status"></p>
  </div>
 </div>
+<div class="modal" id="ava-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="ava-title">
+ <div class="dialog nick-card">
+  <h2 id="ava-title">Avatar anpassen</h2>
+  <p>Verschiebe das Foto und stelle den Zoom ein. Auf der Seite erscheint, was im Kreis liegt.</p>
+  <div class="crop" id="ava-crop" tabindex="0" role="group" aria-label="Position des Fotos. Mit den Pfeiltasten verschieben."><img id="ava-img" alt="" draggable="false"></div>
+  <label class="crop-zoom">Zoom<input type="range" id="ava-zoom" min="1" max="4" step="0.01" value="1"></label>
+  <p id="ava-msg" role="status"></p>
+  <div class="nick-actions"><button type="button" id="ava-other">Anderes Foto</button><button type="button" id="ava-cancel" class="ghost">Abbrechen</button><button type="button" id="ava-save" class="primary">Speichern</button></div>
+ </div>
+</div>
 <div class="modal" id="nick-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="nick-title">
  <div class="dialog nick-card">
   <h2 id="nick-title">Nickname wählen</h2>
@@ -302,7 +313,7 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
  <script src="/src/owl-eyes.js?v=20261223-02"></script>
  <script src="/de/src/server-text.js?v=ba6bb1a5"></script>
- <script src="/de/src/platform-v3.js?v=fe5af792"></script>
+ <script src="/de/src/platform-v3.js?v=a9942e74"></script>
 <script src="/de/src/select.js?v=ec5bf68e"></script>
 <script src="/de/src/notify.js?v=86d4191d"></script>
 <script src="/src/admin-console.js?v=20261224-08"></script>
