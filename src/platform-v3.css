@@ -262,7 +262,6 @@ tr.me td{background:var(--up-bg)}
 tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radius:0 10px 10px 0}
 .you{font-size:10px;font-weight:700;background:var(--up);color:#fff;border-radius:6px;padding:1px 6px}
 /* czat */
-.chat{display:flex;flex-direction:column;height:calc(100vh - 40px);max-height:760px;position:sticky;top:20px;padding:0}
 .chat-head{padding:14px 16px;border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between}
 .chat-head b{font-size:14px}
 .online{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
@@ -278,7 +277,7 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .chat-form input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;min-height:44px;font-size:16px;outline:0}
 .chat-form button{border:0;background:var(--pill-on);color:var(--pill-on-text);border-radius:10px;padding:0 14px;font-weight:600;min-height:44px;cursor:pointer}
 .chat-note{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--dim);padding:0 16px 10px}
-@media (max-width:1100px){.c-grid{grid-template-columns:minmax(0,1fr)}.chat{position:static;height:520px}}
+@media (max-width:1100px){.c-grid{grid-template-columns:minmax(0,1fr)}.c-side{order:-1}}
 @media (max-width:700px){.socials{grid-template-columns:minmax(0,1fr)}.social{min-height:72px}.rank th:nth-child(4),.rank td:nth-child(4){display:none}.rate .bar{display:none}.rank td,.rank th{padding-inline:6px}}
 @media (max-width:1100px){.d-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero-left{border-right:0;border-bottom:1px solid var(--line2)}.d-title{font-size:23px}}
@@ -981,8 +980,6 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .h2h-fcol{display:flex;justify-content:center;min-width:0}
 .h2h-flabel{font-size:12px;font-weight:600;color:var(--muted)}
 .h2h-head{padding-bottom:12px}
-.chat{height:calc(100vh - 60px)}
-@media (max-width:1100px){.chat{height:520px}}
 .h2h-fcol .form{display:inline-grid;grid-auto-flow:column;grid-auto-columns:15.5556px;gap:3.3333px;justify-content:center}
 @media (max-width:480px){.h2h-fcol .form{grid-auto-columns:12px;gap:2px}}
 
@@ -1255,3 +1252,41 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @media (prefers-reduced-motion:reduce){.ntf{animation:none}.ntf.out{transition:none}}
 .ntf-h{margin:18px 0 4px;font-size:16px}
 #ntf-form{margin-top:12px}
+/* Gość: przycisk logowania w menu zamiast ustawień i wylogowania (24.12.2026) */
+.side-login{display:none;align-items:center;justify-content:center;min-height:42px;margin:0 8px;border-radius:10px;background:#d2f51d;color:#0b0e12;font-weight:700;font-size:15px;text-decoration:none}
+.side-login:hover{background:#c3e60f}
+.guest .side-login{display:flex}
+.guest #up-settings,.guest #up-logout,.guest .nav-sep-account{display:none}
+/* Czat jako okno z prawej (24.12.2026) */
+.chat-win{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;flex-direction:column;width:360px;height:min(600px,calc(100vh - 32px));height:min(600px,calc(100dvh - 32px));overflow:clip;overflow-clip-margin:0;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.3);view-transition-name:chat-win;animation:chat-in .24s cubic-bezier(.2,.8,.3,1)}
+@keyframes chat-in{from{opacity:0;transform:translateX(40px)}}
+::view-transition-group(chat-win),::view-transition-old(chat-win),::view-transition-new(chat-win){animation:none}
+.chat-bar{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;background:var(--hover);border-radius:13px 13px 0 0}
+.chat-bar svg{width:18px;height:18px;flex:none;color:var(--nav-lime)}
+.chat-bar b{font-size:15px}.chat-bar .online{margin-left:auto}
+.chat-win .chat-head{padding:10px 14px}.chat-win .chat-tabs{flex:1}.chat-win .chat-tabs button{flex:1}
+.chat-win .msgs{overscroll-behavior:contain}
+.chat-login{display:none;align-items:center;justify-content:center;min-height:44px;margin:12px 12px 8px;border-radius:10px;background:#d2f51d;color:#0b0e12;font-weight:700;text-decoration:none}
+.chat-login:hover{background:#c3e60f}
+.is-guest .chat-form,.is-guest #chat-count{display:none}.is-guest .chat-login{display:flex}.is-guest .chat-note{justify-content:center}
+.nav .nav-btn[aria-expanded=true] svg.ic{color:var(--nav-lime)}
+.nick-menu{position:absolute}
+/* Powiadomienia omijają otwarty czat */
+@media (min-width:1000px){.chat-open .ntf-box{right:392px}}
+@media (max-width:999px){.chat-open .ntf-box{bottom:auto;top:max(16px,env(safe-area-inset-top))}}
+@media (max-width:600px){.chat-win{inset:0;width:auto;height:100dvh;border:0;border-radius:0}.chat-bar{padding-top:max(8px,env(safe-area-inset-top));border-radius:0}.chat-open body{overflow:hidden}}
+@media (prefers-reduced-motion:reduce){.chat-win{animation:none}}
+/* Społeczność: użytkownik miesiąca (24.12.2026) */
+.c-side{display:grid;gap:14px}.c-side h3{margin:0}
+.month-name{margin:2px 0 12px;color:var(--muted);font-size:13px}
+.month-first{display:flex;align-items:center;gap:12px}
+.month-first .ava{width:52px;height:52px;font-size:20px;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--nav-lime)}
+.month-first b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.month-first span:not(.ava,.you){font-size:13px;color:var(--muted)}
+.month-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;font-size:14px}
+.month-list li{display:flex;align-items:center;gap:10px}.month-list li>b,.month-list li>div{flex:1;overflow-wrap:anywhere}
+.month-list li>span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.month-list small{display:block;color:var(--muted);font-size:12px}
+.month-rule{margin:14px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.is-guest .chat-head{display:none}
+.chat-win .chat-form{padding-bottom:6px}.chat-win .chat-note{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media (max-width:700px){.rank td:nth-child(2){width:100%;max-width:0}.rank .user{overflow:hidden;white-space:nowrap}.rank .user .nick{overflow:hidden;text-overflow:ellipsis}}

@@ -1,7 +1,5 @@
-# Stary adres platformy -> /home (21.12.2026)
-/platforma /home/ 301
-/platforma/ /home/ 301
-/platforma/* /home/:splat 301
-/home/klasyczny /home/ 301
-/home/klasyczny/ /home/ 301
-/home/klasyczny/* /home/ 301
+# 24.12.2026: platforma pod owltips.app (decyzja właściciela). /home/ zostaje jako adres powrotu z e-maili i logowania (Supabase); parametry przechodzą dalej.
+/home / 302
+/home/* / 302
+/platforma / 302
+/platforma/* / 302

@@ -5,8 +5,8 @@ const HOME_META = /<!--home-meta-->[\s\S]*?<!--\/home-meta-->\n?/;
 export async function onRequestGet({ params, env, request }) {
   const slug = String(params.slug || "");
   const notFound = async () => {
-    const shell = await (await env.ASSETS.fetch(new URL("/home/", request.url))).text();
-    return new Response(shell.replace(HOME_META, "").replace("<head>", '<head>\n<base href="/home/"><meta name="robots" content="noindex">'), { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
+    const shell = await (await env.ASSETS.fetch(new URL("/", request.url))).text();
+    return new Response(shell.replace(HOME_META, "").replace("<head>", '<head>\n<base href="/"><meta name="robots" content="noindex">'), { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
   };
   if (!/^[a-z0-9-]{3,90}$/.test(slug)) return notFound();
   let post = null;
@@ -28,11 +28,11 @@ export async function onRequestGet({ params, env, request }) {
     isBasedOn: (post.source_items || []).map((s) => s.url).filter(Boolean),
   };
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Owltips", item: SITE + "/home/" },
-    { "@type": "ListItem", position: 2, name: "Newsy", item: SITE + "/home/" },
+    { "@type": "ListItem", position: 1, name: "Owltips", item: SITE + "/" },
+    { "@type": "ListItem", position: 2, name: "Newsy", item: SITE + "/" },
     { "@type": "ListItem", position: 3, name: post.title, item: url } ] };
   const head = [
-    '<base href="/home/">',
+    '<base href="/">',
     '<link rel="canonical" href="' + esc(url) + '">',
     '<meta property="og:type" content="article"><meta property="og:site_name" content="Owltips"><meta property="og:locale" content="pl_PL">',
     '<meta property="og:title" content="' + esc(post.title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + esc(url) + '">',
@@ -45,7 +45,7 @@ export async function onRequestGet({ params, env, request }) {
     '<script>window.__OWLTIPS_POST__=' + JSON.stringify(post).replace(/</g, "\\u003c") + ";</script>",
   ].join("\n");
   const article = '<article class="post-article">'
-    + '<nav class="post-crumbs" aria-label="Okruszki"><a href="/home/">Home</a> › <span>Newsy</span></nav>'
+    + '<nav class="post-crumbs" aria-label="Okruszki"><a href="/">Home</a> › <span>Newsy</span></nav>'
     + "<h1>" + esc(post.title) + "</h1>"
     + '<p class="post-meta">' + esc(plDate(published)) + (post.match_label ? " · " + esc(post.match_label) : "") + "</p>"
     + (img ? '<img class="post-cover" src="' + esc(img) + '" width="1200" height="630" alt="' + esc(post.cover_alt || "") + '">' : "")
@@ -54,11 +54,11 @@ export async function onRequestGet({ params, env, request }) {
     + ((post.source_items || []).length ? '<p class="post-source">Źródło: ' + post.source_items.map((s) => '<a href="' + esc(s.url) + '" rel="nofollow noopener" target="_blank">' + esc(s.source) + "</a>").join(", ") + "</p>" : "")
     + ((post.tags || []).length ? '<p class="post-tags">' + post.tags.map((t) => "<span>" + esc(t) + "</span>").join("") + "</p>" : "")
     + "</article>";
-  let html = await (await env.ASSETS.fetch(new URL("/home/", request.url))).text();
-  html = html.replace(HOME_META, "").replace("<head>", "<head>\n" + '<base href="/home/">')
+  let html = await (await env.ASSETS.fetch(new URL("/", request.url))).text();
+  html = html.replace(HOME_META, "").replace("<head>", "<head>\n" + '<base href="/">')
     .replace(/<title>[^<]*<\/title>/, "<title>Owltips</title>")
     .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(desc) + '">')
-    .replace("</head>", head.replace('<base href="/home/">\n', "") + "\n</head>")
+    .replace("</head>", head.replace('<base href="/">\n', "") + "\n</head>")
     .replace('<section id="post-view" hidden aria-label="Wpis"></section>', '<section id="post-view" aria-label="Wpis">' + article + "</section>");
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60" } });
 }

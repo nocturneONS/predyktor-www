@@ -1,6 +1,6 @@
 "use strict";
-// Logowanie i rejestracja Owltips (22.12.2026). Po zalogowaniu → /home/. Linki z e-maili wracają na /home/
-// (adres dozwolony w Supabase); tam auth.js kończy weryfikację i reset hasła.
+// Logowanie i rejestracja Owltips (22.12.2026). Po zalogowaniu → strona główna. Od 24.12.2026 logowanie jest pod /login/, a platforma pod /. Linki z e-maili i logowanie społecznościowe wracają na /home/
+// (adres dozwolony w Supabase, przekierowany na / z zachowaniem parametrów); tam auth.js kończy weryfikację i reset hasła.
 (() => {
   const SUPABASE_URL = "https://aruivojpzsotaenoppti.supabase.co", KEY = "sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq";
   const API = "https://predyktor-user-api.psz3ola4.workers.dev";
@@ -10,7 +10,7 @@
   const HOME = location.origin + "/home/";
   let mode = "login", socialOn = false;
   const msg = (t, err = false) => { const m = $("lg-msg"); m.textContent = t; m.dataset.error = String(err); };
-  const go = () => { let to = "/home/"; try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(home|news)\//.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch {} window.OwlTransition ? window.OwlTransition.go(to) : location.replace(to); };
+  const go = () => { let to = "/"; try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch {} window.OwlTransition ? window.OwlTransition.go(to) : location.replace(to); };
 
   // Kod polecający z linku ?ref= (ten sam zapis co na platformie: 30 dni).
   const params = new URLSearchParams(location.search);

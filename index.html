@@ -1,69 +1,311 @@
 <!doctype html>
-<html lang="pl" style="color-scheme:dark"><head>
+<html lang="pl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Owltips</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0b0e12">
+<meta name="description" content="Odkryj Owltips – platformę analiz i prognoz bukmacherskich. Zaawansowane modele predykcyjne, statystyki zawodników, analiza kursów i wyszukiwanie wartościowych zakładów.">
+<meta name="theme-color" content="#f4f5f7">
 <link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="robots" content="noindex, nofollow">
+<script>/* 24.12.2026: platforma otwarta dla wszystkich pod owltips.app; logowanie pod /login/. Klasa guest od pierwszej klatki, żeby menu nie mrugało. */try{var t=JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token")||"null");if(!(t&&(t.refresh_token||t.access_token)))document.documentElement.classList.add("guest")}catch(e){document.documentElement.classList.add("guest")}</script>
+<!--home-meta--><link rel="canonical" href="https://owltips.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Owltips"><meta property="og:title" content="Owltips"><meta property="og:description" content="Analizy meczów tenisowych, porównanie kursów, dropping odds i typy z uzasadnieniem."><meta property="og:url" content="https://owltips.app/"><!--/home-meta-->
+
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/login.css?v=20261223-04"><link rel="stylesheet" href="src/page-transition.css?v=20261222-01"><script src="src/page-transition.js?v=20261222-01"></script>
-<script>try{const k="sb-aruivojpzsotaenoppti-auth-token",s=JSON.parse(localStorage.getItem(k)||"null");if(s&&(s.refresh_token||s.access_token)&&!/[?&]mode=reset/.test(location.search))location.replace("/home/")}catch(e){}</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261224-01"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
-<main class="lg">
- <section class="lg-form" aria-labelledby="lg-title">
-  <div class="lg-inner">
-   <div class="lg-logo"><span class="lg-owl" data-owl-eyes><img src="/assets/owltips-logo-limonka.svg" alt="" width="184" height="146"></span></div>
-   <h1 id="lg-title">Witaj w Owltips</h1>
-   <p class="lg-sub" id="lg-sub">Zaloguj się lub załóż konto</p>
-   <div class="lg-tabs" role="tablist" aria-label="Logowanie lub rejestracja">
-    <button type="button" role="tab" id="tab-login" aria-selected="true" data-mode="login">Logowanie</button>
-    <button type="button" role="tab" id="tab-signup" aria-selected="false" data-mode="signup">Rejestracja</button>
+<a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
+<div class="topbar">
+ <div class="brand"><span class="brand-owl" data-owl-eyes aria-hidden="true"></span><b>Owltips<span class="tm">™</span></b></div>
+ <button class="icon-btn" id="menu-open" type="button" aria-label="Otwórz menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+
+<div class="app">
+ <aside class="side" id="side" aria-label="Menu">
+  <div class="brand side-brand"><b>Owltips<span class="tm">™</span></b><span class="brand-owl" data-owl-eyes aria-hidden="true"></span></div>
+  <nav class="nav">
+   <a href="#" data-nav="home" aria-current="page"><svg class="ic" viewBox="0 -0.02 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M21.03 11.97L21.23 11.89L21.4 11.75L21.52 11.57L21.6 11.37L21.61 11.16L21.57 10.94L21.48 10.75L21.33 10.59L12.52 3.14L12.33 3.02L12.11 2.96L11.89 2.96L11.67 3.02L11.48 3.14L2.67 10.59L2.52 10.75L2.43 10.94L2.39 11.16L2.4 11.37L2.48 11.57L2.6 11.75L2.77 11.89L2.97 11.97L3.19 12L4 12L4 20.2L4.03 20.41L4.11 20.6L4.23 20.77L4.4 20.89L4.59 20.97L4.8 21L10 21L10 14L14 14L14 21L19.2 21L19.41 20.97L19.6 20.89L19.77 20.77L19.89 20.6L19.97 20.41L20 20.2L20 12L20.81 12z"/></svg>Home</a>
+   <a href="#value" data-nav="value"><svg class="ic" viewBox="0 0.02 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.61 3.03L6.45 3.1L6.32 3.22L2.32 8.02L2.24 8.14L2.19 8.29L2.18 8.44L2.21 8.58L2.27 8.72L2.37 8.84L2.49 8.93L2.63 8.98L2.78 9L21.22 9L21.37 8.98L21.51 8.93L21.63 8.84L21.73 8.72L21.79 8.58L21.82 8.44L21.81 8.29L21.76 8.14L21.68 8.02L17.68 3.22L17.55 3.1L17.39 3.03L17.22 3L6.78 3zM3.08 11.02L2.94 11.08L2.82 11.18L2.72 11.3L2.66 11.44L2.64 11.6L2.66 11.75L2.72 11.9L2.81 12.02L11.57 20.87L11.7 20.97L11.84 21.03L12 21.05L12.16 21.03L12.3 20.97L12.43 20.87L21.19 12.02L21.28 11.9L21.34 11.75L21.36 11.6L21.34 11.44L21.28 11.3L21.18 11.18L21.06 11.08L20.92 11.02L20.76 11L3.24 11z"/></svg>Value Bets</a>
+   <a href="#dropping" data-nav="dropping"><svg class="ic" viewBox="-0.25 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.21 13.27L8.57 13.44L8.97 13.5L9.37 13.45L9.74 13.3L10.06 13.06L12.86 10.26L18.1 17L13 17L12.61 17.05L12.25 17.2L11.94 17.44L11.7 17.75L11.55 18.11L11.5 18.5L11.55 18.89L11.7 19.25L11.94 19.56L12.25 19.8L12.61 19.95L13 20L20.5 20L20.89 19.95L21.25 19.8L21.56 19.56L21.8 19.25L21.95 18.89L22 18.5L22 11L21.95 10.61L21.8 10.25L21.56 9.94L21.25 9.7L20.89 9.55L20.5 9.5L20.11 9.55L19.75 9.7L19.44 9.94L19.2 10.25L19.05 10.61L19 11L19 13.27L14.18 7.08L13.88 6.79L13.51 6.59L13.09 6.5L12.67 6.54L12.28 6.69L11.94 6.94L9.04 9.84L4.1 4.48L3.8 4.23L3.45 4.07L3.06 4L2.67 4.04L2.3 4.17L1.98 4.4L1.73 4.7L1.57 5.05L1.5 5.44L1.54 5.83L1.67 6.2L1.9 6.52L7.9 13.02z"/></svg>Dropping odds</a>
+   <a href="#typy" data-nav="typy"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M22.41 4.59L22 4.27L21.52 4.07L21 4L3 4L2.48 4.07L2 4.27L1.59 4.59L1.27 5L1.07 5.48L1 6L1 9.5L1.39 9.53L1.77 9.62L2.13 9.77L2.47 9.98L2.77 10.23L3.02 10.53L3.23 10.87L3.38 11.23L3.47 11.61L3.5 12L3.47 12.39L3.38 12.77L3.23 13.13L3.02 13.47L2.77 13.77L2.47 14.02L2.13 14.23L1.77 14.38L1.39 14.47L1 14.5L1 18L1.07 18.52L1.27 19L1.59 19.41L2 19.73L2.48 19.93L3 20L21 20L21.52 19.93L22 19.73L22.41 19.41L22.73 19L22.93 18.52L23 18L23 14.5L22.61 14.47L22.23 14.38L21.87 14.23L21.53 14.02L21.23 13.77L20.98 13.47L20.77 13.13L20.62 12.77L20.53 12.39L20.5 12L20.53 11.61L20.62 11.23L20.77 10.87L20.98 10.53L21.23 10.23L21.53 9.98L21.87 9.77L22.23 9.62L22.61 9.53L23 9.5L23 6L22.93 5.48L22.73 5zM7.15 12.85L6.96 12.6L6.84 12.31L6.8 12L6.84 11.69L6.96 11.4L7.15 11.15L7.4 10.96L7.69 10.84L8 10.8L8.31 10.84L8.6 10.96L8.85 11.15L10.96 13.27L15.62 8.19L15.86 7.99L16.14 7.86L16.45 7.8L16.76 7.83L17.05 7.94L17.31 8.12L17.51 8.36L17.64 8.64L17.7 8.95L17.67 9.26L17.56 9.55L17.38 9.81L11.88 15.81L11.64 16.02L11.34 16.15L11.03 16.2L10.71 16.16L10.41 16.04L10.15 15.85z"/></svg>Typy</a>
+   <a href="#strategie" data-nav="strategie"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M22.46 8.6L21.8 7.01L20.9 5.53L19.78 4.22L18.47 3.1L16.99 2.2L15.4 1.54L13.72 1.14L12 1L10.28 1.14L8.6 1.54L7.01 2.2L5.53 3.1L4.22 4.22L3.1 5.53L2.2 7.01L1.54 8.6L1.14 10.28L1 12L1.14 13.72L1.54 15.4L2.2 16.99L3.1 18.47L4.22 19.78L5.53 20.9L7.01 21.8L8.6 22.46L10.28 22.86L12 23L13.72 22.86L15.4 22.46L16.99 21.8L18.47 20.9L19.78 19.78L20.9 18.47L21.8 16.99L22.46 15.4L22.86 13.72L23 12L22.86 10.28zM19.61 14.47L19.13 15.63L18.47 16.7L17.66 17.66L16.7 18.47L15.63 19.13L14.47 19.61L13.25 19.9L12 20L10.75 19.9L9.53 19.61L8.37 19.13L7.3 18.47L6.34 17.66L5.53 16.7L4.87 15.63L4.39 14.47L4.1 13.25L4 12L4.1 10.75L4.39 9.53L4.87 8.37L5.53 7.3L6.34 6.34L7.3 5.53L8.37 4.87L9.53 4.39L10.75 4.1L12 4L13.25 4.1L14.47 4.39L15.63 4.87L16.7 5.53L17.66 6.34L18.47 7.3L19.13 8.37L19.61 9.53L19.9 10.75L20 12L19.9 13.25zM16.44 11.3L16.28 10.61L16.01 9.96L15.64 9.35L15.18 8.82L14.65 8.36L14.04 7.99L13.39 7.72L12.7 7.56L12 7.5L11.3 7.56L10.61 7.72L9.96 7.99L9.35 8.36L8.82 8.82L8.36 9.35L7.99 9.96L7.72 10.61L7.56 11.3L7.5 12L7.56 12.7L7.72 13.39L7.99 14.04L8.36 14.65L8.82 15.18L9.35 15.64L9.96 16.01L10.61 16.28L11.3 16.44L12 16.5L12.7 16.44L13.39 16.28L14.04 16.01L14.65 15.64L15.18 15.18L15.64 14.65L16.01 14.04L16.28 13.39L16.44 12.7L16.5 12z"/></svg>Strategie</a>
+   <a aria-disabled="true" title="Wkrótce"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 3h4.8c.6 0 1 .4 1 1v16c0 .6-.4 1-1 1H9.6c-.6 0-1-.4-1-1V4c0-.6.4-1 1-1zM2.6 10h3.6c.6 0 1 .4 1 1v9c0 .6-.4 1-1 1H2.6c-.6 0-1-.4-1-1v-9c0-.6.4-1 1-1zM17.8 13h3.6c.6 0 1 .4 1 1v6c0 .6-.4 1-1 1h-3.6c-.6 0-1-.4-1-1v-6c0-.6.4-1 1-1z"/></svg>Rankingi i tabele</a>
+   <hr class="nav-sep" aria-hidden="true">
+   <button class="nav-btn" type="button" id="chat-toggle" aria-expanded="false" aria-controls="chat"><svg class="ic" viewBox="0 -0.4 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 3h13.6A3.2 3.2 0 0122 6.2v8.6a3.2 3.2 0 01-3.2 3.2h-6.2l-4.7 3.7c-.6.5-1.4.1-1.4-.7v-3H5.2A3.2 3.2 0 012 14.8V6.2A3.2 3.2 0 015.2 3zM7.9 9.1a1.4 1.4 0 100 2.8 1.4 1.4 0 000-2.8zm4.1 0a1.4 1.4 0 100 2.8 1.4 1.4 0 000-2.8zm4.1 0a1.4 1.4 0 100 2.8 1.4 1.4 0 000-2.8z"/></svg>Czat</button>
+   <a href="#vip" data-nav="vip"><svg class="ic" viewBox="0 0.04 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.39 6.29L3.22 6.23L3.05 6.21L2.88 6.23L2.72 6.3L2.58 6.4L2.47 6.53L2.39 6.69L2.36 6.86L2.37 7.03L3.9 15.43L3.96 15.61L4.07 15.77L4.21 15.89L4.39 15.97L4.58 16L19.42 16L19.61 15.97L19.79 15.89L19.93 15.77L20.04 15.61L20.1 15.43L21.63 7.03L21.64 6.86L21.61 6.69L21.53 6.53L21.42 6.4L21.28 6.3L21.12 6.23L20.95 6.21L20.78 6.23L20.61 6.29L20.47 6.39L16.5 10L12.6 3.42L12.49 3.27L12.35 3.17L12.18 3.1L12 3.07L11.82 3.1L11.65 3.17L11.51 3.27L11.4 3.42L7.5 10L3.53 6.39zM19.97 18.59L19.89 18.4L19.77 18.23L19.6 18.11L19.41 18.03L19.2 18L4.8 18L4.59 18.03L4.4 18.11L4.23 18.23L4.11 18.4L4.03 18.59L4 18.8L4 20.2L4.03 20.41L4.11 20.6L4.23 20.77L4.4 20.89L4.59 20.97L4.8 21L19.2 21L19.41 20.97L19.6 20.89L19.77 20.77L19.89 20.6L19.97 20.41L20 20.2L20 18.8z"/></svg>VIP</a>
+   <a href="#community" data-nav="community"><svg class="ic" viewBox="0.27 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.68 13.56L16.4 13.64L16.3 13.71L16.22 13.81L16.16 13.93L16.14 14.05L16.15 14.18L16.19 14.3L16.26 14.41L16.59 14.79L16.77 15.05L17.39 16.05L17.53 16.33L17.98 17.42L18.08 17.72L18.35 18.86L18.44 19.57L18.47 19.68L18.61 19.88L18.71 19.94L18.94 20L22.5 20L22.63 19.98L22.75 19.93L22.85 19.85L22.93 19.75L22.98 19.63L23 18.98L22.94 18.18L22.74 17.34L22.38 16.47L21.92 15.74L21.36 15.09L20.76 14.58L20.03 14.12L19.16 13.76L18.32 13.56L17.54 13.5zM19.95 6.77L19.65 6.41L19.23 6.05L18.83 5.81L18.46 5.66L18.01 5.55L17.54 5.5L16.99 5.55L16.54 5.66L16.1 5.85L15.77 6.05L15.35 6.41L15.05 6.77L14.99 6.93L14.99 7.66L14.94 8.28L14.9 8.59L14.7 9.41L14.7 9.52L14.81 9.83L15.05 10.23L15.35 10.59L15.77 10.95L16.1 11.15L16.54 11.34L16.99 11.45L17.46 11.5L18.01 11.45L18.46 11.34L18.83 11.19L19.23 10.95L19.65 10.59L19.95 10.23L20.19 9.83L20.34 9.46L20.45 9.01L20.5 8.54L20.45 7.99L20.34 7.54L20.19 7.17zM1.54 19.96L1.55 20.1L1.6 20.23L1.67 20.34L1.78 20.43L1.91 20.48L2.04 20.5L15.96 20.5L16.09 20.48L16.22 20.43L16.33 20.34L16.4 20.23L16.45 20.1L16.46 19.96L16.4 19.29L16.14 18.22L15.7 17.13L15.09 16.13L14.27 15.17L13.37 14.41L12.44 13.84L11.35 13.38L10.21 13.1L8.96 13L7.79 13.1L6.65 13.38L5.63 13.8L4.63 14.41L3.73 15.17L2.96 16.06L2.3 17.13L1.86 18.22L1.6 19.29zM12.58 5.72L12.21 5.12L11.8 4.65L11.32 4.24L10.85 3.96L10.27 3.71L9.59 3.55L8.96 3.5L8.34 3.56L7.73 3.71L7.22 3.92L6.62 4.29L6.15 4.7L5.74 5.18L5.42 5.72L5.21 6.23L5.05 6.91L5 7.54L5.06 8.16L5.19 8.7L5.42 9.28L5.79 9.88L6.2 10.35L6.68 10.76L7.15 11.04L7.73 11.29L8.41 11.45L9.04 11.5L9.66 11.44L10.27 11.29L10.78 11.08L11.32 10.76L11.85 10.3L12.26 9.82L12.54 9.35L12.79 8.77L12.95 8.09L13 7.46L12.94 6.84L12.79 6.23z"/></svg>Społeczność</a>
+   <a aria-disabled="true" title="Wkrótce"><svg class="ic" viewBox="0 0.04 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.86 6.88L11 6.67L11.08 6.44L11.11 6.19L11.07 5.95L10.97 5.72L9.26 2.75L9.12 2.56L8.93 2.41L8.71 2.3L8.48 2.26L6.47 2.08L6.21 2.09L5.97 2.17L5.75 2.31L5.58 2.49L5.45 2.72L5.39 2.97L5.11 5.54L5.11 5.79L5.18 6.04L5.31 6.26L5.49 6.44L5.71 6.57L5.96 6.64L8.5 7L2.8 7L2.59 7.03L2.4 7.11L2.23 7.23L2.11 7.4L2.03 7.59L2 7.8L2 11.2L2.03 11.41L2.11 11.6L2.23 11.77L2.4 11.89L2.59 11.97L2.8 12L21.2 12L21.41 11.97L21.6 11.89L21.77 11.77L21.89 11.6L21.97 11.41L22 11.2L22 7.8L21.97 7.59L21.89 7.4L21.77 7.23L21.6 7.11L21.41 7.03L21.2 7L15.5 7L18.04 6.64L18.29 6.57L18.51 6.44L18.69 6.26L18.82 6.04L18.89 5.79L18.89 5.54L18.61 2.97L18.55 2.72L18.42 2.49L18.25 2.31L18.03 2.17L17.79 2.09L17.53 2.08L15.52 2.26L15.29 2.3L15.07 2.41L14.88 2.56L14.74 2.75L13.03 5.72L12.93 5.95L12.89 6.19L12.92 6.44L13 6.67L13.14 6.88L13.28 7L10.72 7zM10.77 14.23L10.6 14.11L10.41 14.03L10.2 14L4.8 14L4.59 14.03L4.4 14.11L4.23 14.23L4.11 14.4L4.03 14.59L4 14.8L4 21.2L4.03 21.41L4.11 21.6L4.23 21.77L4.4 21.89L4.59 21.97L4.8 22L10.2 22L10.41 21.97L10.6 21.89L10.77 21.77L10.89 21.6L10.97 21.41L11 21.2L11 14.8L10.97 14.59L10.89 14.4zM19.77 14.23L19.6 14.11L19.41 14.03L19.2 14L13.8 14L13.59 14.03L13.4 14.11L13.23 14.23L13.11 14.4L13.03 14.59L13 14.8L13 21.2L13.03 21.41L13.11 21.6L13.23 21.77L13.4 21.89L13.59 21.97L13.8 22L19.2 22L19.41 21.97L19.6 21.89L19.77 21.77L19.89 21.6L19.97 21.41L20 21.2L20 14.8L19.97 14.59L19.89 14.4z"/></svg>Promocje</a>
+   <hr class="nav-sep nav-sep-account" aria-hidden="true">
+   <button class="nav-btn" type="button" id="up-admin" hidden><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 5L3 11L3.06 12.44L3.25 13.85L3.55 15.21L3.98 16.5L4.52 17.7L5.18 18.78L5.95 19.73L6.83 20.53L7.83 21.16L8.95 21.63L10.23 21.91L12 22L13.77 21.91L15.05 21.63L16.17 21.16L17.17 20.53L18.05 19.73L18.82 18.78L19.48 17.7L20.02 16.5L20.45 15.21L20.75 13.85L20.94 12.44L21 11L21 5L12 2zM12 19.4L12 4.74L18.4 6.87L18.4 10.94L18.35 12.21L18.19 13.39L17.94 14.52L17.6 15.55L17.18 16.48L16.69 17.28L16.16 17.93L15.58 18.45L14.97 18.85L14.27 19.13L13.42 19.32z"/></svg>Panel admina</button>
+   <button class="nav-btn" type="button" id="up-settings"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.68 4.53L6.26 2.77L6.14 2.71L6 2.68L5.86 2.69L5.73 2.74L5.62 2.83L2.83 5.62L2.74 5.73L2.69 5.86L2.68 6L2.71 6.14L2.77 6.26L4.53 8.68L4.37 9.06L1.42 9.53L1.29 9.57L1.17 9.65L1.08 9.76L1.02 9.89L1 10.03L1 13.97L1.02 14.11L1.08 14.24L1.17 14.35L1.29 14.43L1.42 14.47L4.37 14.94L4.53 15.32L2.77 17.74L2.71 17.86L2.68 18L2.69 18.14L2.74 18.27L2.83 18.38L5.62 21.17L5.73 21.26L5.86 21.31L6 21.32L6.14 21.29L6.26 21.23L8.68 19.47L9.06 19.63L9.53 22.58L9.57 22.71L9.65 22.83L9.76 22.92L9.89 22.98L10.03 23L13.97 23L14.11 22.98L14.24 22.92L14.35 22.83L14.43 22.71L14.47 22.58L14.94 19.63L15.32 19.47L17.74 21.23L17.86 21.29L18 21.32L18.14 21.31L18.27 21.26L18.38 21.17L21.17 18.38L21.26 18.27L21.31 18.14L21.32 18L21.29 17.86L21.23 17.74L19.47 15.32L19.63 14.94L22.58 14.47L22.71 14.43L22.83 14.35L22.92 14.24L22.98 14.11L23 13.97L23 10.03L22.98 9.89L22.92 9.76L22.83 9.65L22.71 9.57L22.58 9.53L19.63 9.06L19.47 8.68L21.23 6.26L21.29 6.14L21.32 6L21.31 5.86L21.26 5.73L21.17 5.62L18.38 2.83L18.27 2.74L18.14 2.69L18 2.68L17.86 2.71L17.74 2.77L15.32 4.53L14.94 4.37L14.47 1.42L14.43 1.29L14.35 1.17L14.24 1.08L14.11 1.02L13.97 1L10.03 1L9.89 1.02L9.76 1.08L9.65 1.17L9.57 1.29L9.53 1.42L9.06 4.37zM15.46 12.55L15.33 13.08L15.12 13.59L14.83 14.06L14.47 14.47L14.06 14.83L13.59 15.12L13.08 15.33L12.55 15.46L12 15.5L11.45 15.46L10.92 15.33L10.41 15.12L9.94 14.83L9.53 14.47L9.17 14.06L8.88 13.59L8.67 13.08L8.54 12.55L8.5 12L8.54 11.45L8.67 10.92L8.88 10.41L9.17 9.94L9.53 9.53L9.94 9.17L10.41 8.88L10.92 8.67L11.45 8.54L12 8.5L12.55 8.54L13.08 8.67L13.59 8.88L14.06 9.17L14.47 9.53L14.83 9.94L15.12 10.41L15.33 10.92L15.46 11.45L15.5 12z"/></svg>Ustawienia</button>
+   <button class="nav-btn" type="button" id="up-logout"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.11 2.05L2.75 2.2L2.44 2.44L2.2 2.75L2.05 3.11L2 3.5L2 20.5L2.05 20.89L2.2 21.25L2.44 21.56L2.75 21.8L3.11 21.95L3.5 22L9 22L9 19L5 19L5 5L9 5L9 2L3.5 2zM9.11 10.55L8.75 10.7L8.44 10.94L8.2 11.25L8.05 11.61L8 12L8.05 12.39L8.2 12.75L8.44 13.06L8.75 13.3L9.11 13.45L9.5 13.5L16.88 13.5L13.94 16.44L13.7 16.75L13.55 17.11L13.5 17.5L13.55 17.89L13.7 18.25L13.94 18.56L14.25 18.8L14.61 18.95L15 19L15.39 18.95L15.75 18.8L16.06 18.56L21.56 13.06L21.8 12.75L21.95 12.39L22 12L21.95 11.61L21.8 11.25L21.56 10.94L16.06 5.44L15.75 5.2L15.39 5.05L15 5L14.61 5.05L14.25 5.2L13.94 5.44L13.7 5.75L13.55 6.11L13.5 6.5L13.55 6.89L13.7 7.25L13.94 7.56L16.88 10.5L9.5 10.5z"/></svg>Wyloguj</button>
+  </nav>
+  <div class="side-foot">
+   <div class="up" id="userpanel" hidden>
    </div>
-   <form id="lg-form" novalidate>
-    <label class="lg-field" id="f-nick" hidden><span>Pseudonim</span><input id="lg-nick" name="nickname" autocomplete="username" maxlength="24" spellcheck="false" autocapitalize="off" placeholder="np. Sowa7…"><small>Widoczny na czacie i w rankingu. Nie można go później zmienić.</small></label>
-    <label class="lg-field"><span>E-mail</span><input id="lg-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="np. jan@poczta.pl…"></label>
-    <div class="lg-field" id="f-pass"><label for="lg-pass">Hasło</label><div class="lg-pass-wrap"><input id="lg-pass" name="password" type="password" autocomplete="current-password" minlength="10" placeholder="Co najmniej 10 znaków…"><button type="button" class="lg-eye" id="lg-eye" aria-label="Pokaż hasło" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-    <label class="lg-field" id="f-ref" hidden><span>Kod polecający <em>(opcjonalnie)</em></span><input id="lg-ref" name="referral" autocomplete="off" maxlength="24" spellcheck="false" autocapitalize="off" placeholder="Pseudonim osoby polecającej…"></label>
-    <button class="lg-submit" type="submit" id="lg-submit">Zaloguj się</button>
-    <p class="lg-msg" id="lg-msg" role="status" aria-live="polite"></p>
-   </form>
-   <div class="lg-social" id="lg-social" role="group" aria-label="Inne sposoby logowania" hidden>
-    <p>lub przez</p>
-    <div><button type="button" data-oauth="google" hidden>Google</button><button type="button" data-oauth="discord" hidden>Discord</button><button type="button" data-oauth="x" hidden>X</button><button type="button" data-oauth="custom:telegram" hidden>Telegram</button></div>
+   <a class="side-login" id="side-login" href="/login/">Logowanie</a>
+   <div class="side-row">
+    <div class="lang" id="lang">
+     <button class="side-social lang-btn" type="button" id="lang-btn" aria-expanded="false" aria-controls="lang-menu" aria-label="Język: polski">PL</button>
+     <div class="lang-menu" id="lang-menu" role="group" aria-label="Wybierz język" hidden></div>
+    </div>
+    <nav class="side-socials" aria-label="Social media Owltips">
+    <a class="side-social telegram" href="https://t.me/owltipsbot" target="_blank" rel="noopener" aria-label="Owltips na Telegramie" title="Telegram">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 4.2 18.4 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-.9.5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.7l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6l19-7.3c.9-.3 1.7.2 1.3.9Z"/></svg>
+    </a>
+    <a class="side-social discord" href="https://discord.gg/VuvbcdZmf" target="_blank" rel="noopener" aria-label="Owltips na Discordzie" title="Discord">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.2A18.6 18.6 0 0015.1 4l-.6 1.2a17.2 17.2 0 00-5 0L8.9 4a18.7 18.7 0 00-4.6 1.2C1.4 9.5.6 13.7 1 17.9a18.7 18.7 0 005.7 2.9l1.2-2a12 12 0 01-1.9-.9l.5-.4a13.4 13.4 0 0011 0l.5.4a12 12 0 01-1.9.9l1.2 2a18.6 18.6 0 005.7-2.9c.5-4.9-.8-9-3.3-12.7ZM8.7 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+    </a>
+    <a class="side-social x-social" href="https://x.com/owltipsapp" target="_blank" rel="noopener" aria-label="Owltips na X" title="X">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.8 2h6.4l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg>
+    </a>
+   </nav>
+    <button class="side-social theme-round" id="theme" type="button" role="switch" aria-checked="false" data-theme-toggle title="Motyw ciemny"><span class="sr-only" id="theme-label">Ciemny motyw</span><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
    </div>
-   <div class="lg-links"><button type="button" id="lg-forgot">Nie pamiętasz hasła?</button><button type="button" id="lg-back" hidden>Wróć do logowania</button></div>
-   <p class="lg-foot">Graj odpowiedzialnie, 18+. Typy to analizy, a nie gwarancja wygranej.</p>
   </div>
- </section>
- <aside class="lg-art" aria-hidden="true">
-  <svg class="lg-court" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
-   <defs>
-    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16241a"/><stop offset="1" stop-color="#0b0e12"/></linearGradient>
-    <linearGradient id="g-court" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4d3a"/><stop offset="1" stop-color="#0f2a22"/></linearGradient>
-    <radialGradient id="g-glow" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#d2f51d" stop-opacity=".22"/><stop offset="1" stop-color="#d2f51d" stop-opacity="0"/></radialGradient>
-   </defs>
-   <rect width="800" height="900" fill="url(#g-sky)"/>
-   <polygon points="250,300 550,300 800,900 0,900" fill="url(#g-court)"/>
-   <g fill="none" stroke="#e9f7c4" stroke-opacity=".75" stroke-width="3">
-    <polygon points="262,310 538,310 770,890 30,890"/>
-    <line x1="292" y1="310" x2="120" y2="890"/><line x1="508" y1="310" x2="680" y2="890"/>
-    <line x1="227" y1="420" x2="573" y2="420"/><line x1="152" y1="640" x2="648" y2="640"/>
-    <line x1="400" y1="420" x2="400" y2="640"/>
-   </g>
-   <g><rect x="196" y="500" width="408" height="6" fill="#e9f7c4" fill-opacity=".9"/><path d="M196 506 L604 506 L604 470 L196 470 Z" fill="#e9f7c4" fill-opacity=".08"/>
-    <g stroke="#e9f7c4" stroke-opacity=".25" stroke-width="1">
-     <line x1="196" y1="482" x2="604" y2="482"/><line x1="196" y1="494" x2="604" y2="494"/>
-    </g>
-    <rect x="190" y="462" width="6" height="44" fill="#cfd8dc"/><rect x="604" y="462" width="6" height="44" fill="#cfd8dc"/></g>
-   <rect width="800" height="900" fill="url(#g-glow)"/>
-   <circle cx="470" cy="360" r="15" fill="#d2f51d"/><path d="M458 352 q12 8 24 0 M458 368 q12 -8 24 0" stroke="#9db80f" stroke-width="2" fill="none"/>
-   <ellipse cx="470" cy="600" rx="22" ry="5" fill="#000" fill-opacity=".35"/>
-  </svg>
-  <div class="lg-art-copy"><b>Analizy meczów tenisowych</b><span>Porównanie kursów 6 bukmacherów, dropping odds i typy z uzasadnieniem.</span></div>
  </aside>
+
+ <main id="main" tabindex="-1">
+  <section id="home-view" aria-label="Najnowsze newsy">
+   <div class="news-grid" id="news-grid" aria-live="polite"><div class="news-skel big" role="status" aria-label="Ładowanie newsów…"><div class="skel skel-hero"></div><span class="skel skel-line w60 h18"></span><span class="skel skel-line w80"></span></div><div class="news-skel" aria-hidden="true"><div class="skel skel-thumb"></div><span class="skel skel-line w80"></span></div><div class="news-skel" aria-hidden="true"><div class="skel skel-thumb"></div><span class="skel skel-line w80"></span></div></div>
+  </section>
+  <section id="value-view" hidden aria-label="Value Bets">
+   <div class="vb-filters" role="group" aria-label="Filtry">
+    <label>Porównanie<select id="vb-kind" class="select"><option value="model">Model a bukmacherzy</option><option value="market">Bukmacher a rynek</option></select></label>
+    <label data-vb="model">Dyscyplina<select id="vb-sport" class="select"><option value="">Wszystkie</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option></select></label>
+    <label data-vb="model">Kierunek<select id="vb-sign" class="select"><option value="">+pp i −pp</option><option value="plus">+pp: model wyżej</option><option value="minus">−pp: bukmacher wyżej</option></select></label>
+    <label data-vb="model">Min. różnica<select id="vb-diff" class="select"><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
+    <label data-vb="market" hidden>Rynek<select id="vb-market" class="select"><option value="">Wszystkie</option><option value="TENNIS_MATCH_WINNER">Zwycięzca meczu</option><option value="TENNIS_MATCH_TOTAL_GAMES">Liczba gemów</option><option value="TENNIS_MATCH_TOTAL_SETS">Liczba setów</option></select></label>
+    <label data-vb="market" hidden>Min. EV<select id="vb-ev" class="select"><option value="3">3%</option><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option></select></label>
+    <label data-vb="market" hidden>Bukmacher<select id="vb-book" class="select"><option value="">Wszyscy</option></select></label>
+    <label>Sortuj<select id="vb-sort" class="select"><option value="ev">Największa różnica</option><option value="time">Najbliższe mecze</option></select></label>
+    <label class="vb-check" data-vb="market" hidden><input type="checkbox" id="vb-stale" checked> Tylko spóźniony bukmacher</label>
+   </div>
+   <div id="vb-list" class="grid vb-grid" aria-live="polite"></div>
+   <details class="vb-how"><summary>Jak to liczymy</summary>
+    <p><b>Model a bukmacherzy.</b> Porównujemy szansę z naszego modelu z medianą szans z kursów bukmacherów po odjęciu marży. <b>+pp</b>: model daje typowi więcej niż bukmacherzy. <b>−pp</b>: bukmacherzy dają mu więcej niż model. Pokazujemy różnice od 5 punktów procentowych, bo mniejsze mogą wynikać z błędu statystycznego. Różnica nie mówi, kto ma rację: w naszym teście na 23 673 meczach piłkarskich (2019–2025) przy różnicach od 10 pp bliżej wyniku byli bukmacherzy.</p>
+    <p><b>Bukmacher a rynek (tenis).</b> Dla każdego meczu i rynku (zwycięzca, liczba gemów, liczba setów z tą samą linią) bierzemy kursy co najmniej 3 innych bukmacherów, usuwamy z nich marżę i liczymy medianę — to „uczciwy” kurs. Sygnał pojawia się, gdy kurs bukmachera jest wyższy o co najmniej 3% wartości oczekiwanej (EV = kurs × prawdopodobieństwo rynku − 1), w przedziale kursów 1,30–6,00, a kursy są nie starsze niż 6 godzin. Kursy odświeżamy co około 2 godziny.</p>
+    <p><b>Spóźniony bukmacher</b> — jego kurs stoi, a reszta rynku już się przesunęła. <b>Własny ruch</b> — przewagę dał świeży ruch kursu samego bukmachera; takie sygnały częściej są szumem.</p>
+    <p>EV jest liczone względem rynku i nie jest gwarancją wygranej. Kurs u bukmachera mógł się już zmienić — sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.</p>
+   </details>
+  </section>
+  <section id="dropping-view" hidden aria-label="Dropping odds">
+   <h1 class="sr-only">Dropping odds</h1>
+   <div class="vb-filters" role="group" aria-label="Filtry">
+    <label>Dyscyplina<select id="do-sport" class="select"><option value="">Wszystkie</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select></label>
+    <label>Rynek<select id="do-market" class="select"><option value="">Wszystkie</option></select></label>
+    <label>Min. spadek<select id="do-min" class="select"><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option><option value="20">20%</option></select></label>
+    <label>Bukmacher<select id="do-book" class="select"><option value="">Wszyscy</option></select></label>
+    <label>Sortuj<select id="do-sort" class="select"><option value="drop">Największy spadek</option><option value="time">Najbliższe mecze</option></select></label>
+   </div>
+   <p class="vb-limit" id="do-note" hidden></p>
+   <div id="do-list" class="grid vb-grid" aria-live="polite"></div>
+   <details class="vb-how"><summary>Jak to liczymy</summary>
+    <p>Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem, a po wybraniu bukmachera w filtrze jego własny spadek. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.</p>
+    <p>Spadek kursu nie jest gwarancją wygranej, a kurs mógł się już zmienić. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.</p>
+   </details>
+  </section>
+  <section id="vip-view" hidden aria-label="VIP"></section>
+  <section id="list-view" hidden>
+  <div class="tips-filter-section">
+   <div class="toolbar" role="toolbar" aria-label="Filtry typów">
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Szukaj meczu lub turnieju" autocomplete="off" aria-label="Szukaj typów"></label>
+    <button class="pill" id="trending" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Trending</button>
+    <span class="sep" aria-hidden="true"></span>
+    <div id="disciplines" style="display:contents"></div>
+   </div>
+  </div>
+  <div class="tips-section-divider" aria-hidden="true"></div>
+  <div class="tips-results-section">
+   <div class="grid" id="grid" aria-live="polite"></div>
+  </div>
+  <p class="status-line" id="status" role="status"></p>
+  </section>
+  <section id="detail-view" hidden aria-live="polite"></section>
+   <section id="strategies-view" hidden aria-label="Strategie"></section>
+  <section id="promotions-view" hidden aria-label="Promocje"></section>
+  <nav class="admin-groups" id="admin-subnav" hidden aria-label="Funkcje panelu admina"></nav>
+  <section id="post-view" hidden aria-label="Wpis"></section>
+  <section id="admin-view" hidden aria-label="Panel admina"></section>
+  <section id="community-view" hidden aria-label="Społeczność">
+   
+   <div class="c-grid"><div>
+
+    <article class="panel">
+     <div class="rank-head"><h3 style="margin:0">Ranking</h3></div>
+     
+     <div id="ranking" aria-live="polite"><div class="skel-wrap" role="status" aria-label="Ładowanie rankingu…"><ol class="tile-list"><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li><li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li></ol></div></div>
+    </article>
+   </div>
+   <aside class="c-side">
+    <article class="panel" aria-labelledby="month-title"><h3 id="month-title">Użytkownik miesiąca</h3><div id="month-now" aria-live="polite"></div></article>
+    <article class="panel" id="month-past-panel" aria-labelledby="month-past-title" hidden><h3 id="month-past-title">Poprzedni zwycięzcy</h3><ol class="month-list" id="month-past"></ol></article>
+   </aside></div>
+  </section>
+ <section id="settings" class="settings-page" hidden aria-labelledby="settings-title">
+ <div class="settings-card">
+  <header class="settings-page-head"><h1 id="settings-title">Ustawienia</h1></header>
+  <div class="settings-tabs" role="tablist" aria-label="Zakładki ustawień">
+   <button type="button" role="tab" id="settings-tab-profile" data-settings-tab="profile" aria-controls="settings-panel-profile" aria-selected="true">Profil</button>
+   <button type="button" role="tab" id="settings-tab-config" data-settings-tab="config" aria-controls="settings-panel-config" aria-selected="false">Konfiguracja</button>
+   <button type="button" role="tab" id="settings-tab-notifications" data-settings-tab="notifications" aria-controls="settings-panel-notifications" aria-selected="false">Powiadomienia</button>
+   <button type="button" role="tab" id="settings-tab-referrals" data-settings-tab="referrals" aria-controls="settings-panel-referrals" aria-selected="false">Polecenia</button>
+  </div>
+  <section class="settings-panel" id="settings-panel-profile" role="tabpanel" aria-labelledby="settings-tab-profile">
+   <div class="settings-section-head"><h3>Profil</h3><p>Informacje o Twoim koncie Owltips.</p></div>
+   <div class="set">
+    <div class="profile-photo-row"><span class="avatar avatar-large" id="set-avatar"><span id="set-avatar-initial">W</span><img id="set-avatar-img" alt="" hidden></span><div><h4>Zdjęcie profilowe</h4><p>JPG lub PNG. Dodawanie zdjęć zostanie włączone po konfiguracji bezpiecznego magazynu plików.</p></div></div>
+    <button type="button" disabled title="Przechowywanie zdjęć nie jest jeszcze skonfigurowane">Wkrótce</button>
+   </div>
+   <div class="set">
+    <div><h4>Pseudonim</h4><p id="set-nick">—</p></div>
+   </div>
+   <div class="set">
+    <div><h4>Adres e-mail</h4><p id="set-email">—</p></div>
+   </div>
+   <div class="set">
+    <div><h4>Hasło</h4><p>Wyślemy na adres przypisany do konta bezpieczny link do ustawienia nowego hasła.</p><p id="set-password-status" class="settings-feedback" role="status"></p></div>
+    <button type="button" id="set-password-btn">Zmień hasło</button>
+   </div>
+   <div class="set">
+    <div><h4>Plan</h4><p id="set-plan">Twój plan: Free.</p></div><button type="button" id="set-plan-vip">Zobacz VIP</button>
+   </div>
+     <div class="set set-danger" id="set-delete">
+    <div class="del-body"><h4>Usuń konto</h4><p id="del-desc">Na zawsze usuwa profil, ustawienia, ulubione, dziennik kuponów, głosy, polecenia, połączenie z Telegramem i Twoje wiadomości na czacie, a na końcu konto logowania. Tego nie da się cofnąć.</p>
+     <form id="del-form" class="del-form" hidden novalidate>
+      <label for="del-confirm">Aby potwierdzić, wpisz swój pseudonim: <b id="del-nick">—</b></label>
+      <input id="del-confirm" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120">
+      <div class="del-actions"><button type="button" id="del-cancel">Anuluj</button><button type="submit" class="danger" id="del-submit" disabled>Usuń konto na zawsze</button></div>
+      <p id="del-msg" class="settings-feedback" role="status"></p>
+     </form>
+    </div>
+    <button type="button" class="danger-ghost" id="del-open">Usuń konto</button>
+   </div>
+  </section>
+  <section class="settings-panel" id="settings-panel-config" role="tabpanel" aria-labelledby="settings-tab-config" hidden>
+   <div class="settings-section-head"><h3>Konfiguracja</h3><p>Dostosuj sposób prezentowania danych. Motyw jasny/ciemny przełączysz na dole lewego menu.</p></div>
+   <label class="settings-pref-row"><span><b>Język</b><small>Język interfejsu.</small></span><select id="up-lang"><option value="pl" selected>Polski</option><option value="en" disabled>English — wkrótce</option></select></label>
+   <label class="settings-pref-row"><span><b>Format kursów</b><small id="up-odds-now">Sposób wyświetlania kursów bukmacherskich.</small></span><select id="up-odds"><option value="dec">Dziesiętny (1.91)</option><option value="frac">Ułamkowy (10/11)</option><option value="american">Amerykański (−110)</option></select></label>
+   <label class="settings-pref-row"><span><b>Strefa czasowa</b><small id="up-tz-now">Godziny rozpoczęcia meczów i daty.</small></span><select id="up-tz"><option value="Europe/Warsaw">Warszawa</option></select></label>
+   <p class="settings-local-note">Preferencje zapisują się na Twoim koncie — są takie same na każdym urządzeniu po zalogowaniu.</p>
+  </section>
+  <section class="settings-panel" id="settings-panel-referrals" role="tabpanel" aria-labelledby="settings-tab-referrals" hidden>
+   <div class="set ref-intro"><div><h4>Polecaj Owltips</h4><p>Twój kod polecający to Twój pseudonim. Gdy osoba, która zarejestruje się z Twoim kodem, kupi VIP (co najmniej na miesiąc), dostajesz <b>miesiąc VIP za darmo</b> — za każde takie polecenie. Nagrody zaczną działać razem z płatnym planem VIP.</p></div></div>
+   <div class="set ref-link-row"><label>Twój link<input id="ref-link" type="text" readonly></label><button type="button" id="ref-copy">Kopiuj</button></div>
+   <div class="ref-stats"><div><b id="ref-registered">0</b><span>zarejestrowanych</span></div><div><b id="ref-rewarded">0</b><span>miesięcy VIP zdobytych</span></div></div>
+   <ul class="ref-list" id="ref-list"></ul>
+   <p class="ref-by" id="ref-by" hidden></p>
+  </section>
+  <section class="settings-panel" id="settings-panel-notifications" role="tabpanel" aria-labelledby="settings-tab-notifications" hidden>
+   <section class="alerts-view" aria-labelledby="ntf-title">
+    <h2 id="ntf-title" class="ntf-h">Na stronie</h2>
+    <p class="alerts-intro">Małe okienko w prawym dolnym rogu, gdy masz otwarte Owltips. Ustawienia dotyczą tej przeglądarki.</p>
+    <form id="ntf-form" class="alerts-card">
+     <fieldset><legend>Pokazuj powiadomienia</legend>
+      <label class="alerts-check"><input type="checkbox" name="ntf_on"> Włączone</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_tips"> Nowy typ</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_start"> Mecz z sekcji Typy zaczyna się za pół godziny</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_odds"> Kurs typu, na który oddałeś sowę, zmienił się o co najmniej 5%</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_drops"> Spadek kursu (Dropping odds)</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_votes"> Ktoś dał sowę</label>
+     </fieldset>
+     <fieldset><legend>Prywatność</legend>
+      <label class="alerts-check"><input type="checkbox" name="ntf_show" checked> Pokazuj innym mój pseudonim, gdy daję sowę</label>
+     </fieldset>
+     <div class="alerts-actions"><button type="button" id="ntf-test">Pokaż przykład</button></div>
+    </form>
+    <h2 class="ntf-h">Telegram</h2>
+   </section>
+   <section id="alerts-view" class="alerts-view" aria-live="polite">
+    <p class="alerts-intro">Sygnały z Owltips prosto do Telegrama, przez bota <b>@owltipsbot</b>. Wybierz, co chcesz dostawać.</p>
+    <div id="alerts-status" class="alerts-card" role="status"><p>Otwórz zakładkę Powiadomienia, aby wczytać ustawienia.</p></div>
+    <form id="alerts-form" class="alerts-card" hidden>
+     <fieldset><legend>Valuebety</legend>
+      <label class="alerts-check"><input type="checkbox" id="al-value" name="value_enabled"> Wysyłaj valuebety</label>
+      <label class="alerts-check"><input type="checkbox" id="al-stale" name="stale_only"> Tylko „spóźniony bukmacher”</label>
+      <label class="alerts-field">Minimalna przewaga (%)<input type="number" id="al-ev" min="3" max="50" step="0.5" inputmode="decimal"></label>
+     </fieldset>
+     <fieldset><legend>Dropping Odds</legend>
+      <label class="alerts-check"><input type="checkbox" id="al-drop" name="dropping_enabled"> Wysyłaj spadki kursów</label>
+      <label class="alerts-field">Minimalny spadek (%)<input type="number" id="al-drop-min" min="5" max="80" step="1" inputmode="numeric"></label>
+     </fieldset>
+     <fieldset><legend>Ruch rynku</legend>
+      <label class="alerts-check"><input type="checkbox" id="al-move"> Wysyłaj ruch rynku (szacunek z kursów)</label>
+      <label class="alerts-field">Minimalna zmiana szansy (pp)<input type="number" id="al-move-min" min="3" max="30" step="1" inputmode="numeric"></label>
+     </fieldset>
+     <fieldset><legend>Informacje prasowe</legend>
+      <label class="alerts-check"><input type="checkbox" id="al-news"> Wysyłaj wycofania, kontuzje i zmiany godzin</label>
+     </fieldset>
+     <fieldset><legend>Ciche godziny</legend>
+      <label class="alerts-check"><input type="checkbox" id="al-quiet"> Nie wysyłaj w nocy</label>
+      <div class="alerts-row"><label class="alerts-field">Od<input type="time" id="al-quiet-from"></label><label class="alerts-field">Do<input type="time" id="al-quiet-to"></label></div>
+     </fieldset>
+     <div class="alerts-actions"><button type="submit" class="primary">Zapisz ustawienia</button><button type="button" id="al-test">Wyślij test</button><button type="button" id="al-pause"></button><button type="button" id="al-unlink" class="danger">Odłącz Telegram</button></div>
+     <p class="alerts-note">Alerty wysyłamy po każdej aktualizacji kursów (co ok. 2 godziny). Plan Free: do 3 alertów każdego rodzaju na dobę. 18+ · Graj odpowiedzialnie.</p>
+    </form>
+   </section>
+  </section>
+ </div>
+</section>
 </main>
+</div>
+
+<aside class="chat-win" id="chat" role="dialog" aria-label="Czat" hidden>
+    <header class="chat-bar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 3h13.6A3.2 3.2 0 0122 6.2v8.6a3.2 3.2 0 01-3.2 3.2h-6.2l-4.7 3.7c-.6.5-1.4.1-1.4-.7v-3H5.2A3.2 3.2 0 012 14.8V6.2A3.2 3.2 0 015.2 3z"/></svg><b>Czat</b><span class="online" id="chat-online"><i></i><span>—</span></span><button type="button" class="ntf-x" id="chat-close" aria-label="Zamknij czat">×</button></header>
+    <div class="chat-head"><div class="chat-tabs" id="chat-tabs" role="tablist" aria-label="Kanały czatu"><button type="button" role="tab" data-chan="general" aria-selected="true">Ogólny</button><button type="button" role="tab" data-chan="vip" aria-selected="false">VIP</button><button type="button" role="tab" data-chan="mod" aria-selected="false" hidden>Mod</button></div></div>
+    <div class="msgs" id="chat-msgs" aria-live="polite"><div class="placeholder">Łączenie z czatem…</div></div>
+    <p class="chat-status" id="chat-status" role="status"></p>
+    <form class="chat-form" id="chat-form" autocomplete="off"><div class="chat-field"><input id="chat-input" type="text" maxlength="100" placeholder="Napisz wiadomość…" aria-label="Wiadomość (maks. 100 znaków)"><div class="emoji-wrap"><button type="button" class="emoji-btn" id="emoji-btn" aria-label="Emotikony" aria-haspopup="true" aria-expanded="false" title="Emotikony"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg></button><div class="emoji-pop" id="emoji-pop" hidden role="dialog" aria-label="Wybierz emotikonę"></div></div></div><button type="submit">Wyślij</button></form>
+    <a class="chat-login" href="/login/">Zaloguj się, aby pisać</a>
+    <div class="chat-note"><span id="chat-count">0/100</span><button type="button" class="link-btn" id="chat-rules-btn">Regulamin czatu</button></div>
+</aside>
+<!-- Elementy wymagane przez src/auth.js i src/admin-console.js -->
+<button id="auth-open-button" type="button" hidden aria-label="Otwórz konto"><span id="account-label"></span></button>
+<button id="admin-console-button" type="button" hidden aria-label="Otwórz panel administratora"></button>
+<div class="modal" id="chat-rules" hidden role="dialog" aria-modal="true" aria-labelledby="chat-rules-title">
+ <div class="dialog nick-card rules-card">
+  <h2 id="chat-rules-title">Regulamin czatu</h2>
+  <ol>
+   <li>Czat jest dla zalogowanych użytkowników. Piszesz pod swoim pseudonimem, którego nie można zmienić.</li>
+   <li>Szanuj innych: bez obrażania, gróźb, mowy nienawiści i treści dla dorosłych.</li>
+   <li>Bez spamu i reklam: linki, adresy stron i e-maile są automatycznie blokowane, podobnie jak kody promocyjne i zaproszenia do innych serwisów.</li>
+   <li>Wiadomość może mieć do 100 znaków; można wysłać jedną wiadomość na 3 sekundy, a tej samej treści nie powtarzaj w ciągu minuty.</li>
+   <li>Kanał VIP jest dostępny w planie VIP.</li>
+   <li>Administrator i moderatorzy (zielony pseudonim) mogą usuwać wiadomości i zablokować pisanie na czacie na określony czas.</li>
+   <li>Wiadomości na czacie to opinie użytkowników, a nie porady Owltips. Zakłady są dla osób pełnoletnich — graj odpowiedzialnie.</li>
+  </ol>
+  <div class="nick-actions"><button type="button" class="primary" id="chat-rules-close">Rozumiem</button></div>
+ </div>
+</div>
+<div class="modal" id="ban-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="ban-title">
+ <div class="dialog nick-card">
+  <h2 id="ban-title">Blokada pisania: <span id="ban-nick"></span></h2>
+  <p>Ban dotyczy tylko pisania na czacie (oba kanały). Użytkownik nadal widzi czat i resztę serwisu.</p>
+  <form id="ban-form" autocomplete="off"><label>Na ile godzin?<input id="ban-hours" type="number" min="1" max="8760" step="1" required inputmode="numeric"></label>
+   <div class="ban-presets" id="ban-presets"><button type="button" data-h="1">1 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="72">3 dni</button><button type="button" data-h="168">7 dni</button><button type="button" data-h="720">30 dni</button></div>
+   <div class="nick-actions"><button type="button" id="ban-cancel" class="ghost">Anuluj</button><button type="submit" class="primary danger">Zbanuj</button></div></form>
+  <p id="ban-msg" role="status"></p>
+ </div>
+</div>
+<div class="modal" id="nick-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="nick-title">
+ <div class="dialog nick-card">
+  <h2 id="nick-title">Wybierz pseudonim</h2>
+  <p>Pseudonim zobaczą inni użytkownicy na czacie i w rankingu. <b>Ustawiasz go raz — nie można go później zmienić.</b> Adres e-mail nigdy nie jest pokazywany.</p>
+  <form id="nick-form" autocomplete="off"><label>Pseudonim<input id="nick-input" type="text" minlength="3" maxlength="24" required autocomplete="nickname" pattern="[A-Za-z0-9]{3,24}" title="3–24 znaki: tylko litery A–Z i cyfry"></label><p class="nick-hint">3–24 znaki: tylko litery A–Z i cyfry — bez polskich znaków, spacji, kropek, przecinków, - i _.</p><div class="nick-actions"><button type="button" id="nick-cancel" class="ghost" hidden>Anuluj</button><button type="submit" id="nick-save" class="primary">Zapisz</button></div></form>
+  <p id="nick-msg" role="status"></p>
+ </div>
+</div>
+<div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close aria-label="Zamknij okno" tabindex="-1"></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close aria-label="Zamknij">×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Zaloguj się</h2><p id="auth-description">Zaloguj się do swojego konta.</p><form id="auth-form"><label>E-mail<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Pseudonim<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname" pattern="[A-Za-z0-9]{3,24}" title="3–24 znaki: tylko litery A–Z i cyfry"></label><label id="ref-field" hidden>Kod polecający (opcjonalnie)<input id="auth-ref" type="text" maxlength="24" autocomplete="off" pattern="[A-Za-z0-9]{3,24}" title="Pseudonim osoby, która Cię poleciła"></label><label id="password-field">Hasło<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Powtórz hasło<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Zaloguj się</button></form><div class="auth-links"><button data-mode="signup">Utwórz konto</button><button data-mode="login">Logowanie</button><button data-mode="reset">Reset hasła</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Twoje konto</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Wyloguj się</button></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="src/owl-eyes.js?v=20261223-02"></script>
-<script src="src/login.js?v=20261223-06"></script>
+<script src="/src/auth.js?v=20261224-01"></script>
+<script src="/src/vendor/qrcode.min.js"></script>
+<script src="/src/tooltips.js?v=20261223-10"></script>
+<script src="/src/alerts.js?v=20261223-10"></script>
+<script src="/src/strategies-library.js?v=20261223-10"></script>
+ <script src="/src/promotions-library.js?v=20261221-02"></script>
+ <script src="/src/owl-eyes.js?v=20261223-02"></script>
+ <script src="/src/platform-v3.js?v=20261224-02"></script>
+<script src="/src/notify.js?v=20261224-01"></script>
+<script src="/src/admin-console.js?v=20261223-30"></script>
 </body></html>

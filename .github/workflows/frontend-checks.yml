@@ -6,10 +6,10 @@ name: PREDYKTOR frontend checks
 
 on:
   pull_request:
-    paths: ["index.html", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
+    paths: ["index.html", "login/**", "functions/**", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
   push:
     branches: [main]
-    paths: ["index.html", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
+    paths: ["index.html", "login/**", "functions/**", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
   workflow_dispatch:
 
 permissions:
@@ -42,18 +42,17 @@ jobs:
           from pathlib import Path
           import re
 
-          index = Path("index.html").read_text()
+          index = Path("login/index.html").read_text()
           dashboard_index = Path("home/klasyczny/index.html").read_text()
-          platform_v3 = Path("home/index.html").read_text()
+          platform_v3 = Path("index.html").read_text()
           dashboard = Path("src/dashboard-v2.js").read_text()
           auth = Path("src/auth.js").read_text()
 
           for token in ('src/dashboard-v2.css', 'src/dashboard-v2.js', 'src/auth.js', 'id="tip-list"', 'id="auth-dialog"', 'data-tip-filter="value"'):
               assert token in dashboard_index, f"Missing dashboard wiring: {token}"
-          # 22.12.2026: owltips.app to strona logowania (decyzja właściciela), platforma pod /home/ po zalogowaniu.
+          # 24.12.2026: platforma pod owltips.app, logowanie pod /login/ (decyzja właściciela).
           for token in ('id="lg-form"', 'id="lg-email"', 'id="lg-pass"', 'src/login.js', 'src/login.css', 'noindex'):
               assert token in index, f"Missing login page wiring: {token}"
-          assert 'location.replace("/"' in Path("login/index.html").read_text(), '/login must redirect to /'
 
           assert "predyktor-user-api.psz3ola4.workers.dev" in dashboard
           assert 'request("/tips?limit=100' in dashboard

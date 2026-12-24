@@ -1,5 +1,5 @@
 "use strict";
-// Płynne przejście między stroną logowania (/) a platformą (/home/) — 22.12.2026.
+// Płynne przejście między stroną logowania (/login/) a platformą (/) — 22.12.2026.
 // Chrome, Edge, Safari 18.2+: przejście między dokumentami (View Transitions, @view-transition w CSS).
 // Pozostałe przeglądarki: wygaszenie strony przed przejściem i rozjaśnienie po wczytaniu.
 (() => {
@@ -26,6 +26,8 @@
       root.classList.add("pt-leave");
       setTimeout(() => location.replace(url), 220);
     },
+    // Zwykłe wejście na stronę (zostaje w historii przeglądarki).
+    open(url) { location.assign(url); },
     freeze() { frozen = true; },
   };
 })();

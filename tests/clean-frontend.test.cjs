@@ -7,10 +7,21 @@ const {spawnSync}=require("node:child_process");
 const root=path.join(__dirname,"..");
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 
-test("owltips.app opens the login page (22.12.2026)",()=>{
- const landing=read("index.html");
- for(const id of ['id="lg-form"','id="lg-email"','id="lg-pass"','id="tab-signup"','src/login.js','noindex']) assert.ok(landing.includes(id),"missing "+id);
- assert.match(read("login/index.html"),/location\.replace\("\/"/);
+test("owltips.app opens the platform, sign-in lives under /login/ (24.12.2026)",()=>{
+ const login=read("login/index.html"),home=read("index.html"),auth=read("src/auth.js"),js=read("src/platform-v3.js");
+ for(const id of ['id="lg-form"','id="lg-email"','id="lg-pass"','id="tab-signup"','/src/login.js','noindex']) assert.ok(login.includes(id),"missing "+id);
+ assert.ok(!/location\.replace/.test(home),"guests stay on the platform");
+ assert.ok(home.indexOf('id="side-login"')>0 && home.indexOf('id="side-login"')<home.indexOf('class="side-socials"'),"login button above social buttons");
+ assert.match(read("_redirects"),/^\/home\/\* \/ 302$/m);
+ // Supabase pozwala wracać tylko na /home/**.
+ assert.ok(!auth.includes('URL("./"')); assert.equal(auth.split('URL("/home/"').length-1,3);
+ assert.match(js,/e\.detail\?\.user \|\| !state\.session\) return/,"guest page must not reload itself");
+});
+test("czat jest oknem, a Społeczność ma ranking i użytkownika miesiąca (24.12.2026)",()=>{
+ const html=read("index.html"),view=html.slice(html.indexOf('id="community-view"'),html.indexOf('id="settings"'));
+ for(const id of ['id="ranking"','id="month-now"','id="month-past"']) assert.ok(view.includes(id),id);
+ assert.ok(!view.includes('id="chat-msgs"')); assert.match(html,/id="chat-toggle" aria-expanded="false" aria-controls="chat"/);
+ assert.ok(html.indexOf('data-nav="community"')>html.indexOf('data-nav="vip"'));
 });
 test("classic dashboard is preserved under /home/klasyczny",()=>{
  const html=read("home/klasyczny/index.html");
@@ -102,13 +113,13 @@ test("placeholder sections without content are not in the navigation",()=>{
 });
 
 test("platforma v3: approved layout, light theme by default, real data sources",()=>{
- const html=read("home/index.html");
+ const html=read("index.html");
  for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="trending"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
  // 20.12: panel admina jako zakładka platformy; bez linku do wersji klasycznej; motyw w menu użytkownika
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
  assert.ok(html.indexOf('id="theme"')>html.indexOf('class="side-row"') && html.indexOf('id="theme"')<html.indexOf('</aside>'),"theme switch lives in the side menu row (22.12.2026)");
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
- for(const nav of [">Home<",">Value Bets<",">Typy<",">Strategie<",">Społeczność<",">VIP<",">Promocje<"]) assert.ok(html.includes(nav),"missing nav "+nav);
+ for(const nav of [">Home<",">Value Bets<",">Typy<",">Strategie<",">Czat<",">Społeczność<",">VIP<",">Promocje<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
  assert.doesNotMatch(html,/<h[12][^>]*>\s*(?:Newsy|Community|Typy)\s*<\/h[12]>/,"section titles are intentionally omitted");
  const js=read("src/platform-v3.js");
@@ -165,7 +176,7 @@ test("match detail: compact odds table (header with title, date and voting remov
  assert.ok(css.includes("#detail-view>.back{"));
 });
 test("Owltips strategy library contains 13 complete articles and navigable detail routes",()=>{
- const html=read("home/index.html");
+ const html=read("index.html");
  const js=read("src/platform-v3.js");
  const library=read("src/strategies-library.js");
  const css=read("src/platform-v3.css");
@@ -187,7 +198,7 @@ test("Owltips strategy library contains 13 complete articles and navigable detai
  assert.ok(css.includes(".strategy-table-wrap"));
 });
 test("Owltips promotions library contains six detailed operator profiles and image cards",()=>{
- const html=read("home/index.html");
+ const html=read("index.html");
  const js=read("src/platform-v3.js");
  const library=read("src/promotions-library.js");
  const css=read("src/platform-v3.css");
@@ -227,14 +238,14 @@ test("strategy library JavaScript passes Node syntax validation",()=>{
  assert.equal(result.status,0,result.stderr);
 });
 test("profile menu: two actions, three settings tabs and social shortcuts under profile",()=>{
- const html=read("home/index.html");
+ const html=read("index.html");
  const js=read("src/platform-v3.js");
  const css=read("src/platform-v3.css");
  const auth=read("src/auth.js");
  const alerts=read("src/alerts.js");
  // 22.12.2026 (11:37): pod Promocjami separator, potem Panel admina, Ustawienia, Wyloguj; nick bez rozwijanego menu.
  const nav=html.slice(html.indexOf('>Promocje<'),html.indexOf('<div class="side-foot">'));
- assert.ok(nav.includes('class="nav-sep"'));
+ assert.ok(nav.includes('class="nav-sep'));
  assert.ok(nav.indexOf('id="up-admin"')<nav.indexOf('id="up-settings"') && nav.indexOf('id="up-settings"')<nav.indexOf('id="up-logout"'));
  assert.doesNotMatch(nav,/up-alerts|up-lang|up-odds|up-tz|data-theme-toggle/);
  assert.ok(!html.includes('id="up-menu"') && !html.includes('aria-controls="up-menu"'));
@@ -275,7 +286,7 @@ test("profile and alert scripts pass Node syntax validation",()=>{
  }
 });
 test("Tips list separates filter toolbar from results grid",()=>{
- const html=read("home/index.html");
+ const html=read("index.html");
  const css=read("src/platform-v3.css");
  const list=html.slice(html.indexOf('id="list-view"'),html.indexOf('id="detail-view"'));
  assert.ok(list.indexOf('class="tips-filter-section"') >= 0);
@@ -305,7 +316,7 @@ test("admin: silnik typów Market-First — propozycje, dodaj typ, progi", () =>
 });
 
 test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Telegram w zakładce ustawień", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "home", "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const js = fs.readFileSync(path.join(__dirname, "..", "src", "platform-v3.js"), "utf8");
   for (const id of ["home-view", "news-grid", "dropping-view", "do-list", "do-market", "settings-panel-notifications", "settings-tab-notifications", "alerts-view", "alerts-form"]) assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(!html.includes('id="alerts-modal"') && !html.includes('id="up-alerts"'), "alerts are no longer separate profile-menu items or modal");

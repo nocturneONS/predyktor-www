@@ -230,7 +230,7 @@
     const h = $("#heading"); if (h) h.textContent = state.trending ? "Trending" : "Tips";
   }
   $("#disciplines").innerHTML = DISC.map((d) => '<button class="pill' + (d.soon ? " soon" : "") + '" type="button" data-disc="' + d.id + '" aria-pressed="' + (d.id === "all") + '">' + (d.id === "tennis" ? TENNIS : "") + esc(d.name) + "</button>").join("");
-  $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="' + b.dataset.auth + '"]')?.click(); });
+  $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
   ["input", "search", "keyup", "compositionend"].forEach((ev) => $("#q")?.addEventListener(ev, (e) => { if (state.q === e.target.value) return; state.q = e.target.value; render(); }));
   $("#trending")?.addEventListener("click", (e) => { state.trending = !state.trending; e.currentTarget.setAttribute("aria-pressed", String(state.trending)); render(); });
   $("#disciplines")?.addEventListener("click", (e) => {
@@ -362,7 +362,12 @@
       + '</div></article>';
   }
   // ---------- głosowanie ----------
-  function openLogin() { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="login"]')?.click(); }
+  // 24.12.2026: logowanie i rejestracja na osobnej stronie /login/; po zalogowaniu powrót w to samo miejsce.
+  function openLogin(mode) {
+    try { sessionStorage.setItem("owltips-after-login", location.pathname + location.hash); } catch {}
+    const url = "/login/" + (mode === "signup" ? "?mode=signup" : ""); window.OwlTransition ? window.OwlTransition.open(url) : location.assign(url);
+  }
+  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(); });
   const pending = new Set();
   async function vote(id, dir) {
     if (!state.session) { openLogin(); return; }
@@ -423,18 +428,36 @@
     const key = "all|" + (state.session ? state.session.user?.id : "");
     if (state.rankingFor === key && state.ranking) return drawRanking();
     box.innerHTML = loadingBox('<ol class="tile-list">' + SKEL.rows(6) + '</ol>', "Ładowanie rankingu…");
-    try { const d = await request("/community/ranking?period=all"); state.ranking = d.ranking || []; state.rankingFor = key; }
+    try { const d = await request("/community/ranking?period=all"); state.ranking = d.ranking || []; state.months = d.months || null; state.rankingFor = key; }
     catch { state.ranking = null; box.innerHTML = '<div class="placeholder">Nie udało się pobrać rankingu. Spróbuj ponownie później.</div>'; return; }
     drawRanking();
   }
   const AVA = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0891b2"];
+  // Użytkownik miesiąca (24.12.2026): prowadzący w tym miesiącu i zwycięzcy zakończonych miesięcy, te same zasady co w rankingu.
+  const nickAva = (nick) => { let h = 0; for (const c of nick) h = (h * 31 + c.charCodeAt(0)) >>> 0; return '<span class="ava" style="background:' + AVA[h % AVA.length] + '">' + esc(nick.slice(0, 1).toUpperCase()) + '</span>'; };
+  const hitsText = (r) => r.hits + " z " + r.votes + " trafionych, " + Math.round(r.accuracy * 100) + "%";
+  const you = (r) => r.is_me ? ' <span class="you">Ty</span>' : "";
+  function drawMonths() {
+    const now = $("#month-now"), past = $("#month-past"), m = state.months; if (!now) return;
+    const monthName = (v) => { const [y, mm] = String(v).split("-").map(Number); return new Date(Date.UTC(y, mm - 1, 15)).toLocaleDateString("pl-PL", { month: "long", year: "numeric", timeZone: "UTC" }); };
+    const top = m?.current?.top || [], first = top[0];
+    now.innerHTML = !m ? '<p class="month-rule">Nie udało się wczytać miesiąca. Spróbuj ponownie później.</p>'
+      : '<p class="month-name">' + esc(monthName(m.current.month)) + '</p>' + (first
+        ? '<div class="month-first">' + nickAva(first.display_name) + '<div><b>' + esc(first.display_name) + you(first) + '</b><span>' + hitsText(first) + '</span></div></div>'
+          + (top.length > 1 ? '<ol class="month-list" start="2">' + top.slice(1).map((r, i) => '<li><span class="pos p' + (i + 2) + '">' + (i + 2) + '</span>' + nickAva(r.display_name) + '<b>' + esc(r.display_name) + you(r) + '</b><span>' + r.hits + "/" + r.votes + '</span></li>').join("") + '</ol>' : "")
+        : '<p class="month-rule">Nikt nie ma jeszcze trafionej sowy w tym miesiącu.</p>')
+      + '<p class="month-rule">' + (first ? "To wynik na dziś. " : "") + 'Wygrywa osoba z największą liczbą trafionych sów na koniec miesiąca, a przy remisie ta z wyższą trafnością.</p>';
+    const w = m?.winners || []; $("#month-past-panel").hidden = !w.length;
+    past.innerHTML = w.map((r) => '<li>' + nickAva(r.display_name) + '<div><b>' + esc(r.display_name) + you(r) + '</b><small>' + esc(monthName(r.month)) + '</small></div><span>' + r.hits + "/" + r.votes + '</span></li>').join("");
+  }
   function drawRanking() {
+    drawMonths();
     const box = $("#ranking"), rows = state.ranking || [];
     if (!rows.length) { box.innerHTML = '<div class="placeholder">' + "Ranking pojawi się po rozliczeniu pierwszych typów z głosami." + ' Zagłosuj przy typach, zanim zaczną się mecze.</div>'; return; }
     box.innerHTML = '<div style="overflow-x:auto"><table class="rank"><thead><tr><th>#</th><th>Użytkownik</th><th>Trafione</th><th>Głosy</th><th>Trafność</th></tr></thead><tbody>'
-      + rows.map((r) => { const nick = String(r.display_name || "Użytkownik"); let h = 0; for (const c of nick) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+      + rows.map((r) => { const nick = String(r.display_name || "Użytkownik"); 
         return '<tr' + (r.is_me ? ' class="me"' : '') + '><td><span class="pos' + (r.position <= 3 ? " p" + r.position : "") + '">' + r.position + '</span></td>'
-        + '<td><span class="user"><span class="ava" style="background:' + AVA[h % AVA.length] + '">' + esc(nick.slice(0, 1).toUpperCase()) + '</span>' + esc(nick) + (r.is_me ? ' <span class="you">Ty</span>' : '') + '</span></td>'
+        + '<td><span class="user">' + nickAva(nick) + '<span class="nick">' + esc(nick) + '</span>' + (r.is_me ? ' <span class="you">Ty</span>' : '') + '</span></td>'
         + '<td>' + r.hits + '</td><td>' + r.votes + '</td><td><span class="rate">' + Math.round(r.accuracy * 100) + '%<span class="bar"><i style="width:' + (r.accuracy * 100).toFixed(0) + '%"></i></span></span></td></tr>'; }).join("")
       + '</tbody></table></div>';
   }
@@ -681,7 +704,7 @@
     }).join("");
   }
   ["vb-kind", "vb-sport", "vb-sign", "vb-diff", "vb-market", "vb-ev", "vb-book", "vb-sort", "vb-stale"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
-  $("#vb-list")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="' + b.dataset.auth + '"]')?.click(); });
+  $("#vb-list")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
 
   async function renderHome() {
     drawNews();
@@ -827,7 +850,7 @@
   }
   $("#vip-view")?.addEventListener("click", (e) => {
     const a = e.target.closest("[data-auth]");
-    if (a) { $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="' + a.dataset.auth + '"]')?.click(); return; }
+    if (a) { openLogin(a.dataset.auth); return; }
     if (e.target.closest("[data-vip-ref]")) openSettings("referrals");
   });
 
@@ -929,7 +952,7 @@
       else {
         const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
         if (m) openDetail(m[1]);
-        else if (location.hash === "#community") { showView("community"); loadRanking(); chatConnect(); }
+        else if (location.hash === "#community") { showView("community"); loadRanking(); }
         else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
           if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
           showView("admin");
@@ -939,7 +962,7 @@
         else if (location.hash === "#value") { showView("value"); loadValue(); }
         else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
         else if (location.hash === "#vip") { renderVip(); showView("vip"); }
-        else if (/^#ustawienia(-(config|notifications|referrals))?$/.test(location.hash)) { const tab = location.hash.split("-")[1] || "profile"; showView("settings"); setSettingsTab(tab); }
+        else if (/^#ustawienia(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const tab = location.hash.split("-")[1] || "profile"; showView("settings"); setSettingsTab(tab); }
         else { showView("home"); renderHome(); }
       }
     }
@@ -1033,7 +1056,7 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSettings(); setMenu(false); closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
   $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); location.hash = "admin"; });
-  // Wyloguj → strona logowania (owltips.app).
+  // Wyloguj → strona główna w widoku gościa.
   const leaveTo = (url) => window.OwlTransition ? window.OwlTransition.go(url) : location.replace(url);
   // Strona jest „zamrożona” od kliknięcia (bez przerysowania na widok gościa), potem płynne przejście.
   $("#up-logout")?.addEventListener("click", async () => { window.OwlTransition?.freeze(); closeSettings(); closeMenu();
@@ -1125,7 +1148,6 @@
       if (/^[A-Za-z0-9]{3,24}$/.test(code)) {
         localStorage.setItem("owltips-ref", JSON.stringify({ code, at: Date.now() }));
         u.searchParams.delete("ref"); history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
-        setTimeout(() => { if (state.session) return; $("#auth-open-button")?.click(); document.querySelector('#auth-dialog [data-mode="signup"]')?.click(); }, 1800);
       }
     } catch {}
   })();
@@ -1165,6 +1187,7 @@
     // 22.12.2026: bez avatara, nicku i przycisków gościa w lewym menu
     // 22.12.2026: Panel admina w rozwijanym menu użytkownika (między Ustawienia i Wyloguj).
     const navAdminEl = $("#up-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
+    if (logged || state.profileLoaded) document.documentElement.classList.toggle("guest", !logged);
     if (logged) setTimeout(() => claimReferral(), 0);
     if (!logged) return;
     const p = state.profile || {};
@@ -1272,7 +1295,7 @@
   // ---------- czat live (kanały Ogólny i VIP; tylko 20 ostatnich wiadomości, maks. 100 znaków) ----------
   const CHAT_URL = "wss://predyktor-chat.psz3ola4.workers.dev/ws";
   // 22.12.2026: kanał Mod i rola Moderator; pamięć ostatnich wiadomości per kanał — po powrocie widać je od razu.
-  const chat = { chan: "general", ws: null, msgs: [], cache: {}, retry: 0, timer: null, admin: false, mod: false, me: null, intended: false };
+  const chat = { chan: "general", ws: null, msgs: [], cache: {}, open: false, retry: 0, timer: null, admin: false, mod: false, me: null, intended: false };
   const isMod = () => state.profile?.role === "admin" || !!state.profile?.chat_mod || chat.mod || chat.admin;
   const CHAT_ERR = { banned: "Masz blokadę pisania na czacie.", admin_only: "Tylko administrator może to zrobić.", cannot_ban_admin: "Nie można zbanować administratora.", invalid_hours: "Podaj liczbę godzin od 1 do 8760.", message_gone: "Ta wiadomość już zniknęła.", ban_failed: "Nie udało się nałożyć bana.", too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 100 znaków.", link_blocked: "Linki i adresy stron są na czacie zablokowane.", code_blocked: "Formuły, kod i znaki < > { } ` \\ są niedozwolone.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", vip_only: "Kanał VIP jest dostępny w planie VIP.", mod_only: "Kanał Mod jest tylko dla moderatorów.", cannot_ban_mod: "Moderator nie może zablokować innego moderatora.", cannot_mod_admin: "Admin nie potrzebuje roli Moderator.", mod_failed: "Nie udało się zmienić roli.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
   const isVip = () => state.profile?.role === "admin" || !!state.profile?.vip || state.profile?.plan === "premium" || state.profile?.role === "premium";
@@ -1318,11 +1341,24 @@
     }).join("");
     if (atBottom || chat.justLoaded) { box.scrollTop = box.scrollHeight; chat.justLoaded = false; }
   }
+  // ---------- okno czatu z prawej (24.12.2026) ----------
+  // Otwarte okno zostaje przy przechodzeniu między zakładkami i po odświeżeniu (na telefonie zajmuje cały ekran, więc samo się nie otwiera).
+  const chatPhone = window.matchMedia("(max-width:600px)");
+  function chatOpen(on, focus = true) {
+    const win = $("#chat"), btn = $("#chat-toggle"); if (!win || chat.open === on) return;
+    chat.open = on; win.hidden = !on; btn?.setAttribute("aria-expanded", String(on)); document.documentElement.classList.toggle("chat-open", on);
+    try { localStorage.setItem("owltips-chat", on ? "1" : "0"); } catch {}
+    if (on) { chat.justLoaded = true; chatGuestUi(); chatConnect(); if (focus) (state.session && !chatPhone.matches ? $("#chat-input") : $("#chat-close"))?.focus(); }
+    else { chatDisconnect(); closeNickMenu(); if (focus) (mobileNav.matches ? $("#menu-open") : btn)?.focus(); }
+  }
+  $("#chat-toggle")?.addEventListener("click", () => { const on = !chat.open; closeMenu(); chatOpen(on); });
+  $("#chat-close")?.addEventListener("click", () => chatOpen(false));
+  $("#chat")?.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#emoji-pop")?.hidden !== false) chatOpen(false); });
   // Gość: pole wiadomości zastąpione zaproszeniem do logowania (czytanie działa).
   function chatGuestUi() {
     const g = !state.session, input = $("#chat-input");
     if (input) { input.readOnly = g; input.placeholder = g ? "Zaloguj się, aby pisać" : "Napisz wiadomość…"; }
-    $("#chat-form")?.classList.toggle("guest", g);
+    $("#chat")?.classList.toggle("is-guest", g);
   }
   function chatDisconnect() {
     chat.intended = false; clearTimeout(chat.timer);
@@ -1364,7 +1400,7 @@
       if (!chat.intended) return;
       const wait = Math.min(30000, 1000 * 2 ** chat.retry++);
       chatNote("Połączenie przerwane — ponawiam…");
-      chat.timer = setTimeout(() => { if (location.hash === "#community") chatConnect(); }, wait);
+      chat.timer = setTimeout(() => { if (chat.open) chatConnect(); }, wait);
     };
   }
   $("#chat-tabs")?.addEventListener("click", (e) => {
@@ -1391,7 +1427,6 @@
   })();
   $("#chat-rules-btn")?.addEventListener("click", () => { $("#chat-rules").hidden = false; setTimeout(() => $("#chat-rules-close")?.focus(), 30); });
   $("#chat-rules-close")?.addEventListener("click", () => { $("#chat-rules").hidden = true; });
-  $("#chat-input")?.addEventListener("focus", () => { if (!state.session) openLogin(); });
   $("#chat-input")?.addEventListener("input", (e) => { const n = Array.from(e.target.value).length; const c = $("#chat-count"); if (c) { c.textContent = n + "/100"; c.dataset.over = String(n > 100); } });
   $("#chat-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1465,10 +1500,10 @@
   async function refreshSession() {
     try { state.session = await window.PredyktorAuth?.getSession?.() || null; } catch { state.session = null; }
     try { state.profile = state.session ? await window.PredyktorAuth?.getProfile?.() || null : null; } catch { state.profile = null; }
-    renderUser();
     state.profileLoaded = true;
+    renderUser();
     unlockScreen();
-    if (!state.session) { if (chat.ws) { chatDisconnect(); if (location.hash === "#community") chatConnect(); } return; }
+    if (!state.session) { if (chat.ws) { chatDisconnect(); if (chat.open) chatConnect(); } chatGuestUi(); return; }
     nicknameCheck();
     if (/^#admin/.test(location.hash)) route();
   }
@@ -1476,9 +1511,9 @@
   const reload = () => { if (window.OwlTransition?.leaving) return; clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { await refreshSession(); load(); }, 150); };
   // Przeładowanie tylko przy zmianie użytkownika (nie przy odświeżeniu tokenu po powrocie do karty).
   window.addEventListener("predyktor:auth", (e) => { const id = e.detail?.user?.id || null; if (id && state.session?.user?.id === id) return; reload(); });
-  // 22.12.2026: bez sesji (wylogowanie, wygaśnięcie, usunięcie konta) wracamy na ekran logowania.
+  // 22.12.2026: po utracie sesji (wylogowanie, wygaśnięcie, usunięcie konta) strona wczytuje się od nowa w widoku gościa.
   window.addEventListener("predyktor:auth", (e) => {
-    if (e.detail?.user) return;
+    if (e.detail?.user || !state.session) return;
     let token = null; try { token = JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token") || "null"); } catch {}
     const q = new URLSearchParams(location.search);
     if (!token && !q.has("code") && q.get("auth") !== "reset-password") leaveTo("/");
@@ -1489,6 +1524,7 @@
   (async () => {
     for (let i = 0; i < 40 && !window.PredyktorAuth; i++) await new Promise((r) => setTimeout(r, 50));
     await refreshSession();
+    try { if (localStorage.getItem("owltips-chat") === "1" && !chatPhone.matches) chatOpen(true, false); } catch {}
     route(); // widok od razu (ze szkieletem), dane dochodzą w tle
     load();
   })();
