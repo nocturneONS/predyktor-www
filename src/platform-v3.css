@@ -1288,7 +1288,6 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 /* Rankingi i tabele (24.12.2026) */
 .tb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .tb-head h2{margin:0;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tb-head h2 span:not(.fi){font-weight:500;color:var(--muted);font-size:15px}.tb-head .fi{width:24px;height:18px;line-height:18px;border-radius:3px}
-.tb-head p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 .tb-search{flex:0 1 280px}
 .tb{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .tb abbr{text-decoration:none;cursor:help}
@@ -1367,8 +1366,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .locked-btn:hover{filter:brightness(1.05)}.locked-btn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 @media (max-width:640px){.locked-grid .card:nth-child(n+4){display:none}}
 .tb-nav a.tb-disc{text-decoration:none}.tb-nav a.tb-disc[aria-current]{background:var(--hover)}
-.tb-date{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.tb-date:hover{text-decoration:underline}
-#tb-sources{z-index:62}#tb-sources ul{margin:10px 0;padding-left:18px;font-size:14px;line-height:1.6}#tb-sources p{font-size:13px;color:var(--muted)}#tb-sources a{color:inherit}
+.tb-date{margin:14px 0 0;text-align:right;font-size:13px;color:var(--muted)}
 .tb-form [data-tip]{cursor:help}.tb-form [data-tip]:hover{outline:1.5px solid currentColor}
 .tb-tip{position:fixed;z-index:70;max-width:min(320px,calc(100vw - 16px));padding:7px 11px;border-radius:8px;background:var(--text);color:var(--bg);font-size:13px;font-weight:600;line-height:1.35;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}.tb-tip[hidden]{display:none}
 @media (min-width:1101px) and (max-width:1500px){.tb .wide{display:none}}

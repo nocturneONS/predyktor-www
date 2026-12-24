@@ -60,3 +60,4 @@ button,input{font:inherit;color:inherit}
 .lg h1{text-wrap:balance}
 button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .lg-home{margin:14px 0 0;text-align:center}.lg-home a{display:inline-flex;align-items:center;min-height:36px;color:#a3adb7;font-size:13px;text-underline-offset:3px}.lg-home a:hover{color:#fff}
+.lg-foot a{color:inherit;text-underline-offset:3px}
