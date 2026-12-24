@@ -137,7 +137,8 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(js,/method: "PUT", body: \{ vote: next \}/);
  // Kciuki (24.12.2026): numer typu nie może siedzieć w data-tip, bo dymki (tooltips.js) wpisują tam swój tekst.
  assert.match(js,/data-vote-id="/); assert.match(js,/vote\(b\.dataset\.voteId, b\.dataset\.vote\)/); assert.doesNotMatch(js,/owl-btn|dataset\.tip,/);
- assert.match(js,/netVotes = \(t\) => t\.up - t\.down/); assert.ok(html.includes('id="tips-trending"'));
+ assert.ok(!html.includes('id="tips-trending"')); assert.match(html,/id="tips-vip"[^\n]*<\/svg>Premium<\/button>/);
+ assert.match(html,/id="chat-lang" data-chan="lang-pl"/); assert.match(js,/own\.dataset\.chan = "lang-" \+ lang\[0\]/);
  assert.match(js,/\/community\/ranking\?period=/);
  assert.match(js,/Users choice/);
  const detailMarkup=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('showView("detail")'));
