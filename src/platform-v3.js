@@ -173,7 +173,7 @@
   }
   async function load() {
     // 22.12.2026 (01:23): typy tylko po zalogowaniu; gość widzi newsy i Dropping odds.
-    if (!state.session) { state.tips = []; state.loaded = true; render(); home.loadedAt = 0; route(); return; }
+    if (!state.session) { state.tips = []; state.loaded = true; render(); route(); return; }
     if (state.loading) return; state.loading = true;
     status(""); render();
     try {
@@ -181,7 +181,7 @@
       state.tips = (d.tips || []).map(normalize);
       status(state.tips.length ? "" : "");
     } catch (e) { state.tips = []; status(e.message, true); }
-    finally { state.loading = false; state.loaded = true; render(); appear($("#grid")); home.loadedAt = 0; route(); window.dispatchEvent(new Event("owltips:tips")); }
+    finally { state.loading = false; state.loaded = true; render(); appear($("#grid")); route(); window.dispatchEvent(new Event("owltips:tips")); }
   }
 
   // ---------- lista ----------
@@ -538,10 +538,12 @@
   }
   function drawNews() {
     const grid = $("#news-grid"), items = home.news; if (!grid || items === null) return;
-    const wasLoading = !!grid.querySelector(".news-skel");
-    grid.classList.toggle("single", items.length < 2);
-    grid.innerHTML = items.length ? items.map((n, i) => newsCard(n, i === 0)).join("") : '<div class="placeholder">Brak newsów z ostatnich 14 dni. Nowe wpisy pojawią się tutaj.</div>';
-    if (wasLoading) appear(grid);
+    // Rysujemy tylko przy zmianie treści (24.12.2026): każde przerysowanie buduje kafelki i zdjęcia od nowa, czyli widać mrugnięcie.
+    const html = items.length ? items.map((n, i) => newsCard(n, i === 0)).join("") : '<div class="placeholder">Brak newsów z ostatnich 14 dni. Nowe wpisy pojawią się tutaj.</div>';
+    if (html === home.html) return;
+    const first = home.html === undefined; home.html = html;
+    grid.classList.toggle("single", items.length < 2); grid.classList.remove("appear"); grid.innerHTML = html;
+    if (first) appear(grid);
   }
   const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
   function dropLabel(e, d) {
@@ -683,7 +685,7 @@
 
   async function renderHome() {
     drawNews();
-    if (Date.now() - home.loadedAt < 60000 && home.news !== null) return;
+    if (Date.now() - home.loadedAt < 60000) return;
     home.loadedAt = Date.now();
     request("/news?limit=60").then((d) => { home.news = d.items || []; }).catch(() => { home.news ??= []; }).finally(drawNews);
   }
@@ -861,7 +863,7 @@
   };
   const loadingBox = (inner, label) => '<div class="skel-wrap" role="status" aria-label="' + esc(label) + '">' + inner + '</div>';
   // Krótkie pojawienie się nowo wczytanej treści (bez animacji przy ograniczonym ruchu — CSS).
-  function appear(el) { if (!el) return; el.classList.remove("appear"); void el.offsetWidth; el.classList.add("appear"); }
+  function appear(el) { if (!el) return; el.classList.remove("appear"); void el.offsetWidth; el.classList.add("appear"); clearTimeout(el._appear); el._appear = setTimeout(() => el.classList.remove("appear"), 700); }
 
   // ---------- widoki i nawigacja ----------
   // 22.12.2026: płynna zmiana widoku (View Transitions; bez niej — natychmiast), pamięć przewinięcia listy typów,
