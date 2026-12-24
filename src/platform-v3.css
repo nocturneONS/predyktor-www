@@ -1368,7 +1368,6 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .tb-nav a.tb-disc{text-decoration:none}.tb-nav a.tb-disc[aria-current]{background:var(--hover)}
 .tb-date{margin:14px 0 0;text-align:right;font-size:13px;color:var(--muted)}
 .tb-form [data-tip]{cursor:help}.tb-form [data-tip]:hover{outline:1.5px solid currentColor}
-.tb-tip{position:fixed;z-index:70;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:7px 11px;border-radius:8px;background:var(--text);color:var(--bg);font-size:13px;font-weight:600;line-height:1.35;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}.tb-tip[hidden]{display:none}
 @media (min-width:1101px) and (max-width:1500px){.tb .wide{display:none}}
 @media (max-width:700px){.tb-tennis .tb-form,.tb-cs2 .tb-form{gap:2px}.tb-tennis .tb-form i,.tb-cs2 .tb-form i{width:16px;height:22px;font-size:10px}.tb-tennis .nick,.tb-cs2 .nick{white-space:normal;overflow-wrap:break-word;font-size:13px;line-height:1.25}.tb-cs2 .nick small{white-space:nowrap}.tb-tennis .tb-who,.tb-cs2 .tb-who{gap:7px}.tb-tennis td,.tb-cs2 td{padding-left:3px;padding-right:3px}.tb-tennis .tb-pos,.tb-cs2 .tb-pos{gap:1px}}
 .strategy-grid .library-card:focus,.strategy-grid .library-card:focus-visible{outline:2px solid var(--nav-lime);outline-offset:0;border-color:var(--nav-lime)}
