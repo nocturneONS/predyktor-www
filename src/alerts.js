@@ -97,7 +97,7 @@
     catch (e) {
       $("#alerts-form").hidden = true;
       if (e.code === "signin") setStatus('<p>Zaloguj się, aby ustawić alerty Telegram.</p>');
-      else if (e.code === "alerts_vip_only") setStatus("<p><b>Alerty Telegram są w planie VIP.</b> VIP daje też typy PREMIUM oraz kanał VIP na czacie i Discordzie.</p>");
+      else if (e.code === "alerts_vip_only") setStatus("<p><b>Alerty Telegram są w planie Premium.</b> Premium daje też wszystkie typy oraz kanał VIP na czacie.</p>");
       else if (e.code === "alerts_not_available") setStatus("<p><b>Alerty Telegram wkrótce.</b> Na razie są dostępne dla kont testowych. Damy znać, gdy włączymy je dla wszystkich.</p>");
       else setStatus("<p>" + esc(e.message) + "</p>");
     } finally { busy = false; }
