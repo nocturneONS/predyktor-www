@@ -112,6 +112,8 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
               <label>Tagi (po przecinku)<input id="post-tags" maxlength="300"></label>
               <label>Mecz<select id="post-event" class="select"></select></label>
               <div class="review-meta">Źródła (pod wpisem):<ul id="post-sources" class="post-sources"></ul></div>
+              <details id="post-en" class="post-en" hidden><summary>Wersja angielska</summary><p class="review-meta" id="post-en-state"></p><div id="post-en-fields"></div>
+                <div class="review-actions post-actions"><button class="button secondary" id="post-en-save" type="button">Zapisz poprawkę</button><button class="button secondary" id="post-en-reload" type="button">Odśwież</button></div></details>
             </div>
             <div class="post-side">
               <label>Zdjęcie wyróżniające (Twoje; kadr 1200×630, WebP)<input id="post-cover" type="file" accept="image/*"></label>
