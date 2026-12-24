@@ -434,7 +434,9 @@
   const tbCountry = (cc) => { let name = ""; try { name = cc && REGION ? REGION.of(cc.toUpperCase()) : ""; } catch {} return flag(cc, name).replace("<span ", '<span title="' + esc(name || "Kraj nieznany") + '" '); };
   const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + String(Math.abs(v)).replace(".", ",");
   const RES = { w: ["Z", "wygrana"], d: ["R", "remis"], l: ["P", "porażka"], o: ["D", "porażka po dogrywce lub karnych"] };
-  const tbForm = (f) => '<span class="tb-form">' + [...(f || "")].map((c) => '<i class="' + c + '" title="' + RES[c][1] + '">' + RES[c][0] + '</i>').join("") + '</span>';
+  // Forma: r.form to litery wyników, r.m opisy meczów (wynik i przeciwnik, standings/form.py) pokazywane w dymku.
+  const tbForm = (r) => r.form ? '<span class="tb-form">' + [...r.form].map((c, i) => '<i class="' + c + '"' + (r.m?.[i] ? ' role="img" aria-label="' + RES[c][0] + ": " + esc(r.m[i]) + '" data-tip="' + esc(r.m[i]) + '"' : "") + '>' + RES[c][0] + '</i>').join("") + '</span>' : "—";
+  const FORM = ["Forma", "Ostatnie 5 meczów, najnowszy z prawej", tbForm];
   const tbStreak = (v) => v ? '<span class="tb-st ' + v[0] + '" title="' + RES[v[0]][1] + '">' + RES[v[0]][0] + v.slice(1) + '</span>' : "";
   // Przesunięcie stoi po lewej stronie miejsca: w ligach względem tabeli sprzed ostatniego meczu drużyny, w tenisie i CS2 względem poprzedniego notowania.
   const tbMove = (r, kind) => {
@@ -448,14 +450,14 @@
   const tbBadge = (k) => !k ? "" : '<svg class="tb-k" viewBox="0 0 20 24" aria-hidden="true"><g clip-path="url(#tb-shield)"><path fill="#' + esc(k[0]) + '" d="M0 0h20v24H0z"/><g fill="#' + esc(k[1]) + '">' + (TB_ART[k[2]] || "") + '</g></g><path d="M2 2h16v10c0 5-4 8-8 10-4-2-8-5-8-10z" fill="none" stroke="currentColor" stroke-opacity=".35"/></svg>';
   // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
   const TB_COLS = {
-    tennis: [["Punkty", "Punkty rankingowe", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
-    cs2: [["Punkty", "Punkty", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
+    tennis: [FORM, ["Punkty", "Punkty rankingowe", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
+    cs2: [FORM, ["Punkty", "Punkty", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
     football: [["M", "Mecze", (r) => r.p], ["Z", "Zwycięstwa", (r) => r.w, "x"], ["R", "Remisy", (r) => r.d, "x"], ["P", "Porażki", (r) => r.l, "x"], ["Bramki", "Bramki zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Różnica bramek", (r) => signed(r.gf - r.ga)],
-      ["Forma", "Ostatnie 5 meczów, najnowszy z prawej", (r) => tbForm(r.form), "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
+      [...FORM, "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
     nba: [["M", "Mecze", (r) => r.p, "x"], ["Z", "Zwycięstwa", (r) => '<b>' + r.w + '</b>'], ["P", "Porażki", (r) => r.l], ["%", "Procent zwycięstw", (r) => (r.pct * 100).toFixed(1).replace(".", ",")], ["Strata", "Strata do lidera w meczach", (r) => r.gb ? String(r.gb).replace(".", ",") : "—"],
-      ["Dom", "Bilans u siebie", (r) => r.home, "x"], ["Wyjazd", "Bilans na wyjeździe", (r) => r.away, "x"], ["+/−", "Średnia różnica punktów na mecz", (r) => signed(r.diff), "x"], ["Ost. 10", "Bilans ostatnich 10 meczów", (r) => r.l10, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x"]],
+      ["Dom", "Bilans u siebie", (r) => r.home, "x wide"], ["Wyjazd", "Bilans na wyjeździe", (r) => r.away, "x wide"], ["+/−", "Średnia różnica punktów na mecz", (r) => signed(r.diff), "x"], ["Ost. 10", "Bilans ostatnich 10 meczów", (r) => r.l10, "x wide"], [...FORM, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x wide"]],
     nhl: [["M", "Mecze", (r) => r.p], ["Z", "Zwycięstwa", (r) => r.w], ["P", "Porażki w 60 minutach", (r) => r.l], ["PD", "Porażki po dogrywce lub karnych (1 punkt)", (r) => r.otl], ["Gole", "Gole zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Różnica goli", (r) => signed(r.gf - r.ga), "x"],
-      ["Ost. 10", "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce", (r) => r.l10, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
+      ["Ost. 10", "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce", (r) => r.l10, "x wide"], [...FORM, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x wide"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
   };
   const tbDisc = (d) => d === "cs2" ? discTag(d).replace("CS2", "Counter-Strike") : discTag(d);
   const tbOpen = (id, on) => { const b = $("#tb-menu").querySelector('[data-tb-disc="' + id + '"]'); if (!b) return; b.setAttribute("aria-expanded", String(on)); $("#tb-sub-" + id).hidden = !on; };
@@ -501,6 +503,19 @@
     try { const d = await request("/standings?id=" + next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
     catch { if (tb.id === next && !tb.data[next]) box.innerHTML = '<div class="placeholder">Nie udało się pobrać tabeli. Spróbuj ponownie później.</div>'; }
   }
+  // Dymek z meczem: najechanie myszą albo dotknięcie.
+  const tbTip = document.createElement("div"); tbTip.className = "tb-tip"; tbTip.hidden = true; tbTip.setAttribute("aria-hidden", "true"); document.body.append(tbTip);
+  const showTip = (el) => {
+    if (!el) { tbTip.hidden = true; return; }
+    tbTip.textContent = el.dataset.tip; tbTip.hidden = false;
+    const b = el.getBoundingClientRect(), t = tbTip.getBoundingClientRect(), above = b.top - t.height - 8;
+    tbTip.style.left = Math.max(8, Math.min(b.left + b.width / 2 - t.width / 2, document.documentElement.clientWidth - t.width - 8)) + "px"; tbTip.style.top = (above > 8 ? above : b.bottom + 8) + "px";
+  };
+  $("#tb-main")?.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") showTip(e.target.closest("[data-tip]")); });
+  $("#tb-main")?.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") showTip(null); });
+  document.addEventListener("click", (e) => showTip(e.target.closest?.("#tb-main [data-tip]")));
+  window.addEventListener("scroll", () => showTip(null), { passive: true });
+  window.addEventListener("hashchange", () => showTip(null));
   $("#tb-menu")?.addEventListener("click", (e) => { const b = e.target.closest("[data-tb-disc]"); if (b) tbOpen(b.dataset.tbDisc, b.getAttribute("aria-expanded") !== "true"); });
   $("#tb-select")?.addEventListener("change", (e) => { location.hash = "tabele-" + e.target.value; });
   $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
