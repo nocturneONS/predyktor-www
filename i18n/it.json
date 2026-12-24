@@ -146,6 +146,11 @@
    "index.html",
    ">PL</button>",
    ">IT</button>"
+  ],
+  [
+   "src/platform-v3.js",
+   "[\"ZD\", ",
+   "[\"VS\", "
   ]
  ],
  "server": {
@@ -507,7 +512,6 @@
   "Porażki": "Sconfitte",
   "Bramki": "Gol",
   "Bramki zdobyte i stracone": "Gol fatti e subiti",
-  "Różnica bramek": "Differenza reti",
   "Pkt": "Pt",
   "Procent zwycięstw": "Percentuale di vittorie",
   "Strata": "Dist.",
@@ -525,7 +529,6 @@
   "Porażki po dogrywce lub karnych (1 punkt)": "Sconfitte ai supplementari o ai rigori (1 punto)",
   "Gole": "Gol",
   "Gole zdobyte i stracone": "Gol fatti e subiti",
-  "Różnica goli": "Differenza reti",
   "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce": "Ultime 10 partite: vittorie, sconfitte, sconfitte ai supplementari",
   "Zawodnik": "Giocatore",
   "Drużyna": "Squadra",
@@ -1104,6 +1107,8 @@
   "Newsy": "Notizie",
   "Zmiana języka ustawia też strefę czasową i format kursów.": "La lingua imposta anche il fuso orario e il formato delle quote.",
   "{n} min temu": "{n} min fa",
-  "{n} h temu": "{n} h fa"
+  "{n} h temu": "{n} h fa",
+  "Zwycięstwa w 60 minutach": "Vittorie in 60 minuti",
+  "Zwycięstwa po dogrywce lub karnych (2 punkty)": "Vittorie ai supplementari o ai rigori (2 punti)"
  }
 }

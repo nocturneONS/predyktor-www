@@ -147,6 +147,11 @@
    "index.html",
    ">PL</button>",
    ">FR</button>"
+  ],
+  [
+   "src/platform-v3.js",
+   "[\"ZD\", ",
+   "[\"VP\", "
   ]
  ],
  "server": {
@@ -508,7 +513,6 @@
   "Porażki": "Défaites",
   "Bramki": "Buts",
   "Bramki zdobyte i stracone": "Buts marqués et encaissés",
-  "Różnica bramek": "Différence de buts",
   "Pkt": "Pts",
   "Procent zwycięstw": "Pourcentage de victoires",
   "Strata": "Écart",
@@ -526,7 +530,6 @@
   "Porażki po dogrywce lub karnych (1 punkt)": "Défaites après prolongation ou tirs au but (1 point)",
   "Gole": "Buts",
   "Gole zdobyte i stracone": "Buts marqués et encaissés",
-  "Różnica goli": "Différence de buts",
   "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce": "10 derniers matchs : victoires, défaites, défaites après prolongation",
   "Zawodnik": "Joueur",
   "Drużyna": "Équipe",
@@ -1104,6 +1107,8 @@
   "Newsy": "Actualités",
   "Zmiana języka ustawia też strefę czasową i format kursów.": "La langue règle aussi le fuseau horaire et le format des cotes.",
   "{n} min temu": "il y a {n} min",
-  "{n} h temu": "il y a {n} h"
+  "{n} h temu": "il y a {n} h",
+  "Zwycięstwa w 60 minutach": "Victoires en 60 minutes",
+  "Zwycięstwa po dogrywce lub karnych (2 punkty)": "Victoires après prolongation ou tirs au but (2 points)"
  }
 }

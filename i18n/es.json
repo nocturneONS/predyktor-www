@@ -149,6 +149,11 @@
    "index.html",
    ">PL</button>",
    ">ES</button>"
+  ],
+  [
+   "src/platform-v3.js",
+   "[\"ZD\", ",
+   "[\"VP\", "
   ]
  ],
  "server": {
@@ -509,7 +514,6 @@
   "Porażki": "Derrotas",
   "Bramki": "Goles",
   "Bramki zdobyte i stracone": "Goles a favor y en contra",
-  "Różnica bramek": "Diferencia de goles",
   "Pkt": "Pts",
   "Procent zwycięstw": "Porcentaje de victorias",
   "Strata": "Dif.",
@@ -527,7 +531,6 @@
   "Porażki po dogrywce lub karnych (1 punkt)": "Derrotas en la prórroga o en los penaltis (1 punto)",
   "Gole": "Goles",
   "Gole zdobyte i stracone": "Goles a favor y en contra",
-  "Różnica goli": "Diferencia de goles",
   "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce": "Últimos 10 partidos: victorias, derrotas, derrotas en la prórroga",
   "Zawodnik": "Jugador",
   "Drużyna": "Equipo",
@@ -1104,6 +1107,8 @@
   "Newsy": "Noticias",
   "Zmiana języka ustawia też strefę czasową i format kursów.": "El idioma también ajusta la zona horaria y el formato de cuotas.",
   "{n} min temu": "hace {n} min",
-  "{n} h temu": "hace {n} h"
+  "{n} h temu": "hace {n} h",
+  "Zwycięstwa w 60 minutach": "Victorias en 60 minutos",
+  "Zwycięstwa po dogrywce lub karnych (2 punkty)": "Victorias en la prórroga o en los penaltis (2 puntos)"
  }
 }

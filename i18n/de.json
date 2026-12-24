@@ -151,6 +151,11 @@
    "index.html",
    ">PL</button>",
    ">DE</button>"
+  ],
+  [
+   "src/platform-v3.js",
+   "[\"ZD\", ",
+   "[\"SV\", "
   ]
  ],
  "server": {
@@ -513,7 +518,6 @@
   "Porażki": "Niederlagen",
   "Bramki": "Tore",
   "Bramki zdobyte i stracone": "Tore und Gegentore",
-  "Różnica bramek": "Tordifferenz",
   "Pkt": "Pkt",
   "Procent zwycięstw": "Siegquote in Prozent",
   "Strata": "Rückst.",
@@ -531,7 +535,6 @@
   "Porażki po dogrywce lub karnych (1 punkt)": "Niederlagen nach Verlängerung oder Penaltyschießen (1 Punkt)",
   "Gole": "Tore",
   "Gole zdobyte i stracone": "Tore und Gegentore",
-  "Różnica goli": "Tordifferenz",
   "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce": "Letzte 10 Spiele: Siege, Niederlagen, Niederlagen nach Verlängerung",
   "Zawodnik": "Spieler",
   "Drużyna": "Team",
@@ -1105,6 +1108,8 @@
   "Newsy": "News",
   "Zmiana języka ustawia też strefę czasową i format kursów.": "Die Sprache legt auch Zeitzone und Quotenformat fest.",
   "{n} min temu": "vor {n} Min.",
-  "{n} h temu": "vor {n} Std."
+  "{n} h temu": "vor {n} Std.",
+  "Zwycięstwa w 60 minutach": "Siege in 60 Minuten",
+  "Zwycięstwa po dogrywce lub karnych (2 punkty)": "Siege nach Verlängerung oder Penaltyschießen (2 Punkte)"
  }
 }

@@ -159,6 +159,11 @@
    "src/platform-v3.js",
    "=> (v % 1 ? v.toFixed(2).replace(\".\", \",\") : String(v)) + \" $\"",
    "=> \"$\" + (v % 1 ? v.toFixed(2) : String(v))"
+  ],
+  [
+   "src/platform-v3.js",
+   "[\"ZD\", ",
+   "[\"OTW\", "
   ]
  ],
  "server": {
@@ -518,7 +523,6 @@
   "Porażki": "Losses",
   "Bramki": "Goals",
   "Bramki zdobyte i stracone": "Goals for and against",
-  "Różnica bramek": "Goal difference",
   "Pkt": "Pts",
   "Procent zwycięstw": "Winning percentage",
   "Strata": "GB",
@@ -536,7 +540,6 @@
   "Porażki po dogrywce lub karnych (1 punkt)": "Losses in overtime or shootout (1 point)",
   "Gole": "Goals",
   "Gole zdobyte i stracone": "Goals for and against",
-  "Różnica goli": "Goal difference",
   "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce": "Last 10 games: wins, losses, overtime losses",
   "Zawodnik": "Player",
   "Drużyna": "Team",
@@ -1109,6 +1112,8 @@
   "Newsy": "News",
   "Zmiana języka ustawia też strefę czasową i format kursów.": "Changing the language also sets the time zone and odds format.",
   "{n} min temu": "{n} min ago",
-  "{n} h temu": "{n} h ago"
+  "{n} h temu": "{n} h ago",
+  "Zwycięstwa w 60 minutach": "Wins in 60 minutes",
+  "Zwycięstwa po dogrywce lub karnych (2 punkty)": "Wins in overtime or shootout (2 points)"
  }
 }
