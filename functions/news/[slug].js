@@ -1,7 +1,7 @@
 // /news/<slug> — strona wpisu renderowana na serwerze (SEO), w powłoce platformy: lewe menu zostaje.
 import { API, SITE, esc, md, coverUrl, plDate } from "../_post.js";
 import { pagePath, pickLang } from "../_lang.js";
-const TEXT = { pl: { news: "Newsy", crumbs: "Okruszki", source: "Źródło: ", feed: "Owltips — newsy", locale: "pl-PL", post: "Wpis" }, en: { news: "News", crumbs: "Breadcrumbs", source: "Source: ", feed: "Owltips — news", locale: "en-GB", post: "Article" } };
+import { TEXT } from "../_text.js";
 const HOME_META = /<!--home-meta-->[\s\S]*?<!--\/home-meta-->\n?/;
 
 export async function onRequestGet({ params, env, request }) {
@@ -43,13 +43,13 @@ export async function onRequestGet({ params, env, request }) {
     img ? '<meta property="og:image" content="' + esc(img) + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="' + esc(post.cover_alt || post.title) + '">' : "",
     '<meta name="twitter:card" content="' + (img ? "summary_large_image" : "summary") + '">',
     published ? '<meta property="article:published_time" content="' + esc(published) + '">' : "",
-    '<link rel="alternate" type="application/rss+xml" title="' + T.feed + '" href="' + SITE + '/news/rss.xml">',
+    '<link rel="alternate" type="application/rss+xml" title="' + "Owltips — " + T.news.toLowerCase() + '" href="' + SITE + '/news/rss.xml">',
     '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>",
     '<script type="application/ld+json">' + JSON.stringify(crumbs).replace(/</g, "\\u003c") + "</script>",
     '<script>window.__OWLTIPS_POST__=' + JSON.stringify(post).replace(/</g, "\\u003c") + ";</script>",
   ].join("\n");
   const article = '<article class="post-article"' + (lang !== "pl" && !post.lang ? ' lang="pl"' : "") + ">"
-    + '<nav class="post-crumbs" aria-label="' + T.crumbs + '"><a href="/">Home</a> › <span>' + T.news + '</span></nav>'
+    + '<nav class="post-crumbs" aria-label="' + T.news + '"><a href="/">' + T.news + '</a></nav>'
     + "<h1>" + esc(post.title) + "</h1>"
     + '<p class="post-meta">' + esc(plDate(published, T.locale)) + (post.match_label ? " · " + esc(post.match_label) : "") + "</p>"
     + (img ? '<img class="post-cover" src="' + esc(img) + '" width="1200" height="630" alt="' + esc(post.cover_alt || "") + '">' : "")

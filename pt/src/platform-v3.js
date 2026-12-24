@@ -1,0 +1,1639 @@
+"use strict";
+// Owltips — platforma v3 (zatwierdzony projekt 19.12.2026): Typy, szczegóły typu, Community,
+// panel użytkownika, jasny motyw domyślnie z przełącznikiem na ciemny.
+// Dane: zalogowani — User API GET /tips (z market_odds), goście — publiczna historia typów.
+// Głosowanie kciukami w górę i w dół (PUT/DELETE /tips/:id/vote, do startu meczu), ranking głosujących (/community/ranking),
+// Users choice (≥ 5 kciuków w górę od top 20). Czat: w planie.
+{
+  const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
+  const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : p) + ".webp";
+  // Poziome logo (assets/bookmakers-detail) do tabeli porównania kursów.
+  const LOGO_WIDE = (p) => "/assets/bookmakers-detail/" + (p === "efortuna" ? "fortuna" : p) + "-detail.webp";
+  const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna" };
+  const DISC = [
+    { id: "all", name: "Todos" }, { id: "tennis", name: "Ténis" }, { id: "football", name: "Futebol" },
+    { id: "basketball", name: "Basquetebol" }, { id: "hockey", name: "Hóquei" }, { id: "cs2", name: "CS2" },
+  ];
+  // Kody olimpijskie (tennis_players.country_code) → ISO 3166-1 alfa-2 dla flag-icons. RUS/BLR: flaga neutralna.
+  const IOC = { CIV:"ci",JOR:"jo",LBN:"lb",JAM:"jm",MLT:"mt",AND:"ad",LIE:"li",BDI:"bi",KEN:"ke",NMI:"mp",USA:"us",FRA:"fr",ITA:"it",GER:"de",ESP:"es",ARG:"ar",AUS:"au",JPN:"jp",GBR:"gb",BRA:"br",CAN:"ca",CHN:"cn",CZE:"cz",POL:"pl",NED:"nl",BEL:"be",SUI:"ch",AUT:"at",SRB:"rs",CRO:"hr",SLO:"si",SVK:"sk",HUN:"hu",ROU:"ro",BUL:"bg",GRE:"gr",POR:"pt",SWE:"se",NOR:"no",DEN:"dk",FIN:"fi",UKR:"ua",KAZ:"kz",GEO:"ge",ARM:"am",TUR:"tr",ISR:"il",IND:"in",KOR:"kr",TPE:"tw",HKG:"hk",THA:"th",INA:"id",PHI:"ph",MAS:"my",SIN:"sg",VIE:"vn",CHI:"cl",COL:"co",PER:"pe",URU:"uy",PAR:"py",BOL:"bo",ECU:"ec",VEN:"ve",MEX:"mx",DOM:"do",PUR:"pr",RSA:"za",EGY:"eg",TUN:"tn",MAR:"ma",NZL:"nz",IRL:"ie",LAT:"lv",LTU:"lt",EST:"ee",BIH:"ba",MNE:"me",MKD:"mk",ALB:"al",CYP:"cy",MDA:"md",LUX:"lu",MON:"mc",UZB:"uz",QAT:"qa",KSA:"sa",UAE:"ae",JAM:"jm",BAR:"bb",ZIM:"zw",NGR:"ng" };
+  const NEUTRAL = new Set(["RUS", "BLR"]);
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const PREF_KEY = "owltips-ui-preferences";
+  // Strefa: "auto" = strefa urządzenia; pozostałe to nazwy IANA. zone() zwraca nazwę do formatowania dat.
+  const validZone = (z) => { if (z === "auto") return true; if (typeof z !== "string" || !z) return false; try { new Intl.DateTimeFormat("pt-PT", { timeZone: z }); return true; } catch { return false; } };
+  const deviceZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Warsaw"; } catch { return "Europe/Warsaw"; } };
+  const zone = () => preferences.timeZone === "auto" ? deviceZone() : preferences.timeZone;
+  // Język strony = język zbudowanego pliku (tools/build-i18n.mjs). Wybór: ciasteczko czytane przez functions/_middleware.js i ustawienia konta.
+  const PAGE_LANG = document.documentElement.lang || "pl", langQuery = (path) => PAGE_LANG === "pl" ? path : path + (path.includes("?") ? "&" : "?") + "lang=" + PAGE_LANG;
+  const srv = (s) => typeof s === "string" && window.OwlServerText ? window.OwlServerText(s) : s;
+  const langCookie = () => /(?:^|; )owltips-lang=([a-z]{2})(?:;|$)/.exec(document.cookie)?.[1] || null;
+  // Język ustawia strefę i format kursów (decyzja 24.12.2026). Po angielsku mówi wiele krajów, więc strefa jest z urządzenia, a format z regionu przeglądarki.
+  // Ceny Premium są dla wszystkich takie same, w dolarach (decyzja 24.12.2026, 23:15).
+  const regionFor = (code) => {
+    if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", fr: "Europe/Paris", it: "Europe/Rome", pt: "Europe/Lisbon" }[code] || "auto", odds: "dec" };
+    const tag = (navigator.languages || [navigator.language || ""]).find((l) => /^en-/i.test(l)) || "", cc = tag.slice(3, 5).toUpperCase();
+    return { zone: "auto", odds: cc === "US" ? "american" : cc === "GB" ? "frac" : "dec" };
+  };
+  function setLang(code, save = true) {
+    document.cookie = "owltips-lang=" + code + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
+    const go = () => { if (code !== PAGE_LANG) location.reload(); };
+    if (!save || code === PAGE_LANG) return go();
+    const reg = regionFor(code); preferences.oddsFormat = reg.odds; preferences.timeZone = reg.zone;
+    Promise.race([savePreferences({ locale: code, odds_format: reg.odds, timezone: reg.zone }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
+  }
+  const preferences = (() => {
+    const defaults = { language: PAGE_LANG, oddsFormat: regionFor(PAGE_LANG).odds, timeZone: regionFor(PAGE_LANG).zone };
+    try {
+      const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+      return {
+        language: PAGE_LANG,
+        oddsFormat: ["dec", "frac", "american"].includes(saved.oddsFormat) ? saved.oddsFormat : defaults.oddsFormat,
+        timeZone: validZone(saved.timeZone) ? saved.timeZone : defaults.timeZone,
+      };
+    } catch { return defaults; }
+  })();
+  // 22.12.2026: preferencje zapisywane na koncie (PATCH /settings); localStorage tylko jako pamięć podręczna i dla gości.
+  const savePreferences = (patch) => {
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(preferences)); } catch {}
+    if (patch && window.PredyktorAuth) return window.PredyktorAuth.getSession?.().then((s) => s && fetch(USER_API + "/settings", { method: "PATCH", cache: "no-store",
+      headers: { accept: "application/json", "content-type": "application/json", authorization: "Bearer " + s.access_token }, body: JSON.stringify(patch) })).catch(() => {});
+  };
+  const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pt-PT", { timeZone: zone(), weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
+  const fmtFull = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pt-PT", { timeZone: zone(), weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
+  // Ułamki, jakich używają bukmacherzy; najbliższy, gdy różni się najwyżej o 0,5% kursu. Inaczej najprostszy ułamek o tej dokładności.
+  const FRACTIONS = "1/100 1/50 1/33 1/25 1/20 1/16 1/14 1/12 1/11 1/10 1/9 1/8 2/15 1/7 2/13 1/6 2/11 1/5 2/9 1/4 2/7 3/10 1/3 4/11 2/5 4/9 1/2 8/15 4/7 8/13 4/6 8/11 10/13 4/5 5/6 17/20 9/10 10/11 1/1 21/20 11/10 6/5 5/4 11/8 7/5 6/4 8/5 13/8 7/4 9/5 15/8 2/1 21/10 11/5 9/4 12/5 5/2 13/5 11/4 14/5 3/1 10/3 7/2 4/1 9/2 5/1 11/2 6/1 13/2 7/1 15/2 8/1 17/2 9/1 10/1 11/1 12/1 14/1 16/1 18/1 20/1 22/1 25/1 28/1 33/1 40/1 50/1 66/1 80/1 100/1"
+    .split(" ").map((f) => { const [a, b] = f.split("/").map(Number); return [f, a / b]; });
+  const fractionalOdds = (n) => {
+    const target = n - 1, limit = n * 0.005, near = FRACTIONS.reduce((p, q) => Math.abs(q[1] - target) < Math.abs(p[1] - target) ? q : p);
+    if (Math.abs(near[1] - target) <= limit) return near[0];
+    for (let d = 1; d <= 100; d++) { const a = Math.max(1, Math.round(target * d)); if (Math.abs(target - a / d) <= limit) return a + "/" + d; }
+    return Math.round(target * 100) + "/100";
+  };
+  const odd = (v) => {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n <= 1) return "—";
+    if (preferences.oddsFormat === "frac") return fractionalOdds(n);
+    if (preferences.oddsFormat === "american") return n >= 2 ? "+" + Math.round((n - 1) * 100) : "−" + Math.round(100 / (n - 1));
+    return n.toFixed(2);
+  };
+  // Linia rynku: baza zwraca np. "22.5000" — pokazujemy "22,5" (bez zer na końcu, przecinek dziesiętny).
+  const fmtLine = (v) => { if (v == null || v === "") return ""; const n = Number(v); return Number.isFinite(n) ? String(n).replace(".", ",") : String(v); };
+  const last = (name) => String(name || "").trim().split(/\s+/).pop();
+  const flag = (code, label) => {
+    const c = String(code || "").toUpperCase();
+    const iso = IOC[c] || (c.length === 2 ? c.toLowerCase() : "");
+    if (!iso || NEUTRAL.has(c)) return '<span class="fi fi-neutral" role="img" aria-label="' + esc(label || (NEUTRAL.has(c) ? "Bandeira neutra" : "País desconhecido")) + '"></span>';
+    return '<span class="fi fi-' + esc(iso) + ' fis" role="img" aria-label="' + esc(label || c) + '"></span>';
+  };
+  // Kraj turnieju z kalendarza (nazwy angielskie) → kod ISO flagi.
+  const COUNTRY = { "argentina":"ar","australia":"au","austria":"at","belgium":"be","bolivia":"bo","brazil":"br","bulgaria":"bg","canada":"ca","chile":"cl","china":"cn","colombia":"co","croatia":"hr","czechia":"cz","czech republic":"cz","denmark":"dk","ecuador":"ec","egypt":"eg","finland":"fi","france":"fr","germany":"de","great britain":"gb","greece":"gr","hong kong":"hk","hungary":"hu","india":"in","indonesia":"id","ireland":"ie","israel":"il","italy":"it","japan":"jp","kazakhstan":"kz","mexico":"mx","monaco":"mc","morocco":"ma","netherlands":"nl","new caledonia":"nc","new zealand":"nz","norway":"no","paraguay":"py","peru":"pe","philippines":"ph","poland":"pl","portugal":"pt","qatar":"qa","romania":"ro","saudi arabia":"sa","serbia":"rs","singapore":"sg","slovakia":"sk","slovenia":"si","south africa":"za","south korea":"kr","korea":"kr","spain":"es","sweden":"se","switzerland":"ch","taiwan":"tw","chinese taipei":"tw","thailand":"th","tunisia":"tn","turkey":"tr","türkiye":"tr","ukraine":"ua","united arab emirates":"ae","united kingdom":"gb","united states":"us","usa":"us","uruguay":"uy","uzbekistan":"uz","vietnam":"vn" };
+  const countryFlag = (name) => { const iso = COUNTRY[String(name || "").trim().toLowerCase()]; return iso ? '<span class="fi fi-' + iso + ' fis" role="img" aria-label="' + esc(name) + '"></span>' : ""; };
+  // „WTA_125” → „WTA 125”; Wielki Szlem i finały po nazwie turnieju, reszta po mieście („La Paz 2” → „La Paz”).
+  function tourLabel(tn, fallback) {
+    if (!tn || (!tn.category && !tn.city)) return fallback || "Ténis";
+    const cat = String(tn.category || "").replace(/_/g, " ").replace(/^GRAND SLAM$/i, "Grand Slam").replace(/^WTA FINALS$/i, "WTA Finals").trim();
+    const city = String(tn.city || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+\d+$/, "").replace(/,.*$/, "").trim();
+    const proper = (x) => String(x || "").toLowerCase().replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
+    const named = /grand slam|finals|cup/i.test(cat) ? proper(tn.tournament_name) : city;
+    if (/cup$/i.test(cat) && named.toLowerCase().includes(cat.toLowerCase())) return named;
+    return [cat, named].filter(Boolean).join(" ");
+  }
+  // Kciuki w górę i w dół (24.12.2026, zamiast sów): jeden wybór na typ, zmiana do startu meczu; klik = taniec (CSS, .dance).
+  const THUMB = (down) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g' + (down ? ' transform="rotate(180 12 12)"' : "") + '><path class="palm" d="M15 5.880 14 10h5.830a2 2 0 0 1 1.920 2.560l-2.330 8A2 2 0 0 1 17.500 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.760a2 2 0 0 0 1.790-1.110L12 2a3.130 3.130 0 0 1 3 3.880z"/><path d="M7 10v12"/></g></svg>'
+  const TENNIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c3.5 3 3.5 10 0 13M18.5 5.5c-3.5 3-3.5 10 0 13"/></svg>';
+  const ARROW = { up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>', flat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>' };
+  const WHALE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dbeafe"/><path d="M9 26c0-5 5-9 12-9 8 0 12 4 14 9l4-4v10l-4-3c-2 5-7 8-14 8-7 0-12-5-12-11z" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round"/><circle cx="17" cy="24" r="1.6" fill="#2563eb"/><path d="M21 17c0-3 1-5 3-6M24 17c1-2 3-3 5-3" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const DROP_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fee2e2"/><path d="M24 12v22M15 26l9 9 9-9" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const state = { q: "", vip: false, disc: "all", tips: [], session: null, profile: null, loading: false, loaded: false, ranking: null, rankingFor: null };
+  const USERS_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dcfce7"/><circle cx="19" cy="19" r="5" fill="none" stroke="#16a34a" stroke-width="3"/><path d="M10 35c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><path d="M30 22l3 3 6-7" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  // ---------- motyw ----------
+  const root = document.documentElement;
+  function applyTheme(dark) {
+    root.dataset.theme = dark ? "dark" : "light";
+    $("#theme")?.setAttribute("aria-checked", String(dark));
+    const t = $("#theme"); if (t) t.title = dark ? "Ativar tema claro" : "Ativar tema escuro";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b0e12" : "#f4f5f7");
+  }
+  applyTheme(root.dataset.theme === "dark");
+  document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); }));
+
+  // Język w menu: skrót (PL, EN…) w kole; lista z flagami i pełnymi nazwami rozwija się do góry.
+  // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
+  const LANGS = [["de", "DE", "de", "Deutsch", true], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español", true], ["fr", "FR", "fr", "Français", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
+    ["pt", "PT", "pt", "Português", true]];
+  // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
+  const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
+  (() => {
+    const box = $("#lang"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!box || !btn || !menu) return;
+    const now = siteLang();
+    btn.textContent = now[1]; btn.setAttribute("aria-label", "Idioma: " + now[3]);
+    menu.innerHTML = LANGS.map(([code, , fl, name, ready]) => '<button type="button" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '"' + (ready ? "" : " disabled") + '><span class="fi fi-' + fl + '" aria-hidden="true"></span><span>' + name + '</span>' + (ready ? "" : "<small lang=\"pl\">em breve</small>") + '</button>').join("");
+    const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
+    btn.addEventListener("click", () => open(menu.hidden));
+    menu.addEventListener("click", (e) => { const b = e.target.closest("[data-lang]"); if (b) { open(false); btn.focus(); setLang(b.dataset.lang); } });
+    document.addEventListener("click", (e) => { if (!box.contains(e.target)) open(false); });
+    box.addEventListener("focusout", (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget)) open(false); });
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { e.stopPropagation(); open(false); btn.focus(); } });
+  })();
+
+  // ---------- dane ----------
+  const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
+  async function request(path, opts = {}) {
+    // Zawsze aktualny token (Supabase odświeża go w tle, bez przeładowania widoku).
+    if (state.session) { try { const fresh = await window.PredyktorAuth?.getSession?.(); if (fresh?.access_token) state.session = fresh; } catch {} }
+    const headers = { accept: "application/json", ...(state.session ? { authorization: "Bearer " + state.session.access_token } : {}) };
+    if (opts.body !== undefined) headers["content-type"] = "application/json";
+    const r = await fetch(USER_API + path, { cache: "no-store", method: opts.method || "GET", headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const err = Error(d?.error?.message || d?.message || "Não foi possível carregar os dados."); err.code = typeof d?.error === "string" ? d.error : d?.error?.code; err.status = r.status; throw err; }
+    return d;
+  }
+  // Typy spoza tenisa: nazwę typu układa serwer przy publikacji.
+  const SPORT_DISC = { tennis: "tennis", football: "football", nba: "basketball", nhl: "hockey", cs2: "cs2" };
+  const AIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>';
+  const discTag = (d) => ({ tennis: TENNIS, football: BALL, basketball: BASKET, hockey: HOCKEY, cs2: AIM }[d] || "") + esc(DISC.find((x) => x.id === d)?.name || "");
+  // Na kafelkach zamiast ikony dyscypliny stoi flaga i nazwa ligi (24.12.2026); w tenisie kraj i nazwa turnieju, bez znanego kraju globus.
+  const LEAGUES = { E0: ["Premier League", "gb-eng"], E1: ["Championship", "gb-eng"], SC0: ["Scottish Premiership", "gb-sct"], D1: ["Bundesliga", "de"], I1: ["Serie A", "it"], SP1: ["LaLiga", "es"], F1: ["Ligue 1", "fr"], N1: ["Eredivisie", "nl"], B1: ["Jupiler Pro League", "be"], P1: ["Liga Portugal", "pt"],
+    T1: ["Süper Lig", "tr"], G1: ["Super League", "gr"], POL: ["Ekstraklasa", "pl"], "La Liga": ["LaLiga", "es"], "Super League (Grecja)": ["Super League", "gr"], NBA: ["NBA", "us"], NHL: ["NHL", "us"] };
+  Object.values(LEAGUES).forEach((l) => { LEAGUES[l[0]] ??= l; });
+  const leagueTag = (name, iso) => '<span class="fi fi-' + (iso || "neutral") + '" aria-hidden="true"></span><span class="lg-name" title="' + esc(name) + '">' + esc(name) + '</span>';
+  function leagueOf(sport, league, tournament, fallback) {
+    if (sport === "nba" || sport === "nhl") return leagueTag(...LEAGUES[sport.toUpperCase()]);
+    if (sport === "tennis") return leagueTag(tourLabel(tournament, fallback || "Ténis"), COUNTRY[String(tournament?.country || "").trim().toLowerCase()]);
+    const known = LEAGUES[String(league || "").trim()]; return known ? leagueTag(...known) : leagueTag(srv(league) || (sport === "cs2" ? "CS2" : "Futebol"));
+  }
+  const tipLeague = (t) => leagueOf(t.raw.sport || "tennis", t.raw.tournament_name, t.raw.tournament, t.tour);
+  function title(t) {
+    if (t.sport && t.sport !== "tennis") return srv(t.selection_label || t.publication_snapshot?.selection_label) || "Prognóstico";
+    const m = String(t.market_key || t.market || "").toUpperCase(), sel = String(t.selection_key || "").toLowerCase();
+    const line = fmtLine(t.line_value);
+    if (/WINNER/.test(m) || m === "") {
+      if (sel === "player_a") return last(t.player_a) + " vence";
+      if (sel === "player_b") return last(t.player_b) + " vence";
+    }
+    if (/TOTAL_GAMES/.test(m) && line) return (sel === "over" ? "Mais de " : "Menos de ") + line + " jogos";
+    if (/TOTAL_SETS/.test(m) && line) return (sel === "over" ? "Mais de " : "Menos de ") + line + " sets";
+    return srv(t.selection_label || t.publication_snapshot?.selection_label || t.selection_key) || "Prognóstico";
+  }
+  // 23.12.2026: typ znika z listy i z „Popularnych”, gdy mecz się zaczyna (historia rozliczeń zostaje w Społeczności).
+  const notStarted = (t) => { const ms = Date.parse(t.start); return !Number.isFinite(ms) || ms > Date.now(); };
+  function normalize(t) {
+    const snap = t.publication_snapshot && typeof t.publication_snapshot === "object" ? t.publication_snapshot : {};
+    const mo = t.market_odds || null;
+    const pub = Number(t.publication_odds ?? snap.publication_odds);
+    return {
+      id: String(t.id), raw: t, snap, mo, discipline: SPORT_DISC[t.sport] || "tennis",
+      title: title(t), a: t.player_a || "Jogador A", b: t.player_b || "Jogador B",
+      ca: t.player_a_country || snap.player_a_country || null, cb: t.player_b_country || snap.player_b_country || null,
+      tour: tourLabel(t.tournament, t.tournament_name || t.competition_label || "Ténis"),
+      // Nawierzchnia z kalendarza turniejów (np. „Hard Indoor”), inaczej z danych meczu.
+      surf: (() => { const sf = t.tournament?.surface || t.surface || ""; return sf ? sf + (t.tournament?.indoor ? " Indoor" : "") : ""; })(), start: t.scheduled_at || snap.event_start || t.published_at,
+      best: mo?.best ? { odds: mo.best.odds, provider: mo.best.provider } : (Number.isFinite(pub) && pub > 1 ? { odds: pub, provider: t.odds_source || t.odds_provider || null } : null),
+      up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: t.my_vote === "up" || t.my_vote === "down" ? t.my_vote : null,
+      open: typeof t.voting_open === "boolean" ? t.voting_open : Date.parse(t.scheduled_at || "") > Date.now(),
+      uc: t.users_choice || null, access_tier: t.access_tier,
+      result: t.result || snap.settlement?.result || null, status: t.status,
+    };
+  }
+  async function load() {
+    // 22.12.2026 (01:23): typy tylko po zalogowaniu; gość widzi newsy i Dropping odds.
+    if (!state.session) { state.tips = []; state.loaded = true; render(); route(); return; }
+    if (state.loading) return; state.loading = true;
+    status(""); render();
+    try {
+      const d = await request(langQuery("/tips?limit=100"));
+      state.tips = (d.tips || []).map(normalize);
+      status(state.tips.length ? "" : "");
+    } catch (e) { state.tips = []; status(e.message, true); }
+    finally { state.loading = false; state.loaded = true; render(); appear($("#grid")); route(); window.dispatchEvent(new Event("owltips:tips")); }
+  }
+
+  // ---------- lista ----------
+  function bestHtml(t) {
+    if (!t.best) return "<div class=\"best\"><small style=\"text-align:left\">odd<br>indisponível</small></div>";
+    const p = t.best.provider ? String(t.best.provider).toLowerCase() : "";
+    return "<div class=\"best\" title=\"Melhor odd das casas de apostas\">" + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';
+  }
+  function voteButtons(t) {
+    const why = !t.open ? "Votação encerrada, o jogo começou" : !state.session ? "Inicie sessão para votar" : "";
+    return ["up", "down"].map((d) => { const on = t.my === d, name = d === "up" ? "Polegar para cima" : "Polegar para baixo", label = on ? "Anular: " + name : name;
+      return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' title="' + esc(why || label) + '" aria-label="' + esc(label + ", total: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
+  }
+  const RESULT = { won: "Certo", lost: "Errado", void: "Reembolso" };
+  function card(t) {
+    const res = RESULT[String(t.result || "").toLowerCase()];
+    return '<article class="card" tabindex="0" data-id="' + esc(t.id) + '">'
+      + '<div class="card-top"><span class="disc">' + tipLeague(t) + (t.surf ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(t.surf) + '</span>' : '') + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
+      + '<h2 class="title">' + esc(t.title) + '</h2>'
+      + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div>'
+      + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
+  }
+  // Wyszukiwanie (22.12.2026): każde wpisane słowo musi wystąpić w nazwach graczy, tytule typu albo turnieju
+  // (kategoria, nazwa, miasto, kraj, nawierzchnia) — np. „wta limoges”, „limo”, „ekaterina”. Bez polskich znaków i wielkości liter.
+  function matchesQuery(t, q) {
+    const tn = t.raw?.tournament || {};
+    const hay = norm([t.title, t.a, t.b, t.tour, t.surf, t.raw?.tournament_name, t.raw?.competition_label,
+      tn.tournament_name, tn.city, tn.country, tn.tour, String(tn.category || "").replace(/_/g, " ")].filter(Boolean).join(" "));
+    return q.split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+  }
+  function render() {
+    const grid = $("#grid"); if (!grid) return;
+    const q = norm(state.q.trim());
+    const rows = state.tips.filter((t) => notStarted(t) && (state.disc === "all" || t.discipline === state.disc)
+      && (!state.vip || t.access_tier === "premium")
+      && (!q || matchesQuery(t, q)));
+    const soon = DISC.find((d) => d.id === state.disc)?.soon;
+    if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { grid.innerHTML = loadingBox(SKEL.cards(6), "A carregar prognósticos…"); return; }
+    grid.innerHTML = rows.length ? rows.map(card).join("")
+      : '<div class="empty">' + (state.loading ? "A carregar…" : soon ? "Este desporto chega em breve."
+        : state.vip ? "De momento não há prognósticos Premium."
+        : !state.session ? "<b>Os prognósticos estão disponíveis após iniciar sessão.</b><br>Crie uma conta grátis ou inicie sessão para ver os prognósticos atuais.<div class=\"empty-actions\"><button type=\"button\" class=\"pill\" data-auth=\"login\">Iniciar sessão</button><button type=\"button\" class=\"pill\" aria-pressed=\"true\" data-auth=\"signup\">Criar conta</button></div>"
+        : q ? "Nenhum prognóstico corresponde à pesquisa." : "Não há prognósticos publicados. Os novos aparecerão aqui.") + '</div>';
+    const h = $("#heading"); if (h) h.textContent = state.vip ? "Prognósticos Premium" : "Prognósticos";
+  }
+  $("#disciplines").innerHTML = DISC.map((d) => '<button class="pill' + (d.soon ? " soon" : "") + '" type="button" data-disc="' + d.id + '" aria-pressed="' + (d.id === "all") + '">' + (d.id === "tennis" ? TENNIS : "") + esc(d.name) + "</button>").join("");
+  $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
+  ["input", "search", "keyup", "compositionend"].forEach((ev) => $("#q")?.addEventListener(ev, (e) => { if (state.q === e.target.value) return; state.q = e.target.value; render(); }));
+  $("#tips-vip")?.addEventListener("click", (e) => { state.vip = !state.vip; e.currentTarget.setAttribute("aria-pressed", String(state.vip)); render(); });
+  // Filtr Premium widzą Premium, moderatorzy i admin (24.12.2026).
+  function vipFilter() { const b = $("#tips-vip"); if (!b) return; b.hidden = !(isVip() || !!state.profile?.chat_mod); if (b.hidden && state.vip) { state.vip = false; b.setAttribute("aria-pressed", "false"); render(); } }
+  $("#disciplines")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-disc]"); if (!b) return;
+    state.disc = b.dataset.disc;
+    document.querySelectorAll("[data-disc]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
+  $("#grid")?.addEventListener("click", (e) => { if (e.target.closest(".vote")) return; const c = e.target.closest(".card"); if (c) location.hash = "typ-" + c.dataset.id; });
+  $("#grid")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("card")) location.hash = "typ-" + e.target.dataset.id; });
+
+  // ---------- szczegóły ----------
+  let detail = null, chartBook = null, chartObserver = null;
+  const COLORS = ["#16a34a", "#2563eb"];
+  const pct = (v) => Math.round(v * 100) + "%";
+  function modelProbs(t) {
+    // Najpierw prawdopodobieństwa zamrożone w publikacji typu, inaczej bieżąca predykcja modelu dla meczu (User API).
+    const mp = (t.snap.model_probabilities && (t.snap.model_probabilities.a != null || t.snap.model_probabilities.b != null)) ? t.snap.model_probabilities : (t.raw.model_prediction || {});
+    let a = Number(mp.a), b = Number(mp.b);
+    if (!Number.isFinite(a) && !Number.isFinite(b)) return null;
+    if (a > 1 || b > 1) { a /= 100; b /= 100; }
+    if (!Number.isFinite(b)) b = 1 - a; if (!Number.isFinite(a)) a = 1 - b;
+    return { a, b };
+  }
+  // H2H i statystyki: bez flag; nazwiska dłuższe niż 10 znaków skracane na końcu do „...”.
+  // Nazwa zawodnika z inicjałem imienia: „E.Alexandrova”, „J.Garland”.
+  const initName = (v) => { const w = String(v || "").trim().split(/\s+/).filter(Boolean); return w.length < 2 ? w.join("") : Array.from(w[0])[0].toUpperCase() + "." + w.slice(1).join(" "); };
+  const h2hFlag = (c, name) => { const f = flag(c, name); return f.includes("fi-neutral") ? "<span class=\"fi fi-world\" role=\"img\" aria-label=\"País desconhecido\"></span>" : f; };
+  const short10 = (v) => { const a = Array.from(String(v || "")); return a.length > 10 ? a.slice(0, 10).join("") + "…" : a.join(""); };
+  // fav: faworyt wg Predykcji modelu ("a"/"b") — jego paski są pomarańczowe, rywala niebieskie (21.12.2026).
+  const FLAME = '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22.5c-4.3 0-7.5-3-7.5-7.3 0-2.9 1.5-5.2 3.3-7.1.3 1.5 1.1 2.7 2.3 3.4-.3-3.6 1.2-7.1 4.3-10 .4 3.1 1.9 5.3 3.4 7.2 1.2 1.5 1.8 3 1.8 4.9 0 5-3.4 8.9-7.6 8.9zm.2-2.6c1.8 0 3.1-1.4 3.1-3.3 0-1.4-.7-2.4-1.6-3.4-.1 1-.6 1.8-1.4 2.1.2-1.6-.3-3.1-1.2-4.3-1.3 1.4-2.1 3-2.1 4.9 0 2.3 1.4 4 3.2 4z"/></svg>';
+  const surfChoice = new Map(); // wybrana nawierzchnia per typ — przetrwa ponowne rysowanie (np. powrót na kartę)
+  function h2hHtml(t, fav = "a") {
+    const st = t.snap.statistics && typeof t.snap.statistics === "object" ? t.snap.statistics : null;
+    const h = st?.head_to_head || t.snap.h2h || t.snap.head_to_head || st?.h2h || null;
+    if (!h && !st) return "<div class=\"placeholder\">Sem H2H nem estatísticas para este jogo." + (t.raw.statistics_available === false ? "" : "") + '</div>';
+    let out = "", head = null, listHtml = "";
+    const pa = st?.players?.a, pb = st?.players?.b;
+    const rank = (p) => p?.ranking?.rank != null ? "#" + p.ranking.rank : "—";
+    // Forma: same kolorowe kwadraciki (zielony = wygrana, czerwony = porażka), do 10 ostatnich meczów; szczegóły w dymku.
+    const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 10) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" role="img" aria-label="' + (m.result === "W" ? "Vitória" : "Derrota") + '" title="' + esc([m.date ? fmtDay(m.date) : "", m.opponent, m.score].filter(Boolean).join("\n")) + '"></i>').join("") + '</span>';
+    if (h && typeof h === "object") {
+      const wa = h.player_a_wins ?? h.a_wins ?? h.wins_a, wb = h.player_b_wins ?? h.b_wins ?? h.wins_b;
+      if (wa != null && wb != null) {
+        head = { wa, wb };
+        const ms = Array.isArray(h.matches) ? h.matches.slice(0, 5) : [];
+        if (ms.length) listHtml += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b title="' + esc(m.winner || "") + '">' + esc(m.winner || "") + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
+      } else out += "<p class=\"h2h-note\">Sem dados H2H: o jogador ainda não está ligado ao nosso arquivo.</p>";
+    }
+    if (pa || pb) {
+      const pct = (v) => v == null ? null : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + "%";
+      const num = (v) => v == null ? null : String(v);
+      // Kolejność (21.12.2026): ranking, forma, gemy serwisowe % (archiwum / 5 ost.), gemy returnowe % (archiwum / 5 ost.), minuty 5 ost.
+      const sa = pa?.stats || {}, sb = pb?.stats || {};
+      const p1 = (v) => v == null ? "—" : String(Math.round(Number(v) * 10) / 10).replace(".", ",") + "%";
+      const mins = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
+      // Kolejność (21.12.2026, 23:00): ranking, forma, minuty (ostatnie 5 meczów), % wygranych gemów serwisowych
+      // i returnowych — każdy z dwoma paskami: od 2020 i ostatnie 5 meczów. Pomarańczowy = wyższa wartość.
+      // Układ (21.12.2026, 23:55): nagłówek zawodników (flaga, nazwa, ranking, forma) → gemy (przełącznik nawierzchni) → minuty na końcu.
+      const rows = [
+        // 22.12.2026 (08:38): minuty na korcie przeniesione pod formę (wiersz w nagłówku H2H).
+      ];
+      const duel = (label, x, y, hot, ox, oy) => {
+        const nx = x == null ? null : Number(x), ny = y == null ? null : Number(y);
+        const w = (v) => v == null ? 0 : Math.max(0, Math.min(100, v));
+        const cA = fav === "a" ? "fav" : "dog", cB = fav === "b" ? "fav" : "dog";
+        // „On fire”: wartość z ostatnich 5 meczów wyższa niż od 2020 — liczba w kolorze zawodnika i płomień.
+        // Płomień zawsze między liczbą a paskiem: lewa strona „76,5% 🔥 |pasek|”, prawa „|pasek| 🔥 69,8%”.
+        // Liczba ma kolor swojego paska: biała (wyższa), ciemniejsza (niższa) albo kolor zawodnika przy „on fire”.
+        const val = (txt, isHot, cls, left, t) => '<span class="duel-v ' + (isHot ? "hot " + cls : "t-" + t) + '">' + esc(txt) + '</span>';
+        // Domyślnie neutralnie: wyższa wartość jaśniejsza, niższa ciemniejsza; kolor zawodnika tylko „on fire”.
+        const tone = (me, other) => me == null ? "lo" : (other == null || me >= other ? "hi" : "lo");
+        const bar = (isHot, cls, me, other) => isHot ? cls : tone(me, other);
+        // Ton liczony względem drugiej wartości tego samego zawodnika (od 2020 vs ostatnie 5).
+        const cx = ox == null ? null : Number(ox), cy = oy == null ? null : Number(oy);
+        return '<div class="duel-row">' + val(p1(x), hot?.a, cA, true, tone(nx, cx)) + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + bar(hot?.a, cA, nx, cx) + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + bar(hot?.b, cB, ny, cy) + '" style="width:' + w(ny) + '%"></i></span></span>' + val(p1(y), hot?.b, cB, false, tone(ny, cy)) + '<small class="duel-l">' + esc(label) + '</small></div>';
+      };
+      const better = (s5, sAll) => s5 != null && sAll != null && Number(s5) > Number(sAll);
+      const block = (title, keyAll, key5, A = sa, B = sb) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("desde 2020", A[keyAll], B[keyAll], null, A[key5], B[key5]) + duel("Últimos 5 jogos", A[key5], B[key5], { a: better(A[key5], A[keyAll]), b: better(B[key5], B[keyAll]) }, A[keyAll], B[keyAll]) + '</div>';
+      const gems = (A, B) => block("% de jogos de serviço ganhos", "service_games_won_pct_lifetime", "service_games_won_pct_last5", A, B)
+        + block("% de jogos de resposta ganhos", "return_games_won_pct_lifetime", "return_games_won_pct_last5", A, B);
+      // Przełącznik nawierzchni (21.12.2026): Wszystkie / Hard / Clay / Grass; domyślnie nawierzchnia tego meczu.
+      const SURF = [["all", "Todos"], ["Hard", "Hard"], ["Clay", "Clay"], ["Grass", "Grass"]];
+      const hasSurf = !!(sa.by_surface || sb.by_surface);
+      const matchSurf = String(t.raw?.tournament?.surface || t.raw?.surface || "").trim();
+      const pick = surfChoice.get(t.id) || (hasSurf && SURF.some(([k]) => k !== "all" && k.toLowerCase() === matchSurf.toLowerCase()) ? SURF.find(([k]) => k.toLowerCase() === matchSurf.toLowerCase())[0] : "all");
+      const variant = (k) => k === "all" ? [sa, sb] : [sa.by_surface?.[k] || {}, sb.by_surface?.[k] || {}];
+      const surfHtml = !hasSurf ? gems(sa, sb)
+        // 22.12.2026: cztery przyciski w jednym wierszu zamiast dropdownu.
+        : '<div class="surf-head" data-tip-id="' + esc(t.id) + "\"><div class=\"surf-seg\" role=\"tablist\" aria-label=\"Piso\">"
+          + SURF.map(([k, l]) => '<button type="button" role="tab" data-surf="' + k + '" aria-selected="' + (k === pick) + '">' + esc(l) + '</button>').join("") + '</div></div>'
+          + SURF.map(([k]) => '<div class="surf-pane" data-surf="' + k + '"' + (k === pick ? "" : " hidden") + '>' + gems(...variant(k)) + '</div>').join("");
+      out += surfHtml + '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>';
+    }
+    // 22.12.2026 (08:31): bez dymka na graczu; imię mniejsze od nazwiska; separator; „Forma” między kwadratami.
+    const nameHtml = (name) => { const parts = String(name || "").trim().split(/\s+/); return parts.length > 1 ? '<small class="h2h-first">' + esc(parts[0]) + '</small><span class="h2h-last">' + esc(parts.slice(1).join(" ")) + '</span>' : '<span class="h2h-last">' + esc(name) + '</span>'; };
+    const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb;
+      return '<div class="h2h-col"><span class="p-ava">' + h2hFlag(c, name) + '</span><b class="h2h-name">' + nameHtml(name) + '</b></div>'; };
+    const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "–") + '</strong>' + col("b") + '</div>'
+      + (pa || pb ? '<div class="h2h-formrow"><div class="h2h-fcol">' + (pa ? form(pa) : "") + '</div><span class="h2h-flabel">Forma</span><div class="h2h-fcol">' + (pb ? form(pb) : "") + '</div></div>' : "")
+      + (pa?.stats?.minutes_last5 != null || pb?.stats?.minutes_last5 != null ? (() => { const m = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
+          return '<div class="h2h-minrow"><b>' + esc(m(pa?.stats?.minutes_last5)) + "</b><span class=\"h2h-flabel\">Minutos em campo<small>Últimos 5 jogos</small></span><b>" + esc(m(pb?.stats?.minutes_last5)) + '</b></div>'; })() : "");
+    return header + listHtml + out;
+  }
+  function fmtDay(v) { const d = new Date(String(v || "") + (String(v || "").length === 10 ? "T00:00:00" : "")); return isNaN(d) ? String(v || "") : d.toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric" }); }
+  document.addEventListener("click", (e) => {
+    const opt = e.target.closest(".surf-seg [data-surf]");
+    if (opt) {
+      const box = opt.closest(".h2h-section"), k = opt.dataset.surf;
+      const tipId = box.querySelector(".surf-head")?.dataset.tipId; if (tipId) surfChoice.set(tipId, k);
+      box.querySelectorAll(".surf-pane").forEach((p) => { p.hidden = p.dataset.surf !== k; });
+      box.querySelectorAll(".surf-seg [data-surf]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.surf === k)));
+      return;
+    }
+  });
+  // Sygnały (22.12.2026): zawsze widoczne we własnym kafelku nad analizą; wyszarzone, kolor gdy reguła spełniona.
+  function signalsHtml(t) {
+    const ma = t.mo?.massive_alert || null, uc = t.uc || null;
+    // 22.12.2026 (08:41): tylko ikona i nazwa (wyśrodkowane w pionie); opis reguły w dymku.
+    const sig = (on, icon, name, onText, offText) => '<div class="signal' + (on ? " on" : "") + '" title="' + esc(on ? onText : offText) + '" tabindex="0" aria-label="' + esc(name + ": " + (on ? onText : offText)) + '">' + icon
+      + '<b>' + esc(name) + '</b></div>';
+    const minPct = ma?.min_pct ?? 5, top = uc?.top ?? 10, minUp = uc?.min_up ?? 3;
+    return "<article class=\"panel signals-panel\" aria-label=\"Sinais\"><div class=\"signals\">"
+      // 23.12.2026: Massive = wszyscy bukmacherzy z tym zakładem obniżyli kurs. Zakładka Dropping odds ma starą regułę (min. 3).
+      + sig(!!ma?.active, DROP_ICON, "Massive", "Todas as casas de apostas (" + (ma?.books ?? 0) + ") baixaram a odd deste resultado em pelo menos " + minPct + "%.", "Quando todas as casas de apostas baixam a odd em pelo menos " + minPct + "%." + (ma?.dropped ? " Agora: " + ma.dropped + " z " + ma.books + "." : ""))
+      + sig(!!uc?.active, USERS_ICON, "Users choice", (uc?.top_voters_up ?? 0) + " pessoas do top " + top + " do ranking deram polegar para cima.", "Quando pelo menos " + minUp + " pessoas do top " + top + " do ranking dão polegar para cima.")
+      // Whale alert: jeszcze nieaktywny (brak źródła danych do pokazywania użytkownikom).
+      + sig(false, WHALE_ICON, "Whale alert", "", "Sinal em preparação, ainda não ativo.")
+      + '</div></article>';
+  }
+  // ---------- głosowanie ----------
+  // 24.12.2026: logowanie i rejestracja na osobnej stronie /login/; po zalogowaniu powrót w to samo miejsce.
+  function openLogin(mode, back = location.pathname + location.hash) {
+    try { sessionStorage.setItem("owltips-after-login", back); } catch {}
+    const url = "/login/" + (mode === "signup" ? "?mode=signup" : ""); window.OwlTransition ? window.OwlTransition.open(url) : location.assign(url);
+  }
+  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(); });
+  const pending = new Set();
+  async function vote(id, dir) {
+    if (!state.session) { openLogin(); return; }
+    const t = state.tips.find((x) => x.id === id); if (!t || !t.open || pending.has(id)) return;
+    const prev = { my: t.my, up: t.up, down: t.down };
+    const next = t.my === dir ? null : dir;
+    if (t.my) t[t.my] -= 1; if (next) t[next] += 1; t.my = next;
+    pending.add(id); refreshVotes(t);
+    try {
+      const d = await request("/tips/" + encodeURIComponent(id) + "/vote", next ? { method: "PUT", body: { vote: next } } : { method: "DELETE" });
+      t.up = Number(d.votes_up ?? t.up); t.down = Number(d.votes_down ?? t.down); t.my = d.my_vote ?? null;
+      status(""); window.dispatchEvent(new Event("owltips:tips"));
+    } catch (e) {
+      Object.assign(t, prev);
+      if (e.code === "voting_closed") { t.open = false; status("A votação deste prognóstico está encerrada porque o jogo começou.", true); }
+      else status(e.status === 401 ? "A sua sessão expirou. Inicie sessão novamente." : "Não foi possível guardar o voto. Tente novamente.", true);
+    } finally { pending.delete(id); refreshVotes(t); state.rankingFor = null; }
+  }
+  function refreshVotes(t) {
+    document.querySelectorAll('.card[data-id="' + CSS.escape(t.id) + '"] .votes, #detail-view .votes, #detail-view .d-votes').forEach((box) => {
+      if (box.closest("#detail-view") && detail?.id !== t.id) return;
+      const tmp = document.createElement("div"); tmp.innerHTML = voteButtons(t);
+      if (!box.querySelector(".thumb")) { box.innerHTML = tmp.innerHTML; return; }
+      // Aktualizacja w miejscu, żeby nie przerwać tańca kciuka.
+      tmp.querySelectorAll(".thumb").forEach((fresh) => {
+        const b = box.querySelector('.thumb[data-vote="' + fresh.dataset.vote + '"]'); if (!b) return;
+        ["aria-pressed", "title", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
+        if (fresh.hasAttribute("aria-disabled")) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+        b.querySelector("span").textContent = fresh.querySelector("span").textContent; b.setAttribute("aria-busy", String(pending.has(t.id)));
+      });
+    });
+  }
+  // Krótki dymek przy przycisku (działa też w szczegółach typu, gdzie nie ma paska statusu).
+  function voteNote(b, text) {
+    document.querySelectorAll(".vote-note").forEach((n) => n.remove());
+    const n = document.createElement("span"); n.className = "vote-note"; n.setAttribute("role", "status"); n.textContent = text;
+    b.parentElement.style.position = "relative"; b.parentElement.appendChild(n);
+    setTimeout(() => n.remove(), 2600);
+  }
+  function dance(b) {
+    b.classList.remove("dance"); void b.offsetWidth; b.classList.add("dance");
+    b.querySelector("svg").addEventListener("animationend", () => b.classList.remove("dance"), { once: true });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".vote[data-vote]"); if (!b) return;
+    // Głos zapisuje się tylko przed startem meczu (po starcie: komunikat).
+    e.preventDefault(); e.stopPropagation();
+    if (b.getAttribute("aria-disabled") === "true") { voteNote(b, "Votação encerrada, o jogo já começou."); return; }
+    if (!state.session) { voteNote(b, "Inicie sessão para votar."); }
+    dance(b); vote(b.dataset.voteId, b.dataset.vote);
+  }, true);
+
+  // ---------- rankingi i tabele (24.12.2026) ----------
+  // Dane: gotowe pliki liczone raz dziennie (standings/build.py w repo predyktor), GET /standings?id=.
+  const TB_MENU = [["tennis", [["atp", "Ranking ATP"], ["wta", "Ranking WTA"]]],
+    ["football", [["ekstraklasa", "Ekstraklasa", "pl"], ["premier-league", "Premier League", "gb-eng"], ["laliga", "LaLiga", "es"], ["serie-a", "Serie A", "it"], ["bundesliga", "Bundesliga", "de"], ["ligue-1", "Ligue 1", "fr"],
+      ["championship", "Championship", "gb-eng"], ["eredivisie", "Eredivisie", "nl"], ["liga-portugal", "Liga Portugal", "pt"], ["jupiler", "Jupiler Pro League", "be"], ["super-lig", "Süper Lig", "tr"], ["super-league", "Super League", "gr"], ["premiership", "Premiership", "gb-sct"]]],
+    ["basketball", [["nba", "NBA", "us"]]], ["hockey", [["nhl", "NHL", "us"]]], ["cs2", [["cs2", "Ranking CS2"]]]];
+  const TB_IDS = TB_MENU.flatMap(([, l]) => l.map((x) => x[0])), tb = { id: null, data: {}, at: {}, q: "", all: false };
+  const tbFlag = (iso) => iso ? '<span class="fi fi-' + iso + '" aria-hidden="true"></span>' : "";
+  const REGION = (() => { try { return new Intl.DisplayNames("pt", { type: "region" }); } catch { return null; } })();
+  const tbCountry = (cc) => { let name = ""; try { name = cc && REGION ? REGION.of(cc.toUpperCase()) : ""; } catch {} return flag(cc, name).replace("<span ", '<span title="' + esc(name || "País desconhecido") + '" '); };
+  const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + String(Math.abs(v)).replace(".", ",");
+  const RES = { w: ["V", "vitória"], d: ["E", "empate"], l: ["D", "derrota"], o: ["DP", "derrota no prolongamento ou nos penáltis"] };
+  // Forma: r.form to litery wyników, r.m opisy meczów (wynik i przeciwnik, standings/form.py) pokazywane w dymku.
+  // Mecz rozstrzygnięty po remisie (dogrywka, karne; r.x) to nadal Z albo P, tylko z żółtym rogiem.
+  const tbForm = (r) => r.form ? '<span class="tb-form">' + [...r.form].map((c, i) => { const [ch, name] = RES[c === "o" ? "l" : c], ot = c === "o" || r.x?.[i] === "1";
+    return '<i class="' + (c === "o" ? "l" : c) + (ot ? " ot" : "") + '"' + (r.m?.[i] ? ' role="img" aria-label="' + name + (ot ? " no prolongamento ou nos penáltis" : "") + ": " + esc(r.m[i]) + '" data-tip="' + esc(r.m[i]) + '"' : "") + '>' + ch + '</i>'; }).join("") + '</span>' : "—";
+  const FORM = ["Forma", "Últimos 5 jogos, o mais recente à direita", tbForm], FORM_OT = ["Forma", FORM[1] + ". Canto amarelo: após empate, decidido no prolongamento ou nos penáltis", tbForm];
+  const tbStreak = (v) => v ? '<span class="tb-st ' + v[0] + '" title="' + RES[v[0]][1] + '">' + RES[v[0]][0] + v.slice(1) + '</span>' : "";
+  // Przesunięcie stoi po lewej stronie miejsca: w ligach względem tabeli sprzed ostatniego meczu drużyny, w tenisie i CS2 względem poprzedniego notowania.
+  const tbMove = (r) => {
+    if (!r.prev || r.prev === r.pos) return '<span class="tb-mv"></span>';
+    const up = r.prev > r.pos, n = Math.abs(r.prev - r.pos);
+    return '<span class="tb-mv ' + (up ? "up" : "down") + '" role="img" aria-label="' + (up ? "Subiu " : "Desceu ") + n + '">' + (up ? "▲" : "▼") + n + '</span>';
+  };
+  // Tarcza w barwach drużyny: nasz prosty znak, nie herb klubu. Kolory: standings/colors.py w repo predyktor.
+  const TB_ART = { s: '<path d="M4.4 0h3.2v24H4.4zM12.4 0h3.2v24h-3.2z"/>', h: '<path d="M0 4.6h20v3.6H0zM0 12h20v3.6H0z"/>', v: '<path d="M10 0h10v24H10z"/>', d: '<path d="M0 15L20 1v6L0 21z"/>', p: '<path d="M0 0h20v6.4H0z"/>' };
+  const TB_DEFS = '<svg width="0" height="0" class="tb-defs" aria-hidden="true"><clipPath id="tb-shield"><path d="M2 2h16v10c0 5-4 8-8 10-4-2-8-5-8-10z"/></clipPath></svg>';
+  const tbBadge = (k) => !k ? "" : '<svg class="tb-k" viewBox="0 0 20 24" aria-hidden="true"><g clip-path="url(#tb-shield)"><path fill="#' + esc(k[0]) + '" d="M0 0h20v24H0z"/><g fill="#' + esc(k[1]) + '">' + (TB_ART[k[2]] || "") + '</g></g><path d="M2 2h16v10c0 5-4 8-8 10-4-2-8-5-8-10z" fill="none" stroke="currentColor" stroke-opacity=".35"/></svg>';
+  // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
+  const TB_COLS = {
+    tennis: [["Idade", "Idade em anos", (r) => r.age || "—", "x"], FORM, ["Pontos", "Pontos do ranking", (r) => '<b>' + r.pts.toLocaleString("pt-PT") + '</b>']],
+    cs2: [FORM, ["Pontos", "Pontos", (r) => '<b>' + r.pts.toLocaleString("pt-PT") + '</b>']],
+    football: [["J", "Jogos", (r) => r.p], ["V", "Vitórias", (r) => r.w, "x"], ["E", "Empates", (r) => r.d, "x"], ["D", "Derrotas", (r) => r.l, "x"], ["Golos", "Golos marcados e sofridos", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Diferença de golos", (r) => signed(r.gf - r.ga)],
+      [...FORM_OT, "x"], ["Pts", "Pontos", (r) => '<b>' + r.pts + '</b>']],
+    nba: [["J", "Jogos", (r) => r.p, "x"], ["V", "Vitórias", (r) => '<b>' + r.w + '</b>'], ["D", "Derrotas", (r) => r.l], ["%", "Percentagem de vitórias", (r) => (r.pct * 100).toFixed(1).replace(".", ",")], ["Dif.", "Jogos de atraso para o líder", (r) => r.gb ? String(r.gb).replace(".", ",") : "—"],
+      ["Casa", "Registo em casa", (r) => r.home, "x wide"], ["Fora", "Registo fora", (r) => r.away, "x wide"], ["+/−", "Diferença média de pontos por jogo", (r) => signed(r.diff), "x"], ["Últ. 10", "Registo dos últimos 10 jogos", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Série", "Série atual", (r) => tbStreak(r.streak), "x wide"]],
+    nhl: [["J", "Jogos", (r) => r.p], ["V", "Vitórias", (r) => r.w], ["D", "Derrotas em 60 minutos", (r) => r.l], ["DP", "Derrotas no prolongamento ou nos penáltis (1 ponto)", (r) => r.otl], ["Golos", "Golos marcados e sofridos", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Diferença de golos", (r) => signed(r.gf - r.ga), "x"],
+      ["Últ. 10", "Últimos 10 jogos: vitórias, derrotas, derrotas no prolongamento", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Série", "Série atual", (r) => tbStreak(r.streak), "x wide"], ["Pts", "Pontos", (r) => '<b>' + r.pts + '</b>']],
+  };
+  const tbDisc = (d) => d === "cs2" ? discTag(d).replace("CS2", "Counter-Strike") : discTag(d);
+  const tbOpen = (id, on) => { const b = $("#tb-menu").querySelector('[data-tb-disc="' + id + '"]'); if (!b) return; b.setAttribute("aria-expanded", String(on)); $("#tb-sub-" + id).hidden = !on; };
+  function tbMenu() {
+    const box = $("#tb-menu"), sel = $("#tb-select");
+    if (!box.innerHTML) {
+      box.innerHTML = TB_MENU.map(([d, l]) => d === "cs2" ? '<a class="tb-disc" href="#tabele-cs2" data-tb="cs2">' + tbDisc(d) + '</a>' : '<button type="button" class="tb-disc" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + '<svg class="tb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#tabele-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>').join("");
+      sel.innerHTML = TB_MENU.map(([d, l]) => '<optgroup label="' + (d === "cs2" ? "Counter-Strike" : esc(DISC.find((x) => x.id === d).name)) + '">' + l.map((x) => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join("") + '</optgroup>').join("");
+    }
+    sel.value = tb.id;
+    const mine = TB_MENU.find(([, l]) => l.some((x) => x[0] === tb.id))[0];
+    if (tb.disc !== mine) { tb.disc = mine; TB_MENU.forEach(([d]) => tbOpen(d, d === mine)); }
+    box.querySelectorAll("[data-tb-disc]").forEach((b) => b.classList.toggle("on", b.dataset.tbDisc === mine));
+    box.querySelectorAll("[data-tb]").forEach((a) => { if (a.dataset.tb === tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  }
+  function tbRows() {
+    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Jogador" : "Equipa", step = 100;
+    const fold = (v) => String(v || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, ""), q = fold(tb.q).trim();
+    return d.tables.map((t) => {
+      const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
+      if (!rows.length) return "<div class=\"placeholder\">Essa entrada não existe neste ranking.</div>";
+      return (t.title ? '<h3 class="tb-sub">' + esc(srv(t.title)) + '</h3>' : "") + '<table class="tb tb-' + d.kind + "\"><thead><tr><th scope=\"col\"><abbr title=\"Posição\">#</abbr></th><th scope=\"col\">" + who + '</th>'
+        + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
+        + rows.map((r) => '<tr><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : d.kind === "cs2" ? tbCountry(r.cc) : tbBadge(r.k)) + '<span class="nick">' + esc(r.name || r.team) + (r.roster ? '<small>' + esc(r.roster) + '</small>' : "") + '</span>'
+          + (r.adj ? "<span class=\"tb-adj\" title=\"Pontos retirados ou somados por decisão da liga\">" + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>').join("")
+        + '</tbody></table>' + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Mostrar tudo (" + found.length + ')</button>' : "");
+    }).join("");
+  }
+  function drawTable() {
+    const box = $("#tb-main"), d = tb.data[tb.id]; if (!box || !d) return;
+    const long = d.kind === "tennis" || d.kind === "cs2", day = new Date(d.as_of + "T12:00:00Z").toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    box.innerHTML = TB_DEFS + '<header class="tb-head"><div><h2>' + tbFlag(d.flag || TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === d.id)?.[2]) + esc(d.name.replace(", top 100", "")) + (d.season ? ' <span>' + esc(d.season) + '</span>' : "") + '</h2></div>'
+      + (long ? '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Procurar jogador" : "Procurar equipa ou jogador") + "\" aria-label=\"Procurar no ranking\"></label>" : "") + '</header>'
+      + '<div id="tb-body">' + tbRows() + "</div><p class=\"tb-date\">Dados de " + esc(day) + '</p>';
+  }
+  async function loadTable(id) {
+    let last = null; try { last = localStorage.getItem("owltips-table"); } catch {}
+    const next = TB_IDS.includes(id) ? id : TB_IDS.includes(last) ? last : "atp"; if (next !== tb.id) { tb.q = ""; tb.all = false; }
+    tb.id = next; try { localStorage.setItem("owltips-table", next); } catch {}
+    tbMenu(); const box = $("#tb-main");
+    if (tb.data[next]) { if (box.dataset.id !== next) { box.dataset.id = next; drawTable(); } if (Date.now() - tb.at[next] < 600000) return; }
+    else { box.dataset.id = ""; box.innerHTML = loadingBox('<ol class="tile-list">' + SKEL.rows(10) + '</ol>', "A carregar classificação…"); }
+    try { const d = await request("/standings?id=" + next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
+    catch { if (tb.id === next && !tb.data[next]) box.innerHTML = "<div class=\"placeholder\">Não foi possível carregar a classificação. Tente mais tarde.</div>"; }
+  }
+  $("#tb-menu")?.addEventListener("click", (e) => { const b = e.target.closest("[data-tb-disc]"); if (b) tbOpen(b.dataset.tbDisc, b.getAttribute("aria-expanded") !== "true"); });
+  $("#tb-select")?.addEventListener("change", (e) => { location.hash = "tabele-" + e.target.value; });
+  $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
+  $("#tb-main")?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
+
+  // ---------- ranking ----------
+  async function loadRanking() {
+    const box = $("#ranking"); if (!box) return;
+    const key = "all|" + (state.session ? state.session.user?.id : "");
+    if (state.rankingFor === key && state.ranking) return drawRanking();
+    box.innerHTML = loadingBox('<ol class="tile-list">' + SKEL.rows(6) + '</ol>', "A carregar ranking…");
+    try { const d = await request("/community/ranking?period=all"); state.ranking = d.ranking || []; state.months = d.months || null; state.rankingFor = key; }
+    catch { state.ranking = null; box.innerHTML = "<div class=\"placeholder\">Não foi possível carregar o ranking. Tente mais tarde.</div>"; return; }
+    drawRanking();
+  }
+  const AVA = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0891b2"];
+  // Użytkownik miesiąca (24.12.2026): prowadzący w tym miesiącu i zwycięzcy zakończonych miesięcy, te same zasady co w rankingu.
+  const nickAva = (nick) => { let h = 0; for (const c of nick) h = (h * 31 + c.charCodeAt(0)) >>> 0; return '<span class="ava" style="background:' + AVA[h % AVA.length] + '">' + esc(nick.slice(0, 1).toUpperCase()) + '</span>'; };
+  const hitsText = (r) => r.hits + " de " + r.votes + " certos, " + Math.round(r.accuracy * 100) + "%";
+  const you = (r) => r.is_me ? " <span class=\"you\">Eu</span>" : "";
+  function drawMonths() {
+    const now = $("#month-now"), past = $("#month-past"), m = state.months; if (!now) return;
+    const monthName = (v) => { const [y, mm] = String(v).split("-").map(Number); return new Date(Date.UTC(y, mm - 1, 15)).toLocaleDateString("pt-PT", { month: "long", year: "numeric", timeZone: "UTC" }); };
+    const top = m?.current?.top || [], first = top[0];
+    now.innerHTML = !m ? "<p class=\"month-rule\">Não foi possível carregar o mês. Tente mais tarde.</p>"
+      : '<p class="month-name">' + esc(monthName(m.current.month)) + '</p>' + (first
+        ? '<div class="month-first">' + nickAva(first.display_name) + '<div><b>' + esc(first.display_name) + you(first) + '</b><span>' + hitsText(first) + '</span></div></div>'
+          + (top.length > 1 ? '<ol class="month-list" start="2">' + top.slice(1).map((r, i) => '<li><span class="pos p' + (i + 2) + '">' + (i + 2) + '</span>' + nickAva(r.display_name) + '<b>' + esc(r.display_name) + you(r) + '</b><span>' + r.hits + "/" + r.votes + '</span></li>').join("") + '</ol>' : "")
+        : "<p class=\"month-rule\">Ainda ninguém tem um voto certo este mês.</p>")
+      + '<p class="month-rule">' + (first ? "Este é o resultado de hoje. " : "") + "Ganha quem tiver mais votos certos no fim do mês e, em caso de empate, quem tiver maior precisão. O polegar para cima está certo quando o prognóstico ganha, e o polegar para baixo quando perde.</p>";
+    const w = m?.winners || []; $("#month-past-panel").hidden = !w.length;
+    past.innerHTML = w.map((r) => '<li>' + nickAva(r.display_name) + '<div><b>' + esc(r.display_name) + you(r) + '</b><small>' + esc(monthName(r.month)) + '</small></div><span>' + r.hits + "/" + r.votes + '</span></li>').join("");
+  }
+  function drawRanking() {
+    drawMonths();
+    const box = $("#ranking"), rows = state.ranking || [];
+    if (!rows.length) { box.innerHTML = '<div class="placeholder">' + "O ranking aparecerá depois de resolvidos os primeiros prognósticos com votos." + " Vote nos prognósticos antes de os jogos começarem.</div>"; return; }
+    box.innerHTML = "<div style=\"overflow-x:auto\"><table class=\"rank\"><thead><tr><th>#</th><th>Utilizador</th><th>Certos</th><th>Votos</th><th>Precisão</th></tr></thead><tbody>"
+      + rows.map((r) => { const nick = String(r.display_name || "Utilizador"); 
+        return '<tr' + (r.is_me ? ' class="me"' : '') + '><td><span class="pos' + (r.position <= 3 ? " p" + r.position : "") + '">' + r.position + '</span></td>'
+        + '<td><span class="user">' + nickAva(nick) + '<span class="nick">' + esc(nick) + '</span>' + (r.is_me ? " <span class=\"you\">Eu</span>" : '') + '</span></td>'
+        + '<td>' + r.hits + '</td><td>' + r.votes + '</td><td><span class="rate">' + Math.round(r.accuracy * 100) + '%<span class="bar"><i style="width:' + (r.accuracy * 100).toFixed(0) + '%"></i></span></span></td></tr>'; }).join("")
+      + '</tbody></table></div>';
+  }
+
+  function openDetail(id) {
+    const t = state.tips.find((x) => x.id === id);
+    if (!t) { if (state.loaded) location.hash = "typy"; else showView("typy"); return; }
+    detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
+    const p = modelProbs(t), tennis = t.discipline === "tennis"; // H2H, statystyki i predykcja modelu są na razie tylko w tenisie
+    const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
+    // Zawodnik w kółku jak avatar: flaga dopasowana do koła, bez flagi — inicjały.
+    const ava = (c, name) => { const f = flag(c, name); return '<span class="p-ava">' + (f.includes("fi-neutral") ? "<span class=\"fi fi-world\" role=\"img\" aria-label=\"País desconhecido\"></span>" : f) + '</span>'; };
+    // Pomarańczowy = wyższe prawdopodobieństwo (dłuższy pasek), niebieski = niższe.
+    const probRow = (name, c, v, hi, color) => '<div class="prob-row' + (hi ? " hi" : "") + '"><b title="' + esc(name) + '">' + esc((() => { const ch = Array.from(String(name || "")); return ch.length > 25 ? ch.slice(0, 25).join("") + "..." : ch.join(""); })()) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%"></i></div></div>';
+    const books = t.mo?.books || [];
+    // Kafelki (21.12.2026, 22:51): H2H i statystyki (65%) | Porównanie kursów (35%); po prawej Predykcja modelu, pod nią Analiza.
+    const cmpTile = "<article class=\"panel cmp-panel\" aria-label=\"Comparação de odds\">"
+      + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-logo"><col class="c-odds"><col class="c-chg"></colgroup><tbody>'
+        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><img class="logo-wide" width="72" height="31" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Odd sem alterações" : (dir === "up" ? "A odd subiu" : "A odd desceu")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
+        + '</tbody></table>' : "<div class=\"placeholder\">Não há odds para comparar.</div>") + (t.mo?.frozen ? "<p class=\"cmp-note\">Odds do momento em que o prognóstico foi publicado.</p>" : "") + '</article>';
+    const v = $("#detail-view");
+    // 22.12.2026 (08:44): bez przycisku Wstecz.
+    v.innerHTML = ''
+      + '<div class="d-grid"><div class="d-main"><div class="d-row' + (tennis ? "" : " d-row-solo") + '">'
+      + (tennis ? "<article class=\"panel h2h-section\" aria-label=\"H2H e estatísticas\">" + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
+        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div><h2 class="title">' + esc(t.title) + '</h2><div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + '</div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
+      // 22.12.2026 (08:35): porównanie kursów dopasowane do treści, pod nim kafelek sygnałów.
+      + '<div class="d-col">' + cmpTile + signalsHtml(t) + '</div>'
+      + '</div>'
+      + '</div><aside class="d-side">'
+      // Jeden kafelek bez nagłówków (21.12.2026, 23:27): najpierw analiza, pod nią predykcja modelu z paskami.
+      + '<article class="panel prediction-section detail-analysis" aria-label="' + (tennis ? "Análise e previsão do modelo" : "Análise") + '"><h3 class="tile-h">' + (tennis ? "Análise e previsão:" : "Análise:") + '</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : "<div class=\"placeholder\">A análise chega em breve.</div>") + (tennis ? '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : "<div class=\"placeholder\">Não há previsão do modelo para este jogo.</div>") + '</div>' : "") + '</article>'
+      + '</aside></div>';
+    showView("detail");
+    // Wykres kursów usunięty ze szczegółów typu (21.12.2026); drawChart zostaje nieużywany, gdyby wrócił.
+    chartObserver?.disconnect();
+  }
+  function drawChart() {
+    const svg = $("#chart"); if (!detail || !svg) return;
+    const books = detail.mo?.books || [];
+    const b = books.find((x) => x.provider === chartBook) || books[0]; if (!b) return;
+    $("#dd-btn").innerHTML = '<img class="logo" width="28" height="28" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
+    document.querySelectorAll("#dd-list [data-book]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.book === b.provider)));
+    const m = String(detail.mo.market || "");
+    const line = fmtLine(detail.mo.line);
+    const labels = /WINNER/.test(m) ? [detail.a, detail.b] : ["Mais de " + line, "Menos de " + line];
+    const pts = (b.history || []).map((h) => { const ia = 1 / h.a, ib = 1 / h.b; return { at: Date.parse(h.at), v: ia / (ia + ib) }; }).filter((p) => Number.isFinite(p.at) && Number.isFinite(p.v));
+    if (!pts.length) { svg.innerHTML = ""; return; }
+    if (pts.length === 1) pts.push({ at: pts[0].at + 3600e3, v: pts[0].v });
+    const series = [pts, pts.map((p) => ({ at: p.at, v: 1 - p.v }))];
+    $("#legend").innerHTML = labels.map((l, i) => '<span><i style="background:' + COLORS[i] + '"></i>' + esc(l) + '</span>').join("");
+    const W = svg.clientWidth || 600, H = svg.clientHeight || 260, L = 8, R = 38, T = 10, B = 24;
+    const t0 = pts[0].at, t1 = pts[pts.length - 1].at;
+    const x = (t) => L + (W - L - R) * (t - t0) / Math.max(1, t1 - t0), y = (v) => T + (H - T - B) * (1 - v);
+    let g = "";
+    for (const v of [0, .2, .4, .6, .8, 1]) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line2)"/><text x="' + (W - R + 6) + '" y="' + (y(v) + 4) + '">' + Math.round(v * 100) + '%</text>';
+    // Oś X: same pełne godziny (w wybranej strefie), np. 18 19 20 21; krok rośnie przy dłuższym zakresie.
+    const hf = new Intl.DateTimeFormat("pt-PT", { timeZone: zone(), hour: "numeric", hourCycle: "h23" });
+    const span = (t1 - t0) / 3600e3, maxTicks = Math.max(2, Math.floor((W - L - R) / 44));
+    const step = [1, 2, 3, 4, 6, 12, 24].find((h) => span / h <= maxTicks) || 24;
+    for (let h = Math.ceil(t0 / 3600e3) * 3600e3; h <= t1; h += 3600e3) {
+      const hr = Number(hf.format(new Date(h)));
+      if (hr % step) continue;
+      g += '<text x="' + x(h) + '" y="' + (H - 6) + '" text-anchor="middle">' + hr + '</text>';
+    }
+    series.forEach((s, i) => {
+      let d = "M" + x(s[0].at) + " " + y(s[0].v);
+      for (let k = 1; k < s.length; k++) d += " H" + x(s[k].at) + " V" + y(s[k].v);
+      g += '<path d="' + d + '" fill="none" stroke="' + COLORS[i] + '" stroke-width="2.2" stroke-linejoin="round"/>';
+      const e = s[s.length - 1]; g += '<circle cx="' + x(e.at) + '" cy="' + y(e.v) + '" r="4" fill="' + COLORS[i] + '"/>';
+    });
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.innerHTML = g;
+    svg.setAttribute("aria-label", "Probabilidade pela odd sem margem em " + (BOOK[b.provider] || b.provider) + ": " + labels.map((l, i) => l + " " + Math.round(series[i][series[i].length - 1].v * 100) + "%").join(", "));
+  }
+  document.addEventListener("click", (e) => {
+    const list = $("#dd-list");
+    const ddb = e.target.closest("#dd-btn");
+    if (ddb && list) { const open = list.hidden; list.hidden = !open; ddb.setAttribute("aria-expanded", String(open)); return; }
+    const opt = e.target.closest("#dd-list [data-book]");
+    if (opt) { chartBook = opt.dataset.book; list.hidden = true; $("#dd-btn").setAttribute("aria-expanded", "false"); drawChart(); return; }
+    if (list && !list.hidden && !e.target.closest(".dd")) list.hidden = true;
+  });
+
+  // ---------- Home: newsy (23.12.2026): duży news, a mniejsze opływają go z prawej i na dole ----------
+  // Zdjęcia tylko własne; dawne streszczenia bez zdjęcia dostają okładkę rysowaną lokalnie.
+  const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
+  const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
+  const home = { news: null, loadedAt: 0 };
+  const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? "há {n} min".replace("{n}", m) : m < 1440 ? "há {n} h".replace("{n}", Math.round(m / 60)) : new Date(t).toLocaleDateString("pt-PT", { day: "numeric", month: "short" }); };
+  function newsCover(n, big) {
+    if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
+    return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + (NEWS_TONE[n.type] || NEWS_TONE.other) + '"><span class="news-type">' + esc(srv(n.type_label) || "Informação") + '</span><svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
+  }
+  function newsCard(n, big) {
+    // Wpis prowadzi do /news/<slug>; dawne streszczenie (bez własnej strony) do źródła. Źródło wpisu jest na jego stronie.
+    const post = n.kind === "post", url = post ? "/news/" + n.slug : /^https:\/\//.test(n.url || "") ? n.url : "", when = n.reviewed_at || n.published_at, t = Date.parse(when || "");
+    const title = post ? n.title : n.summary || n.title, body = newsCover(n, big) + '<div class="news-body"><h2 class="news-title">' + esc(title || "") + '</h2>'
+      + (post && n.lead ? '<p class="news-summary">' + esc(n.lead) + '</p>' : "")
+      + (Number.isFinite(t) ? '<time class="news-date" datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "") + '</div>';
+    return '<article class="news-card' + (big ? " big" : "") + '">' + (url ? '<a class="news-link" href="' + esc(url) + '"' + (post ? "" : ' target="_blank" rel="noopener nofollow"') + '>' + body + '</a>' : '<div class="news-link">' + body + '</div>') + '</article>';
+  }
+  function drawNews() {
+    const grid = $("#news-grid"), items = home.news; if (!grid || items === null) return;
+    // Rysujemy tylko przy zmianie treści (24.12.2026): każde przerysowanie buduje kafelki i zdjęcia od nowa, czyli widać mrugnięcie.
+    const html = items.length ? items.map((n, i) => newsCard(n, i === 0)).join("") : "<div class=\"placeholder\">Não há notícias dos últimos 14 dias. Os novos artigos aparecerão aqui.</div>";
+    if (html === home.html) return;
+    const first = home.html === undefined; home.html = html;
+    grid.classList.toggle("single", items.length < 2); grid.classList.remove("appear"); grid.innerHTML = html;
+    if (first) appear(grid);
+  }
+  const SEL = { player_a: (e) => last(e.home_player) + " vence", player_b: (e) => last(e.away_player) + " vence", over: () => "Mais de", under: () => "Menos de" };
+  function dropLabel(e, d) {
+    const m = d.market || {}, line = fmtLine(m.canonical_line);
+    if (e.sport === "nba" || e.sport === "nhl") {
+      const side = /^(hcp_)?home/.test(d.selection) ? e.home_player : /^(hcp_)?away/.test(d.selection) ? e.away_player : null, v = Number(m.canonical_line);
+      if (side) return /^hcp_/.test(d.selection) ? side + " " + (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : side;
+      return (/^over/.test(d.selection) ? "Mais de " : "Menos de ") + line + (e.sport === "nba" ? " pontos" : " golos");
+    }
+    if (footballDrop(e)) return d.selection === "home" ? e.home_player : d.selection === "away" ? e.away_player : VB_PICK[d.selection] || String(d.selection || "");
+    const sel = SEL[d.selection] ? SEL[d.selection](e) : String(d.selection || "");
+    if (/TOTAL_GAMES/.test(m.canonical_market_id || "")) return sel + " " + line + " jogos";
+    if (/TOTAL_SETS/.test(m.canonical_market_id || "")) return sel + " " + line + " sets";
+    return sel;
+  }
+  // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; zakres (Free/VIP) przycina serwer ----------
+  const dp = { data: null, at: 0, loading: false, error: null, who: null, open: new Set() };
+  // Gość widzi 3 pierwsze kafelki. Resztę odcina serwer (guest-preview.ts) i podaje tylko jej liczbę, więc pod rozmyciem są puste atrapy.
+  const viewer = () => state.session ? "user" : state.profileLoaded ? "guest" : null;
+  const lockedTiles = (n) => {
+    if (viewer() !== "guest" || !(n > 0)) return "";
+    const ghost = '<div class="card vb-card"><div class="card-top"><span class="gh" style="width:42%"></span><span class="gh" style="width:24%"></span></div><span class="gh big" style="width:68%"></span><span class="gh" style="width:86%"></span><div class="card-foot"><span class="gh big" style="width:30%"></span><span class="gh big" style="width:26%"></span></div></div>';
+    return "<section class=\"locked\" aria-label=\"Itens ocultos\"><div class=\"locked-grid\" aria-hidden=\"true\">" + ghost.repeat(Math.min(n, 6)) + "</div><div class=\"locked-cta\"><p>Itens ocultos: <b>" + n + "</b></p><button type=\"button\" class=\"locked-btn\" data-auth=\"login\">Inicie sessão ou crie uma conta para ver o resto</button></div></section>";
+  };
+  const DO_MARKET = { TENNIS_MATCH_WINNER: "Vencedor do jogo", TENNIS_MATCH_TOTAL_GAMES: "Total de jogos (games)", TENNIS_MATCH_TOTAL_SETS: "Total de sets", TENNIS_MATCH_SET_SCORE: "Resultado exato", FOOTBALL_WINNER: "Vencedor do jogo", FOOTBALL_GOALS: "Total de golos", FOOTBALL_BTTS: "Ambas as equipas marcam", NBA_WINNER: "Vencedor do jogo", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Total de pontos", NHL_WINNER: "Vencedor do jogo", NHL_REGULATION: "Resultado aos 60 minutos", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Total de golos", NHL_TOTAL60: "Total de golos em 60 minutos" };
+  const footballDrop = (e) => e.sport === "football", dropSport = (e) => e.sport || "tennis";
+  const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL" };
+  async function loadDropping() {
+    const host = $("#do-list"); if (!host) return;
+    const who = viewer(); if (dp.who !== who) { dp.data = null; dp.who = who; }
+    if (!who) { host.innerHTML = loadingBox(SKEL.cards(4), "A carregar descidas de odds…"); return; }
+    if (dp.data && Date.now() - dp.at < 120000) { drawDropping(); return; }
+    if (dp.loading) return; dp.loading = true;
+    if (!dp.data) host.innerHTML = loadingBox(SKEL.cards(4), "A carregar descidas de odds…");
+    try { dp.data = await request("/dropping-odds"); dp.at = Date.now(); dp.error = null; }
+    catch (e) { dp.error = e.message || "Erro"; }
+    finally { dp.loading = false; }
+    drawDropping();
+  }
+  // Kafelek obraca się po kliknięciu: na rewersie kursy wszystkich bukmacherów na ten sam zakład, najwyższy pierwszy (24.12.2026).
+  const TURN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4.3L21 14.5M21 20v-5.5h-5.5"/></svg>';
+  const dropId = (e, d) => [e.event_id, d.market?.canonical_market_id, d.market?.canonical_line, d.selection].join("|");
+  function dropBack(e, d, on) {
+    const list = [...(d.bookmakers || []), ...(d.others || [])].sort((a, b) => b.current_odds - a.current_odds), top = Number(list[0]?.current_odds);
+    return '<div class="card vb-card flip-b" aria-hidden="' + !on + '"><div class="flip-h"><b>' + esc(dropLabel(e, d)) + '</b><span>' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span></div><ul class="flip-l">'
+      + list.map((b) => { const p = String(b.provider || "").toLowerCase(), was = Number(b.opening_odds), now = Number(b.current_odds), pct = was > 1 ? (now - was) / was * 100 : null, same = pct == null || Math.abs(pct) < 0.05;
+        return '<li' + (now === top ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img class="logo" width="22" height="22" src="' + LOGO(p) + '" alt="">' : "<i></i>") + '<span class="nm">' + esc(BOOK[p] || p) + '</span><span class="was">' + (same ? "" : odd(was) + " →") + '</span><b>' + odd(now) + '</b><span class="ch' + (same ? "" : pct < 0 ? " dn" : " up") + '">' + (pct == null ? "" : same ? "sem alterações" : (pct < 0 ? "−" : "+") + Math.abs(pct).toFixed(1).replace(".", ",") + "%") + '</span></li>'; }).join("") + '</ul></div>';
+  }
+  function flipDrop(el, open = dp.open) {
+    const on = !el.classList.contains("on"), id = el.dataset.flip; el.classList.toggle("on", on); el.setAttribute("aria-expanded", String(on)); if (on) open.add(id); else open.delete(id);
+    el.querySelector(".flip-a").setAttribute("aria-hidden", String(on)); el.querySelector(".flip-b").setAttribute("aria-hidden", String(!on));
+  }
+  $("#do-list")?.addEventListener("click", (e) => { const f = e.target.closest("[data-flip]"); if (f) flipDrop(f); });
+  $("#do-list")?.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) { e.preventDefault(); flipDrop(e.target); } });
+  function drawDropping() {
+    const host = $("#do-list"); if (!host) return;
+    if (dp.error && !dp.data) { host.innerHTML = "<div class=\"placeholder\">Não foi possível carregar as descidas de odds. Tente dentro de momentos.</div>"; return; }
+    const guest = viewer() === "guest", locked = lockedTiles(dp.data?.locked); $("#dropping-view .vb-filters").hidden = guest;
+    const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d, books: Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [] })));
+    const bookSel = $("#do-book"), cur = bookSel.value, books = [...new Set(lists.flatMap((x) => x.books.map((b) => String(b.provider).toLowerCase())))].sort();
+    bookSel.innerHTML = "<option value=\"\">Todas</option>" + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
+    // Rynki zależą od dyscypliny; ta sama nazwa (Zwycięzca meczu) łączy oba sporty.
+    const sport = $("#do-sport").value, marketSel = $("#do-market"), chosen = marketSel.value;
+    const names = [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(DO_PREFIX[sport] + "_")).map(([, n]) => n))];
+    marketSel.innerHTML = "<option value=\"\">Todos</option>" + names.map((n) => '<option value="' + esc(n) + '"' + (n === chosen ? " selected" : "") + ">" + esc(n) + "</option>").join("");
+    const market = marketSel.value, min = Number($("#do-min").value) || 5, book = bookSel.value;
+    const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market))
+      .map((x) => ({ ...x, b: book ? x.books.find((b) => String(b.provider).toLowerCase() === book) : [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
+    rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
+    const note = $("#do-note"), more = !guest && dp.data?.limit != null && dp.data?.total_count > dp.data.limit; note.hidden = !more; note.textContent = more ? "No plano Free vê " + dp.data.limit + " de " + dp.data.total_count + " jogos." : "";
+    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Nenhuma descida corresponde aos filtros." : "De momento não há descidas de odds. Aparecem quando pelo menos 3 casas baixam a odd em 5% ou mais.") + "</div>"; return; }
+    host.innerHTML = rows.map(({ e, d, b }) => { const p = String(b.provider || "").toLowerCase(), n = Number(d.bookmaker_count) || 1;
+      const id = dropId(e, d), on = dp.open.has(id);
+      return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")) + '</span><span class="vb-type own">' + n + " casas de apostas" + TURN + "</span></div>"
+        + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "") + "</small></h2>"
+        + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc(fmt(e.event_start)) + "</span></div>"
+        + '<div class="card-foot"><div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(b.current_odds) + "</span></div>"
+        + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + "%</span><span class=\"vb-fair\">antes " + odd(b.opening_odds) + "</span></div></div></article>" + dropBack(e, d, on) + "</div></div>"; }).join("") + locked;
+  }
+  ["do-sport", "do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
+  // ---------- Market Edge (model kontra bukmacherzy) i Value Bets (spóźniony bukmacher): jedna odpowiedź serwera, dwie zakładki (24.12.2026) ----------
+  const vb = { data: null, at: 0, loading: false, error: null, who: null, open: new Set() };
+  const valueHosts = () => ["#vb-list", "#lb-list"].map((id) => $(id)).filter(Boolean);
+  async function loadValue(force = false) {
+    const hosts = valueHosts(), wait = () => hosts.forEach((h) => { h.innerHTML = loadingBox(SKEL.cards(4), "A carregar odds…"); }); if (!hosts.length) return;
+    const who = viewer(); if (vb.who !== who) { vb.data = null; vb.who = who; }
+    if (!who) { wait(); return; }
+    if (!force && vb.data && Date.now() - vb.at < 120000) { drawValue(); return; }
+    if (vb.loading) return; vb.loading = true;
+    if (!vb.data) wait();
+    try { vb.data = await request("/value"); vb.at = Date.now(); vb.error = null; }
+    catch (e) { vb.error = e.message || "Erro"; }
+    finally { vb.loading = false; }
+    drawValue();
+  }
+  // 23.12.2026: rozbieżności model–bukmacherzy. Różnica dotyczy typu modelu: + model wyżej, − bukmacherzy wyżej.
+  const BASKET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c3.6 3.4 3.6 9.4 0 12.8M18.4 5.6c-3.6 3.4-3.6 9.4 0 12.8"/></svg>';
+  const HOCKEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3 12 16.2c-.3.8-1 1.3-1.900 1.300H4.500a1.500 1.500 0 0 0 0 3h6.400c1.800 0 3.400-1.100 4-2.800L20 4"/><ellipse cx="18.500" cy="19" rx="3" ry="1.500"/></svg>';
+  const BALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.5 4.4H9.7l-1.5-4.4zM12 3v5M20.6 9.2l-4.8 1.6M17.3 19.3l-3-4.1M6.7 19.3l3-4.1M3.4 9.2l4.8 1.6"/></svg>';
+  const VB_PICK = { over25: "Mais de 2,5 golos", under25: "Menos de 2,5 golos", btts_yes: "Ambas as equipas marcam", btts_no: "Ambas as equipas marcam: não" };
+  const VB_KIND = { winner: "Vencedor do jogo", goals: "Total de golos", btts: "Ambas as equipas marcam" };
+  const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + " pp";
+  const share = (v) => Math.round(v) + "%";
+  function drawDifferences(host) {
+    const all = vb.data?.differences?.items || [], sport = $("#vb-sport").value, sign = $("#vb-sign").value, min = Number($("#vb-diff").value) || 3;
+    const rows = all.filter((d) => Date.parse(d.event_start) > Date.now() && (!sport || d.sport === sport) && (!sign || (sign === "plus") === (d.diff_pp > 0)) && Math.abs(d.diff_pp) >= min);
+    if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
+    const locked = lockedTiles(vb.data?.differences?.locked);
+    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Nenhuma diferença corresponde aos filtros." : "De momento não há diferenças entre o Owl e as casas de apostas.") + "</div>"; return; }
+    host.innerHTML = rows.map((d) => {
+      const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
+      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + leagueOf(d.sport, d.competition, d.tournament, d.competition) + '</span>'
+        + '<span class="vb-type ' + (plus ? "stale" : "minus") + '">' + (plus ? "Owl mais alto" : "Casa mais alta") + '</span></div>'
+        + '<h2 class="title">' + esc(name) + '<small class="vb-mk">' + esc(VB_KIND[d.market] || "") + '</small></h2>'
+        + '<div class="match"><span class="match-players">' + esc(d.home + " vs. " + d.away) + '</span><span class="match-date">' + esc(fmt(d.event_start)) + '</span></div>'
+        + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><span class="odds">' + odd(d.odds) + '</span></div>'
+        + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + "</span><span class=\"vb-fair\" title=\"Probabilidade pelas odds sem margem, número de casas: " + esc(d.books) + '">Owl ' + share(d.model_pct) + " · odds " + share(d.market_pct) + '</span></div></div></article>';
+    }).join("") + locked;
+  }
+  const num1 = (v) => String(v).replace(".", ","), signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
+  /** Rewers: wszyscy bukmacherzy na ten zakład. Linię dopisujemy tylko tam, gdzie się różnią. */
+  function lateBack(i, on) {
+    const lines = new Set(i.books.map((b) => b.line)).size > 1;
+    return '<div class="card vb-card flip-b" aria-hidden="' + !on + '"><div class="flip-h"><b>' + esc(srv(i.label)) + '</b><span>' + esc(i.home + " vs. " + i.away) + '</span></div><ul class="flip-l' + (lines ? " lines" : "") + '">'
+      + i.books.map((b) => { const p = String(b.provider).toLowerCase(), moved = b.open_line !== b.line, pct = !moved && b.open > 1 ? (b.odds - b.open) / b.open * 100 : null, same = pct != null && Math.abs(pct) < 0.05;
+        return '<li' + (b.provider === i.provider && b.line === i.line ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img class="logo" width="22" height="22" src="' + LOGO(p) + '" alt="">' : "<i></i>") + '<span class="nm">' + esc(BOOK[p] || p) + '</span>'
+          + (lines ? '<span class="was">' + (moved ? "linha " + signedLine(i, b.open_line) + " → " : "linha ") + signedLine(i, b.line) + '</span><b>' + odd(b.odds) + '</b>'
+            : '<span class="was">' + (same || pct == null ? "" : odd(b.open) + " →") + '</span><b>' + odd(b.odds) + '</b><span class="ch' + (same || pct == null ? "" : pct < 0 ? " dn" : " up") + '">' + (pct == null ? "" : same ? "sem alterações" : (pct < 0 ? "−" : "+") + num1(Math.abs(pct).toFixed(1)) + "%") + '</span>') + '</li>'; }).join("") + '</ul></div>';
+  }
+  function drawLate(host) {
+    const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now()), guest = viewer() === "guest", locked = lockedTiles(late.locked);
+    $("#value-view .vb-filters").hidden = guest;
+    const sport = guest ? "" : $("#lb-sport").value, kind = guest ? "" : $("#lb-kind").value;
+    const fill = (id, first, list) => { const el = $(id), cur = el.value; el.innerHTML = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(n) + "</option>").join(""); return el.value; };
+    const market = fill("#lb-market", "Todos", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, srv(n)]));
+    const book = fill("#lb-book", "Todas", [...new Set(all.map((i) => i.provider))].sort().map((b) => [b, BOOK[b] || b]));
+    const rows = all.filter((i) => (!sport || i.sport === sport) && (!kind || i.kind === kind) && (!market || i.market_name === market) && (!book || i.provider === book));
+    if (!guest && $("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
+    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Nenhuma odd corresponde aos filtros." : !late.generated_at ? "As odds aguardam verificação. Fazemo-la aproximadamente a cada 2 horas." : "De momento nenhuma casa está atrasada em relação às outras. Verificamos as odds aproximadamente a cada 2 horas.") + "</div>"; return; }
+    host.innerHTML = rows.map((i) => {
+      const on = vb.open.has(i.id), line = i.kind === "line";
+      return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(i.id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + leagueOf(i.sport, i.competition, i.tournament, i.competition) + '</span>'
+        + '<span class="vb-type stale">' + (line ? "Linha atrasada" : "Odd atrasada") + TURN + '</span></div>'
+        + '<h2 class="title">' + esc(srv(i.label)) + '<small class="vb-mk">' + esc(srv(i.market_name)) + '</small></h2>'
+        + '<div class="match"><span class="match-players">' + esc(i.home + " vs. " + i.away) + '</span><span class="match-date">' + esc(fmt(i.event_start)) + '</span></div>'
+        + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(i.provider) + '" alt="' + esc(BOOK[i.provider] || i.provider) + '"><span class="odds">' + odd(i.odds) + '</span></div>'
+        + '<div class="vb-foot"><span class="vb-evbig">' + (line ? "linha " + signedLine(i, i.line) : "+" + num1(Number(i.gap_pct).toFixed(1)) + "%") + '</span><span class="vb-fair">' + (line ? "restantes " + signedLine(i, i.rest_line) + " · odd " + odd(i.rest_odds) : "restantes " + odd(i.rest_odds)) + '</span></div></div></article>' + lateBack(i, on) + "</div></div>";
+    }).join("") + locked;
+  }
+  function drawValue() {
+    if (vb.error && !vb.data) { valueHosts().forEach((h) => { h.innerHTML = "<div class=\"placeholder\">Não foi possível carregar os dados. Tente dentro de momentos.</div>"; }); return; }
+    $("#edge-view .vb-filters").hidden = viewer() === "guest";
+    drawDifferences($("#vb-list")); drawLate($("#lb-list"));
+  }
+  $("#lb-list")?.addEventListener("click", (e) => { const f = e.target.closest("[data-flip]"); if (f) flipDrop(f, vb.open); });
+  $("#lb-list")?.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) { e.preventDefault(); flipDrop(e.target, vb.open); } });
+  ["vb-sport", "vb-sign", "vb-diff", "vb-sort", "lb-sport", "lb-market", "lb-book", "lb-kind", "lb-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
+  ["vb-list", "do-list"].forEach((id) => document.getElementById(id)?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); }));
+
+  async function renderHome() {
+    drawNews();
+    if (Date.now() - home.loadedAt < 60000) return;
+    home.loadedAt = Date.now();
+    request(langQuery("/news?limit=60")).then((d) => { home.news = d.items || []; }).catch(() => { home.news ??= []; }).finally(drawNews);
+  }
+
+  // ---------- biblioteka strategii bukmacherskich ----------
+  const strategyLibrary = window.OWLTIPS_STRATEGIES || { items: [], disclaimer: "" };
+  const strategyItems = Array.isArray(strategyLibrary.items) ? strategyLibrary.items : [];
+  function strategyTableHtml(table) {
+    if (!table?.headers?.length || !table?.rows?.length) return "";
+    return '<div class="strategy-table-wrap"><table class="strategy-table"><thead><tr>'
+      + table.headers.map((h) => '<th>' + esc(h) + '</th>').join("")
+      + '</tr></thead><tbody>'
+      + table.rows.map((row) => '<tr>' + row.map((cell) => '<td>' + esc(cell) + '</td>').join("") + '</tr>').join("")
+      + '</tbody></table></div>';
+  }
+  function strategySectionHtml(section) {
+    let html = '<section class="strategy-section"><h3>' + esc(section.title || "") + '</h3>';
+    (section.paragraphs || []).forEach((p) => { html += '<p>' + esc(p) + '</p>'; });
+    if (section.bullets?.length) html += '<ul>' + section.bullets.map((item) => '<li>' + esc(item) + '</li>').join("") + '</ul>';
+    if (section.steps?.length) html += '<ol>' + section.steps.map((item) => '<li>' + esc(item) + '</li>').join("") + '</ol>';
+    if (section.formula) html += "<div class=\"strategy-formula\"><span>Fórmula</span><code>" + esc(section.formula) + '</code></div>';
+    if (section.table) html += strategyTableHtml(section.table);
+    if (section.note) html += '<aside class="strategy-note">' + esc(section.note) + '</aside>';
+    html += '</section>';
+    return html;
+  }
+  const LIBRARY_GLYPHS = [
+    '<path d="M32 92h58l22-30h54l24 30h76"/><circle cx="60" cy="92" r="13"/><circle cx="184" cy="92" r="13"/><path d="M120 45v35m-16-16 16-19 16 19"/>',
+    '<path d="M42 120l42-42 34 22 62-62"/><path d="M154 38h26v26"/><circle cx="84" cy="78" r="8"/><circle cx="118" cy="100" r="8"/>',
+    '<rect x="48" y="46" width="72" height="72" rx="12"/><rect x="142" y="46" width="72" height="72" rx="12"/><path d="M84 62v40m-20-20h40m74-20v40m-20-20h40"/>',
+    '<circle cx="132" cy="82" r="44"/><path d="M132 38v44l36 26"/><path d="M68 130h128"/>',
+    '<path d="M52 112l35-44 30 24 61-54"/><path d="M151 38h27v27"/><path d="M48 132h168"/>',
+    '<path d="M48 50h168v90H48z"/><path d="M70 74h80M70 96h120M70 118h58"/><circle cx="184" cy="75" r="12"/>',
+    '<path d="M44 70h176M44 94h132M44 118h92"/><circle cx="192" cy="118" r="24"/><path d="M192 104v28m-14-14h28"/>',
+    '<path d="M52 120V60m42 60V42m42 78V78m42 42V52"/><path d="M42 132h176"/><circle cx="94" cy="42" r="8"/>'
+  ];
+  function libraryArtSvg(index, tone) {
+    return '<svg viewBox="0 0 260 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+      + '<circle cx="205" cy="28" r="70" fill="white" opacity=".07"/>'
+      + '<circle cx="35" cy="140" r="84" fill="white" opacity=".05"/>'
+      + '<g fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".78">'
+      + LIBRARY_GLYPHS[index % LIBRARY_GLYPHS.length] + '</g></svg>';
+  }
+  // Grafiki kafelków strategii (24.12.2026, od właściciela, przycięte do wnętrza ramki); strategie bez grafiki zostają przy rysowanym tle.
+  const STRATEGY_IMG = { "arbitraz-bukmacherski": "arbitraz", masaniello: "system-masaniello", "value-betting": "value-betting", dutching: "dutching",
+    "system-dalemberta": "system-dalemberta", hedging: "hedging", "gole-w-koncowce": "gole-w-koncowce", "zaklady-na-underdogow": "underdogowie",
+    martingale: "martingale", "kryterium-kellyego": "kryterium-kellyego", "zarzadzanie-bankrollem": "zarzadzanie-bankrollem", "system-fibonacciego": "system-fibonacciego", "oscars-grind": "oscars-grind" };
+  function libraryCard(item, kind, index) {
+    const brand = kind === "promotion" && item.wordmark
+      ? '<span class="library-wordmark">' + esc(item.wordmark) + '</span>' : "";
+    const route = kind === "strategy" ? "strategia-" + item.id : "promocja-" + item.id;
+    return '<button class="library-card ' + kind + '-card ' + kind + '-tone-' + (index % 7) + '" type="button" data-library-route="' + esc(route) + "\" aria-label=\"Abrir: " + esc(item.title) + '">'
+      + '<span class="library-art">' + (kind === "strategy" && STRATEGY_IMG[item.id] ? '<img src="/assets/strategies/' + STRATEGY_IMG[item.id] + '.webp?v=20261224" alt="" width="450" height="483" loading="lazy" decoding="async">' : libraryArtSvg(index, item.tone)) + brand + '</span>'
+      + '<span class="library-card-title">' + esc(item.title) + '</span></button>';
+  }
+  function renderStrategiesList() {
+    const view = $("#strategies-view"); if (!view) return;
+    // 22.12.2026 (09:03): bez nagłówka strony.
+    view.innerHTML = "<h1 class=\"sr-only\">Estratégias</h1><div class=\"library-grid strategy-grid\" id=\"strategy-grid\">" + strategyItems.map((item, i) => libraryCard(item, "strategy", i)).join("") + '</div>'
+      + "<aside class=\"strategy-disclaimer\"><b>Informação educativa</b><p>" + esc(strategyLibrary.disclaimer) + '</p></aside>';
+    if (!strategyItems.length) view.innerHTML = "<div class=\"empty\">Não foi possível carregar a biblioteca de estratégias.</div>";
+  }
+  function renderStrategyDetail(item) {
+    const view = $("#strategies-view"); if (!view) return;
+    view.innerHTML = "<div class=\"strategy-detail-wrap\"><button type=\"button\" class=\"strategy-back\" data-strategy-back>← Todas as estratégias</button>"
+      + '<header class="strategy-article-head"><h1>' + esc(item.title) + '</h1><p class="strategy-subtitle">' + esc(item.summary) + '</p></header>'
+      + '<article class="strategy-reading"><p class="strategy-lead">' + esc(item.intro || "") + '</p>'
+      + (item.sections || []).map(strategySectionHtml).join("")
+      + "<aside class=\"strategy-takeaway\"><span>CONCLUSÃO</span><p>" + esc(item.takeaway || "") + '</p></aside>'
+      + "<aside class=\"strategy-disclaimer strategy-disclaimer-compact\"><b>Informação educativa</b><p>" + esc(strategyLibrary.disclaimer) + '</p></aside></article></div>';
+  }
+  $("#strategies-view")?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-strategy-back]")) { location.hash = "strategie"; return; }
+    const card = e.target.closest("[data-library-route]");
+    if (card && card.dataset.libraryRoute.startsWith("strategia-")) location.hash = card.dataset.libraryRoute;
+  });
+
+  // ---------- biblioteka informacji o promocjach ----------
+  const promotionLibrary = window.OWLTIPS_PROMOTIONS || { items: [], notices: [], intro: "", generalNote: "" };
+  const promotionItems = Array.isArray(promotionLibrary.items) ? promotionLibrary.items : [];
+  function promotionNoticesHtml() {
+    return "<aside class=\"promotion-notices\"><div class=\"promotion-notice-title\">18+ · Informações importantes</div>"
+      + '<ul>' + (promotionLibrary.notices || []).map((n) => '<li>' + esc(n) + '</li>').join("") + '</ul>'
+      + "<p>Lista de operadores licenciados: <a href=\"" + esc(promotionLibrary.legalSource || "https://www.gov.pl/web/finanse/legalny-hazard/") + "\" target=\"_blank\" rel=\"noopener\">Ministério das Finanças</a>.</p></aside>";
+  }
+  function renderPromotionsList() {
+    const view = $("#promotions-view"); if (!view) return;
+    view.innerHTML = "<header class=\"strategy-library-head\"><div class=\"strategy-heading-row\"><div><h1>Promoções</h1><p>" + esc(promotionLibrary.intro || "") + '</p></div></div>'
+      + "<p class=\"promotion-source-date\">Material atualizado em: " + esc(promotionLibrary.sourceDate || "sem data") + '</p></header>'
+      + '<div class="library-grid promotion-grid" id="promotion-grid">' + promotionItems.map((item, i) => libraryCard(item, "promotion", i)).join("") + '</div>'
+      + promotionNoticesHtml()
+      + '<p class="promotion-general-note">' + esc(promotionLibrary.generalNote || "") + '</p>';
+    if (!promotionItems.length) view.innerHTML = "<div class=\"empty\">Não foi possível carregar a lista de promoções.</div>";
+  }
+  function renderPromotionDetail(item) {
+    const view = $("#promotions-view"); if (!view) return;
+    view.innerHTML = "<div class=\"strategy-detail-wrap\"><button type=\"button\" class=\"strategy-back\" data-promotion-back>← Todas as promoções</button>"
+      + '<header class="strategy-article-head"><h1>' + esc(item.title) + '</h1><p class="strategy-subtitle">' + esc(item.summary || "") + '</p>'
+      + "<div class=\"promotion-source-date\">Pacote descrito no material de " + esc(promotionLibrary.sourceDate || "21 de dezembro de 2026") + " · valor máximo: " + esc(item.total || "não especificado") + " · depósito mínimo: " + esc(item.deposit || "não especificado") + '</div></header>'
+      + '<article class="strategy-reading"><p class="strategy-lead">' + esc(item.intro || "") + '</p>'
+      + (item.sections || []).map(strategySectionHtml).join("")
+      + '</article>' + promotionNoticesHtml()
+      + '<p class="promotion-general-note">' + esc(promotionLibrary.generalNote || "") + '</p></div>';
+  }
+  $("#promotions-view")?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-promotion-back]")) { location.hash = "promocje"; return; }
+    const card = e.target.closest("[data-library-route]");
+    if (card && card.dataset.libraryRoute.startsWith("promocja-")) location.hash = card.dataset.libraryRoute;
+  });
+
+  // ---------- Premium (24.12.2026): samo porównanie planów; zakup wyłączony do uruchomienia płatności (Etap 10) ----------
+  // Ceny w USD z cennika Etapu 10, wstępne: zmienia się je tylko tutaj.
+  const PLANS = [
+    { id: "free", name: "Free", price: 0, per: "para sempre" },
+    { id: "month", name: "Premium mensal", price: 19.99, per: "por mês" },
+    { id: "year", name: "Premium anual", price: 119.99, per: "por ano" },
+    { id: "life", name: "Premium vitalício", price: 199, per: "pagamento único" },
+  ];
+  // [opis, czy jest w planie Free]; Premium ma wszystko.
+  const PLAN_ROWS = [["Prognósticos grátis, Market Edge, Value Bets, Dropping odds, rankings e chat", true], ["Sem publicidade", false], ["Prognósticos Premium", false], ["Canal VIP no chat", false], ["Alertas no Telegram", false]];
+  const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
+  function renderVip() {
+    const host = $("#vip-view"); if (!host) return;
+    const plan = !state.session ? "guest" : isVip() ? "premium" : "free", month = PLANS[1].price, year = PLANS[2].price, save = Math.round((1 - year / (month * 12)) * 100);
+    const button = (p) => p.id === "free"
+      ? (plan === "guest" ? "<button type=\"button\" class=\"plan-btn\" data-auth=\"signup\">Criar conta</button>" : '<button type="button" class="plan-btn" disabled>' + (plan === "free" ? "O seu plano" : "No seu plano") + '</button>')
+      : '<button type="button" class="plan-btn main" disabled>' + (plan === "premium" ? "Tem Premium" : "Em breve") + '</button>';
+    host.innerHTML = "<h1 class=\"sr-only\">Comparação de planos</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan' + (p.id === "free" ? "" : " paid") + '"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + '</h2>'
+      + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", ou seja, " + usd(Math.round(year / 12 * 100) / 100) + " por mês" : "") + '</span></p>' + button(p)
+      + '<ul>' + PLAN_ROWS.map(([text, free]) => { const has = free || p.id !== "free"; return '<li class="' + (has ? "yes" : "no") + '"><span aria-hidden="true">' + (has ? "✓" : "—") + '</span>' + (has ? "" : "<span class=\"sr-only\">Não inclui: </span>") + text + '</li>'; }).join("") + '</ul></article>').join("") + '</div>'
+      + "<p class=\"vip-foot\">A compra será possível quando os pagamentos forem ativados. Os preços são provisórios e podem mudar. Os prognósticos são análises, não uma garantia de ganhar. Jogue com responsabilidade, 18+.</p>";
+  }
+  $("#vip-view")?.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-auth]");
+    if (a) openLogin(a.dataset.auth);
+  });
+
+  // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
+  window.OwlPlatform = {
+    tips: () => state.tips, signedIn: () => !!state.session, me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
+    dropLabel: (d) => dropLabel({ sport: d.sport, home_player: d.home, away_player: d.away }, { market: { canonical_market_id: d.market, canonical_line: d.line }, selection: d.selection }),
+    saveShowVotes: (on) => savePreferences({ show_votes: on }),
+    reload: async () => {
+      dp.at = 0; vb.at = 0; if (!state.session) return;
+      try { state.tips = ((await request(langQuery("/tips?limit=100"))).tips || []).map(normalize); } catch { return; }
+      if (location.hash === "#typy") render();
+      window.dispatchEvent(new Event("owltips:tips"));
+    },
+  };
+  // Co minutę: typy, Market Edge, Value Bets i spadki kursów meczów, które właśnie się zaczęły, znikają bez odświeżania strony.
+  const begun = (rows) => (rows || []).filter((e) => !(Date.parse(e.event_start) > Date.now())).length;
+  const startedNow = () => [state.tips.filter((t) => !notStarted(t)).length, begun(dp.data?.events), begun(vb.data?.late?.items) + begun(vb.data?.differences?.items)];
+  let startedCount = [];
+  setInterval(() => {
+    if (document.hidden || !state.loaded) return;
+    const n = startedNow(), was = startedCount; startedCount = n;
+    if (n[0] !== was[0]) render();
+    if (n[1] !== was[1] && dp.data) drawDropping();
+    if (n[2] !== was[2] && vb.data) drawValue();
+  }, 60000);
+
+  // ---------- szkielety ładowania i pojawianie się treści (22.12.2026) ----------
+  const SKEL = {
+    cards: (n = 6) => Array.from({ length: n }, () => '<div class="card skel-card" aria-hidden="true"><span class="skel skel-line w40"></span><span class="skel skel-line w80 h18"></span><span class="skel skel-line w60"></span><span class="skel skel-block"></span></div>').join(""),
+    rows: (n = 5) => Array.from({ length: n }, () => '<li class="skel-row" aria-hidden="true"><span class="skel skel-dot"></span><span class="skel skel-line w70"></span></li>').join(""),
+    lines: (n = 6) => Array.from({ length: n }, (_, i) => '<div class="skel-msg" aria-hidden="true"><span class="skel skel-line w20"></span><span class="skel skel-line ' + ["w70", "w50", "w80"][i % 3] + '"></span></div>').join(""),
+  };
+  const loadingBox = (inner, label) => '<div class="skel-wrap" role="status" aria-label="' + esc(label) + '">' + inner + '</div>';
+  // Krótkie pojawienie się nowo wczytanej treści (bez animacji przy ograniczonym ruchu — CSS).
+  function appear(el) { if (!el) return; el.classList.remove("appear"); void el.offsetWidth; el.classList.add("appear"); clearTimeout(el._appear); el._appear = setTimeout(() => el.classList.remove("appear"), 700); }
+
+  // ---------- widoki i nawigacja ----------
+  // 22.12.2026: płynna zmiana widoku (View Transitions; bez niej — natychmiast), pamięć przewinięcia listy typów,
+  // fokus na nowym widoku dla klawiatury i czytników.
+  let currentView = null;
+  const scrollPos = {};
+  const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const VIEW_EL = { home: "#home-view", typy: "#list-view", detail: "#detail-view", community: "#community-view", tabele: "#tables-view", strategie: "#strategies-view", strategia: "#strategies-view",
+    promocje: "#promotions-view", promocja: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", vip: "#vip-view", settings: "#settings" };
+  function showView(name) {
+    const prev = currentView;
+    if (prev === name) { showViewNow(name, prev); return; }
+    if (prev) scrollPos[prev] = window.scrollY;
+    if (prev && document.startViewTransition && !reducedMotion()) document.startViewTransition(() => showViewNow(name, prev));
+    else showViewNow(name, prev);
+  }
+  function showViewNow(name, prev) {
+    currentView = name;
+    $("#list-view").hidden = name !== "typy";
+    const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
+    $("#detail-view").hidden = name !== "detail";
+    $("#community-view").hidden = name !== "community";
+    const tablesView = $("#tables-view"); if (tablesView) tablesView.hidden = name !== "tabele";
+    const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategie" && name !== "strategia";
+    const promotionsView = $("#promotions-view"); if (promotionsView) promotionsView.hidden = name !== "promocje" && name !== "promocja";
+    const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
+    const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
+    const postView = $("#post-view"); if (postView) postView.hidden = name !== "post";
+    const valueView = $("#value-view"); if (valueView) valueView.hidden = name !== "value";
+    const edgeView = $("#edge-view"); if (edgeView) edgeView.hidden = name !== "market-edge";
+    const droppingView = $("#dropping-view"); if (droppingView) droppingView.hidden = name !== "dropping";
+    const vipView = $("#vip-view"); if (vipView) vipView.hidden = name !== "vip";
+    const setView = $("#settings"); if (setView) setView.hidden = name !== "settings";
+    if (prev === "settings" && name !== "settings") leaveSettings();
+    $("#up-settings")?.toggleAttribute("aria-current", name === "settings");
+    const activeNav = name === "detail" ? "typy" : name === "strategia" ? "strategie" : name === "promocja" ? "promocje" : name;
+    document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
+    closeMenu();
+    if (prev === name) return;
+    window.scrollTo(0, name === "typy" && prev === "detail" ? scrollPos.typy || 0 : 0);
+    const viewEl = $(VIEW_EL[name] || ""); 
+    if (prev && viewEl) { if (!viewEl.hasAttribute("tabindex")) viewEl.setAttribute("tabindex", "-1"); viewEl.focus({ preventScroll: true }); }
+  }
+  // Gość: Typy, Społeczność i czat wymagają konta. To tylko wygoda; danych bez sesji odmawia serwer (GUEST_READ_ROUTES w User API i czat).
+  const MEMBERS = /^#(typy|typ-|community)/;
+  function route() {
+    if (MEMBERS.test(location.hash) && !state.session) { if (state.profileLoaded) { const back = location.pathname + location.hash; history.replaceState(null, "", location.pathname); openLogin(null, back); } return; }
+    // Wpis /news/<slug> (22.12.2026): treść wyrenderowana na serwerze; bez hasha zostajemy na wpisie.
+    if (window.__OWLTIPS_POST__ && !location.hash) { showView("post"); return; }
+    const promotionMatch = location.hash.match(/^#promocja-([a-z0-9-]+)$/i);
+    if (promotionMatch) {
+      const item = promotionItems.find((p) => p.id === promotionMatch[1]);
+      if (!item) { location.hash = "promocje"; return; }
+      renderPromotionDetail(item);
+      showView("promocja");
+    }
+    else if (location.hash === "#promocje") { renderPromotionsList(); showView("promocje"); }
+    else {
+      const strategyMatch = location.hash.match(/^#strategia-([a-z0-9-]+)$/i);
+      if (strategyMatch) {
+        const item = strategyItems.find((s) => s.id === strategyMatch[1]);
+        if (!item) { location.hash = "strategie"; return; }
+        renderStrategyDetail(item);
+        showView("strategia");
+      }
+      else if (location.hash === "#strategie") { renderStrategiesList(); showView("strategie"); }
+      else {
+        const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
+        if (m) openDetail(m[1]);
+        else if (/^#tabele(-[a-z0-9-]+)?$/.test(location.hash)) { showView("tabele"); loadTable(location.hash.slice(8)); }
+        else if (location.hash === "#community") { showView("community"); loadRanking(); }
+        else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
+          if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
+          showView("admin");
+          window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
+        }
+        else if (location.hash === "#typy") showView("typy");
+        else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
+        else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
+        else if (location.hash === "#premium" || location.hash === "#vip") { renderVip(); showView("vip"); }
+        else if (/^#ustawienia(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
+        else { showView("home"); renderHome(); }
+      }
+    }
+  }
+  window.addEventListener("hashchange", route);
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.dataset.nav === "home" ? "" : a.dataset.nav; if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
+  // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
+  $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = "admin-" + a.dataset.adminView; if (location.hash === "#" + h) route(); else location.hash = h; });
+
+  // ---------- menu na telefonie ----------
+  const side = $("#side");
+  const mobileNav = window.matchMedia("(max-width:860px)");
+  // Zamknięte menu na telefonie jest poza ekranem — nie może łapać fokusu (inert).
+  const syncSide = () => { if (!side) return; const open = side.classList.contains("open"); side.inert = mobileNav.matches && !open; $("#menu-open")?.setAttribute("aria-expanded", String(open)); };
+  function closeMenu() { const was = side?.classList.contains("open"); side?.classList.remove("open"); document.querySelector(".scrim")?.remove(); syncSide(); if (was) $("#menu-open")?.focus(); }
+  $("#menu-open")?.addEventListener("click", () => { side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); syncSide(); side.querySelector(".nav a:not([aria-disabled])")?.focus(); });
+  mobileNav.addEventListener?.("change", syncSide); syncSide();
+
+  // Link „Przejdź do treści”: bez zmiany adresu (hash steruje widokami).
+  $("#skip-link")?.addEventListener("click", (e) => { e.preventDefault(); $("#main")?.focus(); });
+
+  // ---------- okna (22.12.2026): fokus zostaje w oknie, tło się nie przewija, po zamknięciu fokus wraca ----------
+  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const openModals = () => [...document.querySelectorAll(".modal")].filter((m) => !m.hidden);
+  const modalReturn = new WeakMap();
+  const modalObserver = new MutationObserver((records) => {
+    for (const r of records) {
+      const m = r.target;
+      if (!m.hidden && !modalReturn.has(m)) modalReturn.set(m, document.activeElement);
+      if (m.hidden && modalReturn.has(m)) { const el = modalReturn.get(m); modalReturn.delete(m); if (el && document.contains(el) && !openModals().length) el.focus?.({ preventScroll: true }); }
+    }
+    document.documentElement.classList.toggle("modal-open", openModals().length > 0);
+  });
+  document.querySelectorAll(".modal").forEach((m) => modalObserver.observe(m, { attributes: true, attributeFilter: ["hidden"] }));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const m = openModals().pop(); if (!m) return;
+    const items = [...m.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null && !el.closest("[hidden]"));
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (!m.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  // ---------- menu profilu i trzy zakładki ustawień ----------
+  const upMenu = $("#up-menu"), upToggle = $("#up-toggle"), modal = $("#settings");
+  const setMenu = (open) => { if (!upMenu) return; upMenu.hidden = !open; upToggle?.setAttribute("aria-expanded", String(open)); };
+  // 24.12.2026: jedna strona bez zakładek: 2/3 powiadomienia, 1/3 konto. Dawne adresy (#ustawienia-notifications itd.) przewijają do swojej części.
+  function showSettings(part) {
+    const sv = $("#settings"); if (sv && sv.dataset.shown !== "1") { sv.dataset.shown = "1"; window.dispatchEvent(new Event("owltips:alerts-open")); loadReferrals(); }
+    const target = part && $("#settings-" + part); if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }));
+  }
+  function openSettings(part) {
+    setMenu(false); closeMenu();
+    const h = "ustawienia" + (part ? "-" + part : "");
+    if (location.hash === "#" + h) route(); else location.hash = h;
+  }
+  // Zostaje dla zgodności wywołań: opuszczenie widoku obsługuje showView.
+  function closeSettings() {}
+  function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; }
+  // 22.12.2026: pole z nickiem nie rozwija już menu (Panel admina, Ustawienia, Wyloguj są w lewym menu).
+  document.addEventListener("click", (e) => { if (upMenu && !upMenu.hidden && !e.target.closest("#userpanel")) setMenu(false); });
+  $("#up-settings")?.addEventListener("click", () => openSettings());
+
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSettings(); setMenu(false); closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
+  $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); location.hash = "admin"; });
+  // Wyloguj → strona główna w widoku gościa.
+  const leaveTo = (url) => window.OwlTransition ? window.OwlTransition.go(url) : location.replace(url);
+  // Strona jest „zamrożona” od kliknięcia (bez przerysowania na widok gościa), potem płynne przejście.
+  $("#up-logout")?.addEventListener("click", async () => { window.OwlTransition?.freeze(); closeSettings(); closeMenu();
+    try { if (window.PredyktorAuth?.signOutAll) await window.PredyktorAuth.signOutAll(); else $("#auth-signout")?.click(); }
+    finally { leaveTo("/"); } });
+
+  const setPasswordStatus = (message, error = false) => {
+    const el = $("#set-password-status");
+    if (el) { el.textContent = message || ""; el.dataset.error = String(error); }
+  };
+  $("#set-password-btn")?.addEventListener("click", async (e) => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    setPasswordStatus("");
+    try {
+      await window.PredyktorAuth?.requestPasswordReset?.();
+      setPasswordStatus("Enviámos um link para definir uma nova palavra-passe para o e-mail da sua conta.");
+    } catch (error) {
+      setPasswordStatus(error?.message || "Não foi possível enviar o link. Tente novamente.", true);
+    } finally { button.disabled = false; }
+  });
+
+  function applyAvatar(containerId, initialId, imageId, nick, url) {
+    const initial = $("#" + initialId), image = $("#" + imageId);
+    if (initial) initial.textContent = String(nick || "K").slice(0, 1).toUpperCase();
+    let safeUrl = "";
+    try {
+      const parsed = new URL(String(url || ""), location.href);
+      if (["https:", "http:"].includes(parsed.protocol)) safeUrl = parsed.href;
+    } catch {}
+    if (image) { image.hidden = !safeUrl; if (safeUrl) image.src = safeUrl; else image.removeAttribute("src"); }
+    if (initial) initial.hidden = !!safeUrl;
+  }
+  // Lista stref: najpierw automatyczna i częste, potem wszystkie według kontynentów, z aktualnym przesunięciem.
+  const ZONE_NAMES = { "Europe/Warsaw": "Varsóvia", "Europe/London": "Londres", "Europe/Berlin": "Berlim", "Europe/Paris": "Paris", "Europe/Dublin": "Dublin", "Europe/Oslo": "Oslo", "Europe/Kyiv": "Kiev", "America/New_York": "Nova Iorque", "America/Chicago": "Chicago", "America/Los_Angeles": "Los Angeles", "UTC": "UTC" };
+  const ZONE_GROUPS = { Europe: "Europa", America: "América", Asia: "Ásia", Africa: "África", Australia: "Austrália", Pacific: "Pacífico", Atlantic: "Atlântico", Indian: "Oceano Índico", Antarctica: "Antártida", Arctic: "Ártico" };
+  const zoneOffset = (z) => { try { return new Intl.DateTimeFormat("en", { timeZone: z, timeZoneName: "shortOffset" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName").value.replace("GMT", "UTC").replace("-", "−"); } catch { return ""; } };
+  const zoneLabel = (z) => (ZONE_NAMES[z] || z.split("/").slice(1).join(", ").replace(/_/g, " ") || z) + (z === "UTC" ? "" : " (" + (zoneOffset(z) || "UTC") + ")");
+  function fillZones() {
+    const sel = $("#up-tz"); if (!sel || sel.dataset.filled) return; sel.dataset.filled = "1";
+    let all = []; try { all = Intl.supportedValuesOf("timeZone"); } catch { /* starsza przeglądarka: same częste strefy */ }
+    const opt = (z, t) => '<option value="' + esc(z) + '">' + esc(t) + "</option>", common = Object.keys(ZONE_NAMES).filter(validZone);
+    const rest = all.filter((z) => !common.includes(z) && ZONE_GROUPS[z.split("/")[0]]);
+    if (preferences.timeZone !== "auto" && !common.includes(preferences.timeZone) && !rest.includes(preferences.timeZone)) common.push(preferences.timeZone);
+    sel.innerHTML = opt("auto", "Automático: " + zoneLabel(deviceZone())) + "<optgroup label=\"Mais escolhidos\">" + common.map((z) => opt(z, zoneLabel(z))).join("") + "</optgroup>"
+      + Object.entries(ZONE_GROUPS).map(([k, t]) => { const x = rest.filter((z) => z.startsWith(k + "/")); return x.length ? '<optgroup label="' + t + '">' + x.map((z) => opt(z, zoneLabel(z))).join("") + "</optgroup>" : ""; }).join("");
+  }
+  function renderSettingsPreferences() {
+    if ($("#up-lang")) $("#up-lang").value = preferences.language;
+    if ($("#up-odds")) $("#up-odds").value = preferences.oddsFormat;
+    fillZones(); if ($("#up-tz")) $("#up-tz").value = preferences.timeZone;
+    if ($("#up-tz-now")) $("#up-tz-now").textContent = "Horas dos jogos e datas. Lá são agora " + new Intl.DateTimeFormat("pt-PT", { timeZone: zone(), hour: "2-digit", minute: "2-digit" }).format(new Date()) + ".";
+    if ($("#up-odds-now")) $("#up-odds-now").textContent = "Exemplo: " + [1.5, 1.91, 2.75].map(odd).join(", ") + ". O formato não altera o valor da odd.";
+  }
+  $("#up-lang")?.addEventListener("change", (e) => setLang(e.target.value));
+  $("#up-odds")?.addEventListener("change", (e) => {
+    preferences.oddsFormat = ["dec", "frac", "american"].includes(e.target.value) ? e.target.value : "dec";
+    savePreferences({ odds_format: preferences.oddsFormat }); renderSettingsPreferences(); render(); route();
+  });
+  $("#up-tz")?.addEventListener("change", (e) => {
+    preferences.timeZone = validZone(e.target.value) ? e.target.value : "Europe/Warsaw";
+    savePreferences({ timezone: preferences.timeZone }); renderSettingsPreferences(); render(); route();
+  });
+  renderSettingsPreferences();
+  // Ustawienia z konta nadpisują lokalne po zalogowaniu (na każdym urządzeniu te same).
+  function applyAccountSettings(st) {
+    if (!st) return;
+    // Język wybrany na innym urządzeniu; „pl-PL” to wartość domyślna konta, a nie wybór.
+    if (!langCookie() && LANGS.some((l) => l[0] === st.locale && l[4])) { if (st.locale !== PAGE_LANG) return setLang(st.locale, false); }
+    // Pierwsze logowanie po zmianie: konto nie ma jeszcze zapisanego motywu — przenosimy lokalne preferencje na konto.
+    if (st.theme == null) {
+      const theme = root.dataset.theme === "dark" ? "dark" : "light";
+      savePreferences({ odds_format: preferences.oddsFormat, timezone: preferences.timeZone, theme });
+      return;
+    }
+    let changed = false;
+    if (["dec", "frac", "american"].includes(st.odds_format) && st.odds_format !== preferences.oddsFormat) { preferences.oddsFormat = st.odds_format; changed = true; }
+    if (validZone(st.timezone) && st.timezone !== preferences.timeZone) { preferences.timeZone = st.timezone; changed = true; }
+    if (st.theme === "dark" || st.theme === "light") { applyTheme(st.theme === "dark"); try { localStorage.setItem("owltips-theme", st.theme); } catch {} }
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(preferences)); } catch {}
+    renderSettingsPreferences();
+    if (changed) { render(); route(); }
+  }
+  window.addEventListener("predyktor:profile", (e) => applyAccountSettings(e.detail?.settings));
+
+  // ---------- program poleceń (22.12.2026) ----------
+  // Link ?ref=Nick zapamiętujemy (30 dni); po zalogowaniu nowego konta zgłaszamy polecenie na serwerze (raz).
+  (() => {
+    try {
+      const u = new URL(location.href), code = (u.searchParams.get("ref") || "").trim();
+      if (/^[A-Za-z0-9]{3,24}$/.test(code)) {
+        localStorage.setItem("owltips-ref", JSON.stringify({ code, at: Date.now() }));
+        u.searchParams.delete("ref"); history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
+      }
+    } catch {}
+  })();
+  async function claimReferral() {
+    let saved = null; try { saved = JSON.parse(localStorage.getItem("owltips-ref") || "null"); } catch {}
+    if (!saved?.code || !state.session) return;
+    if (Date.now() - (saved.at || 0) > 30 * 86400e3) { try { localStorage.removeItem("owltips-ref"); } catch {} return; }
+    try {
+      const s = state.session;
+      const r = await fetch(USER_API + "/referrals/claim", { method: "POST", cache: "no-store", headers: { accept: "application/json", "content-type": "application/json", authorization: "Bearer " + s.access_token }, body: JSON.stringify({ code: saved.code }) });
+      if (r.status < 500) { try { localStorage.removeItem("owltips-ref"); } catch {} }
+    } catch {}
+  }
+  window.addEventListener("predyktor:profile", () => { claimReferral(); });
+  async function loadReferrals() {
+    if (!state.session) return;
+    try {
+      const d = await request("/referrals");
+      $("#ref-link").value = d.link || "Defina um nome de utilizador para obter o link";
+      $("#ref-registered").textContent = String(d.registered || 0); $("#ref-rewarded").textContent = String(d.rewarded || 0);
+      $("#ref-list").innerHTML = (d.items || []).map((i) => '<li><b>' + esc(i.nick) + '</b><span>' + esc(i.created_at ? new Date(i.created_at).toLocaleDateString("pt-PT") : "") + '</span></li>').join("") || "<li class=\"ref-empty\">Ainda ninguém se registou com o seu código.</li>";
+      const by = $("#ref-by"); by.hidden = !d.referred_by; if (d.referred_by) by.textContent = "Convite de: " + d.referred_by;
+    } catch {}
+  }
+  document.addEventListener("click", (e) => {
+    // (Polecenia wczytuje showSettings)
+    if (e.target.closest("#ref-copy")) {
+      const v = $("#ref-link").value; if (!/^https:/.test(v)) return;
+      navigator.clipboard?.writeText(v).then(() => { const b = $("#ref-copy"); b.textContent = "Copiado"; setTimeout(() => { b.textContent = "Copiar"; }, 1500); }).catch(() => { $("#ref-link").select(); });
+    }
+  });
+
+  const PLAN = { free: "FREE", premium: "PREMIUM", pro: "PREMIUM", admin: "ADMIN" };
+  function renderUser() {
+    if (window.OwlTransition?.leaving) return;
+    const logged = !!state.session;
+    // 22.12.2026: bez avatara, nicku i przycisków gościa w lewym menu
+    // 22.12.2026: Panel admina w rozwijanym menu użytkownika (między Ustawienia i Wyloguj).
+    const navAdminEl = $("#up-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
+    if (logged || state.profileLoaded) document.documentElement.classList.toggle("guest", !logged);
+    if (logged) setTimeout(() => claimReferral(), 0);
+    if (!logged) return;
+    const p = state.profile || {};
+    // Nigdy nie pokazujemy fragmentu e-maila jako nazwy — tylko pseudonim.
+    const nick = p.display_name || "A sua conta";
+    const plan = p.role === "admin" ? "admin" : (p.vip || p.plan === "premium" || p.role === "premium" ? "pro" : "free");
+    const avatarUrl = p.avatar_url || p.avatar || p.photo_url || state.session.user?.user_metadata?.avatar_url || "";
+    applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avatarUrl);
+    const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
+    
+    $("#set-plan").textContent = plan === "pro" ? "O seu plano: Premium. Sem publicidade, com prognósticos Premium, canal VIP no chat e alertas no Telegram." : plan === "admin" ? "O seu plano: Admin, acesso total." : "O seu plano: Free. O Premium significa sem publicidade, prognósticos Premium, canal VIP no chat e alertas no Telegram. Ativaremos os pagamentos após os testes do site.";
+    const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "não definido";
+    const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
+    const delOpen = $("#del-open"), delDesc = $("#del-desc");
+    if (delOpen) delOpen.hidden = p.role === "admin";
+    if (delDesc && p.role === "admin") delDesc.textContent = "Uma conta de administrador não pode ser eliminada nas definições.";
+    if (currentView === "vip") renderVip();
+  }
+
+  // ---------- usunięcie konta (22.12.2026) ----------
+  const delExpected = () => String(state.profile?.display_name || state.session?.user?.email || "").trim().toLowerCase();
+  function delReset() {
+    const f = $("#del-form"); if (f) f.hidden = true;
+    const o = $("#del-open"); if (o && state.profile?.role !== "admin") o.hidden = false;
+    const i = $("#del-confirm"); if (i) i.value = "";
+    const b = $("#del-submit"); if (b) b.disabled = true;
+    const m = $("#del-msg"); if (m) { m.textContent = ""; m.dataset.error = "false"; }
+  }
+  $("#del-open")?.addEventListener("click", () => { $("#del-form").hidden = false; $("#del-open").hidden = true; setTimeout(() => $("#del-confirm")?.focus(), 20); });
+  $("#del-cancel")?.addEventListener("click", delReset);
+  $("#del-confirm")?.addEventListener("input", (e) => { $("#del-submit").disabled = !delExpected() || e.target.value.trim().toLowerCase() !== delExpected(); });
+  $("#del-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = $("#del-confirm"), btn = $("#del-submit"), msg = $("#del-msg");
+    if (input.value.trim().toLowerCase() !== delExpected()) return;
+    btn.disabled = true; $("#del-cancel").disabled = true; msg.dataset.error = "false"; msg.textContent = "A eliminar conta…";
+    try {
+      await request("/me", { method: "DELETE", body: { confirm: input.value.trim() } });
+      msg.textContent = "A sua conta foi eliminada.";
+      chatDisconnect?.();
+      try { localStorage.removeItem("owltips-ref"); } catch {}
+      setTimeout(async () => { closeSettings(); delReset(); await window.PredyktorAuth?.signOutLocal?.(); location.hash = ""; }, 1200);
+    } catch (err) {
+      msg.dataset.error = "true";
+      msg.textContent = err.code === "admin_cannot_delete" ? "Uma conta de administrador não pode ser eliminada nas definições."
+        : err.code === "confirm_mismatch" ? "O nome de utilizador não corresponde."
+        : err.code === "auth_delete_failed" ? "Os dados foram eliminados, mas não foi possível remover o acesso. Tente dentro de momentos."
+        : "Não foi possível eliminar a conta. Tente novamente.";
+      btn.disabled = false;
+    } finally { $("#del-cancel").disabled = false; }
+  });
+  $("#set-plan-vip")?.addEventListener("click", () => { closeSettings(); location.hash = "premium"; });
+
+
+  // ---------- dostęp (22.12.2026: wszystko widoczne bez logowania; lockScreen nieużywany) ----------
+  function lockScreen() {
+    document.body.classList.add("locked");
+    if (window.PredyktorAuth) window.PredyktorAuth.locked = true;
+    const dlg = $("#auth-dialog");
+    if (dlg && dlg.hidden) {
+      const wantsSignup = new URLSearchParams(location.search).get("auth") === "signup";
+      window.PredyktorAuth?.show?.(wantsSignup ? "signup" : "login");
+    }
+  }
+  function unlockScreen() {
+    if (window.PredyktorAuth) window.PredyktorAuth.locked = false;
+    if (document.body.classList.contains("locked")) {
+      document.body.classList.remove("locked");
+      const dlg = $("#auth-dialog"); if (dlg && !$("#auth-form-panel")?.hidden) dlg.hidden = true;
+      if (new URLSearchParams(location.search).has("auth")) history.replaceState(null, "", location.pathname + location.hash);
+    }
+  }
+
+  // ---------- pseudonim ----------
+  const NICK = /^[A-Za-z0-9]{3,24}$/;
+  // Pseudonim ustawia się raz (21.12.2026) — okno tylko dla kont, które go jeszcze nie mają.
+  function nicknameCheck() { if (state.session && state.profile && !state.profile.display_name) openNickname(true); }
+  function openNickname(required) {
+    const d = $("#nick-dialog"); if (!d) return;
+    d.dataset.required = String(!!required);
+    $("#nick-cancel").hidden = !!required;
+    $("#nick-title").textContent = "Escolha um nome de utilizador";
+    $("#nick-input").value = state.profile?.display_name || "";
+    $("#nick-msg").textContent = "";
+    d.hidden = false; setTimeout(() => $("#nick-input")?.focus(), 30);
+  }
+  $("#nick-cancel")?.addEventListener("click", () => { if ($("#nick-dialog").dataset.required !== "true") $("#nick-dialog").hidden = true; });
+  $("#nick-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("#nick-input").value.trim(), msg = $("#nick-msg"), btn = $("#nick-save");
+    if (!NICK.test(name)) { msg.textContent = "3–24 caracteres, só letras A–Z e algarismos, sem acentos, espaços nem símbolos."; msg.dataset.error = "true"; return; }
+    btn.disabled = true; msg.textContent = "A guardar…"; msg.dataset.error = "false";
+    try {
+      const d = await request("/me", { method: "PATCH", body: { display_name: name } });
+      state.profile = { ...(state.profile || {}), ...(d.profile || {}), display_name: d.profile?.display_name || name };
+      window.PredyktorAuth?.setProfile?.(state.profile);
+      $("#nick-dialog").hidden = true; renderUser();
+      if (chat.ws) { chatDisconnect(); chatConnect(); }
+    } catch (err) {
+      msg.dataset.error = "true";
+      msg.textContent = err.code === "nickname_taken" ? "Este nome já está ocupado. Escolha outro." : err.code === "nickname_locked" ? "O nome de utilizador não pode ser alterado." : err.code === "invalid_nickname" ? "3–24 caracteres, só letras A–Z e algarismos." : "Não foi possível guardar. Tente novamente.";
+    } finally { btn.disabled = false; }
+  });
+
+  // ---------- czat live (kanały Ogólny i VIP; tylko 20 ostatnich wiadomości, maks. 100 znaków) ----------
+  const CHAT_URL = "wss://predyktor-chat.psz3ola4.workers.dev/ws";
+  // 22.12.2026: kanał Mod i rola Moderator; pamięć ostatnich wiadomości per kanał — po powrocie widać je od razu.
+  const chat = { chan: "general", ws: null, msgs: [], cache: {}, open: false, retry: 0, timer: null, admin: false, mod: false, me: null, intended: false };
+  const isMod = () => state.profile?.role === "admin" || !!state.profile?.chat_mod || chat.mod || chat.admin;
+  const CHAT_ERR = { banned: "Está impedido de escrever no chat.", admin_only: "Só um administrador pode fazer isto.", cannot_ban_admin: "Não é possível bloquear um administrador.", invalid_hours: "Indique um número de horas de 1 a 8760.", message_gone: "Esta mensagem já desapareceu.", ban_failed: "Não foi possível aplicar o bloqueio.", too_fast: "Mais devagar: uma mensagem a cada 3 segundos.", duplicate: "A mesma mensagem foi enviada há pouco.", too_long: "Máximo de 100 caracteres.", link_blocked: "Links e endereços de sites estão bloqueados no chat.", code_blocked: "Não são permitidas fórmulas, código nem os caracteres < > { } ` \\.", empty: "Escreva uma mensagem.", need_nickname: "Escolha primeiro um nome de utilizador.", vip_only: "O canal VIP está disponível no plano Premium.", mod_only: "O canal Mod é só para moderadores.", cannot_ban_mod: "Um moderador não pode bloquear outro moderador.", cannot_mod_admin: "Um admin não precisa da função de Moderador.", mod_failed: "Não foi possível alterar a função.", unauthorized: "A sua sessão expirou. Inicie sessão novamente." };
+  const isVip = () => state.profile?.role === "admin" || !!state.profile?.vip || state.profile?.plan === "premium" || state.profile?.role === "premium";
+  // Te same reguły co na serwerze (workers/chat/lib.ts) — tu tylko dla szybkiej podpowiedzi; decyduje serwer.
+  const CHAT_TLD = "com|pl|net|org|io|app|me|gg|ly|co|info|bet|xyz|ru|ua|eu|uk|de|fr|es|it|nl|cz|sk|tv|link|site|online|club|top|vip|win|biz|us|cc|to|ws|su|live|shop|store|pro|casino|games|news|ai|dev|page|tk|ml|ga|cf|gq|cn|in|br|ca|au|se|no|fi|dk|at|ch|be|lt|lv|ee|ro|hu|bg|gr|tr|il|jp|kr|ir|ph|vn|id|my|sg|hk|tw|mx|ar|cl|za";
+  const CHAT_LINK = [/[a-z][a-z0-9+.-]{1,15}:\/\//i, /\b(?:javascript|data|vbscript|file|mailto|tel|sms):/i, /\bwww\s*\./i, /[\p{L}\p{N}-]+\s*\.\s*[\p{L}]{2,}\s*\/\s*\S/iu,
+    new RegExp("[\\p{L}\\p{N}-]{2,}\\s*(?:\\.|\\(\\s*(?:dot|kropka)\\s*\\)|\\[\\s*(?:dot|kropka)\\s*\\]|\\s(?:dot|kropka)\\s)\\s*(?:" + CHAT_TLD + ")(?![\\p{L}\\p{N}])", "iu"),
+    /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+\.[\p{L}]{2,}/iu];
+  const CHAT_CODE = [/[<>{}`\\]/, /\]\s*\(/, /^[=@]/, /^[+-]\s*[\p{L}(]/u, /\p{L}[\p{L}\p{N}_.]*\s*\([^)]*[;,][^)]*\)/u, /--|\/\*|\*\//,
+    /\b(?:union\s+(?:all\s+)?select|select\s+.+\s+from|insert\s+into|delete\s+from|drop\s+(?:table|database)|update\s+\w+\s+set|alter\s+table|exec(?:ute)?\s*\(|or\s+['"]?\d+['"]?\s*=\s*['"]?\d+|sleep\s*\(|benchmark\s*\()/i, /\$\{|\{\{|<%|%>/];
+  function chatBlocked(text) { const t = text.normalize("NFKC"); return CHAT_LINK.some((r) => r.test(t)) ? "link_blocked" : CHAT_CODE.some((r) => r.test(t)) ? "code_blocked" : null; }
+  function chatNote(text, err) { const n = $("#chat-status"); if (n) { n.textContent = text || ""; n.dataset.error = String(!!err); } }
+  function chatTabs() {
+    const own = $("#chat-lang"), lang = siteLang(); if (own) { own.dataset.chan = "lang-" + lang[0]; own.textContent = lang[3]; own.lang = lang[0]; }
+    document.querySelectorAll("#chat-tabs [data-chan]").forEach((b) => {
+      b.setAttribute("aria-selected", String(b.dataset.chan === chat.chan));
+      // VIP tylko dla VIP (i admina) — gość i Free nie widzą tej zakładki.
+      if (b.dataset.chan === "vip") b.hidden = !isVip();
+      if (b.dataset.chan === "mod") b.hidden = !isMod();
+    });
+  }
+  function chatRender() {
+    const box = $("#chat-msgs"); if (!box) return;
+    if (chat.chan === "vip" && !isVip()) {
+      box.innerHTML = "<div class=\"placeholder chat-vip-lock\"><b>Canal VIP</b><br>Disponível no plano Premium com todos os prognósticos e alertas do Telegram.</div>";
+      return;
+    }
+    if (chat.chan === "mod" && !isMod()) { box.innerHTML = "<div class=\"placeholder\">Canal só para moderadores.</div>"; return; }
+    if (!chat.msgs.length) { box.innerHTML = chat.loading ? loadingBox(SKEL.lines(6), "A carregar mensagens…") : "<div class=\"placeholder\">Não há mensagens. Escreva a primeira.</div>"; return; }
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    box.innerHTML = chat.msgs.map((m) => {
+      const mine = chat.me && m.nick === chat.me;
+      const color = AVA[Array.from(m.nick).reduce((a, c) => a + c.codePointAt(0), 0) % AVA.length];
+      // Kolor pseudonimu zamiast etykiet: admin czerwony, Moderator zielony, VIP złoty, free zwykły.
+      const nickCls = m.badge === "admin" ? "nick-admin" : m.badge === "mod" ? "nick-mod" : m.badge === "vip" ? "nick-vip" : "";
+      // Admin i Moderator klikają nick innej osoby (menu: Zablokuj, u admina także Moderator); × usuwa wiadomość.
+      const canAct = (chat.admin || chat.mod) && !mine && m.badge !== "admin" && (chat.admin || m.badge !== "mod");
+      const canDel = (chat.admin || chat.mod) && (chat.admin || m.badge !== "admin");
+      const time = new Date(m.ts).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", timeZone: zone() });
+      return '<div class="msg' + (mine ? " mine" : "") + '"><span class="ava" style="background:' + color + '">' + esc(Array.from(m.nick)[0].toUpperCase()) + '</span><div class="msg-body">'
+        + (canAct ? '<button type="button" class="nick-btn ' + nickCls + '" data-nick-menu="' + Number(m.id) + '" data-nick="' + esc(m.nick) + '" data-badge="' + esc(m.badge || "") + '" aria-haspopup="menu">' + esc(m.nick) + '</button>' : '<b class="' + nickCls + '">' + esc(m.nick) + '</b>')
+        + '<time>' + esc(time) + '</time>'
+        + (canDel ? '<span class="msg-tools"><button class="msg-del" type="button" data-del="' + Number(m.id) + "\" aria-label=\"Eliminar mensagem\" title=\"Eliminar mensagem\">×</button></span>" : "") + '<p>' + esc(m.text) + '</p></div></div>';
+    }).join("");
+    if (atBottom || chat.justLoaded) { box.scrollTop = box.scrollHeight; chat.justLoaded = false; }
+  }
+  // ---------- okno czatu z prawej (24.12.2026) ----------
+  // Otwarte okno zostaje przy przechodzeniu między zakładkami i po odświeżeniu (na telefonie zajmuje cały ekran, więc samo się nie otwiera).
+  const chatPhone = window.matchMedia("(max-width:600px)");
+  function chatOpen(on, focus = true) {
+    const win = $("#chat"), btn = $("#chat-toggle"); if (!win || chat.open === on || (on && !state.session)) return;
+    chat.open = on; win.hidden = !on; btn?.setAttribute("aria-expanded", String(on)); document.documentElement.classList.toggle("chat-open", on);
+    try { localStorage.setItem("owltips-chat", on ? "1" : "0"); } catch {}
+    if (on) { chat.justLoaded = true; chatConnect(); if (focus) (!chatPhone.matches ? $("#chat-input") : $("#chat-close"))?.focus(); }
+    else { chatDisconnect(); closeNickMenu(); if (focus) (mobileNav.matches ? $("#menu-open") : btn)?.focus(); }
+  }
+  $("#chat-toggle")?.addEventListener("click", () => { const on = !chat.open; closeMenu(); chatOpen(on); });
+  $("#chat-close")?.addEventListener("click", () => chatOpen(false));
+  $("#chat")?.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#emoji-pop")?.hidden !== false) chatOpen(false); });
+  function chatDisconnect() {
+    chat.intended = false; clearTimeout(chat.timer);
+    if (chat.ws) { try { chat.ws.onclose = null; chat.ws.close(1000); } catch {} chat.ws = null; }
+  }
+  function chatConnect() {
+    if (!state.session) { chatOpen(false, false); return; }
+    if (chat.chan === "vip" && !isVip()) chat.chan = "general";
+    chatTabs();
+    if (chat.ws && chat.ws.readyState <= 1 && chat.ws.channel === chat.chan) return;
+    chatDisconnect(); chat.msgs = chat.cache[chat.chan] || []; chat.loading = !chat.msgs.length; chat.justLoaded = true; chatRender();
+    if ((chat.chan === "vip" && !isVip()) || (chat.chan === "mod" && !isMod())) { $("#chat-online span").textContent = "—"; return; }
+    chat.intended = true; chatNote("A ligar…");
+    let ws; try { ws = new WebSocket(CHAT_URL + "?channel=" + chat.chan); } catch { chatNote("O chat está temporariamente indisponível.", true); return; }
+    ws.channel = chat.chan; chat.ws = ws;
+    ws.onopen = async () => {
+      let token = state.session?.access_token || null;
+      if (!token) { try { token = (await window.PredyktorAuth?.getSession?.())?.access_token; } catch {} }
+      // Bez ważnej sesji serwer niczego nie wysyła.
+      if (token) ws.send(JSON.stringify({ type: "auth", token })); else ws.close(1000);
+    };
+    ws.onmessage = (ev) => {
+      let d; try { d = JSON.parse(ev.data); } catch { return; }
+      if (d.type === "history") { if (!ws.ready) { chat.msgs = d.messages || []; chat.cache[chat.chan] = chat.msgs; chat.loading = false; chat.justLoaded = true; chatRender(); } }
+      else if (d.type === "ready") { ws.ready = true; chat.retry = 0; chat.me = d.nick; chat.admin = !!d.admin; chat.mod = !!d.mod; chatTabs(); chat.msgs = d.messages || []; chat.cache[chat.chan] = chat.msgs; chat.loading = false; chat.justLoaded = true; chatBanned(d.banned_until); if (!d.banned_until) chatNote(d.need_nickname ? CHAT_ERR.need_nickname : ""); chatRender(); }
+      else if (d.type === "banned") chatBanned(d.until);
+      else if (d.type === "ban_ok") { $("#ban-dialog").hidden = true; chatNote("Escrita bloqueada: " + d.nick + " durante " + d.hours + " h (até " + banTime(d.until) + ")."); }
+      else if (d.type === "msg") { chat.msgs.push(d.message); chat.msgs = chat.msgs.slice(-20); chat.cache[chat.chan] = chat.msgs; chatRender(); }
+      else if (d.type === "deleted") { chat.msgs = chat.msgs.filter((m) => m.id !== d.id); chat.cache[chat.chan] = chat.msgs; chatRender(); }
+      else if (d.type === "badge") { chat.msgs.forEach((m) => { if (m.nick === d.nick && m.badge !== "admin") m.badge = d.badge; }); chatRender(); }
+      else if (d.type === "role") { chat.mod = !!d.mod; if (state.profile) state.profile.chat_mod = chat.mod; vipFilter(); chatTabs(); chatRender(); chatNote(chat.mod ? "Recebeu a função de Moderador." : "A função de Moderador foi-lhe retirada."); }
+      else if (d.type === "mod_ok") chatNote((d.on ? "Função de Moderador atribuída a: " : "Função de Moderador retirada a: ") + d.nick + ".");
+      else if (d.type === "presence") { const o = $("#chat-online span"); if (o) o.textContent = d.online + " online"; }
+      else if (d.type === "error") { if (d.error === "banned") chatBanned(d.until); else { chatNote(CHAT_ERR[d.error] || "Não foi possível enviar a mensagem.", true); const bm = $("#ban-msg"); if (bm && !$("#ban-dialog").hidden) bm.textContent = CHAT_ERR[d.error] || "Não foi possível aplicar o bloqueio."; } }
+    };
+    ws.onclose = (ev) => {
+      if (chat.ws !== ws) return; chat.ws = null;
+      if (ev.code === 4001) { chatNote(CHAT_ERR.unauthorized, true); return; }
+      if (ev.code === 4003) { chatNote(chat.chan === "mod" ? CHAT_ERR.mod_only : CHAT_ERR.vip_only, true); return; }
+      if (!chat.intended) return;
+      const wait = Math.min(30000, 1000 * 2 ** chat.retry++);
+      chatNote("Ligação interrompida, a tentar novamente…");
+      chat.timer = setTimeout(() => { if (chat.open) chatConnect(); }, wait);
+    };
+  }
+  $("#chat-tabs")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-chan]"); if (!b || b.dataset.chan === chat.chan) return;
+    chat.chan = b.dataset.chan; chatNote(""); chatDisconnect(); chatConnect();
+  });
+  // Emotikony (podstawowy zestaw, bez sekwencji ZWJ — każda to 1–2 znaki z limitu 100).
+  const EMOJI = ["😀","😂","😉","😍","😎","🤔","😅","😢","😡","😱","👍","👎","👏","🙌","🙏","💪","🔥","💰","🎾","🏆","✅","❌","⚡","🍀","🦉","❤️","👀","🤞","😴","🎯"];
+  (() => {
+    const pop = $("#emoji-pop"), btn = $("#emoji-btn"), input = $("#chat-input"); if (!pop || !btn || !input) return;
+    pop.innerHTML = EMOJI.map((e) => '<button type="button" data-emoji="' + e + '" aria-label="' + e + '">' + e + '</button>').join("");
+    const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+    btn.addEventListener("click", (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute("aria-expanded", String(!pop.hidden)); });
+    pop.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-emoji]"); if (!b) return;
+      const em = b.dataset.emoji, start = input.selectionStart ?? input.value.length, end = input.selectionEnd ?? start;
+      if (Array.from(input.value).length + Array.from(em).length > 100) return;
+      input.value = input.value.slice(0, start) + em + input.value.slice(end);
+      const pos = start + em.length; input.focus(); input.setSelectionRange(pos, pos);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".emoji-wrap")) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { close(); const r = $("#chat-rules"); if (r) r.hidden = true; } });
+  })();
+  $("#chat-rules-btn")?.addEventListener("click", () => { $("#chat-rules").hidden = false; setTimeout(() => $("#chat-rules-close")?.focus(), 30); });
+  $("#chat-rules-close")?.addEventListener("click", () => { $("#chat-rules").hidden = true; });
+  $("#chat-input")?.addEventListener("input", (e) => { const n = Array.from(e.target.value).length; const c = $("#chat-count"); if (c) { c.textContent = n + "/100"; c.dataset.over = String(n > 100); } });
+  $("#chat-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = $("#chat-input"), text = input.value.trim();
+    if (!text) return;
+    if (Array.from(text).length > 100) { chatNote(CHAT_ERR.too_long, true); return; }
+    if (!state.session) { openLogin(); return; }
+    const blocked = chatBlocked(text);
+    if (blocked) { chatNote(CHAT_ERR[blocked], true); return; }
+    if (!state.profile?.display_name) { openNickname(true); return; }
+    if (!chat.ws || chat.ws.readyState !== 1) { chatNote("Sem ligação ao chat, a tentar novamente…", true); chatConnect(); return; }
+    chat.ws.send(JSON.stringify({ type: "msg", text })); input.value = ""; $("#chat-count").textContent = "0/100"; chatNote("");
+  });
+  function banTime(iso) { return new Date(iso).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: zone() }); }
+  // Ban dotyczy tylko pisania: czytanie zostaje, pole wiadomości jest zablokowane do końca bana.
+  function chatBanned(until) {
+    const active = until && Date.parse(until) > Date.now();
+    const input = $("#chat-input"), btn = $("#chat-form button");
+    if (input) { input.disabled = !!active; input.placeholder = active ? "Escrita bloqueada até " + banTime(until) : "Escreva uma mensagem…"; }
+    if (btn) btn.disabled = !!active;
+    if (active) { chatNote("Está impedido de escrever no chat até " + banTime(until) + ".", true); clearTimeout(chat.banTimer); chat.banTimer = setTimeout(() => chatBanned(null), Math.min(2 ** 31 - 1, Date.parse(until) - Date.now() + 1000)); }
+    else if (input && input.disabled === false && $("#chat-status")?.textContent.startsWith("Masz blokadę")) chatNote("");
+  }
+  // Menu nicku (admin, Moderator): Zablokuj; u admina także nadanie/odebranie roli Moderator.
+  function closeNickMenu() { const m = $("#nick-menu"); if (m) m.hidden = true; }
+  function openBan(id, nick) {
+    const d = $("#ban-dialog"); d.dataset.id = id;
+    $("#ban-nick").textContent = nick; $("#ban-hours").value = "24"; $("#ban-msg").textContent = "";
+    d.hidden = false; setTimeout(() => $("#ban-hours").focus(), 30);
+  }
+  $("#chat-msgs")?.addEventListener("click", (e) => {
+    if (!(chat.admin || chat.mod) || !chat.ws) return;
+    const del = e.target.closest("[data-del]");
+    if (del) { chat.ws.send(JSON.stringify({ type: "delete", id: Number(del.dataset.del) })); return; }
+    const nb = e.target.closest("[data-nick-menu]");
+    if (!nb) return;
+    let menu = $("#nick-menu");
+    if (!menu) { menu = document.createElement("div"); menu.id = "nick-menu"; menu.className = "nick-menu"; menu.setAttribute("role", "menu"); document.body.appendChild(menu); }
+    const isModTarget = nb.dataset.badge === "mod";
+    menu.setAttribute("aria-label", nb.dataset.nick); menu.dataset.id = nb.dataset.nickMenu; menu.dataset.nick = nb.dataset.nick; menu.dataset.on = String(!isModTarget);
+    menu.innerHTML = "<button type=\"button\" role=\"menuitem\" data-act=\"ban\">Bloquear</button>"
+      + (chat.admin ? '<button type="button" role="menuitem" data-act="mod">' + (isModTarget ? "Retirar função de Moderador" : "Moderador") + '</button>' : "");
+    const r = nb.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    menu.style.left = Math.round(r.left / z) + "px"; menu.style.top = Math.round(r.bottom / z + 4 + window.scrollY / z) + "px";
+    menu.hidden = false; menu.querySelector("button")?.focus();
+    e.stopPropagation();
+  });
+  document.addEventListener("click", (e) => {
+    const item = e.target.closest("#nick-menu [data-act]");
+    if (item) {
+      const menu = $("#nick-menu");
+      if (item.dataset.act === "ban") openBan(menu.dataset.id, menu.dataset.nick);
+      else if (item.dataset.act === "mod" && chat.admin && chat.ws) chat.ws.send(JSON.stringify({ type: "set_mod", id: Number(menu.dataset.id), on: menu.dataset.on === "true" }));
+      closeNickMenu(); return;
+    }
+    if (!e.target.closest("#nick-menu")) closeNickMenu();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeNickMenu(); });
+  $("#ban-presets")?.addEventListener("click", (e) => { const b = e.target.closest("[data-h]"); if (b) $("#ban-hours").value = b.dataset.h; });
+  $("#ban-cancel")?.addEventListener("click", () => { $("#ban-dialog").hidden = true; });
+  $("#ban-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const hours = Number($("#ban-hours").value);
+    if (!Number.isInteger(hours) || hours < 1 || hours > 8760) { $("#ban-msg").textContent = CHAT_ERR.invalid_hours; return; }
+    if (!chat.ws || chat.ws.readyState !== 1) { $("#ban-msg").textContent = "Sem ligação ao chat."; return; }
+    $("#ban-msg").textContent = "A guardar…";
+    chat.ws.send(JSON.stringify({ type: "ban", id: Number($("#ban-dialog").dataset.id), hours }));
+  });
+
+  // ---------- sesja ----------
+  async function refreshSession() {
+    try { state.session = await window.PredyktorAuth?.getSession?.() || null; } catch { state.session = null; }
+    try { state.profile = state.session ? await window.PredyktorAuth?.getProfile?.() || null : null; } catch { state.profile = null; }
+    state.profileLoaded = true;
+    renderUser();
+    vipFilter();
+    if (currentView === "dropping") loadDropping(); else if (currentView === "value" || currentView === "market-edge") loadValue();
+    unlockScreen();
+    if (!state.session) { chat.msgs = []; chat.cache = {}; chatOpen(false, false); return; }
+    nicknameCheck();
+    if (/^#admin/.test(location.hash)) route();
+  }
+  let reloadTimer = null;
+  const reload = () => { if (window.OwlTransition?.leaving) return; clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { await refreshSession(); load(); }, 150); };
+  // Przeładowanie tylko przy zmianie użytkownika (nie przy odświeżeniu tokenu po powrocie do karty).
+  window.addEventListener("predyktor:auth", (e) => { const id = e.detail?.user?.id || null; if (id && state.session?.user?.id === id) return; reload(); });
+  // 22.12.2026: po utracie sesji (wylogowanie, wygaśnięcie, usunięcie konta) strona wczytuje się od nowa w widoku gościa.
+  window.addEventListener("predyktor:auth", (e) => {
+    if (e.detail?.user || !state.session) return;
+    let token = null; try { token = JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token") || "null"); } catch {}
+    const q = new URLSearchParams(location.search);
+    if (!token && !q.has("code") && q.get("auth") !== "reset-password") leaveTo("/");
+  });
+  window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); nicknameCheck(); if (/^#admin/.test(location.hash)) route(); });
+  renderUser();
+  render();
+  (async () => {
+    for (let i = 0; i < 40 && !window.PredyktorAuth; i++) await new Promise((r) => setTimeout(r, 50));
+    await refreshSession();
+    try { if (state.session && localStorage.getItem("owltips-chat") === "1" && !chatPhone.matches) chatOpen(true, false); } catch {}
+    route(); // widok od razu (ze szkieletem), dane dochodzą w tle
+    load();
+  })();
+}

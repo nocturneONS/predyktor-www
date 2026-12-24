@@ -1,0 +1,24 @@
+// Nazwy typów i rynków, które serwer układa po polsku (sport-tips.ts, late-runner.ts, rule-runner.ts), w języku strony. Liczby i nazwy własne zostają.
+// Dane języka (sekcja "server" w i18n/<język>.json) wstawia tools/build-i18n.mjs. Nieznany tekst przechodzi bez zmian; pokrycie sprawdza tests/i18n.test.cjs.
+(() => {
+  const D = {"point":false,"exact":{"Zwycięzca meczu":"Vainqueur du match","Zwycięzca meczu (z dogrywką)":"Vainqueur du match (prolongation incluse)","Zwycięzca meczu (z dogrywką i karnymi)":"Vainqueur du match (prolongation et tirs au but inclus)","Wygrana w 60 minutach":"Vainqueur en 60 minutes","Liczba goli":"Nombre de buts","Liczba goli (z dogrywką)":"Nombre de buts (prolongation incluse)","Liczba goli w 60 minutach":"Nombre de buts en 60 minutes","Obie drużyny strzelą":"Les deux équipes marquent","Nie strzelą obie drużyny":"Les deux équipes marquent : non","Nie obie drużyny strzelą":"Les deux équipes marquent : non","Handicap (z dogrywką)":"Handicap (prolongation incluse)","Suma punktów (z dogrywką)":"Total de points (prolongation incluse)","Zwycięzca meczu i suma punktów (z dogrywką)":"Vainqueur et total de points (prolongation incluse)","Zwycięzca 1. kwarty (remis przegrywa)":"Vainqueur du 1er quart-temps (le nul perd)","Handicap w 1. kwarcie":"Handicap du 1er quart-temps","Suma punktów w 1. kwarcie":"Total de points du 1er quart-temps","Liczba map":"Nombre de maps","Handicap map":"Handicap de maps","Liczba gemów":"Nombre de jeux","Liczba setów":"Nombre de sets","Dokładny wynik w setach":"Score exact en sets","Dokładny wynik":"Score exact","Handicap setowy":"Handicap de sets","Punkty zawodnika":"Points du joueur","Zbiórki zawodnika":"Rebonds du joueur","Asysty zawodnika":"Passes décisives du joueur","Trójki zawodnika":"Paniers à trois points du joueur","Przechwyty zawodnika":"Interceptions du joueur","Bloki zawodnika":"Contres du joueur","Punkty i zbiórki zawodnika":"Points et rebonds du joueur","Punkty i asysty zawodnika":"Points et passes du joueur","Zbiórki i asysty zawodnika":"Rebonds et passes du joueur","Punkty, zbiórki i asysty zawodnika":"Points, rebonds et passes du joueur","Statystyki zawodnika":"Statistiques du joueur","Kontuzja":"Blessure","Wycofanie":"Forfait","Walkower":"Walkover","Zmiana terminu lub miejsca":"Changement de date ou de lieu","Zmiana trenera":"Changement d'entraîneur","Komunikat organizatora":"Communiqué de l'organisateur","Zawieszenie":"Suspension","Inne":"Autre","Tenis":"Tennis","Konferencja Wschodnia":"Conférence Est","Konferencja Zachodnia":"Conférence Ouest","Super League (Grecja)":"Super League (Grèce)"},"units":{"pkt, zb. i as.":"pts + reb + pd","pkt i zb.":"pts + reb","pkt i as.":"pts + pd","zb. i as.":"reb + pd","gola":"buts","punktu":"points","mapy":"maps","gema":"jeux","seta":"sets","zbiórki":"rebonds","asysty":"passes","trójki":"paniers à trois points","przechwytu":"interceptions","bloku":"contres"},"forms":{"over":"Plus de {n} {u}","under":"Moins de {n} {u}","win":"{t} gagne","winq1":"{t} gagne le 1er quart-temps","win60":"{t} gagne en 60 minutes","winover":"{t} gagne et plus de {n} {u}","winunder":"{t} gagne et moins de {n} {u}","pover":"{t} : plus de {n} {u}","punder":"{t} : moins de {n} {u}","q1":"{x} au 1er quart-temps","in60":"{x} en 60 minutes","exact":"Score exact {x}","no":"{t} : pas de {x}"}}, F = D.forms, num = (n) => D.point ? n.replace(",", ".") : n, fill = (f, v) => f.replace(/\{(\w)\}/g, (_, k) => v[k] ?? "");
+  const units = Object.keys(D.units).map((u) => u.replace(/\./g, "\\.")).join("|"), TOTAL = new RegExp("^(?:(.+?) )?(powyżej|poniżej) (\\d+(?:,\\d+)?) (" + units + ")$", "i"), HCP = new RegExp("^(.+) ([+−-]\\d+(?:,\\d+)?)(?: (" + units + "))?$");
+  const text = (s) => {
+    if (Object.hasOwn(D.exact, s)) return D.exact[s];
+    let m;
+    if ((m = / w 1\. kwarcie$/.exec(s))) return fill(F.q1, { x: text(s.slice(0, m.index)) });
+    if ((m = /^(.*) wygra 1\. kwartę$/.exec(s))) return fill(F.winq1, { t: m[1] });
+    if ((m = /^(.*) wygra w 60 minutach$/.exec(s))) return fill(F.win60, { t: m[1] });
+    if ((m = / w 60 minutach$/.exec(s))) return fill(F.in60, { x: text(s.slice(0, m.index)) });
+    if ((m = /^(.*) wygra$/.exec(s))) return fill(F.win, { t: m[1] });
+    if ((m = TOTAL.exec(s))) {
+      const over = /ow/i.test(m[2]), v = { n: num(m[3]), u: D.units[m[4]] }, w = m[1] && / wygra i$/.test(m[1]);
+      return fill(!m[1] ? (over ? F.over : F.under) : w ? (over ? F.winover : F.winunder) : over ? F.pover : F.punder, { ...v, t: w ? m[1].slice(0, -8) : m[1] });
+    }
+    if ((m = /^Dokładny wynik (.+)$/.exec(s))) return fill(F.exact, { x: m[1] });
+    if ((m = /^(.+): bez (.+)$/.exec(s))) return fill(F.no, { t: m[1], x: m[2] });
+    if ((m = HCP.exec(s))) return m[1] + " " + num(m[2]) + (m[3] ? " " + D.units[m[3]] : "");
+    return s;
+  };
+  window.OwlServerText = (s) => text(String(s));
+})();
