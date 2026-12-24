@@ -245,6 +245,7 @@
   "post": "Artículo"
  },
  "text": {
+  "Po kliknięciu kafel się obraca: przy każdym bukmacherze jest szansa z jego kursu bez marży, sam kurs i różnica. Przy Owl stoi kurs, który odpowiada jego szansie.": "Haz clic en una tarjeta para girarla: de cada casa verás la probabilidad según su cuota sin margen, la cuota y la diferencia. Junto a Owl aparece la cuota que corresponde a su probabilidad.",
   "Awatar": "Avatar",
   "Widać go na czacie i w rankingu.": "Se ve en el chat y en la clasificación.",
   "Usuń": "Quitar",
@@ -622,7 +623,6 @@
   "Brak różnic między Owl a bukmacherami w tej chwili.": "Ahora mismo no hay diferencias entre Owl y las casas de apuestas.",
   "Owl wyżej": "Owl por encima",
   "Bukmacher wyżej": "Casa por encima",
-  "Szansa z kursów bez marży, liczba bukmacherów:": "Probabilidad según cuotas sin margen, número de casas:",
   "Żaden kurs nie spełnia filtrów.": "Ninguna cuota cumple los filtros.",
   "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny.": "Las cuotas están pendientes de revisión. Lo hacemos cada 2 horas aproximadamente.",
   "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.": "Ahora mismo ninguna casa va rezagada respecto a las demás. Revisamos las cuotas cada 2 horas aproximadamente.",

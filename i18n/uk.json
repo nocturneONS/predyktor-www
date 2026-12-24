@@ -236,6 +236,7 @@
   "post": "Допис"
  },
  "text": {
+  "Po kliknięciu kafel się obraca: przy każdym bukmacherze jest szansa z jego kursu bez marży, sam kurs i różnica. Przy Owl stoi kurs, który odpowiada jego szansie.": "Натисніть на картку, щоб її перевернути: для кожного букмекера видно шанс за його коефіцієнтом без маржі, сам коефіцієнт і різницю. Біля Owl — коефіцієнт, що відповідає його шансу.",
   "Awatar": "Аватар",
   "Widać go na czacie i w rankingu.": "Його видно в чаті та в рейтингу.",
   "Usuń": "Видалити",
@@ -612,7 +613,6 @@
   "Brak różnic między Owl a bukmacherami w tej chwili.": "Зараз немає різниць між Owl і букмекерами.",
   "Owl wyżej": "Owl вище",
   "Bukmacher wyżej": "Букмекер вище",
-  "Szansa z kursów bez marży, liczba bukmacherów:": "Шанс за коефіцієнтами без маржі, кількість букмекерів:",
   "Żaden kurs nie spełnia filtrów.": "Жоден коефіцієнт не відповідає фільтрам.",
   "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny.": "Коефіцієнти чекають на перевірку. Робимо це приблизно кожні 2 години.",
   "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.": "Зараз жоден букмекер не відстає від решти. Коефіцієнти перевіряємо приблизно кожні 2 години.",

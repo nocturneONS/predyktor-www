@@ -799,6 +799,12 @@
   const VB_KIND = { winner: "Vincente partita", goals: "Numero di gol", btts: "Entrambe le squadre segnano" };
   const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + " pp";
   const share = (v) => Math.round(v) + "%";
+  /** Rewers: szansa, kurs i różnica u każdego bukmachera. W pierwszym wierszu Owl i kurs, który odpowiada jego szansie. */
+  function edgeBack(d, name, on) {
+    const pct = (v) => Number(v).toFixed(1).replace(".", ",") + "%";
+    return '<div class="card vb-card flip-b" aria-hidden="' + !on + '"><div class="flip-h"><b>' + esc(name) + '</b><span>' + esc(d.home + " vs. " + d.away) + '</span></div><ul class="flip-l edge"><li class="own"><span class="brand-owl" aria-hidden="true"></span><span class="nm">Owl</span><span class="was">' + pct(d.model_pct) + '</span><b>' + odd(100 / d.model_pct) + '</b><span class="ch"></span></li>'
+      + d.quotes.map((q) => { const p = String(q.provider).toLowerCase(); return '<li' + (q.provider === d.provider ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img class="logo" width="22" height="22" src="' + LOGO(p) + '" alt="">' : "<i></i>") + '<span class="nm">' + esc(BOOK[p] || p) + '</span><span class="was">' + pct(q.fair_pct) + '</span><b>' + odd(q.odds) + '</b><span class="ch">' + pp(d.model_pct - q.fair_pct) + '</span></li>'; }).join("") + '</ul></div>';
+  }
   function drawDifferences(host) {
     const all = vb.data?.differences?.items || [], sport = $("#vb-sport").value, sign = $("#vb-sign").value, min = Number($("#vb-diff").value) || 3;
     const rows = all.filter((d) => Date.parse(d.event_start) > Date.now() && (!sport || d.sport === sport) && (!sign || (sign === "plus") === (d.diff_pp > 0)) && Math.abs(d.diff_pp) >= min);
@@ -807,12 +813,14 @@
     if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Nessuna differenza corrisponde ai filtri." : "Al momento non ci sono differenze tra Owl e i bookmaker.") + "</div>"; return; }
     host.innerHTML = rows.map((d) => {
       const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
-      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + leagueOf(d.sport, d.competition, d.tournament, d.competition) + '</span>'
-        + '<span class="vb-type ' + (plus ? "stale" : "minus") + '">' + (plus ? "Owl più alto" : "Bookmaker più alto") + '</span></div>'
+      const id = "edge|" + [d.sport, d.event_id, d.market].join("|"), turns = d.quotes?.length > 0, on = turns && vb.open.has(id);
+      const front = '<article class="card vb-card' + (turns ? ' flip-a" aria-hidden="' + on : "") + '"><div class="card-top"><span class="disc">' + leagueOf(d.sport, d.competition, d.tournament, d.competition) + '</span>'
+        + '<span class="vb-type ' + (plus ? "stale" : "minus") + '">' + (plus ? "Owl più alto" : "Bookmaker più alto") + (turns ? TURN : "") + '</span></div>'
         + '<h2 class="title">' + esc(name) + '<small class="vb-mk">' + esc(VB_KIND[d.market] || "") + '</small></h2>'
         + '<div class="match"><span class="match-players">' + esc(d.home + " vs. " + d.away) + '</span><span class="match-date">' + esc(fmt(d.event_start)) + '</span></div>'
         + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><span class="odds">' + odd(d.odds) + '</span></div>'
-        + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + "</span><span class=\"vb-fair\" title=\"Probabilità dalle quote senza margine, numero di bookmaker: " + esc(d.books) + '">Owl ' + share(d.model_pct) + " · quote " + share(d.market_pct) + '</span></div></div></article>';
+        + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</span><span class="vb-fair">Owl ' + share(d.model_pct) + " · quote " + share(d.market_pct) + '</span></div></div></article>';
+      return turns ? '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(id) + '"><div class="flip-in">' + front + edgeBack(d, name, on) + '</div></div>' : front;
     }).join("") + locked;
   }
   const num1 = (v) => String(v).replace(".", ","), signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
@@ -850,8 +858,10 @@
     $("#edge-view .vb-filters").hidden = viewer() === "guest";
     drawDifferences($("#vb-list")); drawLate($("#lb-list"));
   }
-  $("#lb-list")?.addEventListener("click", (e) => { const f = e.target.closest("[data-flip]"); if (f) flipDrop(f, vb.open); });
-  $("#lb-list")?.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) { e.preventDefault(); flipDrop(e.target, vb.open); } });
+  ["#lb-list", "#vb-list"].forEach((list) => {
+    $(list)?.addEventListener("click", (e) => { const f = e.target.closest("[data-flip]"); if (f) flipDrop(f, vb.open); });
+    $(list)?.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) { e.preventDefault(); flipDrop(e.target, vb.open); } });
+  });
   ["vb-sport", "vb-sign", "vb-diff", "vb-sort", "lb-sport", "lb-market", "lb-book", "lb-kind", "lb-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
   ["vb-list", "do-list"].forEach((id) => document.getElementById(id)?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); }));
 

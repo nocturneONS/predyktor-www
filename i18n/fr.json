@@ -243,6 +243,7 @@
   "post": "Article"
  },
  "text": {
+  "Po kliknięciu kafel się obraca: przy każdym bukmacherze jest szansa z jego kursu bez marży, sam kurs i różnica. Przy Owl stoi kurs, który odpowiada jego szansie.": "Cliquez sur une carte pour la retourner : pour chaque bookmaker, vous voyez la probabilité tirée de sa cote sans marge, la cote et l'écart. À côté d'Owl figure la cote qui correspond à sa probabilité.",
   "Awatar": "Avatar",
   "Widać go na czacie i w rankingu.": "Visible dans le chat et le classement.",
   "Usuń": "Supprimer",
@@ -621,7 +622,6 @@
   "Brak różnic między Owl a bukmacherami w tej chwili.": "Aucun écart entre Owl et les bookmakers pour le moment.",
   "Owl wyżej": "Owl plus haut",
   "Bukmacher wyżej": "Bookmaker plus haut",
-  "Szansa z kursów bez marży, liczba bukmacherów:": "Probabilité d'après les cotes sans marge, nombre de bookmakers :",
   "Żaden kurs nie spełnia filtrów.": "Aucune cote ne correspond aux filtres.",
   "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny.": "Les cotes attendent d'être vérifiées. Nous le faisons environ toutes les 2 heures.",
   "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.": "Aucun bookmaker n'est en retard sur les autres pour le moment. Nous vérifions les cotes environ toutes les 2 heures.",
