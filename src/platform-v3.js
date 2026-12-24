@@ -2,8 +2,8 @@
 // Owltips — platforma v3 (zatwierdzony projekt 19.12.2026): Typy, szczegóły typu, Community,
 // panel użytkownika, jasny motyw domyślnie z przełącznikiem na ciemny.
 // Dane: zalogowani — User API GET /tips (z market_odds), goście — publiczna historia typów.
-// Głosowanie sową — jeden przycisk (PUT/DELETE /tips/:id/vote, do startu meczu), ranking głosujących (/community/ranking),
-// Users choice (≥ 5 sów od top 20). Czat: w planie.
+// Głosowanie kciukami w górę i w dół (PUT/DELETE /tips/:id/vote, do startu meczu), ranking głosujących (/community/ranking),
+// Users choice (≥ 5 kciuków w górę od top 20). Czat: w planie.
 {
   const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
   const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : p) + ".webp";
@@ -83,9 +83,8 @@
     if (/cup$/i.test(cat) && named.toLowerCase().includes(cat.toLowerCase())) return named;
     return [cat, named].filter(Boolean).join(" ");
   }
-  // Sowie oczy zamiast kciuków: jeden przycisk „Daj sowę”; klik = mrugnięcie (CSS, .blink).
-  const OWL = '<svg class="owl" viewBox="0 0 44 26" aria-hidden="true"><path class="tuft" d="M3.5 3.5l5.5 4.2M40.5 3.5L35 7.7"/><circle class="ring" cx="12" cy="13.5" r="10.5"/><circle class="ring" cx="32" cy="13.5" r="10.5"/><g class="eye"><circle class="white" cx="12" cy="13.5" r="7.4"/><circle class="iris" cx="12" cy="13.5" r="5"/><circle class="pupil" cx="12" cy="13.5" r="2.5"/><circle class="glint" cx="13.6" cy="11.9" r="1.05"/></g><g class="eye"><circle class="white" cx="32" cy="13.5" r="7.4"/><circle class="iris" cx="32" cy="13.5" r="5"/><circle class="pupil" cx="32" cy="13.5" r="2.5"/><circle class="glint" cx="33.6" cy="11.9" r="1.05"/></g><path class="lid" d="M4.8 13.5q7.2 4.2 14.4 0M24.8 13.5q7.2 4.2 14.4 0"/><path class="beak" d="M19.6 17.6L22 22.4l2.4-4.8z"/></svg>';
-  const OWL_MINI = '<svg class="owl owl-mini" viewBox="0 0 44 26" aria-hidden="true"><circle class="white" cx="12" cy="13.5" r="7.4"/><circle class="white" cx="32" cy="13.5" r="7.4"/><circle class="pupil" cx="12" cy="13.5" r="3"/><circle class="pupil" cx="32" cy="13.5" r="3"/><path class="beak" d="M19.6 17.6L22 22.4l2.4-4.8z"/></svg>';
+  // Kciuki w górę i w dół (24.12.2026, zamiast sów): jeden wybór na typ, zmiana do startu meczu; klik = taniec (CSS, .dance).
+  const THUMB = (down) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g' + (down ? ' transform="rotate(180 12 12)"' : "") + '><path class="palm" d="M15 5.880 14 10h5.830a2 2 0 0 1 1.920 2.560l-2.330 8A2 2 0 0 1 17.500 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.760a2 2 0 0 0 1.790-1.110L12 2a3.130 3.130 0 0 1 3 3.880z"/><path d="M7 10v12"/></g></svg>'
   const TENNIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c3.5 3 3.5 10 0 13M18.5 5.5c-3.5 3-3.5 10 0 13"/></svg>';
   const ARROW = { up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>', flat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>' };
   const WHALE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dbeafe"/><path d="M9 26c0-5 5-9 12-9 8 0 12 4 14 9l4-4v10l-4-3c-2 5-7 8-14 8-7 0-12-5-12-11z" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round"/><circle cx="17" cy="24" r="1.6" fill="#2563eb"/><path d="M21 17c0-3 1-5 3-6M24 17c1-2 3-3 5-3" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -201,12 +200,12 @@
     return '<div class="best" title="Najwyższy kurs u bukmacherów">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';
   }
   function voteButtons(t) {
-    const why = !t.open ? "Głosowanie zamknięte — mecz się rozpoczął" : !state.session ? "Zaloguj się, aby dać sowę" : "";
-    const on = t.my === "up";
-    const label = on ? "Cofnij sowę" : "Daj sowę";
-    return '<button class="vote owl-btn" type="button" data-vote="up" data-tip="' + esc(t.id) + '"'
-      + ' aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' title="' + esc(why || label) + '" aria-label="' + esc(label + " — sowy: " + t.up + (why ? " — " + why : "")) + '">' + OWL + '<span>' + t.up + '</span></button>';
+    const why = !t.open ? "Głosowanie zamknięte, mecz się rozpoczął" : !state.session ? "Zaloguj się, aby głosować" : "";
+    return ["up", "down"].map((d) => { const on = t.my === d, name = d === "up" ? "Kciuk w górę" : "Kciuk w dół", label = on ? "Cofnij: " + name.toLowerCase() : name;
+      return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' title="' + esc(why || label) + '" aria-label="' + esc(label + ", razem: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
   }
+  /** Do Trending: każdy kciuk w dół odejmuje jeden w górę. Same liczniki zostają bez zmian. */
+  const netVotes = (t) => t.up - t.down;
   const RESULT = { won: "Trafiony", lost: "Nietrafiony", void: "Zwrot" };
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
@@ -229,11 +228,14 @@
     const q = norm(state.q.trim());
     const rows = state.tips.filter((t) => notStarted(t) && (state.disc === "all" || t.discipline === state.disc)
       && (!state.vip || t.access_tier === "premium")
+      && (!state.trending || netVotes(t) > 0)
       && (!q || matchesQuery(t, q)));
+    if (state.trending) rows.sort((a, b) => netVotes(b) - netVotes(a) || b.up - a.up);
     const soon = DISC.find((d) => d.id === state.disc)?.soon;
     if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { grid.innerHTML = loadingBox(SKEL.cards(6), "Ładowanie typów…"); return; }
     grid.innerHTML = rows.length ? rows.map(card).join("")
       : '<div class="empty">' + (state.loading ? "Ładowanie…" : soon ? "Ta dyscyplina pojawi się wkrótce."
+        : state.trending && state.session ? "Żaden typ nie ma teraz przewagi kciuków w górę."
         : state.vip ? "Nie ma teraz typów VIP."
         : !state.session ? '<b>Typy dostępne po zalogowaniu.</b><br>Załóż darmowe konto albo zaloguj się, aby zobaczyć bieżące typy.<div class="empty-actions"><button type="button" class="pill" data-auth="login">Zaloguj się</button><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż konto</button></div>'
         : q ? "Brak typów pasujących do wyszukiwania." : "Brak opublikowanych typów. Nowe typy pojawią się tutaj.") + '</div>';
@@ -242,6 +244,7 @@
   $("#disciplines").innerHTML = DISC.map((d) => '<button class="pill' + (d.soon ? " soon" : "") + '" type="button" data-disc="' + d.id + '" aria-pressed="' + (d.id === "all") + '">' + (d.id === "tennis" ? TENNIS : "") + esc(d.name) + "</button>").join("");
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
   ["input", "search", "keyup", "compositionend"].forEach((ev) => $("#q")?.addEventListener(ev, (e) => { if (state.q === e.target.value) return; state.q = e.target.value; render(); }));
+  $("#tips-trending")?.addEventListener("click", (e) => { state.trending = !state.trending; e.currentTarget.setAttribute("aria-pressed", String(state.trending)); render(); });
   $("#tips-vip")?.addEventListener("click", (e) => { state.vip = !state.vip; e.currentTarget.setAttribute("aria-pressed", String(state.vip)); render(); });
   // Filtr VIP widzą Premium, moderatorzy i admin (24.12.2026).
   function vipFilter() { const b = $("#tips-vip"); if (!b) return; b.hidden = !(isVip() || !!state.profile?.chat_mod); if (b.hidden && state.vip) { state.vip = false; b.setAttribute("aria-pressed", "false"); render(); } }
@@ -368,7 +371,7 @@
     return '<article class="panel signals-panel" aria-label="Sygnały"><div class="signals">'
       // 23.12.2026: Massive = wszyscy bukmacherzy z tym zakładem obniżyli kurs. Zakładka Dropping odds ma starą regułę (min. 3).
       + sig(!!ma?.active, DROP_ICON, "Massive", "Wszyscy bukmacherzy (" + (ma?.books ?? 0) + ") obniżyli kurs na to zdarzenie o co najmniej " + minPct + "%.", "Gdy wszyscy bukmacherzy obniżą kurs o co najmniej " + minPct + "%." + (ma?.dropped ? " Teraz: " + ma.dropped + " z " + ma.books + "." : ""))
-      + sig(!!uc?.active, USERS_ICON, "Users choice", (uc?.top_voters_up ?? 0) + " osób z top " + top + " rankingu dało sowę.", "Gdy co najmniej " + minUp + " osoby z top " + top + " rankingu dadzą sowę.")
+      + sig(!!uc?.active, USERS_ICON, "Users choice", (uc?.top_voters_up ?? 0) + " osób z top " + top + " rankingu dało kciuk w górę.", "Gdy co najmniej " + minUp + " osoby z top " + top + " rankingu dadzą kciuk w górę.")
       // Whale alert: jeszcze nieaktywny (brak źródła danych do pokazywania użytkownikom).
       + sig(false, WHALE_ICON, "Whale alert", "", "Sygnał w przygotowaniu — jeszcze nieaktywny.")
       + '</div></article>';
@@ -399,38 +402,37 @@
     } finally { pending.delete(id); refreshVotes(t); state.rankingFor = null; }
   }
   function refreshVotes(t) {
-    document.querySelectorAll('.card[data-id="' + CSS.escape(t.id) + '"] .votes, #detail-view .d-votes').forEach((box) => {
+    document.querySelectorAll('.card[data-id="' + CSS.escape(t.id) + '"] .votes, #detail-view .votes, #detail-view .d-votes').forEach((box) => {
       if (box.closest("#detail-view") && detail?.id !== t.id) return;
-      const b = box.querySelector(".owl-btn");
-      if (!b) { box.innerHTML = voteButtons(t); return; }
-      // Aktualizacja w miejscu, żeby nie przerwać animacji mrugnięcia.
-      const tmp = document.createElement("div"); tmp.innerHTML = voteButtons(t); const fresh = tmp.firstElementChild;
-      ["aria-pressed", "title", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
-      if (fresh.hasAttribute("aria-disabled")) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
-      b.querySelector("span").textContent = String(t.up);
-      b.setAttribute("aria-busy", String(pending.has(t.id)));
+      const tmp = document.createElement("div"); tmp.innerHTML = voteButtons(t);
+      if (!box.querySelector(".thumb")) { box.innerHTML = tmp.innerHTML; return; }
+      // Aktualizacja w miejscu, żeby nie przerwać tańca kciuka.
+      tmp.querySelectorAll(".thumb").forEach((fresh) => {
+        const b = box.querySelector('.thumb[data-vote="' + fresh.dataset.vote + '"]'); if (!b) return;
+        ["aria-pressed", "title", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
+        if (fresh.hasAttribute("aria-disabled")) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+        b.querySelector("span").textContent = fresh.querySelector("span").textContent; b.setAttribute("aria-busy", String(pending.has(t.id)));
+      });
     });
   }
   // Krótki dymek przy przycisku (działa też w szczegółach typu, gdzie nie ma paska statusu).
-  function owlNote(b, text) {
-    document.querySelectorAll(".owl-note").forEach((n) => n.remove());
-    const n = document.createElement("span"); n.className = "owl-note"; n.setAttribute("role", "status"); n.textContent = text;
+  function voteNote(b, text) {
+    document.querySelectorAll(".vote-note").forEach((n) => n.remove());
+    const n = document.createElement("span"); n.className = "vote-note"; n.setAttribute("role", "status"); n.textContent = text;
     b.parentElement.style.position = "relative"; b.parentElement.appendChild(n);
     setTimeout(() => n.remove(), 2600);
   }
-  function blink(id) {
-    document.querySelectorAll('.owl-btn[data-tip="' + CSS.escape(id) + '"]').forEach((b) => {
-      b.classList.remove("blink"); void b.offsetWidth; b.classList.add("blink");
-      b.addEventListener("animationend", () => b.classList.remove("blink"), { once: true });
-    });
+  function dance(b) {
+    b.classList.remove("dance"); void b.offsetWidth; b.classList.add("dance");
+    b.querySelector("svg").addEventListener("animationend", () => b.classList.remove("dance"), { once: true });
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".vote[data-vote]"); if (!b) return;
-    // Sowa zawsze mruga; głos zapisuje się tylko przed startem meczu (po starcie: komunikat).
-    e.preventDefault(); e.stopPropagation(); blink(b.dataset.tip);
-    if (b.getAttribute("aria-disabled") === "true") { owlNote(b, "Głosowanie zamknięte — mecz już się rozpoczął."); return; }
-    if (!state.session) { owlNote(b, "Zaloguj się, aby dać sowę."); }
-    vote(b.dataset.tip, "up");
+    // Głos zapisuje się tylko przed startem meczu (po starcie: komunikat).
+    e.preventDefault(); e.stopPropagation();
+    if (b.getAttribute("aria-disabled") === "true") { voteNote(b, "Głosowanie zamknięte — mecz już się rozpoczął."); return; }
+    if (!state.session) { voteNote(b, "Zaloguj się, aby głosować."); }
+    dance(b); vote(b.dataset.voteId, b.dataset.vote);
   }, true);
 
   // ---------- rankingi i tabele (24.12.2026) ----------
@@ -545,8 +547,8 @@
       : '<p class="month-name">' + esc(monthName(m.current.month)) + '</p>' + (first
         ? '<div class="month-first">' + nickAva(first.display_name) + '<div><b>' + esc(first.display_name) + you(first) + '</b><span>' + hitsText(first) + '</span></div></div>'
           + (top.length > 1 ? '<ol class="month-list" start="2">' + top.slice(1).map((r, i) => '<li><span class="pos p' + (i + 2) + '">' + (i + 2) + '</span>' + nickAva(r.display_name) + '<b>' + esc(r.display_name) + you(r) + '</b><span>' + r.hits + "/" + r.votes + '</span></li>').join("") + '</ol>' : "")
-        : '<p class="month-rule">Nikt nie ma jeszcze trafionej sowy w tym miesiącu.</p>')
-      + '<p class="month-rule">' + (first ? "To wynik na dziś. " : "") + 'Wygrywa osoba z największą liczbą trafionych sów na koniec miesiąca, a przy remisie ta z wyższą trafnością.</p>';
+        : '<p class="month-rule">Nikt nie ma jeszcze trafionego głosu w tym miesiącu.</p>')
+      + '<p class="month-rule">' + (first ? "To wynik na dziś. " : "") + 'Wygrywa osoba z największą liczbą trafionych głosów na koniec miesiąca, a przy remisie ta z wyższą trafnością. Kciuk w górę jest trafiony, gdy typ wejdzie, a kciuk w dół, gdy przegra.</p>';
     const w = m?.winners || []; $("#month-past-panel").hidden = !w.length;
     past.innerHTML = w.map((r) => '<li>' + nickAva(r.display_name) + '<div><b>' + esc(r.display_name) + you(r) + '</b><small>' + esc(monthName(r.month)) + '</small></div><span>' + r.hits + "/" + r.votes + '</span></li>').join("");
   }

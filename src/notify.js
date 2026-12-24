@@ -16,7 +16,7 @@
   // ---------- okienko ----------
   const ICON = {
     tips: '<path d="M4 6h16v4a2 2 0 000 4v4H4v-4a2 2 0 000-4z"/><path d="M9 12l2 2 4-4"/>', start: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    odds: '<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>', drops: '<path d="M4 7l5 5 4-4 7 8"/><path d="M15 16h5v-5"/>', votes: '<circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/><path d="M11 12h2"/>',
+    odds: '<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>', drops: '<path d="M4 7l5 5 4-4 7 8"/><path d="M15 16h5v-5"/>', votes: '<path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88zM7 10v12"/>',
   };
   const box = document.createElement("section"); box.className = "ntf-box"; box.setAttribute("aria-label", "Powiadomienia"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
   document.body.appendChild(box);
@@ -56,11 +56,11 @@
     // Nowe typy. Przy pierwszej wizycie tylko zapamiętujemy, co już jest.
     if (seen.tips) {
       const fresh = tips.filter((t) => !seen.tips.includes(t.id) && !same(t.raw?.author, p.me()));
-      if (fresh.length > 2) push({ kind: "tips", head: "Nowe typy", title: fresh.length < 5 ? fresh.length + " nowe typy czekają na Twoją sowę" : fresh.length + " nowych typów czeka na Twoją sowę", text: fresh.slice(0, 3).map(match).join(", "), hash: "#typy" });
+      if (fresh.length > 2) push({ kind: "tips", head: "Nowe typy", title: fresh.length < 5 ? fresh.length + " nowe typy czekają na Twój głos" : fresh.length + " nowych typów czeka na Twój głos", text: fresh.slice(0, 3).map(match).join(", "), hash: "#typy" });
       else fresh.forEach((t) => push({ kind: "tips", head: t.raw?.author ? t.raw.author + " dodaje nowy typ" : "Nowy typ", title: t.title, text: match(t) + (t.best ? ", kurs " + p.odd(t.best.odds) : ""), hash: "#typ-" + t.id }));
     }
     seen.tips = tips.map((t) => t.id);
-    // Kurs typu, na który oddano sowę: zmiana o min. 5% od kursu z chwili głosu albo od ostatniego powiadomienia.
+    // Kurs typu, któremu dano kciuk w górę: zmiana o min. 5% od kursu z chwili głosu albo od ostatniego powiadomienia.
     for (const t of tips) {
       const now = Number(t.best?.odds); if (t.my !== "up") { delete seen.base[t.id]; continue; } if (!(now > 1)) continue;
       const was = seen.base[t.id]; if (!was) { seen.base[t.id] = now; continue; }
@@ -75,7 +75,7 @@
     for (const t of p.tips()) {
       const min = Math.ceil((Date.parse(t.start) - Date.now()) / 60000); if (!(min > 0 && min <= SOON_MIN) || seen.start[t.id]) continue;
       seen.start[t.id] = 1; saveSeen();
-      push({ kind: "start", head: "Mecz za " + min + " min", title: match(t), text: t.my === "up" ? "Masz oddaną sowę: " + t.title + ". Powodzenia!" : "Głosowałeś już? Typ: " + t.title + ".", hash: "#typ-" + t.id });
+      push({ kind: "start", head: "Mecz za " + min + " min", title: match(t), text: t.my === "up" ? "Twój kciuk w górę: " + t.title + ". Powodzenia!" : t.my === "down" ? "Twój kciuk w dół: " + t.title + "." : "Głosowałeś już? Typ: " + t.title + ".", hash: "#typ-" + t.id });
     }
   }
   setInterval(soon, 30000);
@@ -87,7 +87,7 @@
     votesTimer = null; const p = P(), list = votes; votes = []; if (!p || !list.length) return; lastVotes = Date.now();
     const known = list.map((v) => ({ ...v, t: p.tips().find((t) => t.id === v.tip_id) })).filter((v) => v.t && Date.parse(v.t.start) > Date.now()); if (!known.length) return;
     const v = known[known.length - 1], others = new Set(known.map((x) => x.nick)).size - 1;
-    push({ kind: "votes", head: "Nowa sowa", title: v.nick + (others ? " i jeszcze " + others : "") + ": sowa dla typu „" + v.t.title + "”", text: match(v.t), hash: "#typ-" + v.t.id });
+    push({ kind: "votes", head: "Nowy kciuk w górę", title: v.nick + (others ? " i jeszcze " + others : "") + ": kciuk w górę dla typu „" + v.t.title + "”", text: match(v.t), hash: "#typ-" + v.t.id });
   }
   function onDrops(items) {
     const p = P(); if (!p) return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
