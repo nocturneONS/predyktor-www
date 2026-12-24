@@ -455,7 +455,7 @@
     ["football", [["ekstraklasa", "Ekstraklasa", "pl"], ["premier-league", "Premier League", "gb-eng"], ["laliga", "LaLiga", "es"], ["serie-a", "Serie A", "it"], ["bundesliga", "Bundesliga", "de"], ["ligue-1", "Ligue 1", "fr"],
       ["championship", "Championship", "gb-eng"], ["eredivisie", "Eredivisie", "nl"], ["liga-portugal", "Liga Portugal", "pt"], ["jupiler", "Jupiler Pro League", "be"], ["super-lig", "Süper Lig", "tr"], ["super-league", "Super League", "gr"], ["premiership", "Premiership", "gb-sct"]]],
     ["basketball", [["nba", "NBA", "us"]]], ["hockey", [["nhl", "NHL", "us"]]], ["cs2", [["cs2", "Classement CS2"]]]];
-  const TB_IDS = TB_MENU.flatMap(([, l]) => l.map((x) => x[0])), tb = { id: null, data: {}, at: {}, q: "", all: false };
+  const TB_IDS = TB_MENU.flatMap(([, l]) => l.map((x) => x[0])), tb = { id: null, data: {}, at: {}, q: "", all: false, open: new Set() };
   const tbFlag = (iso) => iso ? '<span class="fi fi-' + iso + '" aria-hidden="true"></span>' : "";
   const REGION = (() => { try { return new Intl.DisplayNames("fr", { type: "region" }); } catch { return null; } })();
   const tbCountry = (cc) => { let name = ""; try { name = cc && REGION ? REGION.of(cc.toUpperCase()) : ""; } catch {} return flag(cc, name).replace("<span ", '<span title="' + esc(name || "Pays inconnu") + '" '); };
@@ -481,11 +481,12 @@
   const TB_COLS = {
     tennis: [["Âge", "Âge en années", (r) => r.age || "—", "x"], FORM, ["Points", "Points au classement", (r) => '<b>' + r.pts.toLocaleString("fr-FR") + '</b>']],
     cs2: [FORM, ["Points", "Points", (r) => '<b>' + r.pts.toLocaleString("fr-FR") + '</b>']],
-    football: [["MJ", "Matchs", (r) => r.p], ["V", "Victoires", (r) => r.w, "x"], ["N", "Nuls", (r) => r.d, "x"], ["D", "Défaites", (r) => r.l, "x"], ["Buts", "Buts marqués et encaissés", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Différence de buts", (r) => signed(r.gf - r.ga)],
+    football: [["MJ", "Matchs", (r) => r.p], ["V", "Victoires", (r) => r.w], ["N", "Nuls", (r) => r.d], ["D", "Défaites", (r) => r.l], ["Buts", "Buts marqués et encaissés", (r) => r.gf + ":" + r.ga, "x"],
       [...FORM_OT, "x"], ["Pts", "Points", (r) => '<b>' + r.pts + '</b>']],
-    nba: [["MJ", "Matchs", (r) => r.p, "x"], ["V", "Victoires", (r) => '<b>' + r.w + '</b>'], ["D", "Défaites", (r) => r.l], ["%", "Pourcentage de victoires", (r) => (r.pct * 100).toFixed(1).replace(".", ",")], ["Écart", "Retard sur le leader en matchs", (r) => r.gb ? String(r.gb).replace(".", ",") : "—"],
-      ["Dom.", "Bilan à domicile", (r) => r.home, "x wide"], ["Ext.", "Bilan à l'extérieur", (r) => r.away, "x wide"], ["+/−", "Écart moyen de points par match", (r) => signed(r.diff), "x"], ["10 dern.", "Bilan des 10 derniers matchs", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Série", "Série en cours", (r) => tbStreak(r.streak), "x wide"]],
-    nhl: [["MJ", "Matchs", (r) => r.p], ["V", "Victoires", (r) => r.w], ["D", "Défaites en 60 minutes", (r) => r.l], ["DP", "Défaites après prolongation ou tirs au but (1 point)", (r) => r.otl], ["Buts", "Buts marqués et encaissés", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Différence de buts", (r) => signed(r.gf - r.ga), "x"],
+    nba: [["MJ", "Matchs", (r) => r.p, "x"], ["V", "Victoires", (r) => '<b>' + r.w + '</b>'], ["D", "Défaites", (r) => r.l], ["Écart", "Retard sur le leader en matchs", (r) => r.gb ? String(r.gb).replace(".", ",") : "—"],
+      ["Dom.", "Bilan à domicile", (r) => r.home, "x wide"], ["Ext.", "Bilan à l'extérieur", (r) => r.away, "x wide"], ["+/−", "Écart moyen de points par match", (r) => signed(r.diff), "x"], ["10 dern.", "Bilan des 10 derniers matchs", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["%", "Pourcentage de victoires", (r) => (r.pct * 100).toFixed(1).replace(".", ",")], ["Série", "Série en cours", (r) => tbStreak(r.streak), "x wide"]],
+    // NHL: Z i P to mecze rozstrzygnięte w 60 minut, ZD i PD po dogrywce lub karnych; razem dają M.
+    nhl: [["MJ", "Matchs", (r) => r.p, "x"], ["Z", "Victoires en 60 minutes", (r) => r.w - (r.otw || 0)], ["VP", "Victoires après prolongation ou tirs au but (2 points)", (r) => r.otw ?? "—"], ["D", "Défaites en 60 minutes", (r) => r.l], ["DP", "Défaites après prolongation ou tirs au but (1 point)", (r) => r.otl], ["Buts", "Buts marqués et encaissés", (r) => r.gf + ":" + r.ga, "x"],
       ["10 dern.", "10 derniers matchs : victoires, défaites, défaites après prolongation", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Série", "Série en cours", (r) => tbStreak(r.streak), "x wide"], ["Pts", "Points", (r) => '<b>' + r.pts + '</b>']],
   };
   const tbDisc = (d) => d === "cs2" ? discTag(d).replace("CS2", "Counter-Strike") : discTag(d);
@@ -510,8 +511,8 @@
       if (!rows.length) return "<div class=\"placeholder\">Cette entrée n'existe pas dans ce classement.</div>";
       return (t.title ? '<h3 class="tb-sub">' + esc(srv(t.title)) + '</h3>' : "") + '<table class="tb tb-' + d.kind + "\"><thead><tr><th scope=\"col\"><abbr title=\"Place\">#</abbr></th><th scope=\"col\">" + who + '</th>'
         + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
-        + rows.map((r) => '<tr><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : d.kind === "cs2" ? tbCountry(r.cc) : tbBadge(r.k)) + '<span class="nick">' + esc(r.name || r.team) + (r.roster ? '<small>' + esc(r.roster) + '</small>' : "") + '</span>'
-          + (r.adj ? "<span class=\"tb-adj\" title=\"Points retirés ou ajoutés par décision de la ligue\">" + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>').join("")
+        + rows.map((r) => { const hit = !!q && !!r.roster && !q.split(/\s+/).every((w) => fold(r.team).includes(w)), on = !!r.roster && (hit || tb.open.has(r.team)); return '<tr' + (r.roster ? ' class="tb-team' + (on ? " on" : "") + '" data-tb-team="' + esc(r.team) + '"' : "") + '><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : d.kind === "cs2" ? tbCountry(r.cc) : tbBadge(r.k)) + '<span class="nick">' + (r.roster ? '<button type="button" aria-expanded="' + on + '">' + esc(r.team) + '</button>' : esc(r.name || r.team)) + '</span>'
+          + (r.adj ? "<span class=\"tb-adj\" title=\"Points retirés ou ajoutés par décision de la ligue\">" + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>' + (r.roster ? '<tr class="tb-roster"' + (on ? "" : " hidden") + '><td></td><td colspan="' + (cols.length + 1) + '">' + esc(r.roster) + '</td></tr>' : ""); }).join("")
         + '</tbody></table>' + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Tout afficher (" + found.length + ')</button>' : "");
     }).join("");
   }
@@ -536,6 +537,9 @@
   $("#tb-select")?.addEventListener("change", (e) => { location.hash = "tabele-" + e.target.value; });
   $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
   $("#tb-main")?.addEventListener("click", (e) => {
+    // Counter-Strike: skład pod nazwą drużyny po kliknięciu wiersza.
+    const row = e.target.closest("[data-tb-team]");
+    if (row) { const on = row.classList.toggle("on"); row.nextElementSibling.hidden = !on; row.querySelector("button").setAttribute("aria-expanded", String(on)); tb.open[on ? "add" : "delete"](row.dataset.tbTeam); return; }
     if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
 
   // ---------- ranking ----------

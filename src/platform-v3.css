@@ -1359,3 +1359,9 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 /* Flaga i nazwa ligi na kafelkach */
 .card-top>.disc{min-width:0}.disc>.fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}.lg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.disc-surf,.disc-sep,.card-top>.vb-type{flex:none;white-space:nowrap}.card-top>.vb-type{align-self:center}
 .flip-l.lines li{grid-template-columns:22px minmax(0,1fr) auto 44px}
+/* Counter-Strike: wiersz drużyny rozwija skład (24.12.2026) */
+.tb-team{cursor:pointer}.tb-team .nick button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;max-width:100%}.tb-team .nick button::after{content:"";flex:none;width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .18s ease}.tb-team.on .nick button::after{transform:translateY(1px) rotate(225deg)}
+.tb-team .nick button:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
+.tb .tb-roster td{border-top:0;padding-top:0;text-align:left;white-space:normal;font-size:13px;line-height:1.4;color:var(--muted)}.tb .tb-roster td:last-child{padding-left:37px}.tb tbody .tb-roster:hover>*{background:none}
+@media (max-width:700px){.tb .tb-roster td:last-child{padding-left:30px}}
+@media (prefers-reduced-motion:reduce){.tb-team .nick button::after{transition:none}}
