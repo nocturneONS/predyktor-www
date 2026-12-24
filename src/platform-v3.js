@@ -489,9 +489,9 @@
   function drawTable() {
     const box = $("#tb-main"), d = tb.data[tb.id]; if (!box || !d) return;
     const long = d.kind === "tennis" || d.kind === "cs2", day = new Date(d.as_of + "T12:00:00Z").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    box.innerHTML = TB_DEFS + '<header class="tb-head"><div><h2>' + tbFlag(d.flag || TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === d.id)?.[2]) + esc(d.name.replace(", top 100", "")) + (d.season ? ' <span>' + esc(d.season) + '</span>' : "") + '</h2><p><button type="button" class="tb-date" data-tb-src title="Źródła danych">Stan na ' + esc(day) + '</button></p></div>'
+    box.innerHTML = TB_DEFS + '<header class="tb-head"><div><h2>' + tbFlag(d.flag || TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === d.id)?.[2]) + esc(d.name.replace(", top 100", "")) + (d.season ? ' <span>' + esc(d.season) + '</span>' : "") + '</h2></div>'
       + (long ? '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Szukaj zawodnika" : "Szukaj drużyny lub gracza") + '" aria-label="Szukaj w rankingu"></label>' : "") + '</header>'
-      + '<div id="tb-body">' + tbRows() + '</div>';
+      + '<div id="tb-body">' + tbRows() + '</div><p class="tb-date">Stan na ' + esc(day) + '</p>';
   }
   async function loadTable(id) {
     let last = null; try { last = localStorage.getItem("owltips-table"); } catch {}
@@ -519,13 +519,8 @@
   $("#tb-menu")?.addEventListener("click", (e) => { const b = e.target.closest("[data-tb-disc]"); if (b) tbOpen(b.dataset.tbDisc, b.getAttribute("aria-expanded") !== "true"); });
   $("#tb-select")?.addEventListener("change", (e) => { location.hash = "tabele-" + e.target.value; });
   $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
-  // Źródła danych (wymóg licencji CC BY i CC BY-SA): okno pod datą tabeli.
-  const tbSources = (on) => { $("#tb-sources").hidden = !on; if (on) setTimeout(() => $("#tb-sources-close").focus(), 30); else $("[data-tb-src]")?.focus(); };
-  $("#tb-sources-close")?.addEventListener("click", () => tbSources(false));
-  $("#tb-sources")?.addEventListener("click", (e) => { if (e.target.id === "tb-sources") tbSources(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#tb-sources").hidden) tbSources(false); });
   $("#tb-main")?.addEventListener("click", (e) => {
-    if (e.target.closest("[data-tb-src]")) { tbSources(true); return; } if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
+    if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
 
   // ---------- ranking ----------
   async function loadRanking() {
