@@ -1,5 +1,6 @@
 {
  "same": [
+  "Українська",
   ", top 100",
   "Auth initialization failed",
   "Bearer",
@@ -73,6 +74,11 @@
   "x wide"
  ],
  "patches": [
+  [
+   "src/platform-v3.js",
+   "[\"Z\", \"Zwycięstwa w 60",
+   "[\"V\", \"Zwycięstwa w 60"
+  ],
   [
    "src/platform-v3.js",
    "{ w: [\"Z\",",
@@ -280,7 +286,6 @@
   "Social media Owltips": "Owltips sur les réseaux sociaux",
   "Owltips na Telegramie": "Owltips sur Telegram",
   "Owltips na X": "Owltips sur X",
-  "Motyw ciemny": "Thème sombre",
   "Ciemny motyw": "Thème sombre",
   "Najnowsze newsy": "Dernières actualités",
   "Ładowanie newsów…": "Chargement des actualités…",
@@ -455,8 +460,6 @@
   "Hokej": "Hockey",
   "Flaga neutralna": "Drapeau neutre",
   "Kraj nieznany": "Pays inconnu",
-  "Włącz jasny motyw": "Activer le thème clair",
-  "Włącz ciemny motyw": "Activer le thème sombre",
   "Język:": "Langue :",
   "Nie udało się pobrać danych.": "Impossible de charger les données.",
   "Typ": "Pronostic",

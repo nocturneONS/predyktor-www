@@ -112,7 +112,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
               <label>Tagi (po przecinku)<input id="post-tags" maxlength="300"></label>
               <label>Mecz<select id="post-event" class="select"></select></label>
               <div class="review-meta">Źródła (pod wpisem):<ul id="post-sources" class="post-sources"></ul></div>
-              <details id="post-en" class="post-en" hidden><summary>Tłumaczenia</summary><label>Język<select id="post-en-lang" class="select"><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="pt">Português</option></select></label><p class="review-meta" id="post-en-state"></p><div id="post-en-fields"></div>
+              <details id="post-en" class="post-en" hidden><summary>Tłumaczenia</summary><label>Język<select id="post-en-lang" class="select"><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="pt">Português</option><option value="uk">Українська</option></select></label><p class="review-meta" id="post-en-state"></p><div id="post-en-fields"></div>
                 <div class="review-actions post-actions"><button class="button secondary" id="post-en-save" type="button">Zapisz poprawkę</button><button class="button secondary" id="post-en-reload" type="button">Odśwież</button></div></details>
             </div>
             <div class="post-side">

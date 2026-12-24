@@ -1,5 +1,6 @@
 {
  "same": [
+  "Українська",
   ", top 100",
   "Administrator",
   "Auth initialization failed",
@@ -77,6 +78,11 @@
   "x wide"
  ],
  "patches": [
+  [
+   "src/platform-v3.js",
+   "[\"Z\", \"Zwycięstwa w 60",
+   "[\"S\", \"Zwycięstwa w 60"
+  ],
   [
    "src/platform-v3.js",
    "{ w: [\"Z\",",
@@ -285,7 +291,6 @@
   "Social media Owltips": "Owltips in sozialen Netzwerken",
   "Owltips na Telegramie": "Owltips auf Telegram",
   "Owltips na X": "Owltips auf X",
-  "Motyw ciemny": "Dunkles Design",
   "Ciemny motyw": "Dunkles Design",
   "Najnowsze newsy": "Neueste News",
   "Ładowanie newsów…": "News werden geladen…",
@@ -460,8 +465,6 @@
   "Hokej": "Eishockey",
   "Flaga neutralna": "Neutrale Flagge",
   "Kraj nieznany": "Land unbekannt",
-  "Włącz jasny motyw": "Helles Design einschalten",
-  "Włącz ciemny motyw": "Dunkles Design einschalten",
   "Język:": "Sprache:",
   "Nie udało się pobrać danych.": "Daten konnten nicht geladen werden.",
   "Typ": "Tipp",

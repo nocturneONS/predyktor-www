@@ -1,5 +1,6 @@
 {
  "same": [
+  "Українська",
   ", top 100",
   "Auth initialization failed",
   "Bearer",
@@ -73,6 +74,11 @@
   "x wide"
  ],
  "patches": [
+  [
+   "src/platform-v3.js",
+   "[\"Z\", \"Zwycięstwa w 60",
+   "[\"V\", \"Zwycięstwa w 60"
+  ],
   [
    "src/platform-v3.js",
    "{ w: [\"Z\",",
@@ -280,7 +286,6 @@
   "Social media Owltips": "Owltips nas redes sociais",
   "Owltips na Telegramie": "Owltips no Telegram",
   "Owltips na X": "Owltips no X",
-  "Motyw ciemny": "Tema escuro",
   "Ciemny motyw": "Tema escuro",
   "Najnowsze newsy": "Últimas notícias",
   "Ładowanie newsów…": "A carregar notícias…",
@@ -454,8 +459,6 @@
   "Hokej": "Hóquei",
   "Flaga neutralna": "Bandeira neutra",
   "Kraj nieznany": "País desconhecido",
-  "Włącz jasny motyw": "Ativar tema claro",
-  "Włącz ciemny motyw": "Ativar tema escuro",
   "Język:": "Idioma:",
   "Nie udało się pobrać danych.": "Não foi possível carregar os dados.",
   "Typ": "Prognóstico",

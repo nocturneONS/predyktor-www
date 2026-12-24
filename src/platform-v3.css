@@ -1145,8 +1145,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .theme-round[aria-checked=false] .ic-moon,.theme-round[aria-checked=true] .ic-sun{display:none}
 .side-pop{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid var(--line);border-radius:23px;background:var(--card);color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.22);overflow:visible}
 .side-pop:popover-open{display:grid;gap:6px}
-.side-pop .fi{width:100%;height:100%;border-radius:50%;line-height:1;box-shadow:none}
-.lang-menu [aria-pressed=true]{outline:2px solid var(--text);outline-offset:1px}
+.side-pop .fi{width:18px;height:18px;border-radius:50%;line-height:1;box-shadow:none}
 @media (pointer:coarse){.side-row .side-social,.side-row .side-social:hover,.side-round{width:40px;height:40px}.side-pop{border-radius:27px}}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* 23.12.2026: nowe logo (sowa, jeden kolor, bez tła): limonkowe; w jasnym motywie linie szare jak ikony menu (--muted) */

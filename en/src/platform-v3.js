@@ -33,7 +33,7 @@
   // Język ustawia strefę i format kursów (decyzja 24.12.2026). Po angielsku mówi wiele krajów, więc strefa jest z urządzenia, a format z regionu przeglądarki.
   // Ceny Premium są dla wszystkich takie same, w dolarach (decyzja 24.12.2026, 23:15).
   const regionFor = (code) => {
-    if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", fr: "Europe/Paris", it: "Europe/Rome", pt: "Europe/Lisbon" }[code] || "auto", odds: "dec" };
+    if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", fr: "Europe/Paris", it: "Europe/Rome", pt: "Europe/Lisbon", uk: "Europe/Kyiv" }[code] || "auto", odds: "dec" };
     const tag = (navigator.languages || [navigator.language || ""]).find((l) => /^en-/i.test(l)) || "", cc = tag.slice(3, 5).toUpperCase();
     return { zone: "auto", odds: cc === "US" ? "american" : cc === "GB" ? "frac" : "dec" };
   };
@@ -116,7 +116,6 @@
   function applyTheme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
     $("#theme")?.setAttribute("aria-checked", String(dark));
-    const t = $("#theme"); if (t) t.title = dark ? "Switch to light theme" : "Switch to dark theme";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b0e12" : "#f4f5f7");
   }
   applyTheme(root.dataset.theme === "dark");
@@ -125,14 +124,16 @@
   // Dół menu (24.12.2026): przycisk z kreskami rozwija do góry flagę i motyw; flaga rozwija obok okrągłe flagi języków.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
   const LANGS = [["de", "DE", "de", "Deutsch", true], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español", true], ["fr", "FR", "fr", "Français", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
-    ["pt", "PT", "pt", "Português", true]];
+    ["pt", "PT", "pt", "Português", true], ["uk", "UA", "ua", "Українська", true]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
   (() => {
     const more = $("#side-more"), pop = $("#side-pop"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!more || !pop || !btn || !menu) return;
     const now = siteLang(), disc = (fl) => '<span class="fi fi-' + fl + ' fis" aria-hidden="true"></span>';
-    btn.innerHTML = disc(now[2]); btn.setAttribute("aria-label", "Language: " + now[3]); btn.title = now[3];
-    menu.innerHTML = LANGS.filter((l) => l[4]).map(([code, , fl, name]) => '<button type="button" class="side-round" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '" aria-label="' + name + '" title="' + name + '">' + disc(fl) + '</button>').join("");
+    btn.innerHTML = disc(now[2]); btn.setAttribute("aria-label", "Language: " + now[3]);
+    // Alfabetycznie według nazwy języka w języku strony (po polsku: angielski, francuski, hiszpański…).
+    let named = (l) => l[3]; try { const names = new Intl.DisplayNames(PAGE_LANG, { type: "language" }); named = (l) => names.of(l[0]) || l[3]; } catch {}
+    menu.innerHTML = LANGS.filter((l) => l[4]).sort((a, b) => named(a).localeCompare(named(b), PAGE_LANG)).map(([code, , fl, name]) => '<button type="button" class="side-round" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '" aria-label="' + name + '">' + disc(fl) + '</button>').join("");
     // Oba okienka są w górnej warstwie (popover), więc nie przycina ich przewijane menu; położenie liczymy od przycisku.
     const place = () => {
       if (pop.matches(":popover-open")) { const r = more.getBoundingClientRect(); pop.style.left = r.left + r.width / 2 - pop.offsetWidth / 2 + "px"; pop.style.top = r.top - pop.offsetHeight - 8 + "px"; }
@@ -490,7 +491,7 @@
     nba: [["GP", "Matches", (r) => r.p, "x"], ["W", "Wins", (r) => '<b>' + r.w + '</b>'], ["L", "Losses", (r) => r.l], ["GB", "Games behind the leader", (r) => r.gb ? String(r.gb) : "—"],
       ["Home", "Home record", (r) => r.home, "x wide"], ["Away", "Away record", (r) => r.away, "x wide"], ["+/−", "Average point difference per game", (r) => signed(r.diff), "x"], ["Last 10", "Record in the last 10 games", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["%", "Winning percentage", (r) => (r.pct * 100).toFixed(1)], ["Streak", "Current streak", (r) => tbStreak(r.streak), "x wide"]],
     // NHL: Z i P to mecze rozstrzygnięte w 60 minut, ZD i PD po dogrywce lub karnych; razem dają M.
-    nhl: [["GP", "Matches", (r) => r.p, "x"], ["Z", "Wins in 60 minutes", (r) => r.w - (r.otw || 0)], ["OTW", "Wins in overtime or shootout (2 points)", (r) => r.otw ?? "—"], ["L", "Losses in 60 minutes", (r) => r.l], ["OTL", "Losses in overtime or shootout (1 point)", (r) => r.otl], ["Goals", "Goals for and against", (r) => r.gf + ":" + r.ga, "x"],
+    nhl: [["GP", "Matches", (r) => r.p, "x"], ["W", "Wins in 60 minutes", (r) => r.w - (r.otw || 0)], ["OTW", "Wins in overtime or shootout (2 points)", (r) => r.otw ?? "—"], ["L", "Losses in 60 minutes", (r) => r.l], ["OTL", "Losses in overtime or shootout (1 point)", (r) => r.otl], ["Goals", "Goals for and against", (r) => r.gf + ":" + r.ga, "x"],
       ["Last 10", "Last 10 games: wins, losses, overtime losses", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Streak", "Current streak", (r) => tbStreak(r.streak), "x wide"], ["Pts", "Points", (r) => '<b>' + r.pts + '</b>']],
   };
   const tbDisc = (d) => d === "cs2" ? discTag(d).replace("CS2", "Counter-Strike") : discTag(d);
