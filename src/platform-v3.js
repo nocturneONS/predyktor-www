@@ -672,7 +672,7 @@
     return sel;
   }
   // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; zakres (Free/VIP) przycina serwer ----------
-  const dp = { data: null, at: 0, loading: false, error: null, who: null };
+  const dp = { data: null, at: 0, loading: false, error: null, who: null, open: new Set() };
   // Gość widzi 3 pierwsze kafelki. Resztę odcina serwer (guest-preview.ts) i podaje tylko jej liczbę, więc pod rozmyciem są puste atrapy.
   const viewer = () => state.session ? "user" : state.profileLoaded ? "guest" : null;
   const lockedTiles = (n) => {
@@ -695,6 +695,21 @@
     finally { dp.loading = false; }
     drawDropping();
   }
+  // Kafelek obraca się po kliknięciu: na rewersie kursy wszystkich bukmacherów na ten sam zakład, najwyższy pierwszy (24.12.2026).
+  const TURN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4.3L21 14.5M21 20v-5.5h-5.5"/></svg>';
+  const dropId = (e, d) => [e.event_id, d.market?.canonical_market_id, d.market?.canonical_line, d.selection].join("|");
+  function dropBack(e, d, on) {
+    const list = [...(d.bookmakers || []), ...(d.others || [])].sort((a, b) => b.current_odds - a.current_odds), top = Number(list[0]?.current_odds);
+    return '<div class="card vb-card flip-b" aria-hidden="' + !on + '"><div class="flip-h"><b>' + esc(dropLabel(e, d)) + '</b><span>' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span></div><ul class="flip-l">'
+      + list.map((b) => { const p = String(b.provider || "").toLowerCase(), was = Number(b.opening_odds), now = Number(b.current_odds), pct = was > 1 ? (now - was) / was * 100 : null, same = pct == null || Math.abs(pct) < 0.05;
+        return '<li' + (now === top ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img class="logo" width="22" height="22" src="' + LOGO(p) + '" alt="">' : "<i></i>") + '<span class="nm">' + esc(BOOK[p] || p) + '</span><span class="was">' + (same ? "" : odd(was)) + '</span><b>' + odd(now) + '</b><span class="ch' + (same ? "" : pct < 0 ? " dn" : " up") + '">' + (pct == null ? "" : same ? "bez zmian" : (pct < 0 ? "−" : "+") + Math.abs(pct).toFixed(1).replace(".", ",") + "%") + '</span></li>'; }).join("") + '</ul></div>';
+  }
+  function flipDrop(el) {
+    const on = !el.classList.contains("on"), id = el.dataset.flip; el.classList.toggle("on", on); el.setAttribute("aria-expanded", String(on)); if (on) dp.open.add(id); else dp.open.delete(id);
+    el.querySelector(".flip-a").setAttribute("aria-hidden", String(on)); el.querySelector(".flip-b").setAttribute("aria-hidden", String(!on));
+  }
+  $("#do-list")?.addEventListener("click", (e) => { const f = e.target.closest("[data-flip]"); if (f) flipDrop(f); });
+  $("#do-list")?.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) { e.preventDefault(); flipDrop(e.target); } });
   function drawDropping() {
     const host = $("#do-list"); if (!host) return;
     if (dp.error && !dp.data) { host.innerHTML = '<div class="placeholder">Nie udało się pobrać spadków kursów. Spróbuj za chwilę.</div>'; return; }
@@ -713,11 +728,12 @@
     const note = $("#do-note"), more = !guest && dp.data?.limit != null && dp.data?.total_count > dp.data.limit; note.hidden = !more; note.textContent = more ? "W planie Free widzisz " + dp.data.limit + " z " + dp.data.total_count + " meczów." : "";
     if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.") + "</div>"; return; }
     host.innerHTML = rows.map(({ e, d, b }) => { const p = String(b.provider || "").toLowerCase(), n = Number(d.bookmaker_count) || 1;
-      return '<article class="card vb-card"><div class="card-top"><span class="disc">' + (DO_SPORT[dropSport(e)] || DO_SPORT.tennis)() + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + "</span>" : "") + '</span><span class="vb-type own">' + n + " bukmacherów</span></div>"
+      const id = dropId(e, d), on = dp.open.has(id);
+      return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + (DO_SPORT[dropSport(e)] || DO_SPORT.tennis)() + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + "</span>" : "") + '</span><span class="vb-type own">' + n + " bukmacherów" + TURN + "</span></div>"
         + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || d.market?.name || "") + "</small></h2>"
         + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc([footballDrop(e) ? VB_LEAGUE[e.tournament_name] || e.tournament_name : e.sport === "nba" || e.sport === "nhl" ? "" : e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + "</span></div>"
         + '<div class="card-foot"><div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(b.current_odds) + "</span></div>"
-        + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>"; }).join("") + locked;
+        + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>" + dropBack(e, d, on) + "</div></div>"; }).join("") + locked;
   }
   ["do-sport", "do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
   // ---------- Value Bets: rozbieżności model–bukmacherzy i value rynkowe, dla zalogowanych (Free i VIP — cała lista) ----------
@@ -757,15 +773,15 @@
     const rows = all.filter((d) => Date.parse(d.event_start) > Date.now() && (!sport || d.sport === sport) && (!sign || (sign === "plus") === (d.diff_pp > 0)) && Math.abs(d.diff_pp) >= min);
     if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     const locked = lockedTiles(vb.data?.differences?.locked);
-    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między modelem a bukmacherami w tej chwili.") + "</div>"; return; }
+    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między Owl a bukmacherami w tej chwili.") + "</div>"; return; }
     host.innerHTML = rows.map((d) => {
       const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
       return '<article class="card vb-card"><div class="card-top"><span class="disc">' + (d.sport === "tennis" ? TENNIS + "Tenis" : BALL + "Piłka nożna") + '</span>'
-        + '<span class="vb-type ' + (plus ? "stale" : "minus") + '">' + (plus ? "Model wyżej" : "Bukmacher wyżej") + '</span></div>'
+        + '<span class="vb-type ' + (plus ? "stale" : "minus") + '">' + (plus ? "Owl wyżej" : "Bukmacher wyżej") + '</span></div>'
         + '<h2 class="title">' + esc(name) + '<small class="vb-mk">' + esc(VB_KIND[d.market] || "") + '</small></h2>'
         + '<div class="match"><span class="match-players">' + esc(d.home + " vs. " + d.away) + '</span><span class="match-date">' + esc([VB_LEAGUE[d.competition] || d.competition, fmt(d.event_start)].filter(Boolean).join(" · ")) + '</span></div>'
         + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><span class="odds">' + odd(d.odds) + '</span></div>'
-        + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</span><span class="vb-fair" title="Szansa z kursów bez marży, liczba bukmacherów: ' + esc(d.books) + '">model ' + share(d.model_pct) + ' · kursy ' + share(d.market_pct) + '</span></div></div></article>';
+        + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</span><span class="vb-fair" title="Szansa z kursów bez marży, liczba bukmacherów: ' + esc(d.books) + '">Owl ' + share(d.model_pct) + ' · kursy ' + share(d.market_pct) + '</span></div></div></article>';
     }).join("") + locked;
   }
   function drawValue() {
