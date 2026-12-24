@@ -2,27 +2,32 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),read=(f)=>fs.readFileSync(path.join(root,f),"utf8");
 const mod=(f)=>import(require("node:url").pathToFileURL(path.join(root,f)).href);
-test("angielski: każdy tekst ma tłumaczenie, a pliki w en/ są zbudowane z bieżących źródeł",async()=>{
- const {build}=await mod("tools/build-i18n.mjs"),{out,missing,unused}=build("en");
- assert.deepEqual([...missing],[],"dopisz brakujące teksty do i18n/en.json");
- assert.deepEqual(unused,[],"nieużywane wpisy w i18n/en.json");
- for(const [f,s] of Object.entries(out)) assert.ok(fs.existsSync(path.join(root,f))&&read(f)===s,f+": uruchom node tools/build-i18n.mjs");
+const LANGS=["de","en","es","fr","it","pt"],dict=(l)=>JSON.parse(read("i18n/"+l+".json"));
+test("języki: każdy tekst ma tłumaczenie, a zbudowane pliki odpowiadają bieżącym źródłom",async()=>{
+ const {build,LOCALE,newsText}=await mod("tools/build-i18n.mjs");assert.deepEqual(Object.keys(LOCALE),LANGS);
+ assert.equal(read("functions/_text.js"),newsText(),"uruchom node tools/build-i18n.mjs");
+ for(const l of LANGS){const {out,missing,unused}=build(l);
+  assert.deepEqual([...missing],[],l+": dopisz brakujące teksty do i18n/"+l+".json");assert.deepEqual(unused,[],l+": nieużywane wpisy");
+  for(const [f,s] of Object.entries(out)) assert.ok(fs.existsSync(path.join(root,f))&&read(f)===s,f+": uruchom node tools/build-i18n.mjs");}
 });
-test("angielski: liczby w tłumaczeniach zgadzają się z polskimi",()=>{
+test("języki: ten sam zestaw tekstów, liczby zgodne z polskimi",()=>{
  const n=(s)=>(s.match(/\d+(?:[.,: ]\d+)*/g)||[]).map((x)=>x.replace(/[., ]/g,"")).sort().join();
- for(const [pl,en] of Object.entries(JSON.parse(read("i18n/en.json")).text)) assert.equal(n(en),n(pl),pl);
+ for(const l of LANGS){const d=dict(l);for(const [pl,x] of Object.entries(d.text)) assert.equal(n(x),n(pl),l+": "+pl);
+  for(const k of ["exact","units","forms"]) assert.deepEqual(Object.keys(d.server[k]).sort(),Object.keys(dict("en").server[k]).sort(),l+" "+k);
+  assert.doesNotMatch(JSON.stringify(Object.values(d.text)),/ zł/,l);}
 });
-test("angielski: nazwy typów i rynków z serwera",()=>{
- const w={};vm.runInNewContext(read("i18n/en.server.js"),{window:w});const t=w.OwlServerText;
- for(const [pl,en] of [["Arsenal wygra","Arsenal to win"],["Powyżej 2,5 gola","Over 2.5 goals"],["Boston Celtics -4,5","Boston Celtics -4.5"],["Utah Jazz −4,5 w 1. kwarcie","Utah Jazz −4.5 in the 1st quarter"],
-  ["Denver Nuggets wygra i poniżej 236,5 punktu","Denver Nuggets to win and under 236.5 points"],["Poniżej 5,5 gola w 60 minutach","Under 5.5 goals in 60 minutes"],["Detroit Pistons wygra 1. kwartę","Detroit Pistons to win the 1st quarter"],
-  ["Nikola Jokić powyżej 11,5 zbiórki","Nikola Jokić over 11.5 rebounds"],["Luka Dončić poniżej 45,5 pkt, zb. i as.","Luka Dončić under 45.5 pts + reb + ast"],["Nikola Jokić: bez triple-double","Nikola Jokić: no triple-double"],
-  ["Vitality +1,5 mapy","Vitality +1.5 maps"],["Dokładny wynik 2:0 (A – B)","Exact score 2:0 (A – B)"],["Suma punktów w 1. kwarcie","1st quarter total points"],["Philadelphia 76ers wygra","Philadelphia 76ers to win"],["Nieznany tekst","Nieznany tekst"]]) assert.equal(t(pl),en);
+test("języki: nazwy typów i rynków z serwera",()=>{
+ const t=(l)=>{const w={};vm.runInNewContext(read(l+"/src/server-text.js"),{window:w});return w.OwlServerText};
+ const all=["Arsenal wygra","Powyżej 2,5 gola","Boston Celtics -4,5","Utah Jazz −4,5 w 1. kwarcie","Denver Nuggets wygra i poniżej 236,5 punktu","Poniżej 5,5 gola w 60 minutach","Detroit Pistons wygra 1. kwartę","Colorado Avalanche wygra w 60 minutach","Nikola Jokić powyżej 11,5 zbiórki","Luka Dončić poniżej 45,5 pkt, zb. i as.","Nikola Jokić: bez triple-double","Vitality +1,5 mapy","Dokładny wynik 2:0 (A – B)","Suma punktów w 1. kwarcie","Philadelphia 76ers wygra","Nieznany tekst"];
+ assert.deepEqual(all.map(t("en")),["Arsenal to win","Over 2.5 goals","Boston Celtics -4.5","Utah Jazz −4.5 in the 1st quarter","Denver Nuggets to win and under 236.5 points","Under 5.5 goals in 60 minutes","Detroit Pistons to win the 1st quarter","Colorado Avalanche to win in 60 minutes","Nikola Jokić over 11.5 rebounds","Luka Dončić under 45.5 pts + reb + ast","Nikola Jokić: no triple-double","Vitality +1.5 maps","Exact score 2:0 (A – B)","1st quarter total points","Philadelphia 76ers to win","Nieznany tekst"]);
+ assert.deepEqual(all.slice(0,6).map(t("de")),["Arsenal gewinnt","Über 2,5 Tore","Boston Celtics -4,5","Utah Jazz −4,5 im 1. Viertel","Denver Nuggets gewinnt und unter 236,5 Punkte","Unter 5,5 Tore in 60 Minuten"]);
+ for(const l of LANGS) for(const s of all.slice(0,-1)) assert.doesNotMatch(t(l)(s),/wygra|owyżej|oniżej|kwar|minutach|gola|punktu|Dokładny|: bez |undefined|\{/,l+": "+s);
 });
 test("wybór języka: ciasteczko, potem przeglądarka, inny język = angielski",async()=>{
  const src=read("functions/_lang.js"),{pickLang,pagePath}=await import("data:text/javascript,"+encodeURIComponent(src));
  const p=(cookie,al)=>pickLang(new Request("https://owltips.app/",{headers:{...(cookie&&{cookie}),...(al&&{"accept-language":al})}}));
- assert.equal(p("","pl-PL,pl;q=0.9,en;q=0.8"),"pl");assert.equal(p("","en-US,en;q=0.9"),"en");assert.equal(p("","de-DE,de;q=0.9"),"en");assert.equal(p("","de,pl;q=0.5,en;q=0.3"),"pl");
+ assert.equal(p("","pl-PL,pl;q=0.9,en;q=0.8"),"pl");assert.equal(p("","en-US,en;q=0.9"),"en");assert.equal(p("","de-DE,de;q=0.9"),"de");assert.equal(p("","pt-BR,pt;q=0.9,en;q=0.8"),"pt");assert.equal(p("","sv,pl;q=0.5,en;q=0.3"),"pl");assert.equal(p("","sv-SE"),"en");
  assert.equal(p("a=1; owltips-lang=en","pl"),"en");assert.equal(p("owltips-lang=pl","en"),"pl");assert.equal(p("owltips-lang=xx","pl"),"pl");assert.equal(p("",""),"pl");
  assert.equal(pagePath("en","/login/"),"/en/login/");assert.equal(pagePath("pl","/"),"/");
+ const listed=[...read("src/platform-v3.js").matchAll(/\["([a-z]{2})", "[A-Z]{2}", "[a-z]{2}", "[^"]+", true\]/g)].map((m)=>m[1]);assert.deepEqual(listed,["de","en","es","fr","it","pl","pt"],"menu języków = języki serwera");
 });

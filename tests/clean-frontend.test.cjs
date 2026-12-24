@@ -119,7 +119,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
  assert.ok(html.indexOf('id="theme"')>html.indexOf('class="side-row"') && html.indexOf('id="theme"')<html.indexOf('</aside>'),"theme switch lives in the side menu row (22.12.2026)");
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
- for(const nav of [">Home<",">Market Edge<",">Value Bets<",">Typy<",">Strategie<",">Czat<",">Społeczność<",">Premium<",">Promocje<"]) assert.ok(html.includes(nav),"missing nav "+nav);
+ for(const nav of [">Newsy<",">Market Edge<",">Value Bets<",">Typy<",">Strategie<",">Czat<",">Społeczność<",">Premium<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
  assert.doesNotMatch(html,/<h[12][^>]*>\s*(?:Newsy|Community|Typy)\s*<\/h[12]>/,"section titles are intentionally omitted");
  const js=read("src/platform-v3.js");
@@ -206,13 +206,8 @@ test("Owltips promotions library contains six detailed operator profiles and ima
  const js=read("src/platform-v3.js");
  const library=read("src/promotions-library.js");
  const css=read("src/platform-v3.css");
- const promoLabelAt = html.indexOf("</svg>Promocje</a>");
- const promoStart = html.lastIndexOf("<a ", promoLabelAt);
- const promoEnd = html.indexOf("</a>", promoLabelAt) + 4;
- const promotionNav = html.slice(promoStart, promoEnd);
- assert.ok(promoLabelAt >= 0 && promotionNav.includes('aria-disabled="true"') && promotionNav.includes('title="Wkrótce"'));
- assert.doesNotMatch(promotionNav, /href=|data-nav=/, "Promocje navigation remains visible but inactive");
-
+ // 24.12.2026 (23:00): Promocje i logo sowy usunięte z lewego menu; zawartość biblioteki zostaje w kodzie.
+ assert.ok(!html.includes(">Promocje<")); assert.ok(!html.slice(html.indexOf('<aside class="side"'),html.indexOf("</aside>")).includes("data-owl-eyes"));
  assert.ok(html.includes('id="promotions-view"'));
  assert.ok(html.includes('src/promotions-library.js'));
  assert.ok(html.indexOf("promotions-library.js") < html.indexOf("platform-v3.js"));
@@ -247,8 +242,8 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  const css=read("src/platform-v3.css");
  const auth=read("src/auth.js");
  const alerts=read("src/alerts.js");
- // 22.12.2026 (11:37): pod Promocjami separator, potem Panel admina, Ustawienia, Wyloguj; nick bez rozwijanego menu.
- const nav=html.slice(html.indexOf('>Promocje<'),html.indexOf('<div class="side-foot">'));
+ // 22.12.2026 (11:37): pod Społecznością separator, potem Panel admina, Ustawienia, Wyloguj; nick bez rozwijanego menu.
+ const nav=html.slice(html.indexOf('data-nav="community"'),html.indexOf('<div class="side-foot">'));
  assert.ok(nav.includes('class="nav-sep'));
  assert.ok(nav.indexOf('id="up-admin"')<nav.indexOf('id="up-settings"') && nav.indexOf('id="up-settings"')<nav.indexOf('id="up-logout"'));
  assert.doesNotMatch(nav,/up-alerts|up-lang|up-odds|up-tz|data-theme-toggle/);

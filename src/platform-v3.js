@@ -30,14 +30,22 @@
   const PAGE_LANG = document.documentElement.lang || "pl", langQuery = (path) => PAGE_LANG === "pl" ? path : path + (path.includes("?") ? "&" : "?") + "lang=" + PAGE_LANG;
   const srv = (s) => typeof s === "string" && window.OwlServerText ? window.OwlServerText(s) : s;
   const langCookie = () => /(?:^|; )owltips-lang=([a-z]{2})(?:;|$)/.exec(document.cookie)?.[1] || null;
+  // Język ustawia strefę i format kursów (decyzja 24.12.2026). Po angielsku mówi wiele krajów, więc strefa jest z urządzenia, a format z regionu przeglądarki.
+  // Ceny Premium są dla wszystkich takie same, w dolarach (decyzja 24.12.2026, 23:15).
+  const regionFor = (code) => {
+    if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", fr: "Europe/Paris", it: "Europe/Rome", pt: "Europe/Lisbon" }[code] || "auto", odds: "dec" };
+    const tag = (navigator.languages || [navigator.language || ""]).find((l) => /^en-/i.test(l)) || "", cc = tag.slice(3, 5).toUpperCase();
+    return { zone: "auto", odds: cc === "US" ? "american" : cc === "GB" ? "frac" : "dec" };
+  };
   function setLang(code, save = true) {
     document.cookie = "owltips-lang=" + code + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
     const go = () => { if (code !== PAGE_LANG) location.reload(); };
-    if (!save) return go();
-    Promise.race([savePreferences({ locale: code }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
+    if (!save || code === PAGE_LANG) return go();
+    const reg = regionFor(code); preferences.oddsFormat = reg.odds; preferences.timeZone = reg.zone;
+    Promise.race([savePreferences({ locale: code, odds_format: reg.odds, timezone: reg.zone }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
   }
   const preferences = (() => {
-    const defaults = { language: PAGE_LANG, oddsFormat: "dec", timeZone: "Europe/Warsaw" };
+    const defaults = { language: PAGE_LANG, oddsFormat: regionFor(PAGE_LANG).odds, timeZone: regionFor(PAGE_LANG).zone };
     try {
       const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
       return {
@@ -116,8 +124,8 @@
 
   // Język w menu: skrót (PL, EN…) w kole; lista z flagami i pełnymi nazwami rozwija się do góry.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
-  const LANGS = [["de", "DE", "de", "Deutsch"], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español"], ["fr", "FR", "fr", "Français"], ["it", "IT", "it", "Italiano"], ["pl", "PL", "pl", "Polski", true],
-    ["pt", "PT", "pt", "Português"]];
+  const LANGS = [["de", "DE", "de", "Deutsch", true], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español", true], ["fr", "FR", "fr", "Français", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
+    ["pt", "PT", "pt", "Português", true]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
   (() => {
@@ -213,7 +221,7 @@
   }
   function voteButtons(t) {
     const why = !t.open ? "Głosowanie zamknięte, mecz się rozpoczął" : !state.session ? "Zaloguj się, aby głosować" : "";
-    return ["up", "down"].map((d) => { const on = t.my === d, name = d === "up" ? "Kciuk w górę" : "Kciuk w dół", label = on ? "Cofnij: " + name.toLowerCase() : name;
+    return ["up", "down"].map((d) => { const on = t.my === d, name = d === "up" ? "Kciuk w górę" : "Kciuk w dół", label = on ? "Cofnij: " + name : name;
       return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' title="' + esc(why || label) + '" aria-label="' + esc(label + ", razem: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
   }
   const RESULT = { won: "Trafiony", lost: "Nietrafiony", void: "Zwrot" };
@@ -654,7 +662,7 @@
   const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
   const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
   const home = { news: null, loadedAt: 0 };
-  const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " min temu" : m < 1440 ? Math.round(m / 60) + " h temu" : new Date(t).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }); };
+  const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? "{n} min temu".replace("{n}", m) : m < 1440 ? "{n} h temu".replace("{n}", Math.round(m / 60)) : new Date(t).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }); };
   function newsCover(n, big) {
     if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
     return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + (NEWS_TONE[n.type] || NEWS_TONE.other) + '"><span class="news-type">' + esc(srv(n.type_label) || "Informacja") + '</span><svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
