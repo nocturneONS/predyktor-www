@@ -427,7 +427,7 @@
   const TB_MENU = [["tennis", [["atp", "Ranking ATP"], ["wta", "Ranking WTA"]]],
     ["football", [["ekstraklasa", "Ekstraklasa", "pl"], ["premier-league", "Premier League", "gb-eng"], ["laliga", "LaLiga", "es"], ["serie-a", "Serie A", "it"], ["bundesliga", "Bundesliga", "de"], ["ligue-1", "Ligue 1", "fr"],
       ["championship", "Championship", "gb-eng"], ["eredivisie", "Eredivisie", "nl"], ["liga-portugal", "Liga Portugal", "pt"], ["jupiler", "Jupiler Pro League", "be"], ["super-lig", "Süper Lig", "tr"], ["super-league", "Super League", "gr"], ["premiership", "Premiership", "gb-sct"]]],
-    ["basketball", [["nba", "NBA"]]], ["hockey", [["nhl", "NHL"]]], ["cs2", [["cs2", "Ranking Valve"]]]];
+    ["basketball", [["nba", "NBA", "us"]]], ["hockey", [["nhl", "NHL", "us"]]], ["cs2", [["cs2", "Ranking CS2"]]]];
   const TB_IDS = TB_MENU.flatMap(([, l]) => l.map((x) => x[0])), tb = { id: null, data: {}, at: {}, q: "", all: false };
   const tbFlag = (iso) => iso ? '<span class="fi fi-' + iso + '" aria-hidden="true"></span>' : "";
   const REGION = (() => { try { return new Intl.DisplayNames("pl", { type: "region" }); } catch { return null; } })();
@@ -462,7 +462,7 @@
   function tbMenu() {
     const box = $("#tb-menu"), sel = $("#tb-select");
     if (!box.innerHTML) {
-      box.innerHTML = TB_MENU.map(([d, l]) => '<button type="button" class="tb-disc" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + '<svg class="tb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#tabele-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>').join("");
+      box.innerHTML = TB_MENU.map(([d, l]) => d === "cs2" ? '<a class="tb-disc" href="#tabele-cs2" data-tb="cs2">' + tbDisc(d) + '</a>' : '<button type="button" class="tb-disc" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + '<svg class="tb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#tabele-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>').join("");
       sel.innerHTML = TB_MENU.map(([d, l]) => '<optgroup label="' + (d === "cs2" ? "Counter-Strike" : esc(DISC.find((x) => x.id === d).name)) + '">' + l.map((x) => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join("") + '</optgroup>').join("");
     }
     sel.value = tb.id;
@@ -487,7 +487,7 @@
   function drawTable() {
     const box = $("#tb-main"), d = tb.data[tb.id]; if (!box || !d) return;
     const long = d.kind === "tennis" || d.kind === "cs2", day = new Date(d.as_of + "T12:00:00Z").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    box.innerHTML = TB_DEFS + '<header class="tb-head"><div><h2>' + tbFlag(d.flag) + esc(d.name) + (d.season ? ' <span>' + esc(d.season) + '</span>' : "") + '</h2><p>Stan na ' + esc(day) + '</p></div>'
+    box.innerHTML = TB_DEFS + '<header class="tb-head"><div><h2>' + tbFlag(d.flag || TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === d.id)?.[2]) + esc(d.name.replace(", top 100", "")) + (d.season ? ' <span>' + esc(d.season) + '</span>' : "") + '</h2><p><button type="button" class="tb-date" data-tb-src title="Źródła danych">Stan na ' + esc(day) + '</button></p></div>'
       + (long ? '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Szukaj zawodnika" : "Szukaj drużyny lub gracza") + '" aria-label="Szukaj w rankingu"></label>' : "") + '</header>'
       + '<div id="tb-body">' + tbRows() + '</div>';
   }
@@ -504,7 +504,13 @@
   $("#tb-menu")?.addEventListener("click", (e) => { const b = e.target.closest("[data-tb-disc]"); if (b) tbOpen(b.dataset.tbDisc, b.getAttribute("aria-expanded") !== "true"); });
   $("#tb-select")?.addEventListener("change", (e) => { location.hash = "tabele-" + e.target.value; });
   $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
-  $("#tb-main")?.addEventListener("click", (e) => { if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
+  // Źródła danych (wymóg licencji CC BY i CC BY-SA): okno pod datą tabeli.
+  const tbSources = (on) => { $("#tb-sources").hidden = !on; if (on) setTimeout(() => $("#tb-sources-close").focus(), 30); else $("[data-tb-src]")?.focus(); };
+  $("#tb-sources-close")?.addEventListener("click", () => tbSources(false));
+  $("#tb-sources")?.addEventListener("click", (e) => { if (e.target.id === "tb-sources") tbSources(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#tb-sources").hidden) tbSources(false); });
+  $("#tb-main")?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-tb-src]")) { tbSources(true); return; } if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
 
   // ---------- ranking ----------
   async function loadRanking() {
@@ -848,7 +854,7 @@
       + '<g fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".78">'
       + LIBRARY_GLYPHS[index % LIBRARY_GLYPHS.length] + '</g></svg>';
   }
-  // Grafiki kafelków strategii (22.12.2026, od właściciela, 500×500 WebP); strategie bez grafiki zostają przy rysowanym tle.
+  // Grafiki kafelków strategii (24.12.2026, od właściciela, przycięte do wnętrza ramki); strategie bez grafiki zostają przy rysowanym tle.
   const STRATEGY_IMG = { "arbitraz-bukmacherski": "arbitraz", masaniello: "system-masaniello", "value-betting": "value-betting", dutching: "dutching",
     "system-dalemberta": "system-dalemberta", hedging: "hedging", "gole-w-koncowce": "gole-w-koncowce", "zaklady-na-underdogow": "underdogowie",
     martingale: "martingale", "kryterium-kellyego": "kryterium-kellyego", "zarzadzanie-bankrollem": "zarzadzanie-bankrollem", "system-fibonacciego": "system-fibonacciego", "oscars-grind": "oscars-grind" };
@@ -857,7 +863,7 @@
       ? '<span class="library-wordmark">' + esc(item.wordmark) + '</span>' : "";
     const route = kind === "strategy" ? "strategia-" + item.id : "promocja-" + item.id;
     return '<button class="library-card ' + kind + '-card ' + kind + '-tone-' + (index % 7) + '" type="button" data-library-route="' + esc(route) + '" aria-label="Otwórz: ' + esc(item.title) + '">'
-      + '<span class="library-art">' + (kind === "strategy" && STRATEGY_IMG[item.id] ? '<img src="/assets/strategies/' + STRATEGY_IMG[item.id] + '.webp" alt="" width="500" height="500" loading="lazy" decoding="async">' : libraryArtSvg(index, item.tone)) + brand + '</span>'
+      + '<span class="library-art">' + (kind === "strategy" && STRATEGY_IMG[item.id] ? '<img src="/assets/strategies/' + STRATEGY_IMG[item.id] + '.webp?v=20261224" alt="" width="450" height="483" loading="lazy" decoding="async">' : libraryArtSvg(index, item.tone)) + brand + '</span>'
       + '<span class="library-card-title">' + esc(item.title) + '</span></button>';
   }
   function renderStrategiesList() {
