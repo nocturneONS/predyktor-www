@@ -143,11 +143,6 @@
    "Intl.DisplayNames(\"it\""
   ],
   [
-   "index.html",
-   ">PL</button>",
-   ">IT</button>"
-  ],
-  [
    "src/platform-v3.js",
    "[\"ZD\", ",
    "[\"VS\", "
@@ -241,6 +236,10 @@
   "post": "Articolo"
  },
  "text": {
+  "Język i motyw": "Lingua e tema",
+  "Analiza typów": "Analisi dei pronostici",
+  "Statystyki": "Statistiche",
+  "Discord: wkrótce": "Discord: prossimamente",
   "Przejdź do treści": "Vai al contenuto",
   "Otwórz menu": "Apri menu",
   "Typy": "Pronostici",
@@ -258,7 +257,6 @@
   "Wybierz język": "Scegli la lingua",
   "Social media Owltips": "Owltips sui social",
   "Owltips na Telegramie": "Owltips su Telegram",
-  "Owltips na Discordzie": "Owltips su Discord",
   "Owltips na X": "Owltips su X",
   "Motyw ciemny": "Tema scuro",
   "Ciemny motyw": "Tema scuro",
@@ -438,7 +436,6 @@
   "Włącz jasny motyw": "Attiva tema chiaro",
   "Włącz ciemny motyw": "Attiva tema scuro",
   "Język:": "Lingua:",
-  "wkrótce": "prossimamente",
   "Nie udało się pobrać danych.": "Impossibile caricare i dati.",
   "Typ": "Pronostico",
   "Powyżej": "Over",
@@ -618,22 +615,16 @@
   "· wartość maksymalna:": "· valore massimo:",
   "nie określono": "non specificato",
   "· minimalna wpłata:": "· deposito minimo:",
-  "na zawsze": "per sempre",
   "Premium miesiąc": "Premium mensile",
   "za miesiąc": "al mese",
   "Premium rok": "Premium annuale",
   "za rok": "all'anno",
   "Premium dożywotni": "Premium a vita",
-  "Darmowe typy, Market Edge, Value Bets, Dropping odds, rankingi i czat": "Pronostici gratis, Market Edge, Value Bets, Dropping odds, classifiche e chat",
   "Brak reklam": "Niente pubblicità",
-  "Kanał VIP na czacie": "Canale VIP in chat",
   "Alerty na Telegramie": "Avvisi su Telegram",
-  "Twój plan": "Il tuo piano",
-  "W Twoim planie": "Nel tuo piano",
   "Masz Premium": "Hai Premium",
   "Porównanie planów": "Confronto dei piani",
   "miesięcznie": "al mese",
-  "Brak:": "Non incluso:",
   "Zakup będzie możliwy po uruchomieniu płatności. Ceny są wstępne i mogą się zmienić. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "L'acquisto sarà possibile dopo l'attivazione dei pagamenti. I prezzi sono provvisori e possono cambiare. I pronostici sono analisi, non una garanzia di vincita. Gioca responsabilmente, 18+.",
   "Wysłaliśmy link do ustawienia nowego hasła na adres e-mail przypisany do konta.": "Abbiamo inviato un link per impostare una nuova password all'e-mail del tuo account.",
   "Nie udało się wysłać linku. Spróbuj ponownie.": "Impossibile inviare il link. Riprova.",

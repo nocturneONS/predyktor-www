@@ -56,8 +56,8 @@
     // Nowe typy. Przy pierwszej wizycie tylko zapamiętujemy, co już jest.
     if (seen.tips) {
       const fresh = tips.filter((t) => !seen.tips.includes(t.id) && !same(t.raw?.author, p.me()));
-      if (fresh.length > 2) push({ kind: "tips", head: "New tips", title: fresh.length < 5 ? fresh.length + " new tips are waiting for your vote" : fresh.length + " new tips are waiting for your vote", text: fresh.slice(0, 3).map(match).join(", "), hash: "#typy" });
-      else fresh.forEach((t) => push({ kind: "tips", head: t.raw?.author ? t.raw.author + " has added a new tip" : "New tip", title: t.title, text: match(t) + (t.best ? ", odds " + p.odd(t.best.odds) : ""), hash: "#typ-" + t.id }));
+      if (fresh.length > 2) push({ kind: "tips", head: "New tips", title: fresh.length < 5 ? fresh.length + " new tips are waiting for your vote" : fresh.length + " new tips are waiting for your vote", text: fresh.slice(0, 3).map(match).join(", "), hash: "#tips" });
+      else fresh.forEach((t) => push({ kind: "tips", head: t.raw?.author ? t.raw.author + " has added a new tip" : "New tip", title: t.title, text: match(t) + (t.best ? ", odds " + p.odd(t.best.odds) : ""), hash: "#tip-" + t.id }));
     }
     seen.tips = tips.map((t) => t.id);
     // Kurs typu, któremu dano kciuk w górę: zmiana o min. 5% od kursu z chwili głosu albo od ostatniego powiadomienia.
@@ -66,7 +66,7 @@
       const was = seen.base[t.id]; if (!was) { seen.base[t.id] = now; continue; }
       const pct = (now - was) / was * 100; if (Math.abs(pct) < ODDS_PCT) continue;
       seen.base[t.id] = now;
-      push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "The odds on your tip went up" : "The odds on your tip went down", title: t.title + ": " + p.odd(was) + " → " + p.odd(now), text: (pct > 0 ? "+" : "−") + Math.abs(pct).toFixed(1) + "%, " + match(t), hash: "#typ-" + t.id });
+      push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "The odds on your tip went up" : "The odds on your tip went down", title: t.title + ": " + p.odd(was) + " → " + p.odd(now), text: (pct > 0 ? "+" : "−") + Math.abs(pct).toFixed(1) + "%, " + match(t), hash: "#tip-" + t.id });
     }
     soon(); saveSeen();
   }
@@ -75,7 +75,7 @@
     for (const t of p.tips()) {
       const min = Math.ceil((Date.parse(t.start) - Date.now()) / 60000); if (!(min > 0 && min <= SOON_MIN) || seen.start[t.id]) continue;
       seen.start[t.id] = 1; saveSeen();
-      push({ kind: "start", head: "Match in " + min + " min", title: match(t), text: t.my === "up" ? "Your thumbs up: " + t.title + ". Good luck!" : t.my === "down" ? "Your thumbs down: " + t.title + "." : "Have you voted yet? Tip: " + t.title + ".", hash: "#typ-" + t.id });
+      push({ kind: "start", head: "Match in " + min + " min", title: match(t), text: t.my === "up" ? "Your thumbs up: " + t.title + ". Good luck!" : t.my === "down" ? "Your thumbs down: " + t.title + "." : "Have you voted yet? Tip: " + t.title + ".", hash: "#tip-" + t.id });
     }
   }
   setInterval(soon, 30000);
@@ -87,7 +87,7 @@
     votesTimer = null; const p = P(), list = votes; votes = []; if (!p || !list.length) return; lastVotes = Date.now();
     const known = list.map((v) => ({ ...v, t: p.tips().find((t) => t.id === v.tip_id) })).filter((v) => v.t && Date.parse(v.t.start) > Date.now()); if (!known.length) return;
     const v = known[known.length - 1], others = new Set(known.map((x) => x.nick)).size - 1;
-    push({ kind: "votes", head: "New thumbs up", title: v.nick + (others ? " plus " + others : "") + ": thumbs up for the tip „" + v.t.title + "”", text: match(v.t), hash: "#typ-" + v.t.id });
+    push({ kind: "votes", head: "New thumbs up", title: v.nick + (others ? " plus " + others : "") + ": thumbs up for the tip „" + v.t.title + "”", text: match(v.t), hash: "#tip-" + v.t.id });
   }
   function onDrops(items) {
     const p = P(); if (!p) return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
@@ -121,7 +121,7 @@
     const k = e.target.name.slice(4); if (!(k in prefs)) return; prefs[k] = e.target.checked; write(KEY, prefs); sync();
     if (!prefs.on) { queue.length = 0; box.replaceChildren(); ws?.close(); } else connect();
   });
-  document.getElementById("ntf-test")?.addEventListener("click", () => { if (prefs.on) draw({ kind: "tips", head: "Example", title: "This is what notifications look like", text: "They disappear on their own after a few seconds.", hash: "#ustawienia-notifications" }); });
+  document.getElementById("ntf-test")?.addEventListener("click", () => { if (prefs.on) draw({ kind: "tips", head: "Example", title: "This is what notifications look like", text: "They disappear on their own after a few seconds.", hash: "#settings-notifications" }); });
   window.addEventListener("predyktor:profile", (e) => { const v = e.detail?.settings?.show_votes; if (typeof v === "boolean") form.elements.ntf_show.checked = v; });
   sync();
 })();

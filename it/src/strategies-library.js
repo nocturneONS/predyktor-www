@@ -3,7 +3,7 @@ window.OWLTIPS_STRATEGIES = {
   disclaimer: "Questo materiale ha esclusivamente scopo educativo. Gli esempi numerici non sono una previsione dei risultati né una promessa di guadagno. Nessun sistema di progressione, calcolatore o modello elimina la casualità degli eventi sportivi. Le scommesse sono riservate ai maggiorenni. Non finanziarle con crediti, prestiti o denaro necessario alle spese quotidiane. In pratica tieni conto delle regole del mercato, delle tasse, delle commissioni, dei limiti, degli annullamenti e delle regole su ritiri e interruzioni.",
   items: [
     {
-      id:"arbitraz-bukmacherski", number:"01", title:"Arbitraggio sportivo",
+      id:"arbitrage-betting", number:"01", title:"Arbitraggio sportivo",
       summary:"Come calcolare la ripartizione delle puntate quando bookmaker diversi offrono quote differenti sullo stesso mercato.",
       sources:"[1], [2]",
       intro:"L'arbitraggio (surebet) si verifica quando quote diverse permettono di coprire tutti gli esiti possibili con una puntata totale inferiore alla vincita pareggiata. Il risultato si basa sul confronto dei prezzi, non sulla scelta del vincitore.",
@@ -40,7 +40,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Masaniello organizza la distribuzione delle puntate in una serie, ma non rende i pronostici più probabili. Il risultato dipende dalla qualità della selezione e dal realismo della riuscita e delle quote medie previste."
     },
     {
-      id:"kryterium-kellyego", number:"04", title:"Criterio di Kelly",
+      id:"kelly-criterion", number:"04", title:"Criterio di Kelly",
       summary:"Un modello matematico che stabilisce la quota di capitale da destinare a una scommessa in base al vantaggio stimato.",
       sources:"[6], [7]",
       intro:"Il criterio di Kelly risponde non solo alla domanda «la scommessa ha valore atteso positivo?», ma anche a «quale parte del capitale disponibile destinarle?». L'obiettivo è massimizzare la crescita del capitale nel lungo periodo, supponendo che probabilità e quota siano stimate correttamente.",
@@ -64,7 +64,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Il value è il rapporto tra probabilità e prezzo, non un'etichetta per un pronostico specifico. Senza un modello di probabilità affidabile il «value» resta solo una supposizione."
     },
     {
-      id:"zarzadzanie-bankrollem", number:"06", title:"Gestione del bankroll",
+      id:"bankroll-management", number:"06", title:"Gestione del bankroll",
       summary:"Regole per separare il budget di gioco, controllare le puntate e limitare il rischio delle serie negative.",
       sources:"[10], [11]",
       intro:"Il bankroll è una somma destinata in anticipo alle scommesse. Gestirlo significa pianificare le puntate in modo che un singolo pronostico sbagliato o una breve serie negativa non mettano fine a tutta l'attività. Non è un modo per ottenere un vantaggio sulla quota, ma un sistema di controllo dell'esposizione.",
@@ -87,7 +87,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Il dutching aiuta a distribuire il budget su più scenari, ma non aumenta la probabilità che uno di essi si verifichi. Controlla prima se copri tutto il mercato o solo gli esiti scelti."
     },
     {
-      id:"system-dalemberta", number:"08", title:"Sistema D’Alembert",
+      id:"dalembert-system", number:"08", title:"Sistema D’Alembert",
       summary:"Una progressione più morbida: dopo una perdita la puntata sale di un'unità, dopo una vincita scende di una.",
       sources:"[13]",
       intro:"D’Alembert è un sistema progressivo che, a differenza della Martingala, non raddoppia l'importo dopo ogni sconfitta. I cambiamenti sono lineari: una perdita alza la puntata di un'unità e una vincita la abbassa di un'unità. Di solito si descrive per mercati con quote vicine a 2.00.",
@@ -99,7 +99,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"D’Alembert mette ordine nei cambi di puntata, ma non migliora la qualità della selezione. Il risultato finale dipende sempre da probabilità, quote e costi."
     },
     {
-      id:"system-fibonacciego", number:"09", title:"Sistema Fibonacci",
+      id:"fibonacci-system", number:"09", title:"Sistema Fibonacci",
       summary:"Una progressione basata su una successione in cui ogni numero è la somma dei due precedenti.",
       sources:"[14], [15]",
       intro:"Il sistema Fibonacci usa la successione 1, 1, 2, 3, 5, 8, 13, 21 e così via. La puntata si moltiplica per un'unità fissa e, dopo l'esito della scommessa, ci si sposta lungo la successione. Nella variante più diffusa si avanza di un posto dopo una perdita e si torna indietro di due dopo una vincita.",
@@ -135,7 +135,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Oscar’s Grind limita la crescita delle puntate dopo le perdite rispetto alla Martingala, ma non garantisce un guadagno di sessione. Il risultato dipende sempre dalla probabilità e dal prezzo della scommessa."
     },
     {
-      id:"gole-w-koncowce", number:"12", title:"Gol nel finale",
+      id:"late-goals", number:"12", title:"Gol nel finale",
       summary:"Analisi dei mercati sul prossimo gol e sul totale dei gol negli ultimi minuti.",
       sources:"[18], [19]",
       intro:"Le scommesse sui gol nel finale sfruttano i cambi di ritmo e tattica che possono comparire verso la fine della partita. La squadra in svantaggio rischia spesso di più, mentre quella in vantaggio può chiudersi in difesa o cercare il contropiede. Questo non significa però che ogni partita diventi automaticamente più ricca di gol col passare del tempo.",
@@ -147,7 +147,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Non puntare su «un gol perché è l'80° minuto». Cerca un motivo concreto per cui il prossimo gol sia più probabile di quanto indichi la quota attuale. Nessun vantaggio, nessuna scommessa."
     },
     {
-      id:"zaklady-na-underdogow", number:"13", title:"Underdog",
+      id:"underdog-betting", number:"13", title:"Underdog",
       summary:"Come cercare valore dalla parte di un giocatore o di una squadra sottovalutati, invece di giocare contro il favorito solo per la sorpresa.",
       sources:"[9], [20]",
       intro:"Un underdog è un giocatore o una squadra che il mercato considera meno probabile vincitore. Una quota più alta indica una probabilità implicita più bassa, ma da sola non rende interessante la scommessa. Il valore compare solo quando la probabilità reale dell'outsider è più alta di quanto suggerisca il prezzo disponibile.",

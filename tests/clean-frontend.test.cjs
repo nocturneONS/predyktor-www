@@ -127,7 +127,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.doesNotMatch(js,/request\("\/history\?limit=60"\)/, "no anonymous data loads");
  // 24.12.2026: platforma widoczna bez logowania, ale czat, Typy i Społeczność tylko dla zalogowanych.
  assert.doesNotMatch(html,/<body class="locked">/);
- assert.doesNotMatch(js,/type: "guest"/); assert.match(js,/MEMBERS = \/\^#\(typy\|typ-\|community\)/);
+ assert.doesNotMatch(js,/type: "guest"/); assert.match(js,/MEMBERS = \/\^#\(tips\|tip-\|community\)/);
  assert.match(js,/wss:\/\/predyktor-chat\.psz3ola4\.workers\.dev\/ws/);
  assert.match(js,/market_odds/);
  assert.match(js,/predyktor:auth/);
@@ -184,11 +184,11 @@ test("Owltips strategy library contains 13 complete articles and navigable detai
  const js=read("src/platform-v3.js");
  const library=read("src/strategies-library.js");
  const css=read("src/platform-v3.css");
- assert.ok(html.includes('href="#strategie" data-nav="strategie"'));
+ assert.ok(html.includes('href="#strategies" data-nav="strategies"'));
  assert.ok(html.includes('id="strategies-view"'));
  assert.ok(html.includes('src/strategies-library.js'));
  assert.ok(js.includes("window.OWLTIPS_STRATEGIES"));
- assert.ok(js.includes('card.dataset.libraryRoute.startsWith("strategia-")'));
+ assert.ok(js.includes('card.dataset.libraryRoute.startsWith("strategy-")'));
  assert.ok(js.includes('location.hash = card.dataset.libraryRoute'));
  assert.ok(js.includes('class="library-card-title"'));
  assert.doesNotMatch(js,/strategy-number|strategy-card-type|Czytaj poradnik/);
@@ -213,7 +213,7 @@ test("Owltips promotions library contains six detailed operator profiles and ima
  assert.ok(html.indexOf("promotions-library.js") < html.indexOf("platform-v3.js"));
  assert.ok(js.includes("window.OWLTIPS_PROMOTIONS"));
  assert.ok(js.includes('location.hash = card.dataset.libraryRoute'));
- assert.ok(js.includes('location.hash === "#promocje"'));
+ assert.ok(js.includes('location.hash === "#promotions"'));
  assert.ok(js.includes("function renderPromotionDetail"));
  assert.equal((library.match(/"id":"[^"]+"/g)||[]).length,6);
  for(const title of ["Superbet","Fortuna","STS","Betclic","LVBET","BETFAN"]) assert.ok(library.includes('"title":"'+title+'"'),"missing operator "+title);
@@ -321,7 +321,7 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
   assert.match(js, /request\(langQuery\("\/news\?limit=60"\)\)/);
   // Decyzja właściciela 23.12.2026: Home bez kafelków Popularne i Dropping odds oraz bez strzałek.
   for (const id of ["home-trending", "home-dropping", "news-prev", "news-next"]) assert.ok(!html.includes('id="' + id + '"'), id);
-  assert.ok(html.indexOf('data-nav="market-edge"') < html.indexOf('data-nav="value"') && html.indexOf('data-nav="value"') < html.indexOf('data-nav="dropping"') && html.indexOf('data-nav="dropping"') < html.indexOf('data-nav="typy"'), "Dropping odds pod Value Bets");
+  assert.ok(html.indexOf('data-nav="market-edge"') < html.indexOf('data-nav="value"') && html.indexOf('data-nav="value"') < html.indexOf('data-nav="dropping"') && html.indexOf('data-nav="dropping"') < html.indexOf('data-nav="tips"'), "Dropping odds pod Value Bets");
   assert.match(js, /request\("\/dropping-odds"\)/);
   assert.doesNotMatch(js, /snapshot\/dropping-odds/, "no anonymous public snapshot");
   assert.match(js, /b\.b\.drop_pct - a\.b\.drop_pct/, "największy spadek pierwszy");
@@ -333,7 +333,15 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
 
 test("rankingi i tabele: menu, źródło danych i widok (24.12.2026)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js");
- assert.match(html,/href="#tabele" data-nav="tabele"/); assert.ok(html.includes('id="tables-view"')&&html.includes('id="tb-select"'));
+ assert.match(html,/href="#rankings" data-nav="rankings"/); assert.ok(html.includes('id="tables-view"')&&html.includes('id="tb-select"'));
  assert.match(js,/request\("\/standings\?id=" \+ next\)/);
  for(const id of ["atp","wta","ekstraklasa","premier-league","nba","nhl","cs2"]) assert.ok(js.includes('["'+id+'",'),id);
+});
+
+test("adresy sekcji po angielsku, dawne polskie prowadzą w to samo miejsce (24.12.2026)",()=>{
+ const js=read("src/platform-v3.js"),html=read("index.html"),a=js.indexOf("const OLD_ROUTE"),b=js.indexOf("function route()",a);
+ const f=new Function(js.slice(a,b)+";return englishHash")();
+ for(const [from,to] of [["#typy","#tips"],["#typ-00000000-0000-4000-8000-000000000001","#tip-00000000-0000-4000-8000-000000000001"],["#strategie","#strategies"],["#strategia-kryterium-kellyego","#strategy-kelly-criterion"],["#strategia-hedging","#strategy-hedging"],["#tabele-nba","#rankings-nba"],["#ustawienia-notifications","#settings-notifications"],["#promocje","#promotions"],["#vip","#premium"],["#tips","#tips"],["#admin-add-tip","#admin-add-tip"],["#market-edge","#market-edge"],["",""]]) assert.equal(f(from),to);
+ for(const id of [...read("src/strategies-library.js").matchAll(/id:"([a-z0-9-]+)"/g)].map(m=>m[1])) assert.ok(js.includes(id),"brak grafiki lub skrótu: "+id);
+ assert.deepEqual([...html.matchAll(/<a href="#([a-z-]*)" data-nav/g)].map(m=>m[1]),["","market-edge","value","dropping","tips","strategies","rankings","premium","community"]);
 });

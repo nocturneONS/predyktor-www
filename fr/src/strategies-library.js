@@ -3,7 +3,7 @@ window.OWLTIPS_STRATEGIES = {
   disclaimer: "Ce contenu est exclusivement éducatif. Les exemples chiffrés ne sont ni une prévision de résultats ni une promesse de gain. Aucun système de progression, calculateur ou modèle ne supprime le caractère aléatoire des événements sportifs. Les paris sont réservés aux majeurs. Ne les financez pas par un crédit, un prêt ou de l'argent nécessaire aux dépenses courantes. En pratique, tenez compte des règles du marché, des taxes, des commissions, des limites, des annulations et des règles sur les abandons et les interruptions de jeu.",
   items: [
     {
-      id:"arbitraz-bukmacherski", number:"01", title:"Arbitrage de paris",
+      id:"arbitrage-betting", number:"01", title:"Arbitrage de paris",
       summary:"Comment répartir les mises quand plusieurs bookmakers proposent des cotes différentes sur le même marché.",
       sources:"[1], [2]",
       intro:"L'arbitrage (surebet) apparaît quand des cotes différentes permettent de couvrir tous les résultats possibles avec une mise totale inférieure au paiement égalisé. Le résultat repose sur la comparaison des prix, pas sur le choix du vainqueur.",
@@ -40,7 +40,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Masaniello organise la répartition des mises dans une série, mais ne rend pas les pronostics plus probables. Le résultat dépend de la qualité de la sélection et du réalisme du taux de réussite et des cotes moyennes retenus."
     },
     {
-      id:"kryterium-kellyego", number:"04", title:"Critère de Kelly",
+      id:"kelly-criterion", number:"04", title:"Critère de Kelly",
       summary:"Un modèle mathématique qui détermine la part du capital à miser selon l'avantage estimé.",
       sources:"[6], [7]",
       intro:"Le critère de Kelly ne répond pas seulement à la question « le pari a-t-il une espérance positive ? », mais aussi à « quelle part du capital disponible y consacrer ? ». Son but est de maximiser la croissance du capital à long terme, en supposant que la probabilité et la cote sont bien estimées.",
@@ -64,7 +64,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"La value est un rapport entre probabilité et prix, pas une étiquette attachée à un pronostic. Sans modèle de probabilité fiable, la « value » reste une simple supposition."
     },
     {
-      id:"zarzadzanie-bankrollem", number:"06", title:"Gestion de la bankroll",
+      id:"bankroll-management", number:"06", title:"Gestion de la bankroll",
       summary:"Règles pour isoler le budget de jeu, contrôler les mises et limiter le risque des séries de pertes.",
       sources:"[10], [11]",
       intro:"La bankroll est une somme réservée à l'avance aux paris. La gérer consiste à planifier les mises pour qu'un pronostic perdu ou une courte série de défaites ne mette pas fin à toute l'activité. Ce n'est pas un moyen d'obtenir un avantage sur la cote, mais un système de contrôle de l'exposition.",
@@ -87,7 +87,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Le dutching aide à répartir le budget entre plusieurs scénarios, mais n'augmente pas la probabilité que l'un d'eux se réalise. Vérifiez d'abord si vous couvrez tout le marché ou seulement certains résultats."
     },
     {
-      id:"system-dalemberta", number:"08", title:"Système D’Alembert",
+      id:"dalembert-system", number:"08", title:"Système D’Alembert",
       summary:"Une progression plus douce : après une perte, la mise augmente d'une unité ; après un gain, elle diminue d'une unité.",
       sources:"[13]",
       intro:"D’Alembert est un système progressif qui, contrairement à la Martingale, ne double pas la somme après chaque défaite. Les changements sont linéaires : une perte augmente la mise d'une unité, un gain la réduit d'une unité. On le décrit généralement pour des cotes proches de 2.00.",
@@ -99,7 +99,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"D’Alembert organise les changements de mise, mais n'améliore pas la qualité de la sélection. Le résultat final dépend toujours des probabilités, des cotes et des coûts."
     },
     {
-      id:"system-fibonacciego", number:"09", title:"Système Fibonacci",
+      id:"fibonacci-system", number:"09", title:"Système Fibonacci",
       summary:"Une progression fondée sur une suite où chaque nombre est la somme des deux précédents.",
       sources:"[14], [15]",
       intro:"Le système Fibonacci utilise la suite 1, 1, 2, 3, 5, 8, 13, 21 et ainsi de suite. La mise est multipliée par une unité fixe et, une fois le pari réglé, on se déplace dans la suite. Dans la version courante, on avance d'une place après une perte et on recule de deux après un gain.",
@@ -135,7 +135,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Oscar’s Grind limite la hausse des mises après les pertes par rapport à la Martingale, mais ne garantit pas un bénéfice par session. Le résultat dépend toujours de la probabilité et du prix du pari."
     },
     {
-      id:"gole-w-koncowce", number:"12", title:"Buts en fin de match",
+      id:"late-goals", number:"12", title:"Buts en fin de match",
       summary:"Analyse des marchés du prochain but et du total de buts dans les dernières minutes.",
       sources:"[18], [19]",
       intro:"Les paris sur les buts tardifs s'appuient sur les changements de rythme et de tactique qui peuvent survenir en fin de rencontre. L'équipe menée prend souvent plus de risques, tandis que celle qui mène peut se replier ou jouer les contres. Cela ne veut pas dire que chaque match devient automatiquement plus prolifique avec le temps.",
@@ -147,7 +147,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Ne misez pas sur « un but parce que c'est la 80e minute ». Cherchez une raison précise pour laquelle le prochain but est plus probable que ne le suggère la cote actuelle. Pas d'avantage, pas de pari."
     },
     {
-      id:"zaklady-na-underdogow", number:"13", title:"Underdogs",
+      id:"underdog-betting", number:"13", title:"Underdogs",
       summary:"Comment chercher de la valeur du côté d'un joueur ou d'une équipe sous-estimés, au lieu de jouer contre le favori juste pour la surprise.",
       sources:"[9], [20]",
       intro:"Un underdog est un joueur ou une équipe que le marché juge moins susceptible de gagner. Une cote plus élevée signifie une probabilité implicite plus faible, mais ne rend pas à elle seule le pari intéressant. La valeur n'apparaît que lorsque les chances réelles de l'outsider dépassent ce que suggère le prix proposé.",

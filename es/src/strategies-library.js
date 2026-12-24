@@ -3,7 +3,7 @@ window.OWLTIPS_STRATEGIES = {
   disclaimer: "Este material es exclusivamente educativo. Los ejemplos numéricos no son una previsión de resultados ni una promesa de beneficio. Ningún sistema de progresión, calculadora ni modelo elimina la aleatoriedad de los eventos deportivos. Las apuestas son solo para mayores de edad. No las financies con créditos, préstamos ni dinero necesario para los gastos diarios. En la práctica, ten en cuenta las reglas del mercado, los impuestos, las comisiones, los límites, las anulaciones y las normas sobre retiradas e interrupciones.",
   items: [
     {
-      id:"arbitraz-bukmacherski", number:"01", title:"Arbitraje de apuestas",
+      id:"arbitrage-betting", number:"01", title:"Arbitraje de apuestas",
       summary:"Cómo calcular el reparto de las apuestas cuando distintas casas ofrecen cuotas diferentes para el mismo mercado.",
       sources:"[1], [2]",
       intro:"El arbitraje (surebet) se produce cuando cuotas distintas permiten cubrir todos los resultados posibles con una apuesta total inferior al pago igualado. El resultado se basa en comparar precios, no en acertar el ganador.",
@@ -40,7 +40,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Masaniello ordena el reparto de las apuestas en una serie, pero no hace más probables los pronósticos. El resultado depende de la calidad de la selección y de que el acierto previsto y las cuotas medias sean realistas."
     },
     {
-      id:"kryterium-kellyego", number:"04", title:"Criterio de Kelly",
+      id:"kelly-criterion", number:"04", title:"Criterio de Kelly",
       summary:"Modelo matemático que determina qué parte del capital destinar a una apuesta según la ventaja estimada.",
       sources:"[6], [7]",
       intro:"El criterio de Kelly no solo responde a «¿tiene la apuesta valor esperado positivo?», sino también a «¿qué parte del capital disponible destinar a ella?». Su objetivo es maximizar el crecimiento del capital a largo plazo, suponiendo que la probabilidad y la cuota estén bien estimadas.",
@@ -64,7 +64,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"El value es la relación entre probabilidad y precio, no una etiqueta para un pronóstico concreto. Sin un modelo de probabilidad fiable, el «value» no pasa de ser una suposición."
     },
     {
-      id:"zarzadzanie-bankrollem", number:"06", title:"Gestión del bankroll",
+      id:"bankroll-management", number:"06", title:"Gestión del bankroll",
       summary:"Reglas para separar el presupuesto de juego, controlar las apuestas y limitar el riesgo de las malas rachas.",
       sources:"[10], [11]",
       intro:"El bankroll es una cantidad reservada de antemano para apostar. Gestionarlo consiste en planificar las apuestas para que un pronóstico fallado o una mala racha corta no acaben con toda la actividad. No es una forma de obtener ventaja sobre la cuota, sino un sistema de control de la exposición.",
@@ -87,7 +87,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"El dutching ayuda a repartir el presupuesto entre varios escenarios, pero no aumenta la probabilidad de que ocurra ninguno. Comprueba primero si cubres todo el mercado o solo los resultados elegidos."
     },
     {
-      id:"system-dalemberta", number:"08", title:"Sistema D’Alembert",
+      id:"dalembert-system", number:"08", title:"Sistema D’Alembert",
       summary:"Progresión más suave: tras perder, la apuesta sube una unidad y, tras ganar, baja una.",
       sources:"[13]",
       intro:"D’Alembert es un sistema progresivo que, a diferencia de Martingale, no duplica la cantidad tras cada derrota. Los cambios son lineales: una derrota sube la apuesta una unidad y una victoria la baja una unidad. Suele describirse para mercados con cuotas cercanas a 2.00.",
@@ -99,7 +99,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"D’Alembert ordena los cambios de apuesta, pero no mejora la calidad de la selección. El resultado final sigue dependiendo de las probabilidades, las cuotas y los costes."
     },
     {
-      id:"system-fibonacciego", number:"09", title:"Sistema Fibonacci",
+      id:"fibonacci-system", number:"09", title:"Sistema Fibonacci",
       summary:"Progresión basada en una sucesión en la que cada número es la suma de los dos anteriores.",
       sources:"[14], [15]",
       intro:"El sistema Fibonacci usa la sucesión 1, 1, 2, 3, 5, 8, 13, 21 y siguientes. La apuesta se multiplica por una unidad fija y, tras resolverse la apuesta, se avanza por la sucesión. En la variante más popular se avanza un lugar tras perder y se retroceden dos tras ganar.",
@@ -135,7 +135,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Oscar’s Grind limita el ritmo de aumento de las apuestas tras las pérdidas en comparación con Martingale, pero no garantiza beneficio en la sesión. El resultado sigue dependiendo de la probabilidad y del precio de la apuesta."
     },
     {
-      id:"gole-w-koncowce", number:"12", title:"Goles en los minutos finales",
+      id:"late-goals", number:"12", title:"Goles en los minutos finales",
       summary:"Análisis de los mercados de próximo gol y total de goles en los últimos minutos del partido.",
       sources:"[18], [19]",
       intro:"Las apuestas a goles en el tramo final aprovechan los cambios de ritmo y táctica que pueden aparecer al final del encuentro. El equipo que pierde suele arriesgar más, y el que gana puede replegarse o buscar contraataques. Eso no significa que todo partido tenga automáticamente más goles con el paso del tiempo.",
@@ -147,7 +147,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"No apuestes «a un gol porque es el minuto 80». Busca un motivo concreto por el que el próximo gol sea más probable de lo que indica la cuota actual. Sin ventaja no hay apuesta."
     },
     {
-      id:"zaklady-na-underdogow", number:"13", title:"Underdogs",
+      id:"underdog-betting", number:"13", title:"Underdogs",
       summary:"Cómo buscar valor del lado de un jugador o equipo infravalorado, en lugar de jugar contra el favorito solo por la sorpresa.",
       sources:"[9], [20]",
       intro:"Un underdog es un jugador o equipo que el mercado considera menos probable ganador. Una cuota más alta implica menor probabilidad, pero por sí sola no hace atractiva la apuesta. El valor aparece solo cuando la probabilidad real del no favorito es mayor de lo que sugiere el precio disponible.",

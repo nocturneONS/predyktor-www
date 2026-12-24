@@ -3,7 +3,7 @@ window.OWLTIPS_STRATEGIES = {
   disclaimer: "This material is for educational purposes only. The numerical examples are neither a forecast of results nor a promise of profit. No staking progression, calculator or model removes the randomness of sporting events. Betting is for adults only. Do not fund it with credit, loans or money you need for everyday expenses. In practice, take into account market rules, tax, commission, limits, voided bets and the rules on retirements and interrupted play.",
   items: [
     {
-      id:"arbitraz-bukmacherski", number:"01", title:"Arbitrage betting",
+      id:"arbitrage-betting", number:"01", title:"Arbitrage betting",
       summary:"How to calculate the split of stakes when different bookmakers offer different odds on the same market.",
       sources:"[1], [2]",
       intro:"Arbitrage (a surebet) occurs when different odds let you cover every possible outcome for a total stake lower than the equal payout. The result comes from comparing prices, not from picking the winner.",
@@ -40,7 +40,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Masaniello organises how stakes are spread over a series, but it does not make the tips any more likely to win. The result depends on the quality of selection and on whether the assumed success rate and average odds are realistic."
     },
     {
-      id:"kryterium-kellyego", number:"04", title:"Kelly criterion",
+      id:"kelly-criterion", number:"04", title:"Kelly criterion",
       summary:"A mathematical model that sets the share of capital to stake on a bet given an estimated edge.",
       sources:"[6], [7]",
       intro:"The Kelly criterion answers not only the question “does the bet have positive expected value?” but also “what share of the available capital should go on it?”. Its aim is to maximise the long-term growth rate of capital, assuming the probability and the odds are estimated correctly.",
@@ -64,7 +64,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Value is a relationship between probability and price, not a label attached to a particular tip. Without a reliable probability model, “value” remains only a guess."
     },
     {
-      id:"zarzadzanie-bankrollem", number:"06", title:"Bankroll management",
+      id:"bankroll-management", number:"06", title:"Bankroll management",
       summary:"Principles for separating your betting budget, controlling stakes and limiting the risk of losing streaks.",
       sources:"[10], [11]",
       intro:"A bankroll is an amount set aside in advance for betting. Managing it means planning stakes so that a single losing tip or a short losing streak does not end the whole activity. It is not a way to gain an edge over the odds but a system for controlling exposure.",
@@ -87,7 +87,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Dutching helps you spread a budget over several scenarios, but it does not increase the probability that any of them will happen. First check whether you are covering the whole market or only selected outcomes."
     },
     {
-      id:"system-dalemberta", number:"08", title:"D’Alembert system",
+      id:"dalembert-system", number:"08", title:"D’Alembert system",
       summary:"A gentler progression: after a loss the stake goes up by one unit, and after a win it goes down by one.",
       sources:"[13]",
       intro:"D’Alembert is a progressive staking system which, unlike Martingale, does not double the amount after every loss. The changes are linear: a loss moves the stake up by one unit and a win moves it down by one unit. It is usually described for markets with odds close to 2.00.",
@@ -99,7 +99,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"D’Alembert brings order to stake changes but does not improve the quality of selection. The final result still depends on probabilities, odds and costs."
     },
     {
-      id:"system-fibonacciego", number:"09", title:"Fibonacci system",
+      id:"fibonacci-system", number:"09", title:"Fibonacci system",
       summary:"A progression based on a sequence in which each number is the sum of the previous two.",
       sources:"[14], [15]",
       intro:"The Fibonacci system uses the sequence 1, 1, 2, 3, 5, 8, 13, 21 and so on. The stake is multiplied by a set unit, and after a bet is settled you move along the sequence. In the popular version you move one place forward after a loss and two places back after a win.",
@@ -135,7 +135,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Oscar’s Grind limits how fast stakes grow after losses compared with Martingale, but it does not guarantee a session profit. The result still depends on the probability and the price of the bet."
     },
     {
-      id:"gole-w-koncowce", number:"12", title:"Late goals",
+      id:"late-goals", number:"12", title:"Late goals",
       summary:"Analysis of next-goal and total-goals markets in the final minutes of a match.",
       sources:"[18], [19]",
       intro:"Bets on late goals use the changes in tempo and tactics that can appear towards the end of a match. The losing team often takes more risks, while the leading team may drop back to defend or look for counter-attacks. This does not mean, however, that every match automatically becomes higher-scoring as time passes.",
@@ -147,7 +147,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Do not back “a goal because it is the 80th minute”. Look for a specific reason why the next goal is more likely than the current odds suggest. No edge means no bet."
     },
     {
-      id:"zaklady-na-underdogow", number:"13", title:"Underdogs",
+      id:"underdog-betting", number:"13", title:"Underdogs",
       summary:"How to look for value on the side of an underrated player or team instead of betting against the favourite just for the upset.",
       sources:"[9], [20]",
       intro:"An underdog is a player or team the market considers less likely to win. Higher odds mean a lower implied chance, but on their own they do not make a bet attractive. Value appears only when the outsider's real chance is higher than the available price suggests.",

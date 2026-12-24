@@ -6,10 +6,10 @@ name: PREDYKTOR frontend checks
 
 on:
   pull_request:
-    paths: ["index.html", "login/**", "zrodla/**", "de/**", "en/**", "es/**", "fr/**", "it/**", "pt/**", "i18n/**", "tools/**", "functions/**", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
+    paths: ["index.html", "login/**", "sources/**", "de/**", "en/**", "es/**", "fr/**", "it/**", "pt/**", "i18n/**", "tools/**", "functions/**", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
   push:
     branches: [main]
-    paths: ["index.html", "login/**", "zrodla/**", "de/**", "en/**", "es/**", "fr/**", "it/**", "pt/**", "i18n/**", "tools/**", "functions/**", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
+    paths: ["index.html", "login/**", "sources/**", "de/**", "en/**", "es/**", "fr/**", "it/**", "pt/**", "i18n/**", "tools/**", "functions/**", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
   workflow_dispatch:
 
 permissions:

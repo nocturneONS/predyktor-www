@@ -3,7 +3,7 @@ window.OWLTIPS_STRATEGIES = {
   disclaimer: "Dieses Material dient ausschließlich der Information. Zahlenbeispiele sind weder eine Ergebnisprognose noch ein Gewinnversprechen. Kein Progressionssystem, kein Rechner und kein Modell beseitigt die Zufälligkeit von Sportereignissen. Wetten sind ausschließlich für Volljährige bestimmt. Finanziere sie nicht mit Krediten, Darlehen oder Geld, das du für laufende Ausgaben brauchst. Berücksichtige in der Praxis Marktregeln, Steuern, Provisionen, Limits, Stornierungen sowie die Regeln bei Aufgabe und Spielunterbrechung.",
   items: [
     {
-      id:"arbitraz-bukmacherski", number:"01", title:"Arbitrage-Wetten",
+      id:"arbitrage-betting", number:"01", title:"Arbitrage-Wetten",
       summary:"Wie man die Einsätze aufteilt, wenn verschiedene Buchmacher unterschiedliche Quoten auf denselben Markt anbieten.",
       sources:"[1], [2]",
       intro:"Arbitrage (Surebet) entsteht, wenn unterschiedliche Quoten es erlauben, alle möglichen Ausgänge mit einem Gesamteinsatz abzudecken, der unter der gleichmäßigen Auszahlung liegt. Das Ergebnis beruht auf dem Vergleich der Preise, nicht auf der Wahl des Siegers.",
@@ -40,7 +40,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Masaniello ordnet die Verteilung der Einsätze in einer Serie, macht die Tipps aber nicht wahrscheinlicher. Das Ergebnis hängt von der Qualität der Auswahl ab und davon, ob Trefferquote und Durchschnittsquoten realistisch angenommen sind."
     },
     {
-      id:"kryterium-kellyego", number:"04", title:"Kelly-Kriterium",
+      id:"kelly-criterion", number:"04", title:"Kelly-Kriterium",
       summary:"Ein mathematisches Modell, das den Kapitalanteil für eine Wette bei einem geschätzten Vorteil bestimmt.",
       sources:"[6], [7]",
       intro:"Das Kelly-Kriterium beantwortet nicht nur die Frage „Hat die Wette einen positiven Erwartungswert?“, sondern auch „Welchen Teil des verfügbaren Kapitals sollte man dafür einsetzen?“. Ziel ist es, das langfristige Kapitalwachstum zu maximieren, vorausgesetzt Wahrscheinlichkeit und Quote sind richtig geschätzt.",
@@ -64,7 +64,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Value ist das Verhältnis zwischen Wahrscheinlichkeit und Preis, kein Etikett für einen bestimmten Tipp. Ohne verlässliches Wahrscheinlichkeitsmodell bleibt „Value“ nur eine Vermutung."
     },
     {
-      id:"zarzadzanie-bankrollem", number:"06", title:"Bankroll-Management",
+      id:"bankroll-management", number:"06", title:"Bankroll-Management",
       summary:"Regeln, um das Spielbudget zu trennen, Einsätze zu kontrollieren und das Risiko von Verlustserien zu begrenzen.",
       sources:"[10], [11]",
       intro:"Der Bankroll ist ein im Voraus für Wetten bestimmter Betrag. Ihn zu verwalten heißt, Einsätze so zu planen, dass ein einzelner Fehltipp oder eine kurze Verlustserie nicht alles beendet. Es ist kein Weg zu einem Vorteil gegenüber der Quote, sondern ein System zur Risikokontrolle.",
@@ -87,7 +87,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Dutching hilft, das Budget auf mehrere Szenarien zu verteilen, erhöht aber nicht die Wahrscheinlichkeit, dass eines davon eintritt. Prüfe zuerst, ob du den ganzen Markt oder nur ausgewählte Ausgänge abdeckst."
     },
     {
-      id:"system-dalemberta", number:"08", title:"D’Alembert-System",
+      id:"dalembert-system", number:"08", title:"D’Alembert-System",
       summary:"Eine sanftere Progression: Nach einer Niederlage steigt der Einsatz um eine Einheit, nach einem Gewinn sinkt er um eine.",
       sources:"[13]",
       intro:"D’Alembert ist ein progressives Einsatzsystem, das den Betrag anders als Martingale nicht nach jeder Niederlage verdoppelt. Die Änderungen sind linear: Eine Niederlage erhöht den Einsatz um eine Einheit, ein Gewinn senkt ihn um eine Einheit. Meist wird es für Märkte mit Quoten um 2.00 beschrieben.",
@@ -99,7 +99,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"D’Alembert ordnet die Änderung der Einsätze, verbessert aber nicht die Qualität der Auswahl. Das Endergebnis hängt weiterhin von Wahrscheinlichkeiten, Quoten und Kosten ab."
     },
     {
-      id:"system-fibonacciego", number:"09", title:"Fibonacci-System",
+      id:"fibonacci-system", number:"09", title:"Fibonacci-System",
       summary:"Eine Progression auf Basis einer Folge, in der jede Zahl die Summe der beiden vorherigen ist.",
       sources:"[14], [15]",
       intro:"Das Fibonacci-System nutzt die Folge 1, 1, 2, 3, 5, 8, 13, 21 und so weiter. Der Einsatz wird mit einer festen Einheit multipliziert, und nach der Entscheidung der Wette bewegt man sich entlang der Folge. In der gängigen Variante geht man nach einer Niederlage einen Schritt vor und nach einem Gewinn zwei Schritte zurück.",
@@ -135,7 +135,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Oscar’s Grind begrenzt im Vergleich zu Martingale das Wachstum der Einsätze nach Verlusten, garantiert aber keinen Sitzungsgewinn. Das Ergebnis hängt weiterhin von Wahrscheinlichkeit und Preis der Wette ab."
     },
     {
-      id:"gole-w-koncowce", number:"12", title:"Späte Tore",
+      id:"late-goals", number:"12", title:"Späte Tore",
       summary:"Analyse der Märkte auf das nächste Tor und die Torsumme in den letzten Spielminuten.",
       sources:"[18], [19]",
       intro:"Wetten auf späte Tore nutzen Änderungen bei Tempo und Taktik, die gegen Ende eines Spiels auftreten können. Das zurückliegende Team geht oft mehr Risiko ein, das führende kann sich in die Abwehr zurückziehen oder auf Konter lauern. Das heißt aber nicht, dass jedes Spiel mit der Zeit automatisch torreicher wird.",
@@ -147,7 +147,7 @@ window.OWLTIPS_STRATEGIES = {
       takeaway:"Wette nicht auf „ein Tor, weil die 80. Minute läuft“. Suche einen konkreten Grund, warum das nächste Tor wahrscheinlicher ist, als die aktuelle Quote vermuten lässt. Kein Vorteil bedeutet keine Wette."
     },
     {
-      id:"zaklady-na-underdogow", number:"13", title:"Außenseiter",
+      id:"underdog-betting", number:"13", title:"Außenseiter",
       summary:"Wie man Value auf der Seite eines unterschätzten Spielers oder Teams sucht, statt nur für die Sensation gegen den Favoriten zu spielen.",
       sources:"[9], [20]",
       intro:"Ein Underdog ist ein Spieler oder Team, dessen Sieg der Markt für weniger wahrscheinlich hält. Eine höhere Quote bedeutet eine geringere implizite Chance, macht eine Wette aber allein nicht attraktiv. Value entsteht erst, wenn die tatsächliche Chance des Außenseiters höher ist, als der verfügbare Preis vermuten lässt.",
