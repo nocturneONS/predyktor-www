@@ -35,7 +35,7 @@
     const el = document.createElement("article"); el.className = "ntf"; el.dataset.kind = n.kind;
     el.innerHTML = '<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n.icon || n.kind] + '</svg><b></b><button type="button" class="ntf-x" aria-label="Zamknij powiadomienie">×</button></header><a class="ntf-body"><strong></strong><span></span></a>';
     el.querySelector("b").textContent = n.head; el.querySelector("strong").textContent = n.title; el.querySelector("span").textContent = n.text || "";
-    const a = el.querySelector("a"); a.href = "/home/" + n.hash;
+    const a = el.querySelector("a"); a.href = "/" + n.hash;
     let timer = null; const close = () => { clearTimeout(timer); if (el.classList.contains("out")) return; el.classList.add("out"); setTimeout(() => { el.remove(); next(); }, 220); };
     const wait = () => { clearTimeout(timer); timer = setTimeout(close, SHOW_MS); };
     el.addEventListener("mouseenter", () => clearTimeout(timer)); el.addEventListener("mouseleave", wait);
