@@ -114,7 +114,7 @@ test("placeholder sections without content are not in the navigation",()=>{
 
 test("platforma v3: approved layout, light theme by default, real data sources",()=>{
  const html=read("index.html");
- for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="trending"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
+ for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="tips-vip"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
  // 20.12: panel admina jako zakładka platformy; bez linku do wersji klasycznej; motyw w menu użytkownika
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
  assert.ok(html.indexOf('id="theme"')>html.indexOf('class="side-row"') && html.indexOf('id="theme"')<html.indexOf('</aside>'),"theme switch lives in the side menu row (22.12.2026)");
