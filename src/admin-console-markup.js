@@ -21,6 +21,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="news-posts"><span>✎</span> Wpisy</button>
       <button class="nav-item" data-view="social"><span>𝕏</span> Social media <i id="social-count">—</i></button>
       <button class="nav-item" data-view="value-tracking"><span>%</span> Skuteczność Value</button>
+      <button class="nav-item" data-view="tennis-model"><span>≈</span> Model tenisa</button>
       <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
     </nav>
     <div class="sidebar-bottom">
@@ -89,6 +90,13 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <p id="vt-message" class="review-meta" role="status"></p>
         <div id="vt-summary"></div>
         <div class="panel"><div id="vt-list" class="table-wrap"></div></div>
+      </section>
+      <section class="view" id="view-tennis-model">
+        <div class="section-intro"><div><h2>Model tenisa: próba</h2><p>Prosty model liczony obok obecnych, widoczny tylko tutaj. Ma być jak najbliżej kursów, żeby duża różnica oznaczała coś do sprawdzenia: kontuzję, zmianę albo spóźnionego bukmachera. Kursy to mediana bukmacherów bez marży. Gdy kursy na otwarciu były blisko modelu, a teraz nie są, rynek dowiedział się czegoś, czego model nie wie.</p></div><button id="tm-refresh" class="button secondary" type="button">Odśwież</button></div>
+        <p id="tm-message" class="review-meta" role="status"></p>
+        <div class="panel" id="tm-upcoming"></div>
+        <div class="panel" id="tm-summary"></div>
+        <div class="panel" id="tm-settled"></div>
       </section>
       <section class="view" id="view-news-posts">
         <div class="section-intro"><div><h2>Wpisy</h2><p>Newsy jako wpisy na stronie owltips.app/news/… — szkic pisze AI z newsów z kolejki, Ty poprawiasz i publikujesz. Zdjęcie wyróżniające tylko własne (bez zdjęć wydawców); pod wpisem zawsze jest źródło.</p></div><div class="news-admin-actions"><select id="post-status" class="select"><option value="all">Wszystkie</option><option value="draft">Szkice</option><option value="scheduled">Zaplanowane</option><option value="published">Opublikowane</option></select><button id="post-new" class="button secondary" type="button">Nowy wpis</button></div></div>
