@@ -1290,7 +1290,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .tb-head h2{margin:0;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tb-head h2 span:not(.fi){font-weight:500;color:var(--muted);font-size:15px}.tb-head .fi{width:24px;height:18px;line-height:18px;border-radius:3px}
 .tb-search{flex:0 1 280px}
 .tb{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.tb abbr{text-decoration:none;cursor:help}
+.tb abbr{text-decoration:none;cursor:default}
 .tb thead th{font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px;text-align:center;white-space:nowrap}
 .tb td{padding:9px 8px;border-top:1px solid var(--line2);text-align:center;white-space:nowrap}
 .tb tbody th{padding:9px 8px;border-top:1px solid var(--line2);text-align:left;font-weight:600;width:100%;max-width:0}
@@ -1367,7 +1367,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @media (max-width:640px){.locked-grid .card:nth-child(n+4){display:none}}
 .tb-nav a.tb-disc{text-decoration:none}.tb-nav a.tb-disc[aria-current]{background:var(--hover)}
 .tb-date{margin:14px 0 0;text-align:right;font-size:13px;color:var(--muted)}
-.tb-form [data-tip]{cursor:help}.tb-form [data-tip]:hover{outline:1.5px solid currentColor}
+.tb-form [data-tip]{cursor:default}.tb-form [data-tip]:hover{outline:1.5px solid currentColor}
 @media (min-width:1101px) and (max-width:1500px){.tb .wide{display:none}}
 @media (max-width:700px){.tb-tennis .tb-form,.tb-cs2 .tb-form{gap:2px}.tb-tennis .tb-form i,.tb-cs2 .tb-form i{width:16px;height:22px;font-size:10px}.tb-tennis .nick,.tb-cs2 .nick{white-space:normal;overflow-wrap:break-word;font-size:13px;line-height:1.25}.tb-cs2 .nick small{white-space:nowrap}.tb-tennis .tb-who,.tb-cs2 .tb-who{gap:7px}.tb-tennis td,.tb-cs2 td{padding-left:3px;padding-right:3px}.tb-tennis .tb-pos,.tb-cs2 .tb-pos{gap:1px}}
 .strategy-grid .library-card:focus,.strategy-grid .library-card:focus-visible{outline:2px solid var(--nav-lime);outline-offset:0;border-color:var(--nav-lime)}
