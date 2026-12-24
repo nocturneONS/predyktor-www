@@ -334,3 +334,10 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
   for (const m of js.match(/<img[^>]+news[^;]*/gi) || []) assert.match(m, /\/news\/cover\//, "no publisher photos");
   assert.doesNotMatch(js, /image_url|thumbnail|media:content|enclosure/i, "no publisher photos");
 });
+
+test("rankingi i tabele: menu, źródło danych i widok (24.12.2026)",()=>{
+ const html=read("index.html"),js=read("src/platform-v3.js");
+ assert.match(html,/href="#tabele" data-nav="tabele"/); assert.ok(html.includes('id="tables-view"')&&html.includes('id="tb-select"'));
+ assert.match(js,/request\("\/standings\?id=" \+ next\)/);
+ for(const id of ["atp","wta","ekstraklasa","premier-league","nba","nhl","cs2"]) assert.ok(js.includes('["'+id+'",'),id);
+});

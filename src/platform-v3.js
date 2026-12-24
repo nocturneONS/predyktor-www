@@ -16,7 +16,7 @@
   ];
   const TRENDING_MIN = 10;
   // Kody olimpijskie (tennis_players.country_code) → ISO 3166-1 alfa-2 dla flag-icons. RUS/BLR: flaga neutralna.
-  const IOC = { USA:"us",FRA:"fr",ITA:"it",GER:"de",ESP:"es",ARG:"ar",AUS:"au",JPN:"jp",GBR:"gb",BRA:"br",CAN:"ca",CHN:"cn",CZE:"cz",POL:"pl",NED:"nl",BEL:"be",SUI:"ch",AUT:"at",SRB:"rs",CRO:"hr",SLO:"si",SVK:"sk",HUN:"hu",ROU:"ro",BUL:"bg",GRE:"gr",POR:"pt",SWE:"se",NOR:"no",DEN:"dk",FIN:"fi",UKR:"ua",KAZ:"kz",GEO:"ge",ARM:"am",TUR:"tr",ISR:"il",IND:"in",KOR:"kr",TPE:"tw",HKG:"hk",THA:"th",INA:"id",PHI:"ph",MAS:"my",SIN:"sg",VIE:"vn",CHI:"cl",COL:"co",PER:"pe",URU:"uy",PAR:"py",BOL:"bo",ECU:"ec",VEN:"ve",MEX:"mx",DOM:"do",PUR:"pr",RSA:"za",EGY:"eg",TUN:"tn",MAR:"ma",NZL:"nz",IRL:"ie",LAT:"lv",LTU:"lt",EST:"ee",BIH:"ba",MNE:"me",MKD:"mk",ALB:"al",CYP:"cy",MDA:"md",LUX:"lu",MON:"mc",UZB:"uz",QAT:"qa",KSA:"sa",UAE:"ae",JAM:"jm",BAR:"bb",ZIM:"zw",NGR:"ng" };
+  const IOC = { CIV:"ci",JOR:"jo",LBN:"lb",JAM:"jm",MLT:"mt",AND:"ad",LIE:"li",BDI:"bi",KEN:"ke",NMI:"mp",USA:"us",FRA:"fr",ITA:"it",GER:"de",ESP:"es",ARG:"ar",AUS:"au",JPN:"jp",GBR:"gb",BRA:"br",CAN:"ca",CHN:"cn",CZE:"cz",POL:"pl",NED:"nl",BEL:"be",SUI:"ch",AUT:"at",SRB:"rs",CRO:"hr",SLO:"si",SVK:"sk",HUN:"hu",ROU:"ro",BUL:"bg",GRE:"gr",POR:"pt",SWE:"se",NOR:"no",DEN:"dk",FIN:"fi",UKR:"ua",KAZ:"kz",GEO:"ge",ARM:"am",TUR:"tr",ISR:"il",IND:"in",KOR:"kr",TPE:"tw",HKG:"hk",THA:"th",INA:"id",PHI:"ph",MAS:"my",SIN:"sg",VIE:"vn",CHI:"cl",COL:"co",PER:"pe",URU:"uy",PAR:"py",BOL:"bo",ECU:"ec",VEN:"ve",MEX:"mx",DOM:"do",PUR:"pr",RSA:"za",EGY:"eg",TUN:"tn",MAR:"ma",NZL:"nz",IRL:"ie",LAT:"lv",LTU:"lt",EST:"ee",BIH:"ba",MNE:"me",MKD:"mk",ALB:"al",CYP:"cy",MDA:"md",LUX:"lu",MON:"mc",UZB:"uz",QAT:"qa",KSA:"sa",UAE:"ae",JAM:"jm",BAR:"bb",ZIM:"zw",NGR:"ng" };
   const NEUTRAL = new Set(["RUS", "BLR"]);
 
   const $ = (s) => document.querySelector(s);
@@ -421,6 +421,73 @@
     if (!state.session) { owlNote(b, "Zaloguj się, aby dać sowę."); }
     vote(b.dataset.tip, "up");
   }, true);
+
+  // ---------- rankingi i tabele (24.12.2026) ----------
+  // Dane: gotowe pliki liczone raz dziennie (standings/build.py w repo predyktor), GET /standings?id=.
+  const TB_MENU = [["tennis", [["atp", "Ranking ATP"], ["wta", "Ranking WTA"]]],
+    ["football", [["ekstraklasa", "Ekstraklasa", "pl"], ["premier-league", "Premier League", "gb-eng"], ["laliga", "LaLiga", "es"], ["serie-a", "Serie A", "it"], ["bundesliga", "Bundesliga", "de"], ["ligue-1", "Ligue 1", "fr"],
+      ["championship", "Championship", "gb-eng"], ["eredivisie", "Eredivisie", "nl"], ["liga-portugal", "Liga Portugal", "pt"], ["jupiler", "Jupiler Pro League", "be"], ["super-lig", "Süper Lig", "tr"], ["super-league", "Super League", "gr"], ["premiership", "Premiership", "gb-sct"]]],
+    ["basketball", [["nba", "NBA"]]], ["hockey", [["nhl", "NHL"]]], ["cs2", [["cs2", "Ranking Valve"]]]];
+  const TB_IDS = TB_MENU.flatMap(([, l]) => l.map((x) => x[0])), tb = { id: null, data: {}, at: {}, q: "", all: false };
+  const tbFlag = (iso) => iso ? '<span class="fi fi-' + iso + '" aria-hidden="true"></span>' : "";
+  const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + String(Math.abs(v)).replace(".", ",");
+  const RES = { w: ["Z", "wygrana"], d: ["R", "remis"], l: ["P", "porażka"], o: ["D", "porażka po dogrywce lub karnych"] };
+  const tbForm = (f) => '<span class="tb-form">' + [...(f || "")].map((c) => '<i class="' + c + '" title="' + RES[c][1] + '">' + RES[c][0] + '</i>').join("") + '</span>';
+  const tbStreak = (v) => v ? '<span class="tb-st ' + v[0] + '" title="' + RES[v[0]][1] + '">' + RES[v[0]][0] + v.slice(1) + '</span>' : "";
+  const tbMove = (r) => { if (!r.prev || r.prev === r.pos) return ""; const up = r.prev > r.pos, n = Math.abs(r.prev - r.pos); return '<span class="tb-mv ' + (up ? "up" : "down") + '" title="Poprzednio: ' + r.prev + '">' + (up ? "▲" : "▼") + n + '</span>'; };
+  // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
+  const TB_COLS = {
+    tennis: [["Punkty", "Punkty rankingowe", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
+    cs2: [["Region", "Region", (r) => esc(r.region || "—"), "x"], ["Punkty", "Punkty", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
+    football: [["M", "Mecze", (r) => r.p], ["Z", "Zwycięstwa", (r) => r.w, "x"], ["R", "Remisy", (r) => r.d, "x"], ["P", "Porażki", (r) => r.l, "x"], ["Bramki", "Bramki zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Różnica bramek", (r) => signed(r.gf - r.ga)],
+      ["Forma", "Ostatnie 5 meczów, najnowszy z prawej", (r) => tbForm(r.form), "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
+    nba: [["M", "Mecze", (r) => r.p, "x"], ["Z", "Zwycięstwa", (r) => '<b>' + r.w + '</b>'], ["P", "Porażki", (r) => r.l], ["%", "Procent zwycięstw", (r) => (r.pct * 100).toFixed(1).replace(".", ",")], ["Strata", "Strata do lidera w meczach", (r) => r.gb ? String(r.gb).replace(".", ",") : "—"],
+      ["Dom", "Bilans u siebie", (r) => r.home, "x"], ["Wyjazd", "Bilans na wyjeździe", (r) => r.away, "x"], ["+/−", "Średnia różnica punktów na mecz", (r) => signed(r.diff), "x"], ["Ost. 10", "Bilans ostatnich 10 meczów", (r) => r.l10, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x"]],
+    nhl: [["M", "Mecze", (r) => r.p], ["Z", "Zwycięstwa", (r) => r.w], ["P", "Porażki w 60 minutach", (r) => r.l], ["PD", "Porażki po dogrywce lub karnych (1 punkt)", (r) => r.otl], ["Gole", "Gole zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Różnica goli", (r) => signed(r.gf - r.ga), "x"],
+      ["Ost. 10", "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce", (r) => r.l10, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
+  };
+  function tbMenu() {
+    const box = $("#tb-menu"), sel = $("#tb-select");
+    if (!box.innerHTML) {
+      box.innerHTML = TB_MENU.map(([d, l]) => '<h3>' + discTag(d) + '</h3><ul>' + l.map((x) => '<li><a href="#tabele-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>').join("");
+      sel.innerHTML = TB_MENU.map(([d, l]) => '<optgroup label="' + esc(DISC.find((x) => x.id === d).name) + '">' + l.map((x) => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join("") + '</optgroup>').join("");
+    }
+    sel.value = tb.id;
+    box.querySelectorAll("[data-tb]").forEach((a) => { if (a.dataset.tb === tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  }
+  function tbRows() {
+    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Zawodnik" : "Drużyna", step = 100;
+    const fold = (v) => String(v || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, ""), q = fold(tb.q).trim();
+    return d.tables.map((t) => {
+      const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
+      if (!rows.length) return '<div class="placeholder">Nie ma takiej pozycji w tym rankingu.</div>';
+      return (t.title ? '<h3 class="tb-sub">' + esc(t.title) + '</h3>' : "") + '<table class="tb tb-' + d.kind + '"><thead><tr><th scope="col"><abbr title="Miejsce">#</abbr></th><th scope="col">' + who + '</th>'
+        + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
+        + rows.map((r) => '<tr><td>' + r.pos + '</td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : "") + '<span class="nick">' + esc(r.name || r.team) + (r.roster ? '<small>' + esc(r.roster) + '</small>' : "") + '</span>' + tbMove(r)
+          + (r.adj ? '<span class="tb-adj" title="Punkty odjęte lub dodane decyzją ligi">' + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>').join("")
+        + '</tbody></table>' + (rows.length < found.length ? '<button type="button" class="pill tb-more" data-tb-more>Pokaż wszystkie (' + found.length + ')</button>' : "");
+    }).join("");
+  }
+  function drawTable() {
+    const box = $("#tb-main"), d = tb.data[tb.id]; if (!box || !d) return;
+    const long = d.kind === "tennis" || d.kind === "cs2", day = new Date(d.as_of + "T12:00:00Z").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    box.innerHTML = '<header class="tb-head"><div><h2>' + tbFlag(d.flag) + esc(d.name) + (d.season ? ' <span>' + esc(d.season) + '</span>' : "") + '</h2><p>Stan na ' + esc(day) + '</p></div>'
+      + (long ? '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Szukaj zawodnika" : "Szukaj drużyny lub gracza") + '" aria-label="Szukaj w rankingu"></label>' : "") + '</header>'
+      + '<div id="tb-body">' + tbRows() + '</div><p class="tb-src">Źródło: ' + (/^https:\/\//.test(d.source_url || "") ? '<a href="' + esc(d.source_url) + '" target="_blank" rel="noopener nofollow">' + esc(d.source) + '</a>' : esc(d.source)) + '</p>';
+  }
+  async function loadTable(id) {
+    let last = null; try { last = localStorage.getItem("owltips-table"); } catch {}
+    const next = TB_IDS.includes(id) ? id : TB_IDS.includes(last) ? last : "atp"; if (next !== tb.id) { tb.q = ""; tb.all = false; }
+    tb.id = next; try { localStorage.setItem("owltips-table", next); } catch {}
+    tbMenu(); const box = $("#tb-main");
+    if (tb.data[next]) { if (box.dataset.id !== next) { box.dataset.id = next; drawTable(); } if (Date.now() - tb.at[next] < 600000) return; }
+    else { box.dataset.id = ""; box.innerHTML = loadingBox('<ol class="tile-list">' + SKEL.rows(10) + '</ol>', "Ładowanie tabeli…"); }
+    try { const d = await request("/standings?id=" + next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
+    catch { if (tb.id === next && !tb.data[next]) box.innerHTML = '<div class="placeholder">Nie udało się pobrać tabeli. Spróbuj ponownie później.</div>'; }
+  }
+  $("#tb-select")?.addEventListener("change", (e) => { location.hash = "tabele-" + e.target.value; });
+  $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
+  $("#tb-main")?.addEventListener("click", (e) => { if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
 
   // ---------- ranking ----------
   async function loadRanking() {
@@ -894,7 +961,7 @@
   let currentView = null;
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const VIEW_EL = { home: "#home-view", typy: "#list-view", detail: "#detail-view", community: "#community-view", strategie: "#strategies-view", strategia: "#strategies-view",
+  const VIEW_EL = { home: "#home-view", typy: "#list-view", detail: "#detail-view", community: "#community-view", tabele: "#tables-view", strategie: "#strategies-view", strategia: "#strategies-view",
     promocje: "#promotions-view", promocja: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", dropping: "#dropping-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
@@ -909,6 +976,7 @@
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
     $("#community-view").hidden = name !== "community";
+    const tablesView = $("#tables-view"); if (tablesView) tablesView.hidden = name !== "tabele";
     const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategie" && name !== "strategia";
     const promotionsView = $("#promotions-view"); if (promotionsView) promotionsView.hidden = name !== "promocje" && name !== "promocja";
     const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
@@ -952,6 +1020,7 @@
       else {
         const m = location.hash.match(/^#typ-([0-9a-f-]{36})$/i);
         if (m) openDetail(m[1]);
+        else if (/^#tabele(-[a-z0-9-]+)?$/.test(location.hash)) { showView("tabele"); loadTable(location.hash.slice(8)); }
         else if (location.hash === "#community") { showView("community"); loadRanking(); }
         else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
           if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }

@@ -1290,3 +1290,38 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .is-guest .chat-head{display:none}
 .chat-win .chat-form{padding-bottom:6px}.chat-win .chat-note{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 @media (max-width:700px){.rank td:nth-child(2){width:100%;max-width:0}.rank .user{overflow:hidden;white-space:nowrap}.rank .user .nick{overflow:hidden;text-overflow:ellipsis}}
+/* Rankingi i tabele (24.12.2026) */
+.tb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.tb-head h2{margin:0;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tb-head h2 span:not(.fi){font-weight:500;color:var(--muted);font-size:15px}.tb-head .fi{width:24px;height:18px;line-height:18px;border-radius:3px}
+.tb-head p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.tb-search{flex:0 1 280px}
+.tb{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tb abbr{text-decoration:none;cursor:help}
+.tb thead th{font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px;text-align:right;white-space:nowrap}
+.tb td{padding:9px 8px;border-top:1px solid var(--line2);text-align:right;white-space:nowrap}
+.tb tbody th{padding:9px 8px;border-top:1px solid var(--line2);text-align:left;font-weight:600;width:100%;max-width:0}
+.tb td:first-child,.tb thead th:first-child{text-align:left;color:var(--muted);width:38px}.tb thead th:nth-child(2){text-align:left}
+.tb tbody tr:hover>*{background:var(--hover)}
+.tb-who{display:flex;align-items:center;gap:9px}.tb-who .nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb-who .fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}
+.tb-who small{display:block;font-weight:400;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.tb-mv{flex:none;font-size:11px;font-weight:600}.tb-mv.up{color:var(--up)}.tb-mv.down{color:var(--down)}
+.tb-adj{flex:none;font-size:11px;font-weight:600;color:var(--down);background:var(--down-bg);border-radius:6px;padding:1px 6px}
+.tb-form{display:inline-flex;gap:3px;vertical-align:middle}.tb-form i,.tb-st{display:inline-grid;place-items:center;height:20px;border-radius:5px;font-style:normal;font-size:11px;font-weight:700;background:var(--hover);color:var(--muted)}
+.tb-form i{width:20px}.tb-st{padding:0 6px}.tb-form .w,.tb-st.w{background:var(--up-bg);color:var(--up)}.tb-form .l,.tb-st.l{background:var(--down-bg);color:var(--down)}
+.tb-sub{margin:18px 0 4px;font-size:15px}.tb-sub:first-child{margin-top:4px}
+.tb-more{margin:14px auto 0;display:flex}
+.tb-src{margin:14px 0 0;font-size:12px;color:var(--muted)}.tb-src a{color:inherit}
+.tb-nav{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:thin;padding:12px}
+.tb-nav h3{display:flex;align-items:center;gap:8px;margin:12px 8px 4px;font-size:13px;font-weight:600;color:var(--muted)}.tb-nav h3:first-child{margin-top:2px}.tb-nav h3 svg{width:16px;height:16px;flex:none}
+.tb-nav ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.tb-nav li a{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 8px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+.tb-nav li a:hover{background:var(--hover)}.tb-nav li a[aria-current]{background:var(--hover);font-weight:700;box-shadow:inset 3px 0 0 var(--nav-lime)}
+.tb-nav .fi{width:20px;height:15px;line-height:15px;border-radius:2px;flex:none}
+.tb-pick{display:none;font-size:13px;color:var(--muted)}.tb-pick select{width:100%;margin-top:4px}
+@media (max-width:1100px){.tb-nav{position:static;max-height:none}.tb-nav #tb-menu{display:none}.tb-pick{display:grid}}
+@media (min-width:1101px) and (max-width:1500px){.tb td,.tb thead th,.tb tbody th{padding-left:6px;padding-right:6px}}
+@media (max-width:700px){.tb .x{display:none}.tb td,.tb thead th,.tb tbody th{padding-left:5px;padding-right:5px}.tb-search{flex:1 1 100%}.tb td:first-child,.tb thead th:first-child{width:30px}.tb-panel{padding:14px 10px}.tb-head{padding:0 4px}}
+.tb-nav #tb-menu h3{justify-content:flex-start}
+.tb-panel .tb-sub{margin:26px 0 4px}.tb-panel .tb-sub:first-child{margin-top:6px}
+.tb-pick select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:16px}
+@media (min-width:1101px){.c-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
