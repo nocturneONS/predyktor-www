@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261224-05"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261224-06"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <div class="topbar">
@@ -130,13 +130,7 @@
   <section id="admin-view" hidden aria-label="Panel admina"></section>
   <section id="tables-view" hidden aria-label="Rankingi i tabele">
    <div class="c-grid"><article class="panel tb-panel" id="tb-main" aria-live="polite"></article>
-   <aside class="c-side"><nav class="panel tb-nav" aria-label="Dyscypliny i ligi"><label class="tb-pick">Ranking lub liga<select id="tb-select" class="select"></select></label><div id="tb-menu"></div><details class="tb-credits"><summary>Źródła danych</summary><ul>
-     <li>Tenis: oficjalne rankingi ATP i WTA</li>
-     <li>Piłka nożna: <a href="https://www.football-data.co.uk/" target="_blank" rel="noopener nofollow">football-data.co.uk</a>, kary punktowe: <a href="https://en.wikipedia.org/" target="_blank" rel="noopener nofollow">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pl" target="_blank" rel="noopener nofollow">CC BY-SA 4.0</a>)</li>
-     <li>NBA: <a href="https://www.kaggle.com/datasets/eoinamoore/historical-nba-data-and-player-box-scores" target="_blank" rel="noopener nofollow">Eoin A Moore, Kaggle</a> (CC0)</li>
-     <li>NHL: <a href="https://moneypuck.com/" target="_blank" rel="noopener nofollow">MoneyPuck</a>, minmaxxxer (<a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener nofollow">CC BY 4.0</a>)</li>
-     <li>Counter-Strike: ranking Valve, składy i kraje: <a href="https://liquipedia.net/counterstrike/Valve_Regional_Standings" target="_blank" rel="noopener nofollow">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.pl" target="_blank" rel="noopener nofollow">CC BY-SA 3.0</a>)</li>
-    </ul><p>Miejsca, formę i przesunięcia liczymy sami. Tarcze przy nazwach to barwy drużyn, a nie ich herby.</p></details></nav></aside></div>
+   <aside class="c-side"><nav class="panel tb-nav" aria-label="Dyscypliny i ligi"><label class="tb-pick">Ranking lub liga<select id="tb-select" class="select"></select></label><div id="tb-menu"></div></nav></aside></div>
   </section>
   <section id="community-view" hidden aria-label="Społeczność">
    
@@ -253,6 +247,19 @@
 <!-- Elementy wymagane przez src/auth.js i src/admin-console.js -->
 <button id="auth-open-button" type="button" hidden aria-label="Otwórz konto"><span id="account-label"></span></button>
 <button id="admin-console-button" type="button" hidden aria-label="Otwórz panel administratora"></button>
+<div class="modal" id="tb-sources" hidden role="dialog" aria-modal="true" aria-labelledby="tb-sources-title">
+ <div class="dialog nick-card rules-card">
+  <h2 id="tb-sources-title">Źródła danych</h2>
+  <ul>
+     <li>Tenis: oficjalne rankingi ATP i WTA</li>
+     <li>Piłka nożna: <a href="https://www.football-data.co.uk/" target="_blank" rel="noopener nofollow">football-data.co.uk</a>, kary punktowe: <a href="https://en.wikipedia.org/" target="_blank" rel="noopener nofollow">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pl" target="_blank" rel="noopener nofollow">CC BY-SA 4.0</a>)</li>
+     <li>NBA: <a href="https://www.kaggle.com/datasets/eoinamoore/historical-nba-data-and-player-box-scores" target="_blank" rel="noopener nofollow">Eoin A Moore, Kaggle</a> (CC0)</li>
+     <li>NHL: <a href="https://moneypuck.com/" target="_blank" rel="noopener nofollow">MoneyPuck</a>, minmaxxxer (<a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener nofollow">CC BY 4.0</a>)</li>
+     <li>Counter-Strike: ranking Valve, składy i kraje: <a href="https://liquipedia.net/counterstrike/Valve_Regional_Standings" target="_blank" rel="noopener nofollow">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.pl" target="_blank" rel="noopener nofollow">CC BY-SA 3.0</a>)</li>
+    </ul><p>Miejsca, formę i przesunięcia liczymy sami. Tarcze przy nazwach to barwy drużyn, a nie ich herby.</p>
+  <div class="nick-actions"><button type="button" class="primary" id="tb-sources-close">Zamknij</button></div>
+ </div>
+</div>
 <div class="modal" id="chat-rules" hidden role="dialog" aria-modal="true" aria-labelledby="chat-rules-title">
  <div class="dialog nick-card rules-card">
   <h2 id="chat-rules-title">Regulamin czatu</h2>
@@ -295,7 +302,7 @@
 <script src="/src/strategies-library.js?v=20261223-10"></script>
  <script src="/src/promotions-library.js?v=20261221-02"></script>
  <script src="/src/owl-eyes.js?v=20261223-02"></script>
- <script src="/src/platform-v3.js?v=20261224-06"></script>
+ <script src="/src/platform-v3.js?v=20261224-07"></script>
 <script src="/src/notify.js?v=20261224-02"></script>
 <script src="/src/admin-console.js?v=20261224-02"></script>
 </body></html>
