@@ -507,7 +507,7 @@
   const tbTip = document.createElement("div"); tbTip.className = "tb-tip"; tbTip.hidden = true; tbTip.setAttribute("aria-hidden", "true"); document.body.append(tbTip);
   const showTip = (el) => {
     if (!el) { tbTip.hidden = true; return; }
-    tbTip.textContent = el.dataset.tip; tbTip.hidden = false;
+    tbTip.textContent = el.dataset.tip; tbTip.hidden = false; tbTip.style.left = "0"; tbTip.style.top = "0"; // pomiar zawsze w tym samym miejscu, inaczej przy krawędzi szerokość się zmienia
     const b = el.getBoundingClientRect(), t = tbTip.getBoundingClientRect(), above = b.top - t.height - 8;
     tbTip.style.left = Math.max(8, Math.min(b.left + b.width / 2 - t.width / 2, document.documentElement.clientWidth - t.width - 8)) + "px"; tbTip.style.top = (above > 8 ? above : b.bottom + 8) + "px";
   };
