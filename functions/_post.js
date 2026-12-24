@@ -10,4 +10,4 @@ export function md(src) {
   }).join("\n");
 }
 export const coverUrl = (key) => key ? API + "/news/cover/" + String(key).split("/").pop() : null;
-export function plDate(iso) { const t = Date.parse(iso || ""); return Number.isFinite(t) ? new Date(t).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", year: "numeric" }) : ""; }
+export function plDate(iso, locale = "pl-PL") { const t = Date.parse(iso || ""); return Number.isFinite(t) ? new Date(t).toLocaleDateString(locale, { timeZone: "Europe/Warsaw", day: "numeric", month: "long", year: "numeric" }) : ""; }

@@ -64,8 +64,18 @@
     $("post-unpublish").hidden = !(p?.status === "published" || p?.status === "scheduled");
     $("post-open").hidden = p?.status !== "published"; if (p?.slug) $("post-open").href = "/news/" + p.slug;
     $("post-ai").hidden = !(p?.source_items?.length || sources.length);
-    preview();
+    preview(); loadEnglish();
     $("post-editor").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  // Wersja angielska (24.12.2026): powstaje sama po publikacji; poprawka obowiązuje do następnej zmiany polskiego tekstu.
+  const EN_FIELDS = { title: "Tytuł", lead: "Lead", body_md: "Treść", seo_title: "Tytuł SEO", meta_description: "Opis meta", cover_alt: "Tekst alternatywny zdjęcia" };
+  async function loadEnglish(r = null) {
+    const id = post?.id, state = $("post-en-state"); $("post-en").hidden = !(id && ["published", "scheduled"].includes(post.status)); if ($("post-en").hidden) return;
+    try {
+      const d = r || await call("/admin/news/posts/" + id + "/translation?lang=en"); if (post?.id !== id) return;
+      state.textContent = !d.fields ? "Tłumaczenia jeszcze nie ma. Powstaje zwykle w ciągu minuty od publikacji; do tego czasu czytelnik widzi polski tekst. Możesz też wpisać je ręcznie." : d.edited ? "Poprawione ręcznie." : "Przetłumaczone automatycznie, liczby i nazwiska sprawdzone.";
+      $("post-en-fields").innerHTML = d.keys.map((k) => '<label>' + esc(EN_FIELDS[k] || k) + '<textarea data-en="' + esc(k) + '" rows="' + (k === "body_md" ? 12 : 2) + '">' + esc(d.fields?.[k] || "") + '</textarea></label>').join("");
+    } catch (e) { state.textContent = e.message; }
   }
   function readForm() {
     const ev = $("post-event");
@@ -126,6 +136,13 @@
     if (ed) { try { const r = await call("/admin/news/posts/" + ed.dataset.id); sources = []; candidates = []; fill(r.post); say(""); } catch (err) { say(err.message, true); } return; }
     const alt = t.closest(".post-alt-title"); if (alt) { $("post-title").value = alt.textContent; preview(); return; }
     if (t.closest("#post-ai")) { const ids = (post?.source_items?.length ? post.source_items : sources).map((s) => s.id).filter(Boolean); if (ids.length) aiDraft(ids); return; }
+    if (t.closest("#post-en-reload")) { loadEnglish(); return; }
+    if (t.closest("#post-en-save")) {
+      const fields = Object.fromEntries([...document.querySelectorAll("#post-en-fields [data-en]")].map((x) => [x.dataset.en, x.value.trim()]));
+      if (Object.values(fields).some((v) => !v)) { $("post-en-state").textContent = "Uzupełnij wszystkie pola."; return; }
+      try { await loadEnglish(await call("/admin/news/posts/" + post.id + "/translation?lang=en", { method: "PUT", body: JSON.stringify({ fields }) })); } catch (err) { $("post-en-state").textContent = err.message; }
+      return;
+    }
     const b = t.closest("#post-save, #post-publish, #post-unpublish");
     if (!b) return;
     b.disabled = true;

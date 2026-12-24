@@ -1,0 +1,127 @@
+"use strict";
+// Powiadomienia na stronie (23.12.2026): prostokąt w prawym dolnym rogu, na każdej podstronie, jak dawniej w Gadu-Gadu.
+// Zdarzenia przychodzą jednym połączeniem (/feed), więc strona nie odpytuje serwera co chwilę. Typy bierzemy z platformy (window.OwlPlatform).
+(() => {
+  const FEED = "wss://predyktor-chat.psz3ola4.workers.dev/feed";
+  const KEY = "owltips-notify", SEEN = "owltips-notify-seen";
+  const SHOW_MS = 9000, GAP_MS = 1200, SOON_MIN = 30, ODDS_PCT = 5, VOTES_EVERY = 60000;
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const KINDS = ["tips", "start", "odds", "drops", "votes"];
+  const prefs = { on: true, ...Object.fromEntries(KINDS.map((k) => [k, true])), ...read(KEY, {}) };
+  const wants = (k) => prefs.on && prefs[k];
+  const P = () => window.OwlPlatform;
+  const same = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
+
+  // ---------- okienko ----------
+  const ICON = {
+    tips: '<path d="M4 6h16v4a2 2 0 000 4v4H4v-4a2 2 0 000-4z"/><path d="M9 12l2 2 4-4"/>', start: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    odds: '<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>', drops: '<path d="M4 7l5 5 4-4 7 8"/><path d="M15 16h5v-5"/>', votes: '<path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88zM7 10v12"/>',
+  };
+  const box = document.createElement("section"); box.className = "ntf-box"; box.setAttribute("aria-label", "Notifications"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
+  document.body.appendChild(box);
+  const queue = []; let busy = false;
+  const room = () => box.childElementCount < (matchMedia("(max-width:600px)").matches ? 1 : 3);
+  function push(n) {
+    if (!wants(n.kind)) return;
+    queue.push(n); if (queue.length > 5) queue.splice(0, queue.length - 5);
+    next();
+  }
+  function next() {
+    if (busy || document.hidden || !queue.length || !room()) return;
+    busy = true; draw(queue.shift()); setTimeout(() => { busy = false; next(); }, GAP_MS);
+  }
+  function draw(n) {
+    const el = document.createElement("article"); el.className = "ntf"; el.dataset.kind = n.kind;
+    el.innerHTML = '<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n.icon || n.kind] + "</svg><b></b><button type=\"button\" class=\"ntf-x\" aria-label=\"Close notification\">×</button></header><a class=\"ntf-body\"><strong></strong><span></span></a>";
+    el.querySelector("b").textContent = n.head; el.querySelector("strong").textContent = n.title; el.querySelector("span").textContent = n.text || "";
+    const a = el.querySelector("a"); a.href = "/" + n.hash;
+    let timer = null; const close = () => { clearTimeout(timer); if (el.classList.contains("out")) return; el.classList.add("out"); setTimeout(() => { el.remove(); next(); }, 220); };
+    const wait = () => { clearTimeout(timer); timer = setTimeout(close, SHOW_MS); };
+    el.addEventListener("mouseenter", () => clearTimeout(timer)); el.addEventListener("mouseleave", wait);
+    el.addEventListener("focusin", () => clearTimeout(timer)); el.addEventListener("focusout", wait);
+    el.querySelector(".ntf-x").addEventListener("click", close);
+    a.addEventListener("click", (e) => { if (document.getElementById("detail-view") && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); location.hash = n.hash; } close(); });
+    box.appendChild(el); wait();
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) next(); });
+
+  // ---------- typy: nowe, zmiana kursu, start meczu ----------
+  const seen = { tips: null, start: {}, base: {}, ...read(SEEN, {}) };
+  const saveSeen = () => { const live = new Set((P()?.tips() || []).map((t) => t.id)); for (const k of ["start", "base"]) for (const id of Object.keys(seen[k])) if (!live.has(id)) delete seen[k][id]; write(SEEN, seen); };
+  const match = (t) => t.a + " – " + t.b;
+  function onTips() {
+    const p = P(); if (!p || !p.signedIn()) return;
+    const tips = p.tips().filter((t) => Date.parse(t.start) > Date.now());
+    // Nowe typy. Przy pierwszej wizycie tylko zapamiętujemy, co już jest.
+    if (seen.tips) {
+      const fresh = tips.filter((t) => !seen.tips.includes(t.id) && !same(t.raw?.author, p.me()));
+      if (fresh.length > 2) push({ kind: "tips", head: "New tips", title: fresh.length < 5 ? fresh.length + " new tips are waiting for your vote" : fresh.length + " new tips are waiting for your vote", text: fresh.slice(0, 3).map(match).join(", "), hash: "#typy" });
+      else fresh.forEach((t) => push({ kind: "tips", head: t.raw?.author ? t.raw.author + " has added a new tip" : "New tip", title: t.title, text: match(t) + (t.best ? ", odds " + p.odd(t.best.odds) : ""), hash: "#typ-" + t.id }));
+    }
+    seen.tips = tips.map((t) => t.id);
+    // Kurs typu, któremu dano kciuk w górę: zmiana o min. 5% od kursu z chwili głosu albo od ostatniego powiadomienia.
+    for (const t of tips) {
+      const now = Number(t.best?.odds); if (t.my !== "up") { delete seen.base[t.id]; continue; } if (!(now > 1)) continue;
+      const was = seen.base[t.id]; if (!was) { seen.base[t.id] = now; continue; }
+      const pct = (now - was) / was * 100; if (Math.abs(pct) < ODDS_PCT) continue;
+      seen.base[t.id] = now;
+      push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "The odds on your tip went up" : "The odds on your tip went down", title: t.title + ": " + p.odd(was) + " → " + p.odd(now), text: (pct > 0 ? "+" : "−") + Math.abs(pct).toFixed(1) + "%, " + match(t), hash: "#typ-" + t.id });
+    }
+    soon(); saveSeen();
+  }
+  function soon() {
+    const p = P(); if (!p || !p.signedIn()) return;
+    for (const t of p.tips()) {
+      const min = Math.ceil((Date.parse(t.start) - Date.now()) / 60000); if (!(min > 0 && min <= SOON_MIN) || seen.start[t.id]) continue;
+      seen.start[t.id] = 1; saveSeen();
+      push({ kind: "start", head: "Match in " + min + " min", title: match(t), text: t.my === "up" ? "Your thumbs up: " + t.title + ". Good luck!" : t.my === "down" ? "Your thumbs down: " + t.title + "." : "Have you voted yet? Tip: " + t.title + ".", hash: "#typ-" + t.id });
+    }
+  }
+  setInterval(soon, 30000);
+  window.addEventListener("owltips:tips", onTips);
+
+  // ---------- zdarzenia z serwera ----------
+  let votes = [], votesTimer = null, lastVotes = 0, reload = null;
+  function flushVotes() {
+    votesTimer = null; const p = P(), list = votes; votes = []; if (!p || !list.length) return; lastVotes = Date.now();
+    const known = list.map((v) => ({ ...v, t: p.tips().find((t) => t.id === v.tip_id) })).filter((v) => v.t && Date.parse(v.t.start) > Date.now()); if (!known.length) return;
+    const v = known[known.length - 1], others = new Set(known.map((x) => x.nick)).size - 1;
+    push({ kind: "votes", head: "New thumbs up", title: v.nick + (others ? " plus " + others : "") + ": thumbs up for the tip „" + v.t.title + "”", text: match(v.t), hash: "#typ-" + v.t.id });
+  }
+  function onDrops(items) {
+    const p = P(); if (!p) return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
+    live.slice(0, 2).forEach((d) => push({ kind: "drops", head: "Odds dropped by " + String(d.pct) + "%", title: p.dropLabel(d) + ": " + p.odd(d.from) + " → " + p.odd(d.to),
+      text: d.home + " – " + d.away + ", " + p.book(d.provider) + (d.since === "previous" ? ", since the previous odds" : ", since opening"), hash: "#dropping" }));
+    if (live.length > 2) push({ kind: "drops", head: "Dropping odds", title: live.length === 3 ? "One more odds drop" : "Another " + (live.length - 2) + " odds drops", text: "See the full list", hash: "#dropping" });
+  }
+  let ws = null, tries = 0, timer = null;
+  function connect() {
+    clearTimeout(timer); if (!prefs.on || ws) return;
+    let s; try { s = new WebSocket(FEED); } catch { return; } ws = s;
+    s.onopen = async () => { tries = 0; try { const u = await window.PredyktorAuth?.getSession?.(); if (u?.access_token && s.readyState === 1) s.send(JSON.stringify({ type: "auth", token: u.access_token })); } catch {} };
+    s.onmessage = (ev) => {
+      let d; try { d = JSON.parse(ev.data); } catch { return; }
+      if (d.type === "vote" && wants("votes") && !same(d.nick, P()?.me())) { votes.push({ nick: String(d.nick), tip_id: String(d.tip_id) }); votesTimer ??= setTimeout(flushVotes, Math.max(4000, VOTES_EVERY - (Date.now() - lastVotes))); }
+      if (d.type === "drops") onDrops(d.items);
+      // Świeże typy i kursy. Karty odświeżają się w różnych chwilach, żeby nie pytać serwera wszystkie naraz.
+      if (d.type === "tips" || d.type === "odds") { clearTimeout(reload); reload = setTimeout(() => P()?.reload(), 1000 + Math.random() * (d.type === "tips" ? 4000 : 30000)); }
+    };
+    s.onclose = () => { if (ws === s) ws = null; if (prefs.on) timer = setTimeout(connect, Math.min(300000, 5000 * 2 ** tries++)); };
+  }
+  setInterval(() => { if (ws?.readyState === 1) ws.send("ping"); }, 240000);
+  setTimeout(connect, 3000);
+
+  // ---------- Ustawienia → Powiadomienia ----------
+  const form = document.getElementById("ntf-form"); if (!form) return;
+  const sync = () => { for (const k of ["on", ...KINDS]) { const i = form.elements["ntf_" + k]; i.checked = prefs[k]; if (k !== "on") i.disabled = !prefs.on; } };
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "ntf_show") { P()?.saveShowVotes(e.target.checked); return; }
+    const k = e.target.name.slice(4); if (!(k in prefs)) return; prefs[k] = e.target.checked; write(KEY, prefs); sync();
+    if (!prefs.on) { queue.length = 0; box.replaceChildren(); ws?.close(); } else connect();
+  });
+  document.getElementById("ntf-test")?.addEventListener("click", () => { if (prefs.on) draw({ kind: "tips", head: "Example", title: "This is what notifications look like", text: "They disappear on their own after a few seconds.", hash: "#ustawienia-notifications" }); });
+  window.addEventListener("predyktor:profile", (e) => { const v = e.detail?.settings?.show_votes; if (typeof v === "boolean") form.elements.ntf_show.checked = v; });
+  sync();
+})();

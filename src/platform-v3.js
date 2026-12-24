@@ -26,12 +26,22 @@
   const validZone = (z) => { if (z === "auto") return true; if (typeof z !== "string" || !z) return false; try { new Intl.DateTimeFormat("pl-PL", { timeZone: z }); return true; } catch { return false; } };
   const deviceZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Warsaw"; } catch { return "Europe/Warsaw"; } };
   const zone = () => preferences.timeZone === "auto" ? deviceZone() : preferences.timeZone;
+  // Język strony = język zbudowanego pliku (tools/build-i18n.mjs). Wybór: ciasteczko czytane przez functions/_middleware.js i ustawienia konta.
+  const PAGE_LANG = document.documentElement.lang || "pl", langQuery = (path) => PAGE_LANG === "pl" ? path : path + (path.includes("?") ? "&" : "?") + "lang=" + PAGE_LANG;
+  const srv = (s) => typeof s === "string" && window.OwlServerText ? window.OwlServerText(s) : s;
+  const langCookie = () => /(?:^|; )owltips-lang=([a-z]{2})(?:;|$)/.exec(document.cookie)?.[1] || null;
+  function setLang(code, save = true) {
+    document.cookie = "owltips-lang=" + code + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
+    const go = () => { if (code !== PAGE_LANG) location.reload(); };
+    if (!save) return go();
+    Promise.race([savePreferences({ locale: code }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
+  }
   const preferences = (() => {
-    const defaults = { language: "pl", oddsFormat: "dec", timeZone: "Europe/Warsaw" };
+    const defaults = { language: PAGE_LANG, oddsFormat: "dec", timeZone: "Europe/Warsaw" };
     try {
       const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
       return {
-        language: "pl",
+        language: PAGE_LANG,
         oddsFormat: ["dec", "frac", "american"].includes(saved.oddsFormat) ? saved.oddsFormat : defaults.oddsFormat,
         timeZone: validZone(saved.timeZone) ? saved.timeZone : defaults.timeZone,
       };
@@ -40,7 +50,7 @@
   // 22.12.2026: preferencje zapisywane na koncie (PATCH /settings); localStorage tylko jako pamięć podręczna i dla gości.
   const savePreferences = (patch) => {
     try { localStorage.setItem(PREF_KEY, JSON.stringify(preferences)); } catch {}
-    if (patch && window.PredyktorAuth) window.PredyktorAuth.getSession?.().then((s) => s && fetch(USER_API + "/settings", { method: "PATCH", cache: "no-store",
+    if (patch && window.PredyktorAuth) return window.PredyktorAuth.getSession?.().then((s) => s && fetch(USER_API + "/settings", { method: "PATCH", cache: "no-store",
       headers: { accept: "application/json", "content-type": "application/json", authorization: "Bearer " + s.access_token }, body: JSON.stringify(patch) })).catch(() => {});
   };
   const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
@@ -106,7 +116,7 @@
 
   // Język w menu: skrót (PL, EN…) w kole; lista z flagami i pełnymi nazwami rozwija się do góry.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
-  const LANGS = [["de", "DE", "de", "Deutsch"], ["en", "EN", "gb", "English"], ["es", "ES", "es", "Español"], ["fr", "FR", "fr", "Français"], ["it", "IT", "it", "Italiano"], ["pl", "PL", "pl", "Polski", true],
+  const LANGS = [["de", "DE", "de", "Deutsch"], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español"], ["fr", "FR", "fr", "Français"], ["it", "IT", "it", "Italiano"], ["pl", "PL", "pl", "Polski", true],
     ["pt", "PT", "pt", "Português"]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
@@ -117,7 +127,7 @@
     menu.innerHTML = LANGS.map(([code, , fl, name, ready]) => '<button type="button" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '"' + (ready ? "" : " disabled") + '><span class="fi fi-' + fl + '" aria-hidden="true"></span><span>' + name + '</span>' + (ready ? "" : '<small lang="pl">wkrótce</small>') + '</button>').join("");
     const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
     btn.addEventListener("click", () => open(menu.hidden));
-    menu.addEventListener("click", (e) => { if (e.target.closest("[data-lang]")) { open(false); btn.focus(); } });
+    menu.addEventListener("click", (e) => { const b = e.target.closest("[data-lang]"); if (b) { open(false); btn.focus(); setLang(b.dataset.lang); } });
     document.addEventListener("click", (e) => { if (!box.contains(e.target)) open(false); });
     box.addEventListener("focusout", (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget)) open(false); });
     box.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { e.stopPropagation(); open(false); btn.focus(); } });
@@ -147,11 +157,11 @@
   function leagueOf(sport, league, tournament, fallback) {
     if (sport === "nba" || sport === "nhl") return leagueTag(...LEAGUES[sport.toUpperCase()]);
     if (sport === "tennis") return leagueTag(tourLabel(tournament, fallback || "Tenis"), COUNTRY[String(tournament?.country || "").trim().toLowerCase()]);
-    const known = LEAGUES[String(league || "").trim()]; return known ? leagueTag(...known) : leagueTag(league || (sport === "cs2" ? "CS2" : "Piłka nożna"));
+    const known = LEAGUES[String(league || "").trim()]; return known ? leagueTag(...known) : leagueTag(srv(league) || (sport === "cs2" ? "CS2" : "Piłka nożna"));
   }
   const tipLeague = (t) => leagueOf(t.raw.sport || "tennis", t.raw.tournament_name, t.raw.tournament, t.tour);
   function title(t) {
-    if (t.sport && t.sport !== "tennis") return t.selection_label || t.publication_snapshot?.selection_label || "Typ";
+    if (t.sport && t.sport !== "tennis") return srv(t.selection_label || t.publication_snapshot?.selection_label) || "Typ";
     const m = String(t.market_key || t.market || "").toUpperCase(), sel = String(t.selection_key || "").toLowerCase();
     const line = fmtLine(t.line_value);
     if (/WINNER/.test(m) || m === "") {
@@ -160,7 +170,7 @@
     }
     if (/TOTAL_GAMES/.test(m) && line) return (sel === "over" ? "Powyżej " : "Poniżej ") + line + " gema";
     if (/TOTAL_SETS/.test(m) && line) return (sel === "over" ? "Powyżej " : "Poniżej ") + line + " seta";
-    return t.selection_label || t.publication_snapshot?.selection_label || t.selection_key || "Typ";
+    return srv(t.selection_label || t.publication_snapshot?.selection_label || t.selection_key) || "Typ";
   }
   // 23.12.2026: typ znika z listy i z „Popularnych”, gdy mecz się zaczyna (historia rozliczeń zostaje w Społeczności).
   const notStarted = (t) => { const ms = Date.parse(t.start); return !Number.isFinite(ms) || ms > Date.now(); };
@@ -188,7 +198,7 @@
     if (state.loading) return; state.loading = true;
     status(""); render();
     try {
-      const d = await request("/tips?limit=100");
+      const d = await request(langQuery("/tips?limit=100"));
       state.tips = (d.tips || []).map(normalize);
       status(state.tips.length ? "" : "");
     } catch (e) { state.tips = []; status(e.message, true); }
@@ -490,7 +500,7 @@
     return d.tables.map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
       if (!rows.length) return '<div class="placeholder">Nie ma takiej pozycji w tym rankingu.</div>';
-      return (t.title ? '<h3 class="tb-sub">' + esc(t.title) + '</h3>' : "") + '<table class="tb tb-' + d.kind + '"><thead><tr><th scope="col"><abbr title="Miejsce">#</abbr></th><th scope="col">' + who + '</th>'
+      return (t.title ? '<h3 class="tb-sub">' + esc(srv(t.title)) + '</h3>' : "") + '<table class="tb tb-' + d.kind + '"><thead><tr><th scope="col"><abbr title="Miejsce">#</abbr></th><th scope="col">' + who + '</th>'
         + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
         + rows.map((r) => '<tr><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : d.kind === "cs2" ? tbCountry(r.cc) : tbBadge(r.k)) + '<span class="nick">' + esc(r.name || r.team) + (r.roster ? '<small>' + esc(r.roster) + '</small>' : "") + '</span>'
           + (r.adj ? '<span class="tb-adj" title="Punkty odjęte lub dodane decyzją ligi">' + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>').join("")
@@ -647,7 +657,7 @@
   const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " min temu" : m < 1440 ? Math.round(m / 60) + " h temu" : new Date(t).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }); };
   function newsCover(n, big) {
     if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
-    return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + (NEWS_TONE[n.type] || NEWS_TONE.other) + '"><span class="news-type">' + esc(n.type_label || "Informacja") + '</span><svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
+    return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + (NEWS_TONE[n.type] || NEWS_TONE.other) + '"><span class="news-type">' + esc(srv(n.type_label) || "Informacja") + '</span><svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
   }
   function newsCard(n, big) {
     // Wpis prowadzi do /news/<slug>; dawne streszczenie (bez własnej strony) do źródła. Źródło wpisu jest na jego stronie.
@@ -739,7 +749,7 @@
     host.innerHTML = rows.map(({ e, d, b }) => { const p = String(b.provider || "").toLowerCase(), n = Number(d.bookmaker_count) || 1;
       const id = dropId(e, d), on = dp.open.has(id);
       return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")) + '</span><span class="vb-type own">' + n + " bukmacherów" + TURN + "</span></div>"
-        + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || d.market?.name || "") + "</small></h2>"
+        + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "") + "</small></h2>"
         + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc(fmt(e.event_start)) + "</span></div>"
         + '<div class="card-foot"><div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(b.current_odds) + "</span></div>"
         + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>" + dropBack(e, d, on) + "</div></div>"; }).join("") + locked;
@@ -788,7 +798,7 @@
   /** Rewers: wszyscy bukmacherzy na ten zakład. Linię dopisujemy tylko tam, gdzie się różnią. */
   function lateBack(i, on) {
     const lines = new Set(i.books.map((b) => b.line)).size > 1;
-    return '<div class="card vb-card flip-b" aria-hidden="' + !on + '"><div class="flip-h"><b>' + esc(i.label) + '</b><span>' + esc(i.home + " vs. " + i.away) + '</span></div><ul class="flip-l' + (lines ? " lines" : "") + '">'
+    return '<div class="card vb-card flip-b" aria-hidden="' + !on + '"><div class="flip-h"><b>' + esc(srv(i.label)) + '</b><span>' + esc(i.home + " vs. " + i.away) + '</span></div><ul class="flip-l' + (lines ? " lines" : "") + '">'
       + i.books.map((b) => { const p = String(b.provider).toLowerCase(), moved = b.open_line !== b.line, pct = !moved && b.open > 1 ? (b.odds - b.open) / b.open * 100 : null, same = pct != null && Math.abs(pct) < 0.05;
         return '<li' + (b.provider === i.provider && b.line === i.line ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img class="logo" width="22" height="22" src="' + LOGO(p) + '" alt="">' : "<i></i>") + '<span class="nm">' + esc(BOOK[p] || p) + '</span>'
           + (lines ? '<span class="was">' + (moved ? "linia " + signedLine(i, b.open_line) + " → " : "linia ") + signedLine(i, b.line) + '</span><b>' + odd(b.odds) + '</b>'
@@ -799,7 +809,7 @@
     $("#value-view .vb-filters").hidden = guest;
     const sport = guest ? "" : $("#lb-sport").value, kind = guest ? "" : $("#lb-kind").value;
     const fill = (id, first, list) => { const el = $(id), cur = el.value; el.innerHTML = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(n) + "</option>").join(""); return el.value; };
-    const market = fill("#lb-market", "Wszystkie", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, n]));
+    const market = fill("#lb-market", "Wszystkie", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, srv(n)]));
     const book = fill("#lb-book", "Wszyscy", [...new Set(all.map((i) => i.provider))].sort().map((b) => [b, BOOK[b] || b]));
     const rows = all.filter((i) => (!sport || i.sport === sport) && (!kind || i.kind === kind) && (!market || i.market_name === market) && (!book || i.provider === book));
     if (!guest && $("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
@@ -808,7 +818,7 @@
       const on = vb.open.has(i.id), line = i.kind === "line";
       return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(i.id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + leagueOf(i.sport, i.competition, i.tournament, i.competition) + '</span>'
         + '<span class="vb-type stale">' + (line ? "Spóźniona linia" : "Spóźniony kurs") + TURN + '</span></div>'
-        + '<h2 class="title">' + esc(i.label) + '<small class="vb-mk">' + esc(i.market_name) + '</small></h2>'
+        + '<h2 class="title">' + esc(srv(i.label)) + '<small class="vb-mk">' + esc(srv(i.market_name)) + '</small></h2>'
         + '<div class="match"><span class="match-players">' + esc(i.home + " vs. " + i.away) + '</span><span class="match-date">' + esc(fmt(i.event_start)) + '</span></div>'
         + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(i.provider) + '" alt="' + esc(BOOK[i.provider] || i.provider) + '"><span class="odds">' + odd(i.odds) + '</span></div>'
         + '<div class="vb-foot"><span class="vb-evbig">' + (line ? "linia " + signedLine(i, i.line) : "+" + num1(Number(i.gap_pct).toFixed(1)) + "%") + '</span><span class="vb-fair">' + (line ? "reszta " + signedLine(i, i.rest_line) + " · kurs " + odd(i.rest_odds) : "reszta " + odd(i.rest_odds)) + '</span></div></div></article>' + lateBack(i, on) + "</div></div>";
@@ -828,7 +838,7 @@
     drawNews();
     if (Date.now() - home.loadedAt < 60000) return;
     home.loadedAt = Date.now();
-    request("/news?limit=60").then((d) => { home.news = d.items || []; }).catch(() => { home.news ??= []; }).finally(drawNews);
+    request(langQuery("/news?limit=60")).then((d) => { home.news = d.items || []; }).catch(() => { home.news ??= []; }).finally(drawNews);
   }
 
   // ---------- biblioteka strategii bukmacherskich ----------
@@ -971,7 +981,7 @@
     saveShowVotes: (on) => savePreferences({ show_votes: on }),
     reload: async () => {
       dp.at = 0; vb.at = 0; if (!state.session) return;
-      try { state.tips = ((await request("/tips?limit=100")).tips || []).map(normalize); } catch { return; }
+      try { state.tips = ((await request(langQuery("/tips?limit=100"))).tips || []).map(normalize); } catch { return; }
       if (location.hash === "#typy") render();
       window.dispatchEvent(new Event("owltips:tips"));
     },
@@ -1201,7 +1211,7 @@
     if ($("#up-tz-now")) $("#up-tz-now").textContent = "Godziny meczów i daty. Teraz jest tam " + new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), hour: "2-digit", minute: "2-digit" }).format(new Date()) + ".";
     if ($("#up-odds-now")) $("#up-odds-now").textContent = "Przykład: " + [1.5, 1.91, 2.75].map(odd).join(", ") + ". Zapis nie zmienia wartości kursu.";
   }
-  $("#up-lang")?.addEventListener("change", (e) => { preferences.language = e.target.value === "pl" ? "pl" : "pl"; savePreferences(); });
+  $("#up-lang")?.addEventListener("change", (e) => setLang(e.target.value));
   $("#up-odds")?.addEventListener("change", (e) => {
     preferences.oddsFormat = ["dec", "frac", "american"].includes(e.target.value) ? e.target.value : "dec";
     savePreferences({ odds_format: preferences.oddsFormat }); renderSettingsPreferences(); render(); route();
@@ -1214,6 +1224,8 @@
   // Ustawienia z konta nadpisują lokalne po zalogowaniu (na każdym urządzeniu te same).
   function applyAccountSettings(st) {
     if (!st) return;
+    // Język wybrany na innym urządzeniu; „pl-PL” to wartość domyślna konta, a nie wybór.
+    if (!langCookie() && LANGS.some((l) => l[0] === st.locale && l[4])) { if (st.locale !== PAGE_LANG) return setLang(st.locale, false); }
     // Pierwsze logowanie po zmianie: konto nie ma jeszcze zapisanego motywu — przenosimy lokalne preferencje na konto.
     if (st.theme == null) {
       const theme = root.dataset.theme === "dark" ? "dark" : "light";

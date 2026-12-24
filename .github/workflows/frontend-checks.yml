@@ -6,10 +6,10 @@ name: PREDYKTOR frontend checks
 
 on:
   pull_request:
-    paths: ["index.html", "login/**", "functions/**", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
+    paths: ["index.html", "login/**", "zrodla/**", "en/**", "i18n/**", "tools/**", "functions/**", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
   push:
     branches: [main]
-    paths: ["index.html", "login/**", "functions/**", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
+    paths: ["index.html", "login/**", "zrodla/**", "en/**", "i18n/**", "tools/**", "functions/**", "home/**", "_redirects", "src/**", "assets/**", "tests/**", "*.js", "*.css", "staging/**", ".github/workflows/frontend-checks.yml"]
   workflow_dispatch:
 
 permissions:
@@ -64,6 +64,6 @@ jobs:
           assert "favorites" not in dashboard_index.lower()
           for token in ('src/platform-v3.css', 'src/platform-v3.js', 'src/auth.js', 'id="auth-dialog"', 'id="grid"', 'id="admin-view"', 'id="admin-subnav"'):
               assert token in platform_v3, f"Missing platform v3 wiring: {token}"
-          assert 'request("/tips?limit=100' in Path("src/platform-v3.js").read_text()
+          assert 'langQuery("/tips?limit=100' in Path("src/platform-v3.js").read_text()
           print("Published tips dashboard wiring verified.")
           PY
