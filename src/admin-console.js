@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261223-30";
+ const VERSION="20261224-01";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
@@ -36,6 +36,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    await loadScript(BASE+"admin-tips.js?v="+VERSION);
    await loadScript(BASE+"src/admin-news.js?v="+VERSION);
    await loadScript(BASE+"src/admin-posts.js?v="+VERSION);
+   await loadScript(BASE+"src/admin-social.js?v="+VERSION);
    await loadScript(BASE+"src/admin-referrals.js?v="+VERSION);
    await loadScript(BASE+"src/admin-value-tracking.js?v="+VERSION);
    await loadScript(BASE+"src/admin-football.js?v="+VERSION);
@@ -57,7 +58,9 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   {id:"matches",label:"Mecze",views:[["fixtures","Nierozpoznane","fixture-review-count"],["events","Duplikaty"]]},
   {id:"results",label:"Wyniki",views:[["results","Wyniki","result-review-count"]]},
   {id:"archive",label:"Archiwum",views:[["csv","Archiwum","archive-review-count"]]},
-  {id:"news",label:"Prasa",views:[["news","Kolejka","news-review-count"],["news-posts","Wpisy"]]},{id:"referrals",label:"Polecenia",views:[["referrals","Polecenia"]]},
+  {id:"news",label:"Prasa",views:[["news","Kolejka","news-review-count"],["news-posts","Wpisy"]]},
+  {id:"social",label:"Social media",views:[["social","Posty na X","social-count"]]},
+  {id:"referrals",label:"Polecenia",views:[["referrals","Polecenia"]]},
   {id:"system",label:"System",views:[["system","Stan systemu"]]},
  ];
  const DEFAULT_VIEW="pick-proposals";

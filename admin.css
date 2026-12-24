@@ -186,3 +186,14 @@
 .sys-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:640px){.sys-nodes,.sys-nodes.books{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.sys-node{transition:none}}
+
+/* Social media: posty na X */
+.social-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px;align-items:start}
+.social-list .empty-state{grid-column:1/-1}
+.social-text{width:100%;min-height:120px;resize:vertical;field-sizing:content;background:#0b1524;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font:14px/1.5 Inter,system-ui,sans-serif}
+.social-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.social-tools{display:flex;gap:8px;flex-wrap:wrap}
+.social-count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.social-count[data-over=true]{color:var(--red);font-weight:700}
+.social-card .review-actions{flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}.social-card a.button{text-decoration:none}
+.social-card.is-opened .social-done{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#view-social .news-admin-actions{flex:none}#view-social .select{width:auto}
+@media(max-width:700px){#view-social .section-intro>div{flex:none}#view-social .section-intro{gap:12px}}
