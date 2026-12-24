@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261224-02"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261224-03"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <div class="topbar">
@@ -148,79 +148,10 @@
    </aside></div>
   </section>
  <section id="settings" class="settings-page" hidden aria-labelledby="settings-title">
- <div class="settings-card">
-  <header class="settings-page-head"><h1 id="settings-title">Ustawienia</h1></header>
-  <div class="settings-tabs" role="tablist" aria-label="Zakładki ustawień">
-   <button type="button" role="tab" id="settings-tab-profile" data-settings-tab="profile" aria-controls="settings-panel-profile" aria-selected="true">Profil</button>
-   <button type="button" role="tab" id="settings-tab-config" data-settings-tab="config" aria-controls="settings-panel-config" aria-selected="false">Konfiguracja</button>
-   <button type="button" role="tab" id="settings-tab-notifications" data-settings-tab="notifications" aria-controls="settings-panel-notifications" aria-selected="false">Powiadomienia</button>
-   <button type="button" role="tab" id="settings-tab-referrals" data-settings-tab="referrals" aria-controls="settings-panel-referrals" aria-selected="false">Polecenia</button>
-  </div>
-  <section class="settings-panel" id="settings-panel-profile" role="tabpanel" aria-labelledby="settings-tab-profile">
-   <div class="settings-section-head"><h3>Profil</h3><p>Informacje o Twoim koncie Owltips.</p></div>
-   <div class="set">
-    <div class="profile-photo-row"><span class="avatar avatar-large" id="set-avatar"><span id="set-avatar-initial">W</span><img id="set-avatar-img" alt="" hidden></span><div><h4>Zdjęcie profilowe</h4><p>JPG lub PNG. Dodawanie zdjęć zostanie włączone po konfiguracji bezpiecznego magazynu plików.</p></div></div>
-    <button type="button" disabled title="Przechowywanie zdjęć nie jest jeszcze skonfigurowane">Wkrótce</button>
-   </div>
-   <div class="set">
-    <div><h4>Pseudonim</h4><p id="set-nick">—</p></div>
-   </div>
-   <div class="set">
-    <div><h4>Adres e-mail</h4><p id="set-email">—</p></div>
-   </div>
-   <div class="set">
-    <div><h4>Hasło</h4><p>Wyślemy na adres przypisany do konta bezpieczny link do ustawienia nowego hasła.</p><p id="set-password-status" class="settings-feedback" role="status"></p></div>
-    <button type="button" id="set-password-btn">Zmień hasło</button>
-   </div>
-   <div class="set">
-    <div><h4>Plan</h4><p id="set-plan">Twój plan: Free.</p></div><button type="button" id="set-plan-vip">Zobacz VIP</button>
-   </div>
-     <div class="set set-danger" id="set-delete">
-    <div class="del-body"><h4>Usuń konto</h4><p id="del-desc">Na zawsze usuwa profil, ustawienia, ulubione, dziennik kuponów, głosy, polecenia, połączenie z Telegramem i Twoje wiadomości na czacie, a na końcu konto logowania. Tego nie da się cofnąć.</p>
-     <form id="del-form" class="del-form" hidden novalidate>
-      <label for="del-confirm">Aby potwierdzić, wpisz swój pseudonim: <b id="del-nick">—</b></label>
-      <input id="del-confirm" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120">
-      <div class="del-actions"><button type="button" id="del-cancel">Anuluj</button><button type="submit" class="danger" id="del-submit" disabled>Usuń konto na zawsze</button></div>
-      <p id="del-msg" class="settings-feedback" role="status"></p>
-     </form>
-    </div>
-    <button type="button" class="danger-ghost" id="del-open">Usuń konto</button>
-   </div>
-  </section>
-  <section class="settings-panel" id="settings-panel-config" role="tabpanel" aria-labelledby="settings-tab-config" hidden>
-   <div class="settings-section-head"><h3>Konfiguracja</h3><p>Dostosuj sposób prezentowania danych. Motyw jasny/ciemny przełączysz na dole lewego menu.</p></div>
-   <label class="settings-pref-row"><span><b>Język</b><small>Język interfejsu.</small></span><select id="up-lang"><option value="pl" selected>Polski</option><option value="en" disabled>English — wkrótce</option></select></label>
-   <label class="settings-pref-row"><span><b>Format kursów</b><small id="up-odds-now">Sposób wyświetlania kursów bukmacherskich.</small></span><select id="up-odds"><option value="dec">Dziesiętny (1.91)</option><option value="frac">Ułamkowy (10/11)</option><option value="american">Amerykański (−110)</option></select></label>
-   <label class="settings-pref-row"><span><b>Strefa czasowa</b><small id="up-tz-now">Godziny rozpoczęcia meczów i daty.</small></span><select id="up-tz"><option value="Europe/Warsaw">Warszawa</option></select></label>
-   <p class="settings-local-note">Preferencje zapisują się na Twoim koncie — są takie same na każdym urządzeniu po zalogowaniu.</p>
-  </section>
-  <section class="settings-panel" id="settings-panel-referrals" role="tabpanel" aria-labelledby="settings-tab-referrals" hidden>
-   <div class="set ref-intro"><div><h4>Polecaj Owltips</h4><p>Twój kod polecający to Twój pseudonim. Gdy osoba, która zarejestruje się z Twoim kodem, kupi VIP (co najmniej na miesiąc), dostajesz <b>miesiąc VIP za darmo</b> — za każde takie polecenie. Nagrody zaczną działać razem z płatnym planem VIP.</p></div></div>
-   <div class="set ref-link-row"><label>Twój link<input id="ref-link" type="text" readonly></label><button type="button" id="ref-copy">Kopiuj</button></div>
-   <div class="ref-stats"><div><b id="ref-registered">0</b><span>zarejestrowanych</span></div><div><b id="ref-rewarded">0</b><span>miesięcy VIP zdobytych</span></div></div>
-   <ul class="ref-list" id="ref-list"></ul>
-   <p class="ref-by" id="ref-by" hidden></p>
-  </section>
-  <section class="settings-panel" id="settings-panel-notifications" role="tabpanel" aria-labelledby="settings-tab-notifications" hidden>
-   <section class="alerts-view" aria-labelledby="ntf-title">
-    <h2 id="ntf-title" class="ntf-h">Na stronie</h2>
-    <p class="alerts-intro">Małe okienko w prawym dolnym rogu, gdy masz otwarte Owltips. Ustawienia dotyczą tej przeglądarki.</p>
-    <form id="ntf-form" class="alerts-card">
-     <fieldset><legend>Pokazuj powiadomienia</legend>
-      <label class="alerts-check"><input type="checkbox" name="ntf_on"> Włączone</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_tips"> Nowy typ</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_start"> Mecz z sekcji Typy zaczyna się za pół godziny</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_odds"> Kurs typu, na który oddałeś sowę, zmienił się o co najmniej 5%</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_drops"> Spadek kursu (Dropping odds)</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_votes"> Ktoś dał sowę</label>
-     </fieldset>
-     <fieldset><legend>Prywatność</legend>
-      <label class="alerts-check"><input type="checkbox" name="ntf_show" checked> Pokazuj innym mój pseudonim, gdy daję sowę</label>
-     </fieldset>
-     <div class="alerts-actions"><button type="button" id="ntf-test">Pokaż przykład</button></div>
-    </form>
-    <h2 class="ntf-h">Telegram</h2>
-   </section>
+  <h1 class="sr-only" id="settings-title">Ustawienia</h1>
+  <div class="c-grid">
+   <div class="st-main">
+    <article class="panel" id="settings-notifications" aria-labelledby="st-tg"><h2 id="st-tg">Powiadomienia na Telegramie</h2>
    <section id="alerts-view" class="alerts-view" aria-live="polite">
     <p class="alerts-intro">Sygnały z Owltips prosto do Telegrama, przez bota <b>@owltipsbot</b>. Wybierz, co chcesz dostawać.</p>
     <div id="alerts-status" class="alerts-card" role="status"><p>Otwórz zakładkę Powiadomienia, aby wczytać ustawienia.</p></div>
@@ -249,9 +180,59 @@
      <p class="alerts-note">Alerty wysyłamy po każdej aktualizacji kursów (co ok. 2 godziny). Plan Free: do 3 alertów każdego rodzaju na dobę. 18+ · Graj odpowiedzialnie.</p>
     </form>
    </section>
-  </section>
- </div>
-</section>
+    </article>
+    <article class="panel" aria-labelledby="ntf-title"><h2 id="ntf-title">Powiadomienia na stronie</h2>
+    <p class="alerts-intro">Małe okienko w prawym dolnym rogu, gdy masz otwarte Owltips. Ustawienia dotyczą tej przeglądarki.</p>
+    <form id="ntf-form" >
+     <fieldset><legend>Pokazuj powiadomienia</legend>
+      <label class="alerts-check"><input type="checkbox" name="ntf_on"> Włączone</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_tips"> Nowy typ</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_start"> Mecz z sekcji Typy zaczyna się za pół godziny</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_odds"> Kurs typu, na który oddałeś sowę, zmienił się o co najmniej 5%</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_drops"> Spadek kursu (Dropping odds)</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_votes"> Ktoś dał sowę</label>
+     </fieldset>
+     <fieldset><legend>Prywatność</legend>
+      <label class="alerts-check"><input type="checkbox" name="ntf_show" checked> Pokazuj innym mój pseudonim, gdy daję sowę</label>
+     </fieldset>
+     <div class="alerts-actions"><button type="button" id="ntf-test">Pokaż przykład</button></div>
+    </form>
+    </article>
+   </div>
+   <aside class="c-side" aria-label="Konto">
+    <article class="panel st-acc" aria-labelledby="st-account"><h2 id="st-account">Konto</h2>
+     <div class="st-me"><span class="avatar avatar-large" id="set-avatar"><span id="set-avatar-initial">W</span><img id="set-avatar-img" alt="" hidden></span><div><b id="set-nick">—</b><span id="set-email">—</span></div></div>
+     <div class="set"><div><h4>Hasło</h4><p>Wyślemy link na Twój e-mail.</p><p id="set-password-status" class="settings-feedback" role="status"></p></div><button type="button" id="set-password-btn">Zmień hasło</button></div>
+     <div class="set"><div><h4>Plan</h4><p id="set-plan">Twój plan: Free.</p></div><button type="button" id="set-plan-vip">Zobacz VIP</button></div>
+    </article>
+    <article class="panel st-acc" id="settings-referrals" aria-labelledby="st-ref"><h2 id="st-ref">Kod polecający</h2>
+     <p class="st-text">Twój kod to Twój pseudonim. Za każdą poleconą osobę, która kupi VIP, dostajesz miesiąc VIP za darmo. Nagrody ruszą razem z płatnym planem VIP.</p>
+     <div class="ref-link-row"><label>Twój link<input id="ref-link" type="text" readonly></label><button type="button" id="ref-copy">Kopiuj</button></div>
+     <div class="ref-stats"><div><b id="ref-registered">0</b><span>zarejestrowanych</span></div><div><b id="ref-rewarded">0</b><span>miesięcy VIP</span></div></div>
+     <ul class="ref-list" id="ref-list"></ul>
+     <p class="ref-by" id="ref-by" hidden></p>
+    </article>
+    <article class="panel st-acc" id="settings-config" aria-labelledby="st-conf"><h2 id="st-conf">Język i format</h2>
+   <label class="settings-pref-row"><span><b>Język</b><small>Język interfejsu.</small></span><select id="up-lang"><option value="pl" selected>Polski</option><option value="en" disabled>English — wkrótce</option></select></label>
+   <label class="settings-pref-row"><span><b>Format kursów</b><small id="up-odds-now">Sposób wyświetlania kursów bukmacherskich.</small></span><select id="up-odds"><option value="dec">Dziesiętny (1.91)</option><option value="frac">Ułamkowy (10/11)</option><option value="american">Amerykański (−110)</option></select></label>
+   <label class="settings-pref-row"><span><b>Strefa czasowa</b><small id="up-tz-now">Godziny rozpoczęcia meczów i daty.</small></span><select id="up-tz"><option value="Europe/Warsaw">Warszawa</option></select></label>
+    </article>
+    <article class="panel st-acc">
+     <div class="set set-danger" id="set-delete">
+    <div class="del-body"><h4>Usuń konto</h4><p id="del-desc">Na zawsze usuwa profil, ustawienia, ulubione, dziennik kuponów, głosy, polecenia, połączenie z Telegramem i Twoje wiadomości na czacie, a na końcu konto logowania. Tego nie da się cofnąć.</p>
+     <form id="del-form" class="del-form" hidden novalidate>
+      <label for="del-confirm">Aby potwierdzić, wpisz swój pseudonim: <b id="del-nick">—</b></label>
+      <input id="del-confirm" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120">
+      <div class="del-actions"><button type="button" id="del-cancel">Anuluj</button><button type="submit" class="danger" id="del-submit" disabled>Usuń konto na zawsze</button></div>
+      <p id="del-msg" class="settings-feedback" role="status"></p>
+     </form>
+    </div>
+    <button type="button" class="danger-ghost" id="del-open">Usuń konto</button>
+   </div>
+    </article>
+   </aside>
+  </div>
+ </section>
 </main>
 </div>
 
@@ -261,7 +242,6 @@
     <div class="msgs" id="chat-msgs" aria-live="polite"><div class="placeholder">Łączenie z czatem…</div></div>
     <p class="chat-status" id="chat-status" role="status"></p>
     <form class="chat-form" id="chat-form" autocomplete="off"><div class="chat-field"><input id="chat-input" type="text" maxlength="100" placeholder="Napisz wiadomość…" aria-label="Wiadomość (maks. 100 znaków)"><div class="emoji-wrap"><button type="button" class="emoji-btn" id="emoji-btn" aria-label="Emotikony" aria-haspopup="true" aria-expanded="false" title="Emotikony"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg></button><div class="emoji-pop" id="emoji-pop" hidden role="dialog" aria-label="Wybierz emotikonę"></div></div></div><button type="submit">Wyślij</button></form>
-    <a class="chat-login" href="/login/">Zaloguj się, aby pisać</a>
     <div class="chat-note"><span id="chat-count">0/100</span><button type="button" class="link-btn" id="chat-rules-btn">Regulamin czatu</button></div>
 </aside>
 <!-- Elementy wymagane przez src/auth.js i src/admin-console.js -->
@@ -309,7 +289,7 @@
 <script src="/src/strategies-library.js?v=20261223-10"></script>
  <script src="/src/promotions-library.js?v=20261221-02"></script>
  <script src="/src/owl-eyes.js?v=20261223-02"></script>
- <script src="/src/platform-v3.js?v=20261224-03"></script>
-<script src="/src/notify.js?v=20261224-01"></script>
-<script src="/src/admin-console.js?v=20261224-01"></script>
+ <script src="/src/platform-v3.js?v=20261224-04"></script>
+<script src="/src/notify.js?v=20261224-02"></script>
+<script src="/src/admin-console.js?v=20261224-02"></script>
 </body></html>

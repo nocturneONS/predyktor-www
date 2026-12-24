@@ -363,8 +363,8 @@
   }
   // ---------- głosowanie ----------
   // 24.12.2026: logowanie i rejestracja na osobnej stronie /login/; po zalogowaniu powrót w to samo miejsce.
-  function openLogin(mode) {
-    try { sessionStorage.setItem("owltips-after-login", location.pathname + location.hash); } catch {}
+  function openLogin(mode, back = location.pathname + location.hash) {
+    try { sessionStorage.setItem("owltips-after-login", back); } catch {}
     const url = "/login/" + (mode === "signup" ? "?mode=signup" : ""); window.OwlTransition ? window.OwlTransition.open(url) : location.assign(url);
   }
   document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(); });
@@ -700,10 +700,6 @@
   }
   async function loadValue(force = false) {
     const host = $("#vb-list"); if (!host) return;
-    if (!state.session) {
-      host.innerHTML = '<div class="placeholder"><b>Value Bets dostępne po zalogowaniu.</b><br>Załóż darmowe konto albo zaloguj się — Free i VIP widzą całą listę.<div class="empty-actions"><button type="button" class="pill" data-auth="login">Zaloguj się</button><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż konto</button></div></div>';
-      return;
-    }
     if (!force && vb.data && Date.now() - vb.at < 120000) { drawValue(); return; }
     if (vb.loading) return; vb.loading = true;
     if (!vb.data) host.innerHTML = loadingBox(SKEL.cards(4), "Ładowanie Value Bets…");
@@ -997,7 +993,10 @@
     const viewEl = $(VIEW_EL[name] || ""); 
     if (prev && viewEl) { if (!viewEl.hasAttribute("tabindex")) viewEl.setAttribute("tabindex", "-1"); viewEl.focus({ preventScroll: true }); }
   }
+  // Gość: Typy, Społeczność i czat wymagają konta. To tylko wygoda; danych bez sesji odmawia serwer (GUEST_READ_ROUTES w User API i czat).
+  const MEMBERS = /^#(typy|typ-|community)/;
   function route() {
+    if (MEMBERS.test(location.hash) && !state.session) { if (state.profileLoaded) { const back = location.pathname + location.hash; history.replaceState(null, "", location.pathname); openLogin(null, back); } return; }
     // Wpis /news/<slug> (22.12.2026): treść wyrenderowana na serwerze; bez hasha zostajemy na wpisie.
     if (window.__OWLTIPS_POST__ && !location.hash) { showView("post"); return; }
     const promotionMatch = location.hash.match(/^#promocja-([a-z0-9-]+)$/i);
@@ -1031,7 +1030,7 @@
         else if (location.hash === "#value") { showView("value"); loadValue(); }
         else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
         else if (location.hash === "#vip") { renderVip(); showView("vip"); }
-        else if (/^#ustawienia(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const tab = location.hash.split("-")[1] || "profile"; showView("settings"); setSettingsTab(tab); }
+        else if (/^#ustawienia(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
         else { showView("home"); renderHome(); }
       }
     }
@@ -1080,49 +1079,23 @@
   // ---------- menu profilu i trzy zakładki ustawień ----------
   const upMenu = $("#up-menu"), upToggle = $("#up-toggle"), modal = $("#settings");
   const setMenu = (open) => { if (!upMenu) return; upMenu.hidden = !open; upToggle?.setAttribute("aria-expanded", String(open)); };
-  let activeSettingsTab = "profile";
-  function setSettingsTab(name, focus = false) {
-    const allowed = ["profile", "config", "notifications", "referrals"];
-    if (!allowed.includes(name)) name = "profile";
-    const previous = activeSettingsTab;
-    activeSettingsTab = name;
-    document.querySelectorAll("[data-settings-tab]").forEach((tab) => {
-      const selected = tab.dataset.settingsTab === name;
-      tab.setAttribute("aria-selected", String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-      if (selected && focus) tab.focus();
-    });
-    document.querySelectorAll(".settings-panel").forEach((panel) => { panel.hidden = panel.id !== "settings-panel-" + name; });
-    if (/^#ustawienia/.test(location.hash)) { const h = "#ustawienia" + (name !== "profile" ? "-" + name : ""); if (location.hash !== h) history.replaceState(null, "", h); }
-    if (previous === "notifications" && name !== "notifications") window.dispatchEvent(new Event("owltips:alerts-close"));
-    if (name === "notifications" && (previous !== name || $("#settings")?.dataset.shown !== "1")) window.dispatchEvent(new Event("owltips:alerts-open"));
-    if (name === "referrals" && previous !== name) loadReferrals();
-    const sv = $("#settings"); if (sv) sv.dataset.shown = "1";
+  // 24.12.2026: jedna strona bez zakładek: 2/3 powiadomienia, 1/3 konto. Dawne adresy (#ustawienia-notifications itd.) przewijają do swojej części.
+  function showSettings(part) {
+    const sv = $("#settings"); if (sv && sv.dataset.shown !== "1") { sv.dataset.shown = "1"; window.dispatchEvent(new Event("owltips:alerts-open")); loadReferrals(); }
+    const target = part && $("#settings-" + part); if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }));
   }
-  // 22.12.2026: Ustawienia to zwykły widok strony (#ustawienia, #ustawienia-<zakładka>), nie okno.
-  function openSettings(tab = "profile") {
+  function openSettings(part) {
     setMenu(false); closeMenu();
-    const h = "ustawienia" + (tab && tab !== "profile" ? "-" + tab : "");
+    const h = "ustawienia" + (part ? "-" + part : "");
     if (location.hash === "#" + h) route(); else location.hash = h;
   }
   // Zostaje dla zgodności wywołań: opuszczenie widoku obsługuje showView.
   function closeSettings() {}
-  function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; activeSettingsTab = null; }
+  function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; }
   // 22.12.2026: pole z nickiem nie rozwija już menu (Panel admina, Ustawienia, Wyloguj są w lewym menu).
   document.addEventListener("click", (e) => { if (upMenu && !upMenu.hidden && !e.target.closest("#userpanel")) setMenu(false); });
-  $("#up-settings")?.addEventListener("click", () => openSettings("profile"));
+  $("#up-settings")?.addEventListener("click", () => openSettings());
 
-  document.querySelectorAll("[data-settings-tab]").forEach((tab) => {
-    tab.addEventListener("click", () => setSettingsTab(tab.dataset.settingsTab));
-    tab.addEventListener("keydown", (e) => {
-      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-      e.preventDefault();
-      const tabs = [...document.querySelectorAll("[data-settings-tab]")];
-      const index = tabs.indexOf(tab);
-      const next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (index + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
-      setSettingsTab(tabs[next].dataset.settingsTab, true);
-    });
-  });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSettings(); setMenu(false); closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
   $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); location.hash = "admin"; });
   // Wyloguj → strona główna w widoku gościa.
@@ -1242,7 +1215,7 @@
     } catch {}
   }
   document.addEventListener("click", (e) => {
-    // (Polecenia wczytuje setSettingsTab)
+    // (Polecenia wczytuje showSettings)
     if (e.target.closest("#ref-copy")) {
       const v = $("#ref-link").value; if (!/^https:/.test(v)) return;
       navigator.clipboard?.writeText(v).then(() => { const b = $("#ref-copy"); b.textContent = "Skopiowano"; setTimeout(() => { b.textContent = "Kopiuj"; }, 1500); }).catch(() => { $("#ref-link").select(); });
@@ -1414,27 +1387,22 @@
   // Otwarte okno zostaje przy przechodzeniu między zakładkami i po odświeżeniu (na telefonie zajmuje cały ekran, więc samo się nie otwiera).
   const chatPhone = window.matchMedia("(max-width:600px)");
   function chatOpen(on, focus = true) {
-    const win = $("#chat"), btn = $("#chat-toggle"); if (!win || chat.open === on) return;
+    const win = $("#chat"), btn = $("#chat-toggle"); if (!win || chat.open === on || (on && !state.session)) return;
     chat.open = on; win.hidden = !on; btn?.setAttribute("aria-expanded", String(on)); document.documentElement.classList.toggle("chat-open", on);
     try { localStorage.setItem("owltips-chat", on ? "1" : "0"); } catch {}
-    if (on) { chat.justLoaded = true; chatGuestUi(); chatConnect(); if (focus) (state.session && !chatPhone.matches ? $("#chat-input") : $("#chat-close"))?.focus(); }
+    if (on) { chat.justLoaded = true; chatConnect(); if (focus) (!chatPhone.matches ? $("#chat-input") : $("#chat-close"))?.focus(); }
     else { chatDisconnect(); closeNickMenu(); if (focus) (mobileNav.matches ? $("#menu-open") : btn)?.focus(); }
   }
   $("#chat-toggle")?.addEventListener("click", () => { const on = !chat.open; closeMenu(); chatOpen(on); });
   $("#chat-close")?.addEventListener("click", () => chatOpen(false));
   $("#chat")?.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#emoji-pop")?.hidden !== false) chatOpen(false); });
-  // Gość: pole wiadomości zastąpione zaproszeniem do logowania (czytanie działa).
-  function chatGuestUi() {
-    const g = !state.session, input = $("#chat-input");
-    if (input) { input.readOnly = g; input.placeholder = g ? "Zaloguj się, aby pisać" : "Napisz wiadomość…"; }
-    $("#chat")?.classList.toggle("is-guest", g);
-  }
   function chatDisconnect() {
     chat.intended = false; clearTimeout(chat.timer);
     if (chat.ws) { try { chat.ws.onclose = null; chat.ws.close(1000); } catch {} chat.ws = null; }
   }
   function chatConnect() {
-    if ((!state.session || (chat.chan === "vip" && !isVip())) && chat.chan !== "general") chat.chan = "general";
+    if (!state.session) { chatOpen(false, false); return; }
+    if (chat.chan === "vip" && !isVip()) chat.chan = "general";
     chatTabs();
     if (chat.ws && chat.ws.readyState <= 1 && chat.ws.channel === chat.chan) return;
     chatDisconnect(); chat.msgs = chat.cache[chat.chan] || []; chat.loading = !chat.msgs.length; chat.justLoaded = true; chatRender();
@@ -1445,13 +1413,13 @@
     ws.onopen = async () => {
       let token = state.session?.access_token || null;
       if (!token) { try { token = (await window.PredyktorAuth?.getSession?.())?.access_token; } catch {} }
-      // Gość czyta kanał Ogólny; do pisania potrzebne logowanie.
-      ws.send(JSON.stringify(token ? { type: "auth", token } : { type: "guest" }));
+      // Bez ważnej sesji serwer niczego nie wysyła.
+      if (token) ws.send(JSON.stringify({ type: "auth", token })); else ws.close(1000);
     };
     ws.onmessage = (ev) => {
       let d; try { d = JSON.parse(ev.data); } catch { return; }
       if (d.type === "history") { if (!ws.ready) { chat.msgs = d.messages || []; chat.cache[chat.chan] = chat.msgs; chat.loading = false; chat.justLoaded = true; chatRender(); } }
-      else if (d.type === "ready") { ws.ready = true; chat.guest = !!d.guest; chatGuestUi(); chat.retry = 0; chat.me = d.nick; chat.admin = !!d.admin; chat.mod = !!d.mod; chatTabs(); chat.msgs = d.messages || []; chat.cache[chat.chan] = chat.msgs; chat.loading = false; chat.justLoaded = true; chatBanned(d.banned_until); if (!d.banned_until) chatNote(d.need_nickname ? CHAT_ERR.need_nickname : ""); chatRender(); }
+      else if (d.type === "ready") { ws.ready = true; chat.retry = 0; chat.me = d.nick; chat.admin = !!d.admin; chat.mod = !!d.mod; chatTabs(); chat.msgs = d.messages || []; chat.cache[chat.chan] = chat.msgs; chat.loading = false; chat.justLoaded = true; chatBanned(d.banned_until); if (!d.banned_until) chatNote(d.need_nickname ? CHAT_ERR.need_nickname : ""); chatRender(); }
       else if (d.type === "banned") chatBanned(d.until);
       else if (d.type === "ban_ok") { $("#ban-dialog").hidden = true; chatNote("Zablokowano pisanie: " + d.nick + " na " + d.hours + " godz. (do " + banTime(d.until) + ")."); }
       else if (d.type === "msg") { chat.msgs.push(d.message); chat.msgs = chat.msgs.slice(-20); chat.cache[chat.chan] = chat.msgs; chatRender(); }
@@ -1514,7 +1482,7 @@
   function chatBanned(until) {
     const active = until && Date.parse(until) > Date.now();
     const input = $("#chat-input"), btn = $("#chat-form button");
-    if (input) { input.disabled = !!active; input.placeholder = active ? "Blokada pisania do " + banTime(until) : !state.session ? "Zaloguj się, aby pisać" : "Napisz wiadomość…"; }
+    if (input) { input.disabled = !!active; input.placeholder = active ? "Blokada pisania do " + banTime(until) : "Napisz wiadomość…"; }
     if (btn) btn.disabled = !!active;
     if (active) { chatNote("Masz blokadę pisania na czacie do " + banTime(until) + ".", true); clearTimeout(chat.banTimer); chat.banTimer = setTimeout(() => chatBanned(null), Math.min(2 ** 31 - 1, Date.parse(until) - Date.now() + 1000)); }
     else if (input && input.disabled === false && $("#chat-status")?.textContent.startsWith("Masz blokadę")) chatNote("");
@@ -1572,7 +1540,7 @@
     state.profileLoaded = true;
     renderUser();
     unlockScreen();
-    if (!state.session) { if (chat.ws) { chatDisconnect(); if (chat.open) chatConnect(); } chatGuestUi(); return; }
+    if (!state.session) { chat.msgs = []; chat.cache = {}; chatOpen(false, false); return; }
     nicknameCheck();
     if (/^#admin/.test(location.hash)) route();
   }
@@ -1593,7 +1561,7 @@
   (async () => {
     for (let i = 0; i < 40 && !window.PredyktorAuth; i++) await new Promise((r) => setTimeout(r, 50));
     await refreshSession();
-    try { if (localStorage.getItem("owltips-chat") === "1" && !chatPhone.matches) chatOpen(true, false); } catch {}
+    try { if (state.session && localStorage.getItem("owltips-chat") === "1" && !chatPhone.matches) chatOpen(true, false); } catch {}
     route(); // widok od razu (ze szkieletem), dane dochodzą w tle
     load();
   })();

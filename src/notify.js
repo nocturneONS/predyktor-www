@@ -99,7 +99,7 @@
   function connect() {
     clearTimeout(timer); if (!prefs.on || ws) return;
     let s; try { s = new WebSocket(FEED); } catch { return; } ws = s;
-    s.onopen = () => { tries = 0; };
+    s.onopen = async () => { tries = 0; try { const u = await window.PredyktorAuth?.getSession?.(); if (u?.access_token && s.readyState === 1) s.send(JSON.stringify({ type: "auth", token: u.access_token })); } catch {} };
     s.onmessage = (ev) => {
       let d; try { d = JSON.parse(ev.data); } catch { return; }
       if (d.type === "vote" && wants("votes") && !same(d.nick, P()?.me())) { votes.push({ nick: String(d.nick), tip_id: String(d.tip_id) }); votesTimer ??= setTimeout(flushVotes, Math.max(4000, VOTES_EVERY - (Date.now() - lastVotes))); }
