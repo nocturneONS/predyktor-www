@@ -1358,3 +1358,13 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .tb-form .d,.tb-st.d{background:#fef3c7;color:#854d0e}:root[data-theme=dark] .tb-form .d,:root[data-theme=dark] .tb-st.d{background:#3b2f0a;color:#facc15}
 .tb-k{flex:none;width:18px;height:22px}.tb-defs{position:absolute}
 .tb-credits{margin:8px 8px 2px;padding-top:8px;border-top:1px solid var(--line2);font-size:12px;color:var(--muted)}.tb-credits summary{cursor:pointer;min-height:28px;line-height:28px}.tb-nav .tb-credits li{margin:5px 0}.tb-nav .tb-credits li a{display:inline;padding:0;min-height:0;font-size:inherit;color:inherit;text-decoration:underline}.tb-nav .tb-credits li a:hover{background:none;color:var(--text)}.tb-credits p{margin:8px 0 4px}
+.vb-filters[hidden],.vb-filters label[hidden]{display:none}
+.locked{grid-column:1/-1;position:relative;border-radius:16px;overflow:hidden;min-height:230px}
+.locked-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;filter:blur(7px);opacity:.75;user-select:none;pointer-events:none}
+.locked-grid .card{display:grid;gap:14px;min-height:190px;align-content:start}.locked-grid .card-top,.locked-grid .card-foot{display:flex;justify-content:space-between}
+.gh{display:block;height:12px;border-radius:6px;background:var(--dim)}.gh.big{height:22px}
+.locked-cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:56px 16px 16px;text-align:center}
+.locked-cta p{margin:0;padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.locked-btn{min-height:48px;max-width:100%;padding:10px 22px;border:0;border-radius:12px;background:var(--brand);color:var(--brand-ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.locked-btn:hover{filter:brightness(1.05)}.locked-btn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+@media (max-width:640px){.locked-grid .card:nth-child(n+4){display:none}}

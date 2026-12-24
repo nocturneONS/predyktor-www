@@ -3,7 +3,7 @@
 // panel użytkownika, jasny motyw domyślnie z przełącznikiem na ciemny.
 // Dane: zalogowani — User API GET /tips (z market_odds), goście — publiczna historia typów.
 // Głosowanie sową — jeden przycisk (PUT/DELETE /tips/:id/vote, do startu meczu), ranking głosujących (/community/ranking),
-// Trending (> 10 sów), Users choice (≥ 5 sów od top 20). Czat: w planie.
+// Users choice (≥ 5 sów od top 20). Czat: w planie.
 {
   const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
   const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : p) + ".webp";
@@ -14,7 +14,6 @@
     { id: "all", name: "Wszystkie" }, { id: "tennis", name: "Tenis" }, { id: "football", name: "Piłka nożna" },
     { id: "basketball", name: "Koszykówka" }, { id: "hockey", name: "Hokej" }, { id: "cs2", name: "CS2" },
   ];
-  const TRENDING_MIN = 10;
   // Kody olimpijskie (tennis_players.country_code) → ISO 3166-1 alfa-2 dla flag-icons. RUS/BLR: flaga neutralna.
   const IOC = { CIV:"ci",JOR:"jo",LBN:"lb",JAM:"jm",MLT:"mt",AND:"ad",LIE:"li",BDI:"bi",KEN:"ke",NMI:"mp",USA:"us",FRA:"fr",ITA:"it",GER:"de",ESP:"es",ARG:"ar",AUS:"au",JPN:"jp",GBR:"gb",BRA:"br",CAN:"ca",CHN:"cn",CZE:"cz",POL:"pl",NED:"nl",BEL:"be",SUI:"ch",AUT:"at",SRB:"rs",CRO:"hr",SLO:"si",SVK:"sk",HUN:"hu",ROU:"ro",BUL:"bg",GRE:"gr",POR:"pt",SWE:"se",NOR:"no",DEN:"dk",FIN:"fi",UKR:"ua",KAZ:"kz",GEO:"ge",ARM:"am",TUR:"tr",ISR:"il",IND:"in",KOR:"kr",TPE:"tw",HKG:"hk",THA:"th",INA:"id",PHI:"ph",MAS:"my",SIN:"sg",VIE:"vn",CHI:"cl",COL:"co",PER:"pe",URU:"uy",PAR:"py",BOL:"bo",ECU:"ec",VEN:"ve",MEX:"mx",DOM:"do",PUR:"pr",RSA:"za",EGY:"eg",TUN:"tn",MAR:"ma",NZL:"nz",IRL:"ie",LAT:"lv",LTU:"lt",EST:"ee",BIH:"ba",MNE:"me",MKD:"mk",ALB:"al",CYP:"cy",MDA:"md",LUX:"lu",MON:"mc",UZB:"uz",QAT:"qa",KSA:"sa",UAE:"ae",JAM:"jm",BAR:"bb",ZIM:"zw",NGR:"ng" };
   const NEUTRAL = new Set(["RUS", "BLR"]);
@@ -92,7 +91,7 @@
   const WHALE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dbeafe"/><path d="M9 26c0-5 5-9 12-9 8 0 12 4 14 9l4-4v10l-4-3c-2 5-7 8-14 8-7 0-12-5-12-11z" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round"/><circle cx="17" cy="24" r="1.6" fill="#2563eb"/><path d="M21 17c0-3 1-5 3-6M24 17c1-2 3-3 5-3" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const DROP_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fee2e2"/><path d="M24 12v22M15 26l9 9 9-9" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  const state = { q: "", trending: false, disc: "all", tips: [], session: null, profile: null, loading: false, loaded: false, ranking: null, rankingFor: null };
+  const state = { q: "", vip: false, disc: "all", tips: [], session: null, profile: null, loading: false, loaded: false, ranking: null, rankingFor: null };
   const USERS_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dcfce7"/><circle cx="19" cy="19" r="5" fill="none" stroke="#16a34a" stroke-width="3"/><path d="M10 35c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><path d="M30 22l3 3 6-7" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // ---------- motyw ----------
@@ -167,7 +166,7 @@
       best: mo?.best ? { odds: mo.best.odds, provider: mo.best.provider } : (Number.isFinite(pub) && pub > 1 ? { odds: pub, provider: t.odds_source || t.odds_provider || null } : null),
       up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: t.my_vote === "up" || t.my_vote === "down" ? t.my_vote : null,
       open: typeof t.voting_open === "boolean" ? t.voting_open : Date.parse(t.scheduled_at || "") > Date.now(),
-      uc: t.users_choice || null,
+      uc: t.users_choice || null, access_tier: t.access_tier,
       result: t.result || snap.settlement?.result || null, status: t.status,
     };
   }
@@ -218,21 +217,23 @@
     const grid = $("#grid"); if (!grid) return;
     const q = norm(state.q.trim());
     const rows = state.tips.filter((t) => notStarted(t) && (state.disc === "all" || t.discipline === state.disc)
-      && (!state.trending || t.up > TRENDING_MIN)
+      && (!state.vip || t.access_tier === "premium")
       && (!q || matchesQuery(t, q)));
     const soon = DISC.find((d) => d.id === state.disc)?.soon;
     if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { grid.innerHTML = loadingBox(SKEL.cards(6), "Ładowanie typów…"); return; }
     grid.innerHTML = rows.length ? rows.map(card).join("")
       : '<div class="empty">' + (state.loading ? "Ładowanie…" : soon ? "Ta dyscyplina pojawi się wkrótce."
-        : state.trending ? "Żaden typ nie ma jeszcze więcej niż " + TRENDING_MIN + " sów."
+        : state.vip ? "Nie ma teraz typów VIP."
         : !state.session ? '<b>Typy dostępne po zalogowaniu.</b><br>Załóż darmowe konto albo zaloguj się, aby zobaczyć bieżące typy.<div class="empty-actions"><button type="button" class="pill" data-auth="login">Zaloguj się</button><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż konto</button></div>'
         : q ? "Brak typów pasujących do wyszukiwania." : "Brak opublikowanych typów. Nowe typy pojawią się tutaj.") + '</div>';
-    const h = $("#heading"); if (h) h.textContent = state.trending ? "Trending" : "Tips";
+    const h = $("#heading"); if (h) h.textContent = state.vip ? "Typy VIP" : "Typy";
   }
   $("#disciplines").innerHTML = DISC.map((d) => '<button class="pill' + (d.soon ? " soon" : "") + '" type="button" data-disc="' + d.id + '" aria-pressed="' + (d.id === "all") + '">' + (d.id === "tennis" ? TENNIS : "") + esc(d.name) + "</button>").join("");
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
   ["input", "search", "keyup", "compositionend"].forEach((ev) => $("#q")?.addEventListener(ev, (e) => { if (state.q === e.target.value) return; state.q = e.target.value; render(); }));
-  $("#trending")?.addEventListener("click", (e) => { state.trending = !state.trending; e.currentTarget.setAttribute("aria-pressed", String(state.trending)); render(); });
+  $("#tips-vip")?.addEventListener("click", (e) => { state.vip = !state.vip; e.currentTarget.setAttribute("aria-pressed", String(state.vip)); render(); });
+  // Filtr VIP widzą Premium, moderatorzy i admin (24.12.2026).
+  function vipFilter() { const b = $("#tips-vip"); if (!b) return; b.hidden = !(isVip() || !!state.profile?.chat_mod); if (b.hidden && state.vip) { state.vip = false; b.setAttribute("aria-pressed", "false"); render(); } }
   $("#disciplines")?.addEventListener("click", (e) => {
     const b = e.target.closest("[data-disc]"); if (!b) return;
     state.disc = b.dataset.disc;
@@ -398,7 +399,6 @@
       b.querySelector("span").textContent = String(t.up);
       b.setAttribute("aria-busy", String(pending.has(t.id)));
     });
-    if (state.trending) render();
   }
   // Krótki dymek przy przycisku (działa też w szczegółach typu, gdzie nie ma paska statusu).
   function owlNote(b, text) {
@@ -667,12 +667,21 @@
     return sel;
   }
   // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; zakres (Free/VIP) przycina serwer ----------
-  const dp = { data: null, at: 0, loading: false, error: null };
+  const dp = { data: null, at: 0, loading: false, error: null, who: null };
+  // Gość widzi 3 pierwsze kafelki. Resztę odcina serwer (guest-preview.ts) i podaje tylko jej liczbę, więc pod rozmyciem są puste atrapy.
+  const viewer = () => state.session ? "user" : state.profileLoaded ? "guest" : null;
+  const lockedTiles = (n) => {
+    if (viewer() !== "guest" || !(n > 0)) return "";
+    const ghost = '<div class="card vb-card"><div class="card-top"><span class="gh" style="width:42%"></span><span class="gh" style="width:24%"></span></div><span class="gh big" style="width:68%"></span><span class="gh" style="width:86%"></span><div class="card-foot"><span class="gh big" style="width:30%"></span><span class="gh big" style="width:26%"></span></div></div>';
+    return '<section class="locked" aria-label="Ukryte pozycje"><div class="locked-grid" aria-hidden="true">' + ghost.repeat(Math.min(n, 6)) + '</div><div class="locked-cta"><p>Ukryte pozycje: <b>' + n + '</b></p><button type="button" class="locked-btn" data-auth="login">Aby zobaczyć resztę, zaloguj się lub załóż konto</button></div></section>';
+  };
   const DO_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów", TENNIS_MATCH_SET_SCORE: "Dokładny wynik", FOOTBALL_WINNER: "Zwycięzca meczu", FOOTBALL_GOALS: "Liczba goli", FOOTBALL_BTTS: "Obie drużyny strzelą", NBA_WINNER: "Zwycięzca meczu", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Liczba punktów", NHL_WINNER: "Zwycięzca meczu", NHL_REGULATION: "Wynik po 60 minutach", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Liczba goli", NHL_TOTAL60: "Liczba goli po 60 minutach" };
   const footballDrop = (e) => e.sport === "football", dropSport = (e) => e.sport || "tennis";
   const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL" };
   async function loadDropping() {
     const host = $("#do-list"); if (!host) return;
+    const who = viewer(); if (dp.who !== who) { dp.data = null; dp.who = who; }
+    if (!who) { host.innerHTML = loadingBox(SKEL.cards(4), "Ładowanie spadków kursów…"); return; }
     if (dp.data && Date.now() - dp.at < 120000) { drawDropping(); return; }
     if (dp.loading) return; dp.loading = true;
     if (!dp.data) host.innerHTML = loadingBox(SKEL.cards(4), "Ładowanie spadków kursów…");
@@ -684,6 +693,7 @@
   function drawDropping() {
     const host = $("#do-list"); if (!host) return;
     if (dp.error && !dp.data) { host.innerHTML = '<div class="placeholder">Nie udało się pobrać spadków kursów. Spróbuj za chwilę.</div>'; return; }
+    const guest = viewer() === "guest", locked = lockedTiles(dp.data?.locked); $("#dropping-view .vb-filters").hidden = guest;
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d, books: Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [] })));
     const bookSel = $("#do-book"), cur = bookSel.value, books = [...new Set(lists.flatMap((x) => x.books.map((b) => String(b.provider).toLowerCase())))].sort();
     bookSel.innerHTML = '<option value="">Wszyscy</option>' + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
@@ -695,18 +705,18 @@
     const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market))
       .map((x) => ({ ...x, b: book ? x.books.find((b) => String(b.provider).toLowerCase() === book) : [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
     rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
-    const note = $("#do-note"), more = dp.data?.limit != null && dp.data?.total_count > dp.data.limit; note.hidden = !more; note.textContent = more ? "W planie Free widzisz " + dp.data.limit + " z " + dp.data.total_count + " meczów." : "";
-    if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.") + "</div>"; return; }
+    const note = $("#do-note"), more = !guest && dp.data?.limit != null && dp.data?.total_count > dp.data.limit; note.hidden = !more; note.textContent = more ? "W planie Free widzisz " + dp.data.limit + " z " + dp.data.total_count + " meczów." : "";
+    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.") + "</div>"; return; }
     host.innerHTML = rows.map(({ e, d, b }) => { const p = String(b.provider || "").toLowerCase(), n = Number(d.bookmaker_count) || 1;
       return '<article class="card vb-card"><div class="card-top"><span class="disc">' + (DO_SPORT[dropSport(e)] || DO_SPORT.tennis)() + (e.tour ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(e.tour) + "</span>" : "") + '</span><span class="vb-type own">' + n + " bukmacherów</span></div>"
         + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || d.market?.name || "") + "</small></h2>"
         + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc([footballDrop(e) ? VB_LEAGUE[e.tournament_name] || e.tournament_name : e.sport === "nba" || e.sport === "nhl" ? "" : e.tournament_name, fmt(e.event_start)].filter(Boolean).join(" · ")) + "</span></div>"
         + '<div class="card-foot"><div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(b.current_odds) + "</span></div>"
-        + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>"; }).join("");
+        + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>"; }).join("") + locked;
   }
   ["do-sport", "do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
   // ---------- Value Bets: rozbieżności model–bukmacherzy i value rynkowe, dla zalogowanych (Free i VIP — cała lista) ----------
-  const vb = { data: null, at: 0, loading: false, error: null };
+  const vb = { data: null, at: 0, loading: false, error: null, who: null };
   const VB_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów" };
   function vbSelection(ev, s) {
     const line = s.market?.canonical_line != null ? fmtLine(s.market.canonical_line) : "";
@@ -717,6 +727,8 @@
   }
   async function loadValue(force = false) {
     const host = $("#vb-list"); if (!host) return;
+    const who = viewer(); if (vb.who !== who) { vb.data = null; vb.who = who; }
+    if (!who) { host.innerHTML = loadingBox(SKEL.cards(4), "Ładowanie Value Bets…"); return; }
     if (!force && vb.data && Date.now() - vb.at < 120000) { drawValue(); return; }
     if (vb.loading) return; vb.loading = true;
     if (!vb.data) host.innerHTML = loadingBox(SKEL.cards(4), "Ładowanie Value Bets…");
@@ -739,7 +751,8 @@
     const all = vb.data?.differences?.items || [], sport = $("#vb-sport").value, sign = $("#vb-sign").value, min = Number($("#vb-diff").value) || 3;
     const rows = all.filter((d) => Date.parse(d.event_start) > Date.now() && (!sport || d.sport === sport) && (!sign || (sign === "plus") === (d.diff_pp > 0)) && Math.abs(d.diff_pp) >= min);
     if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
-    if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między modelem a bukmacherami w tej chwili.") + "</div>"; return; }
+    const locked = lockedTiles(vb.data?.differences?.locked);
+    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między modelem a bukmacherami w tej chwili.") + "</div>"; return; }
     host.innerHTML = rows.map((d) => {
       const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
       return '<article class="card vb-card"><div class="card-top"><span class="disc">' + (d.sport === "tennis" ? TENNIS + "Tenis" : BALL + "Piłka nożna") + '</span>'
@@ -748,24 +761,27 @@
         + '<div class="match"><span class="match-players">' + esc(d.home + " vs. " + d.away) + '</span><span class="match-date">' + esc([VB_LEAGUE[d.competition] || d.competition, fmt(d.event_start)].filter(Boolean).join(" · ")) + '</span></div>'
         + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><span class="odds">' + odd(d.odds) + '</span></div>'
         + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</span><span class="vb-fair" title="Szansa z kursów bez marży, liczba bukmacherów: ' + esc(d.books) + '">model ' + share(d.model_pct) + ' · kursy ' + share(d.market_pct) + '</span></div></div></article>';
-    }).join("");
+    }).join("") + locked;
   }
   function drawValue() {
     const host = $("#vb-list"); if (!host) return;
     if (vb.error && !vb.data) { host.innerHTML = '<div class="placeholder">Nie udało się pobrać Value Bets. Spróbuj za chwilę.</div>'; return; }
     const kind = $("#vb-kind").value;
-    document.querySelectorAll("#value-view [data-vb]").forEach((el) => { el.hidden = el.dataset.vb !== kind; });
+    const guest = viewer() === "guest";
+    document.querySelectorAll("#value-view [data-vb]").forEach((el) => { el.hidden = el.dataset.vb !== kind || (guest && el.tagName === "LABEL"); });
+    $("#vb-sort").closest("label").hidden = guest;
     if (kind === "model") { drawDifferences(host); return; }
     const d = vb.data || {}; const events = (d.market?.events || []).filter((e) => Date.parse(e.event_start) > Date.now());
     const books = [...new Set(events.flatMap((e) => e.signals.map((s) => s.provider)))].sort();
     const bookSel = $("#vb-book"); const cur = bookSel.value;
     bookSel.innerHTML = '<option value="">Wszyscy</option>' + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
-    const market = $("#vb-market").value, minEv = Number($("#vb-ev").value) || 3, book = bookSel.value, staleOnly = $("#vb-stale").checked;
+    const market = $("#vb-market").value, minEv = Number($("#vb-ev").value) || 3, book = bookSel.value, staleOnly = !guest && $("#vb-stale").checked;
     const rows = events.map((e) => ({ e, sig: e.signals.filter((s) => s.ev_pct >= minEv && (!market || s.market?.canonical_market_id === market) && (!book || s.provider === book) && (!staleOnly || s.signal_type === "stale_bookmaker")) }))
       .filter((r) => r.sig.length);
     if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start));
     else rows.sort((a, b) => Math.max(...b.sig.map((s) => s.ev_pct)) - Math.max(...a.sig.map((s) => s.ev_pct)));
-    if (!rows.length) {
+    const locked = lockedTiles(d.market?.locked);
+    if (!rows.length && !locked) {
       host.innerHTML = '<div class="placeholder">' + (events.length ? "Żaden sygnał nie spełnia filtrów." + (staleOnly ? " Spróbuj wyłączyć „Tylko spóźniony bukmacher”." : "") : "Brak sygnałów value w tej chwili. Pojawią się, gdy któryś bukmacher wyraźnie odstanie od rynku — w przerwie między sezonami meczów jest mało.") + '</div>';
       return;
     }
@@ -781,10 +797,10 @@
         + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(s.provider) + '" alt="' + esc(BOOK[s.provider] || s.provider) + '"><span class="odds">' + odd(s.odds) + '</span></div>'
         + '<div class="vb-foot"><span class="vb-evbig">+' + esc(String(s.ev_pct).replace(".", ",")) + '% EV</span><span class="vb-fair" title="Kurs bez marży z mediany ' + esc(s.reference_count) + ' innych bukmacherów">uczciwy ' + esc(odd(s.fair_odds)) + ' · ' + esc(s.reference_count) + ' bukm.</span></div></div>'
         + '</article>';
-    }).join("");
+    }).join("") + locked;
   }
   ["vb-kind", "vb-sport", "vb-sign", "vb-diff", "vb-market", "vb-ev", "vb-book", "vb-sort", "vb-stale"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
-  $("#vb-list")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
+  ["vb-list", "do-list"].forEach((id) => document.getElementById(id)?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); }));
 
   async function renderHome() {
     drawNews();
@@ -1442,7 +1458,7 @@
       else if (d.type === "msg") { chat.msgs.push(d.message); chat.msgs = chat.msgs.slice(-20); chat.cache[chat.chan] = chat.msgs; chatRender(); }
       else if (d.type === "deleted") { chat.msgs = chat.msgs.filter((m) => m.id !== d.id); chat.cache[chat.chan] = chat.msgs; chatRender(); }
       else if (d.type === "badge") { chat.msgs.forEach((m) => { if (m.nick === d.nick && m.badge !== "admin") m.badge = d.badge; }); chatRender(); }
-      else if (d.type === "role") { chat.mod = !!d.mod; if (state.profile) state.profile.chat_mod = chat.mod; chatTabs(); chatRender(); chatNote(chat.mod ? "Otrzymujesz rolę Moderator." : "Rola Moderator została odebrana."); }
+      else if (d.type === "role") { chat.mod = !!d.mod; if (state.profile) state.profile.chat_mod = chat.mod; vipFilter(); chatTabs(); chatRender(); chatNote(chat.mod ? "Otrzymujesz rolę Moderator." : "Rola Moderator została odebrana."); }
       else if (d.type === "mod_ok") chatNote((d.on ? "Nadano rolę Moderator: " : "Odebrano rolę Moderator: ") + d.nick + ".");
       else if (d.type === "presence") { const o = $("#chat-online span"); if (o) o.textContent = d.online + " online"; }
       else if (d.type === "error") { if (d.error === "banned") chatBanned(d.until); else { chatNote(CHAT_ERR[d.error] || "Nie udało się wysłać wiadomości.", true); const bm = $("#ban-msg"); if (bm && !$("#ban-dialog").hidden) bm.textContent = CHAT_ERR[d.error] || "Nie udało się nałożyć bana."; } }
@@ -1556,6 +1572,8 @@
     try { state.profile = state.session ? await window.PredyktorAuth?.getProfile?.() || null : null; } catch { state.profile = null; }
     state.profileLoaded = true;
     renderUser();
+    vipFilter();
+    if (currentView === "dropping") loadDropping(); else if (currentView === "value") loadValue();
     unlockScreen();
     if (!state.session) { chat.msgs = []; chat.cache = {}; chatOpen(false, false); return; }
     nicknameCheck();
