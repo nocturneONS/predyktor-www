@@ -715,8 +715,8 @@
       + list.map((b) => { const p = String(b.provider || "").toLowerCase(), was = Number(b.opening_odds), now = Number(b.current_odds), pct = was > 1 ? (now - was) / was * 100 : null, same = pct == null || Math.abs(pct) < 0.05;
         return '<li' + (now === top ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img class="logo" width="22" height="22" src="' + LOGO(p) + '" alt="">' : "<i></i>") + '<span class="nm">' + esc(BOOK[p] || p) + '</span><span class="was">' + (same ? "" : odd(was) + " →") + '</span><b>' + odd(now) + '</b><span class="ch' + (same ? "" : pct < 0 ? " dn" : " up") + '">' + (pct == null ? "" : same ? "bez zmian" : (pct < 0 ? "−" : "+") + Math.abs(pct).toFixed(1).replace(".", ",") + "%") + '</span></li>'; }).join("") + '</ul></div>';
   }
-  function flipDrop(el) {
-    const on = !el.classList.contains("on"), id = el.dataset.flip; el.classList.toggle("on", on); el.setAttribute("aria-expanded", String(on)); if (on) dp.open.add(id); else dp.open.delete(id);
+  function flipDrop(el, open = dp.open) {
+    const on = !el.classList.contains("on"), id = el.dataset.flip; el.classList.toggle("on", on); el.setAttribute("aria-expanded", String(on)); if (on) open.add(id); else open.delete(id);
     el.querySelector(".flip-a").setAttribute("aria-hidden", String(on)); el.querySelector(".flip-b").setAttribute("aria-hidden", String(!on));
   }
   $("#do-list")?.addEventListener("click", (e) => { const f = e.target.closest("[data-flip]"); if (f) flipDrop(f); });
@@ -747,23 +747,16 @@
         + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>" + dropBack(e, d, on) + "</div></div>"; }).join("") + locked;
   }
   ["do-sport", "do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
-  // ---------- Value Bets: rozbieżności model–bukmacherzy i value rynkowe, dla zalogowanych (Free i VIP — cała lista) ----------
-  const vb = { data: null, at: 0, loading: false, error: null, who: null };
-  const VB_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów" };
-  function vbSelection(ev, s) {
-    const line = s.market?.canonical_line != null ? fmtLine(s.market.canonical_line) : "";
-    if (s.selection === "player_a") return String(ev.home_player || "Gracz A");
-    if (s.selection === "player_b") return String(ev.away_player || "Gracz B");
-    const unit = s.market?.canonical_market_id === "TENNIS_MATCH_TOTAL_SETS" ? " setów" : " gemów";
-    return (s.selection === "over" ? "Powyżej " : "Poniżej ") + line + unit;
-  }
+  // ---------- Market Edge (model kontra bukmacherzy) i Value Bets (spóźniony bukmacher): jedna odpowiedź serwera, dwie zakładki (24.12.2026) ----------
+  const vb = { data: null, at: 0, loading: false, error: null, who: null, open: new Set() };
+  const valueHosts = () => ["#vb-list", "#lb-list"].map((id) => $(id)).filter(Boolean);
   async function loadValue(force = false) {
-    const host = $("#vb-list"); if (!host) return;
+    const hosts = valueHosts(), wait = () => hosts.forEach((h) => { h.innerHTML = loadingBox(SKEL.cards(4), "Ładowanie kursów…"); }); if (!hosts.length) return;
     const who = viewer(); if (vb.who !== who) { vb.data = null; vb.who = who; }
-    if (!who) { host.innerHTML = loadingBox(SKEL.cards(4), "Ładowanie Value Bets…"); return; }
+    if (!who) { wait(); return; }
     if (!force && vb.data && Date.now() - vb.at < 120000) { drawValue(); return; }
     if (vb.loading) return; vb.loading = true;
-    if (!vb.data) host.innerHTML = loadingBox(SKEL.cards(4), "Ładowanie Value Bets…");
+    if (!vb.data) wait();
     try { vb.data = await request("/value"); vb.at = Date.now(); vb.error = null; }
     catch (e) { vb.error = e.message || "Błąd"; }
     finally { vb.loading = false; }
@@ -793,43 +786,44 @@
         + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</span><span class="vb-fair" title="Szansa z kursów bez marży, liczba bukmacherów: ' + esc(d.books) + '">Owl ' + share(d.model_pct) + ' · kursy ' + share(d.market_pct) + '</span></div></div></article>';
     }).join("") + locked;
   }
-  function drawValue() {
-    const host = $("#vb-list"); if (!host) return;
-    if (vb.error && !vb.data) { host.innerHTML = '<div class="placeholder">Nie udało się pobrać Value Bets. Spróbuj za chwilę.</div>'; return; }
-    const kind = $("#vb-kind").value;
-    const guest = viewer() === "guest";
-    document.querySelectorAll("#value-view [data-vb]").forEach((el) => { el.hidden = el.dataset.vb !== kind || (guest && el.tagName === "LABEL"); });
-    $("#vb-sort").closest("label").hidden = guest;
-    if (kind === "model") { drawDifferences(host); return; }
-    const d = vb.data || {}; const events = (d.market?.events || []).filter((e) => Date.parse(e.event_start) > Date.now());
-    const books = [...new Set(events.flatMap((e) => e.signals.map((s) => s.provider)))].sort();
-    const bookSel = $("#vb-book"); const cur = bookSel.value;
-    bookSel.innerHTML = '<option value="">Wszyscy</option>' + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
-    const market = $("#vb-market").value, minEv = Number($("#vb-ev").value) || 3, book = bookSel.value, staleOnly = !guest && $("#vb-stale").checked;
-    const rows = events.map((e) => ({ e, sig: e.signals.filter((s) => s.ev_pct >= minEv && (!market || s.market?.canonical_market_id === market) && (!book || s.provider === book) && (!staleOnly || s.signal_type === "stale_bookmaker")) }))
-      .filter((r) => r.sig.length);
-    if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start));
-    else rows.sort((a, b) => Math.max(...b.sig.map((s) => s.ev_pct)) - Math.max(...a.sig.map((s) => s.ev_pct)));
-    const locked = lockedTiles(d.market?.locked);
-    if (!rows.length && !locked) {
-      host.innerHTML = '<div class="placeholder">' + (events.length ? "Żaden sygnał nie spełnia filtrów." + (staleOnly ? " Spróbuj wyłączyć „Tylko spóźniony bukmacher”." : "") : "Brak sygnałów value w tej chwili. Pojawią się, gdy któryś bukmacher wyraźnie odstanie od rynku — w przerwie między sezonami meczów jest mało.") + '</div>';
-      return;
-    }
-    // 22.12.2026 (08:31): kafelki jak Typy — jeden kafelek na sygnał.
-    const cards = rows.flatMap(({ e, sig }) => sig.map((s) => ({ e, s })));
-    host.innerHTML = cards.map(({ e, s }) => {
-      const stale = s.signal_type === "stale_bookmaker";
-      return '<article class="card vb-card">'
-        + '<div class="card-top"><span class="disc">' + leagueOf("tennis", "", e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")) + '</span>'
-        + '<span class="vb-type ' + (stale ? "stale" : "own") + '" title="' + (stale ? "Kurs bukmachera stoi, a rynek już się przesunął." : "Przewagę dał świeży ruch kursu samego bukmachera.") + '">' + (stale ? "Spóźniony bukmacher" : "Własny ruch") + '</span></div>'
-        + '<h2 class="title">' + esc(vbSelection(e, s)) + '<small class="vb-mk">' + esc(VB_MARKET[s.market?.canonical_market_id] || s.market?.name || "") + '</small></h2>'
-        + '<div class="match"><span class="match-players">' + esc(e.home_player + " vs. " + e.away_player) + '</span><span class="match-date">' + esc(fmt(e.event_start)) + '</span></div>'
-        + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(s.provider) + '" alt="' + esc(BOOK[s.provider] || s.provider) + '"><span class="odds">' + odd(s.odds) + '</span></div>'
-        + '<div class="vb-foot"><span class="vb-evbig">+' + esc(String(s.ev_pct).replace(".", ",")) + '% EV</span><span class="vb-fair" title="Kurs bez marży z mediany ' + esc(s.reference_count) + ' innych bukmacherów">uczciwy ' + esc(odd(s.fair_odds)) + ' · ' + esc(s.reference_count) + ' bukm.</span></div></div>'
-        + '</article>';
+  const num1 = (v) => String(v).replace(".", ","), signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
+  /** Rewers: wszyscy bukmacherzy na ten zakład. Linię dopisujemy tylko tam, gdzie się różnią. */
+  function lateBack(i, on) {
+    const lines = new Set(i.books.map((b) => b.line)).size > 1;
+    return '<div class="card vb-card flip-b" aria-hidden="' + !on + '"><div class="flip-h"><b>' + esc(i.label) + '</b><span>' + esc(i.home + " vs. " + i.away) + '</span></div><ul class="flip-l' + (lines ? " lines" : "") + '">'
+      + i.books.map((b) => { const p = String(b.provider).toLowerCase(), moved = b.open_line !== b.line, pct = !moved && b.open > 1 ? (b.odds - b.open) / b.open * 100 : null, same = pct != null && Math.abs(pct) < 0.05;
+        return '<li' + (b.provider === i.provider && b.line === i.line ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img class="logo" width="22" height="22" src="' + LOGO(p) + '" alt="">' : "<i></i>") + '<span class="nm">' + esc(BOOK[p] || p) + '</span>'
+          + (lines ? '<span class="was">' + (moved ? "linia " + signedLine(i, b.open_line) + " → " : "linia ") + signedLine(i, b.line) + '</span><b>' + odd(b.odds) + '</b>'
+            : '<span class="was">' + (same || pct == null ? "" : odd(b.open) + " →") + '</span><b>' + odd(b.odds) + '</b><span class="ch' + (same || pct == null ? "" : pct < 0 ? " dn" : " up") + '">' + (pct == null ? "" : same ? "bez zmian" : (pct < 0 ? "−" : "+") + num1(Math.abs(pct).toFixed(1)) + "%") + '</span>') + '</li>'; }).join("") + '</ul></div>';
+  }
+  function drawLate(host) {
+    const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now()), guest = viewer() === "guest", locked = lockedTiles(late.locked);
+    $("#value-view .vb-filters").hidden = guest;
+    const sport = guest ? "" : $("#lb-sport").value, kind = guest ? "" : $("#lb-kind").value;
+    const fill = (id, first, list) => { const el = $(id), cur = el.value; el.innerHTML = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(n) + "</option>").join(""); return el.value; };
+    const market = fill("#lb-market", "Wszystkie", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, n]));
+    const book = fill("#lb-book", "Wszyscy", [...new Set(all.map((i) => i.provider))].sort().map((b) => [b, BOOK[b] || b]));
+    const rows = all.filter((i) => (!sport || i.sport === sport) && (!kind || i.kind === kind) && (!market || i.market_name === market) && (!book || i.provider === book));
+    if (!guest && $("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
+    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żaden kurs nie spełnia filtrów." : !late.generated_at ? "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny." : "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.") + "</div>"; return; }
+    host.innerHTML = rows.map((i) => {
+      const on = vb.open.has(i.id), line = i.kind === "line";
+      return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(i.id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + leagueOf(i.sport, i.competition, i.tournament, i.competition) + '</span>'
+        + '<span class="vb-type stale">' + (line ? "Spóźniona linia" : "Spóźniony kurs") + TURN + '</span></div>'
+        + '<h2 class="title">' + esc(i.label) + '<small class="vb-mk">' + esc(i.market_name) + '</small></h2>'
+        + '<div class="match"><span class="match-players">' + esc(i.home + " vs. " + i.away) + '</span><span class="match-date">' + esc(fmt(i.event_start)) + '</span></div>'
+        + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(i.provider) + '" alt="' + esc(BOOK[i.provider] || i.provider) + '"><span class="odds">' + odd(i.odds) + '</span></div>'
+        + '<div class="vb-foot"><span class="vb-evbig">' + (line ? "linia " + signedLine(i, i.line) : "+" + num1(Number(i.gap_pct).toFixed(1)) + "%") + '</span><span class="vb-fair">' + (line ? "reszta " + signedLine(i, i.rest_line) + " · kurs " + odd(i.rest_odds) : "reszta " + odd(i.rest_odds)) + '</span></div></div></article>' + lateBack(i, on) + "</div></div>";
     }).join("") + locked;
   }
-  ["vb-kind", "vb-sport", "vb-sign", "vb-diff", "vb-market", "vb-ev", "vb-book", "vb-sort", "vb-stale"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
+  function drawValue() {
+    if (vb.error && !vb.data) { valueHosts().forEach((h) => { h.innerHTML = '<div class="placeholder">Nie udało się pobrać danych. Spróbuj za chwilę.</div>'; }); return; }
+    $("#edge-view .vb-filters").hidden = viewer() === "guest";
+    drawDifferences($("#vb-list")); drawLate($("#lb-list"));
+  }
+  $("#lb-list")?.addEventListener("click", (e) => { const f = e.target.closest("[data-flip]"); if (f) flipDrop(f, vb.open); });
+  $("#lb-list")?.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) { e.preventDefault(); flipDrop(e.target, vb.open); } });
+  ["vb-sport", "vb-sign", "vb-diff", "vb-sort", "lb-sport", "lb-market", "lb-book", "lb-kind", "lb-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
   ["vb-list", "do-list"].forEach((id) => document.getElementById(id)?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); }));
 
   async function renderHome() {
@@ -954,7 +948,7 @@
     { id: "life", name: "Premium dożywotni", price: 199, per: "jednorazowo" },
   ];
   // [opis, czy jest w planie Free]; Premium ma wszystko.
-  const PLAN_ROWS = [["Darmowe typy, Value Bets, Dropping odds, rankingi i czat", true], ["Brak reklam", false], ["Typy Premium", false], ["Kanał VIP na czacie", false], ["Alerty na Telegramie", false]];
+  const PLAN_ROWS = [["Darmowe typy, Market Edge, Value Bets, Dropping odds, rankingi i czat", true], ["Brak reklam", false], ["Typy Premium", false], ["Kanał VIP na czacie", false], ["Alerty na Telegramie", false]];
   const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
@@ -984,9 +978,9 @@
       window.dispatchEvent(new Event("owltips:tips"));
     },
   };
-  // Co minutę: typy, Value Bets i spadki kursów meczów, które właśnie się zaczęły, znikają bez odświeżania strony.
+  // Co minutę: typy, Market Edge, Value Bets i spadki kursów meczów, które właśnie się zaczęły, znikają bez odświeżania strony.
   const begun = (rows) => (rows || []).filter((e) => !(Date.parse(e.event_start) > Date.now())).length;
-  const startedNow = () => [state.tips.filter((t) => !notStarted(t)).length, begun(dp.data?.events), begun(vb.data?.market?.events) + begun(vb.data?.differences?.items)];
+  const startedNow = () => [state.tips.filter((t) => !notStarted(t)).length, begun(dp.data?.events), begun(vb.data?.late?.items) + begun(vb.data?.differences?.items)];
   let startedCount = [];
   setInterval(() => {
     if (document.hidden || !state.loaded) return;
@@ -1013,7 +1007,7 @@
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const VIEW_EL = { home: "#home-view", typy: "#list-view", detail: "#detail-view", community: "#community-view", tabele: "#tables-view", strategie: "#strategies-view", strategia: "#strategies-view",
-    promocje: "#promotions-view", promocja: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", dropping: "#dropping-view", vip: "#vip-view", settings: "#settings" };
+    promocje: "#promotions-view", promocja: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
     if (prev === name) { showViewNow(name, prev); return; }
@@ -1034,6 +1028,7 @@
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
     const postView = $("#post-view"); if (postView) postView.hidden = name !== "post";
     const valueView = $("#value-view"); if (valueView) valueView.hidden = name !== "value";
+    const edgeView = $("#edge-view"); if (edgeView) edgeView.hidden = name !== "market-edge";
     const droppingView = $("#dropping-view"); if (droppingView) droppingView.hidden = name !== "dropping";
     const vipView = $("#vip-view"); if (vipView) vipView.hidden = name !== "vip";
     const setView = $("#settings"); if (setView) setView.hidden = name !== "settings";
@@ -1082,7 +1077,7 @@
           window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
         }
         else if (location.hash === "#typy") showView("typy");
-        else if (location.hash === "#value") { showView("value"); loadValue(); }
+        else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
         else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
         else if (location.hash === "#premium" || location.hash === "#vip") { renderVip(); showView("vip"); }
         else if (/^#ustawienia(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
@@ -1595,7 +1590,7 @@
     state.profileLoaded = true;
     renderUser();
     vipFilter();
-    if (currentView === "dropping") loadDropping(); else if (currentView === "value") loadValue();
+    if (currentView === "dropping") loadDropping(); else if (currentView === "value" || currentView === "market-edge") loadValue();
     unlockScreen();
     if (!state.session) { chat.msgs = []; chat.cache = {}; chatOpen(false, false); return; }
     nicknameCheck();

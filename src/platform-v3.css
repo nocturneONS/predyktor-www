@@ -933,7 +933,7 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .post-tags{display:flex;flex-wrap:wrap;gap:6px}.post-tags span{font-size:12px;background:var(--hover);border-radius:999px;padding:3px 10px}
 
 /* 22.12.2026: Value Bets */
-#value-view{max-width:1100px}
+#value-view,#edge-view{max-width:1100px}
 .vb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
 .vb-head h1{margin:0 0 4px;font-size:24px}
 .vb-sub{margin:0;color:var(--muted);font-size:13.5px;max-width:680px}
@@ -1379,3 +1379,4 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @media (prefers-reduced-motion:reduce){.flip-in{transition:none}}
 /* Flaga i nazwa ligi na kafelkach */
 .card-top>.disc{min-width:0}.disc>.fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}.lg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.disc-surf,.disc-sep,.card-top>.vb-type{flex:none;white-space:nowrap}.card-top>.vb-type{align-self:center}
+.flip-l.lines li{grid-template-columns:22px minmax(0,1fr) auto 44px}
