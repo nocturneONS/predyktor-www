@@ -248,6 +248,19 @@
 #admin-view .sys-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:640px){#admin-view .sys-nodes,#admin-view .sys-nodes.books{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){#admin-view .sys-node{transition:none}}
+#admin-view .social-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px;align-items:start}
+#admin-view .social-list .empty-state{grid-column:1/-1}
+#admin-view .social-text{width:100%;min-height:120px;resize:vertical;field-sizing:content;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font:14px/1.5 Inter,system-ui,sans-serif}
+#admin-view .social-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#admin-view .social-tools{display:flex;gap:8px;flex-wrap:wrap}
+#admin-view .social-count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#admin-view .social-count[data-over=true]{color:var(--red);font-weight:700}
+#admin-view .social-card .review-actions{flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+#admin-view .social-card a.button{text-decoration:none}
+#admin-view .social-card.is-opened .social-done{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#admin-view #view-social .news-admin-actions{flex:none}
+#admin-view #view-social .select{width:auto}
+@media (max-width:700px){#admin-view #view-social .section-intro>div{flex:none}#admin-view #view-social .section-intro{gap:12px}}
 /* Osadzenie w platformie: bez własnego paska bocznego, logowania i wylogowania panelu. */
 #admin-view .admin-shell{display:block}
 #admin-view main.main{padding:0;min-width:0}

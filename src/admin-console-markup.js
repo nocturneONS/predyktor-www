@@ -19,6 +19,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="published-tips"><span>✓</span> Publikacja typów</button>
       <button class="nav-item" data-view="news"><span>✎</span> Informacje prasowe <i id="news-review-count">—</i></button>
       <button class="nav-item" data-view="news-posts"><span>✎</span> Wpisy</button>
+      <button class="nav-item" data-view="social"><span>𝕏</span> Social media <i id="social-count">—</i></button>
       <button class="nav-item" data-view="referrals"><span>↗</span> Polecenia</button>
       <button class="nav-item" data-view="value-tracking"><span>%</span> Skuteczność Value</button>
       <button class="nav-item" data-view="football"><span>⚽</span> Piłka</button>
@@ -140,6 +141,13 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
           </div>
         </div>
         <div class="panel"><div id="post-list" class="table-wrap"></div></div>
+      </section>
+      <section class="view" id="view-social">
+        <div class="section-intro"><div><h2>Posty na X</h2><p>Gotowe teksty po angielsku z typów, wyników i spadków kursów. Popraw, otwórz na X i opublikuj sam. Propozycja znika, gdy mecz się zacznie.</p></div><div class="news-admin-actions"><select id="social-kind" class="select" aria-label="Rodzaj posta"><option value="">Wszystkie</option><option value="tip">Nowe typy</option><option value="result">Wyniki</option><option value="drop">Spadki kursów</option></select><button id="social-refresh" class="button secondary" type="button">Odśwież</button></div></div>
+        <p id="social-message" class="review-meta" role="status"></p>
+        <div id="social-list" class="social-list"><div class="empty-state">Ładowanie propozycji…</div></div>
+        <h3 class="vt-h">Ostatnie decyzje</h3>
+        <div class="panel"><div id="social-history" class="table-wrap"></div></div>
       </section>
       <section class="view" id="view-news">
         <div class="section-intro"><div><h2>Informacje prasowe</h2><p>Nagłówki z BBC, ESPN, The Guardian, Tennis Majors i CBS Sports: tenis, piłka nożna, NBA i NHL. Sugestie znikają po 2 dniach, opublikowane newsy po 14 dniach. Publikujesz tylko z własnym streszczeniem (10–400 znaków) i linkiem do źródła — bez kopiowania treści artykułu. Po publikacji idzie alert do Telegrama.</p></div><div class="news-admin-actions"><select id="news-sport" class="select" aria-label="Dyscyplina"><option value="">Wszystkie dyscypliny</option><option value="tennis">Tenis</option><option value="football">Piłka nożna</option><option value="nba">NBA</option><option value="nhl">NHL</option></select><select id="news-status" class="select"><option value="pending">Do przeglądu</option><option value="published">Opublikowane</option><option value="rejected">Odrzucone</option></select><button id="news-collect" class="button secondary" type="button">Pobierz teraz</button><button id="news-ai-selected" class="button primary" type="button">Wpis z zaznaczonych (AI)</button></div></div>
