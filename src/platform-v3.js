@@ -450,7 +450,7 @@
   const tbBadge = (k) => !k ? "" : '<svg class="tb-k" viewBox="0 0 20 24" aria-hidden="true"><g clip-path="url(#tb-shield)"><path fill="#' + esc(k[0]) + '" d="M0 0h20v24H0z"/><g fill="#' + esc(k[1]) + '">' + (TB_ART[k[2]] || "") + '</g></g><path d="M2 2h16v10c0 5-4 8-8 10-4-2-8-5-8-10z" fill="none" stroke="currentColor" stroke-opacity=".35"/></svg>';
   // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
   const TB_COLS = {
-    tennis: [FORM, ["Punkty", "Punkty rankingowe", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
+    tennis: [["Wiek", "Wiek w latach", (r) => r.age || "—", "x"], FORM, ["Punkty", "Punkty rankingowe", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
     cs2: [FORM, ["Punkty", "Punkty", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
     football: [["M", "Mecze", (r) => r.p], ["Z", "Zwycięstwa", (r) => r.w, "x"], ["R", "Remisy", (r) => r.d, "x"], ["P", "Porażki", (r) => r.l, "x"], ["Bramki", "Bramki zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Różnica bramek", (r) => signed(r.gf - r.ga)],
       [...FORM, "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
