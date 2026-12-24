@@ -430,15 +430,26 @@
     ["basketball", [["nba", "NBA"]]], ["hockey", [["nhl", "NHL"]]], ["cs2", [["cs2", "Ranking Valve"]]]];
   const TB_IDS = TB_MENU.flatMap(([, l]) => l.map((x) => x[0])), tb = { id: null, data: {}, at: {}, q: "", all: false };
   const tbFlag = (iso) => iso ? '<span class="fi fi-' + iso + '" aria-hidden="true"></span>' : "";
+  const REGION = (() => { try { return new Intl.DisplayNames("pl", { type: "region" }); } catch { return null; } })();
+  const tbCountry = (cc) => { let name = ""; try { name = cc && REGION ? REGION.of(cc.toUpperCase()) : ""; } catch {} return flag(cc, name).replace("<span ", '<span title="' + esc(name || "Kraj nieznany") + '" '); };
   const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + String(Math.abs(v)).replace(".", ",");
   const RES = { w: ["Z", "wygrana"], d: ["R", "remis"], l: ["P", "porażka"], o: ["D", "porażka po dogrywce lub karnych"] };
   const tbForm = (f) => '<span class="tb-form">' + [...(f || "")].map((c) => '<i class="' + c + '" title="' + RES[c][1] + '">' + RES[c][0] + '</i>').join("") + '</span>';
   const tbStreak = (v) => v ? '<span class="tb-st ' + v[0] + '" title="' + RES[v[0]][1] + '">' + RES[v[0]][0] + v.slice(1) + '</span>' : "";
-  const tbMove = (r) => { if (!r.prev || r.prev === r.pos) return ""; const up = r.prev > r.pos, n = Math.abs(r.prev - r.pos); return '<span class="tb-mv ' + (up ? "up" : "down") + '" title="Poprzednio: ' + r.prev + '">' + (up ? "▲" : "▼") + n + '</span>'; };
+  // Przesunięcie stoi po lewej stronie miejsca: w ligach względem tabeli sprzed ostatniego meczu drużyny, w tenisie i CS2 względem poprzedniego notowania.
+  const tbMove = (r, kind) => {
+    if (!r.prev || r.prev === r.pos) return '<span class="tb-mv"></span>';
+    const up = r.prev > r.pos, n = Math.abs(r.prev - r.pos), was = (kind === "tennis" || kind === "cs2" ? "W poprzednim notowaniu: " : "Przed ostatnim meczem: ") + r.prev + ". miejsce";
+    return '<span class="tb-mv ' + (up ? "up" : "down") + '" role="img" aria-label="' + (up ? "Awans o " : "Spadek o ") + n + '" title="' + was + '">' + (up ? "▲" : "▼") + n + '</span>';
+  };
+  // Tarcza w barwach drużyny: nasz prosty znak, nie herb klubu. Kolory: standings/colors.py w repo predyktor.
+  const TB_ART = { s: '<path d="M4.4 0h3.2v24H4.4zM12.4 0h3.2v24h-3.2z"/>', h: '<path d="M0 4.6h20v3.6H0zM0 12h20v3.6H0z"/>', v: '<path d="M10 0h10v24H10z"/>', d: '<path d="M0 15L20 1v6L0 21z"/>', p: '<path d="M0 0h20v6.4H0z"/>' };
+  const TB_DEFS = '<svg width="0" height="0" class="tb-defs" aria-hidden="true"><clipPath id="tb-shield"><path d="M2 2h16v10c0 5-4 8-8 10-4-2-8-5-8-10z"/></clipPath></svg>';
+  const tbBadge = (k) => !k ? "" : '<svg class="tb-k" viewBox="0 0 20 24" aria-hidden="true"><g clip-path="url(#tb-shield)"><path fill="#' + esc(k[0]) + '" d="M0 0h20v24H0z"/><g fill="#' + esc(k[1]) + '">' + (TB_ART[k[2]] || "") + '</g></g><path d="M2 2h16v10c0 5-4 8-8 10-4-2-8-5-8-10z" fill="none" stroke="currentColor" stroke-opacity=".35"/></svg>';
   // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
   const TB_COLS = {
     tennis: [["Punkty", "Punkty rankingowe", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
-    cs2: [["Region", "Region", (r) => esc(r.region || "—"), "x"], ["Punkty", "Punkty", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
+    cs2: [["Punkty", "Punkty", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
     football: [["M", "Mecze", (r) => r.p], ["Z", "Zwycięstwa", (r) => r.w, "x"], ["R", "Remisy", (r) => r.d, "x"], ["P", "Porażki", (r) => r.l, "x"], ["Bramki", "Bramki zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Różnica bramek", (r) => signed(r.gf - r.ga)],
       ["Forma", "Ostatnie 5 meczów, najnowszy z prawej", (r) => tbForm(r.form), "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
     nba: [["M", "Mecze", (r) => r.p, "x"], ["Z", "Zwycięstwa", (r) => '<b>' + r.w + '</b>'], ["P", "Porażki", (r) => r.l], ["%", "Procent zwycięstw", (r) => (r.pct * 100).toFixed(1).replace(".", ",")], ["Strata", "Strata do lidera w meczach", (r) => r.gb ? String(r.gb).replace(".", ",") : "—"],
@@ -446,13 +457,18 @@
     nhl: [["M", "Mecze", (r) => r.p], ["Z", "Zwycięstwa", (r) => r.w], ["P", "Porażki w 60 minutach", (r) => r.l], ["PD", "Porażki po dogrywce lub karnych (1 punkt)", (r) => r.otl], ["Gole", "Gole zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Różnica goli", (r) => signed(r.gf - r.ga), "x"],
       ["Ost. 10", "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce", (r) => r.l10, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
   };
+  const tbDisc = (d) => d === "cs2" ? discTag(d).replace("CS2", "Counter-Strike") : discTag(d);
+  const tbOpen = (id, on) => { const b = $("#tb-menu").querySelector('[data-tb-disc="' + id + '"]'); if (!b) return; b.setAttribute("aria-expanded", String(on)); $("#tb-sub-" + id).hidden = !on; };
   function tbMenu() {
     const box = $("#tb-menu"), sel = $("#tb-select");
     if (!box.innerHTML) {
-      box.innerHTML = TB_MENU.map(([d, l]) => '<h3>' + discTag(d) + '</h3><ul>' + l.map((x) => '<li><a href="#tabele-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>').join("");
-      sel.innerHTML = TB_MENU.map(([d, l]) => '<optgroup label="' + esc(DISC.find((x) => x.id === d).name) + '">' + l.map((x) => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join("") + '</optgroup>').join("");
+      box.innerHTML = TB_MENU.map(([d, l]) => '<button type="button" class="tb-disc" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + '<svg class="tb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#tabele-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>').join("");
+      sel.innerHTML = TB_MENU.map(([d, l]) => '<optgroup label="' + (d === "cs2" ? "Counter-Strike" : esc(DISC.find((x) => x.id === d).name)) + '">' + l.map((x) => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join("") + '</optgroup>').join("");
     }
     sel.value = tb.id;
+    const mine = TB_MENU.find(([, l]) => l.some((x) => x[0] === tb.id))[0];
+    if (tb.disc !== mine) { tb.disc = mine; TB_MENU.forEach(([d]) => tbOpen(d, d === mine)); }
+    box.querySelectorAll("[data-tb-disc]").forEach((b) => b.classList.toggle("on", b.dataset.tbDisc === mine));
     box.querySelectorAll("[data-tb]").forEach((a) => { if (a.dataset.tb === tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   }
   function tbRows() {
@@ -463,7 +479,7 @@
       if (!rows.length) return '<div class="placeholder">Nie ma takiej pozycji w tym rankingu.</div>';
       return (t.title ? '<h3 class="tb-sub">' + esc(t.title) + '</h3>' : "") + '<table class="tb tb-' + d.kind + '"><thead><tr><th scope="col"><abbr title="Miejsce">#</abbr></th><th scope="col">' + who + '</th>'
         + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
-        + rows.map((r) => '<tr><td>' + r.pos + '</td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : "") + '<span class="nick">' + esc(r.name || r.team) + (r.roster ? '<small>' + esc(r.roster) + '</small>' : "") + '</span>' + tbMove(r)
+        + rows.map((r) => '<tr><td><span class="tb-pos">' + tbMove(r, d.kind) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : d.kind === "cs2" ? tbCountry(r.cc) : tbBadge(r.k)) + '<span class="nick">' + esc(r.name || r.team) + (r.roster ? '<small>' + esc(r.roster) + '</small>' : "") + '</span>'
           + (r.adj ? '<span class="tb-adj" title="Punkty odjęte lub dodane decyzją ligi">' + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>').join("")
         + '</tbody></table>' + (rows.length < found.length ? '<button type="button" class="pill tb-more" data-tb-more>Pokaż wszystkie (' + found.length + ')</button>' : "");
     }).join("");
@@ -471,9 +487,9 @@
   function drawTable() {
     const box = $("#tb-main"), d = tb.data[tb.id]; if (!box || !d) return;
     const long = d.kind === "tennis" || d.kind === "cs2", day = new Date(d.as_of + "T12:00:00Z").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    box.innerHTML = '<header class="tb-head"><div><h2>' + tbFlag(d.flag) + esc(d.name) + (d.season ? ' <span>' + esc(d.season) + '</span>' : "") + '</h2><p>Stan na ' + esc(day) + '</p></div>'
+    box.innerHTML = TB_DEFS + '<header class="tb-head"><div><h2>' + tbFlag(d.flag) + esc(d.name) + (d.season ? ' <span>' + esc(d.season) + '</span>' : "") + '</h2><p>Stan na ' + esc(day) + '</p></div>'
       + (long ? '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Szukaj zawodnika" : "Szukaj drużyny lub gracza") + '" aria-label="Szukaj w rankingu"></label>' : "") + '</header>'
-      + '<div id="tb-body">' + tbRows() + '</div><p class="tb-src">Źródło: ' + (/^https:\/\//.test(d.source_url || "") ? '<a href="' + esc(d.source_url) + '" target="_blank" rel="noopener nofollow">' + esc(d.source) + '</a>' : esc(d.source)) + '</p>';
+      + '<div id="tb-body">' + tbRows() + '</div>';
   }
   async function loadTable(id) {
     let last = null; try { last = localStorage.getItem("owltips-table"); } catch {}
@@ -485,6 +501,7 @@
     try { const d = await request("/standings?id=" + next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
     catch { if (tb.id === next && !tb.data[next]) box.innerHTML = '<div class="placeholder">Nie udało się pobrać tabeli. Spróbuj ponownie później.</div>'; }
   }
+  $("#tb-menu")?.addEventListener("click", (e) => { const b = e.target.closest("[data-tb-disc]"); if (b) tbOpen(b.dataset.tbDisc, b.getAttribute("aria-expanded") !== "true"); });
   $("#tb-select")?.addEventListener("change", (e) => { location.hash = "tabele-" + e.target.value; });
   $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
   $("#tb-main")?.addEventListener("click", (e) => { if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
@@ -884,31 +901,31 @@
 
   // ---------- VIP (22.12.2026): co daje plan; zakup wyłączony do uruchomienia płatności (Etap 10) ----------
   // Zakres zgodny z User API: Free widzi do 3 typów FREE dziennie w każdej kategorii i 3 typy ze strategii;
-  // VIP — wszystkie typy (z PREMIUM), kanał VIP na czacie i alerty Telegram. Discord VIP: link później.
+  // Premium (24.12.2026, wcześniej VIP; nazwa VIP została tylko w kanale czatu): wszystkie typy, kanał VIP na czacie i alerty Telegram. Discord: link później.
   const VIP_ROWS = [
     ["Typy FREE z uzasadnieniem", "do 3 dziennie w każdej kategorii", "wszystkie"],
-    ["Typy PREMIUM", false, true],
+    ["Typy Premium", false, true],
     ["Typy ze strategii", "3 pierwsze", "wszystkie"],
     ["Value Bets, Dropping Odds, porównanie kursów", true, true],
     ["Historia typów i statystyki", true, true],
     ["Czat", "kanał Ogólny", "Ogólny i VIP"],
     ["Alerty Telegram", false, true],
-    ["Kanał VIP na Discordzie", false, "wkrótce"],
+    ["Kanał Premium na Discordzie", false, "wkrótce"],
   ];
   const vipCell = (v) => v === true ? '<span class="vip-yes" aria-label="Tak">✓</span>' : v === false ? '<span class="vip-no" aria-label="Nie">—</span>' : esc(v);
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
     const logged = !!state.session, p = state.profile || {};
     const plan = !logged ? "guest" : p.role === "admin" ? "admin" : isVip() ? "vip" : "free";
-    const status = { guest: "", admin: "Twój plan: Admin — pełny dostęp.", vip: "Masz VIP. Dziękujemy!", free: "Twój plan: Free." }[plan];
+    const status = { guest: "", admin: "Twój plan: Admin — pełny dostęp.", vip: "Masz plan Premium. Dziękujemy!", free: "Twój plan: Free." }[plan];
     const cta = plan === "guest"
       ? '<div class="empty-actions"><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż darmowe konto</button><button type="button" class="pill" data-auth="login">Zaloguj się</button></div>'
-      : plan === "free" ? '<button type="button" class="vip-buy" disabled aria-describedby="vip-buy-note">Kup VIP — wkrótce</button><p class="vip-note" id="vip-buy-note">Płatności uruchomimy po zakończeniu testów serwisu. Cenę podamy przy starcie sprzedaży.</p>' : "";
+      : plan === "free" ? '<button type="button" class="vip-buy" disabled aria-describedby="vip-buy-note">Kup Premium — wkrótce</button><p class="vip-note" id="vip-buy-note">Płatności uruchomimy po zakończeniu testów serwisu. Cenę podamy przy starcie sprzedaży.</p>' : "";
     host.innerHTML = '<div class="vip-hero"><div class="vip-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z"/></svg></div>'
-      + '<div><h1>VIP</h1><p>Wszystkie typy, także PREMIUM, kanał VIP na czacie i alerty na Telegramie.</p>' + (status ? '<p class="vip-status vip-status-' + plan + '">' + esc(status) + '</p>' : "") + cta + '</div></div>'
-      + '<div class="vip-table" role="table" aria-label="Free i VIP"><div class="vip-row vip-head" role="row"><span role="columnheader">Funkcja</span><span role="columnheader">Free</span><span role="columnheader">VIP</span></div>'
-      + VIP_ROWS.map((r) => '<div class="vip-row" role="row"><span role="cell">' + esc(r[0]) + '</span><span role="cell" data-l="Free">' + vipCell(r[1]) + '</span><span role="cell" data-l="VIP">' + vipCell(r[2]) + '</span></div>').join("") + '</div>'
-      + (logged ? '<div class="vip-ref"><div><b>Miesiąc VIP za polecenie</b><p>Twój kod polecający to Twój pseudonim. Za każdą poleconą osobę, która kupi VIP (co najmniej na miesiąc), dostajesz miesiąc VIP za darmo.</p></div><button type="button" class="pill" data-vip-ref>Moje polecenia</button></div>' : "")
+      + '<div><h1>Premium</h1><p>Wszystkie typy, także te oznaczone Premium, kanał VIP na czacie i alerty na Telegramie.</p>' + (status ? '<p class="vip-status vip-status-' + plan + '">' + esc(status) + '</p>' : "") + cta + '</div></div>'
+      + '<div class="vip-table" role="table" aria-label="Free i Premium"><div class="vip-row vip-head" role="row"><span role="columnheader">Funkcja</span><span role="columnheader">Free</span><span role="columnheader">Premium</span></div>'
+      + VIP_ROWS.map((r) => '<div class="vip-row" role="row"><span role="cell">' + esc(r[0]) + '</span><span role="cell" data-l="Free">' + vipCell(r[1]) + '</span><span role="cell" data-l="Premium">' + vipCell(r[2]) + '</span></div>').join("") + '</div>'
+      + (logged ? '<div class="vip-ref"><div><b>Miesiąc Premium za polecenie</b><p>Twój kod polecający to Twój pseudonim. Za każdą poleconą osobę, która kupi Premium (co najmniej na miesiąc), dostajesz miesiąc Premium za darmo.</p></div><button type="button" class="pill" data-vip-ref>Moje polecenia</button></div>' : "")
       + '<p class="vip-foot">Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.</p>';
   }
   $("#vip-view")?.addEventListener("click", (e) => {
@@ -1029,7 +1046,7 @@
         else if (location.hash === "#typy") showView("typy");
         else if (location.hash === "#value") { showView("value"); loadValue(); }
         else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
-        else if (location.hash === "#vip") { renderVip(); showView("vip"); }
+        else if (location.hash === "#premium" || location.hash === "#vip") { renderVip(); showView("vip"); }
         else if (/^#ustawienia(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
         else { showView("home"); renderHome(); }
       }
@@ -1222,7 +1239,7 @@
     }
   });
 
-  const PLAN = { free: "FREE", premium: "VIP", pro: "VIP", admin: "ADMIN" };
+  const PLAN = { free: "FREE", premium: "PREMIUM", pro: "PREMIUM", admin: "ADMIN" };
   function renderUser() {
     if (window.OwlTransition?.leaving) return;
     const logged = !!state.session;
@@ -1240,13 +1257,13 @@
     applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avatarUrl);
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     
-    $("#set-plan").textContent = plan === "pro" ? "Twój plan: VIP — typy PREMIUM, kanał VIP na czacie i Discordzie, alerty Telegram." : plan === "admin" ? "Twój plan: Admin — pełny dostęp." : "Twój plan: Free. VIP daje typy PREMIUM, kanał VIP na czacie i Discordzie oraz alerty Telegram — płatności uruchomimy po testach serwisu.";
+    $("#set-plan").textContent = plan === "pro" ? "Twój plan: Premium. Masz wszystkie typy, kanał VIP na czacie i alerty Telegram." : plan === "admin" ? "Twój plan: Admin — pełny dostęp." : "Twój plan: Free. Premium daje wszystkie typy, kanał VIP na czacie i alerty Telegram. Płatności uruchomimy po testach serwisu.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "nie ustawiono";
     const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
     const delOpen = $("#del-open"), delDesc = $("#del-desc");
     if (delOpen) delOpen.hidden = p.role === "admin";
     if (delDesc && p.role === "admin") delDesc.textContent = "Konta administratora nie można usunąć w ustawieniach.";
-    if (location.hash === "#vip") renderVip();
+    if (currentView === "vip") renderVip();
   }
 
   // ---------- usunięcie konta (22.12.2026) ----------
@@ -1281,7 +1298,7 @@
       btn.disabled = false;
     } finally { $("#del-cancel").disabled = false; }
   });
-  $("#set-plan-vip")?.addEventListener("click", () => { closeSettings(); location.hash = "vip"; });
+  $("#set-plan-vip")?.addEventListener("click", () => { closeSettings(); location.hash = "premium"; });
 
 
   // ---------- dostęp (22.12.2026: wszystko widoczne bez logowania; lockScreen nieużywany) ----------
@@ -1339,7 +1356,7 @@
   // 22.12.2026: kanał Mod i rola Moderator; pamięć ostatnich wiadomości per kanał — po powrocie widać je od razu.
   const chat = { chan: "general", ws: null, msgs: [], cache: {}, open: false, retry: 0, timer: null, admin: false, mod: false, me: null, intended: false };
   const isMod = () => state.profile?.role === "admin" || !!state.profile?.chat_mod || chat.mod || chat.admin;
-  const CHAT_ERR = { banned: "Masz blokadę pisania na czacie.", admin_only: "Tylko administrator może to zrobić.", cannot_ban_admin: "Nie można zbanować administratora.", invalid_hours: "Podaj liczbę godzin od 1 do 8760.", message_gone: "Ta wiadomość już zniknęła.", ban_failed: "Nie udało się nałożyć bana.", too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 100 znaków.", link_blocked: "Linki i adresy stron są na czacie zablokowane.", code_blocked: "Formuły, kod i znaki < > { } ` \\ są niedozwolone.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", vip_only: "Kanał VIP jest dostępny w planie VIP.", mod_only: "Kanał Mod jest tylko dla moderatorów.", cannot_ban_mod: "Moderator nie może zablokować innego moderatora.", cannot_mod_admin: "Admin nie potrzebuje roli Moderator.", mod_failed: "Nie udało się zmienić roli.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
+  const CHAT_ERR = { banned: "Masz blokadę pisania na czacie.", admin_only: "Tylko administrator może to zrobić.", cannot_ban_admin: "Nie można zbanować administratora.", invalid_hours: "Podaj liczbę godzin od 1 do 8760.", message_gone: "Ta wiadomość już zniknęła.", ban_failed: "Nie udało się nałożyć bana.", too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 100 znaków.", link_blocked: "Linki i adresy stron są na czacie zablokowane.", code_blocked: "Formuły, kod i znaki < > { } ` \\ są niedozwolone.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", vip_only: "Kanał VIP jest dostępny w planie Premium.", mod_only: "Kanał Mod jest tylko dla moderatorów.", cannot_ban_mod: "Moderator nie może zablokować innego moderatora.", cannot_mod_admin: "Admin nie potrzebuje roli Moderator.", mod_failed: "Nie udało się zmienić roli.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
   const isVip = () => state.profile?.role === "admin" || !!state.profile?.vip || state.profile?.plan === "premium" || state.profile?.role === "premium";
   // Te same reguły co na serwerze (workers/chat/lib.ts) — tu tylko dla szybkiej podpowiedzi; decyduje serwer.
   const CHAT_TLD = "com|pl|net|org|io|app|me|gg|ly|co|info|bet|xyz|ru|ua|eu|uk|de|fr|es|it|nl|cz|sk|tv|link|site|online|club|top|vip|win|biz|us|cc|to|ws|su|live|shop|store|pro|casino|games|news|ai|dev|page|tk|ml|ga|cf|gq|cn|in|br|ca|au|se|no|fi|dk|at|ch|be|lt|lv|ee|ro|hu|bg|gr|tr|il|jp|kr|ir|ph|vn|id|my|sg|hk|tw|mx|ar|cl|za";
@@ -1361,7 +1378,7 @@
   function chatRender() {
     const box = $("#chat-msgs"); if (!box) return;
     if (chat.chan === "vip" && !isVip()) {
-      box.innerHTML = '<div class="placeholder chat-vip-lock"><b>Kanał VIP</b><br>Dostępny w planie VIP razem z typami PREMIUM, kanałem VIP na Discordzie i alertami Telegram.</div>';
+      box.innerHTML = '<div class="placeholder chat-vip-lock"><b>Kanał VIP</b><br>Dostępny w planie Premium razem ze wszystkimi typami i alertami Telegram.</div>';
       return;
     }
     if (chat.chan === "mod" && !isMod()) { box.innerHTML = '<div class="placeholder">Kanał tylko dla moderatorów.</div>'; return; }
