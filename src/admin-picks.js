@@ -92,8 +92,50 @@
   }
   const metric = (label, value, sub) => '<div class="pick-metric"><span>' + esc(label) + "</span><b>" + value + "</b><small>" + sub + "</small></div>";
 
+  // ---------------- Reguły spadków (24.12.2026) ----------------
+  const SPORT = { tennis: "Tenis", football: "Piłka nożna", nba: "NBA", nhl: "NHL", cs2: "CS2" };
+  let rules = [], tennisPending = 0;
+  const count = () => { const c = $("pick-proposals-count"); if (c) c.textContent = String(tennisPending + rules.filter((r) => r.status === "pending").length); };
+  function ruleCard(p) {
+    const pending = p.status === "pending", dash = (v) => v == null ? "—" : String(v).replace(".", ",");
+    const why = (p.evidence || []).map((e) => '<div class="rule-why"><b>' + esc(e.rule) + "</b> " + esc(e.text) + (e.signal ? "<small>Sygnał: " + esc(e.signal) + ", " + odds(e.open).replace(".", ",") + " → " + odds(e.current).replace(".", ",") + ", spadek " + dash(e.drop_pct) + "%</small>" : "")
+      + '<ul class="rule-books">' + (e.books || []).map((b) => "<li>" + esc(BOOKS[b.provider] || b.provider) + " <span>" + odds(b.open).replace(".", ",") + " → " + odds(b.current).replace(".", ",") + "</span> <b>−" + dash(b.drop_pct) + "%</b></li>").join("") + "</ul>" + (e.note ? "<small>" + esc(e.note) + "</small>" : "") + "</div>").join("");
+    const state = p.status === "expired" ? "Wygasła: " + (p.expired_reason || "") : p.status === "rejected" ? "Odrzucona " + when(p.reviewed_at) + (p.review_note ? ": " + p.review_note : "")
+      : "Zatwierdzona " + when(p.reviewed_at) + (p.lapsed_at ? " · warunki przestały być spełnione, typ zdjęty z listy " + when(p.lapsed_at) : "");
+    return '<article class="review-card rule-card" data-rule-id="' + esc(p.id) + '"><div class="review-top"><div><div class="review-title">' + esc(p.label) + '</div><div class="review-meta">' + esc(p.home) + " – " + esc(p.away) + "<br>" + esc(SPORT[p.sport] || p.sport) + (p.league && p.league !== SPORT[p.sport] ? " · " + esc(p.league) : "") + " · " + esc(when(p.start_at)) + "</div></div>"
+      + '<div class="rule-odds"><b>' + odds(p.odds).replace(".", ",") + "</b><small>" + esc(BOOKS[p.odds_source] || p.odds_source) + "</small></div></div>" + why
+      + (pending ? '<details class="rule-more"><summary>Analiza i poziom dostępu</summary><label>Poziom dostępu<select class="select rule-tier"><option value="free">Free</option><option value="premium">Premium</option></select></label><label>Analiza do typu<textarea class="rule-analysis" rows="4" maxlength="4000"></textarea></label><label>Powód odrzucenia (niewymagany)<input class="rule-note" maxlength="500"></label></details>'
+        + '<div class="review-actions"><button class="button secondary rule-reject" type="button">Odrzuć</button><button class="button primary rule-approve" type="button">Zatwierdź i opublikuj</button></div>' : '<div class="review-meta">' + esc(state) + "</div>") + "</article>";
+  }
+  function drawRules() {
+    const host = $("rule-list"); if (!host) return;
+    const s = $("rule-sport")?.value || "", list = rules.filter((r) => !s || r.sport === s), pending = ($("pick-status")?.value || "pending") === "pending";
+    $("rule-count").textContent = list.length ? "(" + list.length + ")" : "";
+    host.innerHTML = list.length ? list.map(ruleCard).join("") : '<div class="empty-state">' + (pending ? "Brak propozycji. Kursy sprawdzamy co 2 godziny." : "Brak propozycji w tej kategorii.") + "</div>";
+  }
+  async function loadRules() {
+    try { rules = (await call("/admin/rules?status=" + encodeURIComponent($("pick-status")?.value || "pending"))).proposals || []; drawRules(); if (($("pick-status")?.value || "pending") === "pending") count(); }
+    catch (e) { $("rule-list").innerHTML = ""; say("rule-message", e.message, true); }
+  }
+  async function ruleAction(b) {
+    const card = b.closest("[data-rule-id]"), id = card?.dataset.ruleId; card ? card.querySelectorAll(".review-actions button").forEach((x) => { x.disabled = true; }) : b.disabled = true;
+    try {
+      if (b.id === "rule-run") {
+        say("rule-message", "Liczę…"); const r = await call("/admin/rules/run", { method: "POST" });
+        say("rule-message", "Sprawdzone mecze: " + r.matches + ", propozycje: " + r.proposals + ", nowe: " + r.created + ", wygasłe: " + r.expired + "."); return loadRules();
+      }
+      if (b.classList.contains("rule-reject")) { await call("/admin/rules/" + id + "/reject", { method: "POST", body: JSON.stringify({ note: card.querySelector(".rule-note").value.trim() || null }) }); say("rule-message", "Propozycja odrzucona."); }
+      else {
+        const r = await call("/admin/rules/" + id + "/approve", { method: "POST", body: JSON.stringify({ access_tier: card.querySelector(".rule-tier").value, analysis_text: card.querySelector(".rule-analysis").value.trim() || null }) });
+        say("rule-message", "Opublikowano: " + r.label + ", kurs " + odds(r.odds).replace(".", ",") + ".");
+      }
+      rules = rules.filter((x) => x.id !== id); drawRules(); count();
+    } catch (e) { say("rule-message", e.message, true); card?.querySelectorAll(".review-actions button").forEach((x) => { x.disabled = false; }); }
+    finally { if (!card) b.disabled = false; }
+  }
+
   async function loadProposals() {
-    title("Propozycje typów");
+    title("Propozycje typów"); loadRules();
     const host = $("pick-list"); if (!host) return;
     const status = $("pick-status")?.value || "pending";
     host.innerHTML = '<div class="empty-state">Ładowanie…</div>';
@@ -102,7 +144,7 @@
       const items = d.proposals || [];
       host.innerHTML = items.length ? items.map(proposalCard).join("")
         : '<div class="empty-state">' + (status === "pending" ? "Brak propozycji. Silnik nie znalazł meczu z wartością — to normalne: brak wartości oznacza NO BET." : "Brak propozycji w tej kategorii.") + "</div>";
-      if (status === "pending") { const c = $("pick-proposals-count"); if (c) c.textContent = String(items.length); autoDraftProposals(); }
+      if (status === "pending") { tennisPending = items.length; count(); autoDraftProposals(); }
       say("pick-message", d.mode === "shadow" ? "Tryb SHADOW: silnik nie jest jeszcze zwalidowany na historii kursów. Zatwierdzone typy dostają etykietę „model niezwalidowany” w danych publikacji." : "");
     } catch (e) { host.innerHTML = ""; say("pick-message", e.message, true); }
   }
@@ -294,6 +336,7 @@
       const card = ai.closest("[data-pick-id]");
       return aiDraft({ proposal_id: card.dataset.pickId }, card.querySelector(".pick-analysis"), card.querySelector(".ai-status"), ai);
     }
+    const rule = e.target.closest(".rule-approve, .rule-reject, #rule-run"); if (rule) return ruleAction(rule);
     const b = e.target.closest(".pick-approve, .pick-reject, #pick-run, #add-tip-submit");
     if (!b) return;
     if (b.id === "add-tip-submit") return submitTips();
@@ -327,6 +370,7 @@
   });
   document.addEventListener("change", (e) => {
     if (e.target.id === "pick-status") loadProposals();
+    if (e.target.id === "rule-sport") drawRules();
     if (e.target.id === "pick-report-days") loadReport();
     if (e.target.id === "add-tip-event") loadMarkets();
     if (e.target.classList?.contains("add-tip-pick")) { const any = !!document.querySelector(".add-tip-pick:checked"); $("add-tip-submit").disabled = !any; $("add-tip-ai").disabled = !any || sport() !== "tennis"; }
@@ -337,5 +381,5 @@
   document.querySelector('[data-view="pick-proposals"]')?.addEventListener("click", loadProposals);
   document.querySelector('[data-view="pick-engine"]')?.addEventListener("click", loadEngine);
   document.querySelector('[data-view="add-tip"]')?.addEventListener("click", () => title("Dodaj typ"));
-  call("/admin/picks?status=pending").then((d) => { const c = $("pick-proposals-count"); if (c) c.textContent = String((d.proposals || []).length); }).catch(() => {});
+  Promise.all([call("/admin/picks?status=pending"), call("/admin/rules?status=pending")]).then(([a, b]) => { tennisPending = (a.proposals || []).length; if (!rules.length) rules = b.proposals || []; count(); }).catch(() => {});
 })();
