@@ -435,8 +435,10 @@
   const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + String(Math.abs(v)).replace(".", ",");
   const RES = { w: ["Z", "wygrana"], d: ["R", "remis"], l: ["P", "porażka"], o: ["D", "porażka po dogrywce lub karnych"] };
   // Forma: r.form to litery wyników, r.m opisy meczów (wynik i przeciwnik, standings/form.py) pokazywane w dymku.
-  const tbForm = (r) => r.form ? '<span class="tb-form">' + [...r.form].map((c, i) => '<i class="' + c + '"' + (r.m?.[i] ? ' role="img" aria-label="' + RES[c][0] + ": " + esc(r.m[i]) + '" data-tip="' + esc(r.m[i]) + '"' : "") + '>' + RES[c][0] + '</i>').join("") + '</span>' : "—";
-  const FORM = ["Forma", "Ostatnie 5 meczów, najnowszy z prawej", tbForm];
+  // Mecz rozstrzygnięty po remisie (dogrywka, karne; r.x) to nadal Z albo P, tylko z żółtym rogiem.
+  const tbForm = (r) => r.form ? '<span class="tb-form">' + [...r.form].map((c, i) => { const [ch, name] = RES[c === "o" ? "l" : c], ot = c === "o" || r.x?.[i] === "1";
+    return '<i class="' + (c === "o" ? "l" : c) + (ot ? " ot" : "") + '"' + (r.m?.[i] ? ' role="img" aria-label="' + name + (ot ? " po dogrywce lub karnych" : "") + ": " + esc(r.m[i]) + '" data-tip="' + esc(r.m[i]) + '"' : "") + '>' + ch + '</i>'; }).join("") + '</span>' : "—";
+  const FORM = ["Forma", "Ostatnie 5 meczów, najnowszy z prawej", tbForm], FORM_OT = ["Forma", FORM[1] + ". Żółty róg: po remisie rozstrzygnęła dogrywka lub karne", tbForm];
   const tbStreak = (v) => v ? '<span class="tb-st ' + v[0] + '" title="' + RES[v[0]][1] + '">' + RES[v[0]][0] + v.slice(1) + '</span>' : "";
   // Przesunięcie stoi po lewej stronie miejsca: w ligach względem tabeli sprzed ostatniego meczu drużyny, w tenisie i CS2 względem poprzedniego notowania.
   const tbMove = (r) => {
@@ -453,11 +455,11 @@
     tennis: [["Wiek", "Wiek w latach", (r) => r.age || "—", "x"], FORM, ["Punkty", "Punkty rankingowe", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
     cs2: [FORM, ["Punkty", "Punkty", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>']],
     football: [["M", "Mecze", (r) => r.p], ["Z", "Zwycięstwa", (r) => r.w, "x"], ["R", "Remisy", (r) => r.d, "x"], ["P", "Porażki", (r) => r.l, "x"], ["Bramki", "Bramki zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Różnica bramek", (r) => signed(r.gf - r.ga)],
-      [...FORM, "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
+      [...FORM_OT, "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
     nba: [["M", "Mecze", (r) => r.p, "x"], ["Z", "Zwycięstwa", (r) => '<b>' + r.w + '</b>'], ["P", "Porażki", (r) => r.l], ["%", "Procent zwycięstw", (r) => (r.pct * 100).toFixed(1).replace(".", ",")], ["Strata", "Strata do lidera w meczach", (r) => r.gb ? String(r.gb).replace(".", ",") : "—"],
-      ["Dom", "Bilans u siebie", (r) => r.home, "x wide"], ["Wyjazd", "Bilans na wyjeździe", (r) => r.away, "x wide"], ["+/−", "Średnia różnica punktów na mecz", (r) => signed(r.diff), "x"], ["Ost. 10", "Bilans ostatnich 10 meczów", (r) => r.l10, "x wide"], [...FORM, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x wide"]],
+      ["Dom", "Bilans u siebie", (r) => r.home, "x wide"], ["Wyjazd", "Bilans na wyjeździe", (r) => r.away, "x wide"], ["+/−", "Średnia różnica punktów na mecz", (r) => signed(r.diff), "x"], ["Ost. 10", "Bilans ostatnich 10 meczów", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x wide"]],
     nhl: [["M", "Mecze", (r) => r.p], ["Z", "Zwycięstwa", (r) => r.w], ["P", "Porażki w 60 minutach", (r) => r.l], ["PD", "Porażki po dogrywce lub karnych (1 punkt)", (r) => r.otl], ["Gole", "Gole zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x"], ["+/−", "Różnica goli", (r) => signed(r.gf - r.ga), "x"],
-      ["Ost. 10", "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce", (r) => r.l10, "x wide"], [...FORM, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x wide"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
+      ["Ost. 10", "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x wide"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
   };
   const tbDisc = (d) => d === "cs2" ? discTag(d).replace("CS2", "Counter-Strike") : discTag(d);
   const tbOpen = (id, on) => { const b = $("#tb-menu").querySelector('[data-tb-disc="' + id + '"]'); if (!b) return; b.setAttribute("aria-expanded", String(on)); $("#tb-sub-" + id).hidden = !on; };
