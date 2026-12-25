@@ -721,9 +721,8 @@
       grid.children[from]?.querySelector("a")?.focus({ preventScroll: true });
     } catch { b.disabled = false; b.textContent = "Das hat nicht geklappt. Erneut versuchen"; }
   });
-  // Odczyt wpisu do „Trending”: raz na przeglądarkę, bez danych o czytelniku.
-  (() => { const slug = window.__OWLTIPS_POST__?.slug; if (!slug) return; let read = []; try { read = JSON.parse(localStorage.getItem("owltips-read") || "[]"); } catch {}
-    if (read.includes(slug)) return; setTimeout(() => request("/news/read", { method: "POST", body: { slug } }).then(() => { try { localStorage.setItem("owltips-read", JSON.stringify([slug, ...read].slice(0, 60))); } catch {} }).catch(() => {}), 4000); })();
+  // Odczyt wpisu do „Trending”. Niczego nie zapisujemy w przeglądarce; powtórki odsiewa serwer.
+  if (window.__OWLTIPS_POST__?.slug) setTimeout(() => request("/news/read", { method: "POST", body: { slug: window.__OWLTIPS_POST__.slug } }).catch(() => {}), 4000);
   const SEL = { player_a: (e) => last(e.home_player) + " gewinnt", player_b: (e) => last(e.away_player) + " gewinnt", over: () => "Über", under: () => "Unter" };
   function dropLabel(e, d) {
     const m = d.market || {}, line = fmtLine(m.canonical_line);
@@ -1019,7 +1018,9 @@
 
   // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
   window.OwlPlatform = {
-    tips: () => state.tips, signedIn: () => !!state.session, premium: () => !!state.session && isVip(), uid: () => state.session?.user?.id || "", me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
+    tips: () => state.tips, signedIn: () => !!state.session, premium: () => !!state.session && isVip(),
+    // Dla statystyk strony (src/stats.js): kto ogląda; null, dopóki nie wiadomo.
+    plan: () => !state.profileLoaded ? null : !state.session ? "guest" : state.profile?.role === "admin" || state.profile?.editor || state.profile?.chat_mod ? "staff" : isVip() ? "premium" : "free", uid: () => state.session?.user?.id || "", me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
     dropLabel: (d) => dropLabel({ sport: d.sport, home_player: d.home, away_player: d.away }, { market: { canonical_market_id: d.market, canonical_line: d.line }, selection: d.selection }),
     saveShowVotes: (on) => savePreferences({ show_votes: on }),
     reload: async () => {
@@ -1104,7 +1105,8 @@
     const m = /^#([a-z]+)(?:-(.+))?$/i.exec(hash), to = m && Object.hasOwn(OLD_ROUTE, m[1]) && OLD_ROUTE[m[1]]; if (!to) return hash;
     return "#" + to + (m[2] ? "-" + (to === "strategy" && Object.hasOwn(OLD_STRATEGY, m[2]) ? OLD_STRATEGY[m[2]] : m[2]) : "");
   }
-  // Panel admina i Redakcja (25.12.2026): ta sama konsola, dwa zestawy zakładek; oba tylko dla admina.
+  // Panel admina i Redakcja (25.12.2026): ta sama konsola, dwa zestawy zakładek. Panel admina tylko dla admina, Redakcja także dla Redaktora.
+  const canPanel = (area) => !!state.session && (state.profile?.role === "admin" || (area === "editorial" && !!state.profile?.editor));
   const ADMIN_HASH = /^#(admin|editorial)(?:-([a-z-]+))?$/;
   function route() {
     window.OwlCheckout?.leave(); // odliczanie i odpytywanie zamówienia tylko na jego ekranie
@@ -1137,9 +1139,10 @@
         else if (/^#rankings(-[a-z0-9-]+)?$/.test(location.hash)) { showView("rankings"); loadTable(location.hash.slice(10)); }
         else if (location.hash === "#community") { showView("community"); loadRanking(); }
         else if (ADMIN_HASH.test(location.hash)) {
-          if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
+          const [, area, view] = ADMIN_HASH.exec(location.hash);
+          if (!canPanel(area)) { if (state.profileLoaded) location.hash = ""; return; }
           showView("admin");
-          const [, area, view] = ADMIN_HASH.exec(location.hash); window.PredyktorAdminConsole?.show(view || null, area);
+          window.PredyktorAdminConsole?.show(view || null, area);
         }
         else if (location.hash === "#tips") showView("tips");
         else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
@@ -1412,7 +1415,7 @@
   function renderUser() {
     if (window.OwlTransition?.leaving) return;
     const logged = !!state.session;
-    ["#up-admin", "#up-editorial"].forEach((id) => { const el = $(id); if (el) el.hidden = !logged || state.profile?.role !== "admin"; });
+    [["#up-admin", "admin"], ["#up-editorial", "editorial"]].forEach(([id, area]) => { const el = $(id); if (el) el.hidden = !canPanel(area); });
     if (logged || state.profileLoaded) {
       const root = document.documentElement, premium = logged && isVip(); root.classList.toggle("guest", !logged);
       // Menu pokazuje sekcje Premium od pierwszej klatki następnej wizyty (skrypt w <head>). Sama klasa niczego nie odsłania.

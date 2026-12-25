@@ -11,6 +11,7 @@ We store in your browser only what the site needs to work and to remember your s
 | Referral code | Crediting a referral if you arrive from a friend's link | Browser storage | 30 days |
 | Where to return after login | Taking you back to the page you came from | Tab storage | Until you close the tab |
 You can delete this data in your browser settings. The site will still work, but you will be logged out and the default settings will return. If you block data storage, logging in may not work.
+We count visits ourselves, without cookies and without storing anything in your browser. We do not save your IP address or account number in these statistics. If you turn on “Do Not Track” or Global Privacy Control in your browser, we will not count you at all.
 If we ever want to use analytics or advertising cookies, we will ask for your consent first.
 ## 3. What data we process and why
 | Data | Why | What allows us to do it |
@@ -21,6 +22,7 @@ If we ever want to use analytics or advertising cookies, we will ask for your co
 | Who referred whom | Granting the referral reward | Needed to provide the service |
 | Your messaging app account identifier and chosen alerts, if you turn them on | Sending the alerts you ask for | Needed to provide the service |
 | IP address, browser type, connection time | Security and fixing faults | Our legitimate interest: a reliable and secure site |
+| Country and approximate city, the page you came from, sections visited, time on the site, type of device and browser, type of plan | Visit statistics. The IP address is used only to determine the country and city and to count visits on a given day | Our legitimate interest: knowing what works on the site and what to improve |
 Giving us data is voluntary, but you cannot create an account without an e-mail address or buy Premium without an account. In the chat, others can see your nickname, profile picture and messages.
 We do not sell data. We do not make decisions about you by automated means alone that would have legal effects.
 ## 4. Cryptocurrency payments
@@ -39,6 +41,7 @@ People from many countries use the site, so data may be processed outside the co
 - **Chat messages:** older ones disappear as new ones arrive. When you delete your account, we delete your messages.
 - **Alerts:** until you turn them off or delete your account.
 - **Technical connection data:** only for as long as needed for security and fixing faults.
+- **Visit statistics:** at most 12 months.
 ## 7. Your rights
 You can ask for access to your data, a copy of it, its correction, deletion, restriction of processing or transfer. You can also object to processing that we base on our legitimate interest, and withdraw any consent at any time. Write to the address in section 1 and we will reply within a month at the latest.
 If you believe we are using your data improperly, you can also complain to the data protection authority in your country. The law of your country may give you additional rights, and this policy does not limit them.

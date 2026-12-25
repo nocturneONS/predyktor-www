@@ -11,6 +11,7 @@ Wir speichern in deinem Browser nur, was die Website zum Funktionieren und zum M
 | Empfehlungscode | Zuordnung der Empfehlung, wenn du über den Link eines Freundes kommst | Browserspeicher | 30 Tage |
 | Rückkehrort nach der Anmeldung | Rückkehr zur Seite, von der du gekommen bist | Tab-Speicher | Bis du den Tab schließt |
 Du kannst diese Daten in den Browsereinstellungen löschen. Die Website funktioniert weiterhin, aber du wirst abgemeldet und die Standardeinstellungen kehren zurück. Wenn du das Speichern von Daten blockierst, funktioniert die Anmeldung möglicherweise nicht.
+Besuche zählen wir selbst, ohne Cookies und ohne etwas in deinem Browser zu speichern. IP-Adresse und Kontonummer speichern wir dabei nicht. Wenn du im Browser „Do Not Track“ oder Global Privacy Control einschaltest, zählen wir dich gar nicht.
 Sollten wir einmal Analyse- oder Werbe-Cookies verwenden wollen, bitten wir dich vorher um deine Einwilligung.
 ## 3. Welche Daten wir verarbeiten und wozu
 | Daten | Wozu | Warum wir das dürfen |
@@ -21,6 +22,7 @@ Sollten wir einmal Analyse- oder Werbe-Cookies verwenden wollen, bitten wir dich
 | Wer wen empfohlen hat | Vergabe der Empfehlungsprämie | Für die Erbringung des Dienstes nötig |
 | Kennung deines Messenger-Kontos und gewählte Alarme, falls du sie einschaltest | Versand der von dir gewünschten Alarme | Für die Erbringung des Dienstes nötig |
 | IP-Adresse, Browsertyp, Verbindungszeit | Sicherheit und Behebung von Störungen | Unser berechtigtes Interesse: eine zuverlässige und sichere Website |
+| Land und ungefähre Stadt, die Seite, von der du kommst, besuchte Bereiche, Zeit auf der Seite, Art des Geräts und Browsers, Art des Tarifs | Besuchsstatistik. Die IP-Adresse dient nur dazu, Land und Stadt zu bestimmen und die Besuche eines Tages zu zählen | Unser berechtigtes Interesse: zu wissen, was auf der Seite funktioniert und was wir verbessern sollten |
 Die Angabe der Daten ist freiwillig, aber ohne E-Mail-Adresse kannst du kein Konto erstellen und ohne Konto kein Premium kaufen. Im Chat sehen andere deinen Nickname, dein Profilbild und deine Nachrichten.
 Wir verkaufen keine Daten. Wir treffen keine ausschließlich automatisierten Entscheidungen über dich, die rechtliche Folgen hätten.
 ## 4. Zahlungen in Kryptowährungen
@@ -39,6 +41,7 @@ Die Website wird von Menschen aus verschiedenen Ländern genutzt, daher können 
 - **Chatnachrichten:** Ältere verschwinden, wenn neue hinzukommen. Wenn du dein Konto löschst, löschen wir deine Nachrichten.
 - **Alarme:** bis du sie ausschaltest oder dein Konto löschst.
 - **Technische Verbindungsdaten:** nur so lange, wie es für die Sicherheit und die Behebung von Störungen nötig ist.
+- **Besuchsstatistik:** höchstens 12 Monate.
 ## 7. Deine Rechte
 Du kannst Zugang zu deinen Daten, eine Kopie, ihre Berichtigung, Löschung, die Einschränkung der Verarbeitung oder ihre Übertragung verlangen. Du kannst außerdem der Verarbeitung widersprechen, die wir auf unser berechtigtes Interesse stützen, und eine erteilte Einwilligung jederzeit widerrufen. Schreibe an die Adresse in Punkt 1, wir antworten spätestens innerhalb eines Monats.
 Wenn du meinst, dass wir deine Daten nicht richtig verwenden, kannst du dich auch bei der Datenschutzbehörde deines Landes beschweren. Das Recht deines Landes kann dir weitere Rechte geben, und diese Richtlinie schränkt sie nicht ein.
