@@ -271,8 +271,8 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.indexOf('class="side-socials"') < html.indexOf('<main'));
  assert.ok(!html.includes('class="socials"'));
  const foot=html.slice(html.indexOf('<div class="side-foot">'),html.indexOf('</aside>'));
- const at=["x-social","tiktok-social","youtube-social","facebook-social"].map(c=>foot.indexOf(c)); assert.ok(at.every((v,i)=>v>0&&(!i||v>at[i-1]))&&!/discord|telegram/i.test(foot),"X, TikTok, YouTube, Facebook; bez Discorda (25.12.2026, 22:50)");
- assert.ok(html.indexOf('id="theme"')<html.indexOf('id="lang-btn"')&&html.indexOf('id="lang-btn"')<html.indexOf('id="userpanel"'),"język między motywem a awatarem");
+ const at=["x-social","discord-social","facebook-social","tiktok-social","youtube-social"].map(c=>foot.indexOf(c)); assert.ok(at.every((v,i)=>v>0&&(!i||v>at[i-1]))&&!/telegram/i.test(foot),"X, Discord, Facebook, TikTok, YouTube (25.12.2026, 23:39)");
+ assert.ok(html.indexOf('id="lang-btn"')<html.indexOf('id="theme"')&&html.indexOf('id="theme"')<html.indexOf('id="userpanel"'),"język przed przełącznikiem motywu"); assert.match(html,/<a class="brand" href="\/" data-nav="home"/);
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
  assert.ok(js.includes('requestPasswordReset'));
  assert.ok(js.includes('owltips-ui-preferences'));

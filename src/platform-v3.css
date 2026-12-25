@@ -1322,7 +1322,7 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
 :root{--top:68px;--rail:72px}
 .site-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;height:calc(var(--top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) clamp(14px,2vw,28px) 0 12px;background:var(--side);border-bottom:1px solid var(--line);view-transition-name:top-bar}
 ::view-transition-group(top-bar),::view-transition-old(top-bar),::view-transition-new(top-bar){animation:none}
-.site-top .brand{padding:0;gap:12px;flex:none}.site-top .brand b{font-size:21px;letter-spacing:-.03em;line-height:1}.site-top .brand-owl{width:48px}
+.site-top .brand{padding:0;gap:12px;flex:none}.site-top .brand b{font-size:21px;letter-spacing:-.03em;line-height:1}.site-top .brand-owl{width:48px}.site-top a.brand{min-height:44px;border-radius:12px}.site-top a.brand:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #menu-open{display:none}
 .site-top .top-nav{display:flex;gap:clamp(2px,.8vw,12px);margin:0 auto}
 .site-top .top-nav a{min-height:40px;padding:0 12px;font-size:15px;white-space:nowrap;background:none}
@@ -1364,7 +1364,9 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
  .side .nav a,.side .nav .nav-btn{min-height:46px;padding:0 14px;gap:17px;border-radius:12px;white-space:nowrap;overflow:hidden;font-size:15px}
  .side .nav a[aria-current=page],.side .nav .nav-btn[aria-expanded=true]{background:color-mix(in srgb,var(--nav-lime) 17%,transparent)}
  .side .nav a[data-nav=vip]::before,.side .nav a[data-nav=vip]::after{left:22px}
- .side-socials{flex-direction:column;align-items:flex-start;gap:4px;padding:0 2px}
+ /* 25.12.2026, 23:39: zwinięte menu pokazuje samo X; rozwinięte cały rząd: X, Discord, Facebook, TikTok, YouTube */
+ .side .side-socials{flex-wrap:nowrap;justify-content:flex-start;gap:2px;padding:0 4px}.side .side-social,.side .side-social:hover{width:40px}
+ .side:not(:hover,:has(:focus-visible)) .side-social:not(.x-social){visibility:hidden}
 }
 @media (min-width:861px) and (max-height:560px){.side .nav{gap:2px}.side .nav a,.side .nav .nav-btn{min-height:38px}.side{padding-top:10px}}
 @media (min-width:861px) and (max-width:1260px){.up-id small{display:none}.up-id{max-width:120px}}
