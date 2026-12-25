@@ -1122,7 +1122,6 @@
   "reszta": "restantes",
   "kurs": "odd",
   "Newsy": "Notícias",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "O idioma define também o fuso horário e o formato das odds.",
   "{n} min temu": "há {n} min",
   "{n} h temu": "há {n} h",
   "Zwycięstwa w 60 minutach": "Vitórias em 60 minutos",
@@ -1132,6 +1131,7 @@
   "Francja": "França",
   "Kraj bukmacherów": "País das casas de apostas",
   "Kursy w Market Edge, Value Bets i Dropping odds.": "Odds em Market Edge, Value Bets e Dropping odds.",
-  "Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.": "Para França ainda não temos CS2 nem estatísticas de jogadores."
+  "Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.": "Para França ainda não temos CS2 nem estatísticas de jogadores.",
+  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Mudar o idioma também define o fuso horário e o formato das odds. O francês e o polaco definem também o país das casas de apostas."
  }
 }

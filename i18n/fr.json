@@ -1122,7 +1122,6 @@
   "reszta": "autres",
   "kurs": "cote",
   "Newsy": "Actualités",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "La langue règle aussi le fuseau horaire et le format des cotes.",
   "{n} min temu": "il y a {n} min",
   "{n} h temu": "il y a {n} h",
   "Zwycięstwa w 60 minutach": "Victoires en 60 minutes",
@@ -1132,6 +1131,7 @@
   "Francja": "France",
   "Kraj bukmacherów": "Pays des bookmakers",
   "Kursy w Market Edge, Value Bets i Dropping odds.": "Cotes dans Market Edge, Value Bets et Dropping odds.",
-  "Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.": "Pour la France, nous n'avons pas encore CS2 ni les statistiques des joueurs."
+  "Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.": "Pour la France, nous n'avons pas encore CS2 ni les statistiques des joueurs.",
+  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Changer de langue règle aussi le fuseau horaire et le format des cotes. Le français et le polonais règlent aussi le pays des bookmakers."
  }
 }

@@ -38,22 +38,25 @@
     const tag = (navigator.languages || [navigator.language || ""]).find((l) => /^en-/i.test(l)) || "", cc = tag.slice(3, 5).toUpperCase();
     return { zone: "auto", odds: cc === "US" ? "american" : cc === "GB" ? "frac" : "dec" };
   };
+  // Francuski i polski ustawiają też kraj bukmacherów (25.12.2026). Inne języki go nie zmieniają: nie mamy dla nich firm.
+  const countryFor = (code) => code === "fr" || code === "pl" ? code : deviceZone() === "Europe/Paris" ? "fr" : "pl";
   function setLang(code, save = true) {
     document.cookie = "owltips-lang=" + code + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
     const go = () => { if (code !== PAGE_LANG) location.reload(); };
     if (!save || code === PAGE_LANG) return go();
     const reg = regionFor(code); preferences.oddsFormat = reg.odds; preferences.timeZone = reg.zone;
-    Promise.race([savePreferences({ locale: code, odds_format: reg.odds, timezone: reg.zone }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
+    const land = code === "fr" || code === "pl" ? { country: code } : {}; if (land.country) { preferences.country = code; preferences.countryChosen = true; }
+    Promise.race([savePreferences({ locale: code, odds_format: reg.odds, timezone: reg.zone, ...land }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
   }
   const preferences = (() => {
-    const defaults = { language: PAGE_LANG, oddsFormat: regionFor(PAGE_LANG).odds, timeZone: regionFor(PAGE_LANG).zone, country: deviceZone() === "Europe/Paris" ? "fr" : "pl" };
+    const defaults = { language: PAGE_LANG, oddsFormat: regionFor(PAGE_LANG).odds, timeZone: regionFor(PAGE_LANG).zone, country: countryFor(PAGE_LANG), countryChosen: false };
     try {
       const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
       return {
         language: PAGE_LANG,
         oddsFormat: ["dec", "frac", "american"].includes(saved.oddsFormat) ? saved.oddsFormat : defaults.oddsFormat,
         timeZone: validZone(saved.timeZone) ? saved.timeZone : defaults.timeZone,
-        country: ["pl", "fr"].includes(saved.country) ? saved.country : defaults.country,
+        country: saved.countryChosen === true && ["pl", "fr"].includes(saved.country) ? saved.country : defaults.country, countryChosen: saved.countryChosen === true,
       };
     } catch { return defaults; }
   })();
@@ -213,7 +216,8 @@
     if (state.loading) return; state.loading = true;
     status(""); render();
     try {
-      const d = await request(langQuery("/tips?limit=100"));
+      const country = preferences.country, d = await request(langQuery("/tips?limit=100&country=" + country));
+      if (country !== preferences.country) { state.loading = false; return load(); }
       state.tips = (d.tips || []).map(normalize);
       status(state.tips.length ? "" : "");
     } catch (e) { state.tips = []; status(e.message, true); }
@@ -607,7 +611,7 @@
     // Kafelki (21.12.2026, 22:51): H2H i statystyki (65%) | Porównanie kursów (35%); po prawej Predykcja modelu, pod nią Analiza.
     const cmpTile = "<article class=\"panel cmp-panel\" aria-label=\"Порівняння коефіцієнтів\">"
       + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-logo"><col class="c-odds"><col class="c-chg"></colgroup><tbody>'
-        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td><img class="logo-wide" width="72" height="31" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '"></td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Коефіцієнт без змін" : (dir === "up" ? "Коефіцієнт зріс" : "Коефіцієнт упав")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
+        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td>' + (/_fr$/.test(b.provider) ? '<span class="cmp-book"><img class="logo" width="24" height="24" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '</span>' : '<img class="logo-wide" width="72" height="31" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '">') + '</td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Коефіцієнт без змін" : (dir === "up" ? "Коефіцієнт зріс" : "Коефіцієнт упав")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
         + '</tbody></table>' : "<div class=\"placeholder\">Немає коефіцієнтів для порівняння.</div>") + (t.mo?.frozen ? "<p class=\"cmp-note\">Коефіцієнти на момент публікації прогнозу.</p>" : "") + '</article>';
     const v = $("#detail-view");
     // 22.12.2026 (08:44): bez przycisku Wstecz.
@@ -780,13 +784,14 @@
         + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + "%</span><span class=\"vb-fair\">раніше " + odd(b.opening_odds) + "</span></div></div></article>" + dropBack(e, d, on) + "</div></div>"; }).join("") + locked;
   }
   ["do-sport", "do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
-  // Kraj bukmacherów (25.12.2026): osobno od języka. Domyślnie z zegara urządzenia, potem wybór użytkownika.
+  // Kraj bukmacherów (25.12.2026): francuski i polski ustawiają go same, a pole „Kraj” pozwala wybrać inaczej.
   const showCountry = () => document.querySelectorAll("select[data-country]").forEach((el) => { el.value = preferences.country; });
   function setCountry(code, save = true) {
     if (!["pl", "fr"].includes(code)) return;
-    const same = code === preferences.country; preferences.country = code; showCountry();
+    const same = code === preferences.country; preferences.country = code; preferences.countryChosen = true; showCountry();
     if (save) savePreferences({ country: code }); if (same) return;
     dp.data = vb.data = null; dp.error = vb.error = null; dp.open.clear(); vb.open.clear();
+    if (state.session) load();
     if (location.hash === "#dropping") loadDropping(); else if (location.hash === "#value" || location.hash === "#market-edge") loadValue();
   }
   document.querySelectorAll("select[data-country]").forEach((el) => el.addEventListener("change", () => setCountry(el.value)));
@@ -1022,7 +1027,7 @@
     saveShowVotes: (on) => savePreferences({ show_votes: on }),
     reload: async () => {
       dp.at = 0; vb.at = 0; if (!state.session) return;
-      try { state.tips = ((await request(langQuery("/tips?limit=100"))).tips || []).map(normalize); } catch { return; }
+      try { state.tips = ((await request(langQuery("/tips?limit=100&country=" + preferences.country))).tips || []).map(normalize); } catch { return; }
       if (location.hash === "#tips") render();
       window.dispatchEvent(new Event("owltips:tips"));
     },

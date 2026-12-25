@@ -1108,7 +1108,6 @@
   "reszta": "решта",
   "kurs": "коефіцієнт",
   "Newsy": "Новини",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "Зміна мови також установлює часовий пояс і формат коефіцієнтів.",
   "{n} min temu": "{n} хв тому",
   "{n} h temu": "{n} год тому",
   "Zwycięstwa w 60 minutach": "Перемоги за 60 хвилин",
@@ -1137,6 +1136,7 @@
   "Francja": "Франція",
   "Kraj bukmacherów": "Країна букмекерів",
   "Kursy w Market Edge, Value Bets i Dropping odds.": "Коефіцієнти в Market Edge, Value Bets і Dropping odds.",
-  "Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.": "Для Франції ми ще не маємо CS2 і статистики гравців."
+  "Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.": "Для Франції ми ще не маємо CS2 і статистики гравців.",
+  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Зміна мови також змінює часовий пояс і формат коефіцієнтів, а французька й польська ще й країну букмекерів."
  }
 }

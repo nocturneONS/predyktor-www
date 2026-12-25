@@ -1378,3 +1378,4 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 
 /* Kraj bukmacherów (25.12.2026): gość widzi tylko ten wybór */
 .vb-filters.guest label:not(.vb-country){display:none}
+.cmp-book{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
