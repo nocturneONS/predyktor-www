@@ -3,7 +3,7 @@
 import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { fileURLToPath } from "node:url";
 import { looksHuman, translateHtml, translateJs } from "./i18n-lib.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), read = (f) => fs.readFileSync(path.join(root, f), "utf8");
-export const JS = ["platform-v3", "notify", "alerts", "login", "auth", "select", "strategies-library"].map((n) => "src/" + n + ".js"), HTML = ["index.html", "login/index.html", "sources/index.html"];
+export const JS = ["platform-v3", "checkout", "notify", "alerts", "login", "auth", "select", "strategies-library"].map((n) => "src/" + n + ".js"), HTML = ["index.html", "login/index.html", "sources/index.html"];
 export const LOCALE = { de: "de-DE", en: "en-GB", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-PT", uk: "uk-UA" };
 const load = (lang) => JSON.parse(read("i18n/" + lang + ".json"));
 /** Teksty stron wpisów renderowanych na serwerze (functions/news). */
