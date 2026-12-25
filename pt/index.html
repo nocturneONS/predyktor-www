@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#f4f5f7">
 <link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
 <meta name="robots" content="noindex, nofollow">
-<script>/* 24.12.2026: platforma otwarta dla wszystkich pod owltips.app; logowanie pod /login/. Klasa guest od pierwszej klatki, żeby menu nie mrugało. */try{var t=JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token")||"null");if(!(t&&(t.refresh_token||t.access_token)))document.documentElement.classList.add("guest")}catch(e){document.documentElement.classList.add("guest")}</script>
+<script>/* 24.12.2026: platforma otwarta dla wszystkich pod owltips.app; logowanie pod /login/. Klasa guest od pierwszej klatki, żeby menu nie mrugało. */try{var t=JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token")||"null");if(!(t&&(t.refresh_token||t.access_token)))document.documentElement.classList.add("guest");else if(localStorage.getItem("owltips-plan")==="premium")document.documentElement.classList.add("premium")}catch(e){document.documentElement.classList.add("guest")}</script>
 <!--home-meta--><link rel="canonical" href="https://owltips.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Owltips"><meta property="og:title" content="Owltips"><meta property="og:description" content="Análises de jogos de ténis, comparação de odds, dropping odds e prognósticos fundamentados."><meta property="og:url" content="https://owltips.app/"><!--/home-meta-->
 
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-20"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-21"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir para o conteúdo</a>
 <div class="topbar">
@@ -112,7 +112,6 @@
     <label>Casa de apostas<select id="do-book" class="select"><option value="">Todas</option></select></label>
     <label>Ordenar<select id="do-sort" class="select"><option value="drop">Maior descida</option><option value="time">Jogos mais próximos</option></select></label>
    </div>
-   <p class="vb-limit" id="do-note" hidden></p>
    <div id="do-list" class="grid vb-grid" aria-live="polite"></div>
    <details class="vb-how"><summary>Como calculamos</summary>
     <p>Mostramos apostas em que pelo menos 3 casas baixaram a odd em 5% ou mais face à primeira que registámos nelas. No cartão está a casa com a maior descida ou, se escolher uma no filtro, a descida dela. Acompanhamos futebol (vencedor, total de golos 2,5, ambas as equipas marcam, sem empates), ténis, NBA e NHL (vencedor, handicap e total, se a linha não mudou). Atualizamos as odds aproximadamente a cada 2 horas.</p>
@@ -194,7 +193,7 @@
     </form>
    </section>
     </article>
-    <article class="panel" aria-labelledby="ntf-title"><h2 id="ntf-title">Notificações no site</h2>
+    <article class="panel" id="ntf-panel" aria-labelledby="ntf-title"><h2 id="ntf-title">Notificações no site</h2>
     <p class="alerts-intro">Uma pequena janela no canto inferior direito quando tem a Owltips aberta. As definições aplicam-se a este navegador.</p>
     <form id="ntf-form" >
      <fieldset><legend>Mostrar notificações</legend>
@@ -315,8 +314,8 @@
  <script src="/src/owl-eyes.js?v=20261223-02"></script>
   <script src="/pt/src/checkout.js?v=424eb6bc"></script>
   <script src="/pt/src/server-text.js?v=af472b21"></script>
- <script src="/pt/src/platform-v3.js?v=d43c769f"></script>
+ <script src="/pt/src/platform-v3.js?v=93aaaa95"></script>
  <script src="/pt/src/select.js?v=6fc39cc7"></script>
- <script src="/pt/src/notify.js?v=5d2b46c0"></script>
+ <script src="/pt/src/notify.js?v=19e2686d"></script>
  <script src="/src/admin-console.js?v=20261225-3"></script>
 </body></html>

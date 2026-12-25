@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#f4f5f7">
 <link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
 <meta name="robots" content="noindex, nofollow">
-<script>/* 24.12.2026: platforma otwarta dla wszystkich pod owltips.app; logowanie pod /login/. Klasa guest od pierwszej klatki, żeby menu nie mrugało. */try{var t=JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token")||"null");if(!(t&&(t.refresh_token||t.access_token)))document.documentElement.classList.add("guest")}catch(e){document.documentElement.classList.add("guest")}</script>
+<script>/* 24.12.2026: platforma otwarta dla wszystkich pod owltips.app; logowanie pod /login/. Klasa guest od pierwszej klatki, żeby menu nie mrugało. */try{var t=JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token")||"null");if(!(t&&(t.refresh_token||t.access_token)))document.documentElement.classList.add("guest");else if(localStorage.getItem("owltips-plan")==="premium")document.documentElement.classList.add("premium")}catch(e){document.documentElement.classList.add("guest")}</script>
 <!--home-meta--><link rel="canonical" href="https://owltips.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Owltips"><meta property="og:title" content="Owltips"><meta property="og:description" content="Аналіз тенісних матчів, порівняння коефіцієнтів, dropping odds і прогнози з обґрунтуванням."><meta property="og:url" content="https://owltips.app/"><!--/home-meta-->
 
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-20"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-21"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Перейти до вмісту</a>
 <div class="topbar">
@@ -112,7 +112,6 @@
     <label>Букмекер<select id="do-book" class="select"><option value="">Усі</option></select></label>
     <label>Сортувати<select id="do-sort" class="select"><option value="drop">Найбільше падіння</option><option value="time">Найближчі матчі</option></select></label>
    </div>
-   <p class="vb-limit" id="do-note" hidden></p>
    <div id="do-list" class="grid vb-grid" aria-live="polite"></div>
    <details class="vb-how"><summary>Як ми це рахуємо</summary>
     <p>Показуємо ставки, на які щонайменше 3 букмекери знизили коефіцієнт мінімум на 5% порівняно з першим коефіцієнтом, який ми в них записали. На картці — букмекер із найбільшим падінням, а після вибору букмекера у фільтрі — його власне падіння. Стежимо за футболом (переможець, кількість голів 2,5, обидві забʼють, без нічиїх), тенісом, NBA і NHL (переможець, фора і тотал, якщо лінія не змінилася). Коефіцієнти оновлюємо приблизно кожні 2 години.</p>
@@ -194,7 +193,7 @@
     </form>
    </section>
     </article>
-    <article class="panel" aria-labelledby="ntf-title"><h2 id="ntf-title">Сповіщення на сайті</h2>
+    <article class="panel" id="ntf-panel" aria-labelledby="ntf-title"><h2 id="ntf-title">Сповіщення на сайті</h2>
     <p class="alerts-intro">Невелике віконце в правому нижньому куті, коли Owltips відкрито. Налаштування стосуються цього браузера.</p>
     <form id="ntf-form" >
      <fieldset><legend>Показувати сповіщення</legend>
@@ -315,8 +314,8 @@
  <script src="/src/owl-eyes.js?v=20261223-02"></script>
   <script src="/uk/src/checkout.js?v=e9782bef"></script>
   <script src="/uk/src/server-text.js?v=25af7a6b"></script>
- <script src="/uk/src/platform-v3.js?v=02202631"></script>
+ <script src="/uk/src/platform-v3.js?v=28a2a88a"></script>
  <script src="/uk/src/select.js?v=b5c7174a"></script>
- <script src="/uk/src/notify.js?v=777546c6"></script>
+ <script src="/uk/src/notify.js?v=91e95a2f"></script>
  <script src="/src/admin-console.js?v=20261225-3"></script>
 </body></html>
