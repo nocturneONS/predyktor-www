@@ -1151,7 +1151,6 @@
   "Waluta": "Devise",
   "Sieć": "Réseau",
   "Wybierz sieć, z której naprawdę wyślesz pieniądze. Możesz zapłacić z własnego portfela albo z giełdy.": "Choisissez le réseau que vous utiliserez vraiment. Vous pouvez payer depuis votre portefeuille ou depuis une plateforme d'échange.",
-  "Przejdź do płatności": "Passer au paiement",
   "Płatność jest jednorazowa i nie odnawia się sama. Jeśli masz już Premium, nowy okres doliczymy do obecnego.": "Le paiement est unique et ne se renouvelle pas tout seul. Si vous avez déjà Premium, la nouvelle période s'ajoute à l'actuelle.",
   "Tworzenie zamówienia…": "Création de la commande…",
   "Nie udało się utworzyć zamówienia. Spróbuj ponownie.": "La commande n'a pas pu être créée. Réessayez.",
@@ -1188,6 +1187,11 @@
   "Kup": "Acheter",
   "Płatność w USDC albo USDT, jednorazowa, bez automatycznego odnawiania. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "Paiement unique en USDC ou USDT, sans renouvellement automatique. Les pronostics sont des analyses, pas une garantie de gain. Jouez de manière responsable, 18+.",
   "Masz otwarte zamówienie": "Vous avez une commande en cours",
+  "Zamawiam z obowiązkiem zapłaty": "Commande avec obligation de paiement",
+  "Zaznacz zgodę, żeby złożyć zamówienie.": "Cochez la case de consentement pour passer la commande.",
+  "Treść zgody się zmieniła. Przeczytaj ją i zaznacz ponownie.": "Le texte du consentement a changé. Lisez-le et cochez à nouveau la case.",
+  "Składając zamówienie, akceptujesz": "En passant la commande, vous acceptez les",
+  "Regulamin (po angielsku)": "conditions d'utilisation (en anglais)",
   "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Changer de langue règle aussi le fuseau horaire et le format des cotes. Le français et le polonais règlent aussi le pays des bookmakers."
  }
 }

@@ -1152,7 +1152,6 @@
   "Waluta": "Währung",
   "Sieć": "Netzwerk",
   "Wybierz sieć, z której naprawdę wyślesz pieniądze. Możesz zapłacić z własnego portfela albo z giełdy.": "Wähle das Netzwerk, über das du wirklich sendest. Du kannst aus deiner eigenen Wallet oder von einer Börse zahlen.",
-  "Przejdź do płatności": "Weiter zur Zahlung",
   "Płatność jest jednorazowa i nie odnawia się sama. Jeśli masz już Premium, nowy okres doliczymy do obecnego.": "Die Zahlung ist einmalig und verlängert sich nicht von selbst. Wenn du schon Premium hast, hängen wir den neuen Zeitraum an den aktuellen an.",
   "Tworzenie zamówienia…": "Bestellung wird erstellt…",
   "Nie udało się utworzyć zamówienia. Spróbuj ponownie.": "Die Bestellung konnte nicht erstellt werden. Versuche es erneut.",
@@ -1189,6 +1188,11 @@
   "Kup": "Kaufen",
   "Płatność w USDC albo USDT, jednorazowa, bez automatycznego odnawiania. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "Einmalige Zahlung in USDC oder USDT, ohne automatische Verlängerung. Tipps sind Analysen und keine Gewinngarantie. Spiele verantwortungsvoll, 18+.",
   "Masz otwarte zamówienie": "Du hast eine offene Bestellung",
+  "Zamawiam z obowiązkiem zapłaty": "Zahlungspflichtig bestellen",
+  "Zaznacz zgodę, żeby złożyć zamówienie.": "Setze das Häkchen bei der Zustimmung, um zu bestellen.",
+  "Treść zgody się zmieniła. Przeczytaj ją i zaznacz ponownie.": "Der Text der Zustimmung hat sich geändert. Lies ihn und setze das Häkchen erneut.",
+  "Składając zamówienie, akceptujesz": "Mit der Bestellung akzeptierst du die",
+  "Regulamin (po angielsku)": "Nutzungsbedingungen (auf Englisch)",
   "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Die Sprache ändert auch Zeitzone und Quotenformat, Französisch und Polnisch zusätzlich das Land der Buchmacher."
  }
 }

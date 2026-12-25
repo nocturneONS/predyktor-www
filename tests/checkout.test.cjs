@@ -10,5 +10,9 @@ test("zakup: bez włączonych płatności przyciski zostają nieaktywne",()=>{
  assert.match(platform,/data-plan="' \+ p\.id \+ '" disabled>/); assert.match(js,/e\.status === 404\) enabled = false/);
 });
 test("zakup: kwota i adres tylko z serwera, kod QR powstaje lokalnie",()=>{
- assert.doesNotMatch(js,/19[.,]99|0x[0-9a-fA-F]{40}|https?:\/\//); assert.match(js,/body: \{ plan: p\.code, asset: pick \}/); assert.match(js,/window\.qrcode/);
+ assert.doesNotMatch(js,/19[.,]99|0x[0-9a-fA-F]{40}|https?:\/\//); assert.match(js,/body: \{ plan: p\.code, asset: pick, consent: true, consent_version: options\.consent\.version/); assert.match(js,/window\.qrcode/);
+});
+test("zakup: zgoda niezaznaczona z góry, jednoznaczny przycisk, regulamin pod /terms/",()=>{
+ assert.match(js,/id="co-consent"' \+ \(agreed \? " checked" : ""\)/); assert.match(js,/agreed = false;\n    renderCheckout/); assert.match(js,/Zamawiam z obowiązkiem zapłaty/); assert.doesNotMatch(js,/Wyrażam zgodę/,"treść zgody tylko z serwera");
+ const terms=read("terms/index.html"); assert.match(terms,/§5\. Refunds and withdrawal from the contract/); assert.equal((terms.match(/<h2>/g)||[]).length,8);
 });

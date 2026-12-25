@@ -1151,7 +1151,6 @@
   "Waluta": "Moeda",
   "Sieć": "Rede",
   "Wybierz sieć, z której naprawdę wyślesz pieniądze. Możesz zapłacić z własnego portfela albo z giełdy.": "Escolha a rede a partir da qual vai mesmo enviar. Pode pagar a partir da sua carteira ou de uma corretora.",
-  "Przejdź do płatności": "Continuar para o pagamento",
   "Płatność jest jednorazowa i nie odnawia się sama. Jeśli masz już Premium, nowy okres doliczymy do obecnego.": "O pagamento é único e não se renova sozinho. Se já tem Premium, somamos o novo período ao atual.",
   "Tworzenie zamówienia…": "A criar a encomenda…",
   "Nie udało się utworzyć zamówienia. Spróbuj ponownie.": "Não foi possível criar a encomenda. Tente novamente.",
@@ -1188,6 +1187,11 @@
   "Kup": "Comprar",
   "Płatność w USDC albo USDT, jednorazowa, bez automatycznego odnawiania. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "Pagamento único em USDC ou USDT, sem renovação automática. Os prognósticos são análises, não uma garantia de ganho. Jogue com responsabilidade, 18+.",
   "Masz otwarte zamówienie": "Tem uma encomenda em aberto",
+  "Zamawiam z obowiązkiem zapłaty": "Encomenda com obrigação de pagar",
+  "Zaznacz zgodę, żeby złożyć zamówienie.": "Marque a caixa de consentimento para fazer a encomenda.",
+  "Treść zgody się zmieniła. Przeczytaj ją i zaznacz ponownie.": "O texto do consentimento mudou. Leia-o e marque a caixa novamente.",
+  "Składając zamówienie, akceptujesz": "Ao fazer a encomenda, aceita os",
+  "Regulamin (po angielsku)": "termos de serviço (em inglês)",
   "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Mudar o idioma também define o fuso horário e o formato das odds. O francês e o polaco definem também o país das casas de apostas."
  }
 }

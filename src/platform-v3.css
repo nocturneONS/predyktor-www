@@ -1034,7 +1034,8 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .co-pick label{position:relative;cursor:pointer}.co-pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .co-pick span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600}
 .co-pick label:hover span{background:var(--hover)}.co-pick input:checked+span{background:var(--pill-on);border-color:var(--pill-on);color:var(--pill-on-text)}.co-pick input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
-.co-note{font-size:13px;line-height:1.5;color:var(--muted)}.co-err{color:var(--down);font-size:14px}.co-err:empty{display:none}
+.co-consent{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.5;cursor:pointer}.co-consent input{width:22px;height:22px;margin:0;accent-color:var(--pill-on);cursor:pointer}.co-consent:has(input[aria-invalid=true]){border-color:var(--down)}
+.co-note a{color:inherit}.co-note{font-size:13px;line-height:1.5;color:var(--muted)}.co-err{color:var(--down);font-size:14px}.co-err:empty{display:none}
 .co-warn{padding:10px 12px;border-radius:10px;background:var(--down-bg);color:var(--down);font-size:14px;font-weight:600}
 .co-pay{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
 .co-qr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}.co-qr svg{display:block;width:100%;height:auto}

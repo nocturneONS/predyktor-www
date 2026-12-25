@@ -1156,7 +1156,6 @@
   "Waluta": "Валюта",
   "Sieć": "Мережа",
   "Wybierz sieć, z której naprawdę wyślesz pieniądze. Możesz zapłacić z własnego portfela albo z giełdy.": "Виберіть мережу, з якої справді надішлете кошти. Можна заплатити з власного гаманця або з біржі.",
-  "Przejdź do płatności": "Перейти до оплати",
   "Płatność jest jednorazowa i nie odnawia się sama. Jeśli masz już Premium, nowy okres doliczymy do obecnego.": "Оплата одноразова й не поновлюється сама. Якщо у вас уже є Premium, новий період додамо до поточного.",
   "Tworzenie zamówienia…": "Створюємо замовлення…",
   "Nie udało się utworzyć zamówienia. Spróbuj ponownie.": "Не вдалося створити замовлення. Спробуйте ще раз.",
@@ -1193,6 +1192,11 @@
   "Kup": "Купити",
   "Płatność w USDC albo USDT, jednorazowa, bez automatycznego odnawiania. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "Одноразова оплата в USDC або USDT, без автоматичного поновлення. Прогнози — це аналітика, а не гарантія виграшу. Грайте відповідально, 18+.",
   "Masz otwarte zamówienie": "У вас є відкрите замовлення",
+  "Zamawiam z obowiązkiem zapłaty": "Замовляю із зобов'язанням оплати",
+  "Zaznacz zgodę, żeby złożyć zamówienie.": "Позначте згоду, щоб оформити замовлення.",
+  "Treść zgody się zmieniła. Przeczytaj ją i zaznacz ponownie.": "Текст згоди змінився. Прочитайте його й позначте ще раз.",
+  "Składając zamówienie, akceptujesz": "Оформлюючи замовлення, ви приймаєте",
+  "Regulamin (po angielsku)": "умови користування (англійською)",
   "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Зміна мови також змінює часовий пояс і формат коефіцієнтів, а французька й польська ще й країну букмекерів."
  }
 }
