@@ -15,6 +15,7 @@
   const optionsPath = () => "/billing/options?lang=" + (document.documentElement.lang || "pl");
   // Link prowadzi do tej wersji językowej, którą serwer zapisze przy zamówieniu.
   const termsPath = () => (/^[a-z]{2}$/.test(options.terms.lang) && options.terms.lang !== "pl" ? "/" + options.terms.lang : "") + "/terms/";
+  const privacyPath = () => { const l = document.documentElement.lang; return (l && l !== "pl" ? "/" + l : "") + "/privacy/"; };
   const network = (id) => NETWORK[id] || id;
   const usd = (cents) => (cents % 100 ? (cents / 100).toFixed(2).replace(".", ",") : String(cents / 100)) + " $";
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
@@ -53,7 +54,7 @@
       + "<p class=\"co-note\">Choisissez le réseau que vous utiliserez vraiment. Vous pouvez payer depuis votre portefeuille ou depuis une plateforme d'échange.</p>"
       // Treść zgody przychodzi z serwera, bo dokładnie tę treść i wersję zapisujemy przy zamówieniu. Pole nigdy nie jest zaznaczone z góry.
       + '<label class="co-consent"><input type="checkbox" id="co-consent"' + (agreed ? " checked" : "") + ' aria-describedby="co-err"><span lang="' + esc(options.consent.lang) + '">' + esc(options.consent.text) + '</span></label>'
-      + "<p class=\"co-note\">En passant la commande, vous acceptez les <a href=\"" + termsPath() + "\" target=\"_blank\" rel=\"noopener\">conditions d'utilisation</a>.</p>"
+      + "<p class=\"co-note\">En passant la commande, vous acceptez les <a href=\"" + termsPath() + "\" target=\"_blank\" rel=\"noopener\">conditions d'utilisation</a>. Comment nous utilisons vos données : <a href=\"" + privacyPath() + "\" target=\"_blank\" rel=\"noopener\">Politique de confidentialité</a>.</p>"
       + "<p class=\"co-err\" id=\"co-err\" role=\"alert\"></p><button type=\"submit\" class=\"plan-btn main\">Commande avec obligation de paiement</button></form>"
       + "<p class=\"co-note\">Le paiement est unique et ne se renouvelle pas tout seul. Si vous avez déjà Premium, la nouvelle période s'ajoute à l'actuelle.</p></section>");
     const form = $("#co-form");

@@ -1,0 +1,48 @@
+# Informativa sulla privacy e sui cookie di Owltips
+## 1. Chi è responsabile dei tuoi dati
+Il responsabile dei tuoi dati è [NOME O NOME E COGNOME, INDIRIZZO], proprietario del sito Owltips disponibile all'indirizzo owltips.app. Per questioni sui dati personali scrivi a: [INDIRIZZO E-MAIL].
+## 2. Cookie e memoria del browser
+Salviamo nel tuo browser solo ciò che serve al funzionamento del sito e a ricordare le tue impostazioni. Non usiamo cookie pubblicitari, analitici o di tracciamento.
+| Che cosa salviamo | Perché | Dove | Per quanto tempo |
+| Lingua scelta | Il sito si apre nella tua lingua | Cookie | 1 anno |
+| Sessione di accesso | Non devi accedere a ogni visita | Memoria del browser | Fino alla disconnessione |
+| Tema e impostazioni di visualizzazione | Ricordare l'aspetto del sito, l'ultima tabella e la chat aperta | Memoria del browser | Finché non li elimini |
+| Impostazioni delle notifiche | Ricordare quali notifiche vuoi vedere e quali hai già visto | Memoria del browser | Finché non le elimini |
+| Codice di invito | Attribuire l'invito se arrivi dal link di un amico | Memoria del browser | 30 giorni |
+| Pagina di ritorno dopo l'accesso | Tornare alla pagina da cui sei arrivato | Memoria della scheda | Fino alla chiusura della scheda |
+Puoi eliminare questi dati nelle impostazioni del browser. Il sito continuerà a funzionare, ma verrai disconnesso e torneranno le impostazioni predefinite. Se blocchi il salvataggio dei dati, l'accesso potrebbe non funzionare.
+Se un giorno volessimo usare cookie analitici o pubblicitari, prima ti chiederemo il consenso.
+## 3. Quali dati trattiamo e perché
+| Dati | Perché | Che cosa ce lo permette |
+| Indirizzo e-mail, password cifrata, nickname, impostazioni dell'account, foto del profilo se la aggiungi | Gestione dell'account | Necessario per fornire il servizio |
+| Dati di un account esterno, se lo usi per accedere: indirizzo e-mail, identificativo, nome | Accesso | Necessario per fornire il servizio |
+| Ordini, consensi dati al momento dell'acquisto, indirizzo di pagamento, numero pubblico della transazione e indirizzo del mittente | Vendita di Premium, reclami, contabilità | Necessario per fornire il servizio e adempiere obblighi di legge |
+| Messaggi in chat, reazioni e voti, registri di moderazione | Funzionamento della community e rispetto delle regole | Necessario per fornire il servizio e per la sicurezza degli utenti |
+| Chi ha invitato chi | Assegnazione del premio per l'invito | Necessario per fornire il servizio |
+| Identificativo del tuo account di messaggistica e avvisi scelti, se li attivi | Invio degli avvisi che richiedi | Necessario per fornire il servizio |
+| Indirizzo IP, tipo di browser, ora della connessione | Sicurezza e risoluzione dei guasti | Il nostro interesse legittimo: un sito affidabile e sicuro |
+Fornire i dati è facoltativo, ma senza indirizzo e-mail non puoi creare un account e senza account non puoi acquistare Premium. In chat gli altri vedono il tuo nickname, la foto del profilo e i messaggi.
+Non vendiamo dati. Non prendiamo nei tuoi confronti decisioni esclusivamente automatizzate che abbiano effetti giuridici.
+## 4. Pagamenti in criptovalute
+Non chiediamo dati della carta, chiavi private o la frase di recupero del wallet. Le transazioni blockchain sono pubbliche e permanenti: chiunque può vedere indirizzi, importo e ora, e noi non possiamo modificarle né eliminarle.
+## 5. A chi trasmettiamo i dati
+Possono ricevere i dati soltanto:
+- i fornitori di hosting, database, accesso e posta elettronica che agiscono per nostro conto,
+- i fornitori di elementi della pagina, come i font, ai quali il browser trasmette il tuo indirizzo IP,
+- il fornitore di un account esterno o di un'app di messaggistica, se scegli di usarli,
+- i consulenti legali e contabili,
+- le autorità pubbliche, quando la legge lo richiede.
+Il sito è usato da persone di diversi Paesi, quindi i dati possono essere trattati fuori dal Paese in cui vivi. Ci assicuriamo che lì siano adeguatamente protetti. Su richiesta ti daremo maggiori informazioni sui destinatari dei dati.
+## 6. Per quanto tempo conserviamo i dati
+- **Account:** fino alla sua eliminazione. Puoi eliminarlo da solo nelle impostazioni.
+- **Ordini, pagamenti e consensi:** per tutto il tempo richiesto da contabilità, obblighi di legge e tutela da eventuali pretese, anche dopo l'eliminazione dell'account. In seguito resta associato solo il numero dell'account, senza indirizzo e-mail e nickname.
+- **Messaggi in chat:** i più vecchi scompaiono man mano che ne arrivano di nuovi. Quando elimini l'account, eliminiamo i tuoi messaggi.
+- **Avvisi:** fino alla loro disattivazione o all'eliminazione dell'account.
+- **Dati tecnici di connessione:** solo per il tempo necessario alla sicurezza e alla risoluzione dei guasti.
+## 7. I tuoi diritti
+Puoi chiedere l'accesso ai tuoi dati, una copia, la loro correzione, l'eliminazione, la limitazione del trattamento o il trasferimento. Puoi anche opporti al trattamento che basiamo sul nostro interesse legittimo e revocare in qualsiasi momento un consenso dato. Scrivi all'indirizzo del punto 1 e risponderemo al più tardi entro un mese.
+Se ritieni che usiamo i tuoi dati in modo improprio, puoi anche presentare un reclamo all'autorità per la protezione dei dati del tuo Paese. La legge del tuo Paese può darti ulteriori diritti e questa informativa non li limita.
+## 8. Età
+Il sito è destinato esclusivamente ai maggiorenni. Devi avere almeno 18 anni e, se la legge del tuo Paese richiede un'età superiore, vale quell'età superiore.
+## 9. Modifiche all'informativa
+La versione attuale è sempre su owltips.app. Comunicheremo sul sito le modifiche importanti prima che entrino in vigore.

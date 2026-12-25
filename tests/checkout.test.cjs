@@ -21,3 +21,14 @@ test("zakup: zgoda niezaznaczona z góry, jednoznaczny przycisk, regulamin pod /
   const page=read((l==="pl"?"":l+"/")+"terms/index.html"); assert.equal((page.match(/<h2>/g)||[]).length,8,l); assert.match(page,new RegExp('<html lang="'+l+'"')); assert.equal((page.match(/<ol>/g)||[]).length,(page.match(/<\/ol>/g)||[]).length,l);
  }
 });
+test("polityka prywatności: 8 języków, ten sam układ, bez nazw dostawców i ustaw",()=>{
+ const LANGS=["pl","en","de","es","fr","it","pt","uk"], source=(l)=>read("i18n/privacy/"+l+".txt").trim().split("\n");
+ const shape=(l)=>source(l).map((x)=>x.startsWith("| ")?"|"+x.split(" | ").length:x.match(/^(## \d|#|- \*\*|-)/)?.[0]||"p").join(" ");
+ for(const l of LANGS){
+  assert.equal(shape(l),shape("pl"),l);
+  const page=read((l==="pl"?"":l+"/")+"privacy/index.html"); assert.equal((page.match(/<h2>/g)||[]).length,9,l); assert.equal((page.match(/<table>/g)||[]).length,2,l); assert.match(page,new RegExp('<html lang="'+l+'"')); assert.doesNotMatch(page.split("</style>")[1],/\*\*|\| /,l);
+  assert.doesNotMatch(page,/supabase|neon|cloudflare|telegram|google|discord|github|grafana|alchemy|trezor|\bR2\b|RODO|GDPR|DSGVO|RGPD|UODO|\bEOG\b|\bEEA\b|ustaw[aąyę]\b|\bart\. ?\d/i,l);
+  const login=read((l==="pl"?"":l+"/")+"login/index.html"),pre=l==="pl"?"":"/"+l; assert.ok(login.includes('href="'+pre+'/terms/"')&&login.includes('href="'+pre+'/privacy/"'),l);
+  assert.ok(read((l==="pl"?"":l+"/")+"terms/index.html").includes('href="'+pre+'/privacy/"'),l);
+ }
+});

@@ -1,0 +1,48 @@
+# Politique de confidentialité et de cookies d'Owltips
+## 1. Qui est responsable de vos données
+Le responsable de vos données est [NOM OU PRÉNOM ET NOM, ADRESSE], propriétaire du site Owltips accessible à l'adresse owltips.app. Pour toute question sur les données personnelles, écrivez à : [ADRESSE E-MAIL].
+## 2. Cookies et stockage du navigateur
+Nous enregistrons dans votre navigateur uniquement ce qui est nécessaire au fonctionnement du site et à la mémorisation de vos réglages. Nous n'utilisons pas de cookies publicitaires, analytiques ou de suivi.
+| Ce que nous enregistrons | Pourquoi | Où | Combien de temps |
+| Langue choisie | Le site s'ouvre dans votre langue | Cookie | 1 an |
+| Session de connexion | Vous n'avez pas à vous connecter à chaque visite | Stockage du navigateur | Jusqu'à la déconnexion |
+| Thème et réglages d'affichage | Mémoriser l'apparence du site, le dernier tableau et l'ouverture du chat | Stockage du navigateur | Jusqu'à ce que vous les supprimiez |
+| Réglages des notifications | Mémoriser les notifications que vous voulez voir et celles déjà vues | Stockage du navigateur | Jusqu'à ce que vous les supprimiez |
+| Code de parrainage | Attribuer le parrainage si vous arrivez par le lien d'un ami | Stockage du navigateur | 30 jours |
+| Page de retour après connexion | Revenir à la page d'où vous venez | Stockage de l'onglet | Jusqu'à la fermeture de l'onglet |
+Vous pouvez supprimer ces données dans les réglages du navigateur. Le site continuera de fonctionner, mais vous serez déconnecté et les réglages par défaut seront rétablis. Si vous bloquez l'enregistrement des données, la connexion peut ne pas fonctionner.
+Si nous voulions un jour utiliser des cookies analytiques ou publicitaires, nous vous demanderions d'abord votre accord.
+## 3. Quelles données nous traitons et pourquoi
+| Données | Pourquoi | Ce qui nous y autorise |
+| Adresse e-mail, mot de passe chiffré, pseudo, réglages du compte, photo de profil si vous en ajoutez une | Gestion du compte | Nécessaire à la fourniture du service |
+| Données d'un compte externe si vous vous connectez avec : adresse e-mail, identifiant, nom | Connexion | Nécessaire à la fourniture du service |
+| Commandes, accords donnés lors de l'achat, adresse de paiement, numéro public de la transaction et adresse de l'expéditeur | Vente de Premium, réclamations, comptabilité | Nécessaire à la fourniture du service et au respect d'obligations légales |
+| Messages du chat, réactions et votes, historique de modération | Fonctionnement de la communauté et respect des règles | Nécessaire à la fourniture du service et à la sécurité des utilisateurs |
+| Qui a parrainé qui | Attribution de la récompense de parrainage | Nécessaire à la fourniture du service |
+| Identifiant de votre compte de messagerie et alertes choisies, si vous les activez | Envoi des alertes que vous demandez | Nécessaire à la fourniture du service |
+| Adresse IP, type de navigateur, heure de connexion | Sécurité et résolution des pannes | Notre intérêt légitime : un site fiable et sûr |
+Fournir vos données est facultatif, mais sans adresse e-mail vous ne pouvez pas créer de compte, et sans compte vous ne pouvez pas acheter Premium. Dans le chat, les autres voient votre pseudo, votre photo de profil et vos messages.
+Nous ne vendons pas de données. Nous ne prenons à votre égard aucune décision exclusivement automatisée ayant des effets juridiques.
+## 4. Paiements en cryptomonnaies
+Nous ne demandons ni données de carte, ni clés privées, ni phrase de récupération de portefeuille. Les transactions sur la blockchain sont publiques et permanentes : chacun peut voir les adresses, le montant et l'heure, et nous ne pouvons ni les modifier ni les supprimer.
+## 5. À qui nous transmettons les données
+Les données peuvent être reçues uniquement par :
+- les prestataires d'hébergement, de bases de données, de connexion et de messagerie électronique qui agissent pour notre compte,
+- les fournisseurs d'éléments de page, comme les polices, auxquels le navigateur transmet votre adresse IP,
+- le fournisseur d'un compte externe ou d'une application de messagerie, si vous choisissez de l'utiliser,
+- les conseillers juridiques et comptables,
+- les autorités publiques, lorsque la loi l'exige.
+Le site est utilisé par des personnes de différents pays ; les données peuvent donc être traitées en dehors du pays où vous vivez. Nous veillons à ce qu'elles y soient correctement protégées. Sur demande, nous vous donnerons plus d'informations sur les destinataires des données.
+## 6. Combien de temps nous conservons les données
+- **Compte :** jusqu'à sa suppression. Vous pouvez le supprimer vous-même dans les réglages.
+- **Commandes, paiements et accords :** aussi longtemps que l'exigent la comptabilité, les obligations légales et la protection contre les réclamations, y compris après la suppression du compte. Ensuite, seul le numéro du compte y reste associé, sans adresse e-mail ni pseudo.
+- **Messages du chat :** les plus anciens disparaissent à mesure que de nouveaux arrivent. Lorsque vous supprimez votre compte, nous supprimons vos messages.
+- **Alertes :** jusqu'à leur désactivation ou la suppression du compte.
+- **Données techniques de connexion :** uniquement le temps nécessaire à la sécurité et à la résolution des pannes.
+## 7. Vos droits
+Vous pouvez demander l'accès à vos données, une copie, leur rectification, leur suppression, la limitation du traitement ou leur transfert. Vous pouvez aussi vous opposer au traitement que nous fondons sur notre intérêt légitime et retirer à tout moment un accord donné. Écrivez à l'adresse du point 1 et nous répondrons au plus tard dans un délai d'un mois.
+Si vous pensez que nous utilisons mal vos données, vous pouvez aussi déposer une réclamation auprès de l'autorité de protection des données de votre pays. La loi de votre pays peut vous accorder des droits supplémentaires, et la présente politique ne les limite pas.
+## 8. Âge
+Le site est réservé aux personnes majeures. Vous devez avoir au moins 18 ans et, si la loi de votre pays exige un âge supérieur, c'est cet âge qui s'applique.
+## 9. Modifications de la politique
+La version en vigueur est toujours disponible sur owltips.app. Nous annoncerons les changements importants sur le site avant leur entrée en vigueur.
