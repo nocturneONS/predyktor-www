@@ -97,7 +97,7 @@
   }
   let ws = null, tries = 0, timer = null;
   function connect() {
-    clearTimeout(timer); if (!prefs.on || ws) return;
+    clearTimeout(timer); if (!prefs.on || ws || !P()?.premium()) return; // wszystkie powiadomienia dotyczą sekcji Premium
     let s; try { s = new WebSocket(FEED); } catch { return; } ws = s;
     s.onopen = async () => { tries = 0; try { const u = await window.PredyktorAuth?.getSession?.(); if (u?.access_token && s.readyState === 1) s.send(JSON.stringify({ type: "auth", token: u.access_token })); } catch {} };
     s.onmessage = (ev) => {
@@ -110,7 +110,7 @@
     s.onclose = () => { if (ws === s) ws = null; if (prefs.on) timer = setTimeout(connect, Math.min(300000, 5000 * 2 ** tries++)); };
   }
   setInterval(() => { if (ws?.readyState === 1) ws.send("ping"); }, 240000);
-  setTimeout(connect, 3000);
+  setTimeout(connect, 3000); window.addEventListener("owltips:premium", () => setTimeout(connect, 0));
 
   // ---------- Ustawienia → Powiadomienia ----------
   const form = document.getElementById("ntf-form"); if (!form) return;

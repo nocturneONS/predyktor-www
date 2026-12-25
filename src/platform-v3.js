@@ -206,8 +206,8 @@
     };
   }
   async function load() {
-    // 22.12.2026 (01:23): typy tylko po zalogowaniu; gość widzi newsy i Dropping odds.
-    if (!state.session) { state.tips = []; state.loaded = true; render(); route(); return; }
+    // 25.12.2026: typy tylko w Premium; innym odmawia serwer.
+    if (!state.session || !isVip()) { state.tips = []; state.loaded = true; render(); route(); return; }
     if (state.loading) return; state.loading = true;
     status(""); render();
     try {
@@ -257,7 +257,6 @@
     grid.innerHTML = rows.length ? rows.map(card).join("")
       : '<div class="empty">' + (state.loading ? "Ładowanie…" : soon ? "Ta dyscyplina pojawi się wkrótce."
         : state.vip ? "Nie ma teraz typów Premium."
-        : !state.session ? '<b>Typy dostępne po zalogowaniu.</b><br>Załóż darmowe konto albo zaloguj się, aby zobaczyć bieżące typy.<div class="empty-actions"><button type="button" class="pill" data-auth="login">Zaloguj się</button><button type="button" class="pill" aria-pressed="true" data-auth="signup">Załóż konto</button></div>'
         : q ? "Brak typów pasujących do wyszukiwania." : "Brak opublikowanych typów. Nowe typy pojawią się tutaj.") + '</div>';
     const h = $("#heading"); if (h) h.textContent = state.vip ? "Typy Premium" : "Typy";
   }
@@ -711,15 +710,9 @@
     if (/TOTAL_SETS/.test(m.canonical_market_id || "")) return sel + " " + line + " seta";
     return sel;
   }
-  // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; zakres (Free/VIP) przycina serwer ----------
+  // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; tylko Premium, pilnuje tego serwer ----------
   const dp = { data: null, at: 0, loading: false, error: null, who: null, open: new Set() };
-  // Gość widzi 3 pierwsze kafelki. Resztę odcina serwer (guest-preview.ts) i podaje tylko jej liczbę, więc pod rozmyciem są puste atrapy.
   const viewer = () => state.session ? "user" : state.profileLoaded ? "guest" : null;
-  const lockedTiles = (n) => {
-    if (viewer() !== "guest" || !(n > 0)) return "";
-    const ghost = '<div class="card vb-card"><div class="card-top"><span class="gh" style="width:42%"></span><span class="gh" style="width:24%"></span></div><span class="gh big" style="width:68%"></span><span class="gh" style="width:86%"></span><div class="card-foot"><span class="gh big" style="width:30%"></span><span class="gh big" style="width:26%"></span></div></div>';
-    return '<section class="locked" aria-label="Ukryte pozycje"><div class="locked-grid" aria-hidden="true">' + ghost.repeat(Math.min(n, 6)) + '</div><div class="locked-cta"><p>Ukryte pozycje: <b>' + n + '</b></p><button type="button" class="locked-btn" data-auth="login">Aby zobaczyć resztę, zaloguj się lub załóż konto</button></div></section>';
-  };
   const DO_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów", TENNIS_MATCH_SET_SCORE: "Dokładny wynik", FOOTBALL_WINNER: "Zwycięzca meczu", FOOTBALL_GOALS: "Liczba goli", FOOTBALL_BTTS: "Obie drużyny strzelą", NBA_WINNER: "Zwycięzca meczu", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Liczba punktów", NHL_WINNER: "Zwycięzca meczu", NHL_REGULATION: "Wynik po 60 minutach", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Liczba goli", NHL_TOTAL60: "Liczba goli po 60 minutach" };
   const footballDrop = (e) => e.sport === "football", dropSport = (e) => e.sport || "tennis";
   const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL" };
@@ -753,7 +746,6 @@
   function drawDropping() {
     const host = $("#do-list"); if (!host) return;
     if (dp.error && !dp.data) { host.innerHTML = '<div class="placeholder">Nie udało się pobrać spadków kursów. Spróbuj za chwilę.</div>'; return; }
-    const guest = viewer() === "guest", locked = lockedTiles(dp.data?.locked); $("#dropping-view .vb-filters").hidden = guest;
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d, books: Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [] })));
     const bookSel = $("#do-book"), cur = bookSel.value, books = [...new Set(lists.flatMap((x) => x.books.map((b) => String(b.provider).toLowerCase())))].sort();
     bookSel.innerHTML = '<option value="">Wszyscy</option>' + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
@@ -765,15 +757,14 @@
     const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market))
       .map((x) => ({ ...x, b: book ? x.books.find((b) => String(b.provider).toLowerCase() === book) : [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
     rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
-    const note = $("#do-note"), more = !guest && dp.data?.limit != null && dp.data?.total_count > dp.data.limit; note.hidden = !more; note.textContent = more ? "W planie Free widzisz " + dp.data.limit + " z " + dp.data.total_count + " meczów." : "";
-    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.") + "</div>"; return; }
+    if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.") + "</div>"; return; }
     host.innerHTML = rows.map(({ e, d, b }) => { const p = String(b.provider || "").toLowerCase(), n = Number(d.bookmaker_count) || 1;
       const id = dropId(e, d), on = dp.open.has(id);
       return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")) + '</span><span class="vb-type own">' + n + " bukmacherów" + TURN + "</span></div>"
         + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "") + "</small></h2>"
         + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc(fmt(e.event_start)) + "</span></div>"
         + '<div class="card-foot"><div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(b.current_odds) + "</span></div>"
-        + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>" + dropBack(e, d, on) + "</div></div>"; }).join("") + locked;
+        + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + '%</span><span class="vb-fair">wcześniej ' + odd(b.opening_odds) + "</span></div></div></article>" + dropBack(e, d, on) + "</div></div>"; }).join("");
   }
   ["do-sport", "do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
   // ---------- Market Edge (model kontra bukmacherzy) i Value Bets (spóźniony bukmacher): jedna odpowiedź serwera, dwie zakładki (24.12.2026) ----------
@@ -809,8 +800,7 @@
     const all = vb.data?.differences?.items || [], sport = $("#vb-sport").value, sign = $("#vb-sign").value, min = Number($("#vb-diff").value) || 3;
     const rows = all.filter((d) => Date.parse(d.event_start) > Date.now() && (!sport || d.sport === sport) && (!sign || (sign === "plus") === (d.diff_pp > 0)) && Math.abs(d.diff_pp) >= min);
     if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
-    const locked = lockedTiles(vb.data?.differences?.locked);
-    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między Owl a bukmacherami w tej chwili.") + "</div>"; return; }
+    if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między Owl a bukmacherami w tej chwili.") + "</div>"; return; }
     host.innerHTML = rows.map((d) => {
       const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
       const id = "edge|" + [d.sport, d.event_id, d.market].join("|"), turns = d.quotes?.length > 0, on = turns && vb.open.has(id);
@@ -821,7 +811,7 @@
         + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><span class="odds">' + odd(d.odds) + '</span></div>'
         + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</span><span class="vb-fair">Owl ' + share(d.model_pct) + ' · kursy ' + share(d.market_pct) + '</span></div></div></article>';
       return turns ? '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(id) + '"><div class="flip-in">' + front + edgeBack(d, name, on) + '</div></div>' : front;
-    }).join("") + locked;
+    }).join("");
   }
   const num1 = (v) => String(v).replace(".", ","), signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
   /** Rewers: wszyscy bukmacherzy na ten zakład. Linię dopisujemy tylko tam, gdzie się różnią. */
@@ -834,15 +824,14 @@
             : '<span class="was">' + (same || pct == null ? "" : odd(b.open) + " →") + '</span><b>' + odd(b.odds) + '</b><span class="ch' + (same || pct == null ? "" : pct < 0 ? " dn" : " up") + '">' + (pct == null ? "" : same ? "bez zmian" : (pct < 0 ? "−" : "+") + num1(Math.abs(pct).toFixed(1)) + "%") + '</span>') + '</li>'; }).join("") + '</ul></div>';
   }
   function drawLate(host) {
-    const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now()), guest = viewer() === "guest", locked = lockedTiles(late.locked);
-    $("#value-view .vb-filters").hidden = guest;
-    const sport = guest ? "" : $("#lb-sport").value, kind = guest ? "" : $("#lb-kind").value;
+    const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now());
+    const sport = $("#lb-sport").value, kind = $("#lb-kind").value;
     const fill = (id, first, list) => { const el = $(id), cur = el.value; el.innerHTML = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(n) + "</option>").join(""); return el.value; };
     const market = fill("#lb-market", "Wszystkie", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, srv(n)]));
     const book = fill("#lb-book", "Wszyscy", [...new Set(all.map((i) => i.provider))].sort().map((b) => [b, BOOK[b] || b]));
     const rows = all.filter((i) => (!sport || i.sport === sport) && (!kind || i.kind === kind) && (!market || i.market_name === market) && (!book || i.provider === book));
-    if (!guest && $("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
-    if (!rows.length && !locked) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żaden kurs nie spełnia filtrów." : !late.generated_at ? "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny." : "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.") + "</div>"; return; }
+    if ($("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
+    if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Żaden kurs nie spełnia filtrów." : !late.generated_at ? "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny." : "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.") + "</div>"; return; }
     host.innerHTML = rows.map((i) => {
       const on = vb.open.has(i.id), line = i.kind === "line";
       return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(i.id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + leagueOf(i.sport, i.competition, i.tournament, i.competition) + '</span>'
@@ -851,11 +840,10 @@
         + '<div class="match"><span class="match-players">' + esc(i.home + " vs. " + i.away) + '</span><span class="match-date">' + esc(fmt(i.event_start)) + '</span></div>'
         + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(i.provider) + '" alt="' + esc(BOOK[i.provider] || i.provider) + '"><span class="odds">' + odd(i.odds) + '</span></div>'
         + '<div class="vb-foot"><span class="vb-evbig">' + (line ? "linia " + signedLine(i, i.line) : "+" + num1(Number(i.gap_pct).toFixed(1)) + "%") + '</span><span class="vb-fair">' + (line ? "reszta " + signedLine(i, i.rest_line) + " · kurs " + odd(i.rest_odds) : "reszta " + odd(i.rest_odds)) + '</span></div></div></article>' + lateBack(i, on) + "</div></div>";
-    }).join("") + locked;
+    }).join("");
   }
   function drawValue() {
     if (vb.error && !vb.data) { valueHosts().forEach((h) => { h.innerHTML = '<div class="placeholder">Nie udało się pobrać danych. Spróbuj za chwilę.</div>'; }); return; }
-    $("#edge-view .vb-filters").hidden = viewer() === "guest";
     drawDifferences($("#vb-list")); drawLate($("#lb-list"));
   }
   ["#lb-list", "#vb-list"].forEach((list) => {
@@ -863,7 +851,6 @@
     $(list)?.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) { e.preventDefault(); flipDrop(e.target, vb.open); } });
   });
   ["vb-sport", "vb-sign", "vb-diff", "vb-sort", "lb-sport", "lb-market", "lb-book", "lb-kind", "lb-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
-  ["vb-list", "do-list"].forEach((id) => document.getElementById(id)?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); }));
 
   async function renderHome() {
     drawNews();
@@ -985,8 +972,8 @@
     { id: "year", name: "Premium rok", price: 119.99, per: "za rok" },
     { id: "lifetime", name: "Premium dożywotni", price: 199, per: "jednorazowo" },
   ];
-  // Korzyści Premium, takie same w każdym okresie (decyzja właściciela 24.12.2026).
-  const PLAN_ROWS = ["Brak reklam", "Typy Premium", "Kanał VIP", "Alerty na Telegramie", "Analiza typów", "Statystyki"];
+  // Korzyści Premium, takie same w każdym okresie (decyzje właściciela 24 i 25.12.2026).
+  const PLAN_ROWS = ["Typy", "Market Edge", "Dropping odds", "Analiza typów", "Statystyki", "Kanał VIP", "Alerty na Telegramie", "Brak reklam"];
   const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
@@ -1003,11 +990,11 @@
 
   // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
   window.OwlPlatform = {
-    tips: () => state.tips, signedIn: () => !!state.session, me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
+    tips: () => state.tips, signedIn: () => !!state.session, premium: () => !!state.session && isVip(), me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
     dropLabel: (d) => dropLabel({ sport: d.sport, home_player: d.home, away_player: d.away }, { market: { canonical_market_id: d.market, canonical_line: d.line }, selection: d.selection }),
     saveShowVotes: (on) => savePreferences({ show_votes: on }),
     reload: async () => {
-      dp.at = 0; vb.at = 0; if (!state.session) return;
+      dp.at = 0; vb.at = 0; if (!state.session || !isVip()) return;
       try { state.tips = ((await request(langQuery("/tips?limit=100"))).tips || []).map(normalize); } catch { return; }
       if (location.hash === "#tips") render();
       window.dispatchEvent(new Event("owltips:tips"));
@@ -1078,8 +1065,9 @@
     const viewEl = $(VIEW_EL[name] || ""); 
     if (prev && viewEl) { if (!viewEl.hasAttribute("tabindex")) viewEl.setAttribute("tabindex", "-1"); viewEl.focus({ preventScroll: true }); }
   }
-  // Gość: Typy, Społeczność i czat wymagają konta. To tylko wygoda; danych bez sesji odmawia serwer (GUEST_READ_ROUTES w User API i czat).
-  const MEMBERS = /^#(tips|tip-|community)/;
+  // 25.12.2026 (decyzja właściciela): Typy, Market Edge i Dropping odds tylko w Premium; Value Bets, tabele i Społeczność po zalogowaniu.
+  // Gość z takim linkiem trafia na logowanie i wraca, konto Free na ekran Premium. To tylko wygoda; danych odmawia serwer (User API, czat).
+  const PREMIUM = /^#(tips$|tip-|market-edge$|dropping$)/, MEMBERS = /^#(value$|rankings|community$)/;
   // Adresy sekcji są po angielsku (24.12.2026). Dawne polskie (zakładki, linki w wiadomościach) prowadzą w to samo miejsce.
   const OLD_ROUTE = { typy: "tips", typ: "tip", strategie: "strategies", strategia: "strategy", tabele: "rankings", promocje: "promotions", promocja: "promotion", ustawienia: "settings", vip: "premium" };
   const OLD_STRATEGY = { "arbitraz-bukmacherski": "arbitrage-betting", "gole-w-koncowce": "late-goals", "kryterium-kellyego": "kelly-criterion", "zaklady-na-underdogow": "underdog-betting", "zarzadzanie-bankrollem": "bankroll-management", "system-dalemberta": "dalembert-system", "system-fibonacciego": "fibonacci-system" };
@@ -1090,7 +1078,9 @@
   function route() {
     window.OwlCheckout?.leave(); // odliczanie i odpytywanie zamówienia tylko na jego ekranie
     const hash = englishHash(location.hash); if (hash !== location.hash) history.replaceState(history.state, "", location.pathname + location.search + hash);
-    if (MEMBERS.test(location.hash) && !state.session) { if (state.profileLoaded) { const back = location.pathname + location.hash; history.replaceState(null, "", location.pathname); openLogin(null, back); } return; }
+    if ((MEMBERS.test(location.hash) || PREMIUM.test(location.hash)) && !state.session) { if (state.profileLoaded) { const back = location.pathname + location.hash; history.replaceState(null, "", location.pathname); openLogin(null, back); } return; }
+    if (PREMIUM.test(location.hash) && !state.profileLoaded) return; // plan jeszcze nieznany, widok otworzy się po wczytaniu profilu
+    if (PREMIUM.test(location.hash) && !isVip()) history.replaceState(history.state, "", location.pathname + location.search + "#premium");
     // Wpis /news/<slug> (22.12.2026): treść wyrenderowana na serwerze; bez hasha zostajemy na wpisie.
     if (window.__OWLTIPS_POST__ && !location.hash) { showView("post"); return; }
     const promotionMatch = location.hash.match(/^#promotion-([a-z0-9-]+)$/i);
@@ -1389,7 +1379,11 @@
     // 22.12.2026: bez avatara, nicku i przycisków gościa w lewym menu
     // 22.12.2026: Panel admina w rozwijanym menu użytkownika (między Ustawienia i Wyloguj).
     const navAdminEl = $("#up-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
-    if (logged || state.profileLoaded) document.documentElement.classList.toggle("guest", !logged);
+    if (logged || state.profileLoaded) {
+      const root = document.documentElement, premium = logged && isVip(); root.classList.toggle("guest", !logged);
+      // Menu pokazuje sekcje Premium od pierwszej klatki następnej wizyty (skrypt w <head>). Sama klasa niczego nie odsłania.
+      if (state.profileLoaded) { const was = root.classList.contains("premium"); root.classList.toggle("premium", premium); try { localStorage.setItem("owltips-plan", premium ? "premium" : "free"); } catch {} if (premium && (!was || !renderUser.told)) { renderUser.told = true; window.dispatchEvent(new Event("owltips:premium")); } }
+    }
     if (logged) setTimeout(() => claimReferral(), 0);
     if (!logged) return;
     const p = state.profile || {};
@@ -1401,7 +1395,7 @@
     const avaPick = $("#ava-pick"), avaRemove = $("#ava-remove"); if (avaPick) avaPick.textContent = p.avatar ? "Zmień" : "Dodaj"; if (avaRemove) avaRemove.hidden = !p.avatar;
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     
-    $("#set-plan").textContent = plan === "pro" ? "Twój plan: Premium. Bez reklam, z typami Premium, kanałem VIP na czacie i alertami na Telegramie." : plan === "admin" ? "Twój plan: Admin — pełny dostęp." : "Twój plan: Free. Premium to brak reklam, typy Premium, kanał VIP na czacie i alerty na Telegramie. Płatności uruchomimy po testach serwisu.";
+    $("#set-plan").textContent = plan === "pro" ? "Twój plan: Premium. Typy, Market Edge, Dropping odds, kanał VIP na czacie i alerty na Telegramie, bez reklam." : plan === "admin" ? "Twój plan: Admin — pełny dostęp." : "Twój plan: Free. Premium to Typy, Market Edge, Dropping odds, kanał VIP na czacie, alerty na Telegramie i brak reklam. Płatności uruchomimy po testach serwisu.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "nie ustawiono";
     const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
     const delOpen = $("#del-open"), delDesc = $("#del-desc");
