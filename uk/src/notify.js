@@ -24,6 +24,7 @@
   const room = () => box.childElementCount < (matchMedia("(max-width:600px)").matches ? 1 : 3);
   function push(n) {
     if (!wants(n.kind)) return;
+    remember(n);
     queue.push(n); if (queue.length > 5) queue.splice(0, queue.length - 5);
     next();
   }
@@ -45,6 +46,31 @@
     box.appendChild(el); wait();
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) next(); });
+
+  // ---------- dzwonek w górnym pasku (25.12.2026): 20 ostatnich powiadomień z tej przeglądarki, osobno dla każdego konta ----------
+  const bellBtn = document.getElementById("bell-btn"), bellPop = document.getElementById("bell-pop"), bellCount = document.getElementById("bell-count");
+  const bellKey = () => "owltips-bell:" + (P()?.uid() || ""), bell = () => ({ items: [], seen: 0, ...read(bellKey(), {}) });
+  function remember(n) { if (!P()?.uid()) return; const b = bell(); b.items = [{ kind: n.kind, icon: n.icon, head: n.head, title: n.title, text: n.text, hash: n.hash, t: Date.now() }, ...b.items].slice(0, 20); if (!bellPop.hidden) b.seen = Date.now(); write(bellKey(), b); drawBell(); }
+  function drawBell() {
+    if (!bellBtn) return; const b = P()?.uid() ? bell() : { items: [], seen: 0 }, n = b.items.filter((i) => i.t > b.seen).length;
+    bellCount.hidden = !n; bellCount.textContent = n > 9 ? "9+" : n; bellBtn.setAttribute("aria-label", "Сповіщення" + (n ? ": " + n : ""));
+    if (bellPop.hidden) return; bellPop.replaceChildren();
+    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }, head = el("header"); head.append(el("b", "", "Сповіщення"));
+    if (b.items.length) { const c = el("button", "", "Очистити"); c.type = "button"; c.dataset.bell = "clear"; head.append(c); } bellPop.append(head);
+    if (!P()?.premium()) { bellPop.append(el("p", "", "Сповіщення про прогнози та падіння коефіцієнтів входять у план Premium.")); const a = el("a", "bell-more", "Переглянути Premium"); a.href = "#premium"; bellPop.append(a); return; }
+    if (!prefs.on) bellPop.append(el("p", "", "Сповіщення вимкнено. Увімкнути їх можна в Налаштуваннях.")); else if (!b.items.length) bellPop.append(el("p", "", "Нічого нового. Сповіщення збираються тут, поки сайт відкритий."));
+    const list = el("ul"); for (const i of b.items) { const li = el("li"), a = el("a"); a.href = "/" + String(i.hash || "#"); a.dataset.hash = i.hash || ""; a.append(el("small", "", i.head), el("strong", "", i.title), el("span", "", i.text)); const t = el("time", "", new Date(i.t).toLocaleString("uk-UA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })); a.append(t); li.append(a); list.append(li); }
+    if (b.items.length) bellPop.append(list); const s = el("a", "bell-more", "Налаштування сповіщень"); s.href = "#settings-notifications"; bellPop.append(s);
+  }
+  function bellOpen(on) { if (!bellPop || bellPop.hidden === !on) return; bellPop.hidden = !on; bellBtn.setAttribute("aria-expanded", String(on)); if (on && P()?.uid()) { const b = bell(); b.seen = Date.now(); write(bellKey(), b); } drawBell(); }
+  bellBtn?.addEventListener("click", () => bellOpen(bellPop.hidden));
+  bellPop?.addEventListener("click", (e) => { if (e.target.closest("[data-bell=clear]")) { write(bellKey(), { items: [], seen: Date.now() }); drawBell(); return; }
+    const a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); bellOpen(false); location.hash = a.dataset.hash ?? a.getAttribute("href"); });
+  // Klik w środku może wcześniej przebudować listę, dlatego sprawdzamy ścieżkę zdarzenia, a nie bieżące drzewo.
+  document.addEventListener("click", (e) => { if (!e.composedPath().includes(document.getElementById("bell"))) bellOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && bellPop && !bellPop.hidden) { bellOpen(false); bellBtn.focus(); } });
+  window.addEventListener("owltips:premium", drawBell);
+  setTimeout(drawBell, 0);
 
   // ---------- typy: nowe, zmiana kursu, start meczu ----------
   const seen = { tips: null, start: {}, base: {}, ...read(SEEN, {}) };

@@ -116,34 +116,29 @@
   function applyTheme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
     $("#theme")?.setAttribute("aria-checked", String(dark));
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b0e12" : "#f4f5f7");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0f141a" : "#ffffff");
   }
   applyTheme(root.dataset.theme === "dark");
   document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); }));
 
-  // Dół menu (24.12.2026): przycisk z kreskami rozwija do góry flagę i motyw; flaga rozwija obok okrągłe flagi języków.
+  // Wybór języka u gościa stoi w górnym pasku (25.12.2026); zalogowany zmienia język w Ustawieniach.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
   const LANGS = [["de", "DE", "de", "Deutsch", true], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
     ["pt", "PT", "pt", "Português", true], ["uk", "UA", "ua", "Українська", true]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
   (() => {
-    const more = $("#side-more"), pop = $("#side-pop"), btn = $("#lang-btn"), menu = $("#lang-menu"); if (!more || !pop || !btn || !menu) return;
+    const btn = $("#lang-btn"), menu = $("#lang-menu"); if (!btn || !menu) return;
     const now = siteLang(), disc = (fl) => '<span class="fi fi-' + fl + ' fis" aria-hidden="true"></span>';
     btn.innerHTML = disc(now[2]); btn.setAttribute("aria-label", "Language: " + now[3]);
     // Alfabetycznie według nazwy języka w języku strony (po polsku: angielski, francuski, hiszpański…).
     let named = (l) => l[3]; try { const names = new Intl.DisplayNames(PAGE_LANG, { type: "language" }); named = (l) => names.of(l[0]) || l[3]; } catch {}
     menu.innerHTML = LANGS.filter((l) => l[4]).sort((a, b) => named(a).localeCompare(named(b), PAGE_LANG)).map(([code, , fl, name]) => '<button type="button" class="side-round" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '" aria-label="' + name + '">' + disc(fl) + '</button>').join("");
-    // Oba okienka są w górnej warstwie (popover), więc nie przycina ich przewijane menu; położenie liczymy od przycisku.
-    const place = () => {
-      if (pop.matches(":popover-open")) { const r = more.getBoundingClientRect(); pop.style.left = r.left + r.width / 2 - pop.offsetWidth / 2 + "px"; pop.style.top = r.top - pop.offsetHeight - 8 + "px"; }
-      if (menu.matches(":popover-open")) { const r = pop.getBoundingClientRect(); menu.style.left = Math.min(r.right + 8, innerWidth - menu.offsetWidth - 8) + "px"; menu.style.top = Math.max(8, r.bottom - menu.offsetHeight) + "px"; }
-    };
-    [[pop, more], [menu, btn]].forEach(([p, b]) => p.addEventListener("toggle", (e) => { b.setAttribute("aria-expanded", String(e.newState === "open")); place(); }));
-    window.addEventListener("resize", place); $("#side")?.addEventListener("scroll", place, { passive: true });
-    menu.addEventListener("click", (e) => { const b = e.target.closest("[data-lang]"); if (b) { pop.hidePopover(); setLang(b.dataset.lang); } });
-    // Escape zamyka tylko okienko, nie całe menu na telefonie.
-    pop.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); }); more.addEventListener("keydown", (e) => { if (e.key === "Escape" && pop.matches(":popover-open")) e.stopPropagation(); });
+    const place = () => { if (!menu.matches(":popover-open")) return; const r = btn.getBoundingClientRect(), up = r.bottom + menu.offsetHeight + 16 > innerHeight;
+      menu.style.left = Math.max(8, Math.min(r.left + r.width / 2 - menu.offsetWidth / 2, innerWidth - menu.offsetWidth - 8)) + "px"; menu.style.top = (up ? r.top - menu.offsetHeight - 8 : r.bottom + 8) + "px"; };
+    menu.addEventListener("toggle", (e) => { btn.setAttribute("aria-expanded", String(e.newState === "open")); place(); });
+    window.addEventListener("resize", place);
+    menu.addEventListener("click", (e) => { const b = e.target.closest("[data-lang]"); if (b) { menu.hidePopover(); setLang(b.dataset.lang); } });
   })();
 
   // ---------- dane ----------
@@ -400,7 +395,7 @@
     try { sessionStorage.setItem("owltips-after-login", back); } catch {}
     const url = "/login/" + (mode === "signup" ? "?mode=signup" : ""); window.OwlTransition ? window.OwlTransition.open(url) : location.assign(url);
   }
-  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(); });
+  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(/signup/.test(a.getAttribute("href")) ? "signup" : null); });
   const pending = new Set();
   async function vote(id, dir) {
     if (!state.session) { openLogin(); return; }
@@ -669,33 +664,66 @@
     if (list && !list.hidden && !e.target.closest(".dd")) list.hidden = true;
   });
 
-  // ---------- Home: newsy (23.12.2026): duży news, a mniejsze opływają go z prawej i na dole ----------
+  // ---------- Home: newsy (25.12.2026): slider z 3 najnowszymi, wiersz najczęściej czytanych, reszta porcjami. Podział robi serwer (/news/feed) ----------
   // Zdjęcia tylko własne; dawne streszczenia bez zdjęcia dostają okładkę rysowaną lokalnie.
   const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
   const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
-  const home = { news: null, loadedAt: 0 };
+  const home = { news: null, loadedAt: 0, older: false }, NEWS_STEP = 8;
   const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? "{n} min ago".replace("{n}", m) : m < 1440 ? "{n} h ago".replace("{n}", Math.round(m / 60)) : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
   function newsCover(n, big) {
     if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
     return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + (NEWS_TONE[n.type] || NEWS_TONE.other) + '"><span class="news-type">' + esc(srv(n.type_label) || "News") + '</span><svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
   }
-  function newsCard(n, big) {
-    // Wpis prowadzi do /news/<slug>; dawne streszczenie (bez własnej strony) do źródła. Źródło wpisu jest na jego stronie.
+  // Wpis prowadzi do /news/<slug>; dawne streszczenie (bez własnej strony) do źródła. Źródło wpisu jest na jego stronie.
+  function newsParts(n) {
     const post = n.kind === "post", url = post ? "/news/" + n.slug : /^https:\/\//.test(n.url || "") ? n.url : "", when = n.reviewed_at || n.published_at, t = Date.parse(when || "");
-    const title = post ? n.title : n.summary || n.title, body = newsCover(n, big) + '<div class="news-body"><h2 class="news-title">' + esc(title || "") + '</h2>'
-      + (post && n.lead ? '<p class="news-summary">' + esc(n.lead) + '</p>' : "")
-      + (Number.isFinite(t) ? '<time class="news-date" datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "") + '</div>';
-    return '<article class="news-card' + (big ? " big" : "") + '">' + (url ? '<a class="news-link" href="' + esc(url) + '"' + (post ? "" : ' target="_blank" rel="noopener nofollow"') + '>' + body + '</a>' : '<div class="news-link">' + body + '</div>') + '</article>';
+    return { title: (post ? n.title : n.summary || n.title) || "", lead: post ? n.lead || "" : "", open: url ? '<a class="nw-link" href="' + esc(url) + '"' + (post ? "" : ' target="_blank" rel="noopener nofollow"') + '>' : '<div class="nw-link">', close: url ? "</a>" : "</div>",
+      date: Number.isFinite(t) ? '<time datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "",
+      meta: '<span class="nw-meta">' + (n.tags?.[0] ? '<b>' + esc(n.tags[0]) + '</b>' : "") + (n.read_min ? '<span>' + "{n} min read".replace("{n}", Number(n.read_min)) + '</span>' : "") + '</span>' };
+  }
+  const newsCard = (n) => { const p = newsParts(n); return '<article class="nw">' + p.open + newsCover(n, false) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + p.meta + '</span>' + p.close + '</article>'; };
+  const newsSlide = (n, i, all) => { const p = newsParts(n); return '<article class="nh-slide" role="group" aria-roledescription="slajd" aria-label="' + (i + 1) + "/" + all.length + '">' + p.open + newsCover(n, true) + '<span class="nh-body">' + p.date + '<h2>' + esc(p.title) + '</h2>' + (p.lead ? '<p>' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
+  const NEWS_ARROW = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7") + '"/></svg>';
+  const olderButton = (next) => next ? "<button type=\"button\" class=\"nw-older\" id=\"news-older\">See older</button>" : "";
+  function newsHtml(d) {
+    if (!d.hero.length) return "<div class=\"placeholder\">No news from the last 14 days. New articles will appear here.</div>";
+    return "<section class=\"nh\" aria-label=\"News of the day\"><div class=\"nh-track\" tabindex=\"-1\">" + d.hero.map(newsSlide).join("") + '</div>'
+      + (d.hero.length > 1 ? "<div class=\"nh-ctl\"><button type=\"button\" data-slide=\"-1\" aria-label=\"Previous story\">" + NEWS_ARROW(-1) + '</button><span class="nh-dots" aria-hidden="true">' + d.hero.map((_, i) => '<i' + (i ? "" : ' class="on"') + '></i>').join("") + "</span><button type=\"button\" data-slide=\"1\" aria-label=\"Next story\">" + NEWS_ARROW(1) + '</button></div>' : "") + '</section>'
+      + (d.trending.length ? '<section aria-labelledby="nw-trending"><h2 class="nw-h" id="nw-trending">Trending</h2><div class="nw-row">' + d.trending.map(newsCard).join("") + '</div></section>' : "")
+      + (d.latest.length ? "<section aria-labelledby=\"nw-latest\"><h2 class=\"nw-h\" id=\"nw-latest\">More news</h2><div class=\"nw-grid\" id=\"nw-grid\">" + d.latest.map(newsCard).join("") + '</div>' + olderButton(d.next) + '</section>' : "");
   }
   function drawNews() {
-    const grid = $("#news-grid"), items = home.news; if (!grid || items === null) return;
+    const grid = $("#news-grid"); if (!grid || !home.news) return;
     // Rysujemy tylko przy zmianie treści (24.12.2026): każde przerysowanie buduje kafelki i zdjęcia od nowa, czyli widać mrugnięcie.
-    const html = items.length ? items.map((n, i) => newsCard(n, i === 0)).join("") : "<div class=\"placeholder\">No news from the last 14 days. New articles will appear here.</div>";
-    if (html === home.html) return;
+    const html = newsHtml(home.news); if (html === home.html) return;
     const first = home.html === undefined; home.html = html;
-    grid.classList.toggle("single", items.length < 2); grid.classList.remove("appear"); grid.innerHTML = html;
-    if (first) appear(grid);
+    grid.classList.remove("appear"); grid.innerHTML = html; if (first) appear(grid);
+    slider(grid.querySelector(".nh"));
   }
+  // Slider: przewija się sam co 7 s, dopóki nikt go nie dotknie; staje pod kursorem, przy fokusie i przy ograniczonym ruchu.
+  function slider(box) {
+    clearInterval(home.timer); const track = box?.querySelector(".nh-track"), dots = box ? [...box.querySelectorAll(".nh-dots i")] : []; if (dots.length < 2) return;
+    const at = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth)), go = (i) => track.scrollTo({ left: ((i + dots.length) % dots.length) * track.clientWidth, behavior: reducedMotion() ? "auto" : "smooth" });
+    const slides = [...track.children], sync = () => { const i = at(); dots.forEach((d, k) => d.classList.toggle("on", k === i)); slides.forEach((x, k) => { x.inert = k !== i; }); }; sync();
+    track.addEventListener("scroll", sync, { passive: true });
+    const stop = () => clearInterval(home.timer);
+    box.addEventListener("click", (e) => { const b = e.target.closest("[data-slide]"); if (b) { stop(); go(at() + Number(b.dataset.slide)); } });
+    ["pointerdown", "wheel", "keydown"].forEach((t) => track.addEventListener(t, stop, { passive: true }));
+    if (!reducedMotion()) home.timer = setInterval(() => { if (!document.hidden && currentView === "home" && !box.matches(":hover, :focus-within")) go(at() + 1); }, 7000);
+  }
+  const newsPath = (before) => langQuery("/news/feed?limit=" + NEWS_STEP + (before ? "&before=" + encodeURIComponent(before) + "&skip=" + [...home.news.hero, ...home.news.trending].map((n) => encodeURIComponent(n.id)).join(",") : ""));
+  $("#news-grid")?.addEventListener("click", async (e) => {
+    const b = e.target.closest("#news-older"); if (!b || b.disabled) return; b.disabled = true; b.textContent = "Loading…";
+    try {
+      const d = await request(newsPath(home.news.next)), grid = $("#nw-grid"), from = grid.children.length, known = new Set(home.news.latest.map((n) => n.id)), fresh = (d.latest || []).filter((n) => !known.has(n.id));
+      home.older = true; home.news = { ...home.news, latest: [...home.news.latest, ...fresh], next: d.next };
+      grid.insertAdjacentHTML("beforeend", fresh.map(newsCard).join("")); b.outerHTML = olderButton(d.next); home.html = newsHtml(home.news);
+      grid.children[from]?.querySelector("a")?.focus({ preventScroll: true });
+    } catch { b.disabled = false; b.textContent = "That didn't work. Try again"; }
+  });
+  // Odczyt wpisu do „Trending”: raz na przeglądarkę, bez danych o czytelniku.
+  (() => { const slug = window.__OWLTIPS_POST__?.slug; if (!slug) return; let read = []; try { read = JSON.parse(localStorage.getItem("owltips-read") || "[]"); } catch {}
+    if (read.includes(slug)) return; setTimeout(() => request("/news/read", { method: "POST", body: { slug } }).then(() => { try { localStorage.setItem("owltips-read", JSON.stringify([slug, ...read].slice(0, 60))); } catch {} }).catch(() => {}), 4000); })();
   const SEL = { player_a: (e) => last(e.home_player) + " to win", player_b: (e) => last(e.away_player) + " to win", over: () => "Over", under: () => "Under" };
   function dropLabel(e, d) {
     const m = d.market || {}, line = fmtLine(m.canonical_line);
@@ -856,7 +884,8 @@
     drawNews();
     if (Date.now() - home.loadedAt < 60000) return;
     home.loadedAt = Date.now();
-    request(langQuery("/news?limit=60")).then((d) => { home.news = d.items || []; }).catch(() => { home.news ??= []; }).finally(drawNews);
+    if (home.older) return; // ktoś doładował starsze: nie zwijamy mu listy
+    request(newsPath()).then((d) => { home.news = { hero: d.hero || [], trending: d.trending || [], latest: d.latest || [], next: d.next || null }; }).catch(() => { home.loadedAt = 0; if (!home.news) $("#news-grid").innerHTML = "<div class=\"placeholder\">We couldn't load the news. Try again in a moment.</div>"; }).finally(drawNews);
   }
 
   // ---------- biblioteka strategii bukmacherskich ----------
@@ -990,7 +1019,7 @@
 
   // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
   window.OwlPlatform = {
-    tips: () => state.tips, signedIn: () => !!state.session, premium: () => !!state.session && isVip(), me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
+    tips: () => state.tips, signedIn: () => !!state.session, premium: () => !!state.session && isVip(), uid: () => state.session?.user?.id || "", me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
     dropLabel: (d) => dropLabel({ sport: d.sport, home_player: d.home, away_player: d.away }, { market: { canonical_market_id: d.market, canonical_line: d.line }, selection: d.selection }),
     saveShowVotes: (on) => savePreferences({ show_votes: on }),
     reload: async () => {
@@ -1034,7 +1063,7 @@
     const prev = currentView;
     if (prev === name) { showViewNow(name, prev); return; }
     if (prev) scrollPos[prev] = window.scrollY;
-    if (prev && document.startViewTransition && !reducedMotion()) document.startViewTransition(() => showViewNow(name, prev));
+    if (prev && document.startViewTransition && !reducedMotion()) document.startViewTransition(() => showViewNow(name, prev)).ready.catch(() => {}); // przerwana animacja nie jest błędem
     else showViewNow(name, prev);
   }
   function showViewNow(name, prev) {
@@ -1121,7 +1150,7 @@
     }
   }
   window.addEventListener("hashchange", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.getAttribute("href").slice(1); if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && window.__OWLTIPS_POST__) { location.assign("/"); return; } if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = "admin-" + a.dataset.adminView; if (location.hash === "#" + h) route(); else location.hash = h; });
 
@@ -1132,7 +1161,10 @@
   const syncSide = () => { if (!side) return; const open = side.classList.contains("open"); side.inert = mobileNav.matches && !open; $("#menu-open")?.setAttribute("aria-expanded", String(open)); };
   function closeMenu() { const was = side?.classList.contains("open"); side?.classList.remove("open"); document.querySelector(".scrim")?.remove(); syncSide(); if (was) $("#menu-open")?.focus(); }
   $("#menu-open")?.addEventListener("click", () => { side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); syncSide(); side.querySelector(".nav a:not([aria-disabled])")?.focus(); });
-  mobileNav.addEventListener?.("change", syncSide); syncSide();
+  // Na telefonie górne menu, język i motyw są w wysuwanym menu; te same elementy, tylko w innym miejscu.
+  const topNav = $("#top-nav"), tools = $("#top-tools"), topRight = tools?.parentElement;
+  const placeNav = () => { if (!side || !topNav || !tools) return; if (mobileNav.matches) { side.prepend(topNav); side.querySelector(".side-foot").prepend(tools); } else { topRight.before(topNav); $("#bell").after(tools); } };
+  mobileNav.addEventListener?.("change", () => { closeMenu(); placeNav(); syncSide(); }); placeNav(); syncSide();
 
   // Link „Przejdź do treści”: bez zmiany adresu (hash steruje widokami).
   $("#skip-link")?.addEventListener("click", (e) => { e.preventDefault(); $("#main")?.focus(); });
@@ -1177,16 +1209,17 @@
   // Zostaje dla zgodności wywołań: opuszczenie widoku obsługuje showView.
   function closeSettings() {}
   function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; }
-  // 22.12.2026: pole z nickiem nie rozwija już menu (Panel admina, Ustawienia, Wyloguj są w lewym menu).
+  // 25.12.2026: awatar, pseudonim i e-mail w górnym pasku to jeden przycisk; rozwija Panel admina, Ustawienia i Wyloguj.
+  upToggle?.addEventListener("click", () => setMenu(upMenu.hidden));
   document.addEventListener("click", (e) => { if (upMenu && !upMenu.hidden && !e.target.closest("#userpanel")) setMenu(false); });
   $("#up-settings")?.addEventListener("click", () => openSettings());
 
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSettings(); setMenu(false); closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSettings(); if (upMenu && !upMenu.hidden) { const inside = upMenu.contains(document.activeElement); setMenu(false); if (inside) upToggle.focus(); } closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
   $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); location.hash = "admin"; });
   // Wyloguj → strona główna w widoku gościa.
   const leaveTo = (url) => window.OwlTransition ? window.OwlTransition.go(url) : location.replace(url);
   // Strona jest „zamrożona” od kliknięcia (bez przerysowania na widok gościa), potem płynne przejście.
-  $("#up-logout")?.addEventListener("click", async () => { window.OwlTransition?.freeze(); closeSettings(); closeMenu();
+  $("#up-logout")?.addEventListener("click", async () => { setMenu(false); window.OwlTransition?.freeze(); closeSettings(); closeMenu();
     try { if (window.PredyktorAuth?.signOutAll) await window.PredyktorAuth.signOutAll(); else $("#auth-signout")?.click(); }
     finally { leaveTo("/"); } });
 
@@ -1376,8 +1409,6 @@
   function renderUser() {
     if (window.OwlTransition?.leaving) return;
     const logged = !!state.session;
-    // 22.12.2026: bez avatara, nicku i przycisków gościa w lewym menu
-    // 22.12.2026: Panel admina w rozwijanym menu użytkownika (między Ustawienia i Wyloguj).
     const navAdminEl = $("#up-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
     if (logged || state.profileLoaded) {
       const root = document.documentElement, premium = logged && isVip(); root.classList.toggle("guest", !logged);
@@ -1394,6 +1425,7 @@
     applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avaUrl(p.avatar));
     const avaPick = $("#ava-pick"), avaRemove = $("#ava-remove"); if (avaPick) avaPick.textContent = p.avatar ? "Change" : "Add"; if (avaRemove) avaRemove.hidden = !p.avatar;
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
+    if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; $("#up-email").textContent = state.session.user?.email || ""; }
     
     $("#set-plan").textContent = plan === "pro" ? "Your plan: Premium. Tips, Market Edge, Dropping odds, the VIP chat channel and Telegram alerts, with no ads." : plan === "admin" ? "Your plan: Admin, full access." : "Your plan: Free. Premium includes Tips, Market Edge, Dropping odds, the VIP chat channel, Telegram alerts and no ads. We will turn on payments after testing the site.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "not set";
