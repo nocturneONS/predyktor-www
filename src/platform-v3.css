@@ -1375,3 +1375,6 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 #ava-dialog .nick-actions{flex-wrap:wrap}#ava-dialog .nick-actions button{white-space:nowrap}@media (max-width:420px){#ava-dialog .nick-actions button{padding:0 12px;font-size:14px}}
 /* Rewers Market Edge (25.12.2026): Owl w pierwszym wierszu */
 .flip-l .brand-owl{width:22px}.flip-l .own .nm,.flip-l .own .was{font-weight:700;color:var(--text)}
+
+/* Kraj bukmacherów (25.12.2026): gość widzi tylko ten wybór */
+.vb-filters.guest label:not(.vb-country){display:none}

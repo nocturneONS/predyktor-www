@@ -71,7 +71,9 @@
   "Wikidata",
   "Wikipedia",
   "use strict",
-  "x wide"
+  "x wide",
+  "Winamax",
+  "Unibet"
  ],
  "patches": [
   [
@@ -1124,6 +1126,12 @@
   "{n} min temu": "há {n} min",
   "{n} h temu": "há {n} h",
   "Zwycięstwa w 60 minutach": "Vitórias em 60 minutos",
-  "Zwycięstwa po dogrywce lub karnych (2 punkty)": "Vitórias no prolongamento ou nos penáltis (2 pontos)"
+  "Zwycięstwa po dogrywce lub karnych (2 punkty)": "Vitórias no prolongamento ou nos penáltis (2 pontos)",
+  "Kraj": "País",
+  "Polska": "Polónia",
+  "Francja": "França",
+  "Kraj bukmacherów": "País das casas de apostas",
+  "Kursy w Market Edge, Value Bets i Dropping odds.": "Odds em Market Edge, Value Bets e Dropping odds.",
+  "Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.": "Para França ainda não temos CS2 nem estatísticas de jogadores."
  }
 }

@@ -75,7 +75,9 @@
   "Wikidata",
   "Wikipedia",
   "use strict",
-  "x wide"
+  "x wide",
+  "Winamax",
+  "Unibet"
  ],
  "patches": [
   [
@@ -1125,6 +1127,12 @@
   "{n} min temu": "vor {n} Min.",
   "{n} h temu": "vor {n} Std.",
   "Zwycięstwa w 60 minutach": "Siege in 60 Minuten",
-  "Zwycięstwa po dogrywce lub karnych (2 punkty)": "Siege nach Verlängerung oder Penaltyschießen (2 Punkte)"
+  "Zwycięstwa po dogrywce lub karnych (2 punkty)": "Siege nach Verlängerung oder Penaltyschießen (2 Punkte)",
+  "Kraj": "Land",
+  "Polska": "Polen",
+  "Francja": "Frankreich",
+  "Kraj bukmacherów": "Land der Buchmacher",
+  "Kursy w Market Edge, Value Bets i Dropping odds.": "Quoten in Market Edge, Value Bets und Dropping odds.",
+  "Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.": "Für Frankreich haben wir noch kein CS2 und keine Spielerstatistiken."
  }
 }
