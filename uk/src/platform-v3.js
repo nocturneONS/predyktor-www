@@ -541,40 +541,57 @@
     if (row) { const on = row.classList.toggle("on"); row.nextElementSibling.hidden = !on; row.querySelector("button").setAttribute("aria-expanded", String(on)); tb.open[on ? "add" : "delete"](row.dataset.tbTeam); return; }
     if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
 
+  // ---------- Statystyki naszych typów (25.12.2026): publiczne, zbiorcze liczby z rozliczonych typów; liczy je serwer (tip-history.ts) ----------
+  const st = { data: null, at: 0 };
+  const ST_SPORT = { tennis: "Теніс", football: "Футбол", nba: "NBA", nhl: "NHL", cs2: "CS2" }, ST_KIND = { winner: "Переможець матчу", handicap: "Фора", total: "Більше / менше", btts: "Обидві команди забʼють", score: "Точний рахунок", other: "Інші" };
+  const stNum = (v, d = 2) => Number(v).toLocaleString("uk-UA", { minimumFractionDigits: d, maximumFractionDigits: d }), stSign = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + stNum(Math.abs(v), d);
+  const stPct = (v) => v == null ? "—" : stNum(v * 100, 1) + "%", stYield = (v) => v == null ? "—" : stSign(v * 100, 1) + "%", stTone = (v) => v > 0 ? " up" : v < 0 ? " down" : "";
+  const stMonth = (k) => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("uk-UA", { month: "long", year: "numeric", timeZone: "UTC" }); };
+  const stOdds = (k) => { const [a, b] = k.split("-").map((x) => x && stNum(x)); return !a ? "до {n}".replace("{n}", b) : !b ? "від {n}".replace("{n}", a) : a + "–" + b; };
+  function stTable(title, rows, name) {
+    return '<article class="panel st-t"><h2>' + title + "</h2><div class=\"st-scroll\"><table><thead><tr><th></th><th>Угадані</th><th>Точність</th><th>Сер. коефіцієнт</th><th>Прибуток</th><th>ROI</th></tr></thead><tbody>"
+      + rows.map((r) => '<tr><th scope="row">' + esc(name(r.key)) + '</th><td>' + r.won + " / " + (r.won + r.lost) + '</td><td>' + stPct(r.hit_rate) + '</td><td>' + (r.average_odds ? stNum(r.average_odds) : "—") + '</td><td class="st-v' + stTone(r.profit_units) + '">' + stSign(r.profit_units) + '</td><td class="st-v' + stTone(r.yield) + '">' + stYield(r.yield) + '</td></tr>').join("") + '</tbody></table></div></article>';
+  }
+  function stChart(series) {
+    const W = 1000, H = 240, pts = [{ units: 0 }, ...series], lo = Math.min(0, ...series.map((p) => p.units)), hi = Math.max(0, ...series.map((p) => p.units)), span = hi - lo || 1;
+    const x = (i) => i / (pts.length - 1) * W, y = (v) => 12 + (hi - v) / span * (H - 24), day = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("uk-UA", { day: "numeric", month: "short", timeZone: "UTC" });
+    const line = pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.units).toFixed(1)).join(" "), end = series[series.length - 1];
+    return "<article class=\"panel st-chart\"><h2>Накопичений прибуток</h2><p>Одиниці за фіксованої ставки 1 одиниця на прогноз.</p><div class=\"st-plot\"><span class=\"st-hi\">" + stSign(hi) + '</span><span class="st-lo">' + stSign(lo) + '</span><svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc("Накопичений прибуток: {n}".replace("{n}", stSign(end.units))) + '"><path class="st-area" d="' + line + " L" + W + " " + y(0) + " L0 " + y(0) + 'Z"/><path class="st-zero" d="M0 ' + y(0) + " H" + W + '"/><path class="st-line" d="' + line + '"/></svg></div><div class="st-x"><span>' + esc(day(series[0].day)) + '</span><span>' + esc(day(end.day)) + '</span></div></article>';
+  }
+  function drawStats() {
+    const host = $("#stats-view"), d = st.data, t = d.total, n = t.won + t.lost + t.void; if (!n) { host.innerHTML = "<h1 class=\"st-h\">Статистика наших прогнозів</h1><div class=\"placeholder\">У нас ще немає розрахованих прогнозів. Результати з’являться після перших матчів.</div>"; return; }
+    const tile = (label, value, note, tone = "") => '<div class="panel st-tile"><span>' + label + '</span><b class="st-v' + tone + '">' + value + '</b><small>' + note + '</small></div>', FORM = { won: ["✓", "Зайшов"], lost: ["×", "Не зайшов"], void: ["–", "Повернення"] };
+    host.innerHTML = "<h1 class=\"st-h\">Статистика наших прогнозів</h1>"
+      + (n < 30 ? "<p class=\"st-few\"><b>Мало даних.</b> " + "Розраховані прогнози: {n}. За такої малої кількості результат залежить здебільшого від випадку.".replace("{n}", n) + '</p>' : "")
+      + '<div class="st-tiles">' + tile("Точність", stPct(t.hit_rate), "Виграшні: {a} з {b}".replace("{a}", t.won).replace("{b}", t.won + t.lost)) + tile("Прибуток", stSign(t.profit_units), "одиниць за ставки 1", stTone(t.profit_units)) + tile("ROI", stYield(t.yield), "прибуток, поділений на ставки", stTone(t.yield))
+      + tile("Середній коефіцієнт", t.average_odds ? stNum(t.average_odds) : "—", "на момент публікації") + tile("Розраховані прогнози", n, "Повернення: {a}, відкликані: {b}".replace("{a}", t.void).replace("{b}", d.withdrawn)) + '</div>'
+      + "<div class=\"st-form\"><span>Останні прогнози</span>" + d.form.map((r) => '<i class="' + r + '" title="' + FORM[r][1] + '" aria-label="' + FORM[r][1] + '">' + FORM[r][0] + '</i>').join("") + '</div>'
+      + stChart(d.series) + '<div class="st-grid">' + stTable("Види спорту", d.sports, (k) => ST_SPORT[k] || k) + stTable("Типи ставок", d.markets, (k) => ST_KIND[k] || k) + stTable("Коефіцієнти", d.odds, stOdds) + stTable("Місяці", d.months, stMonth) + '</div>'
+      + "<details class=\"vb-how\"><summary>Як ми це рахуємо</summary><p>Ми рахуємо всі розраховані прогнози, також програшні. Коефіцієнт узято на момент публікації прогнозу. Виграшний прогноз дає коефіцієнт мінус 1 одиницю, програшний мінус 1, а повернення 0.</p><p>Точність — це виграшні прогнози, поділені на виграшні та програшні. Прогнози, відкликані до матчу, не входять у результат, але ми вказуємо їхню кількість.</p><p>Минулі результати не гарантують прибутку. Грайте відповідально, 18+.</p></details>";
+  }
+  async function loadStats() {
+    const host = $("#stats-view"); if (st.data) drawStats(); else host.innerHTML = loadingBox('<div class="st-tiles">' + SKEL.cards(5) + '</div>', "Завантаження статистики…");
+    if (Date.now() - st.at < 300000) return;
+    try { st.data = await request("/tip-statistics"); st.at = Date.now(); drawStats(); } catch { if (!st.data) host.innerHTML = "<div class=\"placeholder\">Не вдалося завантажити статистику. Спробуйте за мить.</div>"; }
+  }
+
   // ---------- ranking ----------
   async function loadRanking() {
     const box = $("#ranking"); if (!box) return;
     const key = "all|" + (state.session ? state.session.user?.id : "");
     if (state.rankingFor === key && state.ranking) return drawRanking();
     box.innerHTML = loadingBox('<ol class="tile-list">' + SKEL.rows(6) + '</ol>', "Завантаження рейтингу…");
-    try { const d = await request("/community/ranking?period=all"); state.ranking = d.ranking || []; state.months = d.months || null; state.rankingFor = key; }
+    try { const d = await request("/community/ranking?period=all"); state.ranking = d.ranking || []; state.rankingFor = key; }
     catch { state.ranking = null; box.innerHTML = "<div class=\"placeholder\">Не вдалося отримати рейтинг. Спробуйте пізніше.</div>"; return; }
     drawRanking();
   }
   const AVA = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0891b2"];
-  // Użytkownik miesiąca (24.12.2026): prowadzący w tym miesiącu i zwycięzcy zakończonych miesięcy, te same zasady co w rankingu.
   // Awatar leży na literze: gdy obraz się nie wczyta, zostaje litera (nasłuch "error" niżej).
   const avaUrl = (file) => /^[0-9a-f]{32}\.(webp|jpg)$/.test(String(file || "")) ? USER_API + "/avatar/" + file : "";
   const avaImg = (file) => { const u = avaUrl(file); return u ? '<img src="' + u + '" alt="" width="150" height="150" loading="lazy" decoding="async">' : ""; };
   document.addEventListener("error", (e) => { if (e.target.matches?.(".ava img")) e.target.remove(); }, true);
   const nickAva = (nick, file) => { let h = 0; for (const c of nick) h = (h * 31 + c.charCodeAt(0)) >>> 0; return '<span class="ava" style="background:' + AVA[h % AVA.length] + '">' + esc(nick.slice(0, 1).toUpperCase()) + avaImg(file) + '</span>'; };
-  const hitsText = (r) => r.hits + " з " + r.votes + " угаданих, " + Math.round(r.accuracy * 100) + "%";
-  const you = (r) => r.is_me ? " <span class=\"you\">Ви</span>" : "";
-  function drawMonths() {
-    const now = $("#month-now"), past = $("#month-past"), m = state.months; if (!now) return;
-    const monthName = (v) => { const [y, mm] = String(v).split("-").map(Number); return new Date(Date.UTC(y, mm - 1, 15)).toLocaleDateString("uk-UA", { month: "long", year: "numeric", timeZone: "UTC" }); };
-    const top = m?.current?.top || [], first = top[0];
-    now.innerHTML = !m ? "<p class=\"month-rule\">Не вдалося завантажити місяць. Спробуйте пізніше.</p>"
-      : '<p class="month-name">' + esc(monthName(m.current.month)) + '</p>' + (first
-        ? '<div class="month-first">' + nickAva(first.display_name, first.avatar) + '<div><b>' + esc(first.display_name) + you(first) + '</b><span>' + hitsText(first) + '</span></div></div>'
-          + (top.length > 1 ? '<ol class="month-list" start="2">' + top.slice(1).map((r, i) => '<li><span class="pos p' + (i + 2) + '">' + (i + 2) + '</span>' + nickAva(r.display_name, r.avatar) + '<b>' + esc(r.display_name) + you(r) + '</b><span>' + r.hits + "/" + r.votes + '</span></li>').join("") + '</ol>' : "")
-        : "<p class=\"month-rule\">Цього місяця ще ні в кого немає вгаданого голосу.</p>")
-      + '<p class="month-rule">' + (first ? "Це результат на сьогодні. " : "") + "Перемагає людина з найбільшою кількістю вгаданих голосів на кінець місяця, а за рівності — та, у кого вища точність. Палець угору вгадано, коли прогноз зайшов, а палець униз — коли програв.</p>";
-    const w = m?.winners || []; $("#month-past-panel").hidden = !w.length;
-    past.innerHTML = w.map((r) => '<li>' + nickAva(r.display_name, r.avatar) + '<div><b>' + esc(r.display_name) + you(r) + '</b><small>' + esc(monthName(r.month)) + '</small></div><span>' + r.hits + "/" + r.votes + '</span></li>').join("");
-  }
   function drawRanking() {
-    drawMonths();
     const box = $("#ranking"), rows = state.ranking || [];
     if (!rows.length) { box.innerHTML = '<div class="placeholder">' + "Рейтинг зʼявиться після розрахунку перших прогнозів із голосами." + " Голосуйте за прогнози до початку матчів.</div>"; return; }
     box.innerHTML = "<div style=\"overflow-x:auto\"><table class=\"rank\"><thead><tr><th>#</th><th>Користувач</th><th>Угадані</th><th>Голоси</th><th>Точність</th></tr></thead><tbody>"
@@ -1058,7 +1075,7 @@
   let currentView = null;
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", community: "#community-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view",
+  const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", community: "#community-view", statistics: "#stats-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view",
     promotions: "#promotions-view", promotion: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
@@ -1072,7 +1089,8 @@
     $("#list-view").hidden = name !== "tips";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
-    $("#community-view").hidden = name !== "community";
+    $("#community-view").hidden = name !== "community"; chatOpen(name === "community"); // połączenie z czatem tylko wtedy, gdy go widać
+    $("#stats-view").hidden = name !== "statistics";
     const tablesView = $("#tables-view"); if (tablesView) tablesView.hidden = name !== "rankings";
     const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategies" && name !== "strategy";
     const promotionsView = $("#promotions-view"); if (promotionsView) promotionsView.hidden = name !== "promotions" && name !== "promotion";
@@ -1095,11 +1113,11 @@
     const viewEl = $(VIEW_EL[name] || ""); 
     if (prev && viewEl) { if (!viewEl.hasAttribute("tabindex")) viewEl.setAttribute("tabindex", "-1"); viewEl.focus({ preventScroll: true }); }
   }
-  // 25.12.2026 (decyzja właściciela): Typy, Market Edge i Dropping odds tylko w Premium; Value Bets, tabele i Społeczność po zalogowaniu.
+  // 25.12.2026 (decyzja właściciela): Typy, Market Edge i Dropping odds tylko w Premium, Value Bets po zalogowaniu; Statystyki, Rankingi i Społeczność (bez czatu) dla każdego (22:25).
   // Gość z takim linkiem trafia na logowanie i wraca, konto Free na ekran Premium. To tylko wygoda; danych odmawia serwer (User API, czat).
-  const PREMIUM = /^#(tips$|tip-|market-edge$|dropping$)/, MEMBERS = /^#(value$|rankings|community$)/;
+  const PREMIUM = /^#(tips$|tip-|market-edge$|dropping$)/, MEMBERS = /^#value$/;
   // Adresy sekcji są po angielsku (24.12.2026). Dawne polskie (zakładki, linki w wiadomościach) prowadzą w to samo miejsce.
-  const OLD_ROUTE = { typy: "tips", typ: "tip", strategie: "strategies", strategia: "strategy", tabele: "rankings", promocje: "promotions", promocja: "promotion", ustawienia: "settings", vip: "premium" };
+  const OLD_ROUTE = { typy: "tips", typ: "tip", strategie: "strategies", strategia: "strategy", tabele: "rankings", statystyki: "statistics", promocje: "promotions", promocja: "promotion", ustawienia: "settings", vip: "premium" };
   const OLD_STRATEGY = { "arbitraz-bukmacherski": "arbitrage-betting", "gole-w-koncowce": "late-goals", "kryterium-kellyego": "kelly-criterion", "zaklady-na-underdogow": "underdog-betting", "zarzadzanie-bankrollem": "bankroll-management", "system-dalemberta": "dalembert-system", "system-fibonacciego": "fibonacci-system" };
   function englishHash(hash) {
     const m = /^#([a-z]+)(?:-(.+))?$/i.exec(hash), to = m && Object.hasOwn(OLD_ROUTE, m[1]) && OLD_ROUTE[m[1]]; if (!to) return hash;
@@ -1137,6 +1155,7 @@
         const m = location.hash.match(/^#tip-([0-9a-f-]{36})$/i);
         if (m) openDetail(m[1]);
         else if (/^#rankings(-[a-z0-9-]+)?$/.test(location.hash)) { showView("rankings"); loadTable(location.hash.slice(10)); }
+        else if (location.hash === "#statistics") { showView("statistics"); loadStats(); }
         else if (location.hash === "#community") { showView("community"); loadRanking(); }
         else if (ADMIN_HASH.test(location.hash)) {
           const [, area, view] = ADMIN_HASH.exec(location.hash);
@@ -1577,25 +1596,17 @@
     }).join("");
     if (atBottom || chat.justLoaded) { box.scrollTop = box.scrollHeight; chat.justLoaded = false; }
   }
-  // ---------- okno czatu z prawej (24.12.2026) ----------
-  // Otwarte okno zostaje przy przechodzeniu między zakładkami i po odświeżeniu (na telefonie zajmuje cały ekran, więc samo się nie otwiera).
-  const chatPhone = window.matchMedia("(max-width:600px)");
-  function chatOpen(on, focus = true) {
-    const win = $("#chat"), btn = $("#chat-toggle"); if (!win || chat.open === on || (on && !state.session)) return;
-    chat.open = on; win.hidden = !on; btn?.setAttribute("aria-expanded", String(on)); document.documentElement.classList.toggle("chat-open", on);
-    try { localStorage.setItem("owltips-chat", on ? "1" : "0"); } catch {}
-    if (on) { chat.justLoaded = true; chatConnect(); if (focus) (!chatPhone.matches ? $("#chat-input") : $("#chat-close"))?.focus(); }
-    else { chatDisconnect(); closeNickMenu(); if (focus) (mobileNav.matches ? $("#menu-open") : btn)?.focus(); }
+  // ---------- czat na stałe w Społeczności, po prawej (25.12.2026) ----------
+  function chatOpen(on) {
+    if (chat.open === on || (on && !state.session)) return; chat.open = on;
+    if (on) { chat.justLoaded = true; chatConnect(); } else { chatDisconnect(); closeNickMenu(); }
   }
-  $("#chat-toggle")?.addEventListener("click", () => { const on = !chat.open; closeMenu(); chatOpen(on); });
-  $("#chat-close")?.addEventListener("click", () => chatOpen(false));
-  $("#chat")?.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#emoji-pop")?.hidden !== false) chatOpen(false); });
   function chatDisconnect() {
     chat.intended = false; clearTimeout(chat.timer);
     if (chat.ws) { try { chat.ws.onclose = null; chat.ws.close(1000); } catch {} chat.ws = null; }
   }
   function chatConnect() {
-    if (!state.session) { chatOpen(false, false); return; }
+    if (!state.session) { chatOpen(false); return; }
     if (chat.chan === "vip" && !isVip()) chat.chan = "general";
     chatTabs();
     if (chat.ws && chat.ws.readyState <= 1 && chat.ws.channel === chat.chan) return;
@@ -1739,7 +1750,8 @@
     vipFilter();
     if (currentView === "dropping") loadDropping(); else if (currentView === "value" || currentView === "market-edge") loadValue();
     unlockScreen();
-    if (!state.session) { chat.msgs = []; chat.cache = {}; chatOpen(false, false); return; }
+    if (!state.session) { chat.msgs = []; chat.cache = {}; chatOpen(false); return; }
+    if (currentView === "community") chatOpen(true);
     nicknameCheck();
     if (ADMIN_HASH.test(location.hash)) route();
   }
@@ -1760,7 +1772,6 @@
   (async () => {
     for (let i = 0; i < 40 && !window.PredyktorAuth; i++) await new Promise((r) => setTimeout(r, 50));
     await refreshSession();
-    try { if (state.session && localStorage.getItem("owltips-chat") === "1" && !chatPhone.matches) chatOpen(true, false); } catch {}
     route(); // widok od razu (ze szkieletem), dane dochodzą w tle
     load();
   })();
