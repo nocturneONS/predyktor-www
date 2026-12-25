@@ -1002,7 +1002,7 @@
     { id: "lifetime", name: "Premium lifetime", price: 199, per: "one-time payment" },
   ];
   // Korzyści Premium, takie same w każdym okresie (decyzje właściciela 24 i 25.12.2026).
-  const PLAN_ROWS = ["Tips", "Market Edge", "Dropping odds", "Tip analysis", "Statistics", "VIP channel", "Telegram alerts", "No ads"];
+  const PLAN_ROWS = ["Tips and analysis", "Market Edge", "Dropping odds", "Statistics", "VIP channel", "Phone alerts"];
   const usd = (v) => "$" + (v % 1 ? v.toFixed(2) : String(v));
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
@@ -1430,7 +1430,7 @@
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; $("#up-email").textContent = state.session.user?.email || ""; }
     
-    $("#set-plan").textContent = plan === "pro" ? "Your plan: Premium. Tips, Market Edge, Dropping odds, the VIP chat channel and Telegram alerts, with no ads." : plan === "admin" ? "Your plan: Admin, full access." : "Your plan: Free. Premium includes Tips, Market Edge, Dropping odds, the VIP chat channel, Telegram alerts and no ads. We will turn on payments after testing the site.";
+    $("#set-plan").textContent = plan === "pro" ? "Your plan: Premium. Tips and analysis, Market Edge, Dropping odds, statistics, the VIP channel and phone alerts." : plan === "admin" ? "Your plan: Admin, full access." : "Your plan: Free. Premium includes tips and analysis, Market Edge, Dropping odds, statistics, the VIP channel and phone alerts. We will turn on payments after testing the site.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "not set";
     const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
     const delOpen = $("#del-open"), delDesc = $("#del-desc");
