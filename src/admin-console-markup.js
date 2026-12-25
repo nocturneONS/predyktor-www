@@ -109,6 +109,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <p id="bl-message" class="review-meta" role="status"></p>
         <div id="bl-summary"></div>
         <div class="panel"><div id="bl-list" class="table-wrap"></div></div>
+        <div class="panel" id="bl-wallet"></div>
       </section>
       <section class="view" id="view-tennis-model">
         <div class="section-intro"><div><h2>Model tenisa: próba</h2><p>Prosty model liczony obok obecnych, widoczny tylko tutaj. Ma być jak najbliżej kursów, żeby duża różnica oznaczała coś do sprawdzenia: kontuzję, zmianę albo spóźnionego bukmachera. Kursy to mediana bukmacherów bez marży. Gdy kursy na otwarciu były blisko modelu, a teraz nie są, rynek dowiedział się czegoś, czego model nie wie.</p></div><button id="tm-refresh" class="button secondary" type="button">Odśwież</button></div>

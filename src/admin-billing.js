@@ -8,7 +8,7 @@
   const PLAN = { month: "Miesiąc", year: "Rok", lifetime: "Dożywotni" };
   const STATUS = { pending: "Czeka na wpłatę", confirming: "Potwierdzanie", partially_paid: "Niepełna wpłata", paid: "Opłacone", expired: "Wygasło", manual_review: "Do sprawdzenia" };
   const REVIEW = { wrong_asset: "Wpłata w innej walucie albo sieci", overpaid: "Nadpłata", underpaid: "Niedopłata po terminie", already_lifetime: "Konto ma już Premium dożywotni", account_deleted: "Konto zostało usunięte", reorg_after_paid: "Wpłata zniknęła z sieci po nadaniu Premium" };
-  const EVENT = { created: "Zamówienie utworzone", transfer_detected: "Wpłata wykryta", transfer_confirmed: "Wpłata potwierdzona", transfer_reorged: "Wpłata zniknęła z sieci", status: "Zmiana statusu", paid: "Premium nadane", paid_order_changed: "Zmiana po opłaceniu", referral_reward_failed: "Nagroda za polecenie nie powiodła się", admin_grant: "Premium nadane ręcznie", admin_close: "Sprawdzone przez admina" };
+  const EVENT = { created: "Zamówienie utworzone", transfer_detected: "Wpłata wykryta", transfer_confirmed: "Wpłata potwierdzona", transfer_reorged: "Wpłata zniknęła z sieci", status: "Zmiana statusu", paid: "Premium nadane", paid_order_changed: "Zmiana po opłaceniu", referral_reward_failed: "Nagroda za polecenie nie powiodła się", admin_grant: "Premium nadane ręcznie", admin_close: "Sprawdzone przez admina", confirmation_sent: "E-mail z potwierdzeniem wysłany", confirmation_failed: "E-mail z potwierdzeniem nie wyszedł" };
   const TRANSFER = { detected: "wykryta", confirmed: "potwierdzona", reorged: "zniknęła z sieci" };
   const NETWORK = { polygon: "Polygon", arbitrum: "Arbitrum One", base: "Base", "polygon-amoy": "Polygon Amoy (test)", "arbitrum-sepolia": "Arbitrum Sepolia (test)", "base-sepolia": "Base Sepolia (test)" };
   const EXPLORER = { 137: "https://polygonscan.com", 42161: "https://arbiscan.io", 8453: "https://basescan.org", 80002: "https://amoy.polygonscan.com", 421614: "https://sepolia.arbiscan.io", 84532: "https://sepolia.basescan.org" };
@@ -23,17 +23,27 @@
   const needs = (o) => o.review_reason && !o.reviewed_at;
   const tile = (label, value, hint) => '<div class="metric"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong><small>' + esc(hint) + '</small></div>';
 
+  // Kasa: pierwsze adresy z klucza publicznego. Porównuje się je z ekranem Trezora, zanim klienci zaczną płacić.
+  async function wallet() {
+    const host = $("bl-wallet"); if (!host) return;
+    try {
+      const d = await call("/admin/billing/wallet"), mode = { off: "Płatności są wyłączone.", admin: "Próba: płatności widzi tylko admin.", all: "Płatności są włączone dla wszystkich." }[d.mode];
+      host.innerHTML = '<h3>Kasa</h3><p class="review-meta">' + esc(mode) + '</p>' + (d.problem === "missing" ? '<p>Klucz publiczny kasy nie jest jeszcze wpisany.</p>' : d.problem ? '<p style="color:var(--down)">Klucz publiczny kasy jest nieprawidłowy. Wpisz klucz konta m/44\'/60\'/0\', zaczyna się od „xpub”.</p>'
+        : '<p>Porównaj te adresy z ekranem Trezora Model T. Jeśli choć jeden się różni, nie włączaj płatności.</p><ol class="bl-wallet">' + d.addresses.map((a) => '<li><span class="bl-mono">' + esc(a.address) + '</span><br><small class="review-meta">' + esc(a.path) + '</small></li>').join("") + '</ol>');
+    } catch (e) { host.innerHTML = '<p class="review-meta">' + esc(e.message) + '</p>'; }
+  }
   async function load() {
     const list = $("bl-list"), msg = $("bl-message"), n = ++run; if (!list) return;
     const h = $("page-title"); if (h) h.textContent = "Płatności";
-    msg.textContent = "Ładowanie…";
+    msg.textContent = "Ładowanie…"; wallet();
     try {
       const d = await call("/admin/billing/orders?filter=" + encodeURIComponent($("bl-filter").value) + "&q=" + encodeURIComponent($("bl-q").value.trim())); if (n !== run) return;
       rows = d.orders; const s = d.summary; $("billing-review-count").textContent = s.review; msg.textContent = rows.length === 200 ? "Pokazujemy 200 najnowszych. Użyj wyszukiwania, żeby znaleźć starsze." : "";
       $("bl-summary").innerHTML = '<div class="metric-grid bl-metrics">' + tile("Do sprawdzenia", s.review, "zamówienia, które czekają na Twoją decyzję") + tile("Opłacone w tym kwartale", s.quarter_count, "zamówień")
         + tile("Sprzedaż w tym kwartale", s.quarter_usd.replace(".", ",") + " $", "Limit bez firmy w 2027 r. to " + LIMIT.toLocaleString("pl-PL", { minimumFractionDigits: 2 }) + " zł na kwartał. Kwotę w złotych policz z księgowym.") + '</div>'
         // Kopia powstaje co 6 godzin; po 13 godzinach ciszy coś jest nie tak.
-        + '<p class="review-meta"' + (Date.now() - Date.parse(s.last_backup_at || 0) > 13 * 3600e3 ? ' style="color:var(--down)">Uwaga: brak świeżej kopii księgi. ' : '>') + 'Ostatnia kopia księgi poza bazą: ' + esc(when(s.last_backup_at)) + '</p>';
+        + '<p class="review-meta"' + (Date.now() - Date.parse(s.last_backup_at || 0) > 13 * 3600e3 ? ' style="color:var(--down)">Uwaga: brak świeżej kopii księgi. ' : '>') + 'Ostatnia kopia księgi poza bazą: ' + esc(when(s.last_backup_at)) + '</p>'
+        + (s.unconfirmed ? '<p class="review-meta" style="color:var(--down)">Bez e-maila z potwierdzeniem: ' + esc(s.unconfirmed) + '. Kolejne próby robią się same co 6 godzin.</p>' : "");
       draw();
     } catch (e) { if (n !== run) return; rows = []; list.innerHTML = $("bl-summary").innerHTML = ""; $("billing-review-count").textContent = "0"; msg.textContent = e.status === 404 ? "Płatności są wyłączone. Lista pojawi się po ich uruchomieniu." : e.message; }
   }
@@ -54,6 +64,7 @@
       host.innerHTML = '<div class="bl-cols"><div><h3>Zamówienie</h3><dl><dt>Numer</dt><dd class="bl-mono">' + esc(o.id) + '</dd><dt>Adres wpłaty nr ' + esc(o.address_index) + '</dt><dd class="bl-mono">' + esc(o.address) + '</dd><dt>Ważne do</dt><dd>' + esc(when(o.expires_at)) + '</dd><dt>Opłacone</dt><dd>' + esc(when(o.paid_at)) + '</dd></dl>'
         + '<h3>Wpłaty</h3>' + (d.transfers.length ? '<ul>' + d.transfers.map((t) => '<li>' + esc(t.amount + " " + (t.symbol || "?") + ", " + (NETWORK[t.network] || "sieć " + t.chain_id) + ", " + TRANSFER[t.status]) + (t.kind === "wrong_asset" ? " (inna waluta albo sieć)" : "") + '<br><small class="review-meta">' + esc(when(t.block_time)) + ' · ' + tx(t) + '</small></li>').join("") + '</ul>' : '<p class="review-meta">Brak wpłat.</p>') + '</div>'
         + '<div><h3>Zgody klienta</h3>' + (d.consents.length ? '<ul>' + d.consents.map((c) => '<li><b>' + (c.kind === "terms" ? "Regulamin" : "Dostarczenie przed upływem 14 dni") + '</b><br><small class="review-meta">' + esc(when(c.accepted_at) + " · wersja " + c.version + " · język " + c.lang) + '</small>' + (c.body ? '<br><span class="bl-quote">' + esc(c.body) + '</span>' : "") + '</li>').join("") + '</ul>' : '<p class="review-meta">Brak zapisanych zgód.</p>')
+        + '<h3>E-mail z potwierdzeniem</h3><p class="review-meta">' + (d.confirmation?.sent_at ? "Wysłany " + esc(when(d.confirmation.sent_at)) : d.confirmation ? "Nie wyszedł, prób: " + esc(d.confirmation.attempts) + (d.confirmation.last_error ? " (" + esc(d.confirmation.last_error) + ")" : "") : "Jeszcze niewysłany.") + '</p>'
         + '<h3>Historia</h3><ul>' + d.events.map((e) => '<li>' + esc(EVENT[e.type] || e.type) + (e.data?.note ? ": " + esc(e.data.note) : "") + ' <small class="review-meta">' + esc(when(e.created_at)) + '</small></li>').join("") + '</ul></div></div>'
         + (needs(o) || canGrant ? '<form class="bl-form" id="bl-form"><label>Powód decyzji<input type="text" id="bl-note" maxlength="500" required autocomplete="off"></label><div class="news-admin-actions">' + (needs(o) ? '<button type="submit" class="button secondary" value="close">Oznacz jako sprawdzone</button>' : "") + (canGrant ? '<button type="submit" class="button primary" value="grant">Nadaj Premium</button>' : "") + '</div><p class="review-meta" id="bl-form-msg" role="status">„Sprawdzone” nie zmienia dostępu klienta. Zwrotu pieniędzy panel nie wysyła: robisz go sam z Trezora.</p></form>'
           : o.reviewed_at ? '<p class="review-meta">Sprawdzone ' + esc(when(o.reviewed_at)) + ": " + esc(o.review_note) + '</p>' : "");
