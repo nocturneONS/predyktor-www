@@ -1,0 +1,284 @@
+"use strict";
+// Redakcja → Newsy (25.12.2026, etap 1B, 1C, 1F): jedna lista od propozycji po archiwum, edytor z podglądem i asystentem AI.
+// Szkic zapisuje się sam na serwerze, a zmiany w newsie zaplanowanym lub widocznym na stronie tylko w tej przeglądarce, do kliknięcia przycisku. AI tylko proponuje.
+(() => {
+  const { API, call, esc, $, when, day, say, plain, CATEGORY, SPORT_CATEGORY, error, loading } = window.OwlAdmin;
+  const PL = { ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" };
+  const slugify = (s) => String(s || "").toLowerCase().replace(/[ąćęłńóśźż]/g, (c) => PL[c]).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  const live = (p) => p?.status === "published" || (p?.status === "scheduled" && Date.parse(p.publish_at) <= Date.now());
+  const stateOf = (p) => (p.status === "archived" ? "archive" : live(p) ? "live" : p.status === "scheduled" ? "wait" : "draft");
+  const STATE = { proposal: "Propozycja", draft: "Szkic", wait: "Zaplanowany", live: "Na stronie", archive: "Archiwum" };
+  const msg = (t, err) => say($("nr-message"), t, err);
+
+  // ---------------- Lista ----------------
+  let rows = [], tab = "all", failed = null, loaded = false; const picked = new Set();
+  async function load() {
+    const host = $("nr-list"); if (!host) return; if (!loaded) host.innerHTML = loading;
+    try {
+      const [queue, posts] = await Promise.all([call("/admin/news?status=pending&limit=100"), call("/admin/news/posts?status=all")]);
+      rows = [...(queue.items || []).map((n) => ({ id: n.id, state: "proposal", title: n.title, category: SPORT_CATEGORY[n.sport] || null, source: n.source, url: n.url, at: n.published_at, note: "propozycja z " + when(n.published_at), text: n.description || "" })),
+        ...(posts.posts || []).map((p) => { const st = stateOf(p); return { id: p.id, state: st, title: p.title, category: p.category, source: p.source_items?.[0]?.source || "", at: p.updated_at, pub: p.publish_at || p.published_at, slug: p.slug, text: (p.tags || []).join(" "),
+          public: st === "live" || (st === "archive" && !!p.published_at), note: st === "live" ? "na stronie od " + day(p.publish_at || p.published_at) : st === "wait" ? "wyjdzie " + day(p.publish_at) : st === "archive" ? (p.published_at ? "adres dalej działa" : "schowany szkic") : "zapisany " + when(p.updated_at) }; })];
+      failed = null; for (const id of [...picked]) if (!rows.some((r) => r.id === id)) picked.delete(id);
+    } catch (e) { failed = e.message; }
+    loaded = true; draw(); usage();
+  }
+  function draw() {
+    const count = (s) => rows.filter((r) => (s === "all" ? r.state !== "archive" : r.state === s)).length;
+    for (const b of document.querySelectorAll("#nr-tabs [data-tab]")) { b.setAttribute("aria-pressed", String(b.dataset.tab === tab)); b.querySelector("span").textContent = failed && !rows.length ? "" : count(b.dataset.tab); }
+    const c = $("news-review-count"); if (c && !failed) c.textContent = String(count("proposal"));
+    const host = $("nr-list"); if (failed && !rows.length) { host.innerHTML = error(failed, "news"); return; }
+    const q = plain($("nr-q").value).split(/\s+/).filter(Boolean), cat = $("nr-cat").value, sort = $("nr-sort").value;
+    const list = rows.filter((r) => (tab === "all" ? r.state !== "archive" : r.state === tab) && (!cat || r.category === cat) && q.every((w) => plain(r.title + " " + r.source + " " + r.text).includes(w)))
+      .sort((a, b) => Date.parse((sort === "pub" ? b.pub : b.at) || 0) - Date.parse((sort === "pub" ? a.pub : a.at) || 0));
+    const many = picked.size; $("nr-picked").hidden = !many; if (many) $("nr-picked-text").textContent = "Zaznaczone propozycje: " + many + (many > 5 ? ". Naraz można połączyć najwyżej 5." : ""); $("nr-picked-go").disabled = many > 5;
+    if (!list.length) { host.innerHTML = '<div class="empty-state">' + (q.length || cat ? "Nic nie pasuje do wyszukiwania i filtrów. <button class=\"ed-link\" type=\"button\" id=\"nr-clear\">Wyczyść</button>" : { all: "Nie ma jeszcze żadnych newsów. Pobierz propozycje albo napisz pierwszy news.", proposal: "Brak nowych propozycji. Zbieramy je po każdej partii kursów, a po 2 dniach znikają.", draft: "Nie masz szkiców.", wait: "Nic nie jest zaplanowane.", live: "Na stronie nie ma jeszcze newsów.", archive: "Archiwum jest puste." }[tab]) + "</div>"; return; }
+    const act = (r) => r.state === "proposal" ? '<button class="ed-link main" type="button" data-write="' + esc(r.id) + '">Napisz</button><button class="ed-link" type="button" data-reject="' + esc(r.id) + '">Odrzuć</button>'
+      : (r.state === "archive" ? '<button class="ed-link main" type="button" data-restore-post="' + esc(r.id) + '">Przywróć</button>' : '<button class="ed-link main" type="button" data-edit="' + esc(r.id) + '">Edytuj</button>') + (r.public ? '<a class="ed-link" href="/news/' + esc(r.slug) + '" target="_blank" rel="noopener">Otwórz</a>' : "") + (r.state === "archive" ? "" : '<button class="ed-link" type="button" data-archive="' + esc(r.id) + '">Archiwizuj</button>');
+    host.innerHTML = '<table class="ed-table"><thead><tr><th scope="col">News</th><th scope="col">Kategoria</th><th scope="col">Źródło</th><th scope="col">Stan</th><th scope="col">Czynności</th></tr></thead><tbody>' + list.map((r) => '<tr><th scope="row"><div class="ed-title">' + (r.state === "proposal" ? '<input type="checkbox" data-pick="' + esc(r.id) + '"' + (picked.has(r.id) ? " checked" : "") + ' aria-label="Zaznacz: ' + esc(r.title) + '">' : "") + "<span>" + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : r.state === "archive" ? "<b>" + esc(r.title) + "</b>" : '<button type="button" class="ed-open" data-edit="' + esc(r.id) + '">' + esc(r.title) + "</button>") + "<small>" + esc(r.note) + "</small></span></div></th>"
+      + '<td data-l="Kategoria">' + esc(CATEGORY[r.category] || "—") + '</td><td data-l="Źródło">' + esc(r.source || "—") + '</td><td><span class="ed-state" data-state="' + r.state + '">' + STATE[r.state] + '</span></td><td class="ed-acts">' + act(r) + "</td></tr>").join("") + "</tbody></table>";
+  }
+  async function usage() {
+    try { const u = (await call("/admin/ai/settings")).usage || {}, p = u.cap ? Math.min(100, Math.round(u.today / u.cap * 100)) : null; document.querySelectorAll(".ed-ai-use").forEach((x) => { x.textContent = p === null ? "" : "AI: zużyte " + p + "% dziennego limitu"; }); } catch { /* licznik jest dodatkiem */ }
+  }
+
+  // ---------------- Edytor: stan i zapis ----------------
+  let post = null, sources = [], candidates = [], coverBlob = null, clean = "", run = 0, timer = null, chain = Promise.resolve(), opened = false;
+  const body = () => window.OwlPost.read($("post-body"));
+  const form = () => { const ev = $("post-event"); return { title: $("post-title").value.trim(), slug: $("post-slug").value || slugify($("post-title").value), lead: $("post-lead").value.trim(), body_md: body(), category: $("post-cat").value || null, seo_title: $("post-seo").value.trim(), meta_description: $("post-meta").value.trim(),
+    tags: $("post-tags").value.split(",").map((t) => t.trim()).filter(Boolean), cover_alt: $("post-alt").value.trim(), event_id: ev.value || null, match_label: ev.value ? ev.selectedOptions[0]?.textContent : null, source_items: sources }; };
+  const snap = () => JSON.stringify(form()), dirty = () => opened && (snap() !== clean || !!coverBlob);
+  const keepKey = (id = post?.id) => "owltips-post:" + (id || "new");
+  const keep = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, drop(k) { try { localStorage.removeItem(k); } catch {} } };
+  const clock = (t = Date.now()) => new Date(t).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+  const localInput = (iso) => { const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+  const state = (t) => { $("post-state").textContent = t; };
+  const draftNow = () => !["published", "scheduled"].includes(post?.status);
+  function drawState() {
+    const on = live(post), wait = !on && post?.status === "scheduled", b = $("post-badge"), open = !$("post-when-row").hidden;
+    b.dataset.state = on ? "live" : wait ? "wait" : "draft"; b.textContent = on ? "Na stronie od " + day(post.publish_at || post.published_at) : wait ? "Zaplanowany na " + day(post.publish_at) : "Szkic, nie widać go na stronie";
+    $("post-plan").hidden = on || wait; $("post-plan").setAttribute("aria-expanded", String(open)); $("post-now").hidden = !wait;
+    $("post-publish").textContent = on ? "Zapisz zmiany na stronie" : wait ? "Zapisz zmiany i termin" : open ? "Zaplanuj publikację" : "Opublikuj teraz";
+    $("post-off").hidden = !(on || wait); $("post-off").textContent = on ? "Zdejmij ze strony" : "Cofnij do szkicu"; $("post-open").hidden = !on; if (post?.slug) $("post-open").href = "/news/" + post.slug;
+    // Adres raz pokazanego newsa się nie zmienia: prowadzą do niego linki i wyszukiwarki.
+    $("post-slug").readOnly = on || Date.parse(post?.published_at) <= Date.now();
+  }
+  function counters() {
+    const t = $("post-seo").value || $("post-title").value, d = $("post-meta").value || $("post-lead").value;
+    $("post-serp").innerHTML = '<span class="serp-url">owltips.app › news › ' + esc($("post-slug").value || slugify($("post-title").value) || "adres") + '</span><span class="serp-title">' + esc(t || "Tytuł newsa") + '</span><span class="serp-desc">' + esc(d || "Tu pojawi się opis.") + "</span>";
+    for (const [id, max] of [["post-title", 70], ["post-seo", 60], ["post-meta", 155]]) { const c = $(id + "-count"), n = $(id).value.length; c.textContent = n + " z " + max; c.dataset.over = String(n > max); }
+    $("post-body").dataset.empty = String(!$("post-body").textContent.trim() && !$("post-body").querySelector("img"));
+  }
+  function changed() {
+    counters(); drawState(); clearTimeout(timer); if (!dirty()) return; $("post-restore").hidden = true;
+    keep.set(keepKey(), { t: Date.now(), form: form() }); const auto = draftNow();
+    state(auto ? "Zapisuję…" : live(post) ? "Zmiany niezapisane. Na stronie jest poprzednia wersja." : "Zmiany niezapisane."); if (auto) timer = setTimeout(autosave, 2500);
+  }
+  async function autosave() {
+    clearTimeout(timer); if (!dirty() || !draftNow()) return;
+    if ($("post-title").value.trim().length < 5) { state("Szkic zapisze się, gdy wpiszesz tytuł."); return; }
+    try { if (await save()) state("Szkic zapisany o " + clock()); } catch (e) { state("Szkic zapisany tylko w tej przeglądarce. " + e.message); }
+  }
+  const leave = () => (clearTimeout(timer), autosave());
+  /** Zapisy idą po kolei. Zwraca false, gdy w tym czasie otwarto inny news. */
+  function save() {
+    const mine = run;
+    return (chain = chain.catch(() => {}).then(async () => {
+      if (mine !== run) return false; const data = form(), sent = snap(), before = keepKey(), blob = coverBlob;
+      let r = await call("/admin/news/posts" + (post?.id ? "/" + post.id : ""), { method: post?.id ? "PUT" : "POST", body: data }); if (mine === run) post = r.post;
+      if (blob) { r = await call("/admin/news/posts/" + r.post.id + "/cover", { method: "POST", body: blob, headers: { "content-type": "image/webp" } }); if (mine === run) { post = r.post; if (coverBlob === blob) coverBlob = null; } }
+      if (mine !== run) return false; clean = sent; keep.drop(before); if (dirty()) keep.set(keepKey(), { t: Date.now(), form: form() }); drawState(); return true;
+    }));
+  }
+  const showEditor = (on) => { opened = on; $("nr-home").hidden = on; $("post-editor").hidden = !on; $("admin-view")?.classList.toggle("ed-writing", on); if (on) scrollTo({ top: 0 }); };
+  function drawSources() { $("post-sources").innerHTML = sources.map((s, i) => '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.source) + '</a><button class="ed-link" type="button" data-src-off="' + i + '" aria-label="Usuń źródło ' + esc(s.source) + '">Usuń</button></li>').join("") || '<li class="ed-dim">Dodaj źródło, np. Sky Sports. Bez niego news się nie opublikuje.</li>'; $("post-src-form").hidden = sources.length > 0; }
+  function put(f) { for (const [id, v] of [["post-title", f.title], ["post-lead", f.lead], ["post-seo", f.seo_title], ["post-meta", f.meta_description], ["post-tags", (f.tags || []).join(", ")], ["post-alt", f.cover_alt], ["post-cat", f.category]]) $(id).value = v || ""; if (!$("post-slug").readOnly) $("post-slug").value = f.slug || ""; $("post-body").innerHTML = window.OwlPost.render(f.body_md); }
+  function fill(p) {
+    post = p || null; run++; clearTimeout(timer); coverBlob = null; ideas = null; $("post-ideas").hidden = true; $("post-ai-result").hidden = true; showEditor(true); sources = (p?.source_items || sources).slice(); $("post-slug").readOnly = false;
+    const evs = candidates.length ? candidates : p?.event_id ? [{ event_id: p.event_id, label: p.match_label || p.event_id }] : [];
+    $("post-event").innerHTML = '<option value="">Bez powiązania z meczem</option>' + evs.map((c) => '<option value="' + esc(c.event_id) + '"' + (c.event_id === p?.event_id ? " selected" : "") + ">" + esc(c.label) + "</option>").join(""); $("post-event").closest("label").hidden = !evs.length;
+    put(p || {}); drawSources(); $("post-slug").dataset.touched = p?.slug && p.slug !== slugify(p.title) ? "1" : "";
+    const img = $("post-cover-preview"); if (p?.cover_key) { img.src = API + "/news/cover/" + p.cover_key.split("/").pop(); img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; } $("post-cover").value = "";
+    const wait = p?.status === "scheduled" && !live(p); $("post-when").value = wait ? localInput(p.publish_at) : ""; $("post-when-row").hidden = !wait; $("post-redraft").hidden = !sources.some((s) => /^[0-9a-f]{24}$/.test(s.id));
+    clean = snap(); counters(); drawState(); state(p?.id ? "" : "Szkic zapisze się sam."); msg(""); offer(); translations();
+  }
+  function offer() {
+    const k = keep.get(keepKey()), box = $("post-restore"); box.hidden = true; if (!k?.form) return;
+    if (JSON.stringify(k.form) === clean || k.t <= Date.parse(post?.updated_at || 0)) { keep.drop(keepKey()); return; }
+    box.hidden = false; box.firstElementChild.textContent = "W tej przeglądarce są niezapisane zmiany z " + when(new Date(k.t).toISOString()) + ".";
+  }
+  function restore(yes) { const f = keep.get(keepKey())?.form; $("post-restore").hidden = true; if (!yes || !f) { keep.drop(keepKey()); return; } put(f); if (Array.isArray(f.source_items)) { sources = f.source_items; drawSources(); } changed(); }
+  addEventListener("beforeunload", (e) => { if (dirty()) e.preventDefault(); });
+  async function toList() { await leave(); run++; showEditor(false); load(); }
+
+  // ---------------- Tłumaczenia ----------------
+  const EN = { title: "Tytuł", lead: "Wstęp", body_md: "Treść", seo_title: "Tytuł w Google", meta_description: "Opis w Google", cover_alt: "Opis zdjęcia" };
+  async function translations(r = null) {
+    const id = post?.id, note = $("post-en-state"); $("post-en").hidden = !(id && !draftNow()); if ($("post-en").hidden || (!r && !$("post-en").open)) return;
+    try {
+      const d = r || await call("/admin/news/posts/" + id + "/translation?lang=" + $("post-en-lang").value); if (post?.id !== id || d.lang !== $("post-en-lang").value) return;
+      note.textContent = !d.fields ? "Tłumaczenia jeszcze nie ma. Zwykle powstaje w ciągu minuty od publikacji. Możesz też wpisać je ręcznie." : d.edited ? "Poprawione ręcznie." : "Przetłumaczone automatycznie, liczby i nazwiska sprawdzone.";
+      $("post-en-fields").innerHTML = d.keys.map((k) => "<label>" + esc(EN[k] || k) + '<textarea data-en="' + esc(k) + '" rows="' + (k === "body_md" ? 12 : 2) + '">' + esc(d.fields?.[k] || "") + "</textarea></label>").join("");
+    } catch (e) { note.textContent = e.message; }
+  }
+
+  // ---------------- Zdjęcia ----------------
+  /** Własne zdjęcie: zmniejszone i zapisane jako WebP w przeglądarce. crop: kadr 1200×630 na zdjęcie główne. */
+  async function webp(file, crop) {
+    if (!file || !/^image\//.test(file.type)) throw Error("Wybierz plik ze zdjęciem.");
+    let bmp; try { bmp = await createImageBitmap(file); } catch { throw Error("Nie udało się otworzyć tego zdjęcia. Zapisz je jako JPG albo PNG."); }
+    const W = crop ? 1200 : Math.min(1400, bmp.width), H = crop ? 630 : Math.round(bmp.height * W / bmp.width), k = Math.max(W / bmp.width, H / bmp.height), sw = W / k, sh = H / k, c = document.createElement("canvas"); c.width = W; c.height = H;
+    c.getContext("2d").drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 0, 0, W, H);
+    for (const quality of [.85, .7, .5]) { const b = await new Promise((ok) => c.toBlob(ok, "image/webp", quality)); if (b?.type !== "image/webp") throw Error("Ta przeglądarka nie zapisuje WebP. Użyj Chrome, Edge albo Firefoksa."); if (b.size < 1_450_000) return { blob: b, small: bmp.width < 1200 }; }
+    throw Error("Zdjęcie jest za duże. Wybierz mniejsze.");
+  }
+  async function pickCover(file) { try { const { blob, small } = await webp(file, true); coverBlob = blob; const img = $("post-cover-preview"); img.src = URL.createObjectURL(blob); img.hidden = false; msg(small ? "Zdjęcie jest węższe niż 1200 px, więc może być nieostre." : ""); changed(); } catch (e) { msg(e.message, true); } }
+  let range = null; // ostatnie zaznaczenie w treści
+  async function pickImage(file) {
+    const mine = run;
+    try {
+      const { blob } = await webp(file, false); msg("Wysyłam zdjęcie…"); if (!post?.id && !(await saveOrTell())) return;
+      const { name } = await call("/admin/news/posts/" + post.id + "/image", { method: "POST", body: blob, headers: { "content-type": "image/webp" } }); if (mine !== run) return;
+      insert('<figure><img src="' + API + "/news/cover/" + esc(name) + '" alt=""></figure><p><br></p>'); msg("Zdjęcie jest w treści. Kliknij je, aby wpisać opis."); changed();
+    } catch (e) { msg(e.message, true); }
+  }
+  async function saveOrTell() { if ($("post-title").value.trim().length < 5) { msg("Najpierw wpisz tytuł, żeby zapisać szkic.", true); return false; } return save(); }
+
+  // ---------------- Treść: formatowanie ----------------
+  document.addEventListener("selectionchange", () => { const s = getSelection(), b = $("post-body"); if (!opened || !b || !s.rangeCount) return; if (b.contains(s.anchorNode)) { range = s.getRangeAt(0).cloneRange(); marks(); } });
+  const back = () => { const b = $("post-body"); b.focus(); if (range && b.contains(range.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(range); } };
+  // execCommand jest stare, ale działa w każdej przeglądarce i zachowuje cofanie (Ctrl+Z).
+  const cmd = (name, value) => document.execCommand(name, false, value), insert = (html) => { back(); cmd("insertHTML", html); };
+  const inside = (sel) => { const n = range?.startContainer, e = n?.nodeType === 1 ? n : n?.parentElement, hit = e?.closest(sel); return hit && $("post-body").contains(hit) && hit !== $("post-body") ? hit : null; };
+  function marks() { for (const [k, sel] of [["h2", "h2"], ["bold", "strong,b"], ["list", "ul"], ["quote", "blockquote"], ["link", "a"]]) document.querySelector('#post-tools [data-fmt="' + k + '"]')?.setAttribute("aria-pressed", String(!!inside(sel))); }
+  function format(kind) {
+    back(); if (kind === "bold") cmd("bold"); else if (kind === "h2") cmd("formatBlock", inside("h2") ? "p" : "h2"); else if (kind === "quote") cmd("formatBlock", inside("blockquote") ? "p" : "blockquote"); else if (kind === "list") cmd("insertUnorderedList");
+    else if (kind === "link") { const a = inside("a"); if (!a && (!range || range.collapsed)) { msg("Najpierw zaznacz słowa, które mają być linkiem.", true); return; } $("post-link").hidden = false; $("post-link-url").value = a?.getAttribute("href") || ""; $("post-link-off").hidden = !a; $("post-link-url").focus(); return; }
+    else if (kind === "image") { $("post-image").click(); return; }
+    changed(); marks();
+  }
+  function link(off) {
+    const url = $("post-link-url").value.trim().replace(/^https?:\/\/owltips\.app(?=\/)/, ""); const a = inside("a");
+    if (!off && !/^(https:\/\/[^\s()]+|\/(?!\/)[^\s()]*)$/.test(url)) { msg("Link musi zaczynać się od https:// albo, w naszej stronie, od /news/.", true); return; }
+    if (a) { const r = document.createRange(); r.selectNodeContents(a); range = r; } back(); cmd(off ? "unlink" : "createLink", url); $("post-link").hidden = true; msg(""); changed();
+  }
+
+  // ---------------- Asystent AI ----------------
+  let ideas = null, edit = null;
+  const context = () => { const f = form(); return { title: f.title, lead: f.lead, body: f.body_md, source_ids: sources.map((s) => s.id).filter((x) => /^[0-9a-f]{24}$/.test(x)) }; };
+  const warn = (w) => (w?.length ? "Do sprawdzenia: " + w.join(". ") : "Liczby i nazwy zgadzają się z tekstem i źródłem.");
+  async function aiEdit(action, button) {
+    if (!range || range.collapsed || !$("post-body").contains(range.commonAncestorContainer)) { msg("Zaznacz fragment treści, który AI ma zmienić.", true); return; }
+    const at = range.cloneRange(), box = document.createElement("div"); box.append(at.cloneContents()); const text = window.OwlPost.read(box); if (text.length > 3000) { msg("Zaznacz najwyżej 3000 znaków.", true); return; }
+    const mine = run, out = $("post-ai-result"); document.querySelectorAll("#post-ai-bar button").forEach((b) => { b.disabled = true; b.setAttribute("aria-pressed", String(b === button)); }); out.hidden = false; $("post-ai-text").textContent = "AI pisze…"; $("post-ai-note").textContent = ""; $("post-ai-use").disabled = true; msg("");
+    try { const d = await call("/admin/ai/edit", { body: { action, text, ...context() } }); if (mine !== run) return; edit = { at, text: d.text }; $("post-ai-text").innerHTML = window.OwlPost.render(d.text); say($("post-ai-note"), warn(d.warnings), d.warnings?.length); $("post-ai-use").disabled = false; usage(); }
+    catch (e) { if (mine === run) { out.hidden = true; msg(e.message, true); } }
+    finally { document.querySelectorAll("#post-ai-bar button").forEach((b) => { b.disabled = false; }); }
+  }
+  function useEdit(yes) {
+    if (yes && edit) { if (!$("post-body").contains(edit.at.commonAncestorContainer)) { msg("Tekst w tym miejscu już się zmienił. Zaznacz go jeszcze raz.", true); } else { range = edit.at; const html = window.OwlPost.render(edit.text), one = /^<p>([\s\S]*)<\/p>$/.exec(html); insert(one && !one[1].includes("<p>") ? one[1] : html); changed(); } }
+    edit = null; $("post-ai-result").hidden = true; document.querySelectorAll("#post-ai-bar button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  }
+  async function aiFields(b) {
+    const mine = run; b.disabled = true; msg("AI przygotowuje propozycje…");
+    try { const d = await call("/admin/ai/fields", { body: context() }); if (mine !== run) return; ideas = d.ideas; drawIdeas(d.warnings); msg(""); usage(); } catch (e) { if (mine === run) msg(e.message, true); } finally { b.disabled = false; }
+  }
+  function drawIdeas(w) {
+    const row = (k, label, v) => (v ? '<div class="ed-idea"><span>' + label + "</span><p>" + esc(v) + '</p><button class="button secondary" type="button" data-idea="' + k + '">Wstaw</button></div>' : "");
+    $("post-ideas").hidden = false; $("post-ideas").innerHTML = '<div class="ed-row"><h3>Propozycje AI</h3><button class="ed-link" type="button" data-idea="close">Zamknij</button></div>' + ideas.titles.map((t, i) => row("title:" + i, i ? "" : "Tytuł", t)).join("") + row("lead", "Wstęp", ideas.lead) + row("seo_title", "Tytuł w Google", ideas.seo_title) + row("meta_description", "Opis w Google", ideas.meta_description) + row("category", "Kategoria", CATEGORY[ideas.category]) + row("tags", "Tagi", ideas.tags.join(", ")) + '<p class="ed-note" data-error="' + !!w?.length + '">' + esc(warn(w)) + "</p>";
+  }
+  function useIdea(k, b) {
+    if (k === "close") { $("post-ideas").hidden = true; return; } const [f, i] = k.split(":");
+    const id = { title: "post-title", lead: "post-lead", seo_title: "post-seo", meta_description: "post-meta", category: "post-cat", tags: "post-tags" }[f]; $(id).value = f === "title" ? ideas.titles[i] : f === "tags" ? ideas.tags.join(", ") : ideas[f];
+    if (f === "title" && !$("post-slug").readOnly && !$("post-slug").dataset.touched) $("post-slug").value = slugify($("post-title").value); b.textContent = "Wstawione"; b.disabled = true; changed();
+  }
+  /** Szkic z 1–5 propozycji. Gdy AI zawiedzie, edytor zostaje otwarty ze źródłem. */
+  async function aiDraft(ids) {
+    if (!post) { sources = rows.filter((r) => ids.includes(r.id)).map((r) => ({ id: r.id, source: r.source, url: r.url, title: r.title })); const cat = rows.find((r) => r.id === ids[0])?.category; fill(null); $("post-cat").value = cat || ""; clean = snap(); }
+    const mine = run; msg("AI pisze szkic…"); $("post-redraft").disabled = true;
+    try {
+      const r = await call("/admin/ai/news-draft", { body: { item_ids: ids } }); if (mine !== run) return; const d = r.draft; sources = r.source_items?.length ? r.source_items : sources; candidates = r.candidates || [];
+      const base = post; fill({ ...(base || {}), ...d, slug: base?.slug || d.slug || slugify(d.title), category: base?.category || d.category || $("post-cat").value, source_items: sources, event_id: base?.event_id || candidates[0]?.event_id || null }); post = base; drawState();
+      clean = ""; changed(); if (d.alt_titles?.length) { ideas = { titles: d.alt_titles, lead: "", seo_title: "", meta_description: "", category: null, tags: [] }; drawIdeas(r.warnings); } msg("Szkic gotowy. " + warn(r.warnings), r.warnings?.length); usage();
+    } catch (e) { if (mine === run) msg(e.message + " Możesz napisać news ręcznie.", true); } finally { $("post-redraft").disabled = false; }
+  }
+
+  // ---------------- Podgląd ----------------
+  function preview() {
+    const f = form(), theme = document.documentElement.dataset.theme || "light", css = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.outerHTML.replace(/href="\//, 'href="' + location.origin + "/")).join(""), img = $("post-cover-preview");
+    const html = '<!doctype html><html lang="pl" data-theme="' + theme + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">' + css + '<style>body{padding:16px;background:var(--bg)}main{max-width:900px;margin:0 auto}a{pointer-events:none}</style></head><body><main><article class="post-article"><nav class="post-crumbs">Newsy</nav><h1>' + esc(f.title || "Bez tytułu") + '</h1><p class="post-meta">' + new Date(post?.publish_at || Date.now()).toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }) + "</p>" + (img.hidden ? "" : '<img class="post-cover" src="' + esc(img.src) + '" alt="">') + (f.lead ? '<p class="post-lead">' + esc(f.lead) + "</p>" : "") + '<div class="post-body">' + window.OwlPost.render(f.body_md) + "</div>"
+      + (sources.length ? '<p class="post-source">Źródło: ' + sources.map((s) => esc(s.source)).join(", ") + "</p>" : "") + (f.tags.length ? '<p class="post-tags">' + f.tags.map((t) => "<span>" + esc(t) + "</span>").join("") + "</p>" : "") + "</article></main></body></html>";
+    const dialog = $("post-preview"); dialog.querySelector("iframe").srcdoc = html; size("desk"); dialog.showModal();
+  }
+  const size = (s) => { $("post-preview").dataset.size = s; $("post-preview").querySelectorAll("[data-size-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sizeSet === s))); };
+
+  // ---------------- Zdarzenia ----------------
+  async function publish(b) {
+    b.disabled = true; clearTimeout(timer);
+    try {
+      const on = live(post), wait = !on && post?.status === "scheduled", v = $("post-when-row").hidden ? "" : $("post-when").value;
+      if (b.id === "post-off") { if (dirty()) await save(); fill((await call("/admin/news/posts/" + post.id + "/unpublish", { body: {} })).post); msg(on ? "News zdjęty ze strony. Został jako szkic." : "News nie jest już zaplanowany. Został jako szkic."); return; }
+      if (b.id === "post-publish" && !on && !$("post-when-row").hidden && !v) { msg("Wybierz dzień i godzinę publikacji.", true); return; }
+      if (!(await saveOrTell())) return;
+      if (on) { fill(post); msg("Zmiany są na stronie. Data publikacji została ta sama."); return; }
+      const r = await call("/admin/news/posts/" + post.id + "/publish", { body: { publish_at: b.id === "post-now" || !v ? "now" : new Date(v).toISOString() } });
+      fill(r.post); msg(live(post) ? "Opublikowano." + (r.alert?.sent != null ? " Alert dostało odbiorców: " + r.alert.sent + "." : "") : wait ? "Zapisano. Wyjdzie " + day(post.publish_at) + "." : "Zaplanowano na " + day(post.publish_at) + ".");
+    } catch (e) { msg(e.message, true); } finally { b.disabled = false; }
+  }
+  async function move(id, action, done) { try { await call("/admin/news/posts/" + id + "/" + action, { body: {} }); await load(); msg(done); } catch (e) { msg(e.message, true); } }
+  let asked = null; // drugie kliknięcie potwierdza zdjęcie ze strony do archiwum
+  document.addEventListener("click", async (e) => {
+    const t = e.target; if (!t.closest?.("#view-news")) return; const hit = (s) => t.closest(s);
+    if (hit('[data-retry="news"]')) { loaded = false; return load(); }
+    if (hit("#nr-tabs [data-tab]")) { tab = hit("[data-tab]").dataset.tab; msg(""); return draw(); }
+    if (hit("#nr-clear")) { $("nr-q").value = ""; $("nr-cat").value = ""; return draw(); }
+    if (hit("#nr-new")) { sources = []; candidates = []; return fill(null); }
+    const b = hit("button"); if (!b) return; const d = b.dataset;
+    if (b.id === "nr-collect") { b.disabled = true; msg("Pobieram propozycje…"); try { const r = await call("/admin/news/collect", { body: {} }); await load(); msg("Nowe propozycje: " + (r.new ?? 0) + "." + (r.errors?.length ? " Nie odpowiedziały: " + r.errors.join(", ") + "." : "")); } catch (x) { msg(x.message, true); } finally { b.disabled = false; } return; }
+    if (d.write) { post = null; candidates = []; return aiDraft([d.write]); }
+    if (b.id === "nr-picked-go") { post = null; candidates = []; const ids = [...picked]; picked.clear(); return aiDraft(ids); }
+    if (b.id === "nr-picked-off") { picked.clear(); return draw(); }
+    if (d.reject) { b.disabled = true; try { await call("/admin/news/" + d.reject + "/review", { body: { decision: "reject" } }); rows = rows.filter((r) => r.id !== d.reject); draw(); } catch (x) { b.disabled = false; msg(x.message, true); } return; }
+    if (d.edit) { b.disabled = true; try { const r = await call("/admin/news/posts/" + d.edit); candidates = []; sources = []; fill(r.post); } catch (x) { msg(x.message, true); } finally { b.disabled = false; } return; }
+    if (d.archive) { const r = rows.find((x) => x.id === d.archive); if (r?.state === "live" && asked !== b) { asked = b; b.textContent = "Na pewno?"; setTimeout(() => { if (asked === b) { asked = null; b.textContent = "Archiwizuj"; } }, 4000); return; } asked = null; b.disabled = true; return move(d.archive, "archive", r?.public ? "News jest w archiwum. Zniknął z list, a jego adres dalej działa." : "Szkic jest w archiwum."); }
+    if (d.restorePost) { b.disabled = true; return move(d.restorePost, "restore", "Przywrócono."); }
+    if (b.id === "post-back") return toList();
+    if (d.fmt) return format(d.fmt);
+    if (b.id === "post-link-ok") return link(false); if (b.id === "post-link-off") return link(true); if (b.id === "post-link-no") { $("post-link").hidden = true; return; }
+    if (d.ai) { if (d.ai === "tone") { const on = $("post-tones").hidden; $("post-tones").hidden = !on; b.setAttribute("aria-expanded", String(on)); return; } return aiEdit(d.ai, b); }
+    if (b.id === "post-ai-use") return useEdit(true); if (b.id === "post-ai-no") return useEdit(false);
+    if (b.id === "post-suggest") return aiFields(b); if (d.idea) return useIdea(d.idea, b);
+    if (b.id === "post-redraft") { if (body() && asked !== b) { asked = b; b.textContent = "Zastąpić obecny tekst?"; setTimeout(() => { if (asked === b) { asked = null; b.textContent = "Napisz od nowa z AI"; } }, 4000); return; } asked = null; b.textContent = "Napisz od nowa z AI"; return aiDraft(sources.map((s) => s.id).filter((x) => /^[0-9a-f]{24}$/.test(x))); }
+    if (d.srcOff) { sources.splice(+d.srcOff, 1); drawSources(); return changed(); }
+    if (b.id === "post-src-add") { const source = $("post-src-name").value.trim(), url = $("post-src-url").value.trim(); if (!source || !/^https:\/\/[^\s"<>]+$/.test(url)) { msg("Podaj nazwę źródła i link zaczynający się od https://.", true); return; } sources.push({ id: "", source, url, title: "" }); $("post-src-name").value = $("post-src-url").value = ""; msg(""); drawSources(); return changed(); }
+    if (d.restore) return restore(d.restore === "1");
+    if (b.id === "post-show") return preview(); if (d.sizeSet) return size(d.sizeSet); if (d.close) return $("post-preview").close();
+    if (b.id === "post-plan") { const row = $("post-when-row"); row.hidden = !row.hidden; if (row.hidden) $("post-when").value = ""; else { if (!$("post-when").value) { const n = new Date(Date.now() + 3600e3); n.setMinutes(0); $("post-when").value = localInput(n); } $("post-when").focus(); } return drawState(); }
+    if (["post-publish", "post-now", "post-off"].includes(b.id)) return publish(b);
+    if (b.id === "post-en-save") { const fields = Object.fromEntries([...document.querySelectorAll("#post-en-fields [data-en]")].map((x) => [x.dataset.en, x.value.trim()])); if (Object.values(fields).some((v) => !v)) { $("post-en-state").textContent = "Uzupełnij wszystkie pola."; return; } try { translations(await call("/admin/news/posts/" + post.id + "/translation?lang=" + $("post-en-lang").value, { method: "PUT", body: { fields } })); } catch (x) { $("post-en-state").textContent = x.message; } }
+  });
+  // Zaznaczenie w treści nie znika po kliknięciu przycisku.
+  document.addEventListener("mousedown", (e) => { if (e.target.closest?.("#post-tools button, #post-ai-bar button")) e.preventDefault(); });
+  document.addEventListener("input", (e) => {
+    const t = e.target; if (t.id === "nr-q") return draw(); if (!opened || !t.closest?.("#post-editor") || t.closest("#post-en, #post-src-form, #post-link") || t.type === "file") return;
+    if (t.id === "post-title" && !$("post-slug").readOnly && !$("post-slug").dataset.touched) $("post-slug").value = slugify(t.value); if (t.id === "post-slug") { t.dataset.touched = "1"; t.value = t.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"); } changed();
+  });
+  document.addEventListener("change", (e) => {
+    const t = e.target; if (t.id === "nr-cat" || t.id === "nr-sort") return draw(); if (t.dataset?.pick) { if (t.checked) picked.add(t.dataset.pick); else picked.delete(t.dataset.pick); return draw(); }
+    if (t.id === "post-cover") return void pickCover(t.files?.[0]); if (t.id === "post-image") { pickImage(t.files?.[0]); t.value = ""; return; } if (t.id === "post-en-lang") return void translations(); if (["post-event", "post-cat"].includes(t.id)) changed();
+  });
+  const area = $("post-body");
+  area.addEventListener("paste", (e) => { e.preventDefault(); const text = e.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n").trim(); cmd("insertHTML", text.split(/\n{2,}/).length > 1 ? text.split(/\n{2,}/).map((p) => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join("") : esc(text).replace(/\n/g, "<br>")); });
+  area.addEventListener("focus", () => { cmd("defaultParagraphSeparator", "p"); if (!area.firstElementChild) { area.innerHTML = "<p><br></p>"; } });
+  area.addEventListener("drop", (e) => e.preventDefault());
+  // Kliknięte zdjęcie: opis i usunięcie w pasku pod treścią.
+  area.addEventListener("click", (e) => { const img = e.target.closest("img"), box = $("post-img-edit"); box.hidden = !img; if (img) { box.__img = img; $("post-img-alt").value = img.alt; $("post-img-alt").focus(); } });
+  $("post-img-alt").addEventListener("input", (e) => { const img = $("post-img-edit").__img; if (img) { img.alt = e.target.value; changed(); } });
+  $("post-img-off").addEventListener("click", () => { const img = $("post-img-edit").__img; (img?.closest("figure") || img)?.remove(); $("post-img-edit").hidden = true; changed(); });
+  $("post-en").addEventListener("toggle", () => translations());
+  document.addEventListener("keydown", (e) => { if (opened && (e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); if (draftNow()) autosave(); } });
+  document.querySelector('[data-view="news"]')?.addEventListener("click", () => { if (!opened) load(); });
+  // Kliknięcie „Newsy” w menu Redakcji z otwartego edytora wraca do listy.
+  $("admin-subnav")?.addEventListener("click", (e) => { if (opened && e.target.closest('[data-admin-view="news"]') && location.hash === "#editorial-news") { e.preventDefault(); toList(); } });
+  if (!opened) load();
+})();

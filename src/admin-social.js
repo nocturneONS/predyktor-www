@@ -1,79 +1,56 @@
 "use strict";
-// Panel admina — Social media (24.12.2026): gotowe posty na X z typów, wyników i spadków kursów. Publikuje właściciel ręcznie.
-// Uprawnienia sprawdza User API (/admin/social*); ten plik nie zawiera danych ani sekretów.
+// Redakcja → Social media (24.12.2026; cztery platformy od 25.12.2026, etap 1E): z jednego materiału teksty na X, Facebooka i scenariusze na TikToka i YouTube. Nic nie wysyła się samo.
 (() => {
-  const API = "https://predyktor-user-api.psz3ola4.workers.dev";
-  const $ = (id) => document.getElementById(id);
-  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const KIND = { tip: "Nowy typ", result: "Wynik", drop: "Spadek kursu" }, SPORT = { tennis: "Tenis", football: "Piłka nożna", nba: "NBA", nhl: "NHL", cs2: "CS2" };
-  const when = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Date(t).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"; };
-  const ERR = { item_not_found: "Tego posta nie ma już w kolejce: mecz się zaczął albo dane się zmieniły. Odśwież listę.", daily_limit: "Dzienny limit AI jest wykorzystany.", ai_rejected: "AI napisało zdanie, które nie przeszło kontroli. Spróbuj jeszcze raz.", ai_failed: "AI nie odpowiedziało. Spróbuj jeszcze raz." };
-  let items = [], history = [], limit = 280, ai = false;
-  const timers = new Map();
+  const { call, esc, $, when, say, SPORT, error, loading } = window.OwlAdmin;
+  const KIND = { news: "News", tip: "Nowy typ", result: "Wynik typu", drop: "Spadek kursu" }, PLAT = { x: "X", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube" }, HINT = { facebook: "post z linkiem", tiktok: "scenariusz, 25 sekund, i opis", youtube: "Short: tytuł, opis, scenariusz" };
+  let items = [], history = [], limit = 280, ai = false, sel = null, failed = null, loaded = false, writing = false; const timers = new Map(), msg = (t, e) => say($("social-message"), t, e);
   // Tak liczy X: emoji i strzałki za 2, link za 23.
   const xLength = (text) => { let n = 0; for (const ch of text.replace(/https?:\/\/\S+/g, "x".repeat(23)).normalize("NFC")) { const c = ch.codePointAt(0); n += c <= 4351 || (c >= 8192 && c <= 8205) || (c >= 8208 && c <= 8223) || (c >= 8242 && c <= 8247) ? 1 : 2; } return n; };
-  const xLink = (text) => "https://x.com/intent/post?text=" + encodeURIComponent(text);
-  async function call(path, options = {}) {
-    const s = await window.PredyktorAuth?.getSession?.(); if (!s) throw Error("Zaloguj się ponownie.");
-    const r = await fetch(API + path, { ...options, cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + s.access_token, ...(options.body ? { "content-type": "application/json" } : {}) } });
-    const d = await r.json().catch(() => ({})); if (!r.ok) throw Error(ERR[d.error] || d.message || "Błąd API (" + r.status + ")"); return d;
-  }
   // Zapisy idą po kolei: serwer trzyma wszystko w jednym pliku, więc dwa naraz mogłyby się nadpisać.
-  let chain = Promise.resolve();
-  const patch = (body) => (chain = chain.catch(() => {}).then(() => call("/admin/social", { method: "PATCH", body: JSON.stringify(body) })));
-  const drop = (key) => { clearTimeout(timers.get(key)?.id); timers.delete(key); };
-  const flush = () => { for (const [key, t] of [...timers]) { drop(key); t.save(); } return chain.catch(() => {}); };
-  const say = (t, err = false) => { const el = $("social-message"); if (el) { el.textContent = t; el.style.color = err ? "#dc2626" : ""; } };
-  function card(i) {
-    return '<article class="review-card social-card" data-key="' + esc(i.key) + '"><div class="review-top"><div><div class="review-title">' + esc(i.title) + '</div><div class="review-meta">' + esc(SPORT[i.sport] || i.sport) + (i.start_at ? " · start " + esc(when(i.start_at)) : "") + '</div></div><span class="pill">' + esc(KIND[i.kind] || i.kind) + "</span></div>"
-      + '<textarea class="social-text" rows="8" lang="en" spellcheck="true" aria-label="Treść posta: ' + esc(i.title) + '">' + esc(i.text) + "</textarea>"
-      + '<div class="social-row"><span class="social-count" role="status"></span><span class="social-tools">' + (i.variants.length > 1 ? '<button class="button secondary social-next" type="button">Inna wersja</button>' : "") + (ai ? '<button class="button secondary social-ai" type="button">Dopisz początek z AI</button>' : "") + '<button class="button secondary social-copy" type="button">Kopiuj</button></span></div>'
-      + '<div class="review-actions"><button class="button secondary social-reject" type="button">Odrzuć</button><button class="button secondary social-done" type="button">Opublikowane</button><a class="button primary social-open" target="_blank" rel="noopener">Otwórz na X</a></div></article>';
-  }
-  function count(el) {
-    const text = el.querySelector(".social-text").value.trim(), n = xLength(text), c = el.querySelector(".social-count"), a = el.querySelector(".social-open");
-    c.textContent = n + "/" + limit + (n > limit ? ", skróć o " + (n - limit) : ""); c.dataset.over = String(n > limit); a.href = xLink(text);
-    const t = el.querySelector(".social-text"); if (t.scrollHeight > t.clientHeight) t.style.height = t.scrollHeight + 4 + "px";
-  }
+  let chain = Promise.resolve(); const patch = (body) => (chain = chain.catch(() => {}).then(() => call("/admin/social", { method: "PATCH", body })));
+  const drop = (id) => { clearTimeout(timers.get(id)?.id); timers.delete(id); }, flush = () => { for (const [id, t] of [...timers]) { drop(id); t.save(); } return chain.catch(() => {}); };
+  const shown = () => items.filter((i) => !$("social-kind").value || i.kind === $("social-kind").value), current = () => items.find((i) => i.key === sel), ready = (i) => Object.values(i.posts).filter((p) => p.status === "posted").length;
   function draw() {
-    const kind = $("social-kind")?.value || "", list = items.filter((i) => !kind || i.kind === kind);
-    $("social-list").innerHTML = list.length ? list.map(card).join("") : '<div class="empty-state">' + (items.length ? "Brak propozycji tego rodzaju." : "Kolejka jest pusta. Propozycje pojawią się po dodaniu typu, rozliczeniu typu albo po spadku kursu.") + "</div>";
-    document.querySelectorAll("#social-list .social-card").forEach(count);
-    $("social-history").innerHTML = history.length ? '<table class="table"><tbody>' + history.map((h) => "<tr><td>" + esc(h.title) + '<br><small class="review-meta">' + esc(KIND[h.kind] || h.kind) + "</small></td><td>" + (h.status === "posted" ? "opublikowany" : "odrzucony") + "<br><small class=\"review-meta\">" + esc(when(h.at)) + '</small></td><td><button class="button secondary social-restore" type="button" data-key="' + esc(h.key) + '">Przywróć</button></td></tr>').join("") + "</tbody></table>" : '<p class="review-meta">Tu pojawią się posty oznaczone jako opublikowane lub odrzucone.</p>';
-    const n = $("social-count"); if (n) n.textContent = String(items.length);
+    const list = shown(), n = $("social-count"); if (n && !failed) n.textContent = String(items.length); if (!list.some((i) => i.key === sel)) sel = list[0]?.key ?? null;
+    if (failed && !items.length) { $("social-list").innerHTML = ""; $("social-item").innerHTML = error(failed, "social"); return; }
+    $("social-list").innerHTML = list.map((i) => '<button type="button" data-key="' + esc(i.key) + '" aria-pressed="' + (i.key === sel) + '"><small>' + esc([KIND[i.kind], SPORT[i.sport]].filter(Boolean).join(", ")) + "</small><b>" + esc(i.title) + "</b><small>opublikowane: " + ready(i) + " z 4" + (i.start_at ? ", mecz " + esc(when(i.start_at)) : "") + "</small></button>").join("");
+    drawItem(); $("social-history").innerHTML = history.length ? '<ul class="so-history">' + history.map((h) => "<li><span><b>" + esc(h.title) + "</b><small>" + esc(KIND[h.kind] || h.kind) + ", " + (h.status === "posted" ? "opublikowane na " + PLAT[h.platform || "x"] : "odrzucone") + ", " + esc(when(h.at)) + '</small></span><button class="ed-link" type="button" data-undo="' + esc(h.key) + '" data-p="' + esc(h.platform || "") + '">Przywróć</button></li>').join("") + "</ul>" : '<p class="ed-dim">Nie ma jeszcze żadnych decyzji.</p>';
   }
-  async function load(show = true) {
-    if (!$("social-list")) return;
-    if (show) { const h = $("page-title"); if (h) h.textContent = "Social media"; }
-    try { await flush(); const d = await call("/admin/social"); items = d.items; history = d.history; limit = d.limit; ai = d.ai; draw(); say(d.drops_ok ? "" : "Nie udało się wczytać spadków kursów. Widać tylko typy i wyniki.", !d.drops_ok); }
-    catch (e) { say(e.message, true); }
+  function drawItem() {
+    const i = current(), host = $("social-item"); if (!i) { host.innerHTML = '<div class="empty-state">' + (items.length ? "Brak materiałów tego rodzaju." : "Kolejka jest pusta. Materiały pojawią się po publikacji newsa lub typu, po rozliczeniu typu albo po spadku kursu.") + "</div>"; return; }
+    host.innerHTML = '<div class="ed-row so-head"><h2>' + esc(i.title) + "</h2>" + (ai ? '<button class="button secondary" type="button" id="social-all"' + (writing ? " disabled" : "") + ">Napisz wszystkie z AI</button>" : "") + '<button class="button secondary" type="button" id="social-reject">Odrzuć materiał</button></div><div class="so-cards">' + Object.keys(PLAT).map((p) => { const q = i.posts[p], done = q.status === "posted";
+      return '<section class="ed-box so-card" data-p="' + p + '" data-done="' + done + '"><div class="ed-row"><h3>' + PLAT[p] + '</h3><span class="ed-note so-count" role="status">' + (HINT[p] || "") + "</span></div>" + '<textarea lang="en" spellcheck="true" rows="' + (p === "x" || p === "facebook" ? 9 : 11) + '" aria-label="' + PLAT[p] + ": " + esc(i.title) + '"' + (done ? " readonly" : "") + ">" + esc(q.text) + "</textarea>"
+        + '<div class="ed-row">' + (done ? '<span class="ed-state" data-state="live">Opublikowane</span><button class="ed-link" type="button" data-undo="' + esc(i.key) + '" data-p="' + p + '">Cofnij</button>' : (p === "x" ? '<a class="button primary so-open" target="_blank" rel="noopener">Otwórz na X</a>' : '<button class="button primary" type="button" data-so="copy">Kopiuj</button>') + (q.variants.length > 1 ? '<button class="button secondary" type="button" data-so="next">Inna wersja</button>' : "") + (ai ? '<button class="button secondary" type="button" data-so="ai">AI</button>' : "") + '<button class="button secondary" type="button" data-so="done">Opublikowane</button>') + "</div></section>"; }).join("") + '</div><p class="ed-dim">Opublikuj post sam, potem kliknij „Opublikowane”. <span class="ed-ai-use"></span></p>'; count();
   }
-  function keep(el, wait = 900) {
-    const key = el.dataset.key, text = el.querySelector(".social-text").value.trim(), item = items.find((i) => i.key === key); if (item) item.text = text;
-    drop(key); if (!text) return;
-    const save = () => patch({ key, text }).catch((e) => say(e.message, true));
-    timers.set(key, { save, id: setTimeout(() => { timers.delete(key); save(); }, wait) });
+  function count() { const c = document.querySelector('#social-item [data-p="x"]'); if (!c) return; const text = c.querySelector("textarea").value.trim(), n = xLength(text); say(c.querySelector(".so-count"), n + " z " + limit + (n > limit ? " znaków, skróć o " + (n - limit) : " znaków"), n > limit); const a = c.querySelector(".so-open"); if (a) a.href = "https://x.com/intent/post?text=" + encodeURIComponent(text); }
+  async function load() {
+    if (!$("social-list")) return; if (!loaded) $("social-item").innerHTML = loading;
+    try { await flush(); const d = await call("/admin/social"); items = d.items; history = d.history; limit = d.limit; ai = d.ai; failed = null; msg([d.drops_ok ? "" : "Nie udało się wczytać spadków kursów.", d.news_waiting ? "Newsy bez angielskiego tłumaczenia: " + d.news_waiting + ". Pojawią się, gdy tłumaczenie będzie gotowe." : ""].filter(Boolean).join(" "), !d.drops_ok); }
+    catch (e) { failed = e.message; if (items.length) msg(e.message, true); } loaded = true; draw();
   }
-  const put = (el, text) => { el.querySelector(".social-text").value = text; count(el); keep(el, 0); };
-  document.addEventListener("input", (e) => { const el = e.target.closest?.(".social-text")?.closest(".social-card"); if (el) { count(el); keep(el); } });
+  function keep(i, p, text, wait = 900) { const id = i.key + "#" + p; i.posts[p].text = text; drop(id); if (!text) return; const save = () => patch({ key: i.key, platform: p, text }).catch((e) => msg(e.message, true)); timers.set(id, { save, id: setTimeout(() => { timers.delete(id); save(); }, wait) }); }
+  const put = (i, p, text) => { keep(i, p, text, 0); if (i.key === sel) { const t = document.querySelector('#social-item [data-p="' + p + '"] textarea'); if (t) t.value = text; count(); } };
+  async function write(i, p) { const d = await call("/admin/social/ai", { body: { key: i.key, platform: p } }); put(i, p, d.text); }
+  document.addEventListener("input", (e) => { const c = e.target.closest?.("#social-item [data-p]"), i = current(); if (c && i) { keep(i, c.dataset.p, e.target.value.trim()); count(); } });
   document.addEventListener("change", (e) => { if (e.target.id === "social-kind") draw(); });
   document.addEventListener("click", async (e) => {
-    if (e.target.closest('[data-view="social"]') || e.target.closest("#social-refresh")) return void load();
-    const open = e.target.closest(".social-open"); if (open) { open.closest(".social-card").classList.add("is-opened"); say("Post otwarty na X. Po publikacji kliknij „Opublikowane”."); return; }
-    const b = e.target.closest(".social-next, .social-ai, .social-copy, .social-reject, .social-done, .social-restore"); if (!b) return;
-    const el = b.closest(".social-card"), key = el?.dataset.key || b.dataset.key, item = items.find((i) => i.key === key), text = el?.querySelector(".social-text").value.trim();
+    const t = e.target; if (!t.closest?.("#view-social")) return; if (t.closest(".so-open")) return void msg("Po publikacji na X kliknij „Opublikowane”.");
+    const b = t.closest("button"); if (!b) return; const i = current(), p = b.closest("[data-p]")?.dataset.p, d = b.dataset;
+    if (b.id === "social-refresh" || d.retry) return void load(); if (d.key) { sel = d.key; draw(); if (innerWidth < 861) $("social-item").scrollIntoView({ block: "start" }); return; }
     b.disabled = true;
     try {
-      if (b.matches(".social-next")) { item.step = ((item.step ?? Math.max(0, item.variants.indexOf(text))) + 1) % item.variants.length; put(el, item.variants[item.step]); }
-      else if (b.matches(".social-ai")) { say("AI pisze…"); const d = await call("/admin/social/ai", { method: "POST", body: JSON.stringify({ key }) }); put(el, d.text); say("Gotowe. Przeczytaj pierwsze zdanie przed publikacją."); }
-      else if (b.matches(".social-copy")) { await navigator.clipboard.writeText(text); say("Skopiowano."); }
-      else {
-        drop(key);
-        await patch({ key, status: b.matches(".social-done") ? "posted" : b.matches(".social-reject") ? "rejected" : "pending", ...(text ? { text } : {}) });
-        await load(); say(b.matches(".social-done") ? "Oznaczono jako opublikowane." : b.matches(".social-reject") ? "Odrzucono." : "Przywrócono. Jeśli mecz już się zaczął, propozycja nie wróci na listę.");
+      if (d.undo) { await flush(); await patch({ key: d.undo, ...(d.p ? { platform: d.p } : {}), status: "pending" }); await load(); msg("Przywrócono. Jeśli mecz już się zaczął, materiał nie wróci na listę."); }
+      else if (b.id === "social-reject") { for (const id of [...timers.keys()]) if (id.startsWith(i.key + "#")) drop(id); await patch({ key: i.key, status: "rejected" }); await load(); msg("Materiał odrzucony."); }
+      else if (b.id === "social-all") {
+        writing = true; const bad = []; for (const x of Object.keys(PLAT).filter((k) => i.posts[k].status !== "posted")) { msg("AI pisze: " + PLAT[x] + "…"); try { await write(i, x); } catch (err) { bad.push(PLAT[x]); if (err.code === "daily_limit") { msg(err.message, true); writing = false; return; } } } writing = false;
+        msg(bad.length ? "Bez zmian zostały: " + bad.join(", ") + ". Tekst AI nie przeszedł kontroli. Resztę przeczytaj przed publikacją." : "Gotowe. Przeczytaj teksty przed publikacją.", bad.length);
       }
-    } catch (err) { say(err.message, true); }
-    finally { b.disabled = false; }
+      else if (d.so === "next") { const q = i.posts[p]; q.step = ((q.step ?? Math.max(0, q.variants.indexOf(q.text))) + 1) % q.variants.length; put(i, p, q.variants[q.step]); }
+      else if (d.so === "ai") { msg("AI pisze…"); await write(i, p); msg("Gotowe. Przeczytaj tekst przed publikacją."); }
+      else if (d.so === "copy") { await navigator.clipboard.writeText(i.posts[p].text); msg("Skopiowano. Wklej tekst na " + PLAT[p] + "."); }
+      else if (d.so === "done") { drop(i.key + "#" + p); await patch({ key: i.key, platform: p, status: "posted", ...(i.posts[p].text ? { text: i.posts[p].text } : {}) }); await load(); msg("Oznaczono jako opublikowane na " + PLAT[p] + "."); }
+    } catch (err) { msg(err.name === "NotAllowedError" ? "Przeglądarka nie pozwoliła skopiować. Zaznacz tekst i skopiuj go ręcznie." : err.message, true); } finally { b.disabled = false; }
   });
-  load(false);
+  document.querySelector('[data-view="social"]')?.addEventListener("click", load);
+  load();
 })();

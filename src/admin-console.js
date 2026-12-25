@@ -4,12 +4,12 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261225-52";
+ const VERSION="20261225-53";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null,isAdmin=false;
  const button=document.getElementById("admin-console-button");
  function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("Nie udało się wczytać: "+src));document.body.appendChild(s)})}
- function loadStyle(href){if(document.querySelector('link[data-admin-console]'))return;const l=document.createElement("link");l.rel="stylesheet";l.href=href;l.dataset.adminConsole="1";document.head.appendChild(l)}
+ function loadStyle(href,id="1"){if(document.querySelector('link[data-admin-console="'+id+'"]'))return;const l=document.createElement("link");l.rel="stylesheet";l.href=href;l.dataset.adminConsole=id;document.head.appendChild(l)}
  async function mount(){
   if(mounted)return;
   if(loading)return loading;
@@ -19,6 +19,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    isAdmin=profile?.role==="admin";
    if(!session||!(isAdmin||profile?.editor))throw new Error("Ten panel jest dostępny tylko dla redakcji i administratorów.");
    loadStyle(BASE+(host?"src/admin-embed.css":"admin.css")+"?v="+VERSION);
+   loadStyle(BASE+"src/admin-editorial.css?v="+VERSION,"editorial");
    await loadScript(BASE+"src/admin-console-markup.js?v="+VERSION);
    let root,close=null;
    if(host){
@@ -34,10 +35,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
     root.querySelectorAll('a[href="./"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();close.click()}));
    }
    await loadScript(BASE+"admin.js?v="+VERSION);
-   await loadScript(BASE+"admin-tips.js?v="+VERSION);
-   await loadScript(BASE+"src/admin-news.js?v="+VERSION);
-   await loadScript(BASE+"src/admin-posts.js?v="+VERSION);
-   await loadScript(BASE+"src/admin-social.js?v="+VERSION);
+   for(const f of ["post-md","admin-api","admin-newsroom","admin-social","admin-addtip","admin-tiplist"])await loadScript(BASE+"src/"+f+".js?v="+VERSION);
    await loadScript(BASE+"src/admin-value-tracking.js?v="+VERSION);
    if(isAdmin){await loadScript(BASE+"src/admin-site-stats.js?v="+VERSION);await loadScript(BASE+"src/admin-users.js?v="+VERSION)}
    await loadScript(BASE+"src/admin-billing.js?v="+VERSION);
@@ -45,6 +43,8 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    await loadScript(BASE+"src/admin-system.js?v="+VERSION);
    await loadScript(BASE+"src/admin-picks.js?v="+VERSION);
    mounted={root,close};
+   // „Odśwież dane na stronie” to czynność techniczna: od 25.12.2026 stoi w Panel admina → System.
+   const pub=document.getElementById("publish-snapshot-button"),sys=document.querySelector("#view-system .news-admin-actions");if(host&&pub&&sys){pub.className="button secondary";sys.append(pub)}
    if(host)buildSubnav();
   })();
   try{await loading}finally{loading=null}
@@ -55,19 +55,22 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
  // Ranking pojawia się w Zawodnikach tylko, gdy kolejka rankingu nie jest pusta.
  // 25.12.2026, 22:03 (decyzja właściciela): Typy, Prasa i Social media to osobny panel „Redakcja” (#editorial-…), reszta zostaje w Panelu admina (#admin-…). Redakcję widzi też Redaktor (22:12).
  const GROUPS=[
-  {id:"tips",area:"editorial",label:"Typy",views:[["pick-proposals","Propozycje","pick-proposals-count"],["add-tip","Dodaj typ"],["published-tips","Opublikowane"],["pick-engine","Silnik"],["value-tracking","Skuteczność Value"],["tennis-model","Model tenisa"]]},
+  {id:"news",area:"editorial",label:"Newsy",views:[["news","Newsy","news-review-count"]]},
+  {id:"tips",area:"editorial",label:"Typy",views:[["pick-proposals","Propozycje","pick-proposals-count"],["add-tip","Dodaj typ"],["published-tips","Lista typów"]]},
+  {id:"social",area:"editorial",label:"Social media",views:[["social","Social media","social-count"]]},
+  {id:"tools",area:"editorial",label:"Narzędzia",views:[["pick-engine","Silnik"],["value-tracking","Skuteczność Value"],["tennis-model","Model tenisa"]]},
   {id:"site-stats",label:"Statystyki strony",views:[["site-stats","Statystyki strony"]]},
   {id:"users",label:"Użytkownicy",views:[["users","Użytkownicy"]]},
   {id:"players",label:"Zawodnicy",views:[["players","Tożsamość","players-count"],["rankings","Ranking","ranking-review-count",true]]},
   {id:"matches",label:"Mecze",views:[["fixtures","Nierozpoznane","fixture-review-count"],["events","Duplikaty"]]},
   {id:"results",label:"Wyniki",views:[["results","Wyniki","result-review-count"]]},
   {id:"archive",label:"Archiwum",views:[["csv","Archiwum","archive-review-count"]]},
-  {id:"news",area:"editorial",label:"Prasa",views:[["news","Kolejka","news-review-count"],["news-posts","Wpisy"]]},
-  {id:"social",area:"editorial",label:"Social media",views:[["social","Posty na X","social-count"]]},
   {id:"billing",label:"Płatności",views:[["billing","Zamówienia","billing-review-count"]]},
   {id:"system",label:"System",views:[["system","Stan systemu"]]},
  ];
- const DEFAULTS={admin:"site-stats",editorial:"pick-proposals"};
+ // Dawne adresy: osobne „Wpisy” są od 25.12.2026 częścią Newsów.
+ const MOVED={"news-posts":"news"};
+ const DEFAULTS={admin:"site-stats",editorial:"news"};
  const areaOf=g=>g.area||"admin";
  const hashOf=view=>"#"+areaOf(groupOf(view))+"-"+view;
  const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -103,11 +106,12 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   if(!host)return open();
   try{
    await mount();
+   view=MOVED[view]||view;
    const known=adminButtons().map(b=>b.dataset.view);
    // Redaktor ma tylko Redakcję; adres innej zakładki prowadzi go na początek jego panelu.
    const allowed=known.includes(view)&&view!=="overview"&&(isAdmin||areaOf(groupOf(view))==="editorial");
    const name=allowed?view:DEFAULTS[isAdmin?area:"editorial"]||DEFAULTS.admin;
-   current=name;
+   current=name;mounted.root.dataset.area=areaOf(groupOf(name));mounted.root.dataset.own=String(!!document.querySelector("#view-"+name+".ed"));
    // Stary adres (np. #admin-news) przechodzi na adres właściwego panelu.
    if(view&&location.hash!==hashOf(name))history.replaceState(history.state,"",location.pathname+location.search+hashOf(name));
    adminButtons().find(b=>b.dataset.view===name)?.click();
