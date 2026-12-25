@@ -11,6 +11,7 @@ Salviamo nel tuo browser solo ciò che serve al funzionamento del sito e a ricor
 | Codice di invito | Attribuire l'invito se arrivi dal link di un amico | Memoria del browser | 30 giorni |
 | Pagina di ritorno dopo l'accesso | Tornare alla pagina da cui sei arrivato | Memoria della scheda | Fino alla chiusura della scheda |
 Puoi eliminare questi dati nelle impostazioni del browser. Il sito continuerà a funzionare, ma verrai disconnesso e torneranno le impostazioni predefinite. Se blocchi il salvataggio dei dati, l'accesso potrebbe non funzionare.
+Contiamo le visite da soli, senza cookie e senza salvare nulla nel tuo browser. In queste statistiche non salviamo l’indirizzo IP né il numero dell’account. Se attivi nel browser «Do Not Track» o Global Privacy Control, non ti conteremo affatto.
 Se un giorno volessimo usare cookie analitici o pubblicitari, prima ti chiederemo il consenso.
 ## 3. Quali dati trattiamo e perché
 | Dati | Perché | Che cosa ce lo permette |
@@ -21,6 +22,7 @@ Se un giorno volessimo usare cookie analitici o pubblicitari, prima ti chiederem
 | Chi ha invitato chi | Assegnazione del premio per l'invito | Necessario per fornire il servizio |
 | Identificativo del tuo account di messaggistica e avvisi scelti, se li attivi | Invio degli avvisi che richiedi | Necessario per fornire il servizio |
 | Indirizzo IP, tipo di browser, ora della connessione | Sicurezza e risoluzione dei guasti | Il nostro interesse legittimo: un sito affidabile e sicuro |
+| Paese e città approssimativa, pagina da cui arrivi, sezioni visitate, tempo sul sito, tipo di dispositivo e browser, tipo di piano | Statistiche delle visite. L’indirizzo IP serve solo a stabilire il paese e la città e a contare le visite di un giorno | Il nostro legittimo interesse: sapere cosa funziona sul sito e cosa migliorare |
 Fornire i dati è facoltativo, ma senza indirizzo e-mail non puoi creare un account e senza account non puoi acquistare Premium. In chat gli altri vedono il tuo nickname, la foto del profilo e i messaggi.
 Non vendiamo dati. Non prendiamo nei tuoi confronti decisioni esclusivamente automatizzate che abbiano effetti giuridici.
 ## 4. Pagamenti in criptovalute
@@ -39,6 +41,7 @@ Il sito è usato da persone di diversi Paesi, quindi i dati possono essere tratt
 - **Messaggi in chat:** i più vecchi scompaiono man mano che ne arrivano di nuovi. Quando elimini l'account, eliminiamo i tuoi messaggi.
 - **Avvisi:** fino alla loro disattivazione o all'eliminazione dell'account.
 - **Dati tecnici di connessione:** solo per il tempo necessario alla sicurezza e alla risoluzione dei guasti.
+- **Statistiche delle visite:** al massimo 12 mesi.
 ## 7. I tuoi diritti
 Puoi chiedere l'accesso ai tuoi dati, una copia, la loro correzione, l'eliminazione, la limitazione del trattamento o il trasferimento. Puoi anche opporti al trattamento che basiamo sul nostro interesse legittimo e revocare in qualsiasi momento un consenso dato. Scrivi all'indirizzo del punto 1 e risponderemo al più tardi entro un mese.
 Se ritieni che usiamo i tuoi dati in modo improprio, puoi anche presentare un reclamo all'autorità per la protezione dei dati del tuo Paese. La legge del tuo Paese può darti ulteriori diritti e questa informativa non li limita.

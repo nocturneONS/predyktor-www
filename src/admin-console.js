@@ -4,9 +4,9 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261225-30";
+ const VERSION="20261225-40";
  const host=document.getElementById("admin-view");
- let mounted=false,loading=null;
+ let mounted=false,loading=null,isAdmin=false;
  const button=document.getElementById("admin-console-button");
  function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("Nie udało się wczytać: "+src));document.body.appendChild(s)})}
  function loadStyle(href){if(document.querySelector('link[data-admin-console]'))return;const l=document.createElement("link");l.rel="stylesheet";l.href=href;l.dataset.adminConsole="1";document.head.appendChild(l)}
@@ -16,7 +16,8 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   loading=(async()=>{
    const session=await window.PredyktorAuth?.getSession?.();
    const profile=await window.PredyktorAuth?.getProfile?.();
-   if(!session||profile?.role!=="admin")throw new Error("Panel administratora jest dostępny tylko dla administratorów.");
+   isAdmin=profile?.role==="admin";
+   if(!session||!(isAdmin||profile?.editor))throw new Error("Ten panel jest dostępny tylko dla redakcji i administratorów.");
    loadStyle(BASE+(host?"src/admin-embed.css":"admin.css")+"?v="+VERSION);
    await loadScript(BASE+"src/admin-console-markup.js?v="+VERSION);
    let root,close=null;
@@ -38,6 +39,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    await loadScript(BASE+"src/admin-posts.js?v="+VERSION);
    await loadScript(BASE+"src/admin-social.js?v="+VERSION);
    await loadScript(BASE+"src/admin-value-tracking.js?v="+VERSION);
+   if(isAdmin){await loadScript(BASE+"src/admin-site-stats.js?v="+VERSION);await loadScript(BASE+"src/admin-users.js?v="+VERSION)}
    await loadScript(BASE+"src/admin-billing.js?v="+VERSION);
    await loadScript(BASE+"src/admin-tennis-model.js?v="+VERSION);
    await loadScript(BASE+"src/admin-system.js?v="+VERSION);
@@ -51,9 +53,11 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
  // Menu zwarte; widoki z kilkoma funkcjami mają zakładki nad treścią.
  // Przegląd (stan systemu) nie ma pozycji w menu — liczniki kolejek są przy grupach.
  // Ranking pojawia się w Zawodnikach tylko, gdy kolejka rankingu nie jest pusta.
- // 25.12.2026, 22:03 (decyzja właściciela): Typy, Prasa i Social media to osobny panel „Redakcja” (#editorial-…), reszta zostaje w Panelu admina (#admin-…).
+ // 25.12.2026, 22:03 (decyzja właściciela): Typy, Prasa i Social media to osobny panel „Redakcja” (#editorial-…), reszta zostaje w Panelu admina (#admin-…). Redakcję widzi też Redaktor (22:12).
  const GROUPS=[
   {id:"tips",area:"editorial",label:"Typy",views:[["pick-proposals","Propozycje","pick-proposals-count"],["add-tip","Dodaj typ"],["published-tips","Opublikowane"],["pick-engine","Silnik"],["value-tracking","Skuteczność Value"],["tennis-model","Model tenisa"]]},
+  {id:"site-stats",label:"Statystyki strony",views:[["site-stats","Statystyki strony"]]},
+  {id:"users",label:"Użytkownicy",views:[["users","Użytkownicy"]]},
   {id:"players",label:"Zawodnicy",views:[["players","Tożsamość","players-count"],["rankings","Ranking","ranking-review-count",true]]},
   {id:"matches",label:"Mecze",views:[["fixtures","Nierozpoznane","fixture-review-count"],["events","Duplikaty"]]},
   {id:"results",label:"Wyniki",views:[["results","Wyniki","result-review-count"]]},
@@ -63,7 +67,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   {id:"billing",label:"Płatności",views:[["billing","Zamówienia","billing-review-count"]]},
   {id:"system",label:"System",views:[["system","Stan systemu"]]},
  ];
- const DEFAULTS={admin:"players",editorial:"pick-proposals"};
+ const DEFAULTS={admin:"site-stats",editorial:"pick-proposals"};
  const areaOf=g=>g.area||"admin";
  const hashOf=view=>"#"+areaOf(groupOf(view))+"-"+view;
  const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -100,7 +104,9 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   try{
    await mount();
    const known=adminButtons().map(b=>b.dataset.view);
-   const name=view&&view!=="overview"&&known.includes(view)?view:DEFAULTS[area]||DEFAULTS.admin;
+   // Redaktor ma tylko Redakcję; adres innej zakładki prowadzi go na początek jego panelu.
+   const allowed=known.includes(view)&&view!=="overview"&&(isAdmin||areaOf(groupOf(view))==="editorial");
+   const name=allowed?view:DEFAULTS[isAdmin?area:"editorial"]||DEFAULTS.admin;
    current=name;
    // Stary adres (np. #admin-news) przechodzi na adres właściwego panelu.
    if(view&&location.hash!==hashOf(name))history.replaceState(history.state,"",location.pathname+location.search+hashOf(name));
@@ -115,7 +121,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
  }
  function unmount(){if(!mounted)return;if(host){host.innerHTML="";const n=document.getElementById("admin-subnav");if(n)n.innerHTML=""}else{mounted.root.remove();mounted.close?.remove()}mounted=false}
  // W platformie v3 panel otwiera się z lewego menu: techniczny przycisk zostaje ukryty (inaczej pojawiał się pod stroną).
- function sync(profile){if(button)button.hidden=!!host||profile?.role!=="admin";if(profile&&profile.role!=="admin")unmount()}
+ function sync(profile){if(button)button.hidden=!!host||profile?.role!=="admin";if(profile&&profile.role!=="admin"&&!profile.editor)unmount()}
  window.addEventListener("predyktor:profile",e=>sync(e.detail?.profile));
  window.addEventListener("predyktor:auth",e=>{if(!e.detail?.user){sync(null);unmount()}});
  if(button)button.addEventListener("click",open);

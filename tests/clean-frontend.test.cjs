@@ -349,3 +349,11 @@ test("awatar: jeden plik 150×150 z przeglądarki, widoczny w czacie i rankingu 
  for(const id of ["ava-pick","ava-remove","ava-file","ava-dialog","ava-crop","ava-zoom","ava-save"]) assert.ok(html.includes('id="'+id+'"'),"brak "+id);
  assert.match(js,/SIDE = 150/); assert.match(js,/avaImg\(m\.avatar\)/); assert.match(js,/nickAva\(nick, r\.avatar\)/); assert.doesNotMatch(js,/user_metadata\?\.avatar_url/);
 });
+test("statystyki strony i role (25.12.2026): bez cookies i pamięci przeglądarki, redaktor tylko w Redakcji",()=>{
+ const stats=read("src/stats.js"),js=read("src/platform-v3.js"),con=read("src/admin-console.js");
+ assert.doesNotMatch(stats,/localStorage|sessionStorage|document\.cookie|indexedDB/); assert.match(stats,/globalPrivacyControl/); assert.match(stats,/credentials: "omit"/);
+ for(const f of ["index.html","login/index.html"]) assert.ok(read(f).includes('/src/stats.js'),f);
+ assert.match(js,/area === "editorial" && !!state\.profile\?\.editor/); assert.match(con,/if\(isAdmin\)\{await loadScript\(BASE\+"src\/admin-site-stats\.js/);
+ assert.match(js,/PLAN_ROWS = \["Typy i analizy", "Market Edge", "Dropping odds", "Statystyki", "Kanał VIP", "Alerty na telefon"\]/);
+ assert.match(read("src/platform-v3.css"),/^html\{height:100%\}$/m,"body nie może mieć stałej wysokości: górny pasek przestaje się trzymać");
+});

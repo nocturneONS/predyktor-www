@@ -55,6 +55,7 @@
     return ({active:"bieżące",history:"historyczne",future:"przyszłe",all:"wszystkie"})[scope]||"bieżące";
   }
   async function loadOverview() {
+    if(!state.isAdmin)return; // Redaktor nie ma kolejek panelu admina
     const data=await api("/admin/overview");
     state.overview=data.overview||{};
     $("metrics").innerHTML=[
@@ -760,8 +761,9 @@
     $("login-error").textContent="";
     try{
       const me=await api("/me");
-      if(me.profile?.role!=="admin")throw new Error("To konto nie ma uprawnień administratora.");
-      $("login-panel").hidden=true;$("admin-content").hidden=false;$("logout-button").hidden=false;$("publish-snapshot-button").hidden=false;
+      state.isAdmin=me.profile?.role==="admin";
+      if(!state.isAdmin&&!me.profile?.editor)throw new Error("To konto nie ma uprawnień administratora ani redaktora.");
+      $("login-panel").hidden=true;$("admin-content").hidden=false;$("logout-button").hidden=false;$("publish-snapshot-button").hidden=!state.isAdmin;
       $("admin-email").textContent=me.profile.display_name||me.profile.email||"Administrator";
       $("connection-label").textContent="API połączone";
       await loadOverview();

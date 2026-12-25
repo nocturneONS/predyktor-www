@@ -7,6 +7,8 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
     <div class="sidebar-caption">ZARZĄDZANIE</div>
     <nav id="admin-nav">
       <button class="nav-item active" data-view="overview"><span>◫</span> Przegląd</button>
+      <button class="nav-item" data-view="site-stats"><span>▥</span> Statystyki strony</button>
+      <button class="nav-item" data-view="users"><span>♟</span> Użytkownicy</button>
       <button class="nav-item" data-view="system"><span>◉</span> Stan systemu</button>
       <button class="nav-item" data-view="players"><span>♙</span> Zawodnicy <i id="players-count">—</i></button>
       <button class="nav-item" data-view="events"><span>⇄</span> Dopasowanie meczów</button>
@@ -91,6 +93,16 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <p id="vt-message" class="review-meta" role="status"></p>
         <div id="vt-summary"></div>
         <div class="panel"><div id="vt-list" class="table-wrap"></div></div>
+      </section>
+      <section class="view" id="view-site-stats">
+        <div class="section-intro"><div><h2>Ruch na stronie</h2><p>Własny licznik bez cookies. Nie liczy admina, moderatorów, redaktorów ani botów. Odwiedzający to suma osób z każdego dnia, bo tej samej osoby nie łączymy między dniami. Kraj i miasto wynikają z adresu połączenia, więc miasto jest przybliżone.</p></div><div class="news-admin-actions"><select id="ss-days" class="select" aria-label="Okres"><option value="1">Dziś</option><option value="7" selected>7 dni</option><option value="30">30 dni</option><option value="90">90 dni</option><option value="365">Rok</option></select><button id="ss-refresh" class="button secondary" type="button">Odśwież</button></div></div>
+        <p id="ss-message" class="review-meta" role="status"></p>
+        <div id="ss-body"></div>
+      </section>
+      <section class="view" id="view-users">
+        <div class="section-intro"><div><h2>Role i Premium</h2><p>Redaktor obsługuje panel Redakcja. Moderator pilnuje czatu. Jedna osoba może mieć obie role, a każda z nich daje też Premium.</p></div><div class="news-admin-actions"><input id="us-q" type="search" class="bl-q" placeholder="Pseudonim albo e-mail" aria-label="Szukaj użytkownika"></div></div>
+        <p id="us-message" class="review-meta" role="status"></p>
+        <div class="panel"><div id="us-list" class="table-wrap"></div></div>
       </section>
       <section class="view" id="view-billing">
         <div class="section-intro"><div><h2>Zamówienia Premium</h2><p>Wpłaty rozliczają się same. Tu trafiają te, które wymagają Twojej decyzji, na przykład wpłata w złej sieci albo za mała.</p></div><div class="news-admin-actions"><input id="bl-q" type="search" class="bl-q" placeholder="E-mail, pseudonim, numer, adres" aria-label="Szukaj zamówienia"><select id="bl-filter" class="select" aria-label="Które zamówienia"><option value="review" selected>Do sprawdzenia</option><option value="open">Otwarte</option><option value="paid">Opłacone</option><option value="expired">Wygasłe</option><option value="all">Wszystkie</option></select><button id="bl-refresh" class="button secondary" type="button">Odśwież</button></div></div>

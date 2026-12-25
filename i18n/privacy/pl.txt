@@ -11,6 +11,7 @@ Zapisujemy w Twojej przeglądarce tylko to, co jest potrzebne do działania stro
 | Kod polecający | Rozliczenie polecenia, jeśli wejdziesz z linku znajomego | Pamięć przeglądarki | 30 dni |
 | Miejsce powrotu po logowaniu | Powrót na stronę, z której przyszedłeś | Pamięć karty | Do zamknięcia karty |
 Możesz usunąć te dane w ustawieniach przeglądarki. Strona nadal będzie działać, ale wylogujemy Cię i wrócą ustawienia domyślne. Jeśli zablokujesz zapisywanie danych, logowanie może nie działać.
+Statystyki odwiedzin liczymy sami, bez cookies i bez zapisywania czegokolwiek w Twojej przeglądarce. Nie zapisujemy w nich adresu IP ani numeru konta. Jeśli włączysz w przeglądarce sygnał „nie śledź” albo Global Privacy Control, w ogóle Cię nie policzymy.
 Gdybyśmy chcieli użyć cookies analitycznych lub reklamowych, najpierw poprosimy Cię o zgodę.
 ## 3. Jakie dane przetwarzamy i po co
 | Dane | Po co | Dlaczego możemy to robić |
@@ -21,6 +22,7 @@ Gdybyśmy chcieli użyć cookies analitycznych lub reklamowych, najpierw poprosi
 | Kto kogo polecił | Przyznanie nagrody za polecenie | Potrzebne do świadczenia usługi |
 | Identyfikator konta w komunikatorze i wybrane alerty, jeśli je włączysz | Wysyłanie alertów, o które prosisz | Potrzebne do świadczenia usługi |
 | Adres IP, rodzaj przeglądarki, czas połączenia | Bezpieczeństwo i usuwanie awarii | Nasz uzasadniony interes: sprawna i bezpieczna strona |
+| Kraj i przybliżone miasto, strona, z której przyszedłeś, odwiedzone sekcje, czas na stronie, rodzaj urządzenia i przeglądarki, rodzaj planu | Statystyki odwiedzin. Adres IP służy tylko do ustalenia kraju i miasta oraz policzenia odwiedzin w danym dniu | Nasz uzasadniony interes: wiemy, co na stronie działa, a co poprawić |
 Podanie danych jest dobrowolne, ale bez adresu e-mail nie założysz konta, a bez konta nie kupisz Premium. Na czacie inni widzą Twój pseudonim, zdjęcie profilowe i wiadomości.
 Nie sprzedajemy danych. Nie podejmujemy wobec Ciebie decyzji wyłącznie automatycznie, które miałyby skutki prawne.
 ## 4. Płatności w kryptowalutach
@@ -39,6 +41,7 @@ Z serwisu korzystają osoby z różnych krajów, dlatego dane mogą być przetwa
 - **Wiadomości na czacie:** starsze znikają, gdy przybywa nowych. Po usunięciu konta usuwamy Twoje wiadomości.
 - **Alerty:** do ich wyłączenia lub usunięcia konta.
 - **Dane techniczne o połączeniach:** tylko przez czas potrzebny do zapewnienia bezpieczeństwa i usuwania awarii.
+- **Statystyki odwiedzin:** najwyżej 12 miesięcy.
 ## 7. Twoje prawa
 Możesz zażądać dostępu do swoich danych, ich kopii, poprawienia, usunięcia, ograniczenia przetwarzania lub przeniesienia. Możesz też sprzeciwić się przetwarzaniu, które opieramy na naszym uzasadnionym interesie, i w każdej chwili wycofać udzieloną zgodę. Napisz na adres z punktu 1, a odpowiemy najpóźniej w ciągu miesiąca.
 Jeśli uważasz, że niewłaściwie używamy Twoich danych, możesz też złożyć skargę do organu ochrony danych w swoim kraju. Prawo Twojego kraju może dawać Ci dodatkowe uprawnienia, a ta polityka ich nie ogranicza.
