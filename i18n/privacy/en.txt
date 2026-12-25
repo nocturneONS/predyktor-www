@@ -17,6 +17,7 @@ If we ever want to use analytics or advertising cookies, we will ask for your co
 | Data | Why | What allows us to do it |
 | E-mail address, encrypted password, nickname, account settings, profile picture if you add one | Running your account | Needed to provide the service |
 | Data from an external account if you log in with one: e-mail address, identifier, name | Logging in | Needed to provide the service |
+| E-mail address and language on the waitlist | Confirming your place, the opening message and free Premium at launch | Your consent |
 | Orders, consents given at purchase, payment address, public transaction number and sender address | Selling Premium, complaints, accounting | Needed to provide the service and meet legal obligations |
 | Chat messages, reactions and votes, moderation records | Running the community and enforcing the rules | Needed to provide the service and keep users safe |
 | Who referred whom | Granting the referral reward | Needed to provide the service |
@@ -37,6 +38,7 @@ Data may be received only by:
 People from many countries use the site, so data may be processed outside the country where you live. We make sure it is properly protected there. On request, we will tell you more about who receives the data.
 ## 6. How long we keep data
 - **Account:** until it is deleted. You can delete it yourself in the settings.
+- **Waitlist:** until you leave it, and no later than 14 February 2027. We delete an unconfirmed address after 14 days.
 - **Orders, payments and consents:** for as long as accounting, legal obligations and protection against claims require, also after the account is deleted. After that, only the account number stays with them, without the e-mail address or nickname.
 - **Chat messages:** older ones disappear as new ones arrive. When you delete your account, we delete your messages.
 - **Alerts:** until you turn them off or delete your account.

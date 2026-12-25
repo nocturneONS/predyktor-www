@@ -9,7 +9,7 @@ test("otwarcie: 14.01.2027, 00:00:01 czasu polskiego, ta sama data w liczniku; p
 });
 test("bez przepustki widać tylko logowanie, regulamin, prywatność i ich pliki",async()=>{
  const {PUBLIC_WHEN_CLOSED:ok}=await mod("functions/_start.js");
- for(const p of ["/login/","/terms/","/privacy/","/en/terms/","/de/privacy/","/src/login.js","/de/src/login.js","/src/countdown.css","/assets/favicon.svg","/assets/owltips-logo-limonka.svg","/robots.txt","/sitemap.xml","/gate"]) assert.ok(ok.test(p),p);
+ for(const p of ["/login/","/terms/","/privacy/","/en/terms/","/de/privacy/","/src/login.js","/de/src/login.js","/src/countdown.css","/src/waitlist.js","/de/src/waitlist.js","/assets/favicon.svg","/assets/owltips-logo-limonka.svg","/robots.txt","/sitemap.xml","/gate"]) assert.ok(ok.test(p),p);
  for(const p of ["/index.html","/index","/de/index.html","/news/abc","/news/rss.xml","/sources/","/src/platform-v3.js","/src/admin-console.js","/data/rankings/atp.json","/home/","/admin.js","/start/","/i18n/en.json","/assets/hero-sports.jpg"]) assert.ok(!ok.test(p),p);
 });
 test("przepustka: podpis, termin, cudzy klucz",async()=>{
@@ -27,4 +27,11 @@ test("wejście: przepustkę dostaje tylko admin i redaktor",async()=>{
 });
 test("mapa strony przed otwarciem ma tylko stronę główną",async()=>{
  const {onRequestGet}=await mod("functions/sitemap.xml.js"); assert.deepEqual([...(await (await onRequestGet({env:{SITE_OPEN_AT:"2099-01-01T00:00:00Z"}})).text()).matchAll(/<loc>([^<]+)/g)].map(m=>m[1]),["https://owltips.app/"]);
+});
+test("strona z licznikiem: zapis na listę, cztery ikony social i nic więcej",()=>{
+ const h=read("start/index.html"),main=h.slice(h.indexOf("<main>"),h.indexOf("<dialog"));
+ for(const gone of ["Graj odpowiedzialnie","/terms/","o północy","Obserwuj nas","w jednym miejscu"]) assert.ok(!main.includes(gone),gone);
+ const at=["Owltips na X","Facebook: wkrótce","TikTok: wkrótce","YouTube: wkrótce"].map(x=>main.indexOf(x)); assert.ok(at.every((v,i)=>v>0&&(!i||v>at[i-1]))); assert.ok(main.includes('id="wl-open"'));
+ for(const id of new Set([...(read("src/waitlist.js")+read("src/countdown.js")).matchAll(/\$\("([\w-]+)"\)/g)].map(m=>m[1]))) assert.ok(h.includes('id="'+id+'"'),id);
+ assert.match(h,/href="\/privacy\/"/);
 });

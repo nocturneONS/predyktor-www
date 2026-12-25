@@ -17,6 +17,7 @@ Se un giorno volessimo usare cookie analitici o pubblicitari, prima ti chiederem
 | Dati | Perché | Che cosa ce lo permette |
 | Indirizzo e-mail, password cifrata, nickname, impostazioni dell'account, foto del profilo se la aggiungi | Gestione dell'account | Necessario per fornire il servizio |
 | Dati di un account esterno, se lo usi per accedere: indirizzo e-mail, identificativo, nome | Accesso | Necessario per fornire il servizio |
+| Indirizzo e-mail e lingua nella lista d'attesa | Conferma dell'iscrizione, messaggio di apertura e Premium gratis al lancio | Il tuo consenso |
 | Ordini, consensi dati al momento dell'acquisto, indirizzo di pagamento, numero pubblico della transazione e indirizzo del mittente | Vendita di Premium, reclami, contabilità | Necessario per fornire il servizio e adempiere obblighi di legge |
 | Messaggi in chat, reazioni e voti, registri di moderazione | Funzionamento della community e rispetto delle regole | Necessario per fornire il servizio e per la sicurezza degli utenti |
 | Chi ha invitato chi | Assegnazione del premio per l'invito | Necessario per fornire il servizio |
@@ -37,6 +38,7 @@ Possono ricevere i dati soltanto:
 Il sito è usato da persone di diversi Paesi, quindi i dati possono essere trattati fuori dal Paese in cui vivi. Ci assicuriamo che lì siano adeguatamente protetti. Su richiesta ti daremo maggiori informazioni sui destinatari dei dati.
 ## 6. Per quanto tempo conserviamo i dati
 - **Account:** fino alla sua eliminazione. Puoi eliminarlo da solo nelle impostazioni.
+- **Lista d'attesa:** fino a quando ti cancelli e al più tardi fino al 14 febbraio 2027. Un indirizzo non confermato viene eliminato dopo 14 giorni.
 - **Ordini, pagamenti e consensi:** per tutto il tempo richiesto da contabilità, obblighi di legge e tutela da eventuali pretese, anche dopo l'eliminazione dell'account. In seguito resta associato solo il numero dell'account, senza indirizzo e-mail e nickname.
 - **Messaggi in chat:** i più vecchi scompaiono man mano che ne arrivano di nuovi. Quando elimini l'account, eliminiamo i tuoi messaggi.
 - **Avvisi:** fino alla loro disattivazione o all'eliminazione dell'account.

@@ -3,14 +3,14 @@
 import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { fileURLToPath } from "node:url";
 import { looksHuman, translateHtml, translateJs } from "./i18n-lib.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), read = (f) => fs.readFileSync(path.join(root, f), "utf8");
-export const JS = ["platform-v3", "checkout", "notify", "alerts", "login", "auth", "select", "strategies-library"].map((n) => "src/" + n + ".js"), HTML = ["index.html", "login/index.html", "sources/index.html", "start/index.html"];
+export const JS = ["platform-v3", "checkout", "notify", "alerts", "login", "auth", "select", "strategies-library", "waitlist"].map((n) => "src/" + n + ".js"), HTML = ["index.html", "login/index.html", "sources/index.html", "start/index.html"];
 export const LOCALE = { de: "de-DE", en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", uk: "uk-UA" };
 // Regulamin: jedno źródło na język (i18n/terms/<język>.txt). Ta sama treść trafia do billing.statements (predyktor), więc zmiana = nowa wersja w obu miejscach.
 export const TERMS_VERSION = "2026-12-25";
 const TERMS = { pl: ["Regulamin", "Wersja", "Wróć na stronę główną", "Polski"], en: ["Terms of Service", "Version", "Back to the home page", "English"], de: ["Nutzungsbedingungen", "Version", "Zurück zur Startseite", "Deutsch"], es: ["Términos del servicio", "Versión", "Volver a la página principal", "Español"], it: ["Termini di servizio", "Versione", "Torna alla pagina principale", "Italiano"], pt: ["Termos de serviço", "Versão", "Voltar à página inicial", "Português"], uk: ["Умови користування", "Версія", "Повернутися на головну", "Українська"] };
 const home = (lang) => (lang === "pl" ? "/" : "/" + lang + "/");
 // Polityka prywatności: i18n/privacy/<język>.txt. Bez nazw dostawców i bez nazw ustaw (decyzja właściciela 25.12.2026).
-export const PRIVACY_VERSION = "2026-12-25";
+export const PRIVACY_VERSION = "2026-12-26";
 const PRIVACY = { pl: "Polityka prywatności", en: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies", uk: "Політика конфіденційності та файлів cookie" };
 function frame(kind, lang, html) {
   const [terms, version, back] = TERMS[lang], title = kind === "terms" ? terms : PRIVACY[lang], other = kind === "terms" ? ["privacy", PRIVACY[lang]] : ["terms", terms];

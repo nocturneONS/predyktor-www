@@ -17,6 +17,7 @@ Sollten wir einmal Analyse- oder Werbe-Cookies verwenden wollen, bitten wir dich
 | Daten | Wozu | Warum wir das dürfen |
 | E-Mail-Adresse, verschlüsseltes Passwort, Nickname, Kontoeinstellungen, Profilbild, falls du eines hinzufügst | Führung des Kontos | Für die Erbringung des Dienstes nötig |
 | Daten aus einem externen Konto, wenn du dich damit anmeldest: E-Mail-Adresse, Kennung, Name | Anmeldung | Für die Erbringung des Dienstes nötig |
+| E-Mail-Adresse und Sprache auf der Warteliste | Bestätigung des Eintrags, Nachricht zur Eröffnung und kostenloses Premium zum Start | Deine Einwilligung |
 | Bestellungen, beim Kauf erteilte Zustimmungen, Zahlungsadresse, öffentliche Transaktionsnummer und Absenderadresse | Verkauf von Premium, Reklamationen, Abrechnung | Für die Erbringung des Dienstes und die Erfüllung rechtlicher Pflichten nötig |
 | Chatnachrichten, Reaktionen und Stimmen, Moderationseinträge | Betrieb der Community und Einhaltung der Regeln | Für die Erbringung des Dienstes und die Sicherheit der Nutzer nötig |
 | Wer wen empfohlen hat | Vergabe der Empfehlungsprämie | Für die Erbringung des Dienstes nötig |
@@ -37,6 +38,7 @@ Daten können nur erhalten:
 Die Website wird von Menschen aus verschiedenen Ländern genutzt, daher können Daten außerhalb des Landes verarbeitet werden, in dem du lebst. Wir achten darauf, dass sie dort angemessen geschützt sind. Auf Anfrage geben wir dir weitere Informationen über die Empfänger der Daten.
 ## 6. Wie lange wir Daten aufbewahren
 - **Konto:** bis zu seiner Löschung. Du kannst es in den Einstellungen selbst löschen.
+- **Warteliste:** bis du dich austrägst, spätestens bis zum 14. Februar 2027. Eine nicht bestätigte Adresse löschen wir nach 14 Tagen.
 - **Bestellungen, Zahlungen und Zustimmungen:** so lange, wie Abrechnung, rechtliche Pflichten und der Schutz vor Ansprüchen es erfordern, auch nach Löschung des Kontos. Danach bleibt bei ihnen nur die Kontonummer, ohne E-Mail-Adresse und Nickname.
 - **Chatnachrichten:** Ältere verschwinden, wenn neue hinzukommen. Wenn du dein Konto löschst, löschen wir deine Nachrichten.
 - **Alarme:** bis du sie ausschaltest oder dein Konto löschst.

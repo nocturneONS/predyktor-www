@@ -17,6 +17,7 @@ Si algún día quisiéramos usar cookies analíticas o publicitarias, antes te p
 | Datos | Para qué | Por qué podemos hacerlo |
 | Correo electrónico, contraseña cifrada, apodo, ajustes de la cuenta, foto de perfil si la añades | Gestionar la cuenta | Necesario para prestar el servicio |
 | Datos de una cuenta externa si inicias sesión con ella: correo electrónico, identificador, nombre | Iniciar sesión | Necesario para prestar el servicio |
+| Correo electrónico e idioma en la lista de espera | Confirmar tu sitio, avisarte de la apertura y darte Premium gratis al inicio | Tu consentimiento |
 | Pedidos, consentimientos dados al comprar, dirección de pago, número público de la transacción y dirección del remitente | Venta de Premium, reclamaciones, contabilidad | Necesario para prestar el servicio y cumplir obligaciones legales |
 | Mensajes del chat, reacciones y votos, registros de moderación | Funcionamiento de la comunidad y cumplimiento de las normas | Necesario para prestar el servicio y para la seguridad de los usuarios |
 | Quién recomendó a quién | Conceder la recompensa por recomendación | Necesario para prestar el servicio |
@@ -37,6 +38,7 @@ Solo pueden recibir datos:
 El sitio lo usan personas de distintos países, por lo que los datos pueden tratarse fuera del país en el que vives. Nos ocupamos de que allí estén debidamente protegidos. Si lo pides, te daremos más información sobre los destinatarios de los datos.
 ## 6. Cuánto tiempo conservamos los datos
 - **Cuenta:** hasta que se elimine. Puedes eliminarla tú mismo en los ajustes.
+- **Lista de espera:** hasta que te des de baja y, como máximo, hasta el 14 de febrero de 2027. Una dirección sin confirmar se borra a los 14 días.
 - **Pedidos, pagos y consentimientos:** mientras lo exijan la contabilidad, las obligaciones legales y la defensa ante reclamaciones, también después de eliminar la cuenta. Después solo queda junto a ellos el número de la cuenta, sin correo electrónico ni apodo.
 - **Mensajes del chat:** los antiguos desaparecen a medida que llegan nuevos. Al eliminar la cuenta, borramos tus mensajes.
 - **Alertas:** hasta que las desactives o elimines la cuenta.

@@ -23,7 +23,20 @@
     return '<section class="panel ss-box"><h3>Ruch dzień po dniu</h3><p class="ss-key"><i></i> wyświetlenia <i class="on"></i> odwiedzający</p><div class="ss-chart" role="img" aria-label="Wyświetlenia i odwiedzający w kolejnych dniach, najwięcej wyświetleń: ' + max + '">'
       + series.map((d, i) => '<div title="' + day(d.day) + ": " + num(d.visitors) + " odwiedzających, " + num(d.visits) + " wizyt, " + num(d.views) + ' wyświetleń"><b style="height:' + (d.views / max * 100).toFixed(1) + '%"><u style="height:' + (d.views ? Math.min(100, d.visitors / d.views * 100) : 0).toFixed(1) + '%"></u></b><small>' + ((series.length - 1 - i) % every ? "" : day(d.day)) + '</small></div>').join("") + '</div></section>';
   }
+  // Lista oczekujących (26.12.2026): liczby i plik z potwierdzonymi adresami. Adresy pobieramy dopiero po kliknięciu.
+  const LANG_API = async (q = "") => { const s = await window.PredyktorAuth?.getSession?.(); if (!s) throw Error("Zaloguj się ponownie."); const r = await fetch(API + "/admin/waitlist" + q, { cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + s.access_token } }), d = await r.json().catch(() => ({})); if (!r.ok) throw Error(d.message || "Błąd API (" + r.status + ")"); return d; };
+  async function waitlist() {
+    const host = $("wl-admin"); if (!host) return;
+    try { const d = await LANG_API(); host.innerHTML = '<div class="panel-head"><div><h3>Lista oczekujących</h3><p>Potwierdzone: <b>' + num(d.confirmed) + '</b>. Czekają na kliknięcie linku: ' + num(d.pending) + (d.queued ? ', w tym e-mail jeszcze nie wysłany: ' + num(d.queued) : '') + '. E-maile dziś: ' + num(d.mail_today) + ' z ' + num(d.mail_cap) + '.' + (d.langs.length ? ' Języki: ' + d.langs.map((x) => esc(x.k) + ' ' + num(x.n)).join(', ') + '.' : '') + '</p></div>' + (d.confirmed ? '<button class="button secondary" type="button" id="wl-csv">Pobierz CSV</button>' : '') + '</div>'; }
+    catch (e) { host.innerHTML = '<h3>Lista oczekujących</h3><p class="review-meta">' + esc(e.message) + '</p>'; }
+  }
+  async function csv(b) {
+    b.disabled = true;
+    try { const d = await LANG_API("?people=1"), text = "\ufeffe-mail,język,potwierdzono\r\n" + d.people.map((p) => [p.email, p.lang, new Date(p.confirmed).toISOString()].join(",")).join("\r\n"), a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = "owltips-lista-oczekujacych.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+    catch (e) { $("ss-message").textContent = e.message; } finally { b.disabled = false; }
+  }
   async function load() {
+    waitlist();
     const host = $("ss-body"), msg = $("ss-message"), n = ++run; if (!host) return; const h = $("page-title"); if (h) h.textContent = "Statystyki strony"; msg.textContent = "Ładowanie…";
     try {
       const s = await window.PredyktorAuth?.getSession?.(); if (!s) throw Error("Zaloguj się ponownie.");
@@ -38,6 +51,6 @@
           + (d.campaigns.length ? bars("Kampanie (utm_campaign)", d.campaigns, (x) => esc(x.k), v) : "") + '</div>' : '<p class="placeholder">Brak wizyt w tym okresie. Liczymy od 25.12.2026; Twoich wejść i wejść redakcji nie liczymy.</p>');
     } catch (e) { if (n === run) { host.innerHTML = ""; msg.textContent = e.message; } }
   }
-  document.addEventListener("click", (e) => { if (e.target.closest('.nav-item[data-view="site-stats"]') || e.target.closest("#ss-refresh")) load(); });
+  document.addEventListener("click", (e) => { const b = e.target.closest("#wl-csv"); if (b) return csv(b); if (e.target.closest('.nav-item[data-view="site-stats"]') || e.target.closest("#ss-refresh")) load(); });
   document.addEventListener("change", (e) => { if (e.target.id === "ss-days") load(); });
 })();

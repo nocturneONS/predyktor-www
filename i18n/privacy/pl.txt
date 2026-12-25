@@ -17,6 +17,7 @@ Gdybyśmy chcieli użyć cookies analitycznych lub reklamowych, najpierw poprosi
 | Dane | Po co | Dlaczego możemy to robić |
 | Adres e-mail, zaszyfrowane hasło, pseudonim, ustawienia konta, zdjęcie profilowe, jeśli je dodasz | Prowadzenie konta | Potrzebne do świadczenia usługi |
 | Dane z konta zewnętrznego, jeśli się nim logujesz: adres e-mail, identyfikator, nazwa | Logowanie | Potrzebne do świadczenia usługi |
+| Adres e-mail i język na liście oczekujących | Potwierdzenie zapisu, wiadomość o otwarciu i darmowe Premium na start | Twoja zgoda |
 | Zamówienia, zgody złożone przy zakupie, adres wpłaty, publiczny numer transakcji i adres nadawcy | Sprzedaż Premium, reklamacje, rozliczenia | Potrzebne do świadczenia usługi i wypełnienia obowiązków prawnych |
 | Wiadomości na czacie, reakcje i głosy, zapisy moderacji | Działanie społeczności i pilnowanie regulaminu | Potrzebne do świadczenia usługi i bezpieczeństwa użytkowników |
 | Kto kogo polecił | Przyznanie nagrody za polecenie | Potrzebne do świadczenia usługi |
@@ -37,6 +38,7 @@ Dane mogą otrzymać tylko:
 Z serwisu korzystają osoby z różnych krajów, dlatego dane mogą być przetwarzane poza krajem, w którym mieszkasz. Dbamy o to, żeby były tam odpowiednio chronione. Na Twoją prośbę podamy więcej informacji o odbiorcach danych.
 ## 6. Jak długo przechowujemy dane
 - **Konto:** do jego usunięcia. Możesz je usunąć samodzielnie w ustawieniach.
+- **Lista oczekujących:** do wypisania się, a najpóźniej do 14 lutego 2027. Niepotwierdzony adres usuwamy po 14 dniach.
 - **Zamówienia, wpłaty i zgody:** tak długo, jak wymagają tego rozliczenia, obowiązki prawne i ochrona przed roszczeniami, także po usunięciu konta. Po usunięciu konta zostaje przy nich tylko jego numer, bez adresu e-mail i pseudonimu.
 - **Wiadomości na czacie:** starsze znikają, gdy przybywa nowych. Po usunięciu konta usuwamy Twoje wiadomości.
 - **Alerty:** do ich wyłączenia lub usunięcia konta.
