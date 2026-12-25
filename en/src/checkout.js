@@ -15,6 +15,7 @@
   const optionsPath = () => "/billing/options?lang=" + (document.documentElement.lang || "pl");
   // Link prowadzi do tej wersji językowej, którą serwer zapisze przy zamówieniu.
   const termsPath = () => (/^[a-z]{2}$/.test(options.terms.lang) && options.terms.lang !== "pl" ? "/" + options.terms.lang : "") + "/terms/";
+  const privacyPath = () => { const l = document.documentElement.lang; return (l && l !== "pl" ? "/" + l : "") + "/privacy/"; };
   const network = (id) => NETWORK[id] || id;
   const usd = (cents) => (cents % 100 ? (cents / 100).toFixed(2) : String(cents / 100)) + " $";
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
@@ -53,7 +54,7 @@
       + "<p class=\"co-note\">Choose the network you will really send from. You can pay from your own wallet or from an exchange.</p>"
       // Treść zgody przychodzi z serwera, bo dokładnie tę treść i wersję zapisujemy przy zamówieniu. Pole nigdy nie jest zaznaczone z góry.
       + '<label class="co-consent"><input type="checkbox" id="co-consent"' + (agreed ? " checked" : "") + ' aria-describedby="co-err"><span lang="' + esc(options.consent.lang) + '">' + esc(options.consent.text) + '</span></label>'
-      + "<p class=\"co-note\">By placing the order, you accept the <a href=\"" + termsPath() + "\" target=\"_blank\" rel=\"noopener\">Terms of Service</a>.</p>"
+      + "<p class=\"co-note\">By placing the order, you accept the <a href=\"" + termsPath() + "\" target=\"_blank\" rel=\"noopener\">Terms of Service</a>. How we use your data: <a href=\"" + privacyPath() + "\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a>.</p>"
       + "<p class=\"co-err\" id=\"co-err\" role=\"alert\"></p><button type=\"submit\" class=\"plan-btn main\">Order with obligation to pay</button></form>"
       + "<p class=\"co-note\">This is a one-time payment and it does not renew itself. If you already have Premium, we add the new period to the current one.</p></section>");
     const form = $("#co-form");

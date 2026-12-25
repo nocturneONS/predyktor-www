@@ -1,0 +1,48 @@
+# Polityka prywatności i plików cookies Owltips
+## 1. Kto odpowiada za Twoje dane
+Za Twoje dane odpowiada Owltips, właściciel serwisu dostępnego pod adresem owltips.app. W sprawach danych osobowych pisz na: support@owltips.app.
+## 2. Pliki cookies i pamięć przeglądarki
+Zapisujemy w Twojej przeglądarce tylko to, co jest potrzebne do działania strony i zapamiętania Twoich ustawień. Nie używamy cookies reklamowych, analitycznych ani śledzących.
+| Co zapisujemy | Po co | Gdzie | Jak długo |
+| Wybrany język | Strona otwiera się w Twoim języku | Plik cookie | 1 rok |
+| Sesja logowania | Nie musisz logować się przy każdej wizycie | Pamięć przeglądarki | Do wylogowania |
+| Motyw i ustawienia widoku | Zapamiętanie wyglądu strony, ostatniej tabeli i otwartego czatu | Pamięć przeglądarki | Do usunięcia przez Ciebie |
+| Ustawienia powiadomień | Zapamiętanie, jakie powiadomienia chcesz widzieć i które już widać było | Pamięć przeglądarki | Do usunięcia przez Ciebie |
+| Kod polecający | Rozliczenie polecenia, jeśli wejdziesz z linku znajomego | Pamięć przeglądarki | 30 dni |
+| Miejsce powrotu po logowaniu | Powrót na stronę, z której przyszedłeś | Pamięć karty | Do zamknięcia karty |
+Możesz usunąć te dane w ustawieniach przeglądarki. Strona nadal będzie działać, ale wylogujemy Cię i wrócą ustawienia domyślne. Jeśli zablokujesz zapisywanie danych, logowanie może nie działać.
+Gdybyśmy chcieli użyć cookies analitycznych lub reklamowych, najpierw poprosimy Cię o zgodę.
+## 3. Jakie dane przetwarzamy i po co
+| Dane | Po co | Dlaczego możemy to robić |
+| Adres e-mail, zaszyfrowane hasło, pseudonim, ustawienia konta, zdjęcie profilowe, jeśli je dodasz | Prowadzenie konta | Potrzebne do świadczenia usługi |
+| Dane z konta zewnętrznego, jeśli się nim logujesz: adres e-mail, identyfikator, nazwa | Logowanie | Potrzebne do świadczenia usługi |
+| Zamówienia, zgody złożone przy zakupie, adres wpłaty, publiczny numer transakcji i adres nadawcy | Sprzedaż Premium, reklamacje, rozliczenia | Potrzebne do świadczenia usługi i wypełnienia obowiązków prawnych |
+| Wiadomości na czacie, reakcje i głosy, zapisy moderacji | Działanie społeczności i pilnowanie regulaminu | Potrzebne do świadczenia usługi i bezpieczeństwa użytkowników |
+| Kto kogo polecił | Przyznanie nagrody za polecenie | Potrzebne do świadczenia usługi |
+| Identyfikator konta w komunikatorze i wybrane alerty, jeśli je włączysz | Wysyłanie alertów, o które prosisz | Potrzebne do świadczenia usługi |
+| Adres IP, rodzaj przeglądarki, czas połączenia | Bezpieczeństwo i usuwanie awarii | Nasz uzasadniony interes: sprawna i bezpieczna strona |
+Podanie danych jest dobrowolne, ale bez adresu e-mail nie założysz konta, a bez konta nie kupisz Premium. Na czacie inni widzą Twój pseudonim, zdjęcie profilowe i wiadomości.
+Nie sprzedajemy danych. Nie podejmujemy wobec Ciebie decyzji wyłącznie automatycznie, które miałyby skutki prawne.
+## 4. Płatności w kryptowalutach
+Nie prosimy o dane karty, klucze prywatne ani frazę odzyskiwania portfela. Transakcje w sieci blockchain są publiczne i trwałe: każdy może zobaczyć adresy, kwotę i czas, a my nie możemy ich zmienić ani usunąć.
+## 5. Komu przekazujemy dane
+Dane mogą otrzymać tylko:
+- dostawcy hostingu, baz danych, logowania i poczty elektronicznej, którzy działają na nasze zlecenie,
+- dostawcy elementów strony, takich jak czcionki, którym przeglądarka przekazuje adres IP,
+- dostawca konta zewnętrznego lub komunikatora, jeśli sam z niego korzystasz,
+- doradcy prawni i księgowi,
+- organy państwa, gdy wymaga tego prawo.
+Z serwisu korzystają osoby z różnych krajów, dlatego dane mogą być przetwarzane poza krajem, w którym mieszkasz. Dbamy o to, żeby były tam odpowiednio chronione. Na Twoją prośbę podamy więcej informacji o odbiorcach danych.
+## 6. Jak długo przechowujemy dane
+- **Konto:** do jego usunięcia. Możesz je usunąć samodzielnie w ustawieniach.
+- **Zamówienia, wpłaty i zgody:** tak długo, jak wymagają tego rozliczenia, obowiązki prawne i ochrona przed roszczeniami, także po usunięciu konta. Po usunięciu konta zostaje przy nich tylko jego numer, bez adresu e-mail i pseudonimu.
+- **Wiadomości na czacie:** starsze znikają, gdy przybywa nowych. Po usunięciu konta usuwamy Twoje wiadomości.
+- **Alerty:** do ich wyłączenia lub usunięcia konta.
+- **Dane techniczne o połączeniach:** tylko przez czas potrzebny do zapewnienia bezpieczeństwa i usuwania awarii.
+## 7. Twoje prawa
+Możesz zażądać dostępu do swoich danych, ich kopii, poprawienia, usunięcia, ograniczenia przetwarzania lub przeniesienia. Możesz też sprzeciwić się przetwarzaniu, które opieramy na naszym uzasadnionym interesie, i w każdej chwili wycofać udzieloną zgodę. Napisz na adres z punktu 1, a odpowiemy najpóźniej w ciągu miesiąca.
+Jeśli uważasz, że niewłaściwie używamy Twoich danych, możesz też złożyć skargę do organu ochrony danych w swoim kraju. Prawo Twojego kraju może dawać Ci dodatkowe uprawnienia, a ta polityka ich nie ogranicza.
+## 8. Wiek
+Serwis jest przeznaczony wyłącznie dla osób pełnoletnich. Musisz mieć co najmniej 18 lat, a jeśli prawo Twojego kraju wymaga wyższego wieku, obowiązuje ten wyższy wiek.
+## 9. Zmiany polityki
+Aktualna wersja jest zawsze na owltips.app. O istotnych zmianach poinformujemy na stronie, zanim zaczną obowiązywać.

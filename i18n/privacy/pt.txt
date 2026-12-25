@@ -1,0 +1,48 @@
+# Política de privacidade e de cookies da Owltips
+## 1. Quem é responsável pelos seus dados
+O responsável pelos seus dados é a Owltips, proprietária do site disponível em owltips.app. Para assuntos relacionados com dados pessoais, escreva para: support@owltips.app.
+## 2. Cookies e armazenamento do navegador
+Guardamos no seu navegador apenas o que é necessário para o site funcionar e recordar as suas definições. Não usamos cookies publicitários, analíticos nem de rastreio.
+| O que guardamos | Para quê | Onde | Durante quanto tempo |
+| Idioma escolhido | O site abre no seu idioma | Cookie | 1 ano |
+| Sessão iniciada | Não precisa de iniciar sessão em cada visita | Armazenamento do navegador | Até terminar a sessão |
+| Tema e definições de visualização | Recordar o aspeto do site, a última tabela e se o chat estava aberto | Armazenamento do navegador | Até os eliminar |
+| Definições de notificações | Recordar as notificações que quer ver e as que já viu | Armazenamento do navegador | Até as eliminar |
+| Código de recomendação | Registar a recomendação se chegar através do link de um amigo | Armazenamento do navegador | 30 dias |
+| Página de regresso após o início de sessão | Voltar à página de onde veio | Armazenamento do separador | Até fechar o separador |
+Pode eliminar estes dados nas definições do navegador. O site continuará a funcionar, mas a sua sessão será terminada e as definições predefinidas serão repostas. Se bloquear o armazenamento de dados, o início de sessão pode não funcionar.
+Se um dia quisermos usar cookies analíticos ou publicitários, pediremos primeiro o seu consentimento.
+## 3. Que dados tratamos e para quê
+| Dados | Para quê | O que nos permite fazê-lo |
+| Endereço de e-mail, palavra-passe cifrada, alcunha, definições da conta, foto de perfil se a adicionar | Gestão da conta | Necessário para prestar o serviço |
+| Dados de uma conta externa, se a usar para iniciar sessão: endereço de e-mail, identificador, nome | Início de sessão | Necessário para prestar o serviço |
+| Encomendas, consentimentos dados na compra, endereço de pagamento, número público da transação e endereço do remetente | Venda do Premium, reclamações, contabilidade | Necessário para prestar o serviço e cumprir obrigações legais |
+| Mensagens do chat, reações e votos, registos de moderação | Funcionamento da comunidade e cumprimento das regras | Necessário para prestar o serviço e para a segurança dos utilizadores |
+| Quem recomendou quem | Atribuição da recompensa por recomendação | Necessário para prestar o serviço |
+| Identificador da sua conta de mensagens e alertas escolhidos, se os ativar | Envio dos alertas que pede | Necessário para prestar o serviço |
+| Endereço IP, tipo de navegador, hora da ligação | Segurança e resolução de falhas | O nosso interesse legítimo: um site fiável e seguro |
+O fornecimento dos dados é voluntário, mas sem endereço de e-mail não pode criar uma conta e sem conta não pode comprar o Premium. No chat, os outros veem a sua alcunha, a foto de perfil e as mensagens.
+Não vendemos dados. Não tomamos sobre si decisões exclusivamente automatizadas que tenham efeitos jurídicos.
+## 4. Pagamentos em criptomoedas
+Não pedimos dados do cartão, chaves privadas nem a frase de recuperação da carteira. As transações em blockchain são públicas e permanentes: qualquer pessoa pode ver os endereços, o valor e a hora, e nós não as podemos alterar nem eliminar.
+## 5. A quem transmitimos os dados
+Só podem receber dados:
+- os fornecedores de alojamento, bases de dados, início de sessão e correio eletrónico que atuam por nossa conta,
+- os fornecedores de elementos da página, como tipos de letra, aos quais o navegador transmite o seu endereço IP,
+- o fornecedor de uma conta externa ou de uma aplicação de mensagens, se optar por usá-la,
+- os consultores jurídicos e contabilísticos,
+- as autoridades públicas, quando a lei o exigir.
+O site é usado por pessoas de vários países, pelo que os dados podem ser tratados fora do país onde vive. Garantimos que aí estão devidamente protegidos. A seu pedido, daremos mais informações sobre os destinatários dos dados.
+## 6. Durante quanto tempo conservamos os dados
+- **Conta:** até ser eliminada. Pode eliminá-la nas definições.
+- **Encomendas, pagamentos e consentimentos:** enquanto a contabilidade, as obrigações legais e a proteção contra reclamações o exigirem, também após a eliminação da conta. Depois disso, fica associado apenas o número da conta, sem endereço de e-mail nem alcunha.
+- **Mensagens do chat:** as mais antigas desaparecem à medida que chegam novas. Quando elimina a conta, eliminamos as suas mensagens.
+- **Alertas:** até os desativar ou eliminar a conta.
+- **Dados técnicos de ligação:** apenas durante o tempo necessário para a segurança e a resolução de falhas.
+## 7. Os seus direitos
+Pode pedir o acesso aos seus dados, uma cópia, a sua correção, eliminação, limitação do tratamento ou transferência. Também pode opor-se ao tratamento que baseamos no nosso interesse legítimo e retirar a qualquer momento um consentimento dado. Escreva para o endereço do ponto 1 e responderemos, o mais tardar, no prazo de um mês.
+Se achar que usamos os seus dados indevidamente, também pode apresentar uma reclamação à autoridade de proteção de dados do seu país. A lei do seu país pode dar-lhe direitos adicionais, e esta política não os limita.
+## 8. Idade
+O site destina-se exclusivamente a maiores de idade. Tem de ter pelo menos 18 anos e, se a lei do seu país exigir uma idade superior, aplica-se essa idade superior.
+## 9. Alterações a esta política
+A versão atual está sempre em owltips.app. Informaremos no site sobre alterações importantes antes de entrarem em vigor.

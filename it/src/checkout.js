@@ -15,6 +15,7 @@
   const optionsPath = () => "/billing/options?lang=" + (document.documentElement.lang || "pl");
   // Link prowadzi do tej wersji językowej, którą serwer zapisze przy zamówieniu.
   const termsPath = () => (/^[a-z]{2}$/.test(options.terms.lang) && options.terms.lang !== "pl" ? "/" + options.terms.lang : "") + "/terms/";
+  const privacyPath = () => { const l = document.documentElement.lang; return (l && l !== "pl" ? "/" + l : "") + "/privacy/"; };
   const network = (id) => NETWORK[id] || id;
   const usd = (cents) => (cents % 100 ? (cents / 100).toFixed(2).replace(".", ",") : String(cents / 100)) + " $";
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
@@ -53,7 +54,7 @@
       + "<p class=\"co-note\">Scegli la rete da cui invierai davvero. Puoi pagare dal tuo portafoglio o da un exchange.</p>"
       // Treść zgody przychodzi z serwera, bo dokładnie tę treść i wersję zapisujemy przy zamówieniu. Pole nigdy nie jest zaznaczone z góry.
       + '<label class="co-consent"><input type="checkbox" id="co-consent"' + (agreed ? " checked" : "") + ' aria-describedby="co-err"><span lang="' + esc(options.consent.lang) + '">' + esc(options.consent.text) + '</span></label>'
-      + "<p class=\"co-note\">Effettuando l'ordine accetti i <a href=\"" + termsPath() + "\" target=\"_blank\" rel=\"noopener\">termini di servizio</a>.</p>"
+      + "<p class=\"co-note\">Effettuando l'ordine accetti i <a href=\"" + termsPath() + "\" target=\"_blank\" rel=\"noopener\">termini di servizio</a>. Come usiamo i tuoi dati: <a href=\"" + privacyPath() + "\" target=\"_blank\" rel=\"noopener\">Informativa sulla privacy</a>.</p>"
       + "<p class=\"co-err\" id=\"co-err\" role=\"alert\"></p><button type=\"submit\" class=\"plan-btn main\">Ordine con obbligo di pagare</button></form>"
       + "<p class=\"co-note\">Il pagamento è unico e non si rinnova da solo. Se hai già Premium, aggiungiamo il nuovo periodo a quello attuale.</p></section>");
     const form = $("#co-form");

@@ -1,0 +1,48 @@
+# Datenschutz- und Cookie-Richtlinie von Owltips
+## 1. Wer für deine Daten verantwortlich ist
+Für deine Daten verantwortlich ist Owltips, Inhaber der Website unter owltips.app. Bei Fragen zu personenbezogenen Daten schreibe an: support@owltips.app.
+## 2. Cookies und Browserspeicher
+Wir speichern in deinem Browser nur, was die Website zum Funktionieren und zum Merken deiner Einstellungen braucht. Wir verwenden keine Werbe-, Analyse- oder Tracking-Cookies.
+| Was wir speichern | Wozu | Wo | Wie lange |
+| Gewählte Sprache | Die Website öffnet sich in deiner Sprache | Cookie | 1 Jahr |
+| Anmeldesitzung | Du musst dich nicht bei jedem Besuch anmelden | Browserspeicher | Bis zur Abmeldung |
+| Design und Ansichtseinstellungen | Merken des Aussehens, der letzten Tabelle und des geöffneten Chats | Browserspeicher | Bis du sie löschst |
+| Benachrichtigungseinstellungen | Merken, welche Benachrichtigungen du möchtest und welche du schon gesehen hast | Browserspeicher | Bis du sie löschst |
+| Empfehlungscode | Zuordnung der Empfehlung, wenn du über den Link eines Freundes kommst | Browserspeicher | 30 Tage |
+| Rückkehrort nach der Anmeldung | Rückkehr zur Seite, von der du gekommen bist | Tab-Speicher | Bis du den Tab schließt |
+Du kannst diese Daten in den Browsereinstellungen löschen. Die Website funktioniert weiterhin, aber du wirst abgemeldet und die Standardeinstellungen kehren zurück. Wenn du das Speichern von Daten blockierst, funktioniert die Anmeldung möglicherweise nicht.
+Sollten wir einmal Analyse- oder Werbe-Cookies verwenden wollen, bitten wir dich vorher um deine Einwilligung.
+## 3. Welche Daten wir verarbeiten und wozu
+| Daten | Wozu | Warum wir das dürfen |
+| E-Mail-Adresse, verschlüsseltes Passwort, Nickname, Kontoeinstellungen, Profilbild, falls du eines hinzufügst | Führung des Kontos | Für die Erbringung des Dienstes nötig |
+| Daten aus einem externen Konto, wenn du dich damit anmeldest: E-Mail-Adresse, Kennung, Name | Anmeldung | Für die Erbringung des Dienstes nötig |
+| Bestellungen, beim Kauf erteilte Zustimmungen, Zahlungsadresse, öffentliche Transaktionsnummer und Absenderadresse | Verkauf von Premium, Reklamationen, Abrechnung | Für die Erbringung des Dienstes und die Erfüllung rechtlicher Pflichten nötig |
+| Chatnachrichten, Reaktionen und Stimmen, Moderationseinträge | Betrieb der Community und Einhaltung der Regeln | Für die Erbringung des Dienstes und die Sicherheit der Nutzer nötig |
+| Wer wen empfohlen hat | Vergabe der Empfehlungsprämie | Für die Erbringung des Dienstes nötig |
+| Kennung deines Messenger-Kontos und gewählte Alarme, falls du sie einschaltest | Versand der von dir gewünschten Alarme | Für die Erbringung des Dienstes nötig |
+| IP-Adresse, Browsertyp, Verbindungszeit | Sicherheit und Behebung von Störungen | Unser berechtigtes Interesse: eine zuverlässige und sichere Website |
+Die Angabe der Daten ist freiwillig, aber ohne E-Mail-Adresse kannst du kein Konto erstellen und ohne Konto kein Premium kaufen. Im Chat sehen andere deinen Nickname, dein Profilbild und deine Nachrichten.
+Wir verkaufen keine Daten. Wir treffen keine ausschließlich automatisierten Entscheidungen über dich, die rechtliche Folgen hätten.
+## 4. Zahlungen in Kryptowährungen
+Wir fragen nicht nach Kartendaten, privaten Schlüsseln oder der Wiederherstellungsphrase deiner Wallet. Blockchain-Transaktionen sind öffentlich und dauerhaft: Jeder kann Adressen, Betrag und Zeit sehen, und wir können sie weder ändern noch löschen.
+## 5. An wen wir Daten weitergeben
+Daten können nur erhalten:
+- Anbieter für Hosting, Datenbanken, Anmeldung und E-Mail, die in unserem Auftrag handeln,
+- Anbieter von Seitenelementen wie Schriftarten, denen der Browser deine IP-Adresse übermittelt,
+- der Anbieter eines externen Kontos oder Messengers, wenn du ihn selbst nutzt,
+- Rechts- und Steuerberater,
+- staatliche Stellen, wenn das Gesetz es verlangt.
+Die Website wird von Menschen aus verschiedenen Ländern genutzt, daher können Daten außerhalb des Landes verarbeitet werden, in dem du lebst. Wir achten darauf, dass sie dort angemessen geschützt sind. Auf Anfrage geben wir dir weitere Informationen über die Empfänger der Daten.
+## 6. Wie lange wir Daten aufbewahren
+- **Konto:** bis zu seiner Löschung. Du kannst es in den Einstellungen selbst löschen.
+- **Bestellungen, Zahlungen und Zustimmungen:** so lange, wie Abrechnung, rechtliche Pflichten und der Schutz vor Ansprüchen es erfordern, auch nach Löschung des Kontos. Danach bleibt bei ihnen nur die Kontonummer, ohne E-Mail-Adresse und Nickname.
+- **Chatnachrichten:** Ältere verschwinden, wenn neue hinzukommen. Wenn du dein Konto löschst, löschen wir deine Nachrichten.
+- **Alarme:** bis du sie ausschaltest oder dein Konto löschst.
+- **Technische Verbindungsdaten:** nur so lange, wie es für die Sicherheit und die Behebung von Störungen nötig ist.
+## 7. Deine Rechte
+Du kannst Zugang zu deinen Daten, eine Kopie, ihre Berichtigung, Löschung, die Einschränkung der Verarbeitung oder ihre Übertragung verlangen. Du kannst außerdem der Verarbeitung widersprechen, die wir auf unser berechtigtes Interesse stützen, und eine erteilte Einwilligung jederzeit widerrufen. Schreibe an die Adresse in Punkt 1, wir antworten spätestens innerhalb eines Monats.
+Wenn du meinst, dass wir deine Daten nicht richtig verwenden, kannst du dich auch bei der Datenschutzbehörde deines Landes beschweren. Das Recht deines Landes kann dir weitere Rechte geben, und diese Richtlinie schränkt sie nicht ein.
+## 8. Alter
+Die Website ist ausschließlich für Volljährige bestimmt. Du musst mindestens 18 Jahre alt sein; verlangt das Recht deines Landes ein höheres Alter, gilt dieses höhere Alter.
+## 9. Änderungen dieser Richtlinie
+Die aktuelle Fassung findest du immer auf owltips.app. Über wichtige Änderungen informieren wir auf der Website, bevor sie in Kraft treten.

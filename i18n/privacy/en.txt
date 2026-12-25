@@ -1,0 +1,48 @@
+# Owltips Privacy and Cookie Policy
+## 1. Who is responsible for your data
+Your data is the responsibility of Owltips, the owner of the website at owltips.app. For anything about personal data, write to: support@owltips.app.
+## 2. Cookies and browser storage
+We store in your browser only what the site needs to work and to remember your settings. We do not use advertising, analytics or tracking cookies.
+| What we store | Why | Where | How long |
+| Chosen language | The site opens in your language | Cookie | 1 year |
+| Login session | You do not have to log in on every visit | Browser storage | Until you log out |
+| Theme and view settings | Remembering the look of the site, your last table and whether the chat was open | Browser storage | Until you delete it |
+| Notification settings | Remembering which notifications you want and which you have already seen | Browser storage | Until you delete it |
+| Referral code | Crediting a referral if you arrive from a friend's link | Browser storage | 30 days |
+| Where to return after login | Taking you back to the page you came from | Tab storage | Until you close the tab |
+You can delete this data in your browser settings. The site will still work, but you will be logged out and the default settings will return. If you block data storage, logging in may not work.
+If we ever want to use analytics or advertising cookies, we will ask for your consent first.
+## 3. What data we process and why
+| Data | Why | What allows us to do it |
+| E-mail address, encrypted password, nickname, account settings, profile picture if you add one | Running your account | Needed to provide the service |
+| Data from an external account if you log in with one: e-mail address, identifier, name | Logging in | Needed to provide the service |
+| Orders, consents given at purchase, payment address, public transaction number and sender address | Selling Premium, complaints, accounting | Needed to provide the service and meet legal obligations |
+| Chat messages, reactions and votes, moderation records | Running the community and enforcing the rules | Needed to provide the service and keep users safe |
+| Who referred whom | Granting the referral reward | Needed to provide the service |
+| Your messaging app account identifier and chosen alerts, if you turn them on | Sending the alerts you ask for | Needed to provide the service |
+| IP address, browser type, connection time | Security and fixing faults | Our legitimate interest: a reliable and secure site |
+Giving us data is voluntary, but you cannot create an account without an e-mail address or buy Premium without an account. In the chat, others can see your nickname, profile picture and messages.
+We do not sell data. We do not make decisions about you by automated means alone that would have legal effects.
+## 4. Cryptocurrency payments
+We do not ask for card details, private keys or a wallet recovery phrase. Blockchain transactions are public and permanent: anyone can see the addresses, amount and time, and we cannot change or delete them.
+## 5. Who we share data with
+Data may be received only by:
+- hosting, database, login and e-mail providers acting on our instructions,
+- providers of page elements such as fonts, to whom your browser sends your IP address,
+- the provider of an external account or messaging app, if you choose to use one,
+- legal and accounting advisers,
+- public authorities, where the law requires it.
+People from many countries use the site, so data may be processed outside the country where you live. We make sure it is properly protected there. On request, we will tell you more about who receives the data.
+## 6. How long we keep data
+- **Account:** until it is deleted. You can delete it yourself in the settings.
+- **Orders, payments and consents:** for as long as accounting, legal obligations and protection against claims require, also after the account is deleted. After that, only the account number stays with them, without the e-mail address or nickname.
+- **Chat messages:** older ones disappear as new ones arrive. When you delete your account, we delete your messages.
+- **Alerts:** until you turn them off or delete your account.
+- **Technical connection data:** only for as long as needed for security and fixing faults.
+## 7. Your rights
+You can ask for access to your data, a copy of it, its correction, deletion, restriction of processing or transfer. You can also object to processing that we base on our legitimate interest, and withdraw any consent at any time. Write to the address in section 1 and we will reply within a month at the latest.
+If you believe we are using your data improperly, you can also complain to the data protection authority in your country. The law of your country may give you additional rights, and this policy does not limit them.
+## 8. Age
+The site is intended for adults only. You must be at least 18, and if the law of your country requires a higher age, that higher age applies.
+## 9. Changes to this policy
+The current version is always available at owltips.app. We will announce important changes on the site before they take effect.

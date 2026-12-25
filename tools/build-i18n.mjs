@@ -9,9 +9,35 @@ export const LOCALE = { de: "de-DE", en: "en-GB", es: "es-ES", fr: "fr-FR", it: 
 export const TERMS_VERSION = "2026-12-25";
 const TERMS = { pl: ["Regulamin", "Wersja", "Wróć na stronę główną", "Polski"], en: ["Terms of Service", "Version", "Back to the home page", "English"], de: ["Nutzungsbedingungen", "Version", "Zurück zur Startseite", "Deutsch"], es: ["Términos del servicio", "Versión", "Volver a la página principal", "Español"], fr: ["Conditions d'utilisation", "Version", "Retour à l'accueil", "Français"], it: ["Termini di servizio", "Versione", "Torna alla pagina principale", "Italiano"], pt: ["Termos de serviço", "Versão", "Voltar à página inicial", "Português"], uk: ["Умови користування", "Версія", "Повернутися на головну", "Українська"] };
 const home = (lang) => (lang === "pl" ? "/" : "/" + lang + "/");
+// Polityka prywatności: i18n/privacy/<język>.txt. Bez nazw dostawców i bez nazw ustaw (decyzja właściciela 25.12.2026).
+export const PRIVACY_VERSION = "2026-12-25";
+const PRIVACY = { pl: "Polityka prywatności", en: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", fr: "Politique de confidentialité et de cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies", uk: "Політика конфіденційності та файлів cookie" };
+function frame(kind, lang, html) {
+  const [terms, version, back] = TERMS[lang], title = kind === "terms" ? terms : PRIVACY[lang], other = kind === "terms" ? ["privacy", PRIVACY[lang]] : ["terms", terms];
+  const links = Object.keys(TERMS).map((l) => l === lang ? '<b aria-current="page">' + TERMS[l][3] + "</b>" : '<a href="' + home(l) + kind + '/" lang="' + l + '" hreflang="' + l + '">' + TERMS[l][3] + "</a>").join(" ");
+  return '<!doctype html>\n<!-- Plik budowany przez tools/build-i18n.mjs z i18n/' + kind + "/" + lang + '.txt. -->\n<html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' + title + " | Owltips</title>\n"
+    + "<style>:root{color-scheme:light dark}body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;background:light-dark(#f4f5f7,#0b0e12);color:light-dark(#111827,#f3f5f7)}main{max-width:680px;margin:0 auto;padding:40px 20px;overflow-wrap:break-word}h1{font-size:26px;margin:0 0 14px}h2{font-size:18px;margin:32px 0 8px}ol,ul{padding-left:24px;margin:0}li{margin:8px 0}a{color:inherit}.v{font-size:14px;opacity:.75}nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 24px;font-size:14px}nav>*{padding:6px 0}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px;line-height:1.5}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid light-dark(#d5dae1,#2a313a)}tbody th{font-weight:600}@media (max-width:600px){thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody,tr,tbody th,td{display:block}tr{padding:12px 0;border-bottom:1px solid light-dark(#d5dae1,#2a313a)}tbody th,td{border:0;padding:2px 0}td::before{content:attr(data-label) \": \";opacity:.75}}</style></head>\n"
+    + "<body><main><nav>" + links + "</nav><h1>" + title + "</h1>\n" + html + '<p class="v">' + version + ": " + (kind === "terms" ? TERMS_VERSION : PRIVACY_VERSION) + '</p><p><a href="' + home(lang) + other[0] + '/">' + other[1] + '</a></p><p><a href="' + home(lang) + '">' + back + "</a></p></main></body></html>\n";
+}
+/** Strona polityki: „##” to nagłówek, „|” wiersz tabeli (pierwszy to nagłówki), „-” podpunkt, „**” pogrubienie. Na telefonie wiersz tabeli staje się kartą. */
+export function privacyPage(lang) {
+  const text = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"), lines = read("i18n/privacy/" + lang + ".txt").trim().split("\n").slice(1);
+  let html = "", head = null, list = false;
+  lines.forEach((line, i) => {
+    const next = lines[i + 1] ?? "";
+    if (line.startsWith("| ")) {
+      const cells = line.slice(2, -2).split(" | ").map(text);
+      if (!head) { head = cells; html += "<table><thead><tr>" + cells.map((c) => '<th scope="col">' + c + "</th>").join("") + "</tr></thead><tbody>\n"; }
+      else html += "<tr>" + cells.map((c, n) => n ? '<td data-label="' + head[n] + '">' + c + "</td>" : '<th scope="row">' + c + "</th>").join("") + "</tr>\n";
+      if (!next.startsWith("| ")) { html += "</tbody></table>\n"; head = null; }
+    } else if (line.startsWith("- ")) { html += (list ? "" : "<ul>\n") + "<li>" + text(line.slice(2)) + "</li>\n"; list = next.startsWith("- "); if (!list) html += "</ul>\n"; }
+    else html += line.startsWith("## ") ? "<h2>" + text(line.slice(3)) + "</h2>\n" : "<p>" + text(line) + "</p>\n";
+  });
+  return frame("privacy", lang, html);
+}
 /** Strona regulaminu: „§” to nagłówek, „1.” punkt, „-” podpunkt. */
 export function termsPage(lang) {
-  const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;"), [title, version, back] = TERMS[lang], lines = read("i18n/terms/" + lang + ".txt").trim().split("\n").slice(1);
+  const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;"), lines = read("i18n/terms/" + lang + ".txt").trim().split("\n").slice(1);
   let html = "", open = false;
   lines.forEach((line, i) => {
     const item = line.match(/^\d+\. (.*)$/), next = lines[i + 1] ?? "";
@@ -19,10 +45,7 @@ export function termsPage(lang) {
     else if (line.startsWith("- ")) html += "<li>" + esc(line.slice(2)) + "</li>\n" + (next.startsWith("- ") ? "" : "</ul></li>\n");
     else { html += (open ? "</ol>\n" : "") + (line.startsWith("§") ? "<h2>" + esc(line) + "</h2>\n" : "<p>" + esc(line) + "</p>\n"); open = false; }
   });
-  const links = Object.keys(TERMS).map((l) => l === lang ? '<b aria-current="page">' + TERMS[l][3] + "</b>" : '<a href="' + home(l) + 'terms/" lang="' + l + '" hreflang="' + l + '">' + TERMS[l][3] + "</a>").join(" ");
-  return '<!doctype html>\n<!-- Plik budowany przez tools/build-i18n.mjs z i18n/terms/' + lang + '.txt. -->\n<html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' + title + " | Owltips</title>\n"
-    + "<style>:root{color-scheme:light dark}body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;background:light-dark(#f4f5f7,#0b0e12);color:light-dark(#111827,#f3f5f7)}main{max-width:680px;margin:0 auto;padding:40px 20px;overflow-wrap:break-word}h1{font-size:26px;margin:0 0 14px}h2{font-size:18px;margin:32px 0 8px}ol,ul{padding-left:24px;margin:0}li{margin:8px 0}a{color:inherit}.v{font-size:14px;opacity:.75}nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 24px;font-size:14px}nav>*{padding:6px 0}</style></head>\n"
-    + "<body><main><nav>" + links + "</nav><h1>" + title + "</h1>\n" + html + (open ? "</ol>\n" : "") + '<p class="v">' + version + ": " + TERMS_VERSION + '</p><p><a href="' + home(lang) + '">' + back + "</a></p></main></body></html>\n";
+  return frame("terms", lang, html + (open ? "</ol>\n" : ""));
 }
 const load = (lang) => JSON.parse(read("i18n/" + lang + ".json"));
 /** Teksty stron wpisów renderowanych na serwerze (functions/news). */
@@ -35,9 +58,9 @@ export function build(lang) {
   for (const f of JS) { const js = translateJs(patch(f, read(f)), tr(f)).replaceAll('"pl-PL"', JSON.stringify(LOCALE[lang])); out[lang + "/" + f] = dict.server.point ? js.replaceAll('.replace(".", ",")', "") : js; }
   out[lang + "/src/server-text.js"] = read("i18n/server-text.js").replace("__DATA__", JSON.stringify(dict.server));
   const tag = (f) => createHash("sha256").update(out[lang + "/" + f]).digest("hex").slice(0, 8), names = JS.map((f) => f.slice(4, -3)).join("|");
-  for (const f of HTML) out[lang + "/" + f] = translateHtml(patch(f, read(f)), tr(f)).replace('<html lang="pl"', '<html lang="' + lang + '"').replaceAll("/deed.pl", "/deed." + lang)
+  for (const f of HTML) out[lang + "/" + f] = translateHtml(patch(f, read(f)), tr(f)).replace('<html lang="pl"', '<html lang="' + lang + '"').replaceAll("/deed.pl", "/deed." + lang).replaceAll('href="/terms/"', 'href="/' + lang + '/terms/"').replaceAll('href="/privacy/"', 'href="/' + lang + '/privacy/"')
     .replace(new RegExp('<script src="/src/(' + names + ')\\.js\\?v=[\\w-]+"></script>', "g"), (_, n) => (n === "platform-v3" ? '<script src="/' + lang + "/src/server-text.js?v=" + tag("src/server-text.js") + '"></script>\n ' : "") + '<script src="/' + lang + "/src/" + n + ".js?v=" + tag("src/" + n + ".js") + '"></script>');
-  out[lang + "/terms/index.html"] = termsPage(lang);
+  out[lang + "/terms/index.html"] = termsPage(lang); out[lang + "/privacy/index.html"] = privacyPage(lang);
   return { out, missing, unused: Object.keys(dict.text).filter((k) => !used.has(k)) };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) { for (const lang of Object.keys(LOCALE)) {
@@ -46,4 +69,4 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) { for (const lang of Obj
   for (const [f, s] of Object.entries(out)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), s); }
   console.log(lang + ": " + Object.keys(out).length + " plików" + (unused.length ? "; nieużywane wpisy: " + unused.join(" | ") : ""));
 }
-fs.writeFileSync(path.join(root, "functions/_text.js"), newsText()); fs.writeFileSync(path.join(root, "terms/index.html"), termsPage("pl")); }
+fs.writeFileSync(path.join(root, "functions/_text.js"), newsText()); fs.writeFileSync(path.join(root, "terms/index.html"), termsPage("pl")); fs.mkdirSync(path.join(root, "privacy"), { recursive: true }); fs.writeFileSync(path.join(root, "privacy/index.html"), privacyPage("pl")); }
