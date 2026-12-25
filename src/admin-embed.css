@@ -310,3 +310,17 @@
 #admin-view .rule-tools .select{width:auto;min-width:0}
 #admin-view .rule-card .review-top{flex-direction:row;justify-content:space-between}
 @media (max-width:700px){#admin-view #view-pick-proposals .section-intro>div{flex:none}}
+/* Płatności (25.12.2026) */
+#admin-view .bl-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+#admin-view #bl-list .table{min-width:820px}
+#admin-view #view-billing .section-intro{display:grid;justify-items:start;gap:14px}#admin-view #view-billing .news-admin-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%}#admin-view #view-billing .news-admin-actions .select,#admin-view #view-billing .news-admin-actions .sel{flex:0 1 200px;width:auto}
+#admin-view #bl-list{container-type:inline-size}#admin-view #bl-detail{position:sticky;left:18px;width:calc(100cqw - 36px)}#admin-view #bl-list .pill{min-height:0}
+#admin-view .bl-q{flex:1 1 260px;max-width:420px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:13px}
+#admin-view .bl-detail>td{background:var(--hover);padding:18px}
+#admin-view .bl-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+#admin-view .bl-detail h3{margin:0 0 8px;font-size:13px}#admin-view .bl-detail ul+h3,#admin-view .bl-detail dl+h3,#admin-view .bl-detail p+h3{margin-top:18px}
+#admin-view .bl-detail ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:13px}#admin-view .bl-detail dl{margin:0;font-size:13px}#admin-view .bl-detail dt{color:var(--muted);font-size:12px}#admin-view .bl-detail dd{margin:0 0 8px;overflow-wrap:anywhere}
+#admin-view .bl-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}#admin-view .bl-quote{color:var(--muted)}#admin-view .bl-detail a{color:inherit}
+#admin-view .bl-form{display:grid;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}#admin-view .bl-form label{display:grid;gap:6px;font-size:13px}#admin-view .bl-form input{min-height:40px;max-width:560px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+@container (max-width:640px){#admin-view .bl-cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:800px){#admin-view .bl-metrics{grid-template-columns:minmax(0,1fr)}}

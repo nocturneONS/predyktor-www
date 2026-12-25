@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261225-1";
+ const VERSION="20261225-2";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null;
  const button=document.getElementById("admin-console-button");
@@ -38,6 +38,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    await loadScript(BASE+"src/admin-posts.js?v="+VERSION);
    await loadScript(BASE+"src/admin-social.js?v="+VERSION);
    await loadScript(BASE+"src/admin-value-tracking.js?v="+VERSION);
+   await loadScript(BASE+"src/admin-billing.js?v="+VERSION);
    await loadScript(BASE+"src/admin-tennis-model.js?v="+VERSION);
    await loadScript(BASE+"src/admin-system.js?v="+VERSION);
    await loadScript(BASE+"src/admin-picks.js?v="+VERSION);
@@ -58,6 +59,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   {id:"archive",label:"Archiwum",views:[["csv","Archiwum","archive-review-count"]]},
   {id:"news",label:"Prasa",views:[["news","Kolejka","news-review-count"],["news-posts","Wpisy"]]},
   {id:"social",label:"Social media",views:[["social","Posty na X","social-count"]]},
+  {id:"billing",label:"Płatności",views:[["billing","Zamówienia","billing-review-count"]]},
   {id:"system",label:"System",views:[["system","Stan systemu"]]},
  ];
  const DEFAULT_VIEW="pick-proposals";

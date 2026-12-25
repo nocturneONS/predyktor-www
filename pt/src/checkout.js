@@ -8,10 +8,11 @@
   const PLAN_TIME = { month: "30 dias de Premium", year: "365 dias de Premium", lifetime: "Premium sem data de fim" };
   const NETWORK = { polygon: "Polygon", arbitrum: "Arbitrum One", base: "Base", "polygon-amoy": "Polygon Amoy", "arbitrum-sepolia": "Arbitrum Sepolia", "base-sepolia": "Base Sepolia" };
   const ERRORS = { already_lifetime: "Já tem Premium vitalício.", too_many_orders: "Tem demasiadas encomendas em aberto. Conclua uma delas ou tente mais tarde.",
-    asset_unavailable: "Esta moeda não está disponível nesta rede de momento. Escolha outra.", plan_unavailable: "Este plano não está disponível de momento." };
+    asset_unavailable: "Esta moeda não está disponível nesta rede de momento. Escolha outra.", plan_unavailable: "Este plano não está disponível de momento.", statement_outdated: "O texto do consentimento mudou. Leia-o e marque a caixa novamente.", consent_required: "Marque a caixa de consentimento para fazer a encomenda." };
   const OPEN = new Set(["pending", "confirming", "partially_paid"]);
-  let ctx = null, enabled = null, options = null, pick = null, order = null, poll = null, clock = null, token = 0;
+  let ctx = null, enabled = null, options = null, pick = null, agreed = false, order = null, poll = null, clock = null, token = 0;
 
+  const optionsPath = () => "/billing/options?lang=" + (document.documentElement.lang || "pl");
   const network = (id) => NETWORK[id] || id;
   const usd = (cents) => (cents % 100 ? (cents / 100).toFixed(2).replace(".", ",") : String(cents / 100)) + " $";
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
@@ -22,7 +23,7 @@
   /** 404 = płatności wyłączone, 401 = włączone, ale trzeba się zalogować. Przy innym błędzie nie obiecujemy zakupu. */
   async function available() {
     if (enabled !== null) return enabled;
-    try { await ctx.request("/billing/options").then((o) => { options = o; }); enabled = true; }
+    try { await ctx.request(optionsPath()).then((o) => { options = o; }); enabled = true; }
     catch (e) { if (e.status === 401) enabled = true; else if (e.status === 404) enabled = false; else return false; }
     return enabled;
   }
@@ -35,10 +36,10 @@
     if (!ctx.signedIn()) { ctx.login("#checkout-" + plan); return; }
     host().innerHTML = shell("<section class=\"co-card\" aria-busy=\"true\"><p role=\"status\">A carregar…</p></section>");
     const on = await available(); if (!active(t)) return;
-    if (on && !options) { try { options = await ctx.request("/billing/options"); } catch { /* komunikat niżej */ } if (!active(t)) return; }
+    if (on && !options) { try { options = await ctx.request(optionsPath()); } catch { /* komunikat niżej */ } if (!active(t)) return; }
     const p = options?.plans?.find((x) => x.code === plan);
-    if (!on || !p || !options.assets.length) { host().innerHTML = message("A compra não está disponível de momento", "Tente novamente mais tarde."); return; }
-    pick = options.assets.some((a) => a.id === pick) ? pick : options.assets[0].id;
+    if (!on || !p || !options.assets.length || !options.consent?.text || !options.terms) { host().innerHTML = message("A compra não está disponível de momento", "Tente novamente mais tarde."); return; }
+    pick = options.assets.some((a) => a.id === pick) ? pick : options.assets[0].id; agreed = false;
     renderCheckout(p);
   }
   function renderCheckout(p) {
@@ -48,19 +49,27 @@
       + '<form id="co-form">' + choice("symbol", "Moeda", symbols.map((s) => ({ value: s, text: s, on: s === chosen.symbol })))
       + choice("asset", "Rede", options.assets.filter((a) => a.symbol === chosen.symbol).map((a) => ({ value: a.id, text: network(a.network), on: a.id === pick })))
       + "<p class=\"co-note\">Escolha a rede a partir da qual vai mesmo enviar. Pode pagar a partir da sua carteira ou de uma corretora.</p>"
-      + "<p class=\"co-err\" id=\"co-err\" role=\"alert\"></p><button type=\"submit\" class=\"plan-btn main\">Continuar para o pagamento</button></form>"
+      // Treść zgody przychodzi z serwera, bo dokładnie tę treść i wersję zapisujemy przy zamówieniu. Pole nigdy nie jest zaznaczone z góry.
+      + '<label class="co-consent"><input type="checkbox" id="co-consent"' + (agreed ? " checked" : "") + ' aria-describedby="co-err"><span lang="' + esc(options.consent.lang) + '">' + esc(options.consent.text) + '</span></label>'
+      + "<p class=\"co-note\">Ao fazer a encomenda, aceita os <a href=\"/terms/\" target=\"_blank\" rel=\"noopener\">termos de serviço (em polaco)</a>.</p>"
+      + "<p class=\"co-err\" id=\"co-err\" role=\"alert\"></p><button type=\"submit\" class=\"plan-btn main\">Encomenda com obrigação de pagar</button></form>"
       + "<p class=\"co-note\">O pagamento é único e não se renova sozinho. Se já tem Premium, somamos o novo período ao atual.</p></section>");
     const form = $("#co-form");
     form.addEventListener("change", (e) => {
       const name = e.target.name;
       if (name === "symbol") { const before = options.assets.find((a) => a.id === pick).network, same = options.assets.filter((a) => a.symbol === e.target.value); pick = (same.find((a) => a.network === before) || same[0]).id; renderCheckout(p); $('#co-form input[name="symbol"]:checked')?.focus(); }
       else if (name === "asset") pick = e.target.value;
+      else if (e.target.id === "co-consent") { agreed = e.target.checked; e.target.removeAttribute("aria-invalid"); $("#co-err").textContent = ""; }
     });
     form.addEventListener("submit", async (e) => {
       e.preventDefault(); const b = form.querySelector("button"), t = token; if (b.disabled) return;
+      if (!$("#co-consent").checked) { $("#co-err").textContent = ERRORS.consent_required; $("#co-consent").setAttribute("aria-invalid", "true"); $("#co-consent").focus(); return; }
       b.disabled = true; b.textContent = "A criar a encomenda…"; $("#co-err").textContent = "";
-      try { const r = await ctx.request("/billing/orders", { method: "POST", body: { plan: p.code, asset: pick } }); if (!active(t)) return; order = r.order; location.hash = "order-" + order.id; }
-      catch (err) { if (!active(t)) return; $("#co-err").textContent = ERRORS[err.code] || "Não foi possível criar a encomenda. Tente novamente."; b.disabled = false; b.textContent = "Continuar para o pagamento"; }
+      try { const r = await ctx.request("/billing/orders", { method: "POST", body: { plan: p.code, asset: pick, consent: true, consent_version: options.consent.version, terms_version: options.terms.version, lang: options.consent.lang } }); if (!active(t)) return; order = r.order; location.hash = "order-" + order.id; }
+      catch (err) {
+        if (!active(t)) return;
+        if (err.code === "statement_outdated") { options = null; await showCheckout(p.code); if ($("#co-err")) $("#co-err").textContent = ERRORS[err.code]; return; }
+        $("#co-err").textContent = ERRORS[err.code] || "Não foi possível criar a encomenda. Tente novamente."; b.disabled = false; b.textContent = "Encomenda com obrigação de pagar"; }
     });
   }
 

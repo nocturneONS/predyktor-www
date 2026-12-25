@@ -22,6 +22,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="social"><span>𝕏</span> Social media <i id="social-count">—</i></button>
       <button class="nav-item" data-view="value-tracking"><span>%</span> Skuteczność Value</button>
       <button class="nav-item" data-view="tennis-model"><span>≈</span> Model tenisa</button>
+      <button class="nav-item" data-view="billing"><span>$</span> Płatności <i id="billing-review-count">—</i></button>
       <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
     </nav>
     <div class="sidebar-bottom">
@@ -90,6 +91,12 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <p id="vt-message" class="review-meta" role="status"></p>
         <div id="vt-summary"></div>
         <div class="panel"><div id="vt-list" class="table-wrap"></div></div>
+      </section>
+      <section class="view" id="view-billing">
+        <div class="section-intro"><div><h2>Zamówienia Premium</h2><p>Wpłaty rozliczają się same. Tu trafiają te, które wymagają Twojej decyzji, na przykład wpłata w złej sieci albo za mała.</p></div><div class="news-admin-actions"><input id="bl-q" type="search" class="bl-q" placeholder="E-mail, pseudonim, numer, adres" aria-label="Szukaj zamówienia"><select id="bl-filter" class="select" aria-label="Które zamówienia"><option value="review" selected>Do sprawdzenia</option><option value="open">Otwarte</option><option value="paid">Opłacone</option><option value="expired">Wygasłe</option><option value="all">Wszystkie</option></select><button id="bl-refresh" class="button secondary" type="button">Odśwież</button></div></div>
+        <p id="bl-message" class="review-meta" role="status"></p>
+        <div id="bl-summary"></div>
+        <div class="panel"><div id="bl-list" class="table-wrap"></div></div>
       </section>
       <section class="view" id="view-tennis-model">
         <div class="section-intro"><div><h2>Model tenisa: próba</h2><p>Prosty model liczony obok obecnych, widoczny tylko tutaj. Ma być jak najbliżej kursów, żeby duża różnica oznaczała coś do sprawdzenia: kontuzję, zmianę albo spóźnionego bukmachera. Kursy to mediana bukmacherów bez marży. Gdy kursy na otwarciu były blisko modelu, a teraz nie są, rynek dowiedział się czegoś, czego model nie wie.</p></div><button id="tm-refresh" class="button secondary" type="button">Odśwież</button></div>

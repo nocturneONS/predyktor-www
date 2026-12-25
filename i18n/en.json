@@ -1157,7 +1157,6 @@
   "Waluta": "Currency",
   "Sieć": "Network",
   "Wybierz sieć, z której naprawdę wyślesz pieniądze. Możesz zapłacić z własnego portfela albo z giełdy.": "Choose the network you will really send from. You can pay from your own wallet or from an exchange.",
-  "Przejdź do płatności": "Continue to payment",
   "Płatność jest jednorazowa i nie odnawia się sama. Jeśli masz już Premium, nowy okres doliczymy do obecnego.": "This is a one-time payment and it does not renew itself. If you already have Premium, we add the new period to the current one.",
   "Tworzenie zamówienia…": "Creating the order…",
   "Nie udało się utworzyć zamówienia. Spróbuj ponownie.": "The order could not be created. Try again.",
@@ -1193,6 +1192,11 @@
   "Przedłuż": "Extend",
   "Kup": "Buy",
   "Płatność w USDC albo USDT, jednorazowa, bez automatycznego odnawiania. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "One-time payment in USDC or USDT, with no automatic renewal. Tips are analysis, not a guarantee of winning. Play responsibly, 18+.",
-  "Masz otwarte zamówienie": "You have an open order"
+  "Masz otwarte zamówienie": "You have an open order",
+  "Zamawiam z obowiązkiem zapłaty": "Order with obligation to pay",
+  "Zaznacz zgodę, żeby złożyć zamówienie.": "Tick the consent box to place the order.",
+  "Treść zgody się zmieniła. Przeczytaj ją i zaznacz ponownie.": "The consent text has changed. Read it and tick the box again.",
+  "Składając zamówienie, akceptujesz": "By placing the order, you accept the",
+  "Regulamin": "terms of service (in Polish)"
  }
 }

@@ -1152,7 +1152,6 @@
   "Waluta": "Valuta",
   "Sieć": "Rete",
   "Wybierz sieć, z której naprawdę wyślesz pieniądze. Możesz zapłacić z własnego portfela albo z giełdy.": "Scegli la rete da cui invierai davvero. Puoi pagare dal tuo portafoglio o da un exchange.",
-  "Przejdź do płatności": "Vai al pagamento",
   "Płatność jest jednorazowa i nie odnawia się sama. Jeśli masz już Premium, nowy okres doliczymy do obecnego.": "Il pagamento è unico e non si rinnova da solo. Se hai già Premium, aggiungiamo il nuovo periodo a quello attuale.",
   "Tworzenie zamówienia…": "Creazione dell'ordine…",
   "Nie udało się utworzyć zamówienia. Spróbuj ponownie.": "Non è stato possibile creare l'ordine. Riprova.",
@@ -1188,6 +1187,11 @@
   "Przedłuż": "Prolunga",
   "Kup": "Acquista",
   "Płatność w USDC albo USDT, jednorazowa, bez automatycznego odnawiania. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "Pagamento unico in USDC o USDT, senza rinnovo automatico. I pronostici sono analisi, non una garanzia di vincita. Gioca responsabilmente, 18+.",
-  "Masz otwarte zamówienie": "Hai un ordine aperto"
+  "Masz otwarte zamówienie": "Hai un ordine aperto",
+  "Zamawiam z obowiązkiem zapłaty": "Ordine con obbligo di pagare",
+  "Zaznacz zgodę, żeby złożyć zamówienie.": "Seleziona la casella del consenso per effettuare l'ordine.",
+  "Treść zgody się zmieniła. Przeczytaj ją i zaznacz ponownie.": "Il testo del consenso è cambiato. Leggilo e seleziona di nuovo la casella.",
+  "Składając zamówienie, akceptujesz": "Effettuando l'ordine accetti i",
+  "Regulamin": "termini di servizio (in polacco)"
  }
 }
