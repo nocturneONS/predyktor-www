@@ -686,7 +686,7 @@
   const NEWS_ARROW = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7") + '"/></svg>';
   const olderButton = (next) => next ? "<button type=\"button\" class=\"nw-older\" id=\"news-older\">Ver mais antigas</button>" : "";
   function newsHtml(d) {
-    if (!d.hero.length) return "<div class=\"placeholder\">Não há notícias dos últimos 14 dias. Os novos artigos aparecerão aqui.</div>";
+    if (!d.hero.length) return "<div class=\"placeholder\">Sem notícias. Os novos artigos aparecerão aqui.</div>";
     return "<section class=\"nh\" aria-label=\"Notícias do dia\"><div class=\"nh-track\" tabindex=\"-1\">" + d.hero.map(newsSlide).join("") + '</div>'
       + (d.hero.length > 1 ? "<div class=\"nh-ctl\"><button type=\"button\" data-slide=\"-1\" aria-label=\"Notícia anterior\">" + NEWS_ARROW(-1) + '</button><span class="nh-dots" aria-hidden="true">' + d.hero.map((_, i) => '<i' + (i ? "" : ' class="on"') + '></i>').join("") + "</span><button type=\"button\" data-slide=\"1\" aria-label=\"Notícia seguinte\">" + NEWS_ARROW(1) + '</button></div>' : "") + '</section>'
       + (d.trending.length ? '<section aria-labelledby="nw-trending"><h2 class="nw-h" id="nw-trending">Trending</h2><div class="nw-row">' + d.trending.map(newsCard).join("") + '</div></section>' : "")
@@ -1104,6 +1104,8 @@
     const m = /^#([a-z]+)(?:-(.+))?$/i.exec(hash), to = m && Object.hasOwn(OLD_ROUTE, m[1]) && OLD_ROUTE[m[1]]; if (!to) return hash;
     return "#" + to + (m[2] ? "-" + (to === "strategy" && Object.hasOwn(OLD_STRATEGY, m[2]) ? OLD_STRATEGY[m[2]] : m[2]) : "");
   }
+  // Panel admina i Redakcja (25.12.2026): ta sama konsola, dwa zestawy zakładek; oba tylko dla admina.
+  const ADMIN_HASH = /^#(admin|editorial)(?:-([a-z-]+))?$/;
   function route() {
     window.OwlCheckout?.leave(); // odliczanie i odpytywanie zamówienia tylko na jego ekranie
     const hash = englishHash(location.hash); if (hash !== location.hash) history.replaceState(history.state, "", location.pathname + location.search + hash);
@@ -1134,10 +1136,10 @@
         if (m) openDetail(m[1]);
         else if (/^#rankings(-[a-z0-9-]+)?$/.test(location.hash)) { showView("rankings"); loadTable(location.hash.slice(10)); }
         else if (location.hash === "#community") { showView("community"); loadRanking(); }
-        else if (/^#admin(-[a-z-]+)?$/.test(location.hash)) {
+        else if (ADMIN_HASH.test(location.hash)) {
           if (state.profile?.role !== "admin") { if (state.profileLoaded) location.hash = ""; return; }
           showView("admin");
-          window.PredyktorAdminConsole?.show(location.hash.slice(7) || null);
+          const [, area, view] = ADMIN_HASH.exec(location.hash); window.PredyktorAdminConsole?.show(view || null, area);
         }
         else if (location.hash === "#tips") showView("tips");
         else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
@@ -1152,7 +1154,7 @@
   window.addEventListener("hashchange", route);
   document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && window.__OWLTIPS_POST__) { location.assign("/"); return; } if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
-  $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = "admin-" + a.dataset.adminView; if (location.hash === "#" + h) route(); else location.hash = h; });
+  $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = a.getAttribute("href").slice(1); if (location.hash === "#" + h) route(); else location.hash = h; });
 
   // ---------- menu na telefonie ----------
   const side = $("#side");
@@ -1209,13 +1211,14 @@
   // Zostaje dla zgodności wywołań: opuszczenie widoku obsługuje showView.
   function closeSettings() {}
   function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; }
-  // 25.12.2026: awatar, pseudonim i e-mail w górnym pasku to jeden przycisk; rozwija Panel admina, Ustawienia i Wyloguj.
+  // 25.12.2026: awatar, pseudonim i e-mail w górnym pasku to jeden przycisk; rozwija Panel admina, Redakcję, Ustawienia i Wyloguj.
   upToggle?.addEventListener("click", () => setMenu(upMenu.hidden));
   document.addEventListener("click", (e) => { if (upMenu && !upMenu.hidden && !e.target.closest("#userpanel")) setMenu(false); });
   $("#up-settings")?.addEventListener("click", () => openSettings());
 
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSettings(); if (upMenu && !upMenu.hidden) { const inside = upMenu.contains(document.activeElement); setMenu(false); if (inside) upToggle.focus(); } closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
   $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); location.hash = "admin"; });
+  $("#up-editorial")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); location.hash = "editorial"; });
   // Wyloguj → strona główna w widoku gościa.
   const leaveTo = (url) => window.OwlTransition ? window.OwlTransition.go(url) : location.replace(url);
   // Strona jest „zamrożona” od kliknięcia (bez przerysowania na widok gościa), potem płynne przejście.
@@ -1409,7 +1412,7 @@
   function renderUser() {
     if (window.OwlTransition?.leaving) return;
     const logged = !!state.session;
-    const navAdminEl = $("#up-admin"); if (navAdminEl) navAdminEl.hidden = !logged || state.profile?.role !== "admin";
+    ["#up-admin", "#up-editorial"].forEach((id) => { const el = $(id); if (el) el.hidden = !logged || state.profile?.role !== "admin"; });
     if (logged || state.profileLoaded) {
       const root = document.documentElement, premium = logged && isVip(); root.classList.toggle("guest", !logged);
       // Menu pokazuje sekcje Premium od pierwszej klatki następnej wizyty (skrypt w <head>). Sama klasa niczego nie odsłania.
@@ -1735,7 +1738,7 @@
     unlockScreen();
     if (!state.session) { chat.msgs = []; chat.cache = {}; chatOpen(false, false); return; }
     nicknameCheck();
-    if (/^#admin/.test(location.hash)) route();
+    if (ADMIN_HASH.test(location.hash)) route();
   }
   let reloadTimer = null;
   const reload = () => { if (window.OwlTransition?.leaving) return; clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { await refreshSession(); load(); }, 150); };
@@ -1748,7 +1751,7 @@
     const q = new URLSearchParams(location.search);
     if (!token && !q.has("code") && q.get("auth") !== "reset-password") leaveTo("/");
   });
-  window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); nicknameCheck(); if (/^#admin/.test(location.hash)) route(); });
+  window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); nicknameCheck(); if (ADMIN_HASH.test(location.hash)) route(); });
   renderUser();
   render();
   (async () => {
