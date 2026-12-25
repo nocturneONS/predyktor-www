@@ -6,7 +6,7 @@
 // Users choice (≥ 5 kciuków w górę od top 20). Czat: w planie.
 {
   const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
-  const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : String(p).replace(/_fr$/, "")) + ".webp";
+  const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : String(p).replace(/_fr$/, "")) + ".webp?v=2";
   // Poziome logo (assets/bookmakers-detail) do tabeli porównania kursów.
   const LOGO_WIDE = (p) => "/assets/bookmakers-detail/" + (p === "efortuna" ? "fortuna" : p) + "-detail.webp";
   const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna",
