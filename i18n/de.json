@@ -1129,7 +1129,6 @@
   "reszta": "andere",
   "kurs": "Quote",
   "Newsy": "News",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "Die Sprache legt auch Zeitzone und Quotenformat fest.",
   "{n} min temu": "vor {n} Min.",
   "{n} h temu": "vor {n} Std.",
   "Zwycięstwa w 60 minutach": "Siege in 60 Minuten",
@@ -1193,6 +1192,7 @@
   "Zaznacz zgodę, żeby złożyć zamówienie.": "Setze das Häkchen bei der Zustimmung, um zu bestellen.",
   "Treść zgody się zmieniła. Przeczytaj ją i zaznacz ponownie.": "Der Text der Zustimmung hat sich geändert. Lies ihn und setze das Häkchen erneut.",
   "Składając zamówienie, akceptujesz": "Mit der Bestellung akzeptierst du die",
-  "Regulamin (po angielsku)": "Nutzungsbedingungen (auf Englisch)"
+  "Regulamin (po angielsku)": "Nutzungsbedingungen (auf Englisch)",
+  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Die Sprache ändert auch Zeitzone und Quotenformat, Französisch und Polnisch zusätzlich das Land der Buchmacher."
  }
 }

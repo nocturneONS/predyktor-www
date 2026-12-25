@@ -1114,7 +1114,6 @@
   "reszta": "решта",
   "kurs": "коефіцієнт",
   "Newsy": "Новини",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "Зміна мови також установлює часовий пояс і формат коефіцієнтів.",
   "{n} min temu": "{n} хв тому",
   "{n} h temu": "{n} год тому",
   "Zwycięstwa w 60 minutach": "Перемоги за 60 хвилин",
@@ -1197,6 +1196,7 @@
   "Zaznacz zgodę, żeby złożyć zamówienie.": "Позначте згоду, щоб оформити замовлення.",
   "Treść zgody się zmieniła. Przeczytaj ją i zaznacz ponownie.": "Текст згоди змінився. Прочитайте його й позначте ще раз.",
   "Składając zamówienie, akceptujesz": "Оформлюючи замовлення, ви приймаєте",
-  "Regulamin (po angielsku)": "умови користування (англійською)"
+  "Regulamin (po angielsku)": "умови користування (англійською)",
+  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Зміна мови також змінює часовий пояс і формат коефіцієнтів, а французька й польська ще й країну букмекерів."
  }
 }

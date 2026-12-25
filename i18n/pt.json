@@ -1128,7 +1128,6 @@
   "reszta": "restantes",
   "kurs": "odd",
   "Newsy": "Notícias",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "O idioma define também o fuso horário e o formato das odds.",
   "{n} min temu": "há {n} min",
   "{n} h temu": "há {n} h",
   "Zwycięstwa w 60 minutach": "Vitórias em 60 minutos",
@@ -1192,6 +1191,7 @@
   "Zaznacz zgodę, żeby złożyć zamówienie.": "Marque a caixa de consentimento para fazer a encomenda.",
   "Treść zgody się zmieniła. Przeczytaj ją i zaznacz ponownie.": "O texto do consentimento mudou. Leia-o e marque a caixa novamente.",
   "Składając zamówienie, akceptujesz": "Ao fazer a encomenda, aceita os",
-  "Regulamin (po angielsku)": "termos de serviço (em inglês)"
+  "Regulamin (po angielsku)": "termos de serviço (em inglês)",
+  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Mudar o idioma também define o fuso horário e o formato das odds. O francês e o polaco definem também o país das casas de apostas."
  }
 }
