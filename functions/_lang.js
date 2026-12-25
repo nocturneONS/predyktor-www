@@ -1,6 +1,6 @@
 // Wybór języka strony (24.12.2026): ciasteczko „owltips-lang” (wybór użytkownika), inaczej język przeglądarki.
 // Przeglądarka w języku, którego jeszcze nie ma, dostaje angielski; bez żadnej informacji zostaje polski.
-export const LANGS = ["de", "en", "es", "fr", "it", "pl", "pt", "uk"];
+export const LANGS = ["de", "en", "es", "it", "pl", "pt", "uk"];
 export function pickLang(request) {
   const cookie = /(?:^|;\s*)owltips-lang=([a-z]{2})(?:;|$)/.exec(request.headers.get("cookie") || "")?.[1];
   if (LANGS.includes(cookie)) return cookie;

@@ -2,7 +2,7 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),read=(f)=>fs.readFileSync(path.join(root,f),"utf8");
 const mod=(f)=>import(require("node:url").pathToFileURL(path.join(root,f)).href);
-const LANGS=["de","en","es","fr","it","pt","uk"],dict=(l)=>JSON.parse(read("i18n/"+l+".json"));
+const LANGS=["de","en","es","it","pt","uk"],dict=(l)=>JSON.parse(read("i18n/"+l+".json"));
 test("języki: każdy tekst ma tłumaczenie, a zbudowane pliki odpowiadają bieżącym źródłom",async()=>{
  const {build,LOCALE,newsText}=await mod("tools/build-i18n.mjs");assert.deepEqual(Object.keys(LOCALE),LANGS);
  assert.equal(read("functions/_text.js"),newsText(),"uruchom node tools/build-i18n.mjs");
@@ -29,5 +29,5 @@ test("wybór języka: ciasteczko, potem przeglądarka, inny język = angielski",
  assert.equal(p("","pl-PL,pl;q=0.9,en;q=0.8"),"pl");assert.equal(p("","en-US,en;q=0.9"),"en");assert.equal(p("","de-DE,de;q=0.9"),"de");assert.equal(p("","pt-BR,pt;q=0.9,en;q=0.8"),"pt");assert.equal(p("","uk-UA,uk;q=0.9,en;q=0.8"),"uk");assert.equal(p("","sv,pl;q=0.5,en;q=0.3"),"pl");assert.equal(p("","sv-SE"),"en");
  assert.equal(p("a=1; owltips-lang=en","pl"),"en");assert.equal(p("owltips-lang=pl","en"),"pl");assert.equal(p("owltips-lang=xx","pl"),"pl");assert.equal(p("",""),"pl");
  assert.equal(pagePath("en","/login/"),"/en/login/");assert.equal(pagePath("pl","/"),"/");
- const listed=[...read("src/platform-v3.js").matchAll(/\["([a-z]{2})", "[A-Z]{2}", "[a-z]{2}", "[^"]+", true\]/g)].map((m)=>m[1]);assert.deepEqual(listed,["de","en","es","fr","it","pl","pt","uk"],"menu języków = języki serwera");
+ const listed=[...read("src/platform-v3.js").matchAll(/\["([a-z]{2})", "[A-Z]{2}", "[a-z]{2}", "[^"]+", true\]/g)].map((m)=>m[1]);assert.deepEqual(listed,["de","en","es","it","pl","pt","uk"],"menu języków = języki serwera");
 });

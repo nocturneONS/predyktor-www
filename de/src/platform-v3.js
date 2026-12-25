@@ -6,11 +6,10 @@
 // Users choice (≥ 5 kciuków w górę od top 20). Czat: w planie.
 {
   const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
-  const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : String(p).replace(/_fr$/, "")) + ".webp?v=2";
+  const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : p) + ".webp?v=2";
   // Poziome logo (assets/bookmakers-detail) do tabeli porównania kursów.
   const LOGO_WIDE = (p) => "/assets/bookmakers-detail/" + (p === "efortuna" ? "fortuna" : p) + "-detail.webp";
-  const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna",
-    winamax_fr: "Winamax", betclic_fr: "Betclic", unibet_fr: "Unibet", bet365_fr: "bet365", bwin_fr: "bwin" };
+  const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna" };
   const DISC = [
     { id: "all", name: "Alle" }, { id: "tennis", name: "Tennis" }, { id: "football", name: "Fußball" },
     { id: "basketball", name: "Basketball" }, { id: "hockey", name: "Eishockey" }, { id: "cs2", name: "CS2" },
@@ -34,29 +33,25 @@
   // Język ustawia strefę i format kursów (decyzja 24.12.2026). Po angielsku mówi wiele krajów, więc strefa jest z urządzenia, a format z regionu przeglądarki.
   // Ceny Premium są dla wszystkich takie same, w dolarach (decyzja 24.12.2026, 23:15).
   const regionFor = (code) => {
-    if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", fr: "Europe/Paris", it: "Europe/Rome", pt: "Europe/Lisbon", uk: "Europe/Kyiv" }[code] || "auto", odds: "dec" };
+    if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", it: "Europe/Rome", pt: "Europe/Lisbon", uk: "Europe/Kyiv" }[code] || "auto", odds: "dec" };
     const tag = (navigator.languages || [navigator.language || ""]).find((l) => /^en-/i.test(l)) || "", cc = tag.slice(3, 5).toUpperCase();
     return { zone: "auto", odds: cc === "US" ? "american" : cc === "GB" ? "frac" : "dec" };
   };
-  // Francuski i polski ustawiają też kraj bukmacherów (25.12.2026). Inne języki go nie zmieniają: nie mamy dla nich firm.
-  const countryFor = (code) => code === "fr" || code === "pl" ? code : deviceZone() === "Europe/Paris" ? "fr" : "pl";
   function setLang(code, save = true) {
     document.cookie = "owltips-lang=" + code + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
     const go = () => { if (code !== PAGE_LANG) location.reload(); };
     if (!save || code === PAGE_LANG) return go();
     const reg = regionFor(code); preferences.oddsFormat = reg.odds; preferences.timeZone = reg.zone;
-    const land = code === "fr" || code === "pl" ? { country: code } : {}; if (land.country) { preferences.country = code; preferences.countryChosen = true; }
-    Promise.race([savePreferences({ locale: code, odds_format: reg.odds, timezone: reg.zone, ...land }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
+    Promise.race([savePreferences({ locale: code, odds_format: reg.odds, timezone: reg.zone }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
   }
   const preferences = (() => {
-    const defaults = { language: PAGE_LANG, oddsFormat: regionFor(PAGE_LANG).odds, timeZone: regionFor(PAGE_LANG).zone, country: countryFor(PAGE_LANG), countryChosen: false };
+    const defaults = { language: PAGE_LANG, oddsFormat: regionFor(PAGE_LANG).odds, timeZone: regionFor(PAGE_LANG).zone };
     try {
       const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
       return {
         language: PAGE_LANG,
         oddsFormat: ["dec", "frac", "american"].includes(saved.oddsFormat) ? saved.oddsFormat : defaults.oddsFormat,
         timeZone: validZone(saved.timeZone) ? saved.timeZone : defaults.timeZone,
-        country: saved.countryChosen === true && ["pl", "fr"].includes(saved.country) ? saved.country : defaults.country, countryChosen: saved.countryChosen === true,
       };
     } catch { return defaults; }
   })();
@@ -128,7 +123,7 @@
 
   // Dół menu (24.12.2026): przycisk z kreskami rozwija do góry flagę i motyw; flaga rozwija obok okrągłe flagi języków.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
-  const LANGS = [["de", "DE", "de", "Deutsch", true], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español", true], ["fr", "FR", "fr", "Français", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
+  const LANGS = [["de", "DE", "de", "Deutsch", true], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
     ["pt", "PT", "pt", "Português", true], ["uk", "UA", "ua", "Українська", true]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
@@ -216,8 +211,7 @@
     if (state.loading) return; state.loading = true;
     status(""); render();
     try {
-      const country = preferences.country, d = await request(langQuery("/tips?limit=100&country=" + country));
-      if (country !== preferences.country) { state.loading = false; return load(); }
+      const d = await request(langQuery("/tips?limit=100"));
       state.tips = (d.tips || []).map(normalize);
       status(state.tips.length ? "" : "");
     } catch (e) { state.tips = []; status(e.message, true); }
@@ -611,7 +605,7 @@
     // Kafelki (21.12.2026, 22:51): H2H i statystyki (65%) | Porównanie kursów (35%); po prawej Predykcja modelu, pod nią Analiza.
     const cmpTile = "<article class=\"panel cmp-panel\" aria-label=\"Quotenvergleich\">"
       + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-logo"><col class="c-odds"><col class="c-chg"></colgroup><tbody>'
-        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td>' + (/_fr$/.test(b.provider) ? '<span class="cmp-book"><img class="logo" width="24" height="24" src="' + LOGO(b.provider) + '" alt="">' + esc(BOOK[b.provider] || b.provider) + '</span>' : '<img class="logo-wide" width="72" height="31" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '">') + '</td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Quote unverändert" : (dir === "up" ? "Quote gestiegen" : "Quote gefallen")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
+        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td>' + '<img class="logo-wide" width="72" height="31" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '">' + '</td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Quote unverändert" : (dir === "up" ? "Quote gestiegen" : "Quote gefallen")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
         + '</tbody></table>' : "<div class=\"placeholder\">Keine Quoten zum Vergleichen.</div>") + (t.mo?.frozen ? "<p class=\"cmp-note\">Quoten zum Zeitpunkt der Veröffentlichung des Tipps.</p>" : "") + '</article>';
     const v = $("#detail-view");
     // 22.12.2026 (08:44): bez przycisku Wstecz.
@@ -736,11 +730,9 @@
     if (dp.data && Date.now() - dp.at < 120000) { drawDropping(); return; }
     if (dp.loading) return; dp.loading = true;
     if (!dp.data) host.innerHTML = loadingBox(SKEL.cards(4), "Quotenrückgänge werden geladen…");
-    const country = preferences.country;
-    try { dp.data = await request("/dropping-odds?country=" + country); dp.at = Date.now(); dp.error = null; }
+    try { dp.data = await request("/dropping-odds"); dp.at = Date.now(); dp.error = null; }
     catch (e) { dp.error = e.message || "Fehler"; }
     finally { dp.loading = false; }
-    if (country !== preferences.country) { dp.data = null; return loadDropping(); }
     drawDropping();
   }
   // Kafelek obraca się po kliknięciu: na rewersie kursy wszystkich bukmacherów na ten sam zakład, najwyższy pierwszy (24.12.2026).
@@ -761,7 +753,7 @@
   function drawDropping() {
     const host = $("#do-list"); if (!host) return;
     if (dp.error && !dp.data) { host.innerHTML = "<div class=\"placeholder\">Quotenrückgänge konnten nicht geladen werden. Versuche es gleich noch einmal.</div>"; return; }
-    const guest = viewer() === "guest", locked = lockedTiles(dp.data?.locked); $("#dropping-view .vb-filters").classList.toggle("guest", guest);
+    const guest = viewer() === "guest", locked = lockedTiles(dp.data?.locked); $("#dropping-view .vb-filters").hidden = guest;
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d, books: Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [] })));
     const bookSel = $("#do-book"), cur = bookSel.value, books = [...new Set(lists.flatMap((x) => x.books.map((b) => String(b.provider).toLowerCase())))].sort();
     bookSel.innerHTML = "<option value=\"\">Alle</option>" + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
@@ -784,18 +776,6 @@
         + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + "%</span><span class=\"vb-fair\">vorher " + odd(b.opening_odds) + "</span></div></div></article>" + dropBack(e, d, on) + "</div></div>"; }).join("") + locked;
   }
   ["do-sport", "do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
-  // Kraj bukmacherów (25.12.2026): francuski i polski ustawiają go same, a pole „Kraj” pozwala wybrać inaczej.
-  const showCountry = () => document.querySelectorAll("select[data-country]").forEach((el) => { el.value = preferences.country; });
-  function setCountry(code, save = true) {
-    if (!["pl", "fr"].includes(code)) return;
-    const same = code === preferences.country; preferences.country = code; preferences.countryChosen = true; showCountry();
-    if (save) savePreferences({ country: code }); if (same) return;
-    dp.data = vb.data = null; dp.error = vb.error = null; dp.open.clear(); vb.open.clear();
-    if (state.session) load();
-    if (location.hash === "#dropping") loadDropping(); else if (location.hash === "#value" || location.hash === "#market-edge") loadValue();
-  }
-  document.querySelectorAll("select[data-country]").forEach((el) => el.addEventListener("change", () => setCountry(el.value)));
-  showCountry();
   // ---------- Market Edge (model kontra bukmacherzy) i Value Bets (spóźniony bukmacher): jedna odpowiedź serwera, dwie zakładki (24.12.2026) ----------
   const vb = { data: null, at: 0, loading: false, error: null, who: null, open: new Set() };
   const valueHosts = () => ["#vb-list", "#lb-list"].map((id) => $(id)).filter(Boolean);
@@ -806,11 +786,9 @@
     if (!force && vb.data && Date.now() - vb.at < 120000) { drawValue(); return; }
     if (vb.loading) return; vb.loading = true;
     if (!vb.data) wait();
-    const country = preferences.country;
-    try { vb.data = await request("/value?country=" + country); vb.at = Date.now(); vb.error = null; }
+    try { vb.data = await request("/value"); vb.at = Date.now(); vb.error = null; }
     catch (e) { vb.error = e.message || "Fehler"; }
     finally { vb.loading = false; }
-    if (country !== preferences.country) { vb.data = null; return loadValue(true); }
     drawValue();
   }
   // 23.12.2026: rozbieżności model–bukmacherzy. Różnica dotyczy typu modelu: + model wyżej, − bukmacherzy wyżej.
@@ -857,7 +835,7 @@
   }
   function drawLate(host) {
     const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now()), guest = viewer() === "guest", locked = lockedTiles(late.locked);
-    $("#value-view .vb-filters").classList.toggle("guest", guest);
+    $("#value-view .vb-filters").hidden = guest;
     const sport = guest ? "" : $("#lb-sport").value, kind = guest ? "" : $("#lb-kind").value;
     const fill = (id, first, list) => { const el = $(id), cur = el.value; el.innerHTML = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(n) + "</option>").join(""); return el.value; };
     const market = fill("#lb-market", "Alle", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, srv(n)]));
@@ -877,7 +855,7 @@
   }
   function drawValue() {
     if (vb.error && !vb.data) { valueHosts().forEach((h) => { h.innerHTML = "<div class=\"placeholder\">Daten konnten nicht geladen werden. Versuche es gleich noch einmal.</div>"; }); return; }
-    $("#edge-view .vb-filters").classList.toggle("guest", viewer() === "guest");
+    $("#edge-view .vb-filters").hidden = viewer() === "guest";
     drawDifferences($("#vb-list")); drawLate($("#lb-list"));
   }
   ["#lb-list", "#vb-list"].forEach((list) => {
@@ -1025,12 +1003,12 @@
 
   // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
   window.OwlPlatform = {
-    tips: () => state.tips, signedIn: () => !!state.session, me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p, country: () => preferences.country,
+    tips: () => state.tips, signedIn: () => !!state.session, me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
     dropLabel: (d) => dropLabel({ sport: d.sport, home_player: d.home, away_player: d.away }, { market: { canonical_market_id: d.market, canonical_line: d.line }, selection: d.selection }),
     saveShowVotes: (on) => savePreferences({ show_votes: on }),
     reload: async () => {
       dp.at = 0; vb.at = 0; if (!state.session) return;
-      try { state.tips = ((await request(langQuery("/tips?limit=100&country=" + preferences.country))).tips || []).map(normalize); } catch { return; }
+      try { state.tips = ((await request(langQuery("/tips?limit=100"))).tips || []).map(normalize); } catch { return; }
       if (location.hash === "#tips") render();
       window.dispatchEvent(new Event("owltips:tips"));
     },
@@ -1348,7 +1326,6 @@
     if (!st) return;
     // Język wybrany na innym urządzeniu; „pl-PL” to wartość domyślna konta, a nie wybór.
     if (!langCookie() && LANGS.some((l) => l[0] === st.locale && l[4])) { if (st.locale !== PAGE_LANG) return setLang(st.locale, false); }
-    if (st.country) { setCountry(st.country, false); try { localStorage.setItem(PREF_KEY, JSON.stringify(preferences)); } catch {} }
     // Pierwsze logowanie po zmianie: konto nie ma jeszcze zapisanego motywu — przenosimy lokalne preferencje na konto.
     if (st.theme == null) {
       const theme = root.dataset.theme === "dark" ? "dark" : "light";

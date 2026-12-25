@@ -60,8 +60,6 @@
       else fresh.forEach((t) => push({ kind: "tips", head: t.raw?.author ? t.raw.author + " añade un nuevo pronóstico" : "Nuevo pronóstico", title: t.title, text: match(t) + (t.best ? ", cuota " + p.odd(t.best.odds) : ""), hash: "#tip-" + t.id }));
     }
     seen.tips = tips.map((t) => t.id);
-    // Po zmianie kraju kursy są od innych bukmacherów, więc nie porównujemy ich z poprzednimi.
-    if (seen.country !== p.country?.()) { seen.base = {}; seen.country = p.country?.(); }
     // Kurs typu, któremu dano kciuk w górę: zmiana o min. 5% od kursu z chwili głosu albo od ostatniego powiadomienia.
     for (const t of tips) {
       const now = Number(t.best?.odds); if (t.my !== "up") { delete seen.base[t.id]; continue; } if (!(now > 1)) continue;
@@ -91,9 +89,8 @@
     const v = known[known.length - 1], others = new Set(known.map((x) => x.nick)).size - 1;
     push({ kind: "votes", head: "Nuevo pulgar arriba", title: v.nick + (others ? " y otros " + others : "") + ": pulgar arriba al pronóstico „" + v.t.title + "”", text: match(v.t), hash: "#tip-" + v.t.id });
   }
-  // Powiadomienia o spadkach liczymy dla polskich bukmacherów.
   function onDrops(items) {
-    const p = P(); if (!p || p.country?.() !== "pl") return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
+    const p = P(); if (!p) return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
     live.slice(0, 2).forEach((d) => push({ kind: "drops", head: "Bajada de cuota del " + String(d.pct).replace(".", ",") + "%", title: p.dropLabel(d) + ": " + p.odd(d.from) + " → " + p.odd(d.to),
       text: d.home + " – " + d.away + ", " + p.book(d.provider) + (d.since === "previous" ? ", desde la cuota anterior" : ", desde la apertura"), hash: "#dropping" }));
     if (live.length > 2) push({ kind: "drops", head: "Dropping odds", title: live.length === 3 ? "Otra bajada de cuota" : "Otras " + (live.length - 2) + " bajadas de cuotas", text: "Ver la lista completa", hash: "#dropping" });

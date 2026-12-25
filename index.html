@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-11"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-20"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <div class="topbar">
@@ -74,7 +74,6 @@
   <section id="edge-view" hidden aria-label="Market Edge">
    <h1 class="sr-only">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filtry">
-    <label class="vb-country">Kraj<select data-country class="select"><option value="pl">Polska</option><option value="fr">Francja</option></select></label>
     <label>Dyscyplina<select id="vb-sport" class="select"><option value="">Wszystkie</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option></select></label>
     <label>Kierunek<select id="vb-sign" class="select"><option value="">+pp i −pp</option><option value="plus">+pp: Owl wyżej</option><option value="minus">−pp: bukmacher wyżej</option></select></label>
     <label>Min. różnica<select id="vb-diff" class="select"><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
@@ -90,7 +89,6 @@
   <section id="value-view" hidden aria-label="Value Bets">
    <h1 class="sr-only">Value Bets</h1>
    <div class="vb-filters" role="group" aria-label="Filtry">
-    <label class="vb-country">Kraj<select data-country class="select"><option value="pl">Polska</option><option value="fr">Francja</option></select></label>
     <label>Dyscyplina<select id="lb-sport" class="select"><option value="">Wszystkie</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select></label>
     <label>Rynek<select id="lb-market" class="select"><option value="">Wszystkie</option></select></label>
     <label>Bukmacher<select id="lb-book" class="select"><option value="">Wszyscy</option></select></label>
@@ -100,7 +98,6 @@
    <div id="lb-list" class="grid vb-grid" aria-live="polite"></div>
    <details class="vb-how"><summary>Jak to liczymy</summary>
     <p>Szukamy bukmachera, który nie nadążył za resztą. Sprawdzamy wszystkie kursy, jakie zbieramy: tenis, piłkę nożną, NBA (także statystyki zawodników), NHL i CS2.</p>
-    <p>Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.</p>
     <p><b>Spóźniony kurs:</b> co najmniej 3 innych bukmacherów obniżyło kurs na ten sam zakład o minimum 2%, a ten został przy starym albo obniżył go o mniej niż połowę tego co reszta. Procent na kafelku mówi, o ile jego kurs jest wyższy od mediany pozostałych. Pokazujemy różnice od 3%.</p>
     <p><b>Spóźniona linia:</b> co najmniej 3 innych przesunęło linię, np. z 235,5 na 237,5 punktu, a ten nadal przyjmuje zakłady po starej i płaci co najmniej tyle samo.</p>
     <p>Wyższy kurs niż u reszty nie jest gwarancją zysku, bo każdy kurs zawiera marżę. Kursy odświeżamy co około 2 godziny, a spóźniony kurs może zniknąć w kilka minut. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.</p>
@@ -109,7 +106,6 @@
   <section id="dropping-view" hidden aria-label="Dropping odds">
    <h1 class="sr-only">Dropping odds</h1>
    <div class="vb-filters" role="group" aria-label="Filtry">
-    <label class="vb-country">Kraj<select data-country class="select"><option value="pl">Polska</option><option value="fr">Francja</option></select></label>
     <label>Dyscyplina<select id="do-sport" class="select"><option value="">Wszystkie</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select></label>
     <label>Rynek<select id="do-market" class="select"><option value="">Wszystkie</option></select></label>
     <label>Min. spadek<select id="do-min" class="select"><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option><option value="20">20%</option></select></label>
@@ -231,8 +227,7 @@
      <p class="ref-by" id="ref-by" hidden></p>
     </article>
     <article class="panel st-acc" id="settings-config" aria-labelledby="st-conf"><h2 id="st-conf">Język i format</h2>
-   <label class="settings-pref-row"><span><b>Język</b><small>Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.</small></span><select id="up-lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="pl" selected>Polski</option><option value="pt">Português</option><option value="uk">Українська</option></select></label>
-   <label class="settings-pref-row"><span><b>Kraj bukmacherów</b><small>Kursy w Market Edge, Value Bets i Dropping odds.</small></span><select id="up-country" data-country><option value="pl">Polska</option><option value="fr">Francja</option></select></label>
+   <label class="settings-pref-row"><span><b>Język</b><small>Zmiana języka ustawia też strefę czasową i format kursów.</small></span><select id="up-lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="it">Italiano</option><option value="pl" selected>Polski</option><option value="pt">Português</option><option value="uk">Українська</option></select></label>
    <label class="settings-pref-row"><span><b>Format kursów</b><small id="up-odds-now">Sposób wyświetlania kursów bukmacherskich.</small></span><select id="up-odds"><option value="dec">Dziesiętny (1.91)</option><option value="frac">Ułamkowy (10/11)</option><option value="american">Amerykański (−110)</option></select></label>
    <label class="settings-pref-row"><span><b>Strefa czasowa</b><small id="up-tz-now">Godziny rozpoczęcia meczów i daty.</small></span><select id="up-tz"><option value="Europe/Warsaw">Warszawa</option></select></label>
     </article>
@@ -319,8 +314,8 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
  <script src="/src/owl-eyes.js?v=20261223-02"></script>
   <script src="/src/checkout.js?v=20261225-5"></script>
-  <script src="/src/platform-v3.js?v=20261225-8"></script>
+  <script src="/src/platform-v3.js?v=20261225-20"></script>
  <script src="/src/select.js?v=20261224-01"></script>
- <script src="/src/notify.js?v=20261225-2"></script>
+ <script src="/src/notify.js?v=20261225-20"></script>
  <script src="/src/admin-console.js?v=20261225-3"></script>
 </body></html>

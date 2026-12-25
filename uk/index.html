@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-11"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-20"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Перейти до вмісту</a>
 <div class="topbar">
@@ -74,7 +74,6 @@
   <section id="edge-view" hidden aria-label="Market Edge">
    <h1 class="sr-only">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Фільтри">
-    <label class="vb-country">Країна<select data-country class="select"><option value="pl">Польща</option><option value="fr">Франція</option></select></label>
     <label>Вид спорту<select id="vb-sport" class="select"><option value="">Усі</option><option value="football">Футбол</option><option value="tennis">Теніс</option></select></label>
     <label>Напрямок<select id="vb-sign" class="select"><option value="">+pp і −pp</option><option value="plus">+pp: Owl вище</option><option value="minus">−pp: букмекер вище</option></select></label>
     <label>Мін. різниця<select id="vb-diff" class="select"><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
@@ -90,7 +89,6 @@
   <section id="value-view" hidden aria-label="Value Bets">
    <h1 class="sr-only">Value Bets</h1>
    <div class="vb-filters" role="group" aria-label="Фільтри">
-    <label class="vb-country">Країна<select data-country class="select"><option value="pl">Польща</option><option value="fr">Франція</option></select></label>
     <label>Вид спорту<select id="lb-sport" class="select"><option value="">Усі</option><option value="football">Футбол</option><option value="tennis">Теніс</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select></label>
     <label>Ринок<select id="lb-market" class="select"><option value="">Усі</option></select></label>
     <label>Букмекер<select id="lb-book" class="select"><option value="">Усі</option></select></label>
@@ -100,7 +98,6 @@
    <div id="lb-list" class="grid vb-grid" aria-live="polite"></div>
    <details class="vb-how"><summary>Як ми це рахуємо</summary>
     <p>Шукаємо букмекера, який не встиг за рештою. Перевіряємо всі коефіцієнти, які збираємо: теніс, футбол, NBA (також статистику гравців), NHL і CS2.</p>
-    <p>Для Франції ми ще не маємо CS2 і статистики гравців.</p>
     <p><b>Запізнілий коефіцієнт:</b> щонайменше 3 інші букмекери знизили коефіцієнт на ту саму ставку мінімум на 2%, а цей лишив старий або знизив його менш ніж наполовину від решти. Відсоток на картці показує, наскільки його коефіцієнт вищий за медіану інших. Показуємо різниці від 3%.</p>
     <p><b>Запізніла лінія:</b> щонайменше 3 інші пересунули лінію, напр. з 235,5 на 237,5 очка, а цей досі приймає ставки за старою і платить принаймні стільки ж.</p>
     <p>Вищий коефіцієнт, ніж у решти, не гарантує прибутку, бо кожен коефіцієнт містить маржу. Коефіцієнти оновлюємо приблизно кожні 2 години, а запізнілий коефіцієнт може зникнути за кілька хвилин. Перевірте його перед ставкою. Грайте відповідально, 18+.</p>
@@ -109,7 +106,6 @@
   <section id="dropping-view" hidden aria-label="Dropping odds">
    <h1 class="sr-only">Dropping odds</h1>
    <div class="vb-filters" role="group" aria-label="Фільтри">
-    <label class="vb-country">Країна<select data-country class="select"><option value="pl">Польща</option><option value="fr">Франція</option></select></label>
     <label>Вид спорту<select id="do-sport" class="select"><option value="">Усі</option><option value="football">Футбол</option><option value="tennis">Теніс</option><option value="nba">NBA</option><option value="nhl">NHL</option></select></label>
     <label>Ринок<select id="do-market" class="select"><option value="">Усі</option></select></label>
     <label>Мін. падіння<select id="do-min" class="select"><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option><option value="20">20%</option></select></label>
@@ -231,8 +227,7 @@
      <p class="ref-by" id="ref-by" hidden></p>
     </article>
     <article class="panel st-acc" id="settings-config" aria-labelledby="st-conf"><h2 id="st-conf">Мова й формат</h2>
-   <label class="settings-pref-row"><span><b>Мова</b><small>Зміна мови також змінює часовий пояс і формат коефіцієнтів, а французька й польська ще й країну букмекерів.</small></span><select id="up-lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="pl" selected>Polski</option><option value="pt">Português</option><option value="uk">Українська</option></select></label>
-   <label class="settings-pref-row"><span><b>Країна букмекерів</b><small>Коефіцієнти в Market Edge, Value Bets і Dropping odds.</small></span><select id="up-country" data-country><option value="pl">Польща</option><option value="fr">Франція</option></select></label>
+   <label class="settings-pref-row"><span><b>Мова</b><small>Зміна мови також установлює часовий пояс і формат коефіцієнтів.</small></span><select id="up-lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="it">Italiano</option><option value="pl" selected>Polski</option><option value="pt">Português</option><option value="uk">Українська</option></select></label>
    <label class="settings-pref-row"><span><b>Формат коефіцієнтів</b><small id="up-odds-now">Спосіб показу букмекерських коефіцієнтів.</small></span><select id="up-odds"><option value="dec">Десятковий (1.91)</option><option value="frac">Дробовий (10/11)</option><option value="american">Американський (−110)</option></select></label>
    <label class="settings-pref-row"><span><b>Часовий пояс</b><small id="up-tz-now">Час початку матчів і дати.</small></span><select id="up-tz"><option value="Europe/Warsaw">Варшава</option></select></label>
     </article>
@@ -320,8 +315,8 @@
  <script src="/src/owl-eyes.js?v=20261223-02"></script>
   <script src="/uk/src/checkout.js?v=e9782bef"></script>
   <script src="/uk/src/server-text.js?v=25af7a6b"></script>
- <script src="/uk/src/platform-v3.js?v=d8630659"></script>
+ <script src="/uk/src/platform-v3.js?v=02202631"></script>
  <script src="/uk/src/select.js?v=b5c7174a"></script>
- <script src="/uk/src/notify.js?v=417ae40f"></script>
+ <script src="/uk/src/notify.js?v=777546c6"></script>
  <script src="/src/admin-console.js?v=20261225-3"></script>
 </body></html>

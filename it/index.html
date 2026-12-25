@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-11"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-20"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Vai al contenuto</a>
 <div class="topbar">
@@ -74,7 +74,6 @@
   <section id="edge-view" hidden aria-label="Market Edge">
    <h1 class="sr-only">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filtri">
-    <label class="vb-country">Paese<select data-country class="select"><option value="pl">Polonia</option><option value="fr">Francia</option></select></label>
     <label>Sport<select id="vb-sport" class="select"><option value="">Tutti</option><option value="football">Calcio</option><option value="tennis">Tennis</option></select></label>
     <label>Direzione<select id="vb-sign" class="select"><option value="">+pp e −pp</option><option value="plus">+pp: Owl più alto</option><option value="minus">−pp: bookmaker più alto</option></select></label>
     <label>Differenza min.<select id="vb-diff" class="select"><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
@@ -90,7 +89,6 @@
   <section id="value-view" hidden aria-label="Value Bets">
    <h1 class="sr-only">Value Bets</h1>
    <div class="vb-filters" role="group" aria-label="Filtri">
-    <label class="vb-country">Paese<select data-country class="select"><option value="pl">Polonia</option><option value="fr">Francia</option></select></label>
     <label>Sport<select id="lb-sport" class="select"><option value="">Tutti</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select></label>
     <label>Mercato<select id="lb-market" class="select"><option value="">Tutti</option></select></label>
     <label>Bookmaker<select id="lb-book" class="select"><option value="">Tutti</option></select></label>
@@ -100,7 +98,6 @@
    <div id="lb-list" class="grid vb-grid" aria-live="polite"></div>
    <details class="vb-how"><summary>Come calcoliamo</summary>
     <p>Cerchiamo un bookmaker che non ha tenuto il passo degli altri. Controlliamo tutte le quote che raccogliamo: tennis, calcio, NBA (anche le statistiche dei giocatori), NHL e CS2.</p>
-    <p>Per la Francia non abbiamo ancora CS2 né le statistiche dei giocatori.</p>
     <p><b>Quota in ritardo:</b> almeno 3 altri bookmaker hanno abbassato la quota della stessa scommessa del 2% o più, mentre questo ha mantenuto la vecchia o l'ha abbassata di meno della metà rispetto agli altri. La percentuale sulla scheda dice di quanto la sua quota supera la mediana degli altri. Mostriamo le differenze dal 3% in su.</p>
     <p><b>Linea in ritardo:</b> almeno 3 altri hanno spostato la linea, ad esempio da 235,5 a 237,5 punti, mentre questo accetta ancora scommesse sulla vecchia e paga almeno altrettanto.</p>
     <p>Una quota più alta delle altre non garantisce un guadagno, perché ogni quota contiene un margine. Aggiorniamo le quote circa ogni 2 ore, e una quota in ritardo può sparire in pochi minuti. Controllala prima di scommettere. Gioca responsabilmente, 18+.</p>
@@ -109,7 +106,6 @@
   <section id="dropping-view" hidden aria-label="Dropping odds">
    <h1 class="sr-only">Dropping odds</h1>
    <div class="vb-filters" role="group" aria-label="Filtri">
-    <label class="vb-country">Paese<select data-country class="select"><option value="pl">Polonia</option><option value="fr">Francia</option></select></label>
     <label>Sport<select id="do-sport" class="select"><option value="">Tutti</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select></label>
     <label>Mercato<select id="do-market" class="select"><option value="">Tutti</option></select></label>
     <label>Calo min.<select id="do-min" class="select"><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option><option value="20">20%</option></select></label>
@@ -231,8 +227,7 @@
      <p class="ref-by" id="ref-by" hidden></p>
     </article>
     <article class="panel st-acc" id="settings-config" aria-labelledby="st-conf"><h2 id="st-conf">Lingua e formato</h2>
-   <label class="settings-pref-row"><span><b>Lingua</b><small>Cambiando lingua cambiano anche il fuso orario e il formato delle quote. Francese e polacco impostano anche il paese dei bookmaker.</small></span><select id="up-lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="pl" selected>Polski</option><option value="pt">Português</option><option value="uk">Українська</option></select></label>
-   <label class="settings-pref-row"><span><b>Paese dei bookmaker</b><small>Quote in Market Edge, Value Bets e Dropping odds.</small></span><select id="up-country" data-country><option value="pl">Polonia</option><option value="fr">Francia</option></select></label>
+   <label class="settings-pref-row"><span><b>Lingua</b><small>La lingua imposta anche il fuso orario e il formato delle quote.</small></span><select id="up-lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="it">Italiano</option><option value="pl" selected>Polski</option><option value="pt">Português</option><option value="uk">Українська</option></select></label>
    <label class="settings-pref-row"><span><b>Formato delle quote</b><small id="up-odds-now">Come vengono mostrate le quote dei bookmaker.</small></span><select id="up-odds"><option value="dec">Decimale (1.91)</option><option value="frac">Frazionario (10/11)</option><option value="american">Americano (−110)</option></select></label>
    <label class="settings-pref-row"><span><b>Fuso orario</b><small id="up-tz-now">Orari di inizio delle partite e date.</small></span><select id="up-tz"><option value="Europe/Warsaw">Varsavia</option></select></label>
     </article>
@@ -320,8 +315,8 @@
  <script src="/src/owl-eyes.js?v=20261223-02"></script>
   <script src="/it/src/checkout.js?v=b3c1d8d6"></script>
   <script src="/it/src/server-text.js?v=cd835e53"></script>
- <script src="/it/src/platform-v3.js?v=010c606f"></script>
+ <script src="/it/src/platform-v3.js?v=a9e0ed3b"></script>
  <script src="/it/src/select.js?v=b97843ae"></script>
- <script src="/it/src/notify.js?v=554cce73"></script>
+ <script src="/it/src/notify.js?v=111b4f50"></script>
  <script src="/src/admin-console.js?v=20261225-3"></script>
 </body></html>

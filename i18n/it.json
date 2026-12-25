@@ -23,7 +23,6 @@
   "Eredivisie",
   "Español",
   "Fortuna",
-  "Français",
   "Free",
   "Google",
   "Grand Slam",
@@ -71,8 +70,6 @@
   "Wikipedia",
   "use strict",
   "x wide",
-  "Winamax",
-  "Unibet",
   "Polygon",
   "Arbitrum One",
   "Base",
@@ -1132,12 +1129,6 @@
   "{n} h temu": "{n} h fa",
   "Zwycięstwa w 60 minutach": "Vittorie in 60 minuti",
   "Zwycięstwa po dogrywce lub karnych (2 punkty)": "Vittorie ai supplementari o ai rigori (2 punti)",
-  "Kraj": "Paese",
-  "Polska": "Polonia",
-  "Francja": "Francia",
-  "Kraj bukmacherów": "Paese dei bookmaker",
-  "Kursy w Market Edge, Value Bets i Dropping odds.": "Quote in Market Edge, Value Bets e Dropping odds.",
-  "Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.": "Per la Francia non abbiamo ancora CS2 né le statistiche dei giocatori.",
   "30 dni Premium": "30 giorni di Premium",
   "365 dni Premium": "365 giorni di Premium",
   "Premium bez terminu": "Premium senza scadenza",
@@ -1191,10 +1182,10 @@
   "Zaznacz zgodę, żeby złożyć zamówienie.": "Seleziona la casella del consenso per effettuare l'ordine.",
   "Treść zgody się zmieniła. Przeczytaj ją i zaznacz ponownie.": "Il testo del consenso è cambiato. Leggilo e seleziona di nuovo la casella.",
   "Składając zamówienie, akceptujesz": "Effettuando l'ordine accetti i",
-  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Cambiando lingua cambiano anche il fuso orario e il formato delle quote. Francese e polacco impostano anche il paese dei bookmaker.",
   "Regulamin": "termini di servizio",
   "Polityka prywatności": "Informativa sulla privacy",
   ". Jak używamy Twoich danych:": ". Come usiamo i tuoi dati:",
-  "Regulamin serwisu": "Termini di servizio"
+  "Regulamin serwisu": "Termini di servizio",
+  "Zmiana języka ustawia też strefę czasową i format kursów.": "La lingua imposta anche il fuso orario e il formato delle quote."
  }
 }

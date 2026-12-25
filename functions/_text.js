@@ -24,12 +24,6 @@ export const TEXT = {
   "post": "Artículo",
   "locale": "es-ES"
  },
- "fr": {
-  "news": "Actualités",
-  "source": "Source : ",
-  "post": "Article",
-  "locale": "fr-FR"
- },
  "it": {
   "news": "Notizie",
   "source": "Fonte: ",

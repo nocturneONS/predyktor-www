@@ -16,13 +16,13 @@ test("zakup: zgoda niezaznaczona z góry, jednoznaczny przycisk, regulamin pod /
  assert.match(js,/id="co-consent"' \+ \(agreed \? " checked" : ""\)/); assert.match(js,/agreed = false;\n    renderCheckout/); assert.match(js,/Zamawiam z obowiązkiem zapłaty/); assert.doesNotMatch(js,/Wyrażam zgodę/,"treść zgody tylko z serwera");
  assert.match(js,/options\.terms\.lang/);
  const shape=(t)=>t.trim().split("\n").map((l)=>l.match(/^(§\d|\d+\.|-)/)?.[0]||"p").join(" "), source=(l)=>read("i18n/terms/"+l+".txt");
- for(const l of ["pl","en","de","es","fr","it","pt","uk"]){
+ for(const l of ["pl","en","de","es","it","pt","uk"]){
   assert.equal(shape(source(l)),shape(source("pl")),l+": te same punkty co po polsku");
   const page=read((l==="pl"?"":l+"/")+"terms/index.html"); assert.equal((page.match(/<h2>/g)||[]).length,8,l); assert.match(page,new RegExp('<html lang="'+l+'"')); assert.equal((page.match(/<ol>/g)||[]).length,(page.match(/<\/ol>/g)||[]).length,l);
  }
 });
 test("polityka prywatności: 8 języków, ten sam układ, bez nazw dostawców i ustaw",()=>{
- const LANGS=["pl","en","de","es","fr","it","pt","uk"], source=(l)=>read("i18n/privacy/"+l+".txt").trim().split("\n");
+ const LANGS=["pl","en","de","es","it","pt","uk"], source=(l)=>read("i18n/privacy/"+l+".txt").trim().split("\n");
  const shape=(l)=>source(l).map((x)=>x.startsWith("| ")?"|"+x.split(" | ").length:x.match(/^(## \d|#|- \*\*|-)/)?.[0]||"p").join(" ");
  for(const l of LANGS){
   assert.equal(shape(l),shape("pl"),l); for(const k of ["terms","privacy"]){const x=read("i18n/"+k+"/"+l+".txt"); assert.ok(x.includes("support@owltips.app"),l); assert.doesNotMatch(x,/\[/,l+": puste pole");}
