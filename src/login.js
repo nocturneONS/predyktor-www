@@ -10,7 +10,17 @@
   const HOME = location.origin + "/home/";
   let mode = "login", socialOn = false;
   const msg = (t, err = false) => { const m = $("lg-msg"); m.textContent = t; m.dataset.error = String(err); };
-  const go = () => { let to = "/"; try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch {} window.OwlTransition ? window.OwlTransition.go(to) : location.replace(to); };
+  // Przed otwarciem (26.12.2026) wchodzi tylko admin i redaktor: rolę sprawdza serwer i wydaje przepustkę (functions/gate.js).
+  const closed = document.documentElement.hasAttribute("data-closed");
+  async function allowed() {
+    if (!closed) return true;
+    try {
+      const { data } = await client.auth.getSession(), r = await fetch("/gate", { method: "POST", headers: { authorization: "Bearer " + data.session.access_token } }), d = await r.json();
+      if (d.open || d.ok) return true; if (d.ok === false) { msg("Owltips otwieramy 14 stycznia 2027. Do tego czasu wchodzi tylko zespół.", true); return false; }
+    } catch { /* komunikat niżej */ }
+    msg("Nie udało się sprawdzić dostępu. Spróbuj ponownie za chwilę.", true); return false;
+  }
+  const go = async () => { if (!(await allowed())) return; let to = params.get("auth") === "reset-password" ? "/?auth=reset-password" : "/"; try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch {} window.OwlTransition ? window.OwlTransition.go(to) : location.replace(to); };
 
   // Kod polecający z linku ?ref= (ten sam zapis co na platformie: 30 dni).
   const params = new URLSearchParams(location.search);
@@ -19,14 +29,14 @@
   const savedRef = () => { try { const s = JSON.parse(localStorage.getItem("owltips-ref") || "null"); return s && Date.now() - (s.at || 0) < 30 * 86400e3 ? s.code : ""; } catch { return ""; } };
 
   function setMode(m) {
-    mode = m;
+    if (closed && m === "signup") m = "login"; mode = m;
     const signup = m === "signup", reset = m === "reset";
     $("tab-login").setAttribute("aria-selected", String(m === "login"));
     $("tab-signup").setAttribute("aria-selected", String(signup));
     document.querySelector(".lg-tabs").hidden = reset;
     $("f-nick").hidden = !signup; $("f-ref").hidden = !signup; $("f-pass").hidden = reset;
     $("lg-pass").autocomplete = signup ? "new-password" : "current-password";
-    $("lg-sub").textContent = reset ? "Wyślemy link do ustawienia nowego hasła" : signup ? "Załóż darmowe konto" : "Zaloguj się lub załóż konto";
+    $("lg-sub").textContent = reset ? "Wyślemy link do ustawienia nowego hasła" : signup ? "Załóż darmowe konto" : closed ? "Logowanie dla zespołu" : "Zaloguj się lub załóż konto";
     $("lg-submit").textContent = reset ? "Wyślij link" : signup ? "Załóż konto" : "Zaloguj się";
     $("lg-forgot").hidden = reset || signup; $("lg-back").hidden = !reset; $("lg-social").hidden = reset || !socialOn;
     if (signup && !$("lg-ref").value) $("lg-ref").value = savedRef();
@@ -55,7 +65,7 @@
       if (mode === "login") {
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        go(); return;
+        await go(); return;
       }
       if (mode === "reset") {
         const redirect = new URL(HOME); redirect.searchParams.set("auth", "reset-password");
@@ -102,5 +112,5 @@
   // Powrót przyciskiem „wstecz” ze strony dostawcy: przyciski znów aktywne.
   addEventListener("pageshow", () => oauth.forEach((x) => { x.disabled = false; }));
   if (params.get("oauth") === "error") { msg("Logowanie zostało przerwane. Spróbuj ponownie albo użyj e-maila.", true); history.replaceState(null, "", location.pathname); }
-  client?.auth.getSession().then(({ data }) => { if (data?.session && mode !== "reset") go(); });
+  client?.auth.getSession().then(({ data }) => { if (data?.session && (mode !== "reset" || closed && params.has("code"))) go(); });
 })();

@@ -5,7 +5,7 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const num = (v) => Number(v || 0).toLocaleString("pl-PL"), pct = (a, b) => (b ? Math.round((a / b) * 100) : 0) + "%";
   const time = (v) => { const s = Math.round((v || 0) / 1000); return s < 60 ? s + " s" : Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
-  const SECTION = { news: "Newsy", post: "Strona newsa", strategies: "Strategie", statistics: "Statystyki", rankings: "Rankingi", community: "Społeczność", "market-edge": "Market Edge", value: "Value Bets", dropping: "Dropping odds", tips: "Typy", premium: "Premium", settings: "Ustawienia", login: "Logowanie i rejestracja" };
+  const SECTION = { start: "Licznik do otwarcia", news: "Newsy", post: "Strona newsa", strategies: "Strategie", statistics: "Statystyki", rankings: "Rankingi", community: "Społeczność", "market-edge": "Market Edge", value: "Value Bets", dropping: "Dropping odds", tips: "Typy", premium: "Premium", settings: "Ustawienia", login: "Logowanie i rejestracja" };
   const DEVICE = { desktop: "Komputer", phone: "Telefon", tablet: "Tablet" }, PLAN = { guest: "Niezalogowani", free: "Free", premium: "Premium" };
   const names = (type) => { try { const d = new Intl.DisplayNames("pl", { type }); return (k) => { try { return d.of(k) || k; } catch { return k; } }; } catch { return (k) => k; } };
   const country = names("region"), language = names("language"), flag = (k) => '<span class="fi fi-' + esc(String(k).toLowerCase()) + '" aria-hidden="true"></span> ';

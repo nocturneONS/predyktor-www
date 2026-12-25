@@ -9,6 +9,7 @@
   // Sekcja i adres bez numerów typów i bez parametrów.
   function place() {
     if (/\/login\/?$/.test(location.pathname)) return ["login", "/login"];
+    if (document.getElementById("clock")) return ["start", "/start"];
     const h = location.hash.slice(1), slug = window.__OWLTIPS_POST__?.slug;
     if (!h) return slug ? ["post", "/news/" + slug] : ["news", "/"];
     if (/^tip-/.test(h)) return ["tips", "#tip"];
