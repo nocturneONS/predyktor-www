@@ -96,6 +96,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <section class="view" id="view-site-stats">
         <div class="section-intro"><div><h2>Ruch na stronie</h2><p>Własny licznik bez cookies. Nie liczy admina, moderatorów, redaktorów ani botów. Odwiedzający to suma osób z każdego dnia, bo tej samej osoby nie łączymy między dniami. Kraj i miasto wynikają z adresu połączenia, więc miasto jest przybliżone.</p></div><div class="news-admin-actions"><select id="ss-days" class="select" aria-label="Okres"><option value="1">Dziś</option><option value="7" selected>7 dni</option><option value="30">30 dni</option><option value="90">90 dni</option><option value="365">Rok</option></select><button id="ss-refresh" class="button secondary" type="button">Odśwież</button></div></div>
         <p id="ss-message" class="review-meta" role="status"></p>
+        <div class="panel" id="wl-admin"><h3>Lista oczekujących</h3></div>
         <div id="ss-body"></div>
       </section>
       <section class="view" id="view-users">

@@ -17,6 +17,7 @@ Se um dia quisermos usar cookies analíticos ou publicitários, pediremos primei
 | Dados | Para quê | O que nos permite fazê-lo |
 | Endereço de e-mail, palavra-passe cifrada, alcunha, definições da conta, foto de perfil se a adicionar | Gestão da conta | Necessário para prestar o serviço |
 | Dados de uma conta externa, se a usar para iniciar sessão: endereço de e-mail, identificador, nome | Início de sessão | Necessário para prestar o serviço |
+| Endereço de e-mail e idioma na lista de espera | Confirmação do lugar, mensagem de abertura e Premium grátis no lançamento | O seu consentimento |
 | Encomendas, consentimentos dados na compra, endereço de pagamento, número público da transação e endereço do remetente | Venda do Premium, reclamações, contabilidade | Necessário para prestar o serviço e cumprir obrigações legais |
 | Mensagens do chat, reações e votos, registos de moderação | Funcionamento da comunidade e cumprimento das regras | Necessário para prestar o serviço e para a segurança dos utilizadores |
 | Quem recomendou quem | Atribuição da recompensa por recomendação | Necessário para prestar o serviço |
@@ -37,6 +38,7 @@ Só podem receber dados:
 O site é usado por pessoas de vários países, pelo que os dados podem ser tratados fora do país onde vive. Garantimos que aí estão devidamente protegidos. A seu pedido, daremos mais informações sobre os destinatários dos dados.
 ## 6. Durante quanto tempo conservamos os dados
 - **Conta:** até ser eliminada. Pode eliminá-la nas definições.
+- **Lista de espera:** até sair dela e, no máximo, até 14 de fevereiro de 2027. Um endereço não confirmado é apagado ao fim de 14 dias.
 - **Encomendas, pagamentos e consentimentos:** enquanto a contabilidade, as obrigações legais e a proteção contra reclamações o exigirem, também após a eliminação da conta. Depois disso, fica associado apenas o número da conta, sem endereço de e-mail nem alcunha.
 - **Mensagens do chat:** as mais antigas desaparecem à medida que chegam novas. Quando elimina a conta, eliminamos as suas mensagens.
 - **Alertas:** até os desativar ou eliminar a conta.
