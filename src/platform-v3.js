@@ -1174,7 +1174,7 @@
     }
   }
   window.addEventListener("hashchange", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && window.__OWLTIPS_POST__) { location.assign("/"); return; } if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && window.__OWLTIPS_POST__) { location.assign("/"); return; } if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = a.getAttribute("href").slice(1); if (location.hash === "#" + h) route(); else location.hash = h; });
 
