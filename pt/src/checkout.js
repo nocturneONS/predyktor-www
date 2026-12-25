@@ -1,0 +1,152 @@
+"use strict";
+// Zakup Premium w stablecoinach (Etap 10, 25.12.2026). Adresy: #premium, #checkout-<plan>, #order-<id>.
+// Cenę, kwotę i adres wpłaty podaje serwer; strona niczego nie liczy. Bez włączonych płatności (404) zostaje „Wkrótce”.
+{
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const PLAN_NAME = { month: "Premium mensal", year: "Premium anual", lifetime: "Premium vitalício" };
+  const PLAN_TIME = { month: "30 dias de Premium", year: "365 dias de Premium", lifetime: "Premium sem data de fim" };
+  const NETWORK = { polygon: "Polygon", arbitrum: "Arbitrum One", base: "Base", "polygon-amoy": "Polygon Amoy", "arbitrum-sepolia": "Arbitrum Sepolia", "base-sepolia": "Base Sepolia" };
+  const ERRORS = { already_lifetime: "Já tem Premium vitalício.", too_many_orders: "Tem demasiadas encomendas em aberto. Conclua uma delas ou tente mais tarde.",
+    asset_unavailable: "Esta moeda não está disponível nesta rede de momento. Escolha outra.", plan_unavailable: "Este plano não está disponível de momento." };
+  const OPEN = new Set(["pending", "confirming", "partially_paid"]);
+  let ctx = null, enabled = null, options = null, pick = null, order = null, poll = null, clock = null, token = 0;
+
+  const network = (id) => NETWORK[id] || id;
+  const usd = (cents) => (cents % 100 ? (cents / 100).toFixed(2).replace(".", ",") : String(cents / 100)) + " $";
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
+  const host = () => $("#vip-view");
+  const active = (t) => t === token;
+  function stop() { token++; clearTimeout(poll); clearInterval(clock); poll = clock = null; return token; }
+
+  /** 404 = płatności wyłączone, 401 = włączone, ale trzeba się zalogować. Przy innym błędzie nie obiecujemy zakupu. */
+  async function available() {
+    if (enabled !== null) return enabled;
+    try { await ctx.request("/billing/options").then((o) => { options = o; }); enabled = true; }
+    catch (e) { if (e.status === 401) enabled = true; else if (e.status === 404) enabled = false; else return false; }
+    return enabled;
+  }
+  const shell = (inner) => "<div class=\"co\"><a class=\"co-back\" href=\"#premium\"><span aria-hidden=\"true\">←</span> Planos Premium</a>" + inner + '</div>';
+  const message = (title, text, extra = "") => shell('<section class="co-card"><h1>' + esc(title) + '</h1><p>' + esc(text) + '</p>' + extra + '</section>');
+
+  // ---------- wybór waluty i sieci ----------
+  async function showCheckout(plan) {
+    const t = stop();
+    if (!ctx.signedIn()) { ctx.login("#checkout-" + plan); return; }
+    host().innerHTML = shell("<section class=\"co-card\" aria-busy=\"true\"><p role=\"status\">A carregar…</p></section>");
+    const on = await available(); if (!active(t)) return;
+    if (on && !options) { try { options = await ctx.request("/billing/options"); } catch { /* komunikat niżej */ } if (!active(t)) return; }
+    const p = options?.plans?.find((x) => x.code === plan);
+    if (!on || !p || !options.assets.length) { host().innerHTML = message("A compra não está disponível de momento", "Tente novamente mais tarde."); return; }
+    pick = options.assets.some((a) => a.id === pick) ? pick : options.assets[0].id;
+    renderCheckout(p);
+  }
+  function renderCheckout(p) {
+    const chosen = options.assets.find((a) => a.id === pick), symbols = [...new Set(options.assets.map((a) => a.symbol))];
+    const choice = (name, label, items) => '<fieldset class="co-pick"><legend>' + label + '</legend><div>' + items.map((i) => '<label><input type="radio" name="' + name + '" value="' + esc(i.value) + '"' + (i.on ? " checked" : "") + '><span>' + esc(i.text) + '</span></label>').join("") + '</div></fieldset>';
+    host().innerHTML = shell('<section class="co-card"><h1>' + esc(PLAN_NAME[p.code]) + '</h1><p class="co-sum"><b>' + usd(p.price_cents) + '</b><span>' + esc(PLAN_TIME[p.code]) + '</span></p>'
+      + '<form id="co-form">' + choice("symbol", "Moeda", symbols.map((s) => ({ value: s, text: s, on: s === chosen.symbol })))
+      + choice("asset", "Rede", options.assets.filter((a) => a.symbol === chosen.symbol).map((a) => ({ value: a.id, text: network(a.network), on: a.id === pick })))
+      + "<p class=\"co-note\">Escolha a rede a partir da qual vai mesmo enviar. Pode pagar a partir da sua carteira ou de uma corretora.</p>"
+      + "<p class=\"co-err\" id=\"co-err\" role=\"alert\"></p><button type=\"submit\" class=\"plan-btn main\">Continuar para o pagamento</button></form>"
+      + "<p class=\"co-note\">O pagamento é único e não se renova sozinho. Se já tem Premium, somamos o novo período ao atual.</p></section>");
+    const form = $("#co-form");
+    form.addEventListener("change", (e) => {
+      const name = e.target.name;
+      if (name === "symbol") { const before = options.assets.find((a) => a.id === pick).network, same = options.assets.filter((a) => a.symbol === e.target.value); pick = (same.find((a) => a.network === before) || same[0]).id; renderCheckout(p); $('#co-form input[name="symbol"]:checked')?.focus(); }
+      else if (name === "asset") pick = e.target.value;
+    });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); const b = form.querySelector("button"), t = token; if (b.disabled) return;
+      b.disabled = true; b.textContent = "A criar a encomenda…"; $("#co-err").textContent = "";
+      try { const r = await ctx.request("/billing/orders", { method: "POST", body: { plan: p.code, asset: pick } }); if (!active(t)) return; order = r.order; location.hash = "order-" + order.id; }
+      catch (err) { if (!active(t)) return; $("#co-err").textContent = ERRORS[err.code] || "Não foi possível criar a encomenda. Tente novamente."; b.disabled = false; b.textContent = "Continuar para o pagamento"; }
+    });
+  }
+
+  // ---------- zamówienie ----------
+  async function showOrder(id) {
+    const t = stop();
+    if (!ctx.signedIn()) { ctx.login("#order-" + id); return; }
+    if (order?.id === id) renderOrder();
+    else { order = null; host().innerHTML = shell("<section class=\"co-card\" aria-busy=\"true\"><p role=\"status\">A carregar…</p></section>"); }
+    refresh(id, t);
+  }
+  async function refresh(id, t) {
+    clearTimeout(poll);
+    let failed = false;
+    try {
+      const next = (await ctx.request("/billing/orders/" + id)).order; if (!active(t)) return;
+      const changed = !order || ["status", "received", "expires_at"].some((k) => order[k] !== next[k]), paid = order && order.status !== "paid" && next.status === "paid";
+      order = next; if (changed) renderOrder(); if (paid) ctx.refreshProfile();
+    } catch (e) {
+      if (!active(t)) return; failed = true;
+      if (e.status === 404) { host().innerHTML = message("Essa encomenda não existe", "Verifique se está na conta certa."); return; }
+      if (!order) host().innerHTML = message("Não foi possível carregar a encomenda", "Vamos tentar de novo dentro de momentos. Se o pagamento já foi enviado, não se perde.");
+    }
+    if (!failed && order.status === "paid") return;
+    const fast = order && OPEN.has(order.status);
+    poll = setTimeout(() => refresh(id, t), document.hidden ? 60000 : failed ? 20000 : fast ? 10000 : 60000);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && poll && order) refresh(order.id, token); });
+
+  /** Tylko sam adres: rozszerzone kody z kwotą i siecią wiele giełd i portfeli odczytuje błędnie. */
+  function qr(address) {
+    if (typeof window.qrcode !== "function") return "";
+    const q = window.qrcode(0, "M"); q.addData(address); q.make();
+    return '<div class="co-qr">' + q.createSvgTag({ cellSize: 6, margin: 3, scalable: true, alt: "Código QR com o endereço de pagamento" }) + '</div>';
+  }
+  const copyRow = (label, shown, value, extra = "") => '<div class="co-row"><span class="co-label">' + label + '</span><div class="co-value"><b' + extra + '>' + shown + '</b><button type="button" class="co-copy" data-copy="' + esc(value) + "\" aria-label=\"Copiar: " + label + "\">Copiar</button></div></div>";
+  function renderOrder() {
+    clearInterval(clock); clock = null;
+    const o = order, net = network(o.network), money = (v) => v + " " + o.symbol, test = /amoy|sepolia/.test(o.network);
+    const title = { pending: "À espera do seu pagamento", confirming: "Pagamento detetado, a confirmar", partially_paid: "Falta parte do valor", paid: "O Premium está ativo", expired: "A encomenda expirou", manual_review: "Estamos a verificar o pagamento manualmente" }[o.status] || "Encomenda";
+    const text = { confirming: "Não precisa de fazer mais nada. A confirmação demora normalmente alguns minutos. Pode fechar esta página.",
+      partially_paid: "Chegaram {received} de {amount}. Envie o valor em falta para o mesmo endereço.",
+      paid: "Obrigado. O pagamento chegou e o Premium já está na sua conta.",
+      expired: "Não envie mais dinheiro para este endereço. Se o pagamento saiu antes, vamos reconhecê-lo na mesma: volte aqui dentro de alguns minutos.",
+      manual_review: "Recebemos um pagamento que não pode ser processado automaticamente, por exemplo noutra moeda ou rede. O dinheiro não se perdeu. Não o envie outra vez." }[o.status] || "";
+    const pay = o.status === "pending" || o.status === "partially_paid", due = o.status === "partially_paid" ? o.missing : o.amount;
+    host().innerHTML = shell('<section class="co-card co-order" data-status="' + esc(o.status) + '"><p class="co-plan">' + esc(PLAN_NAME[o.plan] || "Premium") + '</p><h1 role="status">' + title + '</h1>'
+      + (test ? "<p class=\"co-warn\">Esta é uma rede de teste. Não envie dinheiro real para aqui.</p>" : "")
+      + (text ? '<p>' + esc(fill(text, { received: money(o.received), amount: money(o.amount) })) + '</p>' : "")
+      + (pay ? '<div class="co-pay">' + qr(o.address) + '<div class="co-rows">' + copyRow("Valor a pagar", esc(money(due)), due, ' class="co-amount"')
+        + "<div class=\"co-row\"><span class=\"co-label\">Rede</span><div class=\"co-value\"><b class=\"co-net\">" + esc(net) + '</b></div></div>'
+        + copyRow("Endereço de pagamento", esc(o.address), o.address, ' class="co-addr"')
+        + (o.status === "pending" ? "<p class=\"co-time\">Tempo restante: <b id=\"co-clock\"></b></p>" : "") + '</div></div>'
+        + '<ul class="co-rules"><li>' + esc(fill("Envie apenas {symbol} e apenas na rede {network}. Outra moeda ou rede não é processada automaticamente.", { symbol: o.symbol, network: net })) + '</li>'
+        + "<li>Uma corretora pode descontar a sua comissão. Ao endereço tem de chegar o valor completo.</li><li>O endereço é só para esta encomenda. Copie-o daqui e não do histórico da carteira.</li></ul>" : "")
+      + (o.status === "paid" ? "<a class=\"plan-btn main co-go\" href=\"#tips\">Ver prognósticos</a>" : o.status === "expired" ? '<a class="plan-btn main co-go" href="#checkout-' + esc(o.plan) + "\">Criar nova encomenda</a>" : "")
+      + "<p class=\"co-note\">Número da encomenda: <span class=\"co-id\">" + esc(o.id) + '</span></p></section>');
+    if (o.status === "pending") { const until = Date.parse(o.expires_at), t = token; const tick = () => {
+      const left = Math.max(0, Math.floor((until - Date.now()) / 1000)), el = $("#co-clock"); if (el) el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+      if (!left) { clearInterval(clock); clock = null; refresh(o.id, t); } }; clock = setInterval(tick, 1000); tick(); }
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-copy]"); if (!b || !host()?.contains(b)) return;
+    const done = (ok) => { b.textContent = ok ? "Copiado" : "Selecione e copie"; setTimeout(() => { b.textContent = "Copiar"; }, 1600); };
+    navigator.clipboard?.writeText ? navigator.clipboard.writeText(b.dataset.copy).then(() => done(true), () => done(false)) : done(false);
+  });
+
+  // ---------- przyciski planów i wracanie do otwartego zamówienia ----------
+  async function decorate() {
+    const t = stop(), view = host(); if (!view) return;
+    if (!await available() || !active(t)) return;
+    view.querySelectorAll("[data-plan]").forEach((b) => { b.disabled = false; b.textContent = ctx.signedIn() && ctx.isPremium() && b.dataset.plan !== "lifetime" ? "Prolongar" : "Comprar"; });
+    const foot = view.querySelector(".vip-foot"); if (foot) foot.textContent = "Pagamento único em USDC ou USDT, sem renovação automática. Os prognósticos são análises, não uma garantia de ganho. Jogue com responsabilidade, 18+.";
+    if (!ctx.signedIn()) return;
+    try {
+      const rows = (await ctx.request("/billing/orders")).orders.filter((o) => OPEN.has(o.status) || o.status === "manual_review"); if (!active(t) || !rows.length || view.querySelector(".co-open")) return;
+      view.querySelector(".plans")?.insertAdjacentHTML("beforebegin", '<a class="co-open" href="#order-' + esc(rows[0].id) + "\"><span><b>Tem uma encomenda em aberto</b> " + esc(PLAN_NAME[rows[0].plan] || "Premium") + '</span><span aria-hidden="true">→</span></a>');
+    } catch { /* lista jest dodatkiem */ }
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-plan]"); if (b && !b.disabled && enabled) location.hash = "checkout-" + b.dataset.plan; });
+
+  window.OwlCheckout = {
+    init(c) { ctx = c; },
+    plans: decorate,
+    match: (hash) => /^#checkout-(month|year|lifetime)$/.test(hash) || /^#order-[0-9a-f-]{36}$/i.test(hash),
+    open(hash) { const c = /^#checkout-(\w+)$/.exec(hash); c ? showCheckout(c[1]) : showOrder(hash.slice(7)); },
+    leave: stop,
+  };
+}
