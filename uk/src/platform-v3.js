@@ -1002,7 +1002,7 @@
     { id: "lifetime", name: "Premium назавжди", price: 199, per: "одноразово" },
   ];
   // Korzyści Premium, takie same w każdym okresie (decyzje właściciela 24 i 25.12.2026).
-  const PLAN_ROWS = ["Прогнози", "Market Edge", "Dropping odds", "Аналіз прогнозів", "Статистика", "Канал VIP", "Сповіщення в Telegram", "Без реклами"];
+  const PLAN_ROWS = ["Прогнози й аналітика", "Market Edge", "Dropping odds", "Статистика", "Канал VIP", "Сповіщення на телефон"];
   const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
@@ -1430,7 +1430,7 @@
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; $("#up-email").textContent = state.session.user?.email || ""; }
     
-    $("#set-plan").textContent = plan === "pro" ? "Ваш план: Premium. Прогнози, Market Edge, Dropping odds, канал VIP у чаті та сповіщення в Telegram, без реклами." : plan === "admin" ? "Ваш план: Admin — повний доступ." : "Ваш план: Free. Premium — це Прогнози, Market Edge, Dropping odds, канал VIP у чаті, сповіщення в Telegram і відсутність реклами. Платежі запустимо після тестування сайту.";
+    $("#set-plan").textContent = plan === "pro" ? "Ваш план: Premium. Прогнози й аналітика, Market Edge, Dropping odds, статистика, канал VIP і сповіщення на телефон." : plan === "admin" ? "Ваш план: Admin — повний доступ." : "Ваш план: Free. Premium — це прогнози й аналітика, Market Edge, Dropping odds, статистика, канал VIP і сповіщення на телефон. Платежі запустимо після тестування сайту.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "не встановлено";
     const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
     const delOpen = $("#del-open"), delDesc = $("#del-desc");

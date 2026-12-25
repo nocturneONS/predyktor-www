@@ -1002,7 +1002,7 @@
     { id: "lifetime", name: "Premium de por vida", price: 199, per: "pago único" },
   ];
   // Korzyści Premium, takie same w każdym okresie (decyzje właściciela 24 i 25.12.2026).
-  const PLAN_ROWS = ["Pronósticos", "Market Edge", "Dropping odds", "Análisis de pronósticos", "Estadísticas", "Canal VIP", "Alertas en Telegram", "Sin publicidad"];
+  const PLAN_ROWS = ["Pronósticos y análisis", "Market Edge", "Dropping odds", "Estadísticas", "Canal VIP", "Alertas en el móvil"];
   const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
@@ -1430,7 +1430,7 @@
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; $("#up-email").textContent = state.session.user?.email || ""; }
     
-    $("#set-plan").textContent = plan === "pro" ? "Tu plan: Premium. Pronósticos, Market Edge, Dropping odds, canal VIP en el chat y alertas en Telegram, sin publicidad." : plan === "admin" ? "Tu plan: Admin, acceso completo." : "Tu plan: Free. Premium incluye Pronósticos, Market Edge, Dropping odds, canal VIP en el chat, alertas en Telegram y web sin publicidad. Activaremos los pagos cuando terminen las pruebas de la web.";
+    $("#set-plan").textContent = plan === "pro" ? "Tu plan: Premium. Pronósticos y análisis, Market Edge, Dropping odds, estadísticas, canal VIP y alertas en el móvil." : plan === "admin" ? "Tu plan: Admin, acceso completo." : "Tu plan: Free. Premium incluye pronósticos y análisis, Market Edge, Dropping odds, estadísticas, canal VIP y alertas en el móvil. Activaremos los pagos cuando terminen las pruebas de la web.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "sin definir";
     const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
     const delOpen = $("#del-open"), delDesc = $("#del-desc");
