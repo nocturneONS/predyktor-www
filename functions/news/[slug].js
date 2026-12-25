@@ -9,7 +9,7 @@ export async function onRequestGet({ params, env, request }) {
   const slug = String(params.slug || ""), lang = pickLang(request), T = TEXT[lang], shellUrl = new URL(pagePath(lang, "/"), request.url), vary = { "cache-control": "private, max-age=60", vary: "Cookie, Accept-Language" };
   const notFound = async () => {
     const shell = await (await env.ASSETS.fetch(shellUrl)).text();
-    return new Response(shell.replace(HOME_META, "").replace("<head>", '<head>\n<base href="/"><meta name="robots" content="noindex">'), { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
+    return new Response(shell.replace(HOME_META, "").replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex">').replace("<head>", '<head>\n<base href="/">'), { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
   };
   if (!/^[a-z0-9-]{3,90}$/.test(slug)) return notFound();
   let post = null;

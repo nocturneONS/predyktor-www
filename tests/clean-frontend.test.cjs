@@ -265,7 +265,8 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.indexOf('class="side-socials"') < html.indexOf('<main'));
  assert.ok(!html.includes('class="socials"'));
  const foot=html.slice(html.indexOf('<div class="side-foot">'),html.indexOf('</aside>'));
- assert.ok(foot.indexOf("x-social")>0&&foot.indexOf("x-social")<foot.indexOf("discord")&&!foot.includes("telegram"),"na dole X, potem Discord (25.12.2026)");
+ const at=["x-social","tiktok-social","youtube-social","facebook-social"].map(c=>foot.indexOf(c)); assert.ok(at.every((v,i)=>v>0&&(!i||v>at[i-1]))&&!/discord|telegram/i.test(foot),"X, TikTok, YouTube, Facebook; bez Discorda (25.12.2026, 22:50)");
+ assert.ok(html.indexOf('id="theme"')<html.indexOf('id="lang-btn"')&&html.indexOf('id="lang-btn"')<html.indexOf('id="userpanel"'),"język między motywem a awatarem");
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
  assert.ok(js.includes('requestPasswordReset'));
  assert.ok(js.includes('owltips-ui-preferences'));
@@ -361,4 +362,13 @@ test("statystyki strony i role (25.12.2026): bez cookies i pamięci przeglądark
  assert.match(js,/area === "editorial" && !!state\.profile\?\.editor/); assert.match(con,/if\(isAdmin\)\{await loadScript\(BASE\+"src\/admin-site-stats\.js/);
  assert.match(js,/PLAN_ROWS = \["Typy i analizy", "Market Edge", "Dropping odds", "Szczegółowe statystyki", "Kanał VIP", "Alerty na telefon"\]/);
  assert.match(read("src/platform-v3.css"),/^html\{height:100%\}$/m,"body nie może mieć stałej wysokości: górny pasek przestaje się trzymać");
+});
+
+test("strona otwarta dla wyszukiwarek (25.12.2026, 22:50); logowanie, dane i kopie pod innym adresem nie",async()=>{
+ const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),rd=f=>fs.readFileSync(path.join(root,f),"utf8");
+ for(const l of ["","de/","en/","es/","it/","pt/","uk/"]){ assert.match(rd(l+"index.html"),/name="robots" content="index, follow/); for(const p of ["sources","terms","privacy"]) assert.doesNotMatch(rd(l+p+"/index.html"),/noindex/); assert.match(rd(l+"login/index.html"),/noindex/); }
+ assert.doesNotMatch(rd("robots.txt"),/^Disallow/m); assert.match(rd("robots.txt"),/^Sitemap: https:\/\/owltips\.app\/sitemap\.xml$/m);
+ const src=rd("functions/_middleware.js"),hidden=new Function("return "+/const hidden = (.+);/.exec(src)[1])();
+ for(const u of ["https://owltips.app/","https://owltips.app/news/a-b","https://owltips.app/terms/","https://owltips.app/src/platform-v3.js"]) assert.equal(hidden(new URL(u)),false,u);
+ for(const u of ["https://owltips.app/login/","https://owltips.app/en/login/","https://owltips.app/data/x.json","https://abc.owltips.pages.dev/"]) assert.equal(hidden(new URL(u)),true,u);
 });

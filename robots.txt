@@ -1,4 +1,6 @@
-# 22.12.2026 (10:38): cały serwis poza wyszukiwarkami (decyzja właściciela), także wpisy /news.
-# Dodatkowo każda odpowiedź ma nagłówek X-Robots-Tag: noindex, nofollow (functions/_middleware.js).
+# 25.12.2026 (22:50): strona otwarta dla wyszukiwarek (decyzja właściciela).
+# Logowanie, dane pomocnicze i adresy inne niż owltips.app mają nagłówek noindex (functions/_middleware.js).
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://owltips.app/sitemap.xml

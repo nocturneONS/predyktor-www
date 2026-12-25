@@ -1182,7 +1182,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @media (prefers-reduced-motion:reduce){.ntf{animation:none}.ntf.out{transition:none}}
 .ntf-h{margin:18px 0 4px;font-size:16px}
 #ntf-form{margin-top:12px}
-html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping],#ntf-panel),.guest :is(.top-nav,.user-nav,#userpanel,#bell,.chat-head,.msgs,.chat-status,.chat-form,.chat-note,.chat-bar .online),html:not(.guest) :is(.guest-nav,.top-auth,#lang-btn,.chat-guest){display:none!important}
+html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping],#ntf-panel),.guest :is(.top-nav,.user-nav,#userpanel,#bell,.chat-head,.msgs,.chat-status,.chat-form,.chat-note,.chat-bar .online),html:not(.guest) :is(.guest-nav,.top-auth,.chat-guest){display:none!important}
 /* Czat na stałe w Społeczności, po prawej (25.12.2026) */
 .chat-win{display:flex;flex-direction:column;padding:0;overflow:clip;height:max(420px,calc(100dvh - var(--top) - 40px))}
 .chat-bar{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;background:var(--hover);border-radius:13px 13px 0 0}
