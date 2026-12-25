@@ -11,7 +11,7 @@ test("owltips.app opens the platform, sign-in lives under /login/ (24.12.2026)",
  const login=read("login/index.html"),home=read("index.html"),auth=read("src/auth.js"),js=read("src/platform-v3.js");
  for(const id of ['id="lg-form"','id="lg-email"','id="lg-pass"','id="tab-signup"','/src/login.js','noindex']) assert.ok(login.includes(id),"missing "+id);
  assert.ok(!/location\.replace/.test(home),"guests stay on the platform");
- assert.ok(home.indexOf('id="side-login"')>0 && home.indexOf('id="side-login"')<home.indexOf('class="side-socials"'),"login button above social buttons");
+ assert.match(home,/<div class="top-auth"><a class="top-login" id="top-login" href="\/login\/">Zaloguj<\/a><a class="top-login main" href="\/login\/\?mode=signup">Rejestracja<\/a>/,"gość: dwa przyciski w górnym pasku (25.12.2026)");
  assert.match(read("_redirects"),/^\/home\/\* \/ 302$/m);
  // Supabase pozwala wracać tylko na /home/**.
  assert.ok(!auth.includes('URL("./"')); assert.equal(auth.split('URL("/home/"').length-1,3);
@@ -21,7 +21,7 @@ test("czat jest oknem, a Społeczność ma ranking i użytkownika miesiąca (24.
  const html=read("index.html"),view=html.slice(html.indexOf('id="community-view"'),html.indexOf('id="settings"'));
  for(const id of ['id="ranking"','id="month-now"','id="month-past"']) assert.ok(view.includes(id),id);
  assert.ok(!view.includes('id="chat-msgs"')); assert.match(html,/id="chat-toggle" aria-expanded="false" aria-controls="chat"/);
- assert.ok(html.indexOf('data-nav="community"')>html.indexOf('data-nav="vip"'));
+ assert.ok(html.indexOf('data-nav="community"')<html.indexOf('</header>'));
 });
 test("classic dashboard is preserved under /home/klasyczny",()=>{
  const html=read("home/klasyczny/index.html");
@@ -117,7 +117,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="tips-vip"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
  // 20.12: panel admina jako zakładka platformy; bez linku do wersji klasycznej; motyw w menu użytkownika
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
- assert.ok(html.indexOf('id="theme"')>html.indexOf('class="side-row"') && html.indexOf('id="theme"')<html.indexOf('</aside>'),"theme switch lives in the side menu row (22.12.2026)");
+ const right=["id=\"bell\"","id=\"theme\"","id=\"userpanel\""].map((x)=>html.indexOf(x));assert.ok(right[0]>0&&right[0]<right[1]&&right[1]<right[2]&&right[2]<html.indexOf("</header>"),"dzwonek, motyw, konto w górnym pasku (25.12.2026)");
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
  for(const nav of [">Newsy<",">Market Edge<",">Value Bets<",">Typy<",">Strategie<",">Czat<",">Społeczność<",">Premium<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
@@ -242,12 +242,10 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  const css=read("src/platform-v3.css");
  const auth=read("src/auth.js");
  const alerts=read("src/alerts.js");
- // 22.12.2026 (11:37): pod Społecznością separator, potem Panel admina, Ustawienia, Wyloguj; nick bez rozwijanego menu.
- const nav=html.slice(html.indexOf('data-nav="community"'),html.indexOf('<div class="side-foot">'));
- assert.ok(nav.includes('class="nav-sep'));
- assert.ok(nav.indexOf('id="up-admin"')<nav.indexOf('id="up-settings"') && nav.indexOf('id="up-settings"')<nav.indexOf('id="up-logout"'));
- assert.doesNotMatch(nav,/up-alerts|up-lang|up-odds|up-tz|data-theme-toggle/);
- assert.ok(!html.includes('id="up-menu"') && !html.includes('aria-controls="up-menu"'));
+ // 25.12.2026: awatar, pseudonim i e-mail w górnym pasku to jeden przycisk; rozwija Panel admina, Ustawienia, Wyloguj.
+ const menu=html.slice(html.indexOf('id="up-toggle"'),html.indexOf('class="top-auth"'));
+ for(const id of ["up-avatar","up-nick","up-email"]) assert.ok(menu.indexOf('id="'+id+'"')>0&&menu.indexOf('id="'+id+'"')<menu.indexOf('id="up-menu"'),id);
+ assert.ok(menu.indexOf('id="up-menu"')<menu.indexOf('id="up-admin"') && menu.indexOf('id="up-admin"')<menu.indexOf('id="up-settings"') && menu.indexOf('id="up-settings"')<menu.indexOf('id="up-logout"'));
  // 24.12.2026: ustawienia bez zakładek; konto w wąskiej kolumnie, powiadomienia w szerokiej.
  assert.ok(!html.includes('data-settings-tab')); const st=html.slice(html.indexOf('id="settings"')),aside=st.indexOf('<aside');
  assert.ok(st.indexOf('id="alerts-form"')<aside && st.indexOf('id="ntf-form"')<aside);
@@ -261,9 +259,8 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.includes('class="side-socials"'));
  assert.ok(html.indexOf('class="side-socials"') < html.indexOf('<main'));
  assert.ok(!html.includes('class="socials"'));
- const sideFoot=html.slice(html.indexOf('<div class="side-foot">'),html.indexOf('</aside>'));
- assert.ok(!sideFoot.includes('id="up-toggle"') && !sideFoot.includes('id="up-nick"'),"no avatar/nick in the side menu (22.12.2026)");
- for(const id of ["side-social telegram","side-social discord","side-social x-social"]) assert.ok(html.includes(id),"missing social shortcut "+id);
+ const foot=html.slice(html.indexOf('<div class="side-foot">'),html.indexOf('</aside>'));
+ assert.ok(foot.indexOf("x-social")>0&&foot.indexOf("x-social")<foot.indexOf("discord")&&!foot.includes("telegram"),"na dole X, potem Discord (25.12.2026)");
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
  assert.ok(js.includes('requestPasswordReset'));
  assert.ok(js.includes('owltips-ui-preferences'));
@@ -318,8 +315,8 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
   assert.ok(!html.includes('id="alerts-modal"') && !html.includes('id="up-alerts"'), "alerts are no longer separate profile-menu items or modal");
   assert.ok(html.includes('id="up-settings"') && html.includes('id="up-logout"'), "profile menu exposes only Settings and Logout");
   assert.match(html, /src\/alerts\.js/);
-  assert.match(js, /request\(langQuery\("\/news\?limit=60"\)\)/);
-  // Decyzja właściciela 23.12.2026: Home bez kafelków Popularne i Dropping odds oraz bez strzałek.
+  assert.ok(js.includes('langQuery("/news/feed?limit="')&&js.includes("home.news.hero, ...home.news.trending")); assert.match(js,/NEWS_STEP = 8;/);
+  // 25.12.2026: newsy to slider, Trending i reszta z „Zobacz starsze”; bez spadków i bez „View all”.
   for (const id of ["home-trending", "home-dropping", "news-prev", "news-next"]) assert.ok(!html.includes('id="' + id + '"'), id);
   assert.ok(html.indexOf('data-nav="market-edge"') < html.indexOf('data-nav="value"') && html.indexOf('data-nav="value"') < html.indexOf('data-nav="dropping"') && html.indexOf('data-nav="dropping"') < html.indexOf('data-nav="tips"'), "Dropping odds pod Value Bets");
   assert.match(js, /request\("\/dropping-odds"\)/);
@@ -344,7 +341,7 @@ test("adresy sekcji po angielsku, dawne polskie prowadzą w to samo miejsce (24.
  const f=new Function(js.slice(a,b)+";return englishHash")();
  for(const [from,to] of [["#typy","#tips"],["#typ-00000000-0000-4000-8000-000000000001","#tip-00000000-0000-4000-8000-000000000001"],["#strategie","#strategies"],["#strategia-kryterium-kellyego","#strategy-kelly-criterion"],["#strategia-hedging","#strategy-hedging"],["#tabele-nba","#rankings-nba"],["#ustawienia-notifications","#settings-notifications"],["#promocje","#promotions"],["#vip","#premium"],["#tips","#tips"],["#admin-add-tip","#admin-add-tip"],["#market-edge","#market-edge"],["",""]]) assert.equal(f(from),to);
  for(const id of [...read("src/strategies-library.js").matchAll(/id:"([a-z0-9-]+)"/g)].map(m=>m[1])) assert.ok(js.includes(id),"brak grafiki lub skrótu: "+id);
- assert.deepEqual([...html.matchAll(/<a href="#([a-z-]*)" data-nav/g)].map(m=>m[1]),["","market-edge","value","dropping","tips","strategies","rankings","premium","community"]);
+ assert.deepEqual([...html.matchAll(/<a href="#([a-z-]*)" data-nav/g)].map(m=>m[1]),["","strategies","rankings","community","market-edge","value","dropping","tips","premium"]);
 });
 
 test("awatar: jeden plik 150×150 z przeglądarki, widoczny w czacie i rankingu (25.12.2026)",()=>{
