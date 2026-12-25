@@ -255,7 +255,7 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  const alerts=read("src/alerts.js");
  // 25.12.2026: awatar, pseudonim i e-mail w górnym pasku to jeden przycisk; rozwija Panel admina, Ustawienia, Wyloguj.
  const menu=html.slice(html.indexOf('id="up-toggle"'),html.indexOf('class="top-auth"'));
- for(const id of ["up-avatar","up-nick","up-email"]) assert.ok(menu.indexOf('id="'+id+'"')>0&&menu.indexOf('id="'+id+'"')<menu.indexOf('id="up-menu"'),id);
+ assert.ok(!html.includes("up-email")&&!/<header[\s\S]*brand-owl[\s\S]*<\/header>/.test(html),"bez e-maila i sowy w górnym menu (26.12.2026)"); for(const id of ["up-avatar","up-nick"]) assert.ok(menu.indexOf('id="'+id+'"')>0&&menu.indexOf('id="'+id+'"')<menu.indexOf('id="up-menu"'),id);
  assert.ok(menu.indexOf('id="up-menu"')<menu.indexOf('id="up-admin"') && menu.indexOf('id="up-admin"')<menu.indexOf('id="up-editorial"') && menu.indexOf('id="up-editorial"')<menu.indexOf('id="up-settings"') && menu.indexOf('id="up-settings"')<menu.indexOf('id="up-logout"'));
  // 24.12.2026: ustawienia bez zakładek; konto w wąskiej kolumnie, powiadomienia w szerokiej.
  assert.ok(!html.includes('data-settings-tab')); const st=html.slice(html.indexOf('id="settings"')),aside=st.indexOf('<aside');

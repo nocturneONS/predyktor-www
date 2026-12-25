@@ -1450,7 +1450,7 @@
     applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avaUrl(p.avatar));
     const avaPick = $("#ava-pick"), avaRemove = $("#ava-remove"); if (avaPick) avaPick.textContent = p.avatar ? "Cambia" : "Aggiungi"; if (avaRemove) avaRemove.hidden = !p.avatar;
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
-    if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; $("#up-email").textContent = state.session.user?.email || ""; }
+    if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; }
     
     $("#set-plan").textContent = plan === "pro" ? "Il tuo piano: Premium. Pronostici e analisi, Market Edge, Dropping odds, statistiche dettagliate, canale VIP e avvisi sul telefono." : plan === "admin" ? "Il tuo piano: Admin, accesso completo." : "Il tuo piano: Free. Premium include pronostici e analisi, Market Edge, Dropping odds, statistiche dettagliate, canale VIP e avvisi sul telefono. Attiveremo i pagamenti dopo i test del sito.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "non impostato";

@@ -13,12 +13,12 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-2"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-3"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir al contenido</a>
 <header class="site-top">
  <button class="icon-btn" id="menu-open" type="button" aria-label="Abrir menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
- <a class="brand" href="/" data-nav="home" aria-label="Owltips, página de inicio"><span class="brand-owl" data-owl-eyes aria-hidden="true"></span><b>Owltips<span class="tm">™</span></b></a>
+ <a class="brand" href="/" data-nav="home" aria-label="Owltips, página de inicio"><b>Owltips<span class="tm">™</span></b></a>
  <nav class="nav top-nav" id="top-nav" aria-label="Menú principal">
    <a href="#" data-nav="home" aria-current="page"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.6 3.500h12.800c.9 0 1.600.7 1.600 1.600V18.400c0 .4.300.700.700.700s.700-.300.700-.700V8h1.400c.7 0 1.200.5 1.200 1.200v9.200a3.100 3.100 0 0 1-3.100 3.100H5.100A3.100 3.100 0 0 1 2 18.400V5.100c0-.900.700-1.600 1.600-1.600zM5.700 6.900c-.300 0-.600.300-.600.600v3.700c0 .300.300.600.600.600h3.700c.300 0 .600-.300.600-.600V7.500c0-.300-.300-.600-.600-.600zM12.300 7.100a.850.850 0 0 0 0 1.700h1.800a.850.850 0 0 0 0-1.700zM12.300 10a.850.850 0 0 0 0 1.700h1.800a.850.850 0 0 0 0-1.700zM5.950 13.600a.850.850 0 0 0 0 1.700h8.150a.850.850 0 0 0 0-1.700zM5.950 16.700a.850.850 0 0 0 0 1.700h8.150a.850.850 0 0 0 0-1.700z"/></svg>Noticias</a>
    <a href="#statistics" data-nav="statistics"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.700 3.100v9.200a1 1 0 0 0 1 1h9.200A9.400 9.400 0 1 1 10.700 3.100zM13.300 2.300a9.400 9.400 0 0 1 8.400 8.400h-8.400z"/></svg>Estadísticas</a>
@@ -36,7 +36,7 @@
    <button class="theme-sw" id="theme" type="button" role="switch" aria-checked="false" data-theme-toggle><span class="sr-only" id="theme-label">Tema oscuro</span><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
   </div>
   <div class="up" id="userpanel">
-   <button class="up-toggle" type="button" id="up-toggle" aria-expanded="false" aria-controls="up-menu"><span class="avatar" id="up-avatar"><span id="up-avatar-initial"></span><img id="up-avatar-img" alt="" hidden></span><span class="up-id"><b id="up-nick"></b><small id="up-email"></small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+   <button class="up-toggle" type="button" id="up-toggle" aria-expanded="false" aria-controls="up-menu"><span class="avatar" id="up-avatar"><span id="up-avatar-initial"></span><img id="up-avatar-img" alt="" hidden></span><span class="up-id"><b id="up-nick"></b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
    <div class="up-menu" id="up-menu" hidden>
    <button class="up-item" type="button" id="up-admin" hidden><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 5L3 11L3.06 12.44L3.25 13.85L3.55 15.21L3.98 16.5L4.52 17.7L5.18 18.78L5.95 19.73L6.83 20.53L7.83 21.16L8.95 21.63L10.23 21.91L12 22L13.77 21.91L15.05 21.63L16.17 21.16L17.17 20.53L18.05 19.73L18.82 18.78L19.48 17.7L20.02 16.5L20.45 15.21L20.75 13.85L20.94 12.44L21 11L21 5L12 2zM12 19.4L12 4.74L18.4 6.87L18.4 10.94L18.35 12.21L18.19 13.39L17.94 14.52L17.6 15.55L17.18 16.48L16.69 17.28L16.16 17.93L15.58 18.45L14.97 18.85L14.27 19.13L13.42 19.32z"/></svg>Panel de administración</button>
    <button class="up-item" type="button" id="up-editorial" hidden><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.2V21h3.800L17.800 9.900l-3.750-3.750L3 17.200zM20.700 7.050a1 1 0 0 0 0-1.420l-2.330-2.330a1 1 0 0 0-1.420 0l-1.830 1.830 3.750 3.750 1.830-1.830z"/></svg>Redacción</button>
@@ -331,12 +331,11 @@
 <script src="/es/src/alerts.js?v=675307fe"></script>
 <script src="/es/src/strategies-library.js?v=c208e2b5"></script>
  <script src="/src/promotions-library.js?v=20261221-02"></script>
- <script src="/src/owl-eyes.js?v=20261223-02"></script>
-  <script src="/es/src/checkout.js?v=ffb2885d"></script>
+   <script src="/es/src/checkout.js?v=ffb2885d"></script>
   <script src="/es/src/server-text.js?v=8047a923"></script>
- <script src="/es/src/platform-v3.js?v=94ea4f5a"></script>
+ <script src="/es/src/platform-v3.js?v=897d9532"></script>
  <script src="/es/src/select.js?v=5e008be1"></script>
  <script src="/es/src/notify.js?v=2c282d2f"></script>
  <script src="/src/stats.js?v=20261226-1" defer></script>
- <script src="/src/admin-console.js?v=20261226-2"></script>
+ <script src="/src/admin-console.js?v=20261226-3"></script>
 </body></html>
