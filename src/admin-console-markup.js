@@ -121,6 +121,8 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div class="section-intro"><div><h2>Wpisy</h2><p>Newsy jako wpisy na stronie owltips.app/news/… — szkic pisze AI z newsów z kolejki, Ty poprawiasz i publikujesz. Zdjęcie wyróżniające tylko własne (bez zdjęć wydawców); pod wpisem zawsze jest źródło.</p></div><div class="news-admin-actions"><select id="post-status" class="select"><option value="all">Wszystkie</option><option value="draft">Szkice</option><option value="scheduled">Zaplanowane</option><option value="published">Opublikowane</option></select><button id="post-new" class="button secondary" type="button">Nowy wpis</button></div></div>
         <p id="post-message" class="review-meta" role="status"></p>
         <div class="panel post-editor" id="post-editor" hidden>
+          <div class="post-bar"><span class="post-badge" id="post-badge"></span><span class="review-meta" id="post-state" role="status"></span></div>
+          <div class="post-restore" id="post-restore" hidden><span></span><button class="button secondary" type="button" data-restore="1">Przywróć</button><button class="button secondary" type="button" data-restore="0">Odrzuć</button></div>
           <div class="post-grid">
             <div class="post-main">
               <label>Tytuł <small id="post-title-count" class="cnt"></small><input id="post-title" maxlength="140"></label>
@@ -141,13 +143,12 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
               <label>Tytuł SEO <small id="post-seo-count" class="cnt"></small><input id="post-seo" maxlength="70"></label>
               <label>Opis meta <small id="post-meta-count" class="cnt"></small><textarea id="post-meta" rows="3" maxlength="170"></textarea></label>
               <div class="post-serp" id="post-serp" aria-label="Podgląd w Google"></div>
-              <label>Opublikuj o (puste = teraz)<input id="post-when" type="datetime-local"></label>
-              <p class="review-meta" id="post-state"></p>
+              <label id="post-when-row"><span>Termin publikacji (puste = od razu)</span><input id="post-when" type="datetime-local"></label>
               <div class="review-actions post-actions">
                 <button class="button secondary" id="post-ai" type="button">Generuj ponownie z AI</button>
                 <button class="button secondary" id="post-save" type="button">Zapisz szkic</button>
-                <button class="button primary" id="post-publish" type="button">Opublikuj / zaplanuj</button>
-                <button class="button secondary" id="post-unpublish" type="button" hidden>Cofnij publikację</button>
+                <button class="button primary" id="post-publish" type="button">Opublikuj teraz</button>
+                <button class="button secondary" id="post-unpublish" type="button" hidden></button>
                 <a class="button secondary" id="post-open" target="_blank" rel="noopener" hidden>Otwórz wpis</a>
               </div>
             </div>

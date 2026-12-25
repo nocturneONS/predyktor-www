@@ -5,15 +5,15 @@
 <meta name="description" content="Descubra a Owltips, a plataforma de análises e previsões de apostas. Modelos de previsão avançados, estatísticas de jogadores, análise de odds e pesquisa de value bets.">
 <meta name="theme-color" content="#f4f5f7">
 <link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <script>/* 24.12.2026: platforma otwarta dla wszystkich pod owltips.app; logowanie pod /login/. Klasa guest od pierwszej klatki, żeby menu nie mrugało. */try{var t=JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token")||"null");if(!(t&&(t.refresh_token||t.access_token)))document.documentElement.classList.add("guest");else if(localStorage.getItem("owltips-plan")==="premium")document.documentElement.classList.add("premium")}catch(e){document.documentElement.classList.add("guest")}</script>
-<!--home-meta--><link rel="canonical" href="https://owltips.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Owltips"><meta property="og:title" content="Owltips"><meta property="og:description" content="Análises de jogos de ténis, comparação de odds, dropping odds e prognósticos fundamentados."><meta property="og:url" content="https://owltips.app/"><!--/home-meta-->
+<!--home-meta--><link rel="canonical" href="https://owltips.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Owltips"><meta property="og:title" content="Owltips"><meta property="og:description" content="Descubra a Owltips, a plataforma de análises e previsões de apostas. Modelos de previsão avançados, estatísticas de jogadores, análise de odds e pesquisa de value bets."><meta property="og:url" content="https://owltips.app/"><!--/home-meta-->
 
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-51"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-52"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir para o conteúdo</a>
 <header class="site-top">
@@ -31,9 +31,9 @@
    <div class="top-pop bell-pop" id="bell-pop" role="region" aria-label="Notificações" hidden></div>
   </div>
   <div class="top-tools" id="top-tools">
+   <button class="theme-sw" id="theme" type="button" role="switch" aria-checked="false" data-theme-toggle><span class="sr-only" id="theme-label">Tema escuro</span><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
    <button class="top-btn lang-btn" type="button" id="lang-btn" popovertarget="lang-menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Idioma: português"></button>
    <div class="side-pop lang-menu" id="lang-menu" popover role="group" aria-label="Escolher idioma"></div>
-   <button class="theme-sw" id="theme" type="button" role="switch" aria-checked="false" data-theme-toggle><span class="sr-only" id="theme-label">Tema escuro</span><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
   </div>
   <div class="up" id="userpanel">
    <button class="up-toggle" type="button" id="up-toggle" aria-expanded="false" aria-controls="up-menu"><span class="avatar" id="up-avatar"><span id="up-avatar-initial"></span><img id="up-avatar-img" alt="" hidden></span><span class="up-id"><b id="up-nick"></b><small id="up-email"></small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -71,8 +71,14 @@
     <a class="side-social x-social" href="https://x.com/owltipsapp" target="_blank" rel="noopener" aria-label="Owltips no X">
      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.8 2h6.4l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg>
     </a>
-    <span class="side-social discord is-off" role="img" aria-label="Discord: em breve">
-     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.2A18.6 18.6 0 0015.1 4l-.6 1.2a17.2 17.2 0 00-5 0L8.9 4a18.7 18.7 0 00-4.6 1.2C1.4 9.5.6 13.7 1 17.9a18.7 18.7 0 005.7 2.9l1.2-2a12 12 0 01-1.9-.9l.5-.4a13.4 13.4 0 0011 0l.5.4a12 12 0 01-1.9.9l1.2 2a18.6 18.6 0 005.7-2.9c.5-4.9-.8-9-3.3-12.7ZM8.7 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+    <span class="side-social tiktok-social is-off" role="img" aria-label="TikTok: em breve">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+    </span>
+    <span class="side-social youtube-social is-off" role="img" aria-label="YouTube: em breve">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+    </span>
+    <span class="side-social facebook-social is-off" role="img" aria-label="Facebook: em breve">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
     </span>
    </nav>
   </div>
@@ -329,5 +335,5 @@
  <script src="/pt/src/select.js?v=6fc39cc7"></script>
  <script src="/pt/src/notify.js?v=33de7a03"></script>
  <script src="/src/stats.js?v=20261225-2" defer></script>
- <script src="/src/admin-console.js?v=20261225-51"></script>
+ <script src="/src/admin-console.js?v=20261225-52"></script>
 </body></html>

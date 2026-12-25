@@ -40,6 +40,52 @@
   }
 
   // ---------------- Edytor ----------------
+  // Bezpieczne pisanie (25.12.2026, etap 1A): szkic zapisuje się sam na serwerze, a zmiany we wpisie zaplanowanym lub widocznym na stronie tylko w tej przeglądarce, do kliknięcia przycisku.
+  let clean = "", run = 0, timer = null, chain = Promise.resolve();
+  const live = (p = post) => p?.status === "published" || (p?.status === "scheduled" && Date.parse(p.publish_at) <= Date.now());
+  const snap = () => { const { source_items, ai_model, ...form } = readForm(); return JSON.stringify(form); };
+  const dirty = () => !$("post-editor")?.hidden && (snap() !== clean || !!coverBlob);
+  const keepKey = (id = post?.id) => "owltips-post:" + (id || "new");
+  const keep = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, drop(k) { try { localStorage.removeItem(k); } catch {} } };
+  const clock = (t = Date.now()) => new Date(t).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+  const localInput = (iso) => { const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+  const state = (t) => { $("post-state").textContent = t; };
+  function drawState() {
+    const on = live(), wait = !on && post?.status === "scheduled", b = $("post-badge"), date = !!$("post-when").value;
+    b.dataset.state = on ? "live" : wait ? "wait" : "draft"; b.textContent = on ? "Na stronie od " + when(post.publish_at || post.published_at) : wait ? "Zaplanowany na " + when(post.publish_at) : "Szkic, nie widać go na stronie";
+    $("post-when-row").hidden = on; $("post-when-row").firstElementChild.textContent = wait ? "Termin publikacji" : "Termin publikacji (puste = od razu)";
+    $("post-save").hidden = on; $("post-save").textContent = wait ? "Opublikuj teraz" : "Zapisz szkic";
+    $("post-publish").textContent = on ? "Zapisz zmiany na stronie" : wait ? "Zapisz zmiany i termin" : date ? "Zaplanuj" : "Opublikuj teraz";
+    $("post-unpublish").hidden = !(on || wait); $("post-unpublish").textContent = on ? "Zdejmij ze strony" : "Cofnij do szkicu";
+    $("post-open").hidden = !on; if (post?.slug) $("post-open").href = "/news/" + post.slug;
+    // Adres raz pokazanego wpisu się nie zmienia: prowadzą do niego linki i wyszukiwarki.
+    $("post-slug").readOnly = on || Date.parse(post?.published_at) <= Date.now();
+  }
+  function changed() {
+    preview(); drawState(); clearTimeout(timer); if (!dirty()) return; $("post-restore").hidden = true;
+    keep.set(keepKey(), { t: Date.now(), form: JSON.parse(snap()) });
+    const auto = !["published", "scheduled"].includes(post?.status);
+    state(auto ? "Zapisuję…" : live() ? "Zmiany niezapisane. Na stronie jest poprzednia wersja." : "Zmiany niezapisane."); if (auto) timer = setTimeout(autosave, 2500);
+  }
+  async function autosave() {
+    clearTimeout(timer); if (!dirty() || ["published", "scheduled"].includes(post?.status)) return;
+    if ($("post-title").value.trim().length < 5) { state("Szkic zapisze się, gdy wpiszesz tytuł."); return; }
+    try { const fresh = !post?.id; if (await save()) { state("Szkic zapisany o " + clock() + "."); if (fresh) loadPosts(); } }
+    catch (e) { state("Szkic zapisany tylko w tej przeglądarce. " + e.message); }
+  }
+  // Przed otwarciem innego wpisu: szkic dopisuje się na serwerze, reszta czeka w przeglądarce.
+  const leave = () => (clearTimeout(timer), autosave());
+  function offer() {
+    const k = keep.get(keepKey()), box = $("post-restore"); box.hidden = true; if (!k?.form) return;
+    if (JSON.stringify(k.form) === clean || k.t <= Date.parse(post?.updated_at || 0)) { keep.drop(keepKey()); return; }
+    box.hidden = false; box.firstElementChild.textContent = "W tej przeglądarce są niezapisane zmiany z " + when(new Date(k.t).toISOString()) + ".";
+  }
+  function restore(yes) {
+    const f = keep.get(keepKey())?.form; $("post-restore").hidden = true; if (!yes || !f) { keep.drop(keepKey()); return; }
+    for (const [id, v] of [["post-title", f.title], ["post-slug", f.slug], ["post-lead", f.lead], ["post-body", f.body_md], ["post-seo", f.seo_title], ["post-meta", f.meta_description], ["post-tags", (f.tags || []).join(", ")], ["post-alt", f.cover_alt]]) if (!(id === "post-slug" && $(id).readOnly)) $(id).value = v || "";
+    changed();
+  }
+  window.addEventListener("beforeunload", (e) => { if (dirty()) e.preventDefault(); });
   function counter(id, max) { const el = $(id), c = $(id + "-count"); if (el && c) { const n = el.value.length; c.textContent = n + "/" + max; c.dataset.over = String(n > max); } }
   function preview() {
     const t = $("post-seo").value || $("post-title").value, d = $("post-meta").value || $("post-lead").value, s = $("post-slug").value || slugify($("post-title").value);
@@ -47,7 +93,7 @@
     counter("post-seo", 60); counter("post-meta", 155); counter("post-title", 70);
   }
   function fill(p, extra = {}) {
-    post = p || null;
+    post = p || null; run++; clearTimeout(timer);
     $("post-editor").hidden = false;
     $("post-title").value = p?.title || ""; $("post-slug").value = p?.slug || ""; $("post-lead").value = p?.lead || "";
     $("post-body").value = p?.body_md || ""; $("post-seo").value = p?.seo_title || ""; $("post-meta").value = p?.meta_description || "";
@@ -59,10 +105,9 @@
     coverBlob = null;
     const img = $("post-cover-preview");
     if (p?.cover_key) { img.src = API + "/news/cover/" + p.cover_key.split("/").pop(); img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; }
-    $("post-when").value = "";
-    $("post-state").textContent = p?.status ? "Status: " + (STATUS[p.status] || p.status) + (p.publish_at ? " · " + when(p.publish_at) : "") : "Nowy wpis — niezapisany";
-    $("post-unpublish").hidden = !(p?.status === "published" || p?.status === "scheduled");
-    $("post-open").hidden = p?.status !== "published"; if (p?.slug) $("post-open").href = "/news/" + p.slug;
+    $("post-when").value = p?.status === "scheduled" && !live(p) ? localInput(p.publish_at) : ""; $("post-cover").value = "";
+    $("post-slug").dataset.touched = p?.slug && p.slug !== slugify(p.title) ? "1" : "";
+    clean = snap(); drawState(); state(p?.id ? "" : "Szkic zapisze się sam."); offer();
     $("post-ai").hidden = !(p?.source_items?.length || sources.length);
     preview(); loadEnglish();
     $("post-editor").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -86,13 +131,19 @@
       source_items: post?.source_items?.length ? post.source_items : sources, ai_model: post?.ai_model || null,
     };
   }
-  async function save() {
-    const body = readForm();
-    const r = post?.id ? await call("/admin/news/posts/" + post.id, { method: "PUT", body: JSON.stringify(body) })
-      : await call("/admin/news/posts", { method: "POST", body: JSON.stringify(body) });
-    post = r.post;
-    if (coverBlob) { const c = await call("/admin/news/posts/" + post.id + "/cover", { method: "POST", body: coverBlob, headers: { "content-type": "image/webp" } }); post = c.post; coverBlob = null; }
-    return post;
+  // Zapisy idą po kolei. Zwraca false, gdy w tym czasie otwarto inny wpis.
+  function save() {
+    const mine = run;
+    return (chain = chain.catch(() => {}).then(async () => {
+      if (mine !== run) return false;
+      const body = readForm(), sent = snap(), before = keepKey(), blob = coverBlob;
+      let r = post?.id ? await call("/admin/news/posts/" + post.id, { method: "PUT", body: JSON.stringify(body) })
+        : await call("/admin/news/posts", { method: "POST", body: JSON.stringify(body) });
+      if (mine === run) post = r.post;
+      if (blob) { r = await call("/admin/news/posts/" + r.post.id + "/cover", { method: "POST", body: blob, headers: { "content-type": "image/webp" } }); if (mine === run) { post = r.post; if (coverBlob === blob) coverBlob = null; } }
+      if (mine !== run) return false;
+      clean = sent; keep.drop(before); if (dirty()) keep.set(keepKey(), { t: Date.now(), form: JSON.parse(snap()) }); drawState(); return true;
+    }));
   }
   async function aiDraft(ids) {
     $("post-editor").hidden = false; say("Generuję szkic wpisu…");
@@ -102,6 +153,7 @@
       sources = r.source_items || []; candidates = r.candidates || [];
       const d = r.draft || {};
       fill({ ...(post || {}), title: d.title, slug: post?.slug || d.slug || slugify(d.title), lead: d.lead, body_md: d.body_md, seo_title: d.seo_title, meta_description: d.meta_description, tags: d.tags, source_items: sources, ai_model: r.model, event_id: post?.event_id || candidates[0]?.event_id || null }, { alt_titles: d.alt_titles });
+      clean = ""; changed(); // szkic z AI jest jeszcze niezapisany
       say((r.model || "AI") + " · " + ((r.ms || 0) / 1000).toFixed(1).replace(".", ",") + " s" + (r.players?.length ? " · nazwiska z bazy: " + r.players.join(", ") : "") + (r.warnings?.length ? " · Do sprawdzenia: " + r.warnings.join(" · ") : " · kontrola OK"), !!r.warnings?.length);
     } catch (e) { say(e.message, true); }
     finally { if (btn) btn.disabled = false; }
@@ -117,7 +169,7 @@
     coverBlob = await new Promise((res) => c.toBlob(res, "image/webp", 0.85));
     if (!coverBlob || coverBlob.type !== "image/webp") { coverBlob = null; say("Ta przeglądarka nie zapisuje WebP — użyj Chrome, Edge lub Firefox.", true); return; }
     const img = $("post-cover-preview"); img.src = URL.createObjectURL(coverBlob); img.hidden = false;
-    say("Zdjęcie przycięte do 1200×630 (" + Math.round(coverBlob.size / 1024) + " KB). Zapisze się razem z wpisem." + (bmp.width < 1200 ? " Uwaga: oryginał węższy niż 1200 px — może być nieostry." : ""));
+    say("Zdjęcie przycięte do 1200×630 (" + Math.round(coverBlob.size / 1024) + " KB). Zapisze się razem z wpisem." + (bmp.width < 1200 ? " Uwaga: oryginał węższy niż 1200 px — może być nieostry." : "")); changed();
   }
 
   document.addEventListener("click", async (e) => {
@@ -126,15 +178,16 @@
     if (fromQueue || t.closest("#news-ai-selected")) {
       const ids = fromQueue ? [fromQueue.closest("[data-news-id]").dataset.newsId] : [...document.querySelectorAll(".news-pick:checked")].map((x) => x.closest("[data-news-id]").dataset.newsId);
       if (!ids.length) return;
-      post = null; sources = []; candidates = [];
+      await leave(); fill(null); sources = []; candidates = [];
       document.querySelector('[data-admin-view="news-posts"]')?.click();
       setTimeout(() => aiDraft(ids), 50);
       return;
     }
-    if (t.closest("#post-new")) { post = null; sources = []; candidates = []; fill(null); say(""); return; }
+    if (t.closest("#post-new")) { await leave(); sources = []; candidates = []; fill(null); say(""); return; }
+    const back = t.closest("[data-restore]"); if (back) { restore(back.dataset.restore === "1"); return; }
     const ed = t.closest(".post-edit");
-    if (ed) { try { const r = await call("/admin/news/posts/" + ed.dataset.id); sources = []; candidates = []; fill(r.post); say(""); } catch (err) { say(err.message, true); } return; }
-    const alt = t.closest(".post-alt-title"); if (alt) { $("post-title").value = alt.textContent; preview(); return; }
+    if (ed) { try { await leave(); const r = await call("/admin/news/posts/" + ed.dataset.id); sources = []; candidates = []; fill(r.post); say(""); } catch (err) { say(err.message, true); } return; }
+    const alt = t.closest(".post-alt-title"); if (alt) { $("post-title").value = alt.textContent; changed(); return; }
     if (t.closest("#post-ai")) { const ids = (post?.source_items?.length ? post.source_items : sources).map((s) => s.id).filter(Boolean); if (ids.length) aiDraft(ids); return; }
     if (t.closest("#post-en-reload")) { loadEnglish(); return; }
     if (t.closest("#post-en-save")) {
@@ -145,17 +198,19 @@
     }
     const b = t.closest("#post-save, #post-publish, #post-unpublish");
     if (!b) return;
-    b.disabled = true;
+    b.disabled = true; clearTimeout(timer);
     try {
-      if (b.id === "post-unpublish") { const r = await call("/admin/news/posts/" + post.id + "/unpublish", { method: "POST", body: "{}" }); fill(r.post); say("Wpis cofnięty do szkicu."); }
+      const on = live(), wait = !on && post?.status === "scheduled";
+      if (b.id === "post-unpublish") { if (dirty()) await save(); const r = await call("/admin/news/posts/" + post.id + "/unpublish", { method: "POST", body: "{}" }); fill(r.post); say(on ? "Wpis zdjęty ze strony. Został jako szkic." : "Wpis nie jest już zaplanowany. Został jako szkic."); }
       else {
-        await save();
-        if (b.id === "post-publish") {
-          const v = $("post-when").value; const at = v ? new Date(v).toISOString() : null;
+        const v = $("post-when").value; if (!(await save())) return;
+        if (on) { fill(post); say("Zmiany są na stronie. Data publikacji została ta sama."); }
+        else if (b.id === "post-save" && !wait) { state("Szkic zapisany o " + clock() + "."); say(""); }
+        else {
+          const at = b.id === "post-save" || !v ? "now" : new Date(v).toISOString();
           const r = await call("/admin/news/posts/" + post.id + "/publish", { method: "POST", body: JSON.stringify({ publish_at: at }) });
-          fill(r.post);
-          say(r.post.status === "scheduled" ? "Zaplanowano na " + when(r.post.publish_at) + "." : "Opublikowano" + (r.alert?.sent != null ? " — alert wysłany do " + r.alert.sent + " odbiorców." : "."));
-        } else { fill(post); say("Zapisano szkic."); }
+          fill(r.post); say(live() ? "Opublikowano" + (r.alert?.sent != null ? " — alert wysłany do " + r.alert.sent + " odbiorców." : ".") : "Zaplanowano na " + when(r.post.publish_at) + ".");
+        }
       }
       loadPosts();
     } catch (err) { say(err.message, true); }
@@ -163,14 +218,16 @@
   });
   document.addEventListener("input", (e) => {
     if (!e.target.closest?.("#post-editor")) return;
-    if (e.target.id === "post-title" && !post?.id && !$("post-slug").dataset.touched) $("post-slug").value = slugify(e.target.value);
+    if (e.target.closest("#post-en")) return;
+    if (e.target.id === "post-title" && !$("post-slug").readOnly && !$("post-slug").dataset.touched) $("post-slug").value = slugify(e.target.value);
     if (e.target.id === "post-slug") e.target.dataset.touched = "1";
-    preview();
+    changed();
   });
   document.addEventListener("change", (e) => {
     if (e.target.id === "post-cover") pickCover(e.target.files?.[0]);
     if (e.target.id === "post-status") loadPosts();
     if (e.target.id === "post-en-lang") loadEnglish();
+    if (e.target.id === "post-event" || e.target.id === "post-when") changed();
   });
   document.querySelector('[data-view="news-posts"]')?.addEventListener("click", loadPosts);
 })();

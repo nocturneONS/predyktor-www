@@ -342,3 +342,9 @@
 #admin-view .ss-chart b{display:flex;align-items:flex-end;max-width:52px;width:100%;margin:0 auto;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--nav-lime) 32%,var(--card));overflow:hidden}#admin-view .ss-chart u{display:block;width:100%;background:var(--nav-lime)}
 #admin-view .ss-chart small{height:20px;padding-top:4px;font-size:11px;color:var(--muted);text-align:center;white-space:nowrap;overflow:visible;flex:none}
 #admin-view #us-list .table{min-width:760px;font-size:13.5px}#admin-view .us-t{display:inline-grid;place-items:center;width:44px;height:44px;cursor:pointer}#admin-view .us-t input{width:19px;height:19px;accent-color:var(--nav-lime);cursor:pointer}#admin-view .us-t input:disabled{cursor:default}
+
+/* Edytor newsów: stan wpisu i niezapisane zmiany (25.12.2026, etap 1A) */
+#admin-view .post-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}#admin-view .post-badge{padding:5px 11px;border-radius:999px;background:var(--hover,var(--line));color:var(--text);font-size:13px;font-weight:600}
+#admin-view .post-badge[data-state=live]{background:color-mix(in srgb,#16a34a 18%,transparent)}#admin-view .post-badge[data-state=wait]{background:color-mix(in srgb,#d97706 20%,transparent)}
+#admin-view .post-restore{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}#admin-view .post-restore span{flex:1 1 240px}#admin-view #post-slug[readonly]{opacity:.65}
+@media (max-width:700px){#admin-view :is(#view-news,#view-news-posts) .section-intro>div{flex:none}#admin-view :is(#view-news,#view-news-posts) .section-intro{gap:12px}}
