@@ -1018,7 +1018,7 @@
     { id: "lifetime", name: "Premium a vita", price: 199, per: "pagamento unico" },
   ];
   // Korzyści Premium, takie same w każdym okresie (decyzje właściciela 24 i 25.12.2026).
-  const PLAN_ROWS = ["Pronostici e analisi", "Market Edge", "Dropping odds", "Statistiche", "Canale VIP", "Avvisi sul telefono"];
+  const PLAN_ROWS = ["Pronostici e analisi", "Market Edge", "Dropping odds", "Statistiche dettagliate", "Canale VIP", "Avvisi sul telefono"];
   const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
@@ -1452,7 +1452,7 @@
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; $("#up-email").textContent = state.session.user?.email || ""; }
     
-    $("#set-plan").textContent = plan === "pro" ? "Il tuo piano: Premium. Pronostici e analisi, Market Edge, Dropping odds, statistiche, canale VIP e avvisi sul telefono." : plan === "admin" ? "Il tuo piano: Admin, accesso completo." : "Il tuo piano: Free. Premium include pronostici e analisi, Market Edge, Dropping odds, statistiche, canale VIP e avvisi sul telefono. Attiveremo i pagamenti dopo i test del sito.";
+    $("#set-plan").textContent = plan === "pro" ? "Il tuo piano: Premium. Pronostici e analisi, Market Edge, Dropping odds, statistiche dettagliate, canale VIP e avvisi sul telefono." : plan === "admin" ? "Il tuo piano: Admin, accesso completo." : "Il tuo piano: Free. Premium include pronostici e analisi, Market Edge, Dropping odds, statistiche dettagliate, canale VIP e avvisi sul telefono. Attiveremo i pagamenti dopo i test del sito.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "non impostato";
     const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
     const delOpen = $("#del-open"), delDesc = $("#del-desc");

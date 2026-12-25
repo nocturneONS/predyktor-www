@@ -359,6 +359,6 @@ test("statystyki strony i role (25.12.2026): bez cookies i pamięci przeglądark
  assert.doesNotMatch(stats,/localStorage|sessionStorage|document\.cookie|indexedDB/); assert.match(stats,/globalPrivacyControl/); assert.match(stats,/credentials: "omit"/);
  for(const f of ["index.html","login/index.html"]) assert.ok(read(f).includes('/src/stats.js'),f);
  assert.match(js,/area === "editorial" && !!state\.profile\?\.editor/); assert.match(con,/if\(isAdmin\)\{await loadScript\(BASE\+"src\/admin-site-stats\.js/);
- assert.match(js,/PLAN_ROWS = \["Typy i analizy", "Market Edge", "Dropping odds", "Statystyki", "Kanał VIP", "Alerty na telefon"\]/);
+ assert.match(js,/PLAN_ROWS = \["Typy i analizy", "Market Edge", "Dropping odds", "Szczegółowe statystyki", "Kanał VIP", "Alerty na telefon"\]/);
  assert.match(read("src/platform-v3.css"),/^html\{height:100%\}$/m,"body nie może mieć stałej wysokości: górny pasek przestaje się trzymać");
 });
