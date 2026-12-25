@@ -14,5 +14,5 @@ test("zakup: kwota i adres tylko z serwera, kod QR powstaje lokalnie",()=>{
 });
 test("zakup: zgoda niezaznaczona z góry, jednoznaczny przycisk, regulamin pod /terms/",()=>{
  assert.match(js,/id="co-consent"' \+ \(agreed \? " checked" : ""\)/); assert.match(js,/agreed = false;\n    renderCheckout/); assert.match(js,/Zamawiam z obowiązkiem zapłaty/); assert.doesNotMatch(js,/Wyrażam zgodę/,"treść zgody tylko z serwera");
- const terms=read("terms/index.html"); assert.match(terms,/§5\. Zwroty i odstąpienie od umowy/); assert.equal((terms.match(/<h2>/g)||[]).length,8);
+ const terms=read("terms/index.html"); assert.match(terms,/§5\. Refunds and withdrawal from the contract/); assert.equal((terms.match(/<h2>/g)||[]).length,8);
 });

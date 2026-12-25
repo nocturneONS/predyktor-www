@@ -51,7 +51,7 @@
       + "<p class=\"co-note\">Escolha a rede a partir da qual vai mesmo enviar. Pode pagar a partir da sua carteira ou de uma corretora.</p>"
       // Treść zgody przychodzi z serwera, bo dokładnie tę treść i wersję zapisujemy przy zamówieniu. Pole nigdy nie jest zaznaczone z góry.
       + '<label class="co-consent"><input type="checkbox" id="co-consent"' + (agreed ? " checked" : "") + ' aria-describedby="co-err"><span lang="' + esc(options.consent.lang) + '">' + esc(options.consent.text) + '</span></label>'
-      + "<p class=\"co-note\">Ao fazer a encomenda, aceita os <a href=\"/terms/\" target=\"_blank\" rel=\"noopener\">termos de serviço (em polaco)</a>.</p>"
+      + "<p class=\"co-note\">Ao fazer a encomenda, aceita os <a href=\"/terms/\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">termos de serviço (em inglês)</a>.</p>"
       + "<p class=\"co-err\" id=\"co-err\" role=\"alert\"></p><button type=\"submit\" class=\"plan-btn main\">Encomenda com obrigação de pagar</button></form>"
       + "<p class=\"co-note\">O pagamento é único e não se renova sozinho. Se já tem Premium, somamos o novo período ao atual.</p></section>");
     const form = $("#co-form");

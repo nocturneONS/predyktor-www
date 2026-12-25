@@ -51,7 +51,7 @@
       + "<p class=\"co-note\">Виберіть мережу, з якої справді надішлете кошти. Можна заплатити з власного гаманця або з біржі.</p>"
       // Treść zgody przychodzi z serwera, bo dokładnie tę treść i wersję zapisujemy przy zamówieniu. Pole nigdy nie jest zaznaczone z góry.
       + '<label class="co-consent"><input type="checkbox" id="co-consent"' + (agreed ? " checked" : "") + ' aria-describedby="co-err"><span lang="' + esc(options.consent.lang) + '">' + esc(options.consent.text) + '</span></label>'
-      + "<p class=\"co-note\">Оформлюючи замовлення, ви приймаєте <a href=\"/terms/\" target=\"_blank\" rel=\"noopener\">умови користування (польською)</a>.</p>"
+      + "<p class=\"co-note\">Оформлюючи замовлення, ви приймаєте <a href=\"/terms/\" target=\"_blank\" rel=\"noopener\" hreflang=\"en\">умови користування (англійською)</a>.</p>"
       + "<p class=\"co-err\" id=\"co-err\" role=\"alert\"></p><button type=\"submit\" class=\"plan-btn main\">Замовляю із зобов'язанням оплати</button></form>"
       + "<p class=\"co-note\">Оплата одноразова й не поновлюється сама. Якщо у вас уже є Premium, новий період додамо до поточного.</p></section>");
     const form = $("#co-form");
