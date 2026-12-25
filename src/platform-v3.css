@@ -896,7 +896,7 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .post-meta{color:var(--muted);font-size:13px;margin:0 0 16px}
 .post-cover{width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:12px;margin:0 0 18px}
 .post-lead{font-size:17px;font-weight:600;line-height:1.55;margin:0 0 14px}
-.post-body{font-size:16px;line-height:1.7}.post-body h2{font-size:20px;margin:22px 0 8px}.post-body p{margin:0 0 14px}
+.post-body{font-size:16px;line-height:1.7}.post-body h2{font-size:20px;margin:22px 0 8px}.post-body p{margin:0 0 14px}.post-body ul{margin:0 0 14px;padding-left:22px}.post-body li{margin:0 0 6px}.post-body blockquote{margin:0 0 16px;padding:2px 0 2px 16px;border-left:3px solid var(--line);color:var(--muted)}.post-body figure{margin:0 0 16px}.post-body img{display:block;max-width:100%;height:auto;border-radius:12px}.post-body a{color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .post-source{font-size:13px;color:var(--muted);border-top:1px solid var(--line2);padding-top:12px;margin-top:18px}
 .post-tags{display:flex;flex-wrap:wrap;gap:6px}.post-tags span{font-size:12px;background:var(--hover);border-radius:999px;padding:3px 10px}
 

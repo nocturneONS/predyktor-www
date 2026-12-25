@@ -66,20 +66,26 @@ test("dashboard and auth JavaScript pass Node syntax validation",()=>{
  }
 });
 
-test("admin published tips workflow is wired to authenticated create, publish and settlement routes",()=>{
- const html=read("src/admin-console-markup.js");
- const loader=read("src/admin-console.js");
- const js=read("admin-tips.js");
- for(const token of ['data-view="published-tips"','id="published-tip-form"','id="published-tip-list"']) assert.ok(html.includes(token),"missing admin UI token "+token);
- assert.ok(loader.includes("admin-tips.js"),"admin console loader must load admin-tips.js");
- for(const token of ["/admin/tips/events","/admin/tips/predictions?event_id=","/admin/tips?status=",'request("/admin/tips",{method:"POST"','"/publish",{method:"POST"','"/settlement",{method:"POST"']) assert.ok(js.includes(token),"missing admin API route "+token);
- assert.match(js,/crypto\.randomUUID\(\)/);
- assert.match(js,/function applySourcePrediction/);
- assert.match(js,/statistics:p\.features\|\|p\.feature_snapshot/);
+test("Redakcja (etap 1, 25.12.2026): newsy, dodawanie typu i lista typów podłączone do tras z tokenem",()=>{
+ const html=read("src/admin-console-markup.js"),loader=read("src/admin-console.js"),api=read("src/admin-api.js"),news=read("src/admin-newsroom.js"),add=read("src/admin-addtip.js"),list=read("src/admin-tiplist.js");
+ for(const f of ["post-md","admin-api","admin-newsroom","admin-social","admin-addtip","admin-tiplist"]){ assert.ok(loader.includes('"'+f+'"'),f); const r=spawnSync(process.execPath,["--check",path.join(root,"src",f+".js")],{encoding:"utf8"}); assert.equal(r.status,0,r.stderr); }
+ assert.match(api,/authorization: "Bearer " \+ session\.access_token/);
+ for(const t of ["/admin/news?status=pending","/admin/news/posts","/publish","/unpublish","/image","/cover","/admin/ai/edit","/admin/ai/fields","/admin/ai/news-draft","beforeunload"]) assert.ok(news.includes(t),"newsy: "+t);
+ for(const t of ["/admin/tips/events","/admin/tips/sport-matches?sport=","/admin/tips/event-markets?event_id=","/admin/tips/sport","/publish"]) assert.ok(add.includes(t),"dodaj typ: "+t);
+ for(const t of ["/admin/tips?status=all","/withdraw","/settlement","/correction"]) assert.ok(list.includes(t),"lista typów: "+t);
+ // Każdy element, do którego odwołuje się kod, jest w szablonie panelu.
+ const social=read("src/admin-social.js"),made=new Set([...(news+add+list+social).matchAll(/id="([\w-]+)"/g)].map(m=>m[1])); for(const m of (news+add+list+social).matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(html.includes('id="'+m[1]+'"')||made.has(m[1])||["admin-view","admin-subnav"].includes(m[1]),"brak elementu #"+m[1]);
+ // Decyzja 25.12.2026, 22:50: bez wyboru Free/Premium przy typie i bez dawnej nazwy PRO.
+ for(const js of [html,read("src/admin-picks.js"),add]) assert.doesNotMatch(js,/value="free"|>PRO<|Poziom dostępu/); assert.match(add,/access_tier: "premium"/);
+ for(const gone of ["admin-tips.js","src/admin-news.js","src/admin-posts.js"]) assert.equal(fs.existsSync(path.join(root,gone)),false,gone);
 });
-test("admin published tips script passes Node syntax validation",()=>{
- const result=spawnSync(process.execPath,["--check",path.join(root,"admin-tips.js")],{encoding:"utf8"});
- assert.equal(result.status,0,result.stderr);
+test("treść newsa: edytor, podgląd i strona wpisu mają tę samą funkcję, bez obcego HTML i skryptów",async()=>{
+ const page=read("functions/_post.js"),panel=read("src/post-md.js"),core=page.slice(page.indexOf("export function md("),page.indexOf("// md:end")).replace("export function","function").trim(); assert.ok(core.length>500&&panel.includes(core));
+ const {md}=await import(require("node:url").pathToFileURL(path.join(root,"functions/_post.js")).href);
+ assert.equal(md("## A\ntekst **b**\n\n- x\n- y\n\n> c"),"<h2>A</h2>\n<p>tekst <strong>b</strong></p>\n<ul><li>x</li><li>y</li></ul>\n<blockquote>c</blockquote>");
+ assert.match(md("![Opis](w-ab-1734800000000.webp)"),/^<figure><img src="https:\/\/[^"]+\/news\/cover\/w-ab-1734800000000\.webp" alt="Opis" loading="lazy"><\/figure>$/);
+ for(const bad of ["<script>x</script>","[a](javascript:alert(1))","[a](//zly.example)","![a](https://zly.example/a.webp)",'[a](https://x.y/"onclick=alert(1))']){ const h=md(bad); assert.doesNotMatch(h,/<script|href="(?:javascript|\/\/)|<img|" ?onclick/,bad); }
+ const slug=read("functions/news/[slug].js"); assert.match(slug,/"<title>" \+ esc\(title\) \+ "<\/title>"/); assert.match(read("index.html"),/<title>Owltips<\/title>/);
 });
 
 test("admin console is not a public page and mounts only for administrators",()=>{
@@ -305,11 +311,10 @@ test("admin: silnik typów Market-First — propozycje, dodaj typ, progi", () =>
   const markup = fs.readFileSync(path.join(__dirname, "..", "src", "admin-console-markup.js"), "utf8");
   const loader = fs.readFileSync(path.join(__dirname, "..", "src", "admin-console.js"), "utf8");
   assert.match(loader, /src\/admin-picks\.js/);
-  for (const id of ["view-pick-proposals", "view-add-tip", "view-pick-engine", "pick-list", "add-tip-markets", "pick-config-form", "pick-report"]) assert.ok(markup.includes('id="' + id + '"'), id);
+  for (const id of ["view-pick-proposals", "view-add-tip", "view-pick-engine", "pick-list", "at-bets", "pick-config-form", "pick-report"]) assert.ok(markup.includes('id="' + id + '"'), id);
   assert.match(js, /\/admin\/picks\/" \+ id \+ "\/approve"/);
   assert.match(js, /\/admin\/picks\/" \+ id \+ "\/reject"/);
   assert.match(js, /Wpisz powód odrzucenia/);
-  assert.match(js, /\/admin\/tips\/event-markets\?event_id=/);
   assert.match(js, /model niezwalidowany/);
   assert.doesNotMatch(js, /innerHTML = [^;]*\b(p|r|s|m)\.(player_a|reasons|tournament_name)\b(?![^;]*esc)/);
 });

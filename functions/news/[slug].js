@@ -42,7 +42,7 @@ export async function onRequestGet({ params, env, request }) {
     '<meta property="og:title" content="' + esc(post.title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + esc(url) + '">',
     img ? '<meta property="og:image" content="' + esc(img) + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="' + esc(post.cover_alt || post.title) + '">' : "",
     '<meta name="twitter:card" content="' + (img ? "summary_large_image" : "summary") + '">',
-    published ? '<meta property="article:published_time" content="' + esc(published) + '">' : "",
+    published ? '<meta property="article:published_time" content="' + esc(published) + '"><meta property="article:modified_time" content="' + esc(post.updated_at || published) + '">' : "",
     '<link rel="alternate" type="application/rss+xml" title="' + "Owltips — " + T.news.toLowerCase() + '" href="' + SITE + '/news/rss.xml">',
     '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>",
     '<script type="application/ld+json">' + JSON.stringify(crumbs).replace(/</g, "\\u003c") + "</script>",
@@ -60,9 +60,9 @@ export async function onRequestGet({ params, env, request }) {
     + "</article>";
   let html = await (await env.ASSETS.fetch(shellUrl)).text();
   html = html.replace(HOME_META, "").replace("<head>", "<head>\n" + '<base href="/">')
-    .replace(/<title>[^<]*<\/title>/, "<title>Owltips</title>")
-    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(desc) + '">')
-    .replace("</head>", head.replace('<base href="/">\n', "") + "\n</head>")
-    .replace('<section id="post-view" hidden aria-label="' + T.post + '"></section>', '<section id="post-view" aria-label="' + T.post + '">' + article + "</section>");
+    .replace(/<title>[^<]*<\/title>/, () => "<title>" + esc(title) + "</title>")
+    .replace(/<meta name="description" content="[^"]*">/, () => '<meta name="description" content="' + esc(desc) + '">')
+    .replace("</head>", () => head.replace('<base href="/">\n', "") + "\n</head>")
+    .replace('<section id="post-view" hidden aria-label="' + T.post + '"></section>', () => '<section id="post-view" aria-label="' + T.post + '">' + article + "</section>");
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", ...vary } });
 }
