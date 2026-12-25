@@ -1450,7 +1450,7 @@
     applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avaUrl(p.avatar));
     const avaPick = $("#ava-pick"), avaRemove = $("#ava-remove"); if (avaPick) avaPick.textContent = p.avatar ? "Змінити" : "Додати"; if (avaRemove) avaRemove.hidden = !p.avatar;
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
-    if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; $("#up-email").textContent = state.session.user?.email || ""; }
+    if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; }
     
     $("#set-plan").textContent = plan === "pro" ? "Ваш план: Premium. Прогнози й аналітика, Market Edge, Dropping odds, детальна статистика, канал VIP і сповіщення на телефон." : plan === "admin" ? "Ваш план: Admin — повний доступ." : "Ваш план: Free. Premium — це прогнози й аналітика, Market Edge, Dropping odds, детальна статистика, канал VIP і сповіщення на телефон. Платежі запустимо після тестування сайту.";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "не встановлено";
