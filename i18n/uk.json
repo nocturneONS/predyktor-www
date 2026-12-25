@@ -1114,7 +1114,6 @@
   "reszta": "решта",
   "kurs": "коефіцієнт",
   "Newsy": "Новини",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "Зміна мови також установлює часовий пояс і формат коефіцієнтів.",
   "{n} min temu": "{n} хв тому",
   "{n} h temu": "{n} год тому",
   "Zwycięstwa w 60 minutach": "Перемоги за 60 хвилин",
@@ -1193,6 +1192,7 @@
   "Przedłuż": "Продовжити",
   "Kup": "Купити",
   "Płatność w USDC albo USDT, jednorazowa, bez automatycznego odnawiania. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "Одноразова оплата в USDC або USDT, без автоматичного поновлення. Прогнози — це аналітика, а не гарантія виграшу. Грайте відповідально, 18+.",
-  "Masz otwarte zamówienie": "У вас є відкрите замовлення"
+  "Masz otwarte zamówienie": "У вас є відкрите замовлення",
+  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Зміна мови також змінює часовий пояс і формат коефіцієнтів, а французька й польська ще й країну букмекерів."
  }
 }

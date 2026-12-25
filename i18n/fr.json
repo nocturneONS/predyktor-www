@@ -1128,7 +1128,6 @@
   "reszta": "autres",
   "kurs": "cote",
   "Newsy": "Actualités",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "La langue règle aussi le fuseau horaire et le format des cotes.",
   "{n} min temu": "il y a {n} min",
   "{n} h temu": "il y a {n} h",
   "Zwycięstwa w 60 minutach": "Victoires en 60 minutes",
@@ -1188,6 +1187,7 @@
   "Przedłuż": "Prolonger",
   "Kup": "Acheter",
   "Płatność w USDC albo USDT, jednorazowa, bez automatycznego odnawiania. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "Paiement unique en USDC ou USDT, sans renouvellement automatique. Les pronostics sont des analyses, pas une garantie de gain. Jouez de manière responsable, 18+.",
-  "Masz otwarte zamówienie": "Vous avez une commande en cours"
+  "Masz otwarte zamówienie": "Vous avez une commande en cours",
+  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Changer de langue règle aussi le fuseau horaire et le format des cotes. Le français et le polonais règlent aussi le pays des bookmakers."
  }
 }

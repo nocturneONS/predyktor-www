@@ -1133,7 +1133,6 @@
   "reszta": "others",
   "kurs": "odds",
   "Newsy": "News",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "Changing the language also sets the time zone and odds format.",
   "{n} min temu": "{n} min ago",
   "{n} h temu": "{n} h ago",
   "Zwycięstwa w 60 minutach": "Wins in 60 minutes",
@@ -1193,6 +1192,7 @@
   "Przedłuż": "Extend",
   "Kup": "Buy",
   "Płatność w USDC albo USDT, jednorazowa, bez automatycznego odnawiania. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "One-time payment in USDC or USDT, with no automatic renewal. Tips are analysis, not a guarantee of winning. Play responsibly, 18+.",
-  "Masz otwarte zamówienie": "You have an open order"
+  "Masz otwarte zamówienie": "You have an open order",
+  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Changing the language also sets the time zone and odds format. French and Polish also set the bookmakers' country."
  }
 }

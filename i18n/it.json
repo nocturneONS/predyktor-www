@@ -1128,7 +1128,6 @@
   "reszta": "altri",
   "kurs": "quota",
   "Newsy": "Notizie",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "La lingua imposta anche il fuso orario e il formato delle quote.",
   "{n} min temu": "{n} min fa",
   "{n} h temu": "{n} h fa",
   "Zwycięstwa w 60 minutach": "Vittorie in 60 minuti",
@@ -1188,6 +1187,7 @@
   "Przedłuż": "Prolunga",
   "Kup": "Acquista",
   "Płatność w USDC albo USDT, jednorazowa, bez automatycznego odnawiania. Typy to analizy, a nie gwarancja wygranej. Graj odpowiedzialnie, 18+.": "Pagamento unico in USDC o USDT, senza rinnovo automatico. I pronostici sono analisi, non una garanzia di vincita. Gioca responsabilmente, 18+.",
-  "Masz otwarte zamówienie": "Hai un ordine aperto"
+  "Masz otwarte zamówienie": "Hai un ordine aperto",
+  "Zmiana języka ustawia też strefę czasową i format kursów, a francuski i polski także kraj bukmacherów.": "Cambiando lingua cambiano anche il fuso orario e il formato delle quote. Francese e polacco impostano anche il paese dei bookmaker."
  }
 }
