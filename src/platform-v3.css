@@ -1022,6 +1022,32 @@ body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,
 .plan ul{list-style:none;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line2);display:grid;gap:10px;font-size:14px;line-height:1.4}.plan li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px}.plan li.yes>span:first-child{color:var(--up);font-weight:800}.plan li.no{color:var(--dim)}.plan li .sr-only{grid-column:1}
 .vip-foot{font-size:12px;color:var(--muted);margin:16px 2px;line-height:1.5}
 @container (max-width:640px){.plans{grid-template-columns:minmax(0,1fr)}.plan-price{min-height:0}}
+/* Zakup Premium (25.12.2026) */
+.co{max-width:720px;margin:0 auto;display:grid;gap:14px}
+.co-back{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none}.co-back:hover{color:var(--text)}
+.co-card{padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);display:grid;gap:16px}
+.co-card h1{margin:0;font-size:22px;line-height:1.25;letter-spacing:-.02em}.co-card p{margin:0}
+.co-plan{font-size:14px;color:var(--muted)}.co-plan+h1{margin-top:-10px}
+.co-sum b{display:block;font-size:30px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.co-sum span{color:var(--muted);font-size:14px}
+#co-form{display:grid;gap:16px}
+.co-pick{border:0;margin:0;padding:0}.co-pick legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:600}.co-pick>div{display:flex;flex-wrap:wrap;gap:8px}
+.co-pick label{position:relative;cursor:pointer}.co-pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.co-pick span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600}
+.co-pick label:hover span{background:var(--hover)}.co-pick input:checked+span{background:var(--pill-on);border-color:var(--pill-on);color:var(--pill-on-text)}.co-pick input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.co-note{font-size:13px;line-height:1.5;color:var(--muted)}.co-err{color:var(--down);font-size:14px}.co-err:empty{display:none}
+.co-warn{padding:10px 12px;border-radius:10px;background:var(--down-bg);color:var(--down);font-size:14px;font-weight:600}
+.co-pay{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
+.co-qr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}.co-qr svg{display:block;width:100%;height:auto}
+.co-rows{display:grid;gap:14px}.co-label{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.co-value{display:flex;align-items:center;justify-content:space-between;gap:12px}.co-value b{font-size:16px;overflow-wrap:anywhere}.co-value .co-amount{font-size:22px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.co-value .co-addr{font:600 14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;user-select:all}
+.co-copy{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;font-weight:600;cursor:pointer}.co-copy:hover{background:var(--hover)}
+.co-time{font-size:14px;color:var(--muted)}.co-time b{color:var(--text);font-variant-numeric:tabular-nums}
+.co-rules{margin:0;padding:16px 0 0 18px;border-top:1px solid var(--line2);display:grid;gap:8px;font-size:14px;line-height:1.5}
+.co-go{display:flex;align-items:center;justify-content:center;text-decoration:none}.co .co-go{color:var(--brand-ink)}.plan-btn.main:not(:disabled):hover{background:var(--brand);filter:brightness(.95)}
+.co-id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.co-open{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-bottom:14px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);text-decoration:none;font-size:14px}.co-open:hover{background:var(--hover)}
+@container (max-width:560px){.co-card{padding:18px}.co-pay{grid-template-columns:minmax(0,1fr);gap:18px}.co-qr{width:200px;justify-self:center}}
 /* Usunięcie konta (22.12.2026) */
 .set-danger h4{color:var(--down)}
 .set button.danger-ghost{color:var(--down);border-color:var(--down-bg)}

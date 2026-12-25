@@ -1000,12 +1000,12 @@
     if (card && card.dataset.libraryRoute.startsWith("promotion-")) location.hash = card.dataset.libraryRoute;
   });
 
-  // ---------- Premium (24.12.2026): samo porównanie planów; zakup wyłączony do uruchomienia płatności (Etap 10) ----------
-  // Ceny w USD z cennika Etapu 10, wstępne: zmienia się je tylko tutaj.
+  // ---------- Premium: porównanie planów; zakup w src/checkout.js, gdy serwer ma włączone płatności ----------
+  // Ceny w USD do porównania planów. Kwotę zamówienia zawsze podaje serwer (billing.plans), więc zmiana ceny = zmiana w obu miejscach.
   const PLANS = [
     { id: "month", name: "Premium mensual", price: 19.99, per: "al mes" },
     { id: "year", name: "Premium anual", price: 119.99, per: "al año" },
-    { id: "life", name: "Premium de por vida", price: 199, per: "pago único" },
+    { id: "lifetime", name: "Premium de por vida", price: 199, per: "pago único" },
   ];
   // Korzyści Premium, takie same w każdym okresie (decyzja właściciela 24.12.2026).
   const PLAN_ROWS = ["Sin publicidad", "Pronósticos Premium", "Canal VIP", "Alertas en Telegram", "Análisis de pronósticos", "Estadísticas"];
@@ -1015,10 +1015,13 @@
     const month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
     host.innerHTML = "<h1 class=\"sr-only\">Comparación de planes</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + '</h2>'
       + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", es decir, " + usd(Math.round(year / 12 * 100) / 100) + " al mes" : "") + '</span></p>'
-      + '<button type="button" class="plan-btn main" disabled>' + (state.session && isVip() ? "Tienes Premium" : "Próximamente") + '</button>'
+      + '<button type="button" class="plan-btn main" data-plan="' + p.id + '" disabled>' + (state.session && isVip() ? "Tienes Premium" : "Próximamente") + '</button>'
       + '<ul>' + PLAN_ROWS.map((text) => '<li class="yes"><span aria-hidden="true">✓</span>' + text + '</li>').join("") + '</ul></article>').join("") + '</div>'
       + "<p class=\"vip-foot\">La compra será posible cuando se activen los pagos. Los precios son provisionales y pueden cambiar. Los pronósticos son análisis, no una garantía de ganar. Juega con responsabilidad, 18+.</p>";
+    window.OwlCheckout?.plans();
   }
+  window.OwlCheckout?.init({ request, signedIn: () => !!state.session, isPremium: () => isVip(), refreshProfile: () => refreshSession(),
+    login: (hash) => { if (!state.profileLoaded) return; history.replaceState(null, "", location.pathname + "#premium"); openLogin(null, location.pathname + hash); } });
 
   // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
   window.OwlPlatform = {
@@ -1107,6 +1110,7 @@
     return "#" + to + (m[2] ? "-" + (to === "strategy" && Object.hasOwn(OLD_STRATEGY, m[2]) ? OLD_STRATEGY[m[2]] : m[2]) : "");
   }
   function route() {
+    window.OwlCheckout?.leave(); // odliczanie i odpytywanie zamówienia tylko na jego ekranie
     const hash = englishHash(location.hash); if (hash !== location.hash) history.replaceState(history.state, "", location.pathname + location.search + hash);
     if (MEMBERS.test(location.hash) && !state.session) { if (state.profileLoaded) { const back = location.pathname + location.hash; history.replaceState(null, "", location.pathname); openLogin(null, back); } return; }
     // Wpis /news/<slug> (22.12.2026): treść wyrenderowana na serwerze; bez hasha zostajemy na wpisie.
@@ -1142,6 +1146,7 @@
         else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
         else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
         else if (location.hash === "#premium") { renderVip(); showView("vip"); }
+        else if (window.OwlCheckout?.match(location.hash)) { showView("vip"); window.OwlCheckout.open(location.hash); }
         else if (/^#settings(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
         else { showView("home"); renderHome(); }
       }
@@ -1425,7 +1430,7 @@
     const delOpen = $("#del-open"), delDesc = $("#del-desc");
     if (delOpen) delOpen.hidden = p.role === "admin";
     if (delDesc && p.role === "admin") delDesc.textContent = "Una cuenta de administrador no se puede eliminar en los ajustes.";
-    if (currentView === "vip") renderVip();
+    if (currentView === "vip" && !window.OwlCheckout?.match(location.hash)) renderVip();
   }
 
   // ---------- usunięcie konta (22.12.2026) ----------
