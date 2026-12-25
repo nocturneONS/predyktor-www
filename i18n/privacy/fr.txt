@@ -1,6 +1,6 @@
 # Politique de confidentialité et de cookies d'Owltips
 ## 1. Qui est responsable de vos données
-Le responsable de vos données est [NOM OU PRÉNOM ET NOM, ADRESSE], propriétaire du site Owltips accessible à l'adresse owltips.app. Pour toute question sur les données personnelles, écrivez à : [ADRESSE E-MAIL].
+Le responsable de vos données est Owltips, propriétaire du site accessible à l'adresse owltips.app. Pour toute question sur les données personnelles, écrivez à : support@owltips.app.
 ## 2. Cookies et stockage du navigateur
 Nous enregistrons dans votre navigateur uniquement ce qui est nécessaire au fonctionnement du site et à la mémorisation de vos réglages. Nous n'utilisons pas de cookies publicitaires, analytiques ou de suivi.
 | Ce que nous enregistrons | Pourquoi | Où | Combien de temps |

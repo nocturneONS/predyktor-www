@@ -1,6 +1,6 @@
 # Polityka prywatności i plików cookies Owltips
 ## 1. Kto odpowiada za Twoje dane
-Za Twoje dane odpowiada [NAZWA LUB IMIĘ I NAZWISKO, ADRES], właściciel serwisu Owltips dostępnego pod adresem owltips.app. W sprawach danych osobowych pisz na: [ADRES E-MAIL].
+Za Twoje dane odpowiada Owltips, właściciel serwisu dostępnego pod adresem owltips.app. W sprawach danych osobowych pisz na: support@owltips.app.
 ## 2. Pliki cookies i pamięć przeglądarki
 Zapisujemy w Twojej przeglądarce tylko to, co jest potrzebne do działania strony i zapamiętania Twoich ustawień. Nie używamy cookies reklamowych, analitycznych ani śledzących.
 | Co zapisujemy | Po co | Gdzie | Jak długo |

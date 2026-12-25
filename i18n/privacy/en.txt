@@ -1,6 +1,6 @@
 # Owltips Privacy and Cookie Policy
 ## 1. Who is responsible for your data
-Your data is the responsibility of [NAME OR FULL NAME, ADDRESS], the owner of the Owltips website at owltips.app. For anything about personal data, write to: [E-MAIL ADDRESS].
+Your data is the responsibility of Owltips, the owner of the website at owltips.app. For anything about personal data, write to: support@owltips.app.
 ## 2. Cookies and browser storage
 We store in your browser only what the site needs to work and to remember your settings. We do not use advertising, analytics or tracking cookies.
 | What we store | Why | Where | How long |
