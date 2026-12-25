@@ -31,7 +31,9 @@
       const d = await call("/admin/billing/orders?filter=" + encodeURIComponent($("bl-filter").value) + "&q=" + encodeURIComponent($("bl-q").value.trim())); if (n !== run) return;
       rows = d.orders; const s = d.summary; $("billing-review-count").textContent = s.review; msg.textContent = rows.length === 200 ? "Pokazujemy 200 najnowszych. Użyj wyszukiwania, żeby znaleźć starsze." : "";
       $("bl-summary").innerHTML = '<div class="metric-grid bl-metrics">' + tile("Do sprawdzenia", s.review, "zamówienia, które czekają na Twoją decyzję") + tile("Opłacone w tym kwartale", s.quarter_count, "zamówień")
-        + tile("Sprzedaż w tym kwartale", s.quarter_usd.replace(".", ",") + " $", "Limit bez firmy w 2027 r. to " + LIMIT.toLocaleString("pl-PL", { minimumFractionDigits: 2 }) + " zł na kwartał. Kwotę w złotych policz z księgowym.") + '</div>';
+        + tile("Sprzedaż w tym kwartale", s.quarter_usd.replace(".", ",") + " $", "Limit bez firmy w 2027 r. to " + LIMIT.toLocaleString("pl-PL", { minimumFractionDigits: 2 }) + " zł na kwartał. Kwotę w złotych policz z księgowym.") + '</div>'
+        // Kopia powstaje co 6 godzin; po 13 godzinach ciszy coś jest nie tak.
+        + '<p class="review-meta"' + (Date.now() - Date.parse(s.last_backup_at || 0) > 13 * 3600e3 ? ' style="color:var(--down)">Uwaga: brak świeżej kopii księgi. ' : '>') + 'Ostatnia kopia księgi poza bazą: ' + esc(when(s.last_backup_at)) + '</p>';
       draw();
     } catch (e) { if (n !== run) return; rows = []; list.innerHTML = $("bl-summary").innerHTML = ""; $("billing-review-count").textContent = "0"; msg.textContent = e.status === 404 ? "Płatności są wyłączone. Lista pojawi się po ich uruchomieniu." : e.message; }
   }

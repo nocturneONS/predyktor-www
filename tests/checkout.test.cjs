@@ -14,5 +14,10 @@ test("zakup: kwota i adres tylko z serwera, kod QR powstaje lokalnie",()=>{
 });
 test("zakup: zgoda niezaznaczona z góry, jednoznaczny przycisk, regulamin pod /terms/",()=>{
  assert.match(js,/id="co-consent"' \+ \(agreed \? " checked" : ""\)/); assert.match(js,/agreed = false;\n    renderCheckout/); assert.match(js,/Zamawiam z obowiązkiem zapłaty/); assert.doesNotMatch(js,/Wyrażam zgodę/,"treść zgody tylko z serwera");
- const terms=read("terms/index.html"); assert.match(terms,/§5\. Refunds and withdrawal from the contract/); assert.equal((terms.match(/<h2>/g)||[]).length,8);
+ assert.match(js,/options\.terms\.lang/);
+ const shape=(t)=>t.trim().split("\n").map((l)=>l.match(/^(§\d|\d+\.|-)/)?.[0]||"p").join(" "), source=(l)=>read("i18n/terms/"+l+".txt");
+ for(const l of ["pl","en","de","es","fr","it","pt","uk"]){
+  assert.equal(shape(source(l)),shape(source("pl")),l+": te same punkty co po polsku");
+  const page=read((l==="pl"?"":l+"/")+"terms/index.html"); assert.equal((page.match(/<h2>/g)||[]).length,8,l); assert.match(page,new RegExp('<html lang="'+l+'"')); assert.equal((page.match(/<ol>/g)||[]).length,(page.match(/<\/ol>/g)||[]).length,l);
+ }
 });
