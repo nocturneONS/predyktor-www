@@ -1,0 +1,30 @@
+"use strict";
+// Licznik do otwarcia (26.12.2026): co widać z zewnątrz, kto wchodzi, kiedy strona otwiera się sama.
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const root=path.join(__dirname,".."),read=f=>fs.readFileSync(path.join(root,f),"utf8"),mod=f=>import(require("node:url").pathToFileURL(path.join(root,f)).href);
+test("otwarcie: 14.01.2027, 00:00:01 czasu polskiego, ta sama data w liczniku; przed nią zamknięte, od niej otwarte",async()=>{
+ const {OPEN_AT,isClosed}=await mod("functions/_start.js");
+ assert.equal(new Date(OPEN_AT).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"}),"14.01.2027, 00:00:01"); assert.ok(read("src/countdown.js").includes(OPEN_AT));
+ const at=Date.parse(OPEN_AT); assert.equal(isClosed({},at-1),true); assert.equal(isClosed({},at),false); assert.equal(isClosed({SITE_OPEN_AT:"2026-01-01T00:00:00Z"},at-1),false);
+});
+test("bez przepustki widać tylko logowanie, regulamin, prywatność i ich pliki",async()=>{
+ const {PUBLIC_WHEN_CLOSED:ok}=await mod("functions/_start.js");
+ for(const p of ["/login/","/terms/","/privacy/","/en/terms/","/de/privacy/","/src/login.js","/de/src/login.js","/src/countdown.css","/assets/favicon.svg","/assets/owltips-logo-limonka.svg","/robots.txt","/sitemap.xml","/gate"]) assert.ok(ok.test(p),p);
+ for(const p of ["/index.html","/index","/de/index.html","/news/abc","/news/rss.xml","/sources/","/src/platform-v3.js","/src/admin-console.js","/data/rankings/atp.json","/home/","/admin.js","/start/","/i18n/en.json","/assets/hero-sports.jpg"]) assert.ok(!ok.test(p),p);
+});
+test("przepustka: podpis, termin, cudzy klucz",async()=>{
+ const {makePass,hasPass}=await mod("functions/_start.js"),now=Date.now(),r=c=>new Request("https://owltips.app/",{headers:{cookie:"a=1; owl-gate="+c}}),env={GATE_SECRET:"s1"};
+ const good=await makePass("s1",now+60000); assert.equal(await hasPass(r(good),env),true); assert.equal(await hasPass(r(good),{}),false);
+ assert.equal(await hasPass(r(await makePass("s2",now+60000)),env),false); assert.equal(await hasPass(r(await makePass("s1",now-1)),env),false); assert.equal(await hasPass(r(good.replace(/^\d{13}/,String(now+9e9))),env),false);
+});
+test("wejście: przepustkę dostaje tylko admin i redaktor",async()=>{
+ const {onRequestPost}=await mod("functions/gate.js"),real=globalThis.fetch,call=(res,auth="Bearer "+"a".repeat(30),env={GATE_SECRET:"s"})=>{globalThis.fetch=async()=>res;return onRequestPost({request:new Request("https://owltips.app/gate",{method:"POST",headers:auth?{authorization:auth}:{}}),env})};
+ try{
+  for(const [p,want] of [[{role:"admin"},true],[{role:"user",editor:true},true],[{role:"user",vip:true},false],[{role:"premium",chat_mod:true},false]]){const r=await call(Response.json({profile:p}));assert.equal((await r.json()).ok,want);const c=r.headers.get("set-cookie");assert.equal(!!c,want);if(want)assert.match(c,/HttpOnly; Secure; SameSite=Lax/);}
+  assert.deepEqual(await (await call(Response.json({error:"not_open"},{status:403}))).json(),{ok:false}); assert.equal((await call(Response.json({}),null)).status,401); assert.equal((await call(Response.json({profile:{role:"admin"}}),undefined,{})).status,503); assert.equal((await call(new Response("",{status:500}))).status,503);
+  assert.deepEqual(await (await call(Response.json({}),undefined,{SITE_OPEN_AT:"2026-01-01T00:00:00Z"})).json(),{open:true});
+ }finally{globalThis.fetch=real}
+});
+test("mapa strony przed otwarciem ma tylko stronę główną",async()=>{
+ const {onRequestGet}=await mod("functions/sitemap.xml.js"); assert.deepEqual([...(await (await onRequestGet({env:{SITE_OPEN_AT:"2099-01-01T00:00:00Z"}})).text()).matchAll(/<loc>([^<]+)/g)].map(m=>m[1]),["https://owltips.app/"]);
+});

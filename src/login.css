@@ -5,6 +5,8 @@ body{background:#0b0e12;color:#f3f5f7;font:15px/1.5 Inter,system-ui,-apple-syste
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
 [hidden]{display:none!important}
+/* Przed otwarciem: samo logowanie zespołu. */
+[data-closed] .lg-tabs,[data-closed] .lg-home,[data-closed] .lg-art-copy,[data-closed] a[href$="/sources/"]{display:none!important}
 .lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100%}
 .lg-form{background:#16191d;display:flex;align-items:center;justify-content:center;padding:48px max(5vw,20px)}
 .lg-inner{width:100%;max-width:380px;display:flex;flex-direction:column}

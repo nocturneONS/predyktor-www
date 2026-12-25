@@ -1,13 +1,33 @@
 import { LANGS, pagePath, pickLang } from "./_lang.js";
+import { PUBLIC_WHEN_CLOSED, hasPass, isClosed, openAt } from "./_start.js";
 // 25.12.2026: strona otwarta dla wyszukiwarek. Bez indeksowania zostają: logowanie, dane pomocnicze i kopie pod innym adresem (np. *.pages.dev).
 // 24.12.2026: te same adresy we wszystkich językach; plik strony wybiera pickLang.
 const PAGES = new Set(["/", "/login/", "/sources/"]);
 const hidden = (url) => url.hostname !== "owltips.app" || /^\/(?:[a-z]{2}\/)?(?:login|data)(?:\/|$)/.test(url.pathname);
+const goTo = (to) => new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
+// Przed otwarciem strony nie zapisujemy w przeglądarce: w chwili startu ma się wczytać nowa wersja.
+async function closedPage(env, request, url, path, lang) {
+  const res = await env.ASSETS.fetch(new Request(new URL(path, url))), out = new HTMLRewriter().on("html", { element(el) { el.setAttribute("data-closed", ""); el.setAttribute("data-now", String(Date.now())); el.setAttribute("data-open", String(openAt(env))); } })
+    .on(".langs a[lang=" + lang + "]", { element(el) { el.setAttribute("aria-current", "true"); } }).transform(new Response(res.body, res));
+  out.headers.delete("ETag"); out.headers.delete("Last-Modified"); out.headers.set("Cache-Control", "no-store"); out.headers.set("Content-Language", lang); if (hidden(url)) out.headers.set("X-Robots-Tag", "noindex, nofollow"); return out;
+}
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url), direct = /^\/([a-z]{2})(\/(?:login\/|sources\/)?)$/.exec(url.pathname);
   if (/^\/zrodla\/?$/.test(url.pathname)) return new Response(null, { status: 301, headers: { location: "/sources/" } });
   // Bezpośredni link do wersji językowej (owltips.app/en/) zapisuje wybór i prowadzi pod zwykły adres.
   if (direct && LANGS.includes(direct[1])) return new Response(null, { status: 302, headers: { location: direct[2] + url.search, "set-cookie": "owltips-lang=" + direct[1] + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure", "cache-control": "no-store" } });
+  // Licznik do otwarcia (26.12.2026): bez przepustki zespołu widać tylko odliczanie i logowanie. Przekierowania są tymczasowe, bo adresy newsów mają wrócić.
+  if (/^\/(?:[a-z]{2}\/)?start(?:\/|$)/.test(url.pathname)) return goTo("/");
+  if (isClosed(env)) {
+    const lang = pickLang(request);
+    if (/^\/login\/?$/.test(url.pathname)) return url.pathname === "/login" ? goTo("/login/" + url.search) : closedPage(env, request, url, pagePath(lang, "/login/"), lang);
+    if (!(await hasPass(request, env))) {
+      // Powrót z e-maila albo z logowania przez Google kończy się na ekranie logowania.
+      if (/^\/(?:home\/?)?$/.test(url.pathname) && /[?&](?:code|token_hash|auth|error)=/.test(url.search)) return goTo("/login/" + url.search);
+      if (url.pathname === "/") return closedPage(env, request, url, pagePath(lang, "/start/"), lang);
+      if (!PUBLIC_WHEN_CLOSED.test(url.pathname)) return goTo("/");
+    }
+  }
   const page = PAGES.has(url.pathname), lang = page ? pickLang(request) : "pl";
   const res = page && lang !== "pl" ? await env.ASSETS.fetch(new Request(new URL(pagePath(lang, url.pathname), url), request)) : await next();
   const out = new Response(res.body, res);

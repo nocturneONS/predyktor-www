@@ -1,0 +1,16 @@
+/* Strona z licznikiem (26.12.2026) */
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--ink:#f3f5f7;--muted:#a3adb7;--lime:#d2f51d}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(60rem 34rem at 50% 6rem,#1b2410 0,transparent 70%) no-repeat #0b0e12;color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px max(20px,env(safe-area-inset-left)) 32px max(20px,env(safe-area-inset-right))}
+.owl{width:clamp(130px,24vh,220px);aspect-ratio:712/564}.owl img{display:block;width:100%;height:100%}
+h1{margin:14px 0 0;font-size:clamp(34px,5vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.lead{max-width:34em;margin:10px 0 0;color:var(--muted);text-wrap:balance}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,760px);margin:clamp(24px,5vh,48px) 0 0}
+.clock div{padding:0 6px}.clock b{display:block;font-size:clamp(46px,14vw,124px);font-weight:800;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--lime)}
+.clock span{display:block;margin-top:10px;font-size:clamp(13px,1.6vw,16px);color:var(--muted)}
+.when{margin:clamp(20px,4vh,36px) 0 0;font-weight:600}[hidden]{display:none!important}
+.follow{display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-top:20px;padding:0 20px;border:1px solid #39424c;border-radius:12px;color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}.follow:hover{background:#161c23;border-color:#56616d}
+footer{padding:0 20px max(20px,env(safe-area-inset-bottom));text-align:center;font-size:14px;color:var(--muted)}footer p{margin:6px 0 0}footer a{color:var(--muted);text-underline-offset:3px}footer a:hover{color:var(--ink)}
+.langs{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}.langs a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;text-decoration:none}.langs a[aria-current]{color:var(--ink);font-weight:600}
+a:focus-visible{outline:2px solid #60a5fa;outline-offset:3px;border-radius:6px}

@@ -145,8 +145,8 @@
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
   async function request(path, opts = {}) {
     // Zawsze aktualny token (Supabase odświeża go w tle, bez przeładowania widoku).
-    if (state.session) { try { const fresh = await window.PredyktorAuth?.getSession?.(); if (fresh?.access_token) state.session = fresh; } catch {} }
-    const headers = { accept: "application/json", ...(state.session ? { authorization: "Bearer " + state.session.access_token } : {}) };
+    let live = state.session; try { live = await window.PredyktorAuth?.getSession?.() || live; if (state.session && live?.access_token) state.session = live; } catch {}
+    const headers = { accept: "application/json", ...(live?.access_token ? { authorization: "Bearer " + live.access_token } : {}) };
     if (opts.body !== undefined) headers["content-type"] = "application/json";
     const r = await fetch(USER_API + path, { cache: "no-store", method: opts.method || "GET", headers, body: opts.file || (opts.body !== undefined ? JSON.stringify(opts.body) : undefined) });
     const d = await r.json().catch(() => ({}));
@@ -314,7 +314,7 @@
       // Kolejność (21.12.2026): ranking, forma, gemy serwisowe % (archiwum / 5 ost.), gemy returnowe % (archiwum / 5 ost.), minuty 5 ost.
       const sa = pa?.stats || {}, sb = pb?.stats || {};
       const p1 = (v) => v == null ? "—" : String(Math.round(Number(v) * 10) / 10).replace(".", ",") + "%";
-      const mins = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
+      const mins = (v) => v == null ? "—" : Math.round(Number(v)) + " Min.";
       // Kolejność (21.12.2026, 23:00): ranking, forma, minuty (ostatnie 5 meczów), % wygranych gemów serwisowych
       // i returnowych — każdy z dwoma paskami: od 2020 i ostatnie 5 meczów. Pomarańczowy = wyższa wartość.
       // Układ (21.12.2026, 23:55): nagłówek zawodników (flaga, nazwa, ranking, forma) → gemy (przełącznik nawierzchni) → minuty na końcu.
@@ -359,7 +359,7 @@
       return '<div class="h2h-col"><span class="p-ava">' + h2hFlag(c, name) + '</span><b class="h2h-name">' + nameHtml(name) + '</b></div>'; };
     const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "–") + '</strong>' + col("b") + '</div>'
       + (pa || pb ? '<div class="h2h-formrow"><div class="h2h-fcol">' + (pa ? form(pa) : "") + "</div><span class=\"h2h-flabel\">Form</span><div class=\"h2h-fcol\">" + (pb ? form(pb) : "") + '</div></div>' : "")
-      + (pa?.stats?.minutes_last5 != null || pb?.stats?.minutes_last5 != null ? (() => { const m = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
+      + (pa?.stats?.minutes_last5 != null || pb?.stats?.minutes_last5 != null ? (() => { const m = (v) => v == null ? "—" : Math.round(Number(v)) + " Min.";
           return '<div class="h2h-minrow"><b>' + esc(m(pa?.stats?.minutes_last5)) + "</b><span class=\"h2h-flabel\">Minuten auf dem Platz<small>Letzte 5 Spiele</small></span><b>" + esc(m(pb?.stats?.minutes_last5)) + '</b></div>'; })() : "");
     return header + listHtml + out;
   }

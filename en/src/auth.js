@@ -14,7 +14,7 @@ $("auth-signout").onclick=async()=>{let {error}=await client.auth.signOut();if(e
 window.PredyktorAuth={
 getSession:async()=>{const {data,error}=await client.auth.getSession();if(error)throw error;return data.session||null},
 getProfile:async()=>profileData,
-signOutAll:async()=>{try{let {error}=await client.auth.signOut();if(error)await client.auth.signOut({scope:"local"})}catch{try{await client.auth.signOut({scope:"local"})}catch{}}setUser(null)},
+signOutAll:async()=>{try{await fetch("/gate",{method:"DELETE"})}catch{}try{let {error}=await client.auth.signOut();if(error)await client.auth.signOut({scope:"local"})}catch{try{await client.auth.signOut({scope:"local"})}catch{}}setUser(null)},
 signOutLocal:async()=>{try{await client.auth.signOut({scope:"local"})}catch{}setUser(null);setMode("login")},
 locked:false,
 show:(m)=>{show();if(m)setMode(m)},

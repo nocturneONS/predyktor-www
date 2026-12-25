@@ -1,6 +1,7 @@
 // /news/<slug> — strona wpisu renderowana na serwerze (SEO), w powłoce platformy: lewe menu zostaje.
 import { API, SITE, esc, md, coverUrl, plDate } from "../_post.js";
 import { pagePath, pickLang } from "../_lang.js";
+import { gateHeaders } from "../_start.js";
 import { TEXT } from "../_text.js";
 const HOME_META = /<!--home-meta-->[\s\S]*?<!--\/home-meta-->\n?/;
 
@@ -14,7 +15,7 @@ export async function onRequestGet({ params, env, request }) {
   if (!/^[a-z0-9-]{3,90}$/.test(slug)) return notFound();
   let post = null;
   try {
-    const r = await fetch(API + "/news/post?slug=" + slug + (lang === "pl" ? "" : "&lang=" + lang), { cf: { cacheTtl: 60 } });
+    const r = await fetch(API + "/news/post?slug=" + slug + (lang === "pl" ? "" : "&lang=" + lang), { headers: gateHeaders(request), cf: { cacheTtl: 60 } });
     if (r.ok) post = (await r.json()).post;
   } catch { post = null; }
   if (!post) return notFound();

@@ -145,8 +145,8 @@
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
   async function request(path, opts = {}) {
     // Zawsze aktualny token (Supabase odświeża go w tle, bez przeładowania widoku).
-    if (state.session) { try { const fresh = await window.PredyktorAuth?.getSession?.(); if (fresh?.access_token) state.session = fresh; } catch {} }
-    const headers = { accept: "application/json", ...(state.session ? { authorization: "Bearer " + state.session.access_token } : {}) };
+    let live = state.session; try { live = await window.PredyktorAuth?.getSession?.() || live; if (state.session && live?.access_token) state.session = live; } catch {}
+    const headers = { accept: "application/json", ...(live?.access_token ? { authorization: "Bearer " + live.access_token } : {}) };
     if (opts.body !== undefined) headers["content-type"] = "application/json";
     const r = await fetch(USER_API + path, { cache: "no-store", method: opts.method || "GET", headers, body: opts.file || (opts.body !== undefined ? JSON.stringify(opts.body) : undefined) });
     const d = await r.json().catch(() => ({}));

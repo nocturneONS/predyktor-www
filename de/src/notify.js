@@ -101,7 +101,7 @@
     for (const t of p.tips()) {
       const min = Math.ceil((Date.parse(t.start) - Date.now()) / 60000); if (!(min > 0 && min <= SOON_MIN) || seen.start[t.id]) continue;
       seen.start[t.id] = 1; saveSeen();
-      push({ kind: "start", head: "Spiel in " + min + " min", title: match(t), text: t.my === "up" ? "Dein Daumen hoch: " + t.title + ". Viel Glück!" : t.my === "down" ? "Dein Daumen runter: " + t.title + "." : "Hast du schon abgestimmt? Tipp: " + t.title + ".", hash: "#tip-" + t.id });
+      push({ kind: "start", head: "Spiel in " + min + " Min.", title: match(t), text: t.my === "up" ? "Dein Daumen hoch: " + t.title + ". Viel Glück!" : t.my === "down" ? "Dein Daumen runter: " + t.title + "." : "Hast du schon abgestimmt? Tipp: " + t.title + ".", hash: "#tip-" + t.id });
     }
   }
   setInterval(soon, 30000);
