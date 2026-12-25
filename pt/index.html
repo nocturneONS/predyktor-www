@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-3"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261225-4"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir para o conteúdo</a>
 <div class="topbar">
@@ -74,6 +74,7 @@
   <section id="edge-view" hidden aria-label="Market Edge">
    <h1 class="sr-only">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filtros">
+    <label class="vb-country">País<select data-country class="select"><option value="pl">Polónia</option><option value="fr">França</option></select></label>
     <label>Desporto<select id="vb-sport" class="select"><option value="">Todos</option><option value="football">Futebol</option><option value="tennis">Ténis</option></select></label>
     <label>Direção<select id="vb-sign" class="select"><option value="">+pp e −pp</option><option value="plus">+pp: Owl mais alto</option><option value="minus">−pp: casa de apostas mais alta</option></select></label>
     <label>Diferença mín.<select id="vb-diff" class="select"><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
@@ -89,6 +90,7 @@
   <section id="value-view" hidden aria-label="Value Bets">
    <h1 class="sr-only">Value Bets</h1>
    <div class="vb-filters" role="group" aria-label="Filtros">
+    <label class="vb-country">País<select data-country class="select"><option value="pl">Polónia</option><option value="fr">França</option></select></label>
     <label>Desporto<select id="lb-sport" class="select"><option value="">Todos</option><option value="football">Futebol</option><option value="tennis">Ténis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select></label>
     <label>Mercado<select id="lb-market" class="select"><option value="">Todos</option></select></label>
     <label>Casa de apostas<select id="lb-book" class="select"><option value="">Todas</option></select></label>
@@ -98,6 +100,7 @@
    <div id="lb-list" class="grid vb-grid" aria-live="polite"></div>
    <details class="vb-how"><summary>Como calculamos</summary>
     <p>Procuramos uma casa de apostas que não acompanhou as restantes. Verificamos todas as odds que recolhemos: ténis, futebol, NBA (também estatísticas de jogadores), NHL e CS2.</p>
+    <p>Para França ainda não temos CS2 nem estatísticas de jogadores.</p>
     <p><b>Odd atrasada:</b> pelo menos 3 outras casas baixaram a odd da mesma aposta em 2% ou mais, e esta manteve a antiga ou baixou-a menos de metade das restantes. A percentagem no cartão indica quanto a sua odd está acima da mediana das outras. Mostramos diferenças a partir de 3%.</p>
     <p><b>Linha atrasada:</b> pelo menos 3 outras moveram a linha, por exemplo de 235,5 para 237,5 pontos, e esta ainda aceita apostas na antiga e paga pelo menos o mesmo.</p>
     <p>Uma odd mais alta do que as outras não garante lucro, porque todas as odds incluem uma margem. Atualizamos as odds aproximadamente a cada 2 horas, e uma odd atrasada pode desaparecer em poucos minutos. Confirme-a antes de apostar. Jogue com responsabilidade, 18+.</p>
@@ -106,6 +109,7 @@
   <section id="dropping-view" hidden aria-label="Dropping odds">
    <h1 class="sr-only">Dropping odds</h1>
    <div class="vb-filters" role="group" aria-label="Filtros">
+    <label class="vb-country">País<select data-country class="select"><option value="pl">Polónia</option><option value="fr">França</option></select></label>
     <label>Desporto<select id="do-sport" class="select"><option value="">Todos</option><option value="football">Futebol</option><option value="tennis">Ténis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select></label>
     <label>Mercado<select id="do-market" class="select"><option value="">Todos</option></select></label>
     <label>Descida mín.<select id="do-min" class="select"><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option><option value="20">20%</option></select></label>
@@ -228,6 +232,7 @@
     </article>
     <article class="panel st-acc" id="settings-config" aria-labelledby="st-conf"><h2 id="st-conf">Idioma e formato</h2>
    <label class="settings-pref-row"><span><b>Idioma</b><small>O idioma define também o fuso horário e o formato das odds.</small></span><select id="up-lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="pl" selected>Polski</option><option value="pt">Português</option><option value="uk">Українська</option></select></label>
+   <label class="settings-pref-row"><span><b>País das casas de apostas</b><small>Odds em Market Edge, Value Bets e Dropping odds.</small></span><select id="up-country" data-country><option value="pl">Polónia</option><option value="fr">França</option></select></label>
    <label class="settings-pref-row"><span><b>Formato das odds</b><small id="up-odds-now">Como são mostradas as odds das casas de apostas.</small></span><select id="up-odds"><option value="dec">Decimal (1.91)</option><option value="frac">Fracionário (10/11)</option><option value="american">Americano (−110)</option></select></label>
    <label class="settings-pref-row"><span><b>Fuso horário</b><small id="up-tz-now">Horas de início dos jogos e datas.</small></span><select id="up-tz"><option value="Europe/Warsaw">Varsóvia</option></select></label>
     </article>
@@ -314,8 +319,8 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
  <script src="/src/owl-eyes.js?v=20261223-02"></script>
  <script src="/pt/src/server-text.js?v=af472b21"></script>
- <script src="/pt/src/platform-v3.js?v=47c4ba6e"></script>
+ <script src="/pt/src/platform-v3.js?v=ee0dc4c7"></script>
 <script src="/pt/src/select.js?v=6fc39cc7"></script>
-<script src="/pt/src/notify.js?v=5d2b46c0"></script>
+<script src="/pt/src/notify.js?v=6fdd2d2b"></script>
 <script src="/src/admin-console.js?v=20261225-1"></script>
 </body></html>

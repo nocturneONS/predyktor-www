@@ -89,8 +89,9 @@
     const v = known[known.length - 1], others = new Set(known.map((x) => x.nick)).size - 1;
     push({ kind: "votes", head: "Nuevo pulgar arriba", title: v.nick + (others ? " y otros " + others : "") + ": pulgar arriba al pronóstico „" + v.t.title + "”", text: match(v.t), hash: "#tip-" + v.t.id });
   }
+  // Powiadomienia o spadkach liczymy dla polskich bukmacherów.
   function onDrops(items) {
-    const p = P(); if (!p) return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
+    const p = P(); if (!p || p.country?.() !== "pl") return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
     live.slice(0, 2).forEach((d) => push({ kind: "drops", head: "Bajada de cuota del " + String(d.pct).replace(".", ",") + "%", title: p.dropLabel(d) + ": " + p.odd(d.from) + " → " + p.odd(d.to),
       text: d.home + " – " + d.away + ", " + p.book(d.provider) + (d.since === "previous" ? ", desde la cuota anterior" : ", desde la apertura"), hash: "#dropping" }));
     if (live.length > 2) push({ kind: "drops", head: "Dropping odds", title: live.length === 3 ? "Otra bajada de cuota" : "Otras " + (live.length - 2) + " bajadas de cuotas", text: "Ver la lista completa", hash: "#dropping" });

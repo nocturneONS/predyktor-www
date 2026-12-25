@@ -89,8 +89,9 @@
     const v = known[known.length - 1], others = new Set(known.map((x) => x.nick)).size - 1;
     push({ kind: "votes", head: "Novo polegar para cima", title: v.nick + (others ? " e mais " + others : "") + ": polegar para cima no prognóstico „" + v.t.title + "”", text: match(v.t), hash: "#tip-" + v.t.id });
   }
+  // Powiadomienia o spadkach liczymy dla polskich bukmacherów.
   function onDrops(items) {
-    const p = P(); if (!p) return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
+    const p = P(); if (!p || p.country?.() !== "pl") return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
     live.slice(0, 2).forEach((d) => push({ kind: "drops", head: "Descida de odd de " + String(d.pct).replace(".", ",") + "%", title: p.dropLabel(d) + ": " + p.odd(d.from) + " → " + p.odd(d.to),
       text: d.home + " – " + d.away + ", " + p.book(d.provider) + (d.since === "previous" ? ", desde a odd anterior" : ", desde a abertura"), hash: "#dropping" }));
     if (live.length > 2) push({ kind: "drops", head: "Dropping odds", title: live.length === 3 ? "Mais uma descida de odd" : "Mais " + (live.length - 2) + " descidas de odds", text: "Ver a lista completa", hash: "#dropping" });

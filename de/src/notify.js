@@ -89,8 +89,9 @@
     const v = known[known.length - 1], others = new Set(known.map((x) => x.nick)).size - 1;
     push({ kind: "votes", head: "Neuer Daumen hoch", title: v.nick + (others ? " und weitere " + others : "") + ": Daumen hoch für den Tipp „" + v.t.title + "”", text: match(v.t), hash: "#tip-" + v.t.id });
   }
+  // Powiadomienia o spadkach liczymy dla polskich bukmacherów.
   function onDrops(items) {
-    const p = P(); if (!p) return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
+    const p = P(); if (!p || p.country?.() !== "pl") return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
     live.slice(0, 2).forEach((d) => push({ kind: "drops", head: "Quotenrückgang um " + String(d.pct).replace(".", ",") + "%", title: p.dropLabel(d) + ": " + p.odd(d.from) + " → " + p.odd(d.to),
       text: d.home + " – " + d.away + ", " + p.book(d.provider) + (d.since === "previous" ? ", seit der vorherigen Quote" : ", seit Eröffnung"), hash: "#dropping" }));
     if (live.length > 2) push({ kind: "drops", head: "Dropping odds", title: live.length === 3 ? "Noch ein Quotenrückgang" : "Weitere " + (live.length - 2) + " Quotenrückgänge", text: "Ganze Liste ansehen", hash: "#dropping" });

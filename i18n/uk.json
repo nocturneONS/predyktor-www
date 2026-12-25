@@ -59,7 +59,9 @@
   "Wikidata",
   "Wikipedia",
   "use strict",
-  "x wide"
+  "x wide",
+  "Winamax",
+  "Unibet"
  ],
  "patches": [
   [
@@ -1129,6 +1131,12 @@
   "Quarter Kelly": "Чверть Келлі",
   "Plan": "План",
   "Menu": "Меню",
-  ", top 100": ", топ 100"
+  ", top 100": ", топ 100",
+  "Kraj": "Країна",
+  "Polska": "Польща",
+  "Francja": "Франція",
+  "Kraj bukmacherów": "Країна букмекерів",
+  "Kursy w Market Edge, Value Bets i Dropping odds.": "Коефіцієнти в Market Edge, Value Bets і Dropping odds.",
+  "Dla Francji nie mamy jeszcze CS2 ani statystyk zawodników.": "Для Франції ми ще не маємо CS2 і статистики гравців."
  }
 }
