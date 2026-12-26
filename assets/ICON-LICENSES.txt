@@ -1,5 +1,6 @@
 Menu icons
 - Strategies: Tabler Icons (chess-knight), MIT License
+- News list actions: Tabler Icons (plus, pencil, x, archive, restore, external-link), MIT License
 - Value Bets: Phosphor Icons (seal-percent), MIT License
 - Newsroom, Social media: Phosphor Icons (megaphone), MIT License
 - Market Edge, Tips: drawn for Owltips
