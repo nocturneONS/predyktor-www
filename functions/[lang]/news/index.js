@@ -9,10 +9,10 @@ export async function onRequestGet({ params, env, request, next }) {
   if (n > 1) {
     const r = await ask(request, withLang("/news/list?page=" + n, lang)), list = (r.data?.items || []).filter((i) => i.kind === "post"); if (!list.length) return redirect(newsUrl(lang));
     const link = (to, label, rel) => '<a class="nw-older" rel="' + rel + '" href="' + newsUrl(lang) + (to > 1 ? "?page=" + to : "") + '">' + label + "</a>";
-    return page({ env, request, lang, title: T.news + " (" + n + ") | Owltips", desc, head, boot: 'window.__OWLTIPS_PAGE__={path:"/news"};', view: catBar(lang, T, "") + '<div class="nw-list"><h1 class="nw-title">' + T.news + "</h1>" + grid(list, lang, T) + '<nav class="nw-pages" aria-label="' + T.pages + '">' + link(n - 1, T.newer, "prev") + (r.data.more ? link(n + 1, T.older, "next") : "") + "</nav></div>" });
+    return page({ env, request, lang, title: "Owltips", desc, head, boot: 'window.__OWLTIPS_PAGE__={path:"/news"};', view: catBar(lang, T, "") + '<div class="nw-list"><h1 class="nw-title">' + T.news + "</h1>" + grid(list, lang, T) + '<nav class="nw-pages" aria-label="' + T.pages + '">' + link(n - 1, T.newer, "prev") + (r.data.more ? link(n + 1, T.older, "next") : "") + "</nav></div>" });
   }
   const d = (await ask(request, withLang("/news/feed?limit=8", lang))).data;
   const col = (key, items) => '<section class="nt-col"><h2><a href="' + newsUrl(lang, { general: "general", injury: "injuries", transfer: "transfers" }[key]) + '">' + T.topic[key] + "</a></h2>" + (items.length ? card(items[0], lang, T, true) + rows(items.slice(1), lang, T) : '<p class="nt-none">' + T.none + "</p>") + "</section>";
   const posts = (l) => (l || []).filter((i) => i.kind === "post"), home = d?.topics ? '<div class="nt">' + ["general", "injury", "transfer"].map((k) => col(k, posts(d.topics[k]))).join("") + "</div>" + (posts(d.latest).length ? '<section><h2 class="nw-h">' + T.more + "</h2>" + grid(d.latest, lang, T) + (d.next ? '<a class="nw-older" href="' + newsUrl(lang) + '?page=2">' + T.older + "</a>" : "") + "</section>" : "") : null;
-  return page({ env, request, lang, title: T.news + " | Owltips", desc, head, home });
+  return page({ env, request, lang, title: "Owltips", desc, head, home });
 }

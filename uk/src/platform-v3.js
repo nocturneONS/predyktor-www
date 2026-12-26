@@ -1090,8 +1090,10 @@
     if (prev && document.startViewTransition && !reducedMotion()) document.startViewTransition(() => showViewNow(name, prev)).ready.catch(() => {}); // przerwana animacja nie jest błędem
     else showViewNow(name, prev);
   }
+  // Karta przeglądarki: zawsze „Owltips”, tytuł ma tylko otwarty artykuł (właściciel, 25.12 i 26.12.2026).
+  const POST_TITLE = window.__OWLTIPS_POST__ ? document.title : null;
   function showViewNow(name, prev) {
-    currentView = name;
+    currentView = name; document.title = name === "post" && POST_TITLE || "Owltips";
     $("#list-view").hidden = name !== "tips";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";

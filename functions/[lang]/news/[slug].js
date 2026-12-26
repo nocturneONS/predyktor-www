@@ -18,7 +18,7 @@ async function section(env, request, lang, key) {
   const link = (to, label, rel) => '<a class="nw-older" rel="' + rel + '" href="' + newsUrl(lang, key) + (to > 1 ? "?page=" + to : "") + '">' + label + "</a>";
   const view = catBar(lang, T, topic ? null : key) + '<div class="nw-list"><h1 class="nw-title">' + esc(name) + "</h1>" + (list.length ? grid(list, lang, T) : '<div class="placeholder">' + T.none + "</div>")
     + (n > 1 || r.data.more ? '<nav class="nw-pages" aria-label="' + T.pages + '">' + (n > 1 ? link(n - 1, T.newer, "prev") : "") + (r.data.more ? link(n + 1, T.older, "next") : "") + "</nav>" : "") + "</div>";
-  return page({ env, request, lang, title: name + (n > 1 ? " (" + n + ")" : "") + " | Owltips", desc: T.desc.replace("{n}", name), index: list.length > 0, view, boot: "window.__OWLTIPS_PAGE__=" + JSON.stringify({ path: "/news/" + key }) + ";",
+  return page({ env, request, lang, title: "Owltips", desc: T.desc.replace("{n}", name), index: list.length > 0, view, boot: "window.__OWLTIPS_PAGE__=" + JSON.stringify({ path: "/news/" + key }) + ";",
     head: ['<link rel="canonical" href="' + SITE + newsUrl(lang, path) + '">', list.length ? alternates(LANGS, path) : "", '<meta property="og:type" content="website"><meta property="og:site_name" content="Owltips"><meta property="og:title" content="' + esc(name) + ' | Owltips"><meta property="og:url" content="' + SITE + newsUrl(lang, path) + '">',
       crumbs([[T.news, SITE + newsUrl(lang)], [name, SITE + newsUrl(lang, key)]])] });
 }
