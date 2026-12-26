@@ -511,10 +511,7 @@
   "Zaloguj się lub załóż konto": "Inicia sesión o crea una cuenta",
   "Logowanie lub rejestracja": "Inicio de sesión o registro",
   "Rejestracja": "Registrarse",
-  "Widoczny na czacie i w rankingu. Nie można go później zmienić.": "Visible en el chat y en el ranking. No se puede cambiar después.",
-  "Co najmniej 10 znaków…": "Al menos 10 caracteres…",
   "Pokaż hasło": "Mostrar contraseña",
-  "Pseudonim osoby polecającej…": "Apodo de quien te recomendó…",
   "Inne sposoby logowania": "Otras formas de iniciar sesión",
   "lub przez": "o continuar con",
   "Nie pamiętasz hasła?": "¿Olvidaste la contraseña?",
@@ -1121,7 +1118,6 @@
   "30 dni": "30 días",
   "3–24 znaki: tylko litery A–Z i cyfry": "3–24 caracteres: solo letras A–Z y cifras",
   "np. Sowa7…": "p. ej. Buho7…",
-  "(opcjonalnie)": "(opcional)",
   "E-mail": "Correo electrónico",
   "wygra": "gana",
   "seta": "sets",
@@ -1242,6 +1238,9 @@
   "Tenis, piłka nożna, koszykówka, hokej i e-sport.": "Tenis, fútbol, baloncesto, hockey y esports.",
   "Typy to analizy, a nie gwarancja wygranej.": "Los pronósticos son análisis, no una garantía de ganar.",
   "Graj odpowiedzialnie, 18+.": "Juega con responsabilidad, 18+.",
-  "Discord: wkrótce": "Discord: próximamente"
+  "Discord: wkrótce": "Discord: próximamente",
+  "opcjonalnie": "opcional",
+  "Widoczny dla innych. Nie można go później zmienić.": "Visible para otros. No podrás cambiarlo.",
+  "min. 10 znaków": "mín. 10 caracteres"
  }
 }

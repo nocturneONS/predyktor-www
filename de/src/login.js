@@ -50,9 +50,9 @@
     const signup = m === "signup", reset = m === "reset", update = m === "update";
     $("tab-login").setAttribute("aria-selected", String(m === "login")); $("tab-signup").setAttribute("aria-selected", String(signup));
     document.querySelector(".lg-tabs").hidden = reset || update;
-    $("f-nick").hidden = $("f-ref").hidden = $("f-terms").hidden = !signup; $("f-pass").hidden = reset; $("f-email").hidden = update; $("f-again").hidden = !update;
-    $("lg-pass").autocomplete = signup || update ? "new-password" : "current-password"; $("lg-pass").placeholder = signup || update ? "Mindestens 10 Zeichen…" : "";
-    drawTitle(TEXT[m].title); $("lg-sub").textContent = TEXT[m].sub; if (!busy) $("lg-submit").textContent = TEXT[m].submit;
+    $("f-nick").hidden = $("f-hint").hidden = $("f-ref").hidden = $("f-terms").hidden = !signup; $("f-pass").hidden = reset; $("f-email").hidden = update; $("f-again").hidden = !update;
+    $("lg-pass").autocomplete = signup || update ? "new-password" : "current-password"; $("lg-pass").placeholder = signup || update ? "mind. 10 Zeichen" : "";
+    document.querySelector(".lg-inner").dataset.screen = m; drawTitle(TEXT[m].title); $("lg-sub").textContent = TEXT[m].sub; if (!busy) $("lg-submit").textContent = TEXT[m].submit;
     $("lg-forgot").hidden = m !== "login"; $("lg-back").hidden = !reset && !update; $("lg-social").hidden = reset || update || !socialOn;
     if (signup && !$("lg-ref").value) $("lg-ref").value = savedRef();
     resendFor(""); fieldErr(null); msg("");

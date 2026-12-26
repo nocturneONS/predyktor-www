@@ -509,10 +509,7 @@
   "Zaloguj się lub załóż konto": "Accedi o crea un account",
   "Logowanie lub rejestracja": "Accesso o registrazione",
   "Rejestracja": "Registrati",
-  "Widoczny na czacie i w rankingu. Nie można go później zmienić.": "Visibile in chat e nella classifica. Non potrai cambiarlo dopo.",
-  "Co najmniej 10 znaków…": "Almeno 10 caratteri…",
   "Pokaż hasło": "Mostra password",
-  "Pseudonim osoby polecającej…": "Nickname di chi ti ha invitato…",
   "Inne sposoby logowania": "Altri modi per accedere",
   "lub przez": "oppure con",
   "Nie pamiętasz hasła?": "Password dimenticata?",
@@ -1121,7 +1118,6 @@
   "30 dni": "30 giorni",
   "3–24 znaki: tylko litery A–Z i cyfry": "3–24 caratteri: solo lettere A–Z e cifre",
   "np. Sowa7…": "es. Gufo7…",
-  "(opcjonalnie)": "(facoltativo)",
   "E-mail": "E-mail",
   "wygra": "vince",
   "seta": "set",
@@ -1242,6 +1238,9 @@
   "Tenis, piłka nożna, koszykówka, hokej i e-sport.": "Tennis, calcio, basket, hockey ed eSport.",
   "Typy to analizy, a nie gwarancja wygranej.": "I pronostici sono analisi, non una garanzia di vincita.",
   "Graj odpowiedzialnie, 18+.": "Gioca responsabilmente, 18+.",
-  "Discord: wkrótce": "Discord: in arrivo"
+  "Discord: wkrótce": "Discord: in arrivo",
+  "opcjonalnie": "facoltativo",
+  "Widoczny dla innych. Nie można go później zmienić.": "Visibile agli altri. Non potrai cambiarlo.",
+  "min. 10 znaków": "min. 10 caratteri"
  }
 }

@@ -7,13 +7,13 @@
 <link rel="icon" href="/assets/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/src/login.css?v=20261226-3"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/login.css?v=20261226-4"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 <script>try{const k="sb-aruivojpzsotaenoppti-auth-token",s=JSON.parse(localStorage.getItem(k)||"null");if(!document.documentElement.hasAttribute("data-closed")&&s&&(s.refresh_token||s.access_token)&&!/[?&](?:mode=reset|auth=|token_hash=|error=|oauth=)/.test(location.search)&&!/type=recovery|error/.test(location.hash))location.replace("/")}catch(e){}</script>
 </head><body>
 <main class="lg">
  <section class="lg-form" aria-labelledby="lg-title">
   <div class="lg-inner">
-   <div class="lg-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></div>
+   <a class="lg-logo" href="/" aria-label="Owltips, головна сторінка"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></a>
    <h1 id="lg-title">Вітаємо в Owltips</h1>
    <p class="lg-sub" id="lg-sub">Увійдіть або зареєструйтеся</p>
    <div class="lg-tabs" role="tablist" aria-label="Вхід або реєстрація">
@@ -21,11 +21,12 @@
     <button type="button" role="tab" id="tab-signup" aria-selected="false" data-mode="signup">Реєстрація</button>
    </div>
    <form id="lg-form" novalidate>
-    <label class="lg-field" id="f-nick" hidden><span>Псевдонім</span><input id="lg-nick" name="nickname" autocomplete="username" maxlength="24" spellcheck="false" autocapitalize="off" placeholder="напр. Sowa7…"><small>Видимий у чаті та в рейтингу. Змінити його пізніше неможливо.</small></label>
+    <label class="lg-field" id="f-nick" hidden><span>Псевдонім</span><input id="lg-nick" aria-describedby="f-hint" name="nickname" autocomplete="username" maxlength="24" spellcheck="false" autocapitalize="off" placeholder="напр. Sowa7…"></label>
+    <label class="lg-field" id="f-ref" hidden><span>Реферальний код</span><input id="lg-ref" name="referral" autocomplete="off" maxlength="24" spellcheck="false" autocapitalize="off" placeholder="необовʼязково"></label>
+    <small class="lg-hint" id="f-hint" hidden>Видно іншим. Змінити згодом не можна.</small>
     <label class="lg-field" id="f-email"><span>Ел. пошта</span><input id="lg-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label>
     <div class="lg-field" id="f-pass"><label for="lg-pass">Пароль</label><div class="lg-pass-wrap"><input id="lg-pass" name="password" type="password" autocomplete="current-password" minlength="10" placeholder=""><button type="button" class="lg-eye" id="lg-eye" aria-label="Показати пароль" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <label class="lg-field" id="f-again" hidden><span>Повторіть пароль</span><input id="lg-again" name="again" type="password" autocomplete="new-password"></label>
-    <label class="lg-field" id="f-ref" hidden><span>Реферальний код <em>(необовʼязково)</em></span><input id="lg-ref" name="referral" autocomplete="off" maxlength="24" spellcheck="false" autocapitalize="off" placeholder="Псевдонім того, хто запросив…"></label>
     <label class="lg-check" id="f-terms" hidden><input id="lg-terms" name="terms" type="checkbox"><span>Я приймаю <a href="/uk/terms/" target="_blank" rel="noopener">умови користування</a></span></label>
     <button class="lg-submit" type="submit" id="lg-submit">Увійти</button>
     <p class="lg-msg" id="lg-msg" role="status" aria-live="polite"></p>
@@ -35,8 +36,7 @@
     <p>або через</p>
     <div><button type="button" data-oauth="google" hidden>Google</button><button type="button" data-oauth="discord" hidden>Discord</button><button type="button" data-oauth="x" hidden>X</button><button type="button" data-oauth="custom:telegram" hidden>Telegram</button></div>
    </div>
-   <div class="lg-links"><button type="button" id="lg-forgot">Забули пароль?</button><button type="button" id="lg-back" hidden>Повернутися до входу</button></div>
-   <p class="lg-home"><a href="/">Повернутися на сайт без входу</a></p>
+   <div class="lg-links"><button type="button" id="lg-forgot">Забули пароль?</button><button type="button" id="lg-back" hidden>Повернутися до входу</button><a class="lg-home" href="/">Повернутися на сайт без входу</a></div>
    <p class="lg-foot">Прогнози — це аналітика, а не гарантія виграшу.<br>Грайте відповідально, 18+.</p>
    <nav class="lg-langs" id="lg-langs" aria-label="Виберіть мову"><a href="/de/login/" lang="de" hreflang="de" aria-label="Deutsch" title="Deutsch"><i class="lg-flag f-de"></i></a><a href="/en/login/" lang="en" hreflang="en" aria-label="English" title="English"><i class="lg-flag f-en"><svg viewBox="0 0 60 60" aria-hidden="true"><path fill="#012169" d="M0 0h60v60H0z"/><path stroke="#fff" stroke-width="12" d="M0 0l60 60M60 0L0 60"/><path stroke="#c8102e" stroke-width="5" d="M0 0l60 60M60 0L0 60"/><path stroke="#fff" stroke-width="18" d="M30 0v60M0 30h60"/><path stroke="#c8102e" stroke-width="10" d="M30 0v60M0 30h60"/></svg></i></a><a href="/es/login/" lang="es" hreflang="es" aria-label="Español" title="Español"><i class="lg-flag f-es"></i></a><a href="/it/login/" lang="it" hreflang="it" aria-label="Italiano" title="Italiano"><i class="lg-flag f-it"></i></a><a href="/pl/login/" lang="pl" hreflang="pl" aria-label="Polski" title="Polski"><i class="lg-flag f-pl"></i></a><a href="/pt/login/" lang="pt" hreflang="pt" aria-label="Português" title="Português"><i class="lg-flag f-pt"></i></a><a href="/uk/login/" lang="uk" hreflang="uk" aria-label="Українська" title="Українська"><i class="lg-flag f-uk"></i></a></nav>
    <p class="lg-foot lg-docs"><a href="/uk/terms/">Умови користування</a> · <a href="/uk/privacy/">Політика конфіденційності</a><span class="lg-src"> · <a href="/sources/">Джерела даних</a></span></p>
@@ -48,6 +48,6 @@
  </aside>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="/uk/src/login.js?v=b0bab585"></script>
+<script src="/uk/src/login.js?v=f9f771cf"></script>
 <script src="/src/stats.js?v=20261226-1" defer></script>
 </body></html>

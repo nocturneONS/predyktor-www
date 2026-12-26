@@ -520,10 +520,7 @@
   "Zaloguj się lub załóż konto": "Log in or create an account",
   "Logowanie lub rejestracja": "Log in or sign up",
   "Rejestracja": "Sign up",
-  "Widoczny na czacie i w rankingu. Nie można go później zmienić.": "Visible in the chat and in the ranking. It cannot be changed later.",
-  "Co najmniej 10 znaków…": "At least 10 characters…",
   "Pokaż hasło": "Show password",
-  "Pseudonim osoby polecającej…": "Nickname of the person who referred you…",
   "Inne sposoby logowania": "Other ways to log in",
   "lub przez": "or continue with",
   "Nie pamiętasz hasła?": "Forgot your password?",
@@ -1127,7 +1124,6 @@
   "30 dni": "30 days",
   "3–24 znaki: tylko litery A–Z i cyfry": "3–24 characters: only letters A–Z and digits",
   "np. Sowa7…": "e.g. Owl7…",
-  "(opcjonalnie)": "(optional)",
   "E-mail": "Email",
   "wygra": "to win",
   "seta": "sets",
@@ -1248,6 +1244,9 @@
   "Tenis, piłka nożna, koszykówka, hokej i e-sport.": "Tennis, football, basketball, ice hockey and esports.",
   "Typy to analizy, a nie gwarancja wygranej.": "Tips are analysis, not a guarantee of winning.",
   "Graj odpowiedzialnie, 18+.": "Play responsibly, 18+.",
-  "Discord: wkrótce": "Discord: coming soon"
+  "Discord: wkrótce": "Discord: coming soon",
+  "opcjonalnie": "optional",
+  "Widoczny dla innych. Nie można go później zmienić.": "Visible to others. You can’t change it later.",
+  "min. 10 znaków": "min. 10 characters"
  }
 }
