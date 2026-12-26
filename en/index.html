@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-50"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-51"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
 <header class="site-top">
@@ -102,7 +102,7 @@
     <label>Sport<select id="vb-sport" class="select"><option value="">All</option><option value="football">Football</option><option value="tennis">Tennis</option></select></label>
     <label>Min. difference<select id="vb-diff" class="select"><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
     <label>Sort<select id="vb-sort" class="select"><option value="ev">Biggest difference</option><option value="time">Soonest matches</option></select></label>
-    <button type="button" class="me-clear" id="vb-clear" hidden>Clear filters</button><span class="me-count" id="vb-count" role="status"></span>
+    <button type="button" class="me-clear" id="vb-clear" hidden>Clear filters</button><span class="sr-only" id="vb-count" role="status"></span>
    </div>
    <div id="vb-list" class="me-grid"></div>
   </section>
@@ -111,10 +111,8 @@
    <div class="vb-filters" role="group" aria-label="Filters">
     <label>Sport<select id="lb-sport" class="select"><option value="">All</option><option value="football">Football</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select></label>
     <label>Market<select id="lb-market" class="select"><option value="">All</option></select></label>
-    <label>Bookmaker<select id="lb-book" class="select"><option value="">All</option></select></label>
-    <label>Type<select id="lb-kind" class="select"><option value="">Odds and line</option><option value="price">Late odds</option><option value="line">Late line</option></select></label>
     <label>Sort<select id="lb-sort" class="select"><option value="gap">Biggest difference</option><option value="time">Soonest matches</option></select></label>
-    <button type="button" class="me-clear" id="lb-clear" hidden>Clear filters</button><span class="me-count" id="lb-count" role="status"></span>
+    <button type="button" class="me-clear" id="lb-clear" hidden>Clear filters</button><span class="sr-only" id="lb-count" role="status"></span>
    </div>
    <div id="lb-list" class="me-grid"></div>
   </section>
@@ -124,9 +122,8 @@
     <label>Sport<select id="do-sport" class="select"><option value="">All</option><option value="football">Football</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select></label>
     <label>Market<select id="do-market" class="select"><option value="">All</option></select></label>
     <label>Min. drop<select id="do-min" class="select"><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option><option value="20">20%</option></select></label>
-    <label>Bookmaker<select id="do-book" class="select"><option value="">All</option></select></label>
     <label>Sort<select id="do-sort" class="select"><option value="drop">Biggest drop</option><option value="time">Soonest matches</option></select></label>
-    <button type="button" class="me-clear" id="do-clear" hidden>Clear filters</button><span class="me-count" id="do-count" role="status"></span>
+    <button type="button" class="me-clear" id="do-clear" hidden>Clear filters</button><span class="sr-only" id="do-count" role="status"></span>
    </div>
    <div id="do-list" class="me-grid"></div>
   </section>
@@ -168,7 +165,7 @@
    </article>
    <article id="help-dropping">
     <h3>Dropping odds</h3>
-    <p>We show bets on which at least 3 bookmakers have cut the odds by 5% or more from the first odds we recorded for them. The card shows the bookmaker with the biggest drop, or, if you pick a bookmaker in the filter, that bookmaker's own drop. We track football (match winner, total goals 2.5, both teams to score, no draws), tennis, NBA and NHL (winner, handicap and total, if the line has not moved). We refresh the odds about every 2 hours.</p>
+    <p>We show bets on which at least 3 bookmakers have cut the odds by 5% or more from the first odds we recorded for them. The card shows the bookmaker with the biggest drop. We track football (match winner, total goals 2.5, both teams to score, no draws), tennis, NBA and NHL (winner, handicap and total, if the line has not moved). We refresh the odds about every 2 hours.</p>
     <p>The size of the drop is shown above the odds; the crossed-out odds next to them are the first we recorded. Click “Compare odds” to reveal each bookmaker's current odds.</p>
     <p>A drop in the odds does not guarantee a win, and the odds may have changed since. Check them before you bet. Play responsibly, 18+.</p>
    </article>
@@ -345,10 +342,10 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/en/src/checkout.js?v=eef55b63"></script>
   <script src="/en/src/server-text.js?v=b05b185d"></script>
- <script src="/en/src/platform-v3.js?v=9b9e037e"></script>
+ <script src="/en/src/platform-v3.js?v=0fcf7954"></script>
  <script src="/en/src/select.js?v=d01c985c"></script>
  <script src="/en/src/notify.js?v=30f144db"></script>
  <script src="/en/src/account.js?v=dfe5a6a7"></script>
  <script src="/src/stats.js?v=20261226-4" defer></script>
- <script src="/src/admin-console.js?v=20261226-50"></script>
+ <script src="/src/admin-console.js?v=20261226-51"></script>
 </body></html>

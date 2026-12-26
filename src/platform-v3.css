@@ -1364,7 +1364,7 @@ html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post
 .plan-term{min-height:18px;margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--muted)}
 /* Market Edge (właściciel, 26.12.2026, 22:51): nagłówek, 4 kafelki w rzędzie, z prawej na 1/3 zasłonięte kursy (23:05) */
 .me-h{margin:0 0 14px;font-size:26px;letter-spacing:-.025em;line-height:1.2}.vb-filters select.is-set{border-color:var(--text)!important}
-.me-clear{min-height:38px;padding:0 6px;border:0;background:none;color:var(--text);font:600 13px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.me-clear[hidden]{display:none}.me-count{margin-left:auto;align-self:center;font-size:13px;color:var(--muted)}
+.me-clear{min-height:38px;padding:0 6px;border:0;background:none;color:var(--text);font:600 13px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.me-clear[hidden]{display:none}
 .me-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:4px}.me-grid>:is(.placeholder,.skel-wrap){grid-column:1/-1}.me-grid .sx-btn{margin-top:12px}
 .me{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);min-height:236px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}.me.solo{grid-template-columns:minmax(0,1fr)}.me p{margin:0}
 .me-l{display:flex;flex-direction:column;min-width:0;padding:14px 10px 14px 14px}.me-lg{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;font-weight:600}.me-lg .fi{flex:none;width:20px;height:15px;border-radius:2px}
@@ -1378,5 +1378,5 @@ html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post
 :root[data-theme=dark] .me-curtain{background:color-mix(in srgb,var(--hover) 60%,var(--card))}
 .me-cover:focus-visible{outline:2px solid var(--text);outline-offset:-3px}
 html[data-theme=light] :is(#edge-view,#value-view,#dropping-view,#help-view){--muted:#586170}
-@media (max-width:1320px){.me-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){.me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){.me-grid{grid-template-columns:minmax(0,1fr)}.me-count{margin-left:0}}
+@media (max-width:1320px){.me-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){.me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){.me-grid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.me-curtain,.me-r li,.me.on li{transition:none}}

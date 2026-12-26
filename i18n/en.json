@@ -393,12 +393,6 @@
   ": bukmacherzy dają mu więcej niż Owl. Pokazujemy różnice od 5 punktów procentowych, bo mniejsze mogą wynikać z błędu statystycznego. Różnica nie mówi, kto ma rację: w naszym teście na 23 673 meczach piłkarskich (2019–2025) przy różnicach od 10 pp bliżej wyniku byli bukmacherzy.": ": the bookmakers rate it higher than Owl does. We show differences of 5 percentage points or more, because smaller ones may come from statistical error. A difference does not tell you who is right: in our test on 23,673 football matches (2019–2025), the bookmakers were closer to the result when the gap was 10 pp or more.",
   "Kursy odświeżamy co około 2 godziny. Kurs u bukmachera mógł się już zmienić, sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.": "We refresh the odds about every 2 hours. The bookmaker's odds may have changed since, so check them before you bet. Play responsibly, 18+.",
   "Rynek": "Market",
-  "Bukmacher": "Bookmaker",
-  "Wszyscy": "All",
-  "Rodzaj": "Type",
-  "Kurs i linia": "Odds and line",
-  "Spóźniony kurs": "Late odds",
-  "Spóźniona linia": "Late line",
   "Szukamy bukmachera, który nie nadążył za resztą. Sprawdzamy wszystkie kursy, jakie zbieramy: tenis, piłkę nożną, NBA (także statystyki zawodników), NHL i CS2.": "We look for a bookmaker that has not caught up with the rest. We check all the odds we collect: tennis, football, NBA (including player props), NHL and CS2.",
   "Spóźniony kurs:": "Late odds:",
   "co najmniej 3 innych bukmacherów obniżyło kurs na ten sam zakład o minimum 2%, a ten został przy starym albo obniżył go o mniej niż połowę tego co reszta. Procent na kafelku mówi, o ile jego kurs jest wyższy od mediany pozostałych. Pokazujemy różnice od 3%.": "at least 3 other bookmakers have cut the odds on the same bet by 2% or more, while this one kept its old odds or cut them by less than half as much as the rest. The percentage on the card shows how much higher its odds are than the median of the others. We show differences from 3%.",
@@ -407,7 +401,6 @@
   "Wyższy kurs niż u reszty nie jest gwarancją zysku, bo każdy kurs zawiera marżę. Kursy odświeżamy co około 2 godziny, a spóźniony kurs może zniknąć w kilka minut. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.": "Higher odds than elsewhere do not guarantee a profit, because all odds include a margin. We refresh the odds about every 2 hours, and late odds can disappear within minutes. Check them before you bet. Play responsibly, 18+.",
   "Min. spadek": "Min. drop",
   "Największy spadek": "Biggest drop",
-  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem, a po wybraniu bukmachera w filtrze jego własny spadek. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.": "We show bets on which at least 3 bookmakers have cut the odds by 5% or more from the first odds we recorded for them. The card shows the bookmaker with the biggest drop, or, if you pick a bookmaker in the filter, that bookmaker's own drop. We track football (match winner, total goals 2.5, both teams to score, no draws), tennis, NBA and NHL (winner, handicap and total, if the line has not moved). We refresh the odds about every 2 hours.",
   "Spadek kursu nie jest gwarancją wygranej, a kurs mógł się już zmienić. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.": "A drop in the odds does not guarantee a win, and the odds may have changed since. Check them before you bet. Play responsibly, 18+.",
   "Filtry typów": "Tip filters",
   "Szukaj meczu lub turnieju": "Search match or tournament",
@@ -1248,6 +1241,7 @@
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Click “Compare odds” to reveal each bookmaker's odds.",
   "Kursy bukmacherów": "Bookmakers' odds",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Click “Compare odds” to reveal each bookmaker's odds and, for a late line, their line as well.",
-  "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "The size of the drop is shown above the odds; the crossed-out odds next to them are the first we recorded. Click “Compare odds” to reveal each bookmaker's current odds."
+  "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "The size of the drop is shown above the odds; the crossed-out odds next to them are the first we recorded. Click “Compare odds” to reveal each bookmaker's current odds.",
+  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.": "We show bets on which at least 3 bookmakers have cut the odds by 5% or more from the first odds we recorded for them. The card shows the bookmaker with the biggest drop. We track football (match winner, total goals 2.5, both teams to score, no draws), tennis, NBA and NHL (winner, handicap and total, if the line has not moved). We refresh the odds about every 2 hours."
  }
 }

@@ -387,12 +387,6 @@
   ": bukmacherzy dają mu więcej niż Owl. Pokazujemy różnice od 5 punktów procentowych, bo mniejsze mogą wynikać z błędu statystycznego. Różnica nie mówi, kto ma rację: w naszym teście na 23 673 meczach piłkarskich (2019–2025) przy różnicach od 10 pp bliżej wyniku byli bukmacherzy.": ": as casas de apostas dão-lhe mais do que o Owl. Mostramos diferenças a partir de 5 pontos percentuais, porque as menores podem resultar de erro estatístico. A diferença não diz quem tem razão: no nosso teste com 23 673 jogos de futebol (2019–2025), com diferenças a partir de 10 pp as casas de apostas estiveram mais perto do resultado.",
   "Kursy odświeżamy co około 2 godziny. Kurs u bukmachera mógł się już zmienić, sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.": "Atualizamos as odds aproximadamente a cada 2 horas. A odd na casa de apostas pode já ter mudado; confirme-a antes de apostar. Jogue com responsabilidade, 18+.",
   "Rynek": "Mercado",
-  "Bukmacher": "Casa de apostas",
-  "Wszyscy": "Todas",
-  "Rodzaj": "Tipo",
-  "Kurs i linia": "Odd e linha",
-  "Spóźniony kurs": "Odd atrasada",
-  "Spóźniona linia": "Linha atrasada",
   "Szukamy bukmachera, który nie nadążył za resztą. Sprawdzamy wszystkie kursy, jakie zbieramy: tenis, piłkę nożną, NBA (także statystyki zawodników), NHL i CS2.": "Procuramos uma casa de apostas que não acompanhou as restantes. Verificamos todas as odds que recolhemos: ténis, futebol, NBA (também estatísticas de jogadores), NHL e CS2.",
   "Spóźniony kurs:": "Odd atrasada:",
   "co najmniej 3 innych bukmacherów obniżyło kurs na ten sam zakład o minimum 2%, a ten został przy starym albo obniżył go o mniej niż połowę tego co reszta. Procent na kafelku mówi, o ile jego kurs jest wyższy od mediany pozostałych. Pokazujemy różnice od 3%.": "pelo menos 3 outras casas baixaram a odd da mesma aposta em 2% ou mais, e esta manteve a antiga ou baixou-a menos de metade das restantes. A percentagem no cartão indica quanto a sua odd está acima da mediana das outras. Mostramos diferenças a partir de 3%.",
@@ -401,7 +395,6 @@
   "Wyższy kurs niż u reszty nie jest gwarancją zysku, bo każdy kurs zawiera marżę. Kursy odświeżamy co około 2 godziny, a spóźniony kurs może zniknąć w kilka minut. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.": "Uma odd mais alta do que as outras não garante lucro, porque todas as odds incluem uma margem. Atualizamos as odds aproximadamente a cada 2 horas, e uma odd atrasada pode desaparecer em poucos minutos. Confirme-a antes de apostar. Jogue com responsabilidade, 18+.",
   "Min. spadek": "Descida mín.",
   "Największy spadek": "Maior descida",
-  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem, a po wybraniu bukmachera w filtrze jego własny spadek. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.": "Mostramos apostas em que pelo menos 3 casas baixaram a odd em 5% ou mais face à primeira que registámos nelas. No cartão está a casa com a maior descida ou, se escolher uma no filtro, a descida dela. Acompanhamos futebol (vencedor, total de golos 2,5, ambas as equipas marcam, sem empates), ténis, NBA e NHL (vencedor, handicap e total, se a linha não mudou). Atualizamos as odds aproximadamente a cada 2 horas.",
   "Spadek kursu nie jest gwarancją wygranej, a kurs mógł się już zmienić. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.": "Uma descida da odd não garante a vitória, e a odd pode já ter mudado. Confirme-a antes de apostar. Jogue com responsabilidade, 18+.",
   "Filtry typów": "Filtros de prognósticos",
   "Szukaj meczu lub turnieju": "Procurar jogo ou torneio",
@@ -1248,6 +1241,7 @@
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Ao clicar em «Comparar odds» revela-se a odd de cada casa de apostas.",
   "Kursy bukmacherów": "Odds das casas de apostas",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Ao clicar em «Comparar odds» aparece a odd de cada casa de apostas e, no caso de uma linha atrasada, também a sua linha.",
-  "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "Acima da odd está o tamanho da queda; a odd riscada ao lado é a primeira que registámos. Ao clicar em «Comparar odds» aparece a odd atual de cada casa de apostas."
+  "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "Acima da odd está o tamanho da queda; a odd riscada ao lado é a primeira que registámos. Ao clicar em «Comparar odds» aparece a odd atual de cada casa de apostas.",
+  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.": "Mostramos apostas em que pelo menos 3 casas baixaram a odd em 5% ou mais face à primeira que registámos nelas. No cartão está a casa com a maior descida. Acompanhamos futebol (vencedor, total de golos 2,5, ambas as equipas marcam, sem empates), ténis, NBA e NHL (vencedor, handicap e total, se a linha não mudou). Atualizamos as odds aproximadamente a cada 2 horas."
  }
 }
