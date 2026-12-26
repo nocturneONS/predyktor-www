@@ -145,7 +145,6 @@
     const t = stop(), view = host(); if (!view) return;
     if (!await available() || !active(t)) return;
     view.querySelectorAll("[data-plan]").forEach((b) => { b.disabled = false; b.textContent = ctx.signedIn() && ctx.isPremium() && b.dataset.plan !== "lifetime" ? "Prolunga" : "Acquista"; });
-    const foot = view.querySelector(".vip-foot"); if (foot) foot.textContent = "Pagamento unico in USDC o USDT, senza rinnovo automatico. I pronostici sono analisi, non una garanzia di vincita. Gioca responsabilmente, 18+.";
     if (!ctx.signedIn()) return;
     try {
       const rows = (await ctx.request("/billing/orders")).orders.filter((o) => OPEN.has(o.status) || o.status === "manual_review"); if (!active(t) || !rows.length || view.querySelector(".co-open")) return;

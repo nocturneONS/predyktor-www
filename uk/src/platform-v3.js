@@ -540,14 +540,13 @@
 
   // ---------- Statystyki naszych typów (25.12.2026): publiczne, zbiorcze liczby z rozliczonych typów; liczy je serwer (tip-history.ts) ----------
   const st = { data: null, at: 0 };
-  const ST_SPORT = { tennis: "Теніс", football: "Футбол", nba: "NBA", nhl: "NHL", cs2: "CS2" }, ST_KIND = { winner: "Переможець матчу", handicap: "Фора", total: "Більше / менше", btts: "Обидві команди забʼють", score: "Точний рахунок", other: "Інші" };
   const stNum = (v, d = 2) => Number(v).toLocaleString("uk-UA", { minimumFractionDigits: d, maximumFractionDigits: d }), stSign = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + stNum(Math.abs(v), d);
-  const stPct = (v) => v == null ? "—" : stNum(v * 100, 1) + "%", stYield = (v) => v == null ? "—" : stSign(v * 100, 1) + "%", stTone = (v) => v > 0 ? " up" : v < 0 ? " down" : "";
+  const stPct = (v) => v == null ? "—" : stNum(v * 100, 1) + "%";
   const stMonth = (k) => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("uk-UA", { month: "long", year: "numeric", timeZone: "UTC" }); };
-  const stOdds = (k) => { const [a, b] = k.split("-").map((x) => x && stNum(x)); return !a ? "до {n}".replace("{n}", b) : !b ? "від {n}".replace("{n}", a) : a + "–" + b; };
-  function stTable(title, rows, name) {
-    return '<article class="panel st-t"><h2>' + title + "</h2><div class=\"st-scroll\"><table><thead><tr><th></th><th>Угадані</th><th>Точність</th><th>Сер. коефіцієнт</th><th>Прибуток</th><th>ROI</th></tr></thead><tbody>"
-      + rows.map((r) => '<tr><th scope="row">' + esc(name(r.key)) + '</th><td>' + r.won + " / " + (r.won + r.lost) + '</td><td>' + stPct(r.hit_rate) + '</td><td>' + (r.average_odds ? stNum(r.average_odds) : "—") + '</td><td class="st-v' + stTone(r.profit_units) + '">' + stSign(r.profit_units) + '</td><td class="st-v' + stTone(r.yield) + '">' + stYield(r.yield) + '</td></tr>').join("") + '</tbody></table></div></article>';
+  // Ogółem i 6 ostatnich miesięcy, bez zysku i ROI (właściciel, 26.12.2026, 22:39).
+  function stTable(total, months) {
+    const row = (r, name) => '<tr><th scope="row">' + esc(name) + '</th><td>' + r.won + " / " + (r.won + r.lost) + '</td><td>' + stPct(r.hit_rate) + '</td><td>' + (r.average_odds ? stNum(r.average_odds) : "—") + '</td></tr>';
+    return "<article class=\"panel st-t\"><div class=\"st-scroll\"><table><thead><tr><th></th><th>Угадані</th><th>Точність</th><th>Сер. коефіцієнт</th></tr></thead><tbody>" + row(total, "Загалом") + months.slice(0, 6).map((m) => row(m, stMonth(m.key))).join("") + '</tbody></table></div></article>';
   }
   function stChart(series) {
     const W = 1000, H = 240, pts = [{ units: 0 }, ...series], lo = Math.min(0, ...series.map((p) => p.units)), hi = Math.max(0, ...series.map((p) => p.units)), span = hi - lo || 1;
@@ -557,17 +556,16 @@
   }
   function drawStats() {
     const host = $("#stats-view"), d = st.data, t = d.total, n = t.won + t.lost + t.void; if (!n) { host.innerHTML = "<h2 class=\"st-h\">Статистика наших прогнозів</h2><div class=\"placeholder\">У нас ще немає розрахованих прогнозів. Результати з’являться після перших матчів.</div>"; return; }
-    const tile = (label, value, note, tone = "") => '<div class="panel st-tile"><span>' + label + '</span><b class="st-v' + tone + '">' + value + '</b><small>' + note + '</small></div>', FORM = { won: ["✓", "Зайшов"], lost: ["×", "Не зайшов"], void: ["–", "Повернення"] };
+    const tile = (label, value, note) => '<div class="panel st-tile"><span>' + label + '</span><b>' + value + '</b><small>' + note + '</small></div>', FORM = { won: ["✓", "Зайшов"], lost: ["×", "Не зайшов"], void: ["–", "Повернення"] };
     host.innerHTML = "<h2 class=\"st-h\">Статистика наших прогнозів</h2>"
       + (n < 30 ? "<p class=\"st-few\"><b>Мало даних.</b> " + "Розраховані прогнози: {n}. За такої малої кількості результат залежить здебільшого від випадку.".replace("{n}", n) + '</p>' : "")
-      + '<div class="st-tiles">' + tile("Точність", stPct(t.hit_rate), "Виграшні: {a} з {b}".replace("{a}", t.won).replace("{b}", t.won + t.lost)) + tile("Прибуток", stSign(t.profit_units), "одиниць за ставки 1", stTone(t.profit_units)) + tile("ROI", stYield(t.yield), "прибуток, поділений на ставки", stTone(t.yield))
+      + '<div class="st-tiles">' + tile("Точність", stPct(t.hit_rate), "Виграшні: {a} з {b}".replace("{a}", t.won).replace("{b}", t.won + t.lost))
       + tile("Середній коефіцієнт", t.average_odds ? stNum(t.average_odds) : "—", "на момент публікації") + tile("Розраховані прогнози", n, "Повернення: {a}, відкликані: {b}".replace("{a}", t.void).replace("{b}", d.withdrawn)) + '</div>'
       + "<div class=\"st-form\"><span>Останні прогнози</span>" + d.form.map((r) => '<i class="' + r + '" title="' + FORM[r][1] + '" aria-label="' + FORM[r][1] + '">' + FORM[r][0] + '</i>').join("") + '</div>'
-      + stChart(d.series) + '<div class="st-grid">' + stTable("Види спорту", d.sports, (k) => ST_SPORT[k] || k) + stTable("Типи ставок", d.markets, (k) => ST_KIND[k] || k) + stTable("Коефіцієнти", d.odds, stOdds) + stTable("Місяці", d.months, stMonth) + '</div>'
-      + "<details class=\"vb-how\"><summary>Як ми це рахуємо</summary><p>Ми рахуємо всі розраховані прогнози, також програшні. Коефіцієнт узято на момент публікації прогнозу. Виграшний прогноз дає коефіцієнт мінус 1 одиницю, програшний мінус 1, а повернення 0.</p><p>Точність — це виграшні прогнози, поділені на виграшні та програшні. Прогнози, відкликані до матчу, не входять у результат, але ми вказуємо їхню кількість.</p><p>Минулі результати не гарантують прибутку. Грайте відповідально, 18+.</p></details>";
+      + '<div class="st-grid">' + stChart(d.series) + stTable(t, d.months) + '</div>';
   }
   async function loadStats() {
-    const host = $("#stats-view"); if (st.data) drawStats(); else host.innerHTML = loadingBox('<div class="st-tiles">' + SKEL.cards(5) + '</div>', "Завантаження статистики…");
+    const host = $("#stats-view"); if (st.data) drawStats(); else host.innerHTML = loadingBox('<div class="st-tiles">' + SKEL.cards(3) + '</div>', "Завантаження статистики…");
     if (Date.now() - st.at < 300000) return;
     try { st.data = await request("/tip-statistics"); st.at = Date.now(); drawStats(); } catch { if (!st.data) host.innerHTML = "<div class=\"placeholder\">Не вдалося завантажити статистику. Спробуйте за мить.</div>"; }
   }
@@ -1035,11 +1033,11 @@
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
     const month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
-    host.innerHTML = "<h1 class=\"sr-only\">Порівняння планів</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + (p.after ? " <span class=\"plan-save\">Стартова акція</span>" : "") + '</h2>'
+    host.innerHTML = "<h1 class=\"sr-only\">Порівняння планів</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan' + (p.id === "year" ? " plan-top" : "") + '"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + (p.after ? " <span class=\"plan-save\">Стартова акція</span>" : "") + '</h2>'
       + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", тобто " + usd(Math.round(year / 12 * 100) / 100) + " на місяць" : "") + '</span>' + (p.after ? "<span>Ціна після акції: " + usd(p.after) + '</span>' : "") + '</p>'
       + '<button type="button" class="plan-btn main" data-plan="' + p.id + '" disabled>' + (state.session && isVip() ? "У вас Premium" : "Незабаром") + '</button>'
       + '<ul>' + PLAN_ROWS.map((text) => '<li class="yes"><span aria-hidden="true">✓</span>' + text + '</li>').join("") + '</ul></article>').join("") + '</div>'
-      + "<p class=\"vip-foot\">Купівля буде можлива після запуску платежів. Ціни попередні й можуть змінитися. Прогнози — це аналіз, а не гарантія виграшу. Грайте відповідально, 18+.</p>";
+      + "<p class=\"vip-foot\">Прогнози — це аналітика, а не гарантія виграшу. Грайте відповідально, 18+.</p>";
     window.OwlCheckout?.plans();
   }
   window.OwlCheckout?.init({ request, signedIn: () => !!state.session, isPremium: () => isVip(), refreshProfile: async () => { await window.PredyktorAuth?.reloadProfile?.(); await refreshSession(); },

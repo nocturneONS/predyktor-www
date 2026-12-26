@@ -540,14 +540,13 @@
 
   // ---------- Statystyki naszych typów (25.12.2026): publiczne, zbiorcze liczby z rozliczonych typów; liczy je serwer (tip-history.ts) ----------
   const st = { data: null, at: 0 };
-  const ST_SPORT = { tennis: "Tennis", football: "Football", nba: "NBA", nhl: "NHL", cs2: "CS2" }, ST_KIND = { winner: "Match winner", handicap: "Handicap", total: "Over / under", btts: "Both teams to score", score: "Exact score", other: "Other" };
   const stNum = (v, d = 2) => Number(v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }), stSign = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + stNum(Math.abs(v), d);
-  const stPct = (v) => v == null ? "—" : stNum(v * 100, 1) + "%", stYield = (v) => v == null ? "—" : stSign(v * 100, 1) + "%", stTone = (v) => v > 0 ? " up" : v < 0 ? " down" : "";
+  const stPct = (v) => v == null ? "—" : stNum(v * 100, 1) + "%";
   const stMonth = (k) => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }); };
-  const stOdds = (k) => { const [a, b] = k.split("-").map((x) => x && stNum(x)); return !a ? "up to {n}".replace("{n}", b) : !b ? "from {n}".replace("{n}", a) : a + "–" + b; };
-  function stTable(title, rows, name) {
-    return '<article class="panel st-t"><h2>' + title + "</h2><div class=\"st-scroll\"><table><thead><tr><th></th><th>Correct</th><th>Hit rate</th><th>Avg. odds</th><th>Profit</th><th>ROI</th></tr></thead><tbody>"
-      + rows.map((r) => '<tr><th scope="row">' + esc(name(r.key)) + '</th><td>' + r.won + " / " + (r.won + r.lost) + '</td><td>' + stPct(r.hit_rate) + '</td><td>' + (r.average_odds ? stNum(r.average_odds) : "—") + '</td><td class="st-v' + stTone(r.profit_units) + '">' + stSign(r.profit_units) + '</td><td class="st-v' + stTone(r.yield) + '">' + stYield(r.yield) + '</td></tr>').join("") + '</tbody></table></div></article>';
+  // Ogółem i 6 ostatnich miesięcy, bez zysku i ROI (właściciel, 26.12.2026, 22:39).
+  function stTable(total, months) {
+    const row = (r, name) => '<tr><th scope="row">' + esc(name) + '</th><td>' + r.won + " / " + (r.won + r.lost) + '</td><td>' + stPct(r.hit_rate) + '</td><td>' + (r.average_odds ? stNum(r.average_odds) : "—") + '</td></tr>';
+    return "<article class=\"panel st-t\"><div class=\"st-scroll\"><table><thead><tr><th></th><th>Correct</th><th>Hit rate</th><th>Avg. odds</th></tr></thead><tbody>" + row(total, "Overall") + months.slice(0, 6).map((m) => row(m, stMonth(m.key))).join("") + '</tbody></table></div></article>';
   }
   function stChart(series) {
     const W = 1000, H = 240, pts = [{ units: 0 }, ...series], lo = Math.min(0, ...series.map((p) => p.units)), hi = Math.max(0, ...series.map((p) => p.units)), span = hi - lo || 1;
@@ -557,17 +556,16 @@
   }
   function drawStats() {
     const host = $("#stats-view"), d = st.data, t = d.total, n = t.won + t.lost + t.void; if (!n) { host.innerHTML = "<h2 class=\"st-h\">Our tip statistics</h2><div class=\"placeholder\">We have no settled tips yet. Results will appear after the first matches.</div>"; return; }
-    const tile = (label, value, note, tone = "") => '<div class="panel st-tile"><span>' + label + '</span><b class="st-v' + tone + '">' + value + '</b><small>' + note + '</small></div>', FORM = { won: ["✓", "Won"], lost: ["×", "Lost"], void: ["–", "Refunded"] };
+    const tile = (label, value, note) => '<div class="panel st-tile"><span>' + label + '</span><b>' + value + '</b><small>' + note + '</small></div>', FORM = { won: ["✓", "Won"], lost: ["×", "Lost"], void: ["–", "Refunded"] };
     host.innerHTML = "<h2 class=\"st-h\">Our tip statistics</h2>"
       + (n < 30 ? "<p class=\"st-few\"><b>Not much data.</b> " + "Settled tips: {n}. With so few tips the result depends mostly on chance.".replace("{n}", n) + '</p>' : "")
-      + '<div class="st-tiles">' + tile("Hit rate", stPct(t.hit_rate), "Won: {a} of {b}".replace("{a}", t.won).replace("{b}", t.won + t.lost)) + tile("Profit", stSign(t.profit_units), "units at a stake of 1", stTone(t.profit_units)) + tile("ROI", stYield(t.yield), "profit divided by stakes", stTone(t.yield))
+      + '<div class="st-tiles">' + tile("Hit rate", stPct(t.hit_rate), "Won: {a} of {b}".replace("{a}", t.won).replace("{b}", t.won + t.lost))
       + tile("Average odds", t.average_odds ? stNum(t.average_odds) : "—", "at the time of publication") + tile("Settled tips", n, "Void: {a}, withdrawn: {b}".replace("{a}", t.void).replace("{b}", d.withdrawn)) + '</div>'
       + "<div class=\"st-form\"><span>Latest tips</span>" + d.form.map((r) => '<i class="' + r + '" title="' + FORM[r][1] + '" aria-label="' + FORM[r][1] + '">' + FORM[r][0] + '</i>').join("") + '</div>'
-      + stChart(d.series) + '<div class="st-grid">' + stTable("Sports", d.sports, (k) => ST_SPORT[k] || k) + stTable("Bet types", d.markets, (k) => ST_KIND[k] || k) + stTable("Odds", d.odds, stOdds) + stTable("Months", d.months, stMonth) + '</div>'
-      + "<details class=\"vb-how\"><summary>How we calculate this</summary><p>We count every settled tip, including the losing ones. The odds are those at the time the tip was published. A winning tip earns the odds minus 1 unit, a losing one minus 1, and a void 0.</p><p>Hit rate is winning tips divided by winning and losing tips. Tips withdrawn before the match do not count towards the result, but we show how many there were.</p><p>Past results do not guarantee profit. Gamble responsibly, 18+.</p></details>";
+      + '<div class="st-grid">' + stChart(d.series) + stTable(t, d.months) + '</div>';
   }
   async function loadStats() {
-    const host = $("#stats-view"); if (st.data) drawStats(); else host.innerHTML = loadingBox('<div class="st-tiles">' + SKEL.cards(5) + '</div>', "Loading statistics…");
+    const host = $("#stats-view"); if (st.data) drawStats(); else host.innerHTML = loadingBox('<div class="st-tiles">' + SKEL.cards(3) + '</div>', "Loading statistics…");
     if (Date.now() - st.at < 300000) return;
     try { st.data = await request("/tip-statistics"); st.at = Date.now(); drawStats(); } catch { if (!st.data) host.innerHTML = "<div class=\"placeholder\">We couldn't load the statistics. Try again in a moment.</div>"; }
   }
@@ -1035,11 +1033,11 @@
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
     const month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
-    host.innerHTML = "<h1 class=\"sr-only\">Plan comparison</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + (p.after ? " <span class=\"plan-save\">Launch offer</span>" : "") + '</h2>'
+    host.innerHTML = "<h1 class=\"sr-only\">Plan comparison</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan' + (p.id === "year" ? " plan-top" : "") + '"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + (p.after ? " <span class=\"plan-save\">Launch offer</span>" : "") + '</h2>'
       + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", which is " + usd(Math.round(year / 12 * 100) / 100) + " per month" : "") + '</span>' + (p.after ? "<span>Price after the offer: " + usd(p.after) + '</span>' : "") + '</p>'
       + '<button type="button" class="plan-btn main" data-plan="' + p.id + '" disabled>' + (state.session && isVip() ? "You have Premium" : "Coming soon") + '</button>'
       + '<ul>' + PLAN_ROWS.map((text) => '<li class="yes"><span aria-hidden="true">✓</span>' + text + '</li>').join("") + '</ul></article>').join("") + '</div>'
-      + "<p class=\"vip-foot\">You will be able to buy once payments are live. Prices are preliminary and may change. Tips are analysis, not a guarantee of winning. Play responsibly, 18+.</p>";
+      + "<p class=\"vip-foot\">Tips are analysis, not a guarantee of winning. Play responsibly, 18+.</p>";
     window.OwlCheckout?.plans();
   }
   window.OwlCheckout?.init({ request, signedIn: () => !!state.session, isPremium: () => isVip(), refreshProfile: async () => { await window.PredyktorAuth?.reloadProfile?.(); await refreshSession(); },
