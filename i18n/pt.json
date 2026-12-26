@@ -1057,7 +1057,6 @@
   "Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów.": "Não procure a surpresa. Procure uma situação em que a odd do não favorito seja mais alta do que deveria segundo uma estimativa independente e bem calibrada. Esta abordagem exige seletividade e disponibilidade para dispensar a maioria dos jogos.",
   ", razem:": ", total:",
   "H2H i statystyki": "H2H e estatísticas",
-  "· kursy": "· odds",
   "· kurs": "· odd",
   "← Wszystkie strategie": "← Todas as estratégias",
   "← Wszystkie promocje": "← Todas as promoções",
@@ -1249,9 +1248,9 @@
   "Porównaj kursy": "Comparar odds",
   "Ukryj kursy": "Ocultar odds",
   "Bukmacherzy: {n}": "Casas de apostas: {n}",
-  "Szansa z kursu bez marży i kurs": "Probabilidade da odd sem margem e a odd",
-  "Po kliknięciu „Porównaj kursy” odsłania się prawa połowa kafelka: przy każdym bukmacherze jest szansa z jego kursu bez marży i sam kurs.": "Ao clicar em «Comparar odds» revela-se a metade direita do cartão: para cada casa de apostas vê a probabilidade da sua odd sem margem e a odd.",
   "Wyczyść filtry": "Limpar filtros",
-  "Wyniki: {n}": "Resultados: {n}"
+  "Wyniki: {n}": "Resultados: {n}",
+  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Ao clicar em «Comparar odds» revela-se a odd de cada casa de apostas.",
+  "Kursy bukmacherów": "Odds das casas de apostas"
  }
 }

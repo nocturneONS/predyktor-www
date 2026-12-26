@@ -1057,7 +1057,6 @@
   "Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów.": "Non cercare la sorpresa. Cerca una situazione in cui la quota dell'outsider sia più alta di quanto dovrebbe secondo una stima indipendente e ben calibrata. Questo approccio richiede selettività e disponibilità a saltare la maggior parte delle partite.",
   ", razem:": ", totale:",
   "H2H i statystyki": "H2H e statistiche",
-  "· kursy": "· quote",
   "· kurs": "· quota",
   "← Wszystkie strategie": "← Tutte le strategie",
   "← Wszystkie promocje": "← Tutte le promozioni",
@@ -1249,9 +1248,9 @@
   "Porównaj kursy": "Confronta le quote",
   "Ukryj kursy": "Nascondi le quote",
   "Bukmacherzy: {n}": "Bookmaker: {n}",
-  "Szansa z kursu bez marży i kurs": "Probabilità dalla quota senza margine e la quota",
-  "Po kliknięciu „Porównaj kursy” odsłania się prawa połowa kafelka: przy każdym bukmacherze jest szansa z jego kursu bez marży i sam kurs.": "Cliccando su «Confronta le quote» si scopre la metà destra del riquadro: per ogni bookmaker vedi la probabilità dalla sua quota senza margine e la quota.",
   "Wyczyść filtry": "Azzera filtri",
-  "Wyniki: {n}": "Risultati: {n}"
+  "Wyniki: {n}": "Risultati: {n}",
+  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Cliccando su «Confronta le quote» si scopre la quota di ogni bookmaker.",
+  "Kursy bukmacherów": "Quote dei bookmaker"
  }
 }
