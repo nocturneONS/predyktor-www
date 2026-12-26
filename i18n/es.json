@@ -1182,7 +1182,6 @@
   ". Powodzenia!": ". ¡Suerte!",
   "reszta": "resto",
   "kurs": "cuota",
-  "Newsy": "Noticias",
   "{n} min temu": "hace {n} min",
   "{n} h temu": "hace {n} h",
   "Zwycięstwa w 60 minutach": "Victorias en 60 minutos",
@@ -1248,6 +1247,7 @@
   "Konfiguracja strony": "Configuración del sitio",
   "Motyw": "Tema",
   "Jasny": "Claro",
-  "Ciemny": "Oscuro"
+  "Ciemny": "Oscuro",
+  "Wiadomości": "Noticias"
  }
 }

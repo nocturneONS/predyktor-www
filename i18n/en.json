@@ -1187,7 +1187,6 @@
   ". Powodzenia!": ". Good luck!",
   "reszta": "others",
   "kurs": "odds",
-  "Newsy": "News",
   "{n} min temu": "{n} min ago",
   "{n} h temu": "{n} h ago",
   "Zwycięstwa w 60 minutach": "Wins in 60 minutes",
@@ -1253,6 +1252,7 @@
   "Konfiguracja strony": "Site settings",
   "Motyw": "Theme",
   "Jasny": "Light",
-  "Ciemny": "Dark"
+  "Ciemny": "Dark",
+  "Wiadomości": "News"
  }
 }

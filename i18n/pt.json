@@ -1182,7 +1182,6 @@
   ". Powodzenia!": ". Boa sorte!",
   "reszta": "restantes",
   "kurs": "odd",
-  "Newsy": "Notícias",
   "{n} min temu": "há {n} min",
   "{n} h temu": "há {n} h",
   "Zwycięstwa w 60 minutach": "Vitórias em 60 minutos",
@@ -1248,6 +1247,7 @@
   "Konfiguracja strony": "Configurações do site",
   "Motyw": "Tema",
   "Jasny": "Claro",
-  "Ciemny": "Escuro"
+  "Ciemny": "Escuro",
+  "Wiadomości": "Notícias"
  }
 }

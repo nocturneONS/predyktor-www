@@ -1182,7 +1182,6 @@
   ". Powodzenia!": ". Buona fortuna!",
   "reszta": "altri",
   "kurs": "quota",
-  "Newsy": "Notizie",
   "{n} min temu": "{n} min fa",
   "{n} h temu": "{n} h fa",
   "Zwycięstwa w 60 minutach": "Vittorie in 60 minuti",
@@ -1248,6 +1247,7 @@
   "Konfiguracja strony": "Impostazioni del sito",
   "Motyw": "Tema",
   "Jasny": "Chiaro",
-  "Ciemny": "Scuro"
+  "Ciemny": "Scuro",
+  "Wiadomości": "Notizie"
  }
 }
