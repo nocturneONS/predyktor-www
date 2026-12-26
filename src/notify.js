@@ -32,10 +32,13 @@
     if (busy || document.hidden || !queue.length || !room()) return;
     busy = true; draw(queue.shift()); setTimeout(() => { busy = false; next(); }, GAP_MS);
   }
+  // Zmiana kursu obok kursów: spadek na czerwono, wzrost na zielono (właściciel, 26.12.2026, 23:39).
+  const change = (n) => { if (!n.pct) return []; const x = document.createElement("em"); x.className = /^\+/.test(n.pct) ? "up" : "dn"; x.textContent = n.pct; return [" ", x]; };
+  const signed = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + "%";
   function draw(n) {
     const el = document.createElement("article"); el.className = "ntf"; el.dataset.kind = n.kind;
     el.innerHTML = '<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n.icon || n.kind] + '</svg><b></b><button type="button" class="ntf-x" aria-label="Zamknij powiadomienie">×</button></header><a class="ntf-body"><strong></strong><span></span></a>';
-    el.querySelector("b").textContent = n.head; el.querySelector("strong").textContent = n.title; el.querySelector("span").textContent = n.text || "";
+    el.querySelector("b").textContent = n.head; el.querySelector("strong").append(n.title, ...change(n)); el.querySelector("span").textContent = n.text || "";
     const a = el.querySelector("a"); a.href = "/" + n.hash;
     let timer = null; const close = () => { clearTimeout(timer); if (el.classList.contains("out")) return; el.classList.add("out"); setTimeout(() => { el.remove(); next(); }, 220); };
     const wait = () => { clearTimeout(timer); timer = setTimeout(close, SHOW_MS); };
@@ -59,7 +62,7 @@
     alive(); setInterval(alive, 60000); window.addEventListener("pagehide", alive);
   })();
   const bellKey = () => "owltips-bell:" + (P()?.uid() || ""), bell = () => ({ items: [], seen: 0, ...read(bellKey(), {}) });
-  function remember(n) { if (!P()?.uid()) return; const b = bell(); b.items = [{ kind: n.kind, icon: n.icon, head: n.head, title: n.title, text: n.text, hash: n.hash, t: Date.now() }, ...b.items].slice(0, 20); if (!bellPop.hidden) b.seen = Date.now(); write(bellKey(), b); drawBell(); }
+  function remember(n) { if (!P()?.uid()) return; const b = bell(); b.items = [{ kind: n.kind, icon: n.icon, head: n.kind === "drops" && n.pct ? "" : n.head, title: n.title, pct: n.pct, text: n.text, hash: n.hash, t: Date.now() }, ...b.items].slice(0, 20); if (!bellPop.hidden) b.seen = Date.now(); write(bellKey(), b); drawBell(); }
   function drawBell() {
     if (!bellBtn) return; const b = P()?.uid() ? bell() : { items: [], seen: 0 }, n = b.items.filter((i) => i.t > b.seen).length;
     bellCount.hidden = !n; bellCount.textContent = n > 9 ? "9+" : n; bellBtn.setAttribute("aria-label", "Powiadomienia" + (n ? ": " + n : ""));
@@ -68,7 +71,7 @@
     if (b.items.length) { const c = el("button", "", "Wyczyść"); c.type = "button"; c.dataset.bell = "clear"; head.append(c); } bellPop.append(head);
     if (!P()?.premium()) { bellPop.append(el("p", "", "Powiadomienia o typach i spadkach kursów są w planie Premium.")); const a = el("a", "bell-more", "Zobacz Premium"); a.href = "#premium"; bellPop.append(a); return; }
     if (!prefs.on) bellPop.append(el("p", "", "Powiadomienia są wyłączone. Włączysz je w Ustawieniach.")); else if (!b.items.length) bellPop.append(el("p", "", "Nic nowego. Powiadomienia zbierają się tu, gdy masz otwartą stronę."));
-    const list = el("ul"); for (const i of b.items) { const li = el("li"), a = el("a"); a.href = "/" + String(i.hash || "#"); a.dataset.hash = i.hash || ""; a.append(el("small", "", i.head), el("strong", "", i.title), el("span", "", i.text)); const t = el("time", "", new Date(i.t).toLocaleString("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })); a.append(t); li.append(a); list.append(li); }
+    const list = el("ul"); for (const i of b.items) { const li = el("li"), a = el("a"); a.href = "/" + String(i.hash || "#"); a.dataset.hash = i.hash || ""; const st = el("strong", "", i.title); st.append(...change(i)); if (i.head) a.append(el("small", "", i.head)); a.append(st, el("span", "", i.text)); const t = el("time", "", new Date(i.t).toLocaleDateString("pl-PL", { day: "numeric", month: "long" }) + ", " + new Date(i.t).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })); a.append(t); li.append(a); list.append(li); }
     if (b.items.length) bellPop.append(list); const s = el("a", "bell-more", "Ustawienia powiadomień"); s.href = "#settings-notifications"; bellPop.append(s);
   }
   function bellOpen(on) { if (!bellPop || bellPop.hidden === !on) return; bellPop.hidden = !on; bellBtn.setAttribute("aria-expanded", String(on)); if (on && P()?.uid()) { const b = bell(); b.seen = Date.now(); write(bellKey(), b); } drawBell(); }
@@ -102,7 +105,7 @@
       const was = seen.base[t.id]; if (!was) { seen.base[t.id] = now; continue; }
       const pct = (now - was) / was * 100; if (Math.abs(pct) < ODDS_PCT) continue;
       seen.base[t.id] = now;
-      push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "Kurs Twojego typu wzrósł" : "Kurs Twojego typu spadł", title: t.title + ": " + p.odd(was) + " → " + p.odd(now), text: (pct > 0 ? "+" : "−") + Math.abs(pct).toFixed(1).replace(".", ",") + "%, " + match(t), hash: "#tip-" + t.id });
+      push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "Kurs Twojego typu wzrósł" : "Kurs Twojego typu spadł", title: t.title + ": " + p.odd(was) + " → " + p.odd(now), pct: signed(pct), text: match(t), hash: "#tip-" + t.id });
     }
     saveSeen();
   }
@@ -118,8 +121,8 @@
   }
   function onDrops(items) {
     const p = P(); if (!p) return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
-    live.slice(0, 2).forEach((d) => push({ kind: "drops", head: "Spadek kursu o " + String(d.pct).replace(".", ",") + "%", title: p.dropLabel(d) + ": " + p.odd(d.from) + " → " + p.odd(d.to),
-      text: d.home + " – " + d.away + ", " + p.book(d.provider) + (d.since === "previous" ? ", od poprzedniego kursu" : ", od otwarcia"), hash: "#dropping" }));
+    live.slice(0, 2).forEach((d) => push({ kind: "drops", head: "Dropping odds", title: p.dropLabel(d) + ": " + p.odd(d.from) + " → " + p.odd(d.to), pct: signed(-Math.abs(Number(d.pct))),
+      text: d.home + " – " + d.away, hash: "#dropping" }));
     if (live.length > 2) push({ kind: "drops", head: "Dropping odds", title: live.length === 3 ? "Jeszcze jeden spadek kursu" : "Jeszcze " + (live.length - 2) + " spadki kursów", text: "Zobacz całą listę", hash: "#dropping" });
   }
   let ws = null, tries = 0, timer = null;

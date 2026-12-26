@@ -1080,6 +1080,7 @@ html:not(.premium,.guest) .nav a[data-nav=vip] svg.ic{transform-origin:50% 90%;a
 .ntf-body{display:grid;gap:3px;padding:10px 12px 12px;color:inherit;text-decoration:none}
 .ntf-body strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .ntf-body span{font-size:13px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+:is(.ntf-body,.bell-pop) em{font-style:normal;white-space:nowrap}:is(.ntf-body,.bell-pop) .dn{color:var(--down)}:is(.ntf-body,.bell-pop) .up{color:var(--up)}
 .ntf-body span:empty{display:none}
 .ntf-body:hover strong{text-decoration:underline;text-underline-offset:3px}
 .ntf.out{opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s}
