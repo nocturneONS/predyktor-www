@@ -235,6 +235,8 @@
   }
  },
  "news": {
+  "photo": "Foto: ",
+  "cropped": "recortada",
   "news": "Noticias",
   "source": "Fuente: ",
   "post": "Artículo"

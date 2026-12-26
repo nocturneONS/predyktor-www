@@ -1427,3 +1427,6 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
 .st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 18px;align-items:start}
 .st-scroll{overflow-x:auto;margin-top:10px}.st-t table{width:100%;min-width:480px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.st-t th,.st-t td{padding:10px 6px;border-top:1px solid var(--line2);text-align:right;white-space:nowrap}.st-t thead th{border:0;font-size:12.5px;font-weight:500;color:var(--muted)}.st-t tbody th{padding-left:0;text-align:left;font-weight:600}
 @media (max-width:1200px){.st-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.st-grid{grid-template-columns:minmax(0,1fr)}}@media (max-width:640px){.st-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.st-tile{padding:14px}.st-tile:last-child{grid-column:1/-1}.st-h{font-size:22px}}
+
+/* Podpis zdjęcia na wolnej licencji (26.12.2026) */
+.post-credit{margin:-8px 0 18px;font-size:13px;line-height:1.4;color:var(--muted)}.post-credit a{color:inherit}

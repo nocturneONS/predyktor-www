@@ -49,7 +49,7 @@ export function termsPage(lang) {
 }
 const load = (lang) => JSON.parse(read("i18n/" + lang + ".json"));
 /** Teksty stron wpisów renderowanych na serwerze (functions/news). */
-export const newsText = () => "// Plik budowany przez tools/build-i18n.mjs z sekcji \"news\" w i18n/<język>.json.\nexport const TEXT = " + JSON.stringify({ pl: { news: "Newsy", source: "Źródło: ", post: "Wpis", locale: "pl-PL" }, ...Object.fromEntries(Object.entries(LOCALE).map(([l, locale]) => [l, { ...load(l).news, locale }])) }, null, 1) + ";\n";
+export const newsText = () => "// Plik budowany przez tools/build-i18n.mjs z sekcji \"news\" w i18n/<język>.json.\nexport const TEXT = " + JSON.stringify({ pl: { news: "Newsy", source: "Źródło: ", post: "Wpis", photo: "Fot. ", cropped: "zdjęcie przycięte", locale: "pl-PL" }, ...Object.fromEntries(Object.entries(LOCALE).map(([l, locale]) => [l, { ...load(l).news, locale }])) }, null, 1) + ";\n";
 export function build(lang) {
   const dict = load(lang), same = new Set(dict.same), missing = new Map(), used = new Set(), out = {};
   const tr = (file) => (u) => { if (Object.hasOwn(dict.text, u)) { used.add(u); return dict.text[u]; } if (!same.has(u) && looksHuman(u)) missing.set(u, file); return u; };

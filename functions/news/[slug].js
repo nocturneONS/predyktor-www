@@ -1,5 +1,5 @@
 // /news/<slug> — strona wpisu renderowana na serwerze (SEO), w powłoce platformy: lewe menu zostaje.
-import { API, SITE, esc, md, coverUrl, plDate } from "../_post.js";
+import { API, SITE, esc, md, coverUrl, photoCredit, plDate } from "../_post.js";
 import { pagePath, pickLang } from "../_lang.js";
 import { gateHeaders } from "../_start.js";
 import { TEXT } from "../_text.js";
@@ -53,7 +53,7 @@ export async function onRequestGet({ params, env, request }) {
     + '<nav class="post-crumbs" aria-label="' + T.news + '"><a href="/">' + T.news + '</a></nav>'
     + "<h1>" + esc(post.title) + "</h1>"
     + '<p class="post-meta">' + esc(plDate(published, T.locale)) + (post.match_label ? " · " + esc(post.match_label) : "") + "</p>"
-    + (img ? '<img class="post-cover" src="' + esc(img) + '" width="1200" height="630" alt="' + esc(post.cover_alt || "") + '">' : "")
+    + (img ? '<img class="post-cover" src="' + esc(img) + '" width="1200" height="630" alt="' + esc(post.cover_alt || "") + '">' + photoCredit(post.cover_credit, T) : "")
     + (post.lead ? '<p class="post-lead">' + esc(post.lead) + "</p>" : "")
     + '<div class="post-body">' + md(post.body_md) + "</div>"
     + ((post.source_items || []).length ? '<p class="post-source">' + T.source + post.source_items.map((s) => '<a href="' + esc(s.url) + '" rel="nofollow noopener" target="_blank">' + esc(s.source) + "</a>").join(", ") + "</p>" : "")
