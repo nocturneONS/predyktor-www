@@ -240,7 +240,41 @@
   "cropped": "recortada",
   "news": "Noticias",
   "source": "Fuente: ",
-  "post": "Artículo"
+  "post": "Artículo",
+  "cats": "Categorías",
+  "all": "Todas",
+  "path": "Ruta",
+  "updated": "actualizado",
+  "min": "{n} min de lectura",
+  "share": "Compartir",
+  "copy": "Copiar enlace",
+  "copied": "Enlace copiado",
+  "latest": "Lo último",
+  "related": "Ver también",
+  "more": "Más noticias",
+  "older": "Ver anteriores",
+  "newer": "Más recientes",
+  "pages": "Páginas de la lista",
+  "none": "Todavía no hay nada aquí.",
+  "missing": "Esta noticia no existe",
+  "missingText": "La dirección no es correcta o la noticia se ha eliminado.",
+  "down": "No hemos podido cargar la noticia",
+  "downText": "Inténtalo de nuevo en unos minutos.",
+  "back": "Todas las noticias",
+  "desc": "{n}: últimas noticias, alineaciones y cambios importantes antes del partido. Owltips.",
+  "descAll": "Últimas noticias deportivas: lesiones, fichajes y cambios importantes antes del partido.",
+  "cat": {
+   "tennis": "Tenis",
+   "football": "Fútbol",
+   "basketball": "Baloncesto",
+   "hockey": "Hockey",
+   "esport": "Esports"
+  },
+  "topic": {
+   "general": "General",
+   "injury": "Lesiones",
+   "transfer": "Fichajes"
+  }
  },
  "text": {
   "Dołącz do listy oczekujących": "Únete a la lista de espera",
@@ -305,9 +339,6 @@
   "do {n}": "hasta {n}",
   "od {n}": "desde {n}",
   "Zobacz starsze": "Ver anteriores",
-  "Newsy dnia": "Noticias del día",
-  "Poprzedni news": "Noticia anterior",
-  "Następny news": "Noticia siguiente",
   "Trending": "Trending",
   "Więcej newsów": "Más noticias",
   "Nie udało się. Spróbuj ponownie": "No ha funcionado. Inténtalo de nuevo",
@@ -1221,6 +1252,14 @@
   "Zapisano.": "Guardado.",
   "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Esta cuenta está bloqueada. Si es un error, escribe a support@owltips.app.",
   "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "No hemos podido cargar tu cuenta. Lo intentaremos de nuevo en un momento.",
-  "Spróbuj ponownie": "Intentar de nuevo"
+  "Spróbuj ponownie": "Intentar de nuevo",
+  "Ogólne": "General",
+  "Kontuzje": "Lesiones",
+  "Transfery": "Fichajes",
+  "Kategorie": "Categorías",
+  "Na razie nic tu nie ma.": "Todavía no hay nada aquí.",
+  "E-sport": "Esports",
+  "Nasz typ": "Nuestro pronóstico",
+  "Nasze typy": "Nuestros pronósticos"
  }
 }

@@ -1,0 +1,30 @@
+// Strony newsów renderowane na serwerze (etap 3, 26.12.2026). Każdy język ma własny adres: owltips.app/<język>/news/…, także polski.
+import { API, SITE, esc, newsUrl } from "./_post.js";
+import { LANGS, pagePath } from "./_lang.js";
+import { gateHeaders } from "./_start.js";
+import { TEXT } from "./_text.js";
+export const isLang = (l) => LANGS.includes(l);
+export const text = (lang) => TEXT[lang];
+export const withLang = (path, lang) => path + (lang === "pl" ? "" : (path.includes("?") ? "&" : "?") + "lang=" + lang);
+/** Odpowiedź serwera albo null. 404 od serwera i awaria to nie to samo: `down` mówi, że nie wiadomo. */
+export async function ask(request, path, ttl = 60) {
+  try { const r = await fetch(API + path, { headers: gateHeaders(request), cf: { cacheTtl: ttl } }); return r.ok ? { data: await r.json() } : { down: r.status >= 500 }; } catch { return { down: true }; }
+}
+/** Ta sama strona w innych językach. x-default: adres bez języka, który wybiera język po kraju. */
+export const alternates = (langs, path) => langs.map((l) => '<link rel="alternate" hreflang="' + l + '" href="' + SITE + newsUrl(l, path) + '">').join("") + '<link rel="alternate" hreflang="x-default" href="' + SITE + "/news" + (path ? "/" + path : "") + '">';
+export const ld = (o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, "\\u003c") + "</script>";
+export const crumbs = (list) => ld({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
+/** Powłoka platformy w danym języku z treścią strony. `view`: gotowy HTML do #post-view; `home`: HTML do listy na stronie Wiadomości. */
+export async function page({ env, request, lang, status = 200, title, desc = "", head = [], index = true, view = null, home = null, boot = null, cache = "private, max-age=60" }) {
+  const T = TEXT[lang]; let html = await (await env.ASSETS.fetch(new URL(pagePath(lang, "/"), request.url))).text();
+  const top = ['<link rel="alternate" type="application/rss+xml" title="Owltips: ' + esc(T.news) + '" href="' + SITE + newsUrl(lang, "rss.xml") + '">', ...head, boot ? "<script>" + boot + "</script>" : ""].filter(Boolean).join("\n");
+  html = html.replace(/<!--home-meta-->[\s\S]*?<!--\/home-meta-->\n?/, "").replace("<head>", '<head>\n<base href="/">').replace(/<title>[^<]*<\/title>/, () => "<title>" + esc(title) + "</title>")
+    .replace(/<meta name="description" content="[^"]*">/, () => '<meta name="description" content="' + esc(desc) + '">').replace("</head>", () => top + "\n</head>");
+  if (!index) html = html.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow">');
+  if (view !== null) html = html.replace(/<section id="home-view"/, '<section id="home-view" hidden').replace(/<section id="post-view" hidden([^>]*)><\/section>/, (_, a) => '<section id="post-view"' + a + ">" + view + "</section>");
+  if (home !== null) html = html.replace(/<!--news-->[\s\S]*?<!--\/news-->/, () => home);
+  return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "content-language": lang, "cache-control": cache } });
+}
+export const redirect = (to, status = 302) => new Response(null, { status, headers: { location: to, "cache-control": "no-store" } });
+/** Adres bez języka (/news, /news/…): przenosi do wersji wybranej ręcznie albo według kraju. */
+export { pickLang } from "./_lang.js";

@@ -1,0 +1,36 @@
+{
+ "cats": "Kategorie",
+ "all": "Wszystkie",
+ "path": "Ścieżka",
+ "updated": "aktualizacja",
+ "min": "{n} min czytania",
+ "share": "Udostępnij",
+ "copy": "Kopiuj link",
+ "copied": "Link skopiowany",
+ "latest": "Najnowsze",
+ "related": "Zobacz też",
+ "more": "Więcej newsów",
+ "older": "Zobacz starsze",
+ "newer": "Nowsze",
+ "pages": "Strony listy",
+ "none": "Na razie nic tu nie ma.",
+ "missing": "Nie ma takiego newsa",
+ "missingText": "Adres jest nieprawidłowy albo news został usunięty.",
+ "down": "Nie udało się wczytać newsa",
+ "downText": "Spróbuj ponownie za kilka minut.",
+ "back": "Wszystkie wiadomości",
+ "desc": "{n}: najnowsze wiadomości, składy i zmiany ważne przed meczem. Owltips.",
+ "descAll": "Najnowsze wiadomości sportowe: kontuzje, transfery i zmiany ważne przed meczem.",
+ "cat": {
+  "tennis": "Tenis",
+  "football": "Piłka nożna",
+  "basketball": "Koszykówka",
+  "hockey": "Hokej",
+  "esport": "E-sport"
+ },
+ "topic": {
+  "general": "Ogólne",
+  "injury": "Kontuzje",
+  "transfer": "Transfery"
+ }
+}

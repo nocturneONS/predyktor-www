@@ -99,7 +99,7 @@ test("treść newsa: edytor, podgląd i strona wpisu mają tę samą funkcję, b
  assert.equal(md("## A\ntekst **b**\n\n- x\n- y\n\n> c"),"<h2>A</h2>\n<p>tekst <strong>b</strong></p>\n<ul><li>x</li><li>y</li></ul>\n<blockquote>c</blockquote>");
  assert.match(md("![Opis](w-ab-1734800000000.webp)"),/^<figure><img src="https:\/\/[^"]+\/news\/cover\/w-ab-1734800000000\.webp" alt="Opis" loading="lazy"><\/figure>$/);
  for(const bad of ["<script>x</script>","[a](javascript:alert(1))","[a](//zly.example)","![a](https://zly.example/a.webp)",'[a](https://x.y/"onclick=alert(1))']){ const h=md(bad); assert.doesNotMatch(h,/<script|href="(?:javascript|\/\/)|<img|" ?onclick/,bad); }
- const slug=read("functions/news/[slug].js"); assert.match(slug,/"<title>" \+ esc\(title\) \+ "<\/title>"/); assert.match(read("index.html"),/<title>Owltips<\/title>/);
+ const pageFn=read("functions/_news.js"); assert.match(pageFn,/"<title>" \+ esc\(title\) \+ "<\/title>"/); assert.match(read("index.html"),/<title>Owltips<\/title>/);
 });
 
 test("admin console is not a public page and mounts only for administrators",()=>{
@@ -341,8 +341,9 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
   assert.ok(!html.includes('id="alerts-modal"') && !html.includes('id="up-alerts"'), "alerts are no longer separate profile-menu items or modal");
   assert.ok(html.includes('id="up-settings"') && html.includes('id="up-logout"'), "profile menu exposes only Settings and Logout");
   assert.match(html, /src\/alerts\.js/);
-  assert.ok(js.includes('langQuery("/news/feed?limit="')&&js.includes("home.news.hero, ...home.news.trending")); assert.match(js,/NEWS_STEP = 8;/);
-  // 25.12.2026: newsy to slider, Trending i reszta z „Zobacz starsze”; bez spadków i bez „View all”.
+  assert.ok(js.includes('langQuery("/news/feed?limit="')&&js.includes("...topicItems(home.news), ...home.news.trending")); assert.match(js,/NEWS_STEP = 8;/);
+  // 26.12.2026 (właściciel): trzy działy zamiast slidera, potem Trending i reszta z „Zobacz starsze”.
+  assert.ok(!js.includes("nh-track") && js.includes('["injury", "injuries", "Kontuzje"]'));
   for (const id of ["home-trending", "home-dropping", "news-prev", "news-next"]) assert.ok(!html.includes('id="' + id + '"'), id);
   assert.ok(html.indexOf('data-nav="market-edge"') < html.indexOf('data-nav="value"') && html.indexOf('data-nav="value"') < html.indexOf('data-nav="dropping"') && html.indexOf('data-nav="dropping"') < html.indexOf('data-nav="tips"'), "Dropping odds pod Value Bets");
   assert.match(js, /request\("\/dropping-odds"\)/);

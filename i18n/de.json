@@ -242,7 +242,41 @@
   "cropped": "zugeschnitten",
   "news": "News",
   "source": "Quelle: ",
-  "post": "Beitrag"
+  "post": "Beitrag",
+  "cats": "Kategorien",
+  "all": "Alle",
+  "path": "Pfad",
+  "updated": "aktualisiert",
+  "min": "{n} Min. Lesezeit",
+  "share": "Teilen",
+  "copy": "Link kopieren",
+  "copied": "Link kopiert",
+  "latest": "Neueste",
+  "related": "Mehr zum Thema",
+  "more": "Weitere News",
+  "older": "Ältere anzeigen",
+  "newer": "Neuere",
+  "pages": "Seiten der Liste",
+  "none": "Hier gibt es noch nichts.",
+  "missing": "Diese News gibt es nicht",
+  "missingText": "Die Adresse ist falsch oder die News wurde entfernt.",
+  "down": "Die News konnte nicht geladen werden",
+  "downText": "Versuche es in ein paar Minuten noch einmal.",
+  "back": "Alle News",
+  "desc": "{n}: aktuelle News, Aufstellungen und wichtige Änderungen vor dem Spiel. Owltips.",
+  "descAll": "Aktuelle Sportnews: Verletzungen, Transfers und wichtige Änderungen vor dem Spiel.",
+  "cat": {
+   "tennis": "Tennis",
+   "football": "Fußball",
+   "basketball": "Basketball",
+   "hockey": "Eishockey",
+   "esport": "E-Sport"
+  },
+  "topic": {
+   "general": "Allgemein",
+   "injury": "Verletzungen",
+   "transfer": "Transfers"
+  }
  },
  "text": {
   "Dołącz do listy oczekujących": "Auf die Warteliste",
@@ -307,9 +341,6 @@
   "do {n}": "bis {n}",
   "od {n}": "ab {n}",
   "Zobacz starsze": "Ältere anzeigen",
-  "Newsy dnia": "News des Tages",
-  "Poprzedni news": "Vorherige News",
-  "Następny news": "Nächste News",
   "Trending": "Trending",
   "Więcej newsów": "Weitere News",
   "Nie udało się. Spróbuj ponownie": "Das hat nicht geklappt. Erneut versuchen",
@@ -1223,6 +1254,14 @@
   "Zapisano.": "Gespeichert.",
   "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Dieses Konto ist gesperrt. Falls das ein Irrtum ist, schreib an support@owltips.app.",
   "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "Dein Konto konnte nicht geladen werden. Wir versuchen es gleich noch einmal.",
-  "Spróbuj ponownie": "Erneut versuchen"
+  "Spróbuj ponownie": "Erneut versuchen",
+  "Ogólne": "Allgemein",
+  "Kontuzje": "Verletzungen",
+  "Transfery": "Transfers",
+  "Kategorie": "Kategorien",
+  "Na razie nic tu nie ma.": "Hier gibt es noch nichts.",
+  "E-sport": "E-Sport",
+  "Nasz typ": "Unser Tipp",
+  "Nasze typy": "Unsere Tipps"
  }
 }

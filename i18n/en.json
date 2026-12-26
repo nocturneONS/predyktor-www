@@ -250,7 +250,41 @@
   "cropped": "cropped",
   "news": "News",
   "source": "Source: ",
-  "post": "Article"
+  "post": "Article",
+  "cats": "Categories",
+  "all": "All",
+  "path": "Path",
+  "updated": "updated",
+  "min": "{n} min read",
+  "share": "Share",
+  "copy": "Copy link",
+  "copied": "Link copied",
+  "latest": "Latest",
+  "related": "Related",
+  "more": "More news",
+  "older": "See older",
+  "newer": "Newer",
+  "pages": "List pages",
+  "none": "Nothing here yet.",
+  "missing": "This article doesn’t exist",
+  "missingText": "The address is wrong or the article has been removed.",
+  "down": "We couldn’t load this article",
+  "downText": "Try again in a few minutes.",
+  "back": "All news",
+  "desc": "{n}: the latest news, line-ups and changes that matter before the match. Owltips.",
+  "descAll": "The latest sports news: injuries, transfers and changes that matter before the match.",
+  "cat": {
+   "tennis": "Tennis",
+   "football": "Football",
+   "basketball": "Basketball",
+   "hockey": "Hockey",
+   "esport": "Esports"
+  },
+  "topic": {
+   "general": "General",
+   "injury": "Injuries",
+   "transfer": "Transfers"
+  }
  },
  "text": {
   "Dołącz do listy oczekujących": "Join waitlist",
@@ -315,9 +349,6 @@
   "do {n}": "up to {n}",
   "od {n}": "from {n}",
   "Zobacz starsze": "See older",
-  "Newsy dnia": "News of the day",
-  "Poprzedni news": "Previous story",
-  "Następny news": "Next story",
   "Trending": "Trending",
   "Więcej newsów": "More news",
   "Nie udało się. Spróbuj ponownie": "That didn't work. Try again",
@@ -1227,6 +1258,14 @@
   "Zapisano.": "Saved.",
   "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "This account is blocked. If this is a mistake, write to support@owltips.app.",
   "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "We couldn’t load your account. We’ll try again in a moment.",
-  "Spróbuj ponownie": "Try again"
+  "Spróbuj ponownie": "Try again",
+  "Ogólne": "General",
+  "Kontuzje": "Injuries",
+  "Transfery": "Transfers",
+  "Kategorie": "Categories",
+  "Na razie nic tu nie ma.": "Nothing here yet.",
+  "E-sport": "Esports",
+  "Nasz typ": "Our tip",
+  "Nasze typy": "Our tips"
  }
 }
