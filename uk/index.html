@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-21"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-22"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Перейти до вмісту</a>
 <header class="site-top">
@@ -190,11 +190,60 @@
 </article>
    </aside></div>
   </section>
- <section id="settings" class="settings-page" hidden aria-labelledby="settings-title">
-  <h1 class="sr-only" id="settings-title">Налаштування</h1>
-  <div class="c-grid">
-   <div class="st-main">
-    <article class="panel" id="settings-notifications" aria-labelledby="st-tg"><h2 id="st-tg">Сповіщення в Telegram</h2>
+ <section id="settings" class="settings-page sx-list" hidden aria-labelledby="settings-title">
+  <h1 id="settings-title">Налаштування</h1>
+  <div class="sx">
+  <nav class="sx-nav" aria-label="Розділи налаштувань">
+   <a href="#settings-profile" data-sx="profile"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.500" r="4.700"/><path d="M12 14c-5 0-8.500 2.700-8.500 6.200 0 .7.500 1.300 1.300 1.300h14.400c.8 0 1.300-.6 1.300-1.300C20.500 16.700 17 14 12 14z"/></svg>Профіль</a>
+   <a href="#settings-security" data-sx="security"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 10V7.500a5 5 0 0 1 10 0V10h.5A2.500 2.500 0 0 1 20 12.500v7a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 19.500v-7A2.500 2.500 0 0 1 6.500 10H7zm2.500 0h5V7.500a2.500 2.500 0 0 0-5 0V10z"/></svg>Безпека</a>
+   <a href="#settings-notifications" data-sx="notifications"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.200a6.700 6.700 0 0 0-6.700 6.700c0 4.500-1.500 6.200-2.600 7.300-.7.700-.2 2 .8 2h17c1 0 1.500-1.300.8-2-1.100-1.100-2.600-2.800-2.600-7.300A6.700 6.700 0 0 0 12 2.200zM8.700 19.500h6.600a3.300 3.300 0 0 1-6.600 0z"/></svg>Сповіщення</a>
+   <a href="#settings-account" data-sx="account"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.500 4h15A2.500 2.500 0 0 1 22 6.500v11a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 2 17.500v-11A2.500 2.500 0 0 1 4.500 4zM8.500 8a2.300 2.300 0 1 0 .01 0zM4.500 16.500h8c0-2.100-1.800-3.300-4-3.300s-4 1.200-4 3.300zM15 9h4.500v2H15zM15 13h4.500v2H15z"/></svg>Обліковий запис</a>
+  </nav>
+  <div class="sx-body">
+   <a class="sx-back" href="#settings"><span aria-hidden="true">←</span> Налаштування</a>
+   <section class="sx-sec" id="settings-profile" aria-labelledby="sx-profile">
+    <h2 id="sx-profile">Профіль</h2>
+    <article class="panel st-acc">
+     <div class="st-me"><span class="avatar avatar-large" id="set-avatar"><span id="set-avatar-initial">W</span><img id="set-avatar-img" alt="" hidden></span><div><b id="set-nick">—</b></div></div>
+     <div class="set"><div><h4>Аватар</h4><p id="ava-status" class="settings-feedback" role="status"></p></div><div class="ava-actions"><button type="button" id="ava-remove" hidden>Видалити</button><button type="button" id="ava-pick">Додати</button><input type="file" id="ava-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Виберіть фото"></div></div>
+     <div class="set"><div><h4>План</h4><p id="set-plan">Free</p></div><button type="button" id="set-plan-vip">Переглянути Premium</button></div>
+    </article>
+    <article class="panel st-acc" aria-labelledby="st-ref"><h3 id="st-ref">Реферальний код</h3>
+     <p class="st-text">Ваш код — це ваш псевдонім. За кожну запрошену людину, яка купить Premium, ви отримаєте місяць Premium безкоштовно. Нагороди запрацюють разом із платним планом Premium.</p>
+     <div class="ref-link-row"><label>Ваше посилання<input id="ref-link" type="text" readonly></label><button type="button" id="ref-copy">Копіювати</button></div>
+     <div class="ref-stats"><div><b id="ref-registered">0</b><span>зареєстрованих</span></div><div><b id="ref-rewarded">0</b><span>місяців Premium</span></div></div>
+     <ul class="ref-list" id="ref-list"></ul>
+     <p class="ref-by" id="ref-by" hidden></p>
+    </article>
+   </section>
+   <section class="sx-sec" id="settings-security" aria-labelledby="sx-security" hidden>
+    <h2 id="sx-security">Безпека</h2>
+    <article class="panel st-acc">
+     <div class="set"><div><h4>Ел. пошта</h4><p id="set-email">—</p></div></div>
+     <div class="set"><div><h4>Пароль</h4><p>Ми надішлемо посилання на вашу пошту.</p><p id="set-password-status" class="settings-feedback" role="status"></p></div><button type="button" id="set-password-btn">Змінити пароль</button></div>
+    </article>
+   </section>
+   <section class="sx-sec" id="settings-notifications" aria-labelledby="sx-notifications" hidden>
+    <h2 id="sx-notifications">Сповіщення</h2>
+    <article class="panel ntf-free"><p>Сповіщення про прогнози та падіння коефіцієнтів входять у план Premium.</p><a class="sx-btn" href="#premium">Переглянути Premium</a></article>
+    <article class="panel" id="ntf-panel" aria-labelledby="ntf-title"><h3 id="ntf-title">Сповіщення на сайті</h3>
+    <p class="alerts-intro">Невелике віконце в правому нижньому куті, коли Owltips відкрито. Налаштування стосуються цього браузера.</p>
+    <form id="ntf-form" >
+     <fieldset><legend>Показувати сповіщення</legend>
+      <label class="alerts-check"><input type="checkbox" name="ntf_on"> Увімкнено</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_tips"> Новий прогноз</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_start"> Матч із розділу «Прогнози» починається за пів години</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_odds"> Коефіцієнт прогнозу, якому ви поставили палець угору, змінився щонайменше на 5%</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_drops"> Падіння коефіцієнта (Dropping odds)</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_votes"> Хтось поставив палець угору</label>
+     </fieldset>
+     <fieldset><legend>Приватність</legend>
+      <label class="alerts-check"><input type="checkbox" name="ntf_show" checked> Показувати іншим мій псевдонім, коли я ставлю палець угору</label>
+     </fieldset>
+     <div class="alerts-actions"><button type="button" id="ntf-test">Показати приклад</button></div>
+    </form>
+    </article>
+    <article class="panel" id="tg-panel" aria-labelledby="st-tg"><h3 id="st-tg">Сповіщення в Telegram</h3>
    <section id="alerts-view" class="alerts-view" aria-live="polite">
     <p class="alerts-intro">Сигнали з Owltips просто в Telegram, через бота <b>@owltipsbot</b>. Виберіть, що хочете отримувати.</p>
     <div id="alerts-status" class="alerts-card" role="status"><p>Відкрийте вкладку «Сповіщення», щоб завантажити налаштування.</p></div>
@@ -220,46 +269,15 @@
       <div class="alerts-row"><label class="alerts-field">Від<input type="time" id="al-quiet-from"></label><label class="alerts-field">До<input type="time" id="al-quiet-to"></label></div>
      </fieldset>
      <div class="alerts-actions"><button type="submit" class="primary">Зберегти налаштування</button><button type="button" id="al-test">Надіслати тест</button><button type="button" id="al-pause"></button><button type="button" id="al-unlink" class="danger">Відʼєднати Telegram</button></div>
-     <p class="alerts-note">Сповіщення надсилаємо після кожного оновлення коефіцієнтів (приблизно кожні 2 години). План Free: до 3 сповіщень кожного типу на добу. 18+ · Грайте відповідально.</p>
+     <p class="alerts-note">Надсилаємо сповіщення після кожного оновлення коефіцієнтів (приблизно кожні 2 години).</p>
     </form>
    </section>
     </article>
-    <article class="panel" id="ntf-panel" aria-labelledby="ntf-title"><h2 id="ntf-title">Сповіщення на сайті</h2>
-    <p class="alerts-intro">Невелике віконце в правому нижньому куті, коли Owltips відкрито. Налаштування стосуються цього браузера.</p>
-    <form id="ntf-form" >
-     <fieldset><legend>Показувати сповіщення</legend>
-      <label class="alerts-check"><input type="checkbox" name="ntf_on"> Увімкнено</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_tips"> Новий прогноз</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_start"> Матч із розділу «Прогнози» починається за пів години</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_odds"> Коефіцієнт прогнозу, якому ви поставили палець угору, змінився щонайменше на 5%</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_drops"> Падіння коефіцієнта (Dropping odds)</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_votes"> Хтось поставив палець угору</label>
-     </fieldset>
-     <fieldset><legend>Приватність</legend>
-      <label class="alerts-check"><input type="checkbox" name="ntf_show" checked> Показувати іншим мій псевдонім, коли я ставлю палець угору</label>
-     </fieldset>
-     <div class="alerts-actions"><button type="button" id="ntf-test">Показати приклад</button></div>
-    </form>
-    </article>
-   </div>
-   <aside class="c-side" aria-label="Обліковий запис">
-    <article class="panel st-acc" aria-labelledby="st-account"><h2 id="st-account">Обліковий запис</h2>
-     <div class="st-me"><span class="avatar avatar-large" id="set-avatar"><span id="set-avatar-initial">W</span><img id="set-avatar-img" alt="" hidden></span><div><b id="set-nick">—</b><span id="set-email">—</span></div></div>
-     <div class="set"><div><h4>Аватар</h4><p>Його видно в чаті та в рейтингу.</p><p id="ava-status" class="settings-feedback" role="status"></p></div><div class="ava-actions"><button type="button" id="ava-remove" hidden>Видалити</button><button type="button" id="ava-pick">Додати</button><input type="file" id="ava-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Виберіть фото"></div></div>
-     <div class="set"><div><h4>Пароль</h4><p>Ми надішлемо посилання на вашу пошту.</p><p id="set-password-status" class="settings-feedback" role="status"></p></div><button type="button" id="set-password-btn">Змінити пароль</button></div>
-     <div class="set"><div><h4>План</h4><p id="set-plan">Ваш план: Free.</p></div><button type="button" id="set-plan-vip">Переглянути Premium</button></div>
-    </article>
-    <article class="panel st-acc" id="settings-referrals" aria-labelledby="st-ref"><h2 id="st-ref">Реферальний код</h2>
-     <p class="st-text">Ваш код — це ваш псевдонім. За кожну запрошену людину, яка купить Premium, ви отримаєте місяць Premium безкоштовно. Нагороди запрацюють разом із платним планом Premium.</p>
-     <div class="ref-link-row"><label>Ваше посилання<input id="ref-link" type="text" readonly></label><button type="button" id="ref-copy">Копіювати</button></div>
-     <div class="ref-stats"><div><b id="ref-registered">0</b><span>зареєстрованих</span></div><div><b id="ref-rewarded">0</b><span>місяців Premium</span></div></div>
-     <ul class="ref-list" id="ref-list"></ul>
-     <p class="ref-by" id="ref-by" hidden></p>
-    </article>
-    <article class="panel st-acc" id="settings-config" aria-labelledby="st-conf"><h2 id="st-conf">Мова й формат</h2>
-   <label class="settings-pref-row"><span><b>Мова</b><small>Зміна мови також установлює часовий пояс і формат коефіцієнтів.</small></span><select id="up-lang" data-pref="lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="it">Italiano</option><option value="pl" selected>Polski</option><option value="pt">Português</option><option value="uk">Українська</option></select></label>
-   <label class="settings-pref-row"><span><b>Формат коефіцієнтів</b><small id="up-odds-now">Спосіб показу букмекерських коефіцієнтів.</small></span><select id="up-odds" data-pref="odds"><option value="dec">Десятковий (1.91)</option><option value="frac">Дробовий (10/11)</option><option value="american">Американський (−110)</option></select></label>
-   <label class="settings-pref-row"><span><b>Часовий пояс</b><small id="up-tz-now">Час початку матчів і дати.</small></span><select id="up-tz" data-pref="tz"><option value="Europe/Warsaw">Варшава</option></select></label>
+   </section>
+   <section class="sx-sec" id="settings-account" aria-labelledby="sx-account" hidden>
+    <h2 id="sx-account">Обліковий запис</h2>
+    <article class="panel st-acc">
+     <div class="set"><div><h4>Вийти</h4><p>Лише на цьому пристрої.</p></div><button type="button" id="set-logout">Вийти</button></div>
     </article>
     <article class="panel st-acc">
      <div class="set set-danger" id="set-delete">
@@ -274,7 +292,8 @@
     <button type="button" class="danger-ghost" id="del-open">Видалити обліковий запис</button>
    </div>
     </article>
-   </aside>
+   </section>
+  </div>
   </div>
  </section>
 </main>
@@ -334,9 +353,9 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/uk/src/checkout.js?v=e9782bef"></script>
   <script src="/uk/src/server-text.js?v=25af7a6b"></script>
- <script src="/uk/src/platform-v3.js?v=b40e7284"></script>
+ <script src="/uk/src/platform-v3.js?v=879f427a"></script>
  <script src="/uk/src/select.js?v=b5c7174a"></script>
  <script src="/uk/src/notify.js?v=04668fcd"></script>
  <script src="/src/stats.js?v=20261226-1" defer></script>
- <script src="/src/admin-console.js?v=20261226-21"></script>
+ <script src="/src/admin-console.js?v=20261226-22"></script>
 </body></html>

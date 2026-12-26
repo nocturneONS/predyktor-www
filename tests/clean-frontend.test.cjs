@@ -271,15 +271,15 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  const menu=html.slice(html.indexOf('id="up-toggle"'),html.indexOf('class="top-auth"'));
  assert.ok(!html.includes("up-email")&&!/<header[\s\S]*brand-owl[\s\S]*<\/header>/.test(html),"bez e-maila i sowy w górnym menu (26.12.2026)"); for(const id of ["up-avatar","up-nick"]) assert.ok(menu.indexOf('id="'+id+'"')>0&&menu.indexOf('id="'+id+'"')<menu.indexOf('id="up-menu"'),id);
  assert.ok(menu.indexOf('id="up-menu"')<menu.indexOf('id="up-admin"') && menu.indexOf('id="up-admin"')<menu.indexOf('id="up-editorial"') && menu.indexOf('id="up-editorial"')<menu.indexOf('id="up-settings"') && menu.indexOf('id="up-settings"')<menu.indexOf('id="up-logout"'));
- // 24.12.2026: ustawienia bez zakładek; konto w wąskiej kolumnie, powiadomienia w szerokiej.
- assert.ok(!html.includes('data-settings-tab')); const st=html.slice(html.indexOf('id="settings"')),aside=st.indexOf('<aside');
- assert.ok(st.indexOf('id="alerts-form"')<aside && st.indexOf('id="ntf-form"')<aside);
- for(const id of ["set-avatar","set-nick","set-email","set-password-btn","set-plan","set-delete","ref-link","up-lang","up-odds","up-tz"]) assert.ok(st.indexOf('id="'+id+'"')>aside,id);
+ // 26.12.2026 (etap 2B): cztery sekcje pod własnymi adresami; język, format i strefa tylko pod kołem zębatym.
+ const st=html.slice(html.indexOf('id="settings"'),html.indexOf("</main>")),part=(k)=>st.split('class="sx-sec" ').find((x)=>x.startsWith('id="settings-'+k+'"'));
+ assert.deepEqual([...st.matchAll(/href="#settings-(\w+)" data-sx="(\w+)"/g)].map(m=>m[1]),["profile","security","notifications","account"]);
+ for(const [k,ids] of Object.entries({profile:["set-avatar","set-nick","ava-pick","set-plan","ref-link"],security:["set-email","set-password-btn"],notifications:["ntf-form","alerts-form"],account:["set-logout","set-delete"]})) for(const id of ids) assert.ok(part(k).includes('id="'+id+'"'),k+" "+id);
+ assert.ok(!st.includes("data-pref=")&&!st.includes("Plan Free: do 3")); assert.match(css,/html:not\(\.premium\) :is\([^)]*#tg-panel\)/);
  assert.ok(html.includes('id="alerts-view"') && html.includes('id="alerts-form"'));
  assert.ok(!html.includes('id="alerts-modal"'));
  assert.ok(!html.includes('id="up-alerts"'));
  const cfg=html.slice(html.indexOf('id="cfg-menu"'),html.indexOf("</aside>")); for(const x of ['data-pref="odds"','data-pref="tz"','data-pref="lang"','data-theme-set="light"','data-theme-set="dark"']) assert.ok(cfg.includes(x),x);
- assert.ok(html.includes('id="up-lang"') && html.includes('id="up-odds"') && html.includes('id="up-tz"'));
  assert.ok(html.includes('id="set-password-btn"') && html.includes('id="set-plan"') && html.includes('id="set-avatar"'));
  assert.ok(!html.includes("side-social"),"social media tylko na stronie z licznikiem");
  assert.ok(!html.includes('class="socials"'));

@@ -1165,7 +1165,7 @@
         else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
         else if (location.hash === "#premium") { renderVip(); showView("vip"); loadStats(); }
         else if (window.OwlCheckout?.match(location.hash)) { showView("vip"); window.OwlCheckout.open(location.hash); }
-        else if (/^#settings(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
+        else if (/^#settings(-(profile|security|notifications|account|config|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
         else { showView("home"); renderHome(); }
       }
     }
@@ -1220,10 +1220,17 @@
   // ---------- menu profilu i trzy zakładki ustawień ----------
   const upMenu = $("#up-menu"), upToggle = $("#up-toggle"), modal = $("#settings");
   const setMenu = (open) => { if (!upMenu) return; upMenu.hidden = !open; upToggle?.setAttribute("aria-expanded", String(open)); };
-  // 24.12.2026: jedna strona bez zakładek: 2/3 powiadomienia, 1/3 konto. Dawne adresy (#settings-notifications itd.) przewijają do swojej części.
+  // 26.12.2026 (etap 2B): cztery sekcje, każda pod własnym adresem. Bez sekcji w adresie komputer pokazuje Profil, a telefon listę sekcji.
+  const SX_OLD = { referrals: "profile", config: "" }; // język i format są pod kołem zębatym w lewym menu
   function showSettings(part) {
-    const sv = $("#settings"); if (sv && sv.dataset.shown !== "1") { sv.dataset.shown = "1"; window.dispatchEvent(new Event("owltips:alerts-open")); loadReferrals(); }
-    const target = part && $("#settings-" + part); if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }));
+    const sv = $("#settings"); if (!sv) return;
+    if (part in SX_OLD) { part = SX_OLD[part]; history.replaceState(history.state, "", location.pathname + location.search + "#settings" + (part ? "-" + part : "")); }
+    if (sv.dataset.shown !== "1") { sv.dataset.shown = "1"; window.dispatchEvent(new Event("owltips:alerts-open")); loadReferrals(); }
+    const now = part || "profile", moved = sv.dataset.part !== undefined && sv.dataset.part !== (part || "");
+    sv.dataset.part = part || ""; sv.classList.toggle("sx-list", !part);
+    sv.querySelectorAll(".sx-sec").forEach((x) => { x.hidden = x.id !== "settings-" + now; });
+    sv.querySelectorAll("[data-sx]").forEach((a) => { if (a.dataset.sx === now) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (moved) { delReset(); window.scrollTo(0, 0); }
   }
   function openSettings(part) {
     setMenu(false); closeMenu();
@@ -1232,7 +1239,7 @@
   }
   // Zostaje dla zgodności wywołań: opuszczenie widoku obsługuje showView.
   function closeSettings() {}
-  function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; }
+  function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) { sv.dataset.shown = "0"; delete sv.dataset.part; } }
   // 25.12.2026: awatar, pseudonim i e-mail w górnym pasku to jeden przycisk; rozwija Panel admina, Redakcję, Ustawienia i Wyloguj.
   upToggle?.addEventListener("click", () => setMenu(upMenu.hidden));
   document.addEventListener("click", (e) => { if (upMenu && !upMenu.hidden && !e.target.closest("#userpanel")) setMenu(false); });
@@ -1244,7 +1251,7 @@
   // Wyloguj → strona główna w widoku gościa.
   const leaveTo = (url) => window.OwlTransition ? window.OwlTransition.go(url) : location.replace(url);
   // Strona jest „zamrożona” od kliknięcia (bez przerysowania na widok gościa), potem płynne przejście.
-  $("#up-logout")?.addEventListener("click", async () => { setMenu(false); window.OwlTransition?.freeze(); closeSettings(); closeMenu();
+  for (const b of [$("#up-logout"), $("#set-logout")]) b?.addEventListener("click", async () => { setMenu(false); window.OwlTransition?.freeze(); closeSettings(); closeMenu();
     try { await window.PredyktorAuth?.signOut?.(); }
     finally { leaveTo("/"); } });
 
@@ -1343,7 +1350,6 @@
   const ZONE_GROUPS = { Europe: "Європа", America: "Америка", Asia: "Азія", Africa: "Африка", Australia: "Австралія", Pacific: "Тихий океан", Atlantic: "Атлантика", Indian: "Індійський океан", Antarctica: "Антарктида", Arctic: "Арктика" };
   const zoneOffset = (z) => { try { return new Intl.DateTimeFormat("en", { timeZone: z, timeZoneName: "shortOffset" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName").value.replace("GMT", "UTC").replace("-", "−"); } catch { return ""; } };
   const zoneLabel = (z) => (ZONE_NAMES[z] || z.split("/").slice(1).join(", ").replace(/_/g, " ") || z) + (z === "UTC" ? "" : " (" + (zoneOffset(z) || "UTC") + ")");
-  // Te same pola są w menu „Konfiguracja strony” i w Ustawieniach konta.
   const prefFields = (k) => [...document.querySelectorAll('[data-pref="' + k + '"]')], onPref = (k, fn) => prefFields(k).forEach((x) => x.addEventListener("change", fn));
   function fillZones() {
     const sels = prefFields("tz").filter((x) => !x.dataset.filled); if (!sels.length) return;
@@ -1358,8 +1364,6 @@
   function renderSettingsPreferences() {
     fillZones();
     for (const [k, v] of [["lang", preferences.language], ["odds", preferences.oddsFormat], ["tz", preferences.timeZone]]) prefFields(k).forEach((x) => { x.value = v; });
-    if ($("#up-tz-now")) $("#up-tz-now").textContent = "Час матчів і дати. Зараз там " + new Intl.DateTimeFormat("uk-UA", { timeZone: zone(), hour: "2-digit", minute: "2-digit" }).format(new Date()) + ".";
-    if ($("#up-odds-now")) $("#up-odds-now").textContent = "Приклад: " + [1.5, 1.91, 2.75].map(odd).join(", ") + ". Запис не змінює значення коефіцієнта.";
   }
   onPref("lang", (e) => setLang(e.target.value));
   onPref("odds", (e) => {
@@ -1454,7 +1458,7 @@
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; }
     
-    $("#set-plan").textContent = plan === "pro" ? "Ваш план: Premium. Прогнози й аналітика, Market Edge, Dropping odds, детальна статистика, канал VIP і сповіщення на телефон." : plan === "admin" ? "Ваш план: Admin — повний доступ." : "Ваш план: Free. Premium — це прогнози й аналітика, Market Edge, Dropping odds, детальна статистика, канал VIP і сповіщення на телефон. Платежі запустимо після тестування сайту.";
+    $("#set-plan").textContent = plan === "pro" ? "Premium" : plan === "admin" ? "Admin" : "Free"; $("#set-plan-vip").hidden = plan === "pro" || plan === "admin";
     const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "не встановлено";
     const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
     const delOpen = $("#del-open"), delDesc = $("#del-desc");
