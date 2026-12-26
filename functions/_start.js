@@ -17,6 +17,6 @@ export async function hasPass(request, env, now = Date.now()) {
   return crypto.subtle.verify("HMAC", await key(env.GATE_SECRET, "verify"), Uint8Array.from(sig.match(/../g), (h) => parseInt(h, 16)), enc.encode("owl-gate:" + exp));
 }
 /** Co widać bez przepustki poza licznikiem: logowanie, regulamin, polityka prywatności i pliki tych stron. */
-export const PUBLIC_WHEN_CLOSED = /^\/(?:(?:[a-z]{2}\/)?(?:login|terms|privacy)\/?|(?:[a-z]{2}\/)?src\/(?:login|owl-eyes|page-transition|stats|countdown|waitlist)\.(?:js|css)|assets\/(?:favicon\.svg|favicon-32\.png|apple-touch-icon\.png|owltips-logo-[a-z-]+\.svg)|robots\.txt|favicon\.ico|sitemap\.xml|gate)$/;
+export const PUBLIC_WHEN_CLOSED = /^\/(?:(?:[a-z]{2}\/)?(?:login|terms|privacy)\/?|(?:[a-z]{2}\/)?src\/(?:login|owl-eyes|page-transition|stats|countdown|waitlist)\.(?:js|css)|assets\/(?:favicon\.svg|favicon-32\.png|apple-touch-icon\.png|owltips-logo-[a-z-]+\.svg|start-stadium\.webp)|robots\.txt|favicon\.ico|sitemap\.xml|gate)$/;
 /** Nagłówek, z którym serwer strony pobiera newsy dla zespołu przed otwarciem. */
 export const gateHeaders = (request) => { const pass = readPass(request); return pass ? { "x-owl-gate": pass } : {}; };

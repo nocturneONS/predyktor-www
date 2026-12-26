@@ -9,7 +9,7 @@ test("otwarcie: 14.01.2027, 00:00:01 czasu polskiego, ta sama data w liczniku; p
 });
 test("bez przepustki widać tylko logowanie, regulamin, prywatność i ich pliki",async()=>{
  const {PUBLIC_WHEN_CLOSED:ok}=await mod("functions/_start.js");
- for(const p of ["/login/","/terms/","/privacy/","/en/terms/","/de/privacy/","/src/login.js","/de/src/login.js","/src/countdown.css","/src/waitlist.js","/de/src/waitlist.js","/assets/favicon.svg","/assets/owltips-logo-limonka.svg","/robots.txt","/favicon.ico","/sitemap.xml","/gate"]) assert.ok(ok.test(p),p);
+ for(const p of ["/login/","/terms/","/privacy/","/en/terms/","/de/privacy/","/src/login.js","/de/src/login.js","/src/countdown.css","/src/waitlist.js","/de/src/waitlist.js","/assets/favicon.svg","/assets/owltips-logo-limonka.svg","/robots.txt","/favicon.ico","/assets/start-stadium.webp","/sitemap.xml","/gate"]) assert.ok(ok.test(p),p);
  for(const p of ["/index.html","/index","/de/index.html","/news/abc","/news/rss.xml","/sources/","/src/platform-v3.js","/src/admin-console.js","/data/rankings/atp.json","/home/","/admin.js","/start/","/i18n/en.json","/assets/hero-sports.jpg"]) assert.ok(!ok.test(p),p);
 });
 test("przepustka: podpis, termin, cudzy klucz",async()=>{
