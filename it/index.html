@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-45"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-46"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Vai al contenuto</a>
 <header class="site-top">
@@ -93,18 +93,18 @@
   <div id="acc-fail" class="acc-fail" role="alert" hidden><p id="acc-fail-text"></p><button type="button" class="sx-btn" id="acc-fail-retry">Riprova</button></div>
   <section id="home-view" aria-label="Ultime notizie">
    <h1 class="sr-only">Notizie</h1>
-   <nav class="nw-cats" aria-label="Categorie"><a href="/it/news" aria-current="true">Tutte</a><a href="/it/news/general">Generali</a><a href="/it/news/transfers">Trasferimenti</a><a href="/it/news/interviews">Interviste</a><a href="/it/news/injuries">Infortuni</a></nav>
+   <nav class="nw-cats" aria-label="Categorie"><a href="/it/news" aria-current="true">Tutte</a><a href="/it/news/events">Eventi</a><a href="/it/news/transfers">Trasferimenti</a><a href="/it/news/interviews">Interviste</a><a href="/it/news/injuries">Infortuni</a></nav>
    <div id="news-grid"><!--news--><div class="nw-top nw-skel" role="status" aria-label="Caricamento notizie…"><div class="nw nw-lead"><div class="skel"></div><span class="skel skel-line w80 h18"></span><span class="skel skel-line w60"></span></div><div class="nw-two"><div class="nw"><div class="skel"></div><span class="skel skel-line w80 h18"></span><span class="skel skel-line w60"></span></div><div class="nw"><div class="skel"></div><span class="skel skel-line w80 h18"></span><span class="skel skel-line w60"></span></div></div></div><!--/news--></div>
   </section>
   <section id="edge-view" hidden aria-label="Market Edge">
-   <h1 class="sr-only">Market Edge</h1>
+   <h1 class="me-h">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filtri">
     <label>Sport<select id="vb-sport" class="select"><option value="">Tutti</option><option value="football">Calcio</option><option value="tennis">Tennis</option></select></label>
-    <label>Direzione<select id="vb-sign" class="select"><option value="">+pp e −pp</option><option value="plus">+pp: Owl più alto</option><option value="minus">−pp: bookmaker più alto</option></select></label>
     <label>Differenza min.<select id="vb-diff" class="select"><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
     <label>Ordina<select id="vb-sort" class="select"><option value="ev">Differenza maggiore</option><option value="time">Partite più vicine</option></select></label>
+    <button type="button" class="me-clear" id="vb-clear" hidden>Azzera filtri</button><span class="me-count" id="vb-count" role="status"></span>
    </div>
-   <div id="vb-list" class="grid vb-grid" aria-live="polite"></div>
+   <div id="vb-list" class="me-grid"></div>
   </section>
   <section id="value-view" hidden aria-label="Value Bets">
    <h1 class="sr-only">Value Bets</h1>
@@ -153,7 +153,7 @@
    <article id="help-market-edge">
     <h3>Market Edge</h3>
     <p>Owl è il nostro modello statistico. Confrontiamo la sua probabilità con la mediana delle probabilità ricavate dalle quote dei bookmaker, tolto il margine. <b>+pp</b>: Owl dà al pronostico più probabilità dei bookmaker. <b>−pp</b>: i bookmaker gliene danno più di Owl. Mostriamo le differenze da 5 punti percentuali in su, perché quelle minori possono dipendere dall'errore statistico. La differenza non dice chi ha ragione: nel nostro test su 23 673 partite di calcio (2019–2025), con differenze da 10 pp in su i bookmaker erano più vicini al risultato.</p>
-    <p>Clicca su una scheda per girarla: per ogni bookmaker vedi la probabilità ricavata dalla quota senza margine, la quota e la differenza. Accanto a Owl c'è la quota che corrisponde alla sua probabilità.</p>
+    <p>Cliccando su «Confronta le quote» si scopre la metà destra del riquadro: per ogni bookmaker vedi la probabilità dalla sua quota senza margine e la quota.</p>
     <p>Aggiorniamo le quote circa ogni 2 ore. La quota del bookmaker potrebbe essere cambiata nel frattempo: controllala prima di scommettere. Gioca responsabilmente, 18+.</p>
    </article>
    <article id="help-value">
@@ -339,12 +339,12 @@
 <script src="/it/src/alerts.js?v=b624b0b0"></script>
 <script src="/it/src/strategies-library.js?v=9e62fb95"></script>
  <script src="/src/promotions-library.js?v=20261221-02"></script>
-   <script src="/it/src/checkout.js?v=f6245824"></script>
+   <script src="/it/src/checkout.js?v=7fe3ceca"></script>
   <script src="/it/src/server-text.js?v=cd835e53"></script>
- <script src="/it/src/platform-v3.js?v=2ba936d0"></script>
+ <script src="/it/src/platform-v3.js?v=ed81d61c"></script>
  <script src="/it/src/select.js?v=b2c6c05c"></script>
  <script src="/it/src/notify.js?v=a809fd9b"></script>
  <script src="/it/src/account.js?v=064785aa"></script>
  <script src="/src/stats.js?v=20261226-4" defer></script>
- <script src="/src/admin-console.js?v=20261226-45"></script>
+ <script src="/src/admin-console.js?v=20261226-46"></script>
 </body></html>

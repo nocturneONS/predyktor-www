@@ -4,7 +4,7 @@
 (() => {
   const { API, call, esc, $, when, day, say, plain, CATEGORY, SPORT_CATEGORY, error, loading } = window.OwlAdmin;
   // Kategorie widoczne na stronie (właściciel, 26.12.2026, 22:14). Dyscyplina zostaje w edytorze, bo dopasowuje typ do newsa.
-  const TOPIC = { general: "Ogólne", transfer: "Transfery", interview: "Wywiady", injury: "Kontuzje" };
+  const TOPIC = { general: "Wydarzenia", transfer: "Transfery", interview: "Wywiady", injury: "Kontuzje" };
   const PL = { ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" };
   const slugify = (s) => String(s || "").toLowerCase().replace(/[ąćęłńóśźż]/g, (c) => PL[c]).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
   const live = (p) => p?.status === "published" || (p?.status === "scheduled" && Date.parse(p.publish_at) <= Date.now());

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-45"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-46"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir al contenido</a>
 <header class="site-top">
@@ -93,18 +93,18 @@
   <div id="acc-fail" class="acc-fail" role="alert" hidden><p id="acc-fail-text"></p><button type="button" class="sx-btn" id="acc-fail-retry">Intentar de nuevo</button></div>
   <section id="home-view" aria-label="Últimas noticias">
    <h1 class="sr-only">Noticias</h1>
-   <nav class="nw-cats" aria-label="Categorías"><a href="/es/news" aria-current="true">Todas</a><a href="/es/news/general">General</a><a href="/es/news/transfers">Fichajes</a><a href="/es/news/interviews">Entrevistas</a><a href="/es/news/injuries">Lesiones</a></nav>
+   <nav class="nw-cats" aria-label="Categorías"><a href="/es/news" aria-current="true">Todas</a><a href="/es/news/events">Eventos</a><a href="/es/news/transfers">Fichajes</a><a href="/es/news/interviews">Entrevistas</a><a href="/es/news/injuries">Lesiones</a></nav>
    <div id="news-grid"><!--news--><div class="nw-top nw-skel" role="status" aria-label="Cargando noticias…"><div class="nw nw-lead"><div class="skel"></div><span class="skel skel-line w80 h18"></span><span class="skel skel-line w60"></span></div><div class="nw-two"><div class="nw"><div class="skel"></div><span class="skel skel-line w80 h18"></span><span class="skel skel-line w60"></span></div><div class="nw"><div class="skel"></div><span class="skel skel-line w80 h18"></span><span class="skel skel-line w60"></span></div></div></div><!--/news--></div>
   </section>
   <section id="edge-view" hidden aria-label="Market Edge">
-   <h1 class="sr-only">Market Edge</h1>
+   <h1 class="me-h">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filtros">
     <label>Deporte<select id="vb-sport" class="select"><option value="">Todos</option><option value="football">Fútbol</option><option value="tennis">Tenis</option></select></label>
-    <label>Dirección<select id="vb-sign" class="select"><option value="">+pp y −pp</option><option value="plus">+pp: Owl por encima</option><option value="minus">−pp: casa de apuestas por encima</option></select></label>
     <label>Diferencia mín.<select id="vb-diff" class="select"><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
     <label>Ordenar<select id="vb-sort" class="select"><option value="ev">Mayor diferencia</option><option value="time">Partidos más próximos</option></select></label>
+    <button type="button" class="me-clear" id="vb-clear" hidden>Borrar filtros</button><span class="me-count" id="vb-count" role="status"></span>
    </div>
-   <div id="vb-list" class="grid vb-grid" aria-live="polite"></div>
+   <div id="vb-list" class="me-grid"></div>
   </section>
   <section id="value-view" hidden aria-label="Value Bets">
    <h1 class="sr-only">Value Bets</h1>
@@ -153,7 +153,7 @@
    <article id="help-market-edge">
     <h3>Market Edge</h3>
     <p>Owl es nuestro modelo estadístico. Comparamos su probabilidad con la mediana de las probabilidades de las cuotas de las casas de apuestas, una vez descontado el margen. <b>+pp</b>: Owl da al pronóstico más probabilidad que las casas de apuestas. <b>−pp</b>: las casas de apuestas le dan más que Owl. Mostramos diferencias a partir de 5 puntos porcentuales, porque las menores pueden deberse al error estadístico. La diferencia no dice quién tiene razón: en nuestra prueba con 23 673 partidos de fútbol (2019–2025), con diferencias a partir de 10 pp las casas de apuestas estuvieron más cerca del resultado.</p>
-    <p>Haz clic en una tarjeta para girarla: de cada casa verás la probabilidad según su cuota sin margen, la cuota y la diferencia. Junto a Owl aparece la cuota que corresponde a su probabilidad.</p>
+    <p>Al hacer clic en «Comparar cuotas» se descubre la mitad derecha de la tarjeta: para cada casa de apuestas ves la probabilidad de su cuota sin margen y la cuota.</p>
     <p>Actualizamos las cuotas cada 2 horas aproximadamente. La cuota de la casa puede haber cambiado; compruébala antes de apostar. Juega con responsabilidad, 18+.</p>
    </article>
    <article id="help-value">
@@ -339,12 +339,12 @@
 <script src="/es/src/alerts.js?v=beb14f18"></script>
 <script src="/es/src/strategies-library.js?v=c208e2b5"></script>
  <script src="/src/promotions-library.js?v=20261221-02"></script>
-   <script src="/es/src/checkout.js?v=572641d8"></script>
+   <script src="/es/src/checkout.js?v=36771fc6"></script>
   <script src="/es/src/server-text.js?v=8047a923"></script>
- <script src="/es/src/platform-v3.js?v=00eca8c7"></script>
+ <script src="/es/src/platform-v3.js?v=fac92568"></script>
  <script src="/es/src/select.js?v=24d732ac"></script>
  <script src="/es/src/notify.js?v=426d7dfa"></script>
  <script src="/es/src/account.js?v=8b6f816f"></script>
  <script src="/src/stats.js?v=20261226-4" defer></script>
- <script src="/src/admin-console.js?v=20261226-45"></script>
+ <script src="/src/admin-console.js?v=20261226-46"></script>
 </body></html>

@@ -1,10 +1,11 @@
-// /<język>/news/<adres>: artykuł albo kategoria (general, transfers, interviews, injuries). Dawne adresy dyscyplin prowadzą do wszystkich newsów.
+// /<język>/news/<adres>: artykuł albo kategoria (events, transfers, interviews, injuries). Dawne adresy dyscyplin prowadzą do wszystkich newsów.
 import { CATEGORIES, SITE, TOPICS, card, coverUrl, esc, grid, md, newsUrl, photoCredit, plDate, rows, share, topicPath } from "../../_post.js";
 import { alternates, ask, crumbs, isLang, ld, newsList, page, redirect, text, withLang } from "../../_news.js";
 import { LANGS } from "../../_lang.js";
 
 export async function onRequestGet({ params, env, request, next }) {
   const lang = String(params.lang || ""), slug = String(params.slug || ""); if (!isLang(lang)) return next();
+  if (slug === "general") return redirect(newsUrl(lang, "events"), 301);
   if (CATEGORIES.includes(slug)) return redirect(newsUrl(lang), 301);
   if (Object.hasOwn(TOPICS, slug)) return await newsList({ params, env, request, next, key: slug }) || missing(env, request, lang, 503);
   return article(env, request, lang, slug);

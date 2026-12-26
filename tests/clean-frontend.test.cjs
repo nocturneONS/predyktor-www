@@ -344,7 +344,7 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
   assert.match(html, /src\/alerts\.js/);
   assert.ok(js.includes('langQuery("/news/list?"')&&js.includes("data-page")&&!js.includes("/news/feed"));
   // 26.12.2026, 22:14 (właściciel): duży news, dwa mniejsze, reszta jednakowa; kategorie Ogólne, Transfery, Wywiady, Kontuzje, bez dyscyplin.
-  assert.ok(!js.includes("nh-track") && html.includes('<a href="/pl/news" aria-current="true">Wszystkie</a><a href="/pl/news/general">')&&html.includes('<a href="/pl/news/interviews">Wywiady</a>')&&!html.includes("/pl/news/tennis"));
+  assert.ok(!js.includes("nh-track") && html.includes('<a href="/pl/news" aria-current="true">Wszystkie</a><a href="/pl/news/events">')&&html.includes('<a href="/pl/news/interviews">Wywiady</a>')&&!html.includes("/pl/news/tennis"));
   for (const id of ["home-trending", "home-dropping", "news-prev", "news-next"]) assert.ok(!html.includes('id="' + id + '"'), id);
   assert.ok(html.indexOf('data-nav="tips"') < html.indexOf('data-nav="market-edge"') && html.indexOf('data-nav="market-edge"') < html.indexOf('data-nav="value"') && html.indexOf('data-nav="value"') < html.indexOf('data-nav="dropping"'), "Typy pierwsze, Dropping odds pod Value Bets (26.12.2026, 22:08)");
   assert.match(js, /request\("\/dropping-odds"\)/);
