@@ -413,7 +413,6 @@
   "Nie wysyłaj w nocy": "Não enviar à noite",
   "Od": "Das",
   "Do": "Às",
-  "Zapisz ustawienia": "Guardar definições",
   "Wyślij test": "Enviar teste",
   "Odłącz Telegram": "Desligar Telegram",
   "Powiadomienia na stronie": "Notificações no site",
@@ -787,11 +786,8 @@
   "Zaloguj się, aby ustawić alerty Telegram.": "Inicie sessão para definir os alertas do Telegram.",
   "Alerty Telegram są w planie Premium.": "Os alertas do Telegram fazem parte do plano Premium.",
   "Premium daje też wszystkie typy oraz kanał VIP na czacie.": "O Premium também inclui todos os prognósticos e o canal VIP no chat.",
-  "Alerty Telegram wkrótce.": "Alertas do Telegram em breve.",
-  "Na razie są dostępne dla kont testowych. Damy znać, gdy włączymy je dla wszystkich.": "Por agora estão disponíveis para contas de teste. Avisaremos quando os ativarmos para todos.",
   "Wiadomość testowa wysłana.": "Mensagem de teste enviada.",
   "Telegram odłączony.": "Telegram desligado.",
-  "Ustawienia zapisane.": "Definições guardadas.",
   "Wyślemy link do ustawienia nowego hasła": "Enviaremos um link para definir uma nova palavra-passe",
   "Załóż darmowe konto": "Crie uma conta grátis",
   "Wyślij link": "Enviar link",
@@ -1221,6 +1217,7 @@
   "Zmień": "Alterar",
   "Nowy adres e-mail": "Novo endereço de e-mail",
   "Obecne hasło": "Palavra-passe atual",
-  "Nowe hasło": "Nova palavra-passe"
+  "Nowe hasło": "Nova palavra-passe",
+  "Zapisano.": "Guardado."
  }
 }

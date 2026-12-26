@@ -294,6 +294,8 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(auth.includes("resetPasswordForEmail"));
  assert.ok(alerts.includes('window.addEventListener("owltips:alerts-open", load)'));
  assert.ok(alerts.includes('window.addEventListener("owltips:alerts-close", stopLinking)'));
+ // 26.12.2026 (etap 2D): ustawienia Telegrama zapisują się od razu, bez przycisku.
+ assert.ok(!st.slice(st.indexOf('id="alerts-form"'),st.indexOf("</form>",st.indexOf('id="alerts-form"'))).includes('type="submit"')&&st.includes('id="al-saved"')&&/form\?\.addEventListener\("change"/.test(alerts));
 });
 test("profile and alert scripts pass Node syntax validation",()=>{
  for(const file of ["src/auth.js","src/alerts.js"]) {

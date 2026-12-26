@@ -425,7 +425,6 @@
   "Nie wysyłaj w nocy": "Do not send at night",
   "Od": "From",
   "Do": "To",
-  "Zapisz ustawienia": "Save settings",
   "Wyślij test": "Send a test",
   "Odłącz Telegram": "Disconnect Telegram",
   "Powiadomienia na stronie": "On-site notifications",
@@ -795,11 +794,8 @@
   "Zaloguj się, aby ustawić alerty Telegram.": "Log in to set up Telegram alerts.",
   "Alerty Telegram są w planie Premium.": "Telegram alerts are part of the Premium plan.",
   "Premium daje też wszystkie typy oraz kanał VIP na czacie.": "Premium also gives you all tips and the VIP chat channel.",
-  "Alerty Telegram wkrótce.": "Telegram alerts are coming soon.",
-  "Na razie są dostępne dla kont testowych. Damy znać, gdy włączymy je dla wszystkich.": "For now they are available to test accounts. We will let you know when they are open to everyone.",
   "Wiadomość testowa wysłana.": "Test message sent.",
   "Telegram odłączony.": "Telegram disconnected.",
-  "Ustawienia zapisane.": "Settings saved.",
   "Wyślemy link do ustawienia nowego hasła": "We will send you a link for setting a new password",
   "Załóż darmowe konto": "Create a free account",
   "Wyślij link": "Send link",
@@ -1227,6 +1223,7 @@
   "Zmień": "Change",
   "Nowy adres e-mail": "New email address",
   "Obecne hasło": "Current password",
-  "Nowe hasło": "New password"
+  "Nowe hasło": "New password",
+  "Zapisano.": "Saved."
  }
 }

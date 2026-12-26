@@ -66,11 +66,11 @@
     return {
       value: { enabled: $("#al-value").checked, stale_only: $("#al-stale").checked, min_ev: Number($("#al-ev").value) },
       dropping: { enabled: $("#al-drop").checked, min_drop: Number($("#al-drop-min").value) },
-      move: { enabled: false }, news: { enabled: false }, // usunięte przez właściciela 26.12.2026, 18:42
       quiet: { enabled: $("#al-quiet").checked, from: $("#al-quiet-from").value, to: $("#al-quiet-to").value },
     };
   }
   function show(status) {
+    const said = $("#al-saved"); if (said) said.textContent = "";
     current = status;
     const form = $("#alerts-form");
     if (!status.configured) {
@@ -94,7 +94,6 @@
       $("#alerts-form").hidden = true;
       if (e.code === "signin") setStatus("<p>Увійдіть, щоб налаштувати сповіщення в Telegram.</p>");
       else if (e.code === "alerts_vip_only") setStatus("<p><b>Сповіщення в Telegram входять у план Premium.</b> Premium також дає всі прогнози та канал VIP у чаті.</p>");
-      else if (e.code === "alerts_not_available") setStatus("<p><b>Сповіщення в Telegram — незабаром.</b> Поки що вони доступні для тестових облікових записів. Повідомимо, коли ввімкнемо їх для всіх.</p>");
       else setStatus("<p>" + esc(e.message) + "</p>");
     } finally { busy = false; }
   }
@@ -121,14 +120,26 @@
     finally { b.disabled = false; }
   });
 
-  $("#alerts-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  // Każda zmiana zapisuje się od razu (właściciel, 26.12.2026). Zapisy idą po kolei; zmiana w trakcie zapisu wysyła się zaraz po nim.
+  const form = $("#alerts-form"), saved = $("#al-saved");
+  let saving = false, again = false;
+  const say = (text, error = false) => { saved.textContent = text; saved.dataset.error = String(error); };
+  // Puste pole wraca do zapisanej wartości, a liczba spoza zakresu do najbliższej dozwolonej.
+  function tidy(el) {
+    const old = { "al-ev": current?.prefs?.value?.min_ev, "al-drop-min": current?.prefs?.dropping?.min_drop, "al-quiet-from": current?.prefs?.quiet?.from, "al-quiet-to": current?.prefs?.quiet?.to }[el.id];
+    if (!el.value) { if (old != null) el.value = old; } else if (el.type === "number") el.value = Math.min(Number(el.max), Math.max(Number(el.min), Number(el.value)));
+  }
+  async function save() {
+    if (saving) { again = true; return; }
+    saving = true; say("Збереження…");
     try {
-      const r = await call("/alerts/telegram", { method: "PATCH", body: JSON.stringify({ prefs: read() }) });
-      show({ ...current, ...r });
-      note("Налаштування збережено.");
-    } catch (err) { note(err.message, true); }
-  });
+      do { again = false; current = { ...current, ...(await call("/alerts/telegram", { method: "PATCH", body: JSON.stringify({ prefs: read() }) })) }; } while (again);
+      say("Збережено.");
+    } catch (err) { again = false; fill(current?.prefs || {}); say("Не вдалося зберегти. Спробуйте ще раз.", true); }
+    finally { saving = false; }
+  }
+  form?.addEventListener("change", (e) => { tidy(e.target); save(); });
+  form?.addEventListener("submit", (e) => e.preventDefault());
 
   window.addEventListener("owltips:alerts-open", load);
   document.addEventListener("click", (e) => { if (e.target.closest("[data-section]:not([data-section=alerts])")) stopLinking(); });
