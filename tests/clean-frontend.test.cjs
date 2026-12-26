@@ -79,6 +79,10 @@ test("Redakcja (etap 1, 25.12.2026): newsy, dodawanie typu i lista typów podł�
  for(const js of [html,read("src/admin-picks.js"),add]) assert.doesNotMatch(js,/value="free"|>PRO<|Poziom dostępu/); assert.match(add,/access_tier: "premium"/);
  for(const gone of ["admin-tips.js","src/admin-news.js","src/admin-posts.js"]) assert.equal(fs.existsSync(path.join(root,gone)),false,gone);
 });
+test("Redakcja: trzy ikony (Newsy, Social media, Typy), Narzędzia w Panelu admina (26.12.2026)",()=>{
+ const js=read("src/admin-console.js"),g=[...js.matchAll(/\{id:"([\w-]+)",(area:"editorial",)?label:"([^"]+)"/g)]; assert.deepEqual(g.filter(m=>m[2]).map(m=>m[3]),["Newsy","Social media","Typy"]); assert.ok(g.some(m=>m[1]==="tools"&&!m[2]));
+ for(const k of ["news","social","tips"]) assert.match(js,new RegExp("ED_ICONS=\\{.*"+k+":'<svg")); assert.match(js,/aria-label="'\+esc\(g\.label\)/);
+});
 test("treść newsa: edytor, podgląd i strona wpisu mają tę samą funkcję, bez obcego HTML i skryptów",async()=>{
  const page=read("functions/_post.js"),panel=read("src/post-md.js"),core=page.slice(page.indexOf("export function md("),page.indexOf("// md:end")).replace("export function","function").trim(); assert.ok(core.length>500&&panel.includes(core));
  const {md}=await import(require("node:url").pathToFileURL(path.join(root,"functions/_post.js")).href);

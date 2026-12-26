@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261226-6";
+ const VERSION="20261226-8";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null,isAdmin=false;
  const button=document.getElementById("admin-console-button");
@@ -56,9 +56,8 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
  // 25.12.2026, 22:03 (decyzja właściciela): Typy, Prasa i Social media to osobny panel „Redakcja” (#editorial-…), reszta zostaje w Panelu admina (#admin-…). Redakcję widzi też Redaktor (22:12).
  const GROUPS=[
   {id:"news",area:"editorial",label:"Newsy",views:[["news","Newsy","news-review-count"]]},
-  {id:"tips",area:"editorial",label:"Typy",views:[["pick-proposals","Propozycje","pick-proposals-count"],["add-tip","Dodaj typ"],["published-tips","Lista typów"]]},
   {id:"social",area:"editorial",label:"Social media",views:[["social","Social media","social-count"]]},
-  {id:"tools",area:"editorial",label:"Narzędzia",views:[["pick-engine","Silnik"],["value-tracking","Skuteczność Value"],["tennis-model","Model tenisa"]]},
+  {id:"tips",area:"editorial",label:"Typy",views:[["pick-proposals","Propozycje","pick-proposals-count"],["add-tip","Dodaj typ"],["published-tips","Lista typów"]]},
   {id:"site-stats",label:"Statystyki strony",views:[["site-stats","Statystyki strony"]]},
   {id:"users",label:"Użytkownicy",views:[["users","Użytkownicy"]]},
   {id:"players",label:"Zawodnicy",views:[["players","Tożsamość","players-count"],["rankings","Ranking","ranking-review-count",true]]},
@@ -66,6 +65,8 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   {id:"results",label:"Wyniki",views:[["results","Wyniki","result-review-count"]]},
   {id:"archive",label:"Archiwum",views:[["csv","Archiwum","archive-review-count"]]},
   {id:"billing",label:"Płatności",views:[["billing","Zamówienia","billing-review-count"]]},
+  // Narzędzia od 26.12.2026 (12:05) w Panelu admina: redaktor ich nie widzi.
+  {id:"tools",label:"Narzędzia",views:[["pick-engine","Silnik"],["value-tracking","Skuteczność Value"],["tennis-model","Model tenisa"]]},
   {id:"system",label:"System",views:[["system","Stan systemu"]]},
  ];
  // Dawne adresy: osobne „Wpisy” są od 25.12.2026 częścią Newsów.
@@ -87,12 +88,16 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   bar.hidden=views.length<2;
   bar.innerHTML=views.map(([v,l,c])=>'<a href="'+hashOf(v)+'" data-admin-view="'+v+'"'+(v===current?' aria-current="page"':"")+'>'+esc(l)+(c&&num(c)?'<span class="count">'+num(c)+'</span>':"")+"</a>").join("");
  }
+ // Redakcja (26.12.2026): trzy duże ikony na środku zamiast zakładek. Nazwa jest w dymku i dla czytników ekranu.
+ const ED_ICONS={news:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.6 3.500h12.800c.9 0 1.600.7 1.600 1.600V18.400c0 .4.300.700.700.700s.700-.300.700-.700V8h1.400c.7 0 1.200.5 1.200 1.200v9.200a3.100 3.100 0 0 1-3.100 3.100H5.100A3.100 3.100 0 0 1 2 18.400V5.100c0-.900.700-1.600 1.600-1.600zM5.700 6.900c-.300 0-.600.300-.600.600v3.700c0 .300.300.600.600.600h3.700c.300 0 .600-.300.600-.600V7.500c0-.300-.300-.600-.600-.600zM12.300 7.100a.850.850 0 0 0 0 1.700h1.800a.850.850 0 0 0 0-1.700zM12.300 10a.850.850 0 0 0 0 1.700h1.800a.850.850 0 0 0 0-1.700zM5.950 13.600a.850.850 0 0 0 0 1.700h8.150a.850.850 0 0 0 0-1.700zM5.950 16.700a.850.850 0 0 0 0 1.700h8.150a.850.850 0 0 0 0-1.700z"/></svg>',social:'<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,72H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48,48,0,0,0,200,72ZM179,207.89l0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z"/></svg>',tips:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.500 2h13A1.500 1.500 0 0 1 20 3.500V21.300a.7.7 0 0 1-1.120.560L16.700 20.200l-2.300 1.700a.7.7 0 0 1-.830 0L12 20.700l-1.570 1.200a.7.7 0 0 1-.830 0L7.300 20.200l-2.180 1.660A.7.7 0 0 1 4 21.300V3.500A1.500 1.500 0 0 1 5.500 2zM12 5.600l1.700 3.450 3.800.55-2.750 2.680.65 3.790L12 14.280l-3.400 1.790.65-3.790L6.500 9.600l3.800-.55z"/></svg>'};
  function buildSubnav(){
   const nav=document.getElementById("admin-subnav");if(!nav)return;
   const draw=()=>{
    const g0=groupOf(current);
+   const ed=areaOf(g0)==="editorial";nav.classList.toggle("ed-icons",ed);
    nav.setAttribute("aria-label",areaOf(g0)==="editorial"?"Redakcja":"Panel admina");
    nav.innerHTML=GROUPS.filter(g=>areaOf(g)===areaOf(g0)).map(g=>{const total=g.views.reduce((s,v)=>s+num(v[2]),0);
+    if(ed)return '<a href="'+hashOf(g.views[0][0])+'" data-admin-view="'+g.views[0][0]+'" title="'+esc(g.label)+'" aria-label="'+esc(g.label)+(total?", do sprawdzenia: "+total:"")+'"'+(g===g0?' aria-current="page"':"")+">"+ED_ICONS[g.id]+(total?'<span class="count" aria-hidden="true">'+(total>99?"99+":total)+"</span>":"")+"</a>";
     return '<a href="'+hashOf(g.views[0][0])+'" data-admin-view="'+g.views[0][0]+'"'+(g===g0?' aria-current="page"':"")+'><span class="sub-dot" aria-hidden="true"></span>'+esc(g.label)+(total?'<span class="count">'+total+"</span>":"")+"</a>"}).join("");
    renderTabs();
   };
