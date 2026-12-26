@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-26"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-27"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Перейти до вмісту</a>
 <header class="site-top">
@@ -231,7 +231,8 @@
       <label class="alerts-check"><input type="checkbox" id="al-quiet"> Не надсилати вночі</label>
       <div class="alerts-row"><label class="alerts-field">Від<input type="time" id="al-quiet-from"></label><label class="alerts-field">До<input type="time" id="al-quiet-to"></label></div>
      </fieldset>
-     <div class="alerts-actions"><button type="submit" class="primary">Зберегти налаштування</button><button type="button" id="al-test">Надіслати тест</button><button type="button" id="al-pause"></button><button type="button" id="al-unlink" class="danger">Відʼєднати Telegram</button></div>
+     <p class="alerts-flash" id="al-saved" role="status"></p>
+     <div class="alerts-actions"><button type="button" id="al-test">Надіслати тест</button><button type="button" id="al-pause"></button><button type="button" id="al-unlink" class="danger">Відʼєднати Telegram</button></div>
     </form>
    </section>
     </article>
@@ -326,7 +327,7 @@
 <script src="/uk/src/auth.js?v=b8404ead"></script>
 <script src="/src/vendor/qrcode.min.js"></script>
 <script src="/src/tooltips.js?v=20261226-2"></script>
-<script src="/uk/src/alerts.js?v=adb5ff19"></script>
+<script src="/uk/src/alerts.js?v=a37d20db"></script>
 <script src="/uk/src/strategies-library.js?v=ad49d8b2"></script>
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/uk/src/checkout.js?v=e9782bef"></script>
@@ -336,5 +337,5 @@
  <script src="/uk/src/notify.js?v=3a4f4205"></script>
  <script src="/uk/src/account.js?v=30ab6362"></script>
  <script src="/src/stats.js?v=20261226-1" defer></script>
- <script src="/src/admin-console.js?v=20261226-26"></script>
+ <script src="/src/admin-console.js?v=20261226-27"></script>
 </body></html>

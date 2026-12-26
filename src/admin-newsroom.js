@@ -267,7 +267,7 @@
       if (!(await saveOrTell())) return;
       if (on) { fill(post); msg("Zmiany są na stronie. Data publikacji została ta sama."); return; }
       const r = await call("/admin/news/posts/" + post.id + "/publish", { body: { publish_at: b.id === "post-now" || !v ? "now" : new Date(v).toISOString() } });
-      fill(r.post); msg(live(post) ? "Opublikowano." + (r.alert?.sent != null ? " Alert dostało odbiorców: " + r.alert.sent + "." : "") : wait ? "Zapisano. Wyjdzie " + day(post.publish_at) + "." : "Zaplanowano na " + day(post.publish_at) + ".");
+      fill(r.post); msg(live(post) ? "Opublikowano." : wait ? "Zapisano. Wyjdzie " + day(post.publish_at) + "." : "Zaplanowano na " + day(post.publish_at) + ".");
     } catch (e) { msg(e.message, true); } finally { b.disabled = false; }
   }
   async function move(id, action, done) { try { await call("/admin/news/posts/" + id + "/" + action, { body: {} }); await load(); msg(done); } catch (e) { msg(e.message, true); } }

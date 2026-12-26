@@ -419,7 +419,6 @@
   "Nie wysyłaj w nocy": "Nachts nichts senden",
   "Od": "Von",
   "Do": "Bis",
-  "Zapisz ustawienia": "Einstellungen speichern",
   "Wyślij test": "Test senden",
   "Odłącz Telegram": "Telegram trennen",
   "Powiadomienia na stronie": "Benachrichtigungen auf der Seite",
@@ -791,11 +790,8 @@
   "Zaloguj się, aby ustawić alerty Telegram.": "Melde dich an, um Telegram-Alerts einzurichten.",
   "Alerty Telegram są w planie Premium.": "Telegram-Alerts gehören zum Premium-Tarif.",
   "Premium daje też wszystkie typy oraz kanał VIP na czacie.": "Premium bietet auch alle Tipps und den VIP-Kanal im Chat.",
-  "Alerty Telegram wkrótce.": "Telegram-Alerts kommen demnächst.",
-  "Na razie są dostępne dla kont testowych. Damy znać, gdy włączymy je dla wszystkich.": "Derzeit sind sie für Testkonten verfügbar. Wir geben Bescheid, wenn wir sie für alle freischalten.",
   "Wiadomość testowa wysłana.": "Testnachricht gesendet.",
   "Telegram odłączony.": "Telegram getrennt.",
-  "Ustawienia zapisane.": "Einstellungen gespeichert.",
   "Wyślemy link do ustawienia nowego hasła": "Wir senden dir einen Link zum Festlegen eines neuen Passworts",
   "Załóż darmowe konto": "Kostenloses Konto erstellen",
   "Wyślij link": "Link senden",
@@ -1223,6 +1219,7 @@
   "Zmień": "Ändern",
   "Nowy adres e-mail": "Neue E-Mail-Adresse",
   "Obecne hasło": "Aktuelles Passwort",
-  "Nowe hasło": "Neues Passwort"
+  "Nowe hasło": "Neues Passwort",
+  "Zapisano.": "Gespeichert."
  }
 }

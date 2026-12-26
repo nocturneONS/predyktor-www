@@ -406,7 +406,6 @@
   "Nie wysyłaj w nocy": "Не надсилати вночі",
   "Od": "Від",
   "Do": "До",
-  "Zapisz ustawienia": "Зберегти налаштування",
   "Wyślij test": "Надіслати тест",
   "Odłącz Telegram": "Відʼєднати Telegram",
   "Powiadomienia na stronie": "Сповіщення на сайті",
@@ -776,11 +775,8 @@
   "Zaloguj się, aby ustawić alerty Telegram.": "Увійдіть, щоб налаштувати сповіщення в Telegram.",
   "Alerty Telegram są w planie Premium.": "Сповіщення в Telegram входять у план Premium.",
   "Premium daje też wszystkie typy oraz kanał VIP na czacie.": "Premium також дає всі прогнози та канал VIP у чаті.",
-  "Alerty Telegram wkrótce.": "Сповіщення в Telegram — незабаром.",
-  "Na razie są dostępne dla kont testowych. Damy znać, gdy włączymy je dla wszystkich.": "Поки що вони доступні для тестових облікових записів. Повідомимо, коли ввімкнемо їх для всіх.",
   "Wiadomość testowa wysłana.": "Тестове повідомлення надіслано.",
   "Telegram odłączony.": "Telegram відʼєднано.",
-  "Ustawienia zapisane.": "Налаштування збережено.",
   "Wyślemy link do ustawienia nowego hasła": "Ми надішлемо посилання для встановлення нового пароля",
   "Załóż darmowe konto": "Створіть безкоштовний обліковий запис",
   "Wyślij link": "Надіслати посилання",
@@ -1226,6 +1222,7 @@
   "Zmień": "Змінити",
   "Nowy adres e-mail": "Нова адреса e-mail",
   "Obecne hasło": "Поточний пароль",
-  "Nowe hasło": "Новий пароль"
+  "Nowe hasło": "Новий пароль",
+  "Zapisano.": "Збережено."
  }
 }
