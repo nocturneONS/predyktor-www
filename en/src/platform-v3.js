@@ -1165,7 +1165,7 @@
         else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
         else if (location.hash === "#premium") { renderVip(); showView("vip"); loadStats(); }
         else if (window.OwlCheckout?.match(location.hash)) { showView("vip"); window.OwlCheckout.open(location.hash); }
-        else if (/^#settings(-(profile|security|notifications|account|config|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
+        else if (/^#settings(-(profile|notifications|referrals|security|account|config))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
         else { showView("home"); renderHome(); }
       }
     }
@@ -1220,17 +1220,11 @@
   // ---------- menu profilu i trzy zakładki ustawień ----------
   const upMenu = $("#up-menu"), upToggle = $("#up-toggle"), modal = $("#settings");
   const setMenu = (open) => { if (!upMenu) return; upMenu.hidden = !open; upToggle?.setAttribute("aria-expanded", String(open)); };
-  // 26.12.2026 (etap 2B): cztery sekcje, każda pod własnym adresem. Bez sekcji w adresie komputer pokazuje Profil, a telefon listę sekcji.
-  const SX_OLD = { referrals: "profile", config: "" }; // język i format są pod kołem zębatym w lewym menu
+  // 26.12.2026, 18:19: jedna strona. Po lewej powiadomienia, po prawej profil. Adresy z dopiskiem (#settings-notifications, #settings-referrals) przewijają do swojej części.
   function showSettings(part) {
     const sv = $("#settings"); if (!sv) return;
-    if (part in SX_OLD) { part = SX_OLD[part]; history.replaceState(history.state, "", location.pathname + location.search + "#settings" + (part ? "-" + part : "")); }
     if (sv.dataset.shown !== "1") { sv.dataset.shown = "1"; window.dispatchEvent(new Event("owltips:alerts-open")); loadReferrals(); }
-    const now = part || "profile", moved = sv.dataset.part !== undefined && sv.dataset.part !== (part || "");
-    sv.dataset.part = part || ""; sv.classList.toggle("sx-list", !part);
-    sv.querySelectorAll(".sx-sec").forEach((x) => { x.hidden = x.id !== "settings-" + now; });
-    sv.querySelectorAll("[data-sx]").forEach((a) => { if (a.dataset.sx === now) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    if (moved) { delReset(); window.scrollTo(0, 0); }
+    const target = part && $("#settings-" + part); if (target) setTimeout(() => { if (currentView === "settings") target.scrollIntoView({ block: "start" }); }, 350);
   }
   function openSettings(part) {
     setMenu(false); closeMenu();
@@ -1239,7 +1233,7 @@
   }
   // Zostaje dla zgodności wywołań: opuszczenie widoku obsługuje showView.
   function closeSettings() {}
-  function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) { sv.dataset.shown = "0"; delete sv.dataset.part; } }
+  function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; }
   // 25.12.2026: awatar, pseudonim i e-mail w górnym pasku to jeden przycisk; rozwija Panel admina, Redakcję, Ustawienia i Wyloguj.
   upToggle?.addEventListener("click", () => setMenu(upMenu.hidden));
   document.addEventListener("click", (e) => { if (upMenu && !upMenu.hidden && !e.target.closest("#userpanel")) setMenu(false); });
@@ -1251,7 +1245,7 @@
   // Wyloguj → strona główna w widoku gościa.
   const leaveTo = (url) => window.OwlTransition ? window.OwlTransition.go(url) : location.replace(url);
   // Strona jest „zamrożona” od kliknięcia (bez przerysowania na widok gościa), potem płynne przejście.
-  for (const b of [$("#up-logout"), $("#set-logout")]) b?.addEventListener("click", async () => { setMenu(false); window.OwlTransition?.freeze(); closeSettings(); closeMenu();
+  $("#up-logout")?.addEventListener("click", async () => { setMenu(false); window.OwlTransition?.freeze(); closeSettings(); closeMenu();
     try { await window.PredyktorAuth?.signOut?.(); }
     finally { leaveTo("/"); } });
 
@@ -1307,7 +1301,12 @@
       Object.assign(view, { x: 0, y: 0, z: 1 }); zoom.value = "1"; dialog.hidden = false; draw(); setTimeout(() => stage.focus(), 30);
     }
     const pick = () => { file.value = ""; file.click(); };
-    $("#ava-pick").addEventListener("click", pick); $("#ava-other").addEventListener("click", pick); $("#ava-cancel").addEventListener("click", close);
+    // Duży awatar: bez zdjęcia od razu wybór pliku, ze zdjęciem małe menu „Zmień / Usuń”.
+    const avaBtn = $("#set-avatar"), avaMenu = $("#ava-menu"), menuOpen = (on) => { avaMenu.hidden = !on; avaBtn.setAttribute("aria-expanded", String(on)); };
+    avaBtn.addEventListener("click", () => { if (state.profile?.avatar) menuOpen(avaMenu.hidden); else pick(); });
+    document.addEventListener("click", (e) => { if (!avaMenu.hidden && !e.target.closest(".ava-box")) menuOpen(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !avaMenu.hidden) { menuOpen(false); avaBtn.focus(); } });
+    $("#ava-pick").addEventListener("click", () => { menuOpen(false); pick(); }); $("#ava-other").addEventListener("click", pick); $("#ava-cancel").addEventListener("click", close);
     file.addEventListener("change", () => open(file.files?.[0]));
     dialog.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     window.addEventListener("resize", () => { if (!dialog.hidden) draw(); });
@@ -1340,7 +1339,7 @@
     });
     $("#ava-remove").addEventListener("click", async (e) => {
       const b = e.currentTarget; b.disabled = true;
-      try { await request("/me/avatar", { method: "DELETE" }); changed(null); say("Avatar removed."); $("#ava-pick").focus(); } catch { say("The avatar could not be removed. Try again.", true); }
+      try { await request("/me/avatar", { method: "DELETE" }); changed(null); menuOpen(false); say("Avatar removed."); avaBtn.focus(); } catch { say("The avatar could not be removed. Try again.", true); }
       finally { b.disabled = false; }
     });
   })();
@@ -1454,7 +1453,7 @@
     const plan = p.role === "admin" ? "admin" : (p.vip || p.plan === "premium" || p.role === "premium" ? "pro" : "free");
     // Tylko awatar z Owltips: zdjęcia z Google czy Discorda nie widzą inni, więc nie pokazujemy go też właścicielowi.
     applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avaUrl(p.avatar));
-    const avaPick = $("#ava-pick"), avaRemove = $("#ava-remove"); if (avaPick) avaPick.textContent = p.avatar ? "Change" : "Add"; if (avaRemove) avaRemove.hidden = !p.avatar;
+    
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
     if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; }
     

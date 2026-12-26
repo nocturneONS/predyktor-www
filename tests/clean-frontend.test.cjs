@@ -271,10 +271,10 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  const menu=html.slice(html.indexOf('id="up-toggle"'),html.indexOf('class="top-auth"'));
  assert.ok(!html.includes("up-email")&&!/<header[\s\S]*brand-owl[\s\S]*<\/header>/.test(html),"bez e-maila i sowy w górnym menu (26.12.2026)"); for(const id of ["up-avatar","up-nick"]) assert.ok(menu.indexOf('id="'+id+'"')>0&&menu.indexOf('id="'+id+'"')<menu.indexOf('id="up-menu"'),id);
  assert.ok(menu.indexOf('id="up-menu"')<menu.indexOf('id="up-admin"') && menu.indexOf('id="up-admin"')<menu.indexOf('id="up-editorial"') && menu.indexOf('id="up-editorial"')<menu.indexOf('id="up-settings"') && menu.indexOf('id="up-settings"')<menu.indexOf('id="up-logout"'));
- // 26.12.2026 (etap 2B): cztery sekcje pod własnymi adresami; język, format i strefa tylko pod kołem zębatym.
- const st=html.slice(html.indexOf('id="settings"'),html.indexOf("</main>")),part=(k)=>st.split('class="sx-sec" ').find((x)=>x.startsWith('id="settings-'+k+'"'));
- assert.deepEqual([...st.matchAll(/href="#settings-(\w+)" data-sx="(\w+)"/g)].map(m=>m[1]),["profile","security","notifications","account"]);
- for(const [k,ids] of Object.entries({profile:["set-avatar","set-nick","ava-pick","set-plan","ref-link"],security:["set-email","set-password-btn"],notifications:["ntf-form","alerts-form"],account:["set-logout","set-delete"]})) for(const id of ids) assert.ok(part(k).includes('id="'+id+'"'),k+" "+id);
+ // 26.12.2026, 18:19: jedna strona, powiadomienia po lewej, profil po prawej; język, format i strefa tylko pod kołem zębatym.
+ const st=html.slice(html.indexOf('id="settings"'),html.indexOf("</main>")),cut=st.indexOf('id="settings-profile"');
+ for(const id of ["ntf-form","alerts-form"]) assert.ok(st.indexOf('id="'+id+'"')>0&&st.indexOf('id="'+id+'"')<cut,id);
+ const order=["set-avatar","ava-pick","ava-remove","set-nick","set-email","set-password-btn","set-plan","ref-link","set-delete"].map(id=>st.indexOf('id="'+id+'"')); assert.ok(order.every((v,i)=>v>cut&&(!i||v>order[i-1])));
  assert.ok(!st.includes("data-pref=")&&!st.includes("Plan Free: do 3")); assert.match(css,/html:not\(\.premium\) :is\([^)]*#tg-panel\)/);
  assert.ok(html.includes('id="alerts-view"') && html.includes('id="alerts-form"'));
  assert.ok(!html.includes('id="alerts-modal"'));

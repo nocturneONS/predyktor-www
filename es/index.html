@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-23"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-24"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir al contenido</a>
 <header class="site-top">
@@ -190,44 +190,13 @@
 </article>
    </aside></div>
   </section>
- <section id="settings" class="settings-page sx-list" hidden aria-labelledby="settings-title">
+ <section id="settings" class="settings-page" hidden aria-labelledby="settings-title">
+  <h1 class="sr-only" id="settings-title">Ajustes</h1>
   <div class="sx">
-  <div class="sx-side">
-  <h1 id="settings-title">Ajustes</h1>
-  <nav class="sx-nav" aria-label="Secciones de ajustes">
-   <a href="#settings-profile" data-sx="profile"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.500" r="4.700"/><path d="M12 14c-5 0-8.500 2.700-8.500 6.200 0 .7.500 1.300 1.300 1.300h14.400c.8 0 1.300-.6 1.300-1.300C20.500 16.700 17 14 12 14z"/></svg>Perfil</a>
-   <a href="#settings-security" data-sx="security"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 10V7.500a5 5 0 0 1 10 0V10h.5A2.500 2.500 0 0 1 20 12.500v7a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 19.500v-7A2.500 2.500 0 0 1 6.500 10H7zm2.500 0h5V7.500a2.500 2.500 0 0 0-5 0V10z"/></svg>Seguridad</a>
-   <a href="#settings-notifications" data-sx="notifications"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.200a6.700 6.700 0 0 0-6.700 6.700c0 4.500-1.500 6.200-2.600 7.300-.7.700-.2 2 .8 2h17c1 0 1.500-1.300.8-2-1.100-1.100-2.600-2.800-2.600-7.300A6.700 6.700 0 0 0 12 2.200zM8.700 19.500h6.600a3.300 3.300 0 0 1-6.600 0z"/></svg>Notificaciones</a>
-   <a href="#settings-account" data-sx="account"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.500 4h15A2.500 2.500 0 0 1 22 6.500v11a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 2 17.500v-11A2.500 2.500 0 0 1 4.500 4zM8.500 8a2.300 2.300 0 1 0 .01 0zM4.500 16.500h8c0-2.100-1.800-3.300-4-3.300s-4 1.200-4 3.300zM15 9h4.500v2H15zM15 13h4.500v2H15z"/></svg>Cuenta</a>
-  </nav>
-  </div>
-  <div class="sx-body">
-   <a class="sx-back" href="#settings"><span aria-hidden="true">←</span> Ajustes</a>
-   <section class="sx-sec" id="settings-profile" aria-labelledby="sx-profile">
-    <h2 id="sx-profile">Perfil</h2>
-    <article class="panel st-acc">
-     <div class="st-me"><span class="avatar avatar-large" id="set-avatar"><span id="set-avatar-initial">W</span><img id="set-avatar-img" alt="" hidden></span><div><b id="set-nick">—</b></div></div>
-     <div class="set"><div><h4>Avatar</h4><p id="ava-status" class="settings-feedback" role="status"></p></div><div class="ava-actions"><button type="button" id="ava-remove" hidden>Quitar</button><button type="button" id="ava-pick">Añadir</button><input type="file" id="ava-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Elegir foto"></div></div>
-     <div class="set"><div><h4>Plan</h4><p id="set-plan">Free</p></div><button type="button" id="set-plan-vip">Ver Premium</button></div>
-    </article>
-    <article class="panel st-acc" aria-labelledby="st-ref"><h3 id="st-ref">Código de recomendación</h3>
-     <p class="st-text">Tu código es tu apodo. Por cada persona recomendada que compre Premium recibes un mes de Premium gratis. Las recompensas empezarán junto con el plan Premium de pago.</p>
-     <div class="ref-link-row"><label>Tu enlace<input id="ref-link" type="text" readonly></label><button type="button" id="ref-copy">Copiar</button></div>
-     <div class="ref-stats"><div><b id="ref-registered">0</b><span>registrados</span></div><div><b id="ref-rewarded">0</b><span>meses de Premium</span></div></div>
-     <ul class="ref-list" id="ref-list"></ul>
-     <p class="ref-by" id="ref-by" hidden></p>
-    </article>
-   </section>
-   <section class="sx-sec" id="settings-security" aria-labelledby="sx-security" hidden>
-    <h2 id="sx-security">Seguridad</h2>
-    <article class="panel st-acc">
-     <div class="set"><div><h4>Correo electrónico</h4><p id="set-email">—</p></div></div>
-     <div class="set"><div><h4>Contraseña</h4><p>Te enviaremos un enlace a tu correo.</p><p id="set-password-status" class="settings-feedback" role="status"></p></div><button type="button" id="set-password-btn">Cambiar contraseña</button></div>
-    </article>
-   </section>
-   <section class="sx-sec" id="settings-notifications" aria-labelledby="sx-notifications" hidden>
+   <section class="sx-main" id="settings-notifications" aria-labelledby="sx-notifications">
     <h2 id="sx-notifications">Notificaciones</h2>
     <article class="panel ntf-free"><p>Las notificaciones sobre pronósticos y bajadas de cuotas forman parte del plan Premium.</p><a class="sx-btn" href="#premium">Ver Premium</a></article>
+    <div class="sx-cards">
     <article class="panel" id="ntf-panel" aria-labelledby="ntf-title"><h3 id="ntf-title">Notificaciones en la web</h3>
     <p class="alerts-intro">Una pequeña ventana abajo a la derecha mientras tienes Owltips abierto. Los ajustes se aplican a este navegador.</p>
     <form id="ntf-form" >
@@ -275,15 +244,29 @@
     </form>
    </section>
     </article>
+    </div>
    </section>
-   <section class="sx-sec" id="settings-account" aria-labelledby="sx-account" hidden>
-    <h2 id="sx-account">Cuenta</h2>
-    <article class="panel st-acc">
-     <div class="set"><div><h4>Cerrar sesión</h4><p>Solo en este dispositivo.</p></div><button type="button" id="set-logout">Cerrar sesión</button></div>
-    </article>
-    <article class="panel st-acc">
+   <section class="sx-side" id="settings-profile" aria-labelledby="sx-profile">
+    <h2 id="sx-profile">Perfil</h2>
+    <article class="panel sx-me">
+     <div class="ava-box"><button type="button" class="avatar" id="set-avatar" aria-label="Cambiar avatar" aria-expanded="false" aria-controls="ava-menu"><span id="set-avatar-initial">W</span><img id="set-avatar-img" alt="" hidden></button><span class="ava-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9.300 4h5.400l1.500 2.500H19A2.500 2.500 0 0 1 21.500 9v8.500A2.500 2.500 0 0 1 19 20H5a2.500 2.500 0 0 1-2.500-2.500V9A2.500 2.500 0 0 1 5 6.500h2.800zM12 8.800a4.200 4.200 0 1 0 .01 0zm0 2a2.200 2.200 0 1 1-.01 0z"/></svg></span>
+      <div class="ava-menu" id="ava-menu" hidden><button type="button" id="ava-pick">Cambiar foto</button><button type="button" id="ava-remove">Eliminar foto</button></div>
+      <input type="file" id="ava-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Elegir foto"></div>
+     <p id="ava-status" class="settings-feedback" role="status"></p>
+     <div class="me-row"><span>Apodo</span><b id="set-nick">—</b></div>
+     <div class="me-row"><span>Correo electrónico</span><b id="set-email">—</b></div>
+     <div class="me-row"><span>Contraseña</span><button type="button" class="sx-btn" id="set-password-btn">Cambiar contraseña</button></div>
+     <p id="set-password-status" class="settings-feedback" role="status"></p>
+     <div class="me-row"><span>Plan</span><div><b id="set-plan">Free</b><button type="button" class="sx-btn" id="set-plan-vip">Ver Premium</button></div></div>
+     <div class="me-ref" id="settings-referrals"><h3>Código de recomendación</h3>
+      <p class="st-text">Por cada persona recomendada que compre Premium recibes un mes de Premium gratis. Las recompensas empezarán junto con el plan Premium de pago.</p>
+      <div class="ref-link-row"><input id="ref-link" type="text" readonly aria-label="Tu enlace"><button type="button" id="ref-copy">Copiar</button></div>
+      <div class="ref-stats"><div><b id="ref-registered">0</b><span>registrados</span></div><div><b id="ref-rewarded">0</b><span>meses de Premium</span></div></div>
+      <ul class="ref-list" id="ref-list"></ul>
+      <p class="ref-by" id="ref-by" hidden></p>
+     </div>
      <div class="set set-danger" id="set-delete">
-    <div class="del-body"><h4>Eliminar cuenta</h4><p id="del-desc">Elimina para siempre tu perfil, ajustes, favoritos, diario de apuestas, votos, recomendaciones, la conexión con Telegram y tus mensajes del chat y, por último, la cuenta de acceso. No se puede deshacer.</p>
+    <div class="del-body"><p id="del-desc">Elimina para siempre tu perfil, ajustes, favoritos, diario de apuestas, votos, recomendaciones, la conexión con Telegram y tus mensajes del chat y, por último, la cuenta de acceso. No se puede deshacer.</p>
      <form id="del-form" class="del-form" hidden novalidate>
       <label for="del-confirm">Para confirmar, escribe tu apodo: <b id="del-nick">—</b></label>
       <input id="del-confirm" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120">
@@ -295,7 +278,6 @@
    </div>
     </article>
    </section>
-  </div>
   </div>
  </section>
 </main>
@@ -355,9 +337,9 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/es/src/checkout.js?v=ffb2885d"></script>
   <script src="/es/src/server-text.js?v=8047a923"></script>
- <script src="/es/src/platform-v3.js?v=f4e745f8"></script>
+ <script src="/es/src/platform-v3.js?v=3b0a4b64"></script>
  <script src="/es/src/select.js?v=5e008be1"></script>
  <script src="/es/src/notify.js?v=2c282d2f"></script>
  <script src="/src/stats.js?v=20261226-1" defer></script>
- <script src="/src/admin-console.js?v=20261226-23"></script>
+ <script src="/src/admin-console.js?v=20261226-24"></script>
 </body></html>
