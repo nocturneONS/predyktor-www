@@ -1216,6 +1216,16 @@
   "Nowy valuebet": "Новий value bet",
   "Kurs spada": "Коефіцієнт падає",
   "Na start dostaniesz Premium za darmo na 7 dni, od 14 do 20 stycznia 2027.": "На старті ви отримаєте Premium безкоштовно на 7 днів, з 14 до 20 січня 2027.",
-  "Podaj prawidłowy adres e-mail.": "Укажіть правильну адресу електронної пошти."
+  "Podaj prawidłowy adres e-mail.": "Укажіть правильну адресу електронної пошти.",
+  "Obecne hasło jest nieprawidłowe.": "Поточний пароль неправильний.",
+  "Tego adresu nie można użyć. Podaj inny.": "Цю адресу не можна використати. Вкажіть іншу.",
+  "To jest Twój obecny adres.": "Це ваша поточна адреса.",
+  "Wpisz obecne hasło.": "Введіть поточний пароль.",
+  "Wysłaliśmy link na {email}. Adres zmieni się po kliknięciu. Jeśli wiadomość przyjdzie też na dotychczasowy adres, kliknij link w obu.": "Ми надіслали посилання на {email}. Адреса зміниться після натискання. Якщо лист надійде й на попередню адресу, натисніть посилання в обох.",
+  "Zmień e-mail": "Змінити e-mail",
+  "Zmień": "Змінити",
+  "Nowy adres e-mail": "Нова адреса e-mail",
+  "Obecne hasło": "Поточний пароль",
+  "Nowe hasło": "Новий пароль"
  }
 }

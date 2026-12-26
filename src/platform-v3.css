@@ -1375,3 +1375,9 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
 .sx-me .set-danger{display:block;padding:16px 0 0;border:0;border-top:1px solid var(--line2)}.sx-me .set-danger:has(#del-open:not([hidden])) #del-desc{display:none}.sx-me .set-danger #del-desc{margin:0;font-size:13px;line-height:1.45}
 @media (max-width:1000px){.sx{grid-template-columns:minmax(0,1fr)}.sx-side{order:-1}}
 .alerts-check input{flex:none}
+/* Profil: zmiana e-maila i hasła na miejscu (etap 2C) */
+.me-edit>.me-row{border-top:1px solid var(--line2)}.me-edit form{display:grid;gap:12px;padding:2px 0 16px}.me-edit label{display:grid;gap:5px;font-size:13px;font-weight:600}
+.me-edit input{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;font-size:16px}.me-edit input[aria-invalid=true]{border-color:var(--down)}
+.me-act{display:flex;justify-content:flex-end;gap:8px}.sx-btn.main{border-color:var(--pill-on);background:var(--pill-on);color:var(--pill-on-text)}.sx-btn.main:hover{filter:brightness(1.08)}
+.me-link{justify-self:start;min-height:32px;padding:0;border:0;background:none;color:var(--muted);font-family:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.me-link:hover{color:var(--text)}
+.me-edit>.settings-feedback{margin:0 0 14px!important;font-size:13px!important;line-height:1.45}

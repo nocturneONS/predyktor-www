@@ -14,7 +14,7 @@ test("owltips.app opens the platform, sign-in lives under /login/ (24.12.2026)",
  assert.match(home,/<div class="top-auth"><a class="top-login" id="top-login" href="\/login\/">Zaloguj<\/a><a class="top-login main" href="\/login\/\?mode=signup">Rejestracja<\/a>/,"gość: dwa przyciski w górnym pasku (25.12.2026)");
  assert.match(read("_redirects"),/^\/home\/\* \/ 302$/m);
  // Supabase pozwala wracać tylko na /home/**.
- assert.ok(!auth.includes('URL("./"')); assert.equal(auth.split('URL("/home/"').length-1,1); assert.match(read("src/login.js"),/const HOME = location\.origin \+ "\/home\/"/);
+ assert.ok(!auth.includes('URL("./"')); assert.equal(auth.split('URL(HOME_PATH').length-1,2); assert.ok(auth.includes('HOME_PATH = "/home/"')); assert.match(read("src/login.js"),/const HOME = location\.origin \+ "\/home\/"/);
  // Etap 2 (26.12.2026): jedno miejsce logowania, bez starego okna; „Wyloguj” tylko na tym urządzeniu; akceptacja regulaminu z wersją.
  assert.ok(!home.includes("auth-dialog")); assert.ok(!/signOut\(\)/.test(auth)&&auth.includes('signOut({ scope: "local" })'));
  for(const id of ["f-terms","lg-terms","lg-again","lg-resend"]) assert.ok(login.includes('id="'+id+'"'),id); assert.ok(!/18/.test(login.slice(login.indexOf('id="f-terms"'),login.indexOf('id="lg-submit"'))));
@@ -285,7 +285,8 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(!html.includes('class="socials"'));
  assert.match(html,/<a class="brand" href="\/" data-nav="home"/);
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
- assert.ok(js.includes('requestPasswordReset'));
+ const acc=read("src/account.js"); for(const x of ["changePassword","changeEmail","requestPasswordReset","hasPassword"]) assert.ok(acc.includes(x)&&auth.includes(x+":"),x);
+ assert.ok(html.indexOf("src/auth.js")<html.indexOf("src/account.js")); assert.match(auth,/confirmPassword\(current\); const \{ error \} = await client\.auth\.updateUser\(\{ password: next \}\)/);
  assert.ok(js.includes('owltips-ui-preferences'));
  assert.ok(js.includes('fractionalOdds'));
  assert.ok(js.includes('preferences.timeZone'));

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-25"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-26"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir para o conteúdo</a>
 <header class="site-top">
@@ -245,9 +245,12 @@
       <input type="file" id="ava-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Escolher foto"></div>
      <p id="ava-status" class="settings-feedback" role="status"></p>
      <div class="me-row"><span>Nome de utilizador</span><b id="set-nick">—</b></div>
-     <div class="me-row"><span>E-mail</span><b id="set-email">—</b></div>
-     <div class="me-row"><span>Palavra-passe</span><button type="button" class="sx-btn" id="set-password-btn">Alterar palavra-passe</button></div>
-     <p id="set-password-status" class="settings-feedback" role="status"></p>
+     <div class="me-edit" id="me-email"><div class="me-row"><span>E-mail</span><div><b id="set-email">—</b><button type="button" class="sx-btn" data-edit aria-expanded="false" aria-label="Alterar e-mail">Alterar</button></div></div>
+      <form novalidate hidden><label>Novo endereço de e-mail<input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200"></label><label>Palavra-passe atual<input name="current" type="password" autocomplete="current-password"></label><div class="me-act"><button type="button" class="sx-btn" data-cancel>Cancelar</button><button type="submit" class="sx-btn main">Guardar</button></div></form>
+      <p class="settings-feedback" role="status"></p></div>
+     <div class="me-edit" id="me-password"><div class="me-row"><span>Palavra-passe</span><div><b id="set-via" hidden></b><button type="button" class="sx-btn" id="set-password-btn" data-edit aria-expanded="false">Alterar palavra-passe</button></div></div>
+      <form novalidate hidden><label>Palavra-passe atual<input name="current" type="password" autocomplete="current-password"></label><label>Nova palavra-passe<input name="next" type="password" autocomplete="new-password" placeholder="mín. 10 caracteres"></label><label>Repita a palavra-passe<input name="again" type="password" autocomplete="new-password"></label><button type="button" class="me-link" id="me-forgot">Esqueceu-se da palavra-passe?</button><div class="me-act"><button type="button" class="sx-btn" data-cancel>Cancelar</button><button type="submit" class="sx-btn main">Guardar</button></div></form>
+      <p class="settings-feedback" role="status"></p></div>
      <div class="me-row"><span>Plano</span><div><b id="set-plan">Free</b><button type="button" class="sx-btn" id="set-plan-vip">Ver Premium</button></div></div>
      <div class="me-ref" id="settings-referrals"><h3>Código de convite</h3>
       <p class="st-text">Por cada pessoa convidada que compre Premium recebe um mês de Premium grátis. As recompensas começam com o plano Premium pago.</p>
@@ -320,7 +323,7 @@
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="/pt/src/auth.js?v=b0167a1a"></script>
+<script src="/pt/src/auth.js?v=d6de5df4"></script>
 <script src="/src/vendor/qrcode.min.js"></script>
 <script src="/src/tooltips.js?v=20261226-2"></script>
 <script src="/pt/src/alerts.js?v=3b3b81e6"></script>
@@ -328,9 +331,10 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/pt/src/checkout.js?v=424eb6bc"></script>
   <script src="/pt/src/server-text.js?v=af472b21"></script>
- <script src="/pt/src/platform-v3.js?v=9651eb04"></script>
+ <script src="/pt/src/platform-v3.js?v=8736d3d5"></script>
  <script src="/pt/src/select.js?v=6fc39cc7"></script>
  <script src="/pt/src/notify.js?v=761f81df"></script>
+ <script src="/pt/src/account.js?v=41f6df24"></script>
  <script src="/src/stats.js?v=20261226-1" defer></script>
- <script src="/src/admin-console.js?v=20261226-25"></script>
+ <script src="/src/admin-console.js?v=20261226-26"></script>
 </body></html>

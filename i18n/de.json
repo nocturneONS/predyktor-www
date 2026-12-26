@@ -1213,6 +1213,16 @@
   "Nowy valuebet": "Neue Value Bet",
   "Kurs spada": "Quote fällt",
   "Na start dostaniesz Premium za darmo na 7 dni, od 14 do 20 stycznia 2027.": "Zum Start bekommst du Premium 7 Tage kostenlos, vom 14. bis 20. Januar 2027.",
-  "Podaj prawidłowy adres e-mail.": "Gib eine gültige E-Mail-Adresse ein."
+  "Podaj prawidłowy adres e-mail.": "Gib eine gültige E-Mail-Adresse ein.",
+  "Obecne hasło jest nieprawidłowe.": "Das aktuelle Passwort ist falsch.",
+  "Tego adresu nie można użyć. Podaj inny.": "Diese Adresse kann nicht verwendet werden. Gib eine andere ein.",
+  "To jest Twój obecny adres.": "Das ist deine aktuelle Adresse.",
+  "Wpisz obecne hasło.": "Gib dein aktuelles Passwort ein.",
+  "Wysłaliśmy link na {email}. Adres zmieni się po kliknięciu. Jeśli wiadomość przyjdzie też na dotychczasowy adres, kliknij link w obu.": "Wir haben einen Link an {email} gesendet. Die Adresse ändert sich nach dem Klick. Wenn auch an deine bisherige Adresse eine Nachricht kommt, klicke auf den Link in beiden.",
+  "Zmień e-mail": "E-Mail ändern",
+  "Zmień": "Ändern",
+  "Nowy adres e-mail": "Neue E-Mail-Adresse",
+  "Obecne hasło": "Aktuelles Passwort",
+  "Nowe hasło": "Neues Passwort"
  }
 }

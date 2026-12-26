@@ -1217,6 +1217,16 @@
   "Nowy valuebet": "New value bet",
   "Kurs spada": "Odds are dropping",
   "Na start dostaniesz Premium za darmo na 7 dni, od 14 do 20 stycznia 2027.": "At launch you get Premium free for 7 days, from 14 to 20 January 2027.",
-  "Podaj prawidłowy adres e-mail.": "Enter a valid email address."
+  "Podaj prawidłowy adres e-mail.": "Enter a valid email address.",
+  "Obecne hasło jest nieprawidłowe.": "Your current password is incorrect.",
+  "Tego adresu nie można użyć. Podaj inny.": "This address can’t be used. Enter a different one.",
+  "To jest Twój obecny adres.": "This is your current address.",
+  "Wpisz obecne hasło.": "Enter your current password.",
+  "Wysłaliśmy link na {email}. Adres zmieni się po kliknięciu. Jeśli wiadomość przyjdzie też na dotychczasowy adres, kliknij link w obu.": "We’ve sent a link to {email}. Your address changes once you click it. If a message also arrives at your old address, click the link in both.",
+  "Zmień e-mail": "Change email",
+  "Zmień": "Change",
+  "Nowy adres e-mail": "New email address",
+  "Obecne hasło": "Current password",
+  "Nowe hasło": "New password"
  }
 }
