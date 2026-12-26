@@ -1026,14 +1026,14 @@
       + "<p class=\"vip-foot\">A compra será possível quando os pagamentos forem ativados. Os preços são provisórios e podem mudar. Os prognósticos são análises, não uma garantia de ganhar. Jogue com responsabilidade, 18+.</p>";
     window.OwlCheckout?.plans();
   }
-  window.OwlCheckout?.init({ request, signedIn: () => !!state.session, isPremium: () => isVip(), refreshProfile: () => refreshSession(),
+  window.OwlCheckout?.init({ request, signedIn: () => !!state.session, isPremium: () => isVip(), refreshProfile: async () => { await window.PredyktorAuth?.reloadProfile?.(); await refreshSession(); },
     login: (hash) => { if (!state.profileLoaded) return; history.replaceState(null, "", location.pathname + "#premium"); openLogin(null, location.pathname + hash); } });
 
   // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
   window.OwlPlatform = {
     tips: () => state.tips, signedIn: () => !!state.session, premium: () => !!state.session && isVip(),
     // Dla statystyk strony (src/stats.js): kto ogląda; null, dopóki nie wiadomo.
-    plan: () => !state.profileLoaded ? null : !state.session ? "guest" : state.profile?.role === "admin" || state.profile?.editor || state.profile?.chat_mod ? "staff" : isVip() ? "premium" : "free", uid: () => state.session?.user?.id || "", me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
+    plan: () => !state.profileLoaded || state.profileError ? null : !state.session ? "guest" : state.profile?.role === "admin" || state.profile?.editor || state.profile?.chat_mod ? "staff" : isVip() ? "premium" : "free", uid: () => state.session?.user?.id || "", me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
     dropLabel: (d) => dropLabel({ sport: d.sport, home_player: d.home, away_player: d.away }, { market: { canonical_market_id: d.market, canonical_line: d.line }, selection: d.selection }),
     saveShowVotes: (on) => savePreferences({ show_votes: on }),
     reload: async () => {
@@ -1126,6 +1126,7 @@
     window.OwlCheckout?.leave(); // odliczanie i odpytywanie zamówienia tylko na jego ekranie
     const hash = englishHash(location.hash); if (hash !== location.hash) history.replaceState(history.state, "", location.pathname + location.search + hash);
     if ((MEMBERS.test(location.hash) || PREMIUM.test(location.hash)) && !state.session) { if (state.profileLoaded) { const back = location.pathname + location.hash; history.replaceState(null, "", location.pathname); openLogin(null, back); } return; }
+    if (PREMIUM.test(location.hash) && state.session && state.profileError) { showView("home"); renderHome(); return; } // plan nieznany przez awarię: adres zostaje, sekcja otworzy się po wczytaniu konta
     if (PREMIUM.test(location.hash) && !state.profileLoaded) return; // plan jeszcze nieznany, widok otworzy się po wczytaniu profilu
     if (PREMIUM.test(location.hash) && !isVip()) history.replaceState(history.state, "", location.pathname + location.search + "#premium");
     // Wpis /news/<slug> (22.12.2026): treść wyrenderowana na serwerze; bez hasha zostajemy na wpisie.
@@ -1427,11 +1428,12 @@
     if (logged || state.profileLoaded) {
       const root = document.documentElement, premium = logged && isVip(); root.classList.toggle("guest", !logged);
       // Menu pokazuje sekcje Premium od pierwszej klatki następnej wizyty (skrypt w <head>). Sama klasa niczego nie odsłania.
-      if (state.profileLoaded) { const was = root.classList.contains("premium"); root.classList.toggle("premium", premium); try { localStorage.setItem("owltips-plan", premium ? "premium" : "free"); } catch {} if (premium && (!was || !renderUser.told)) { renderUser.told = true; window.dispatchEvent(new Event("owltips:premium")); } }
+      root.classList.toggle("acc-failed", logged && !!state.profileError); accountNotice();
+      if (state.profileLoaded && !(logged && state.profileError)) { const was = root.classList.contains("premium"); root.classList.toggle("premium", premium); try { localStorage.setItem("owltips-plan", premium ? "premium" : "free"); } catch {} if (premium && (!was || !renderUser.told)) { renderUser.told = true; window.dispatchEvent(new Event("owltips:premium")); } }
     }
     if (logged) setTimeout(() => claimReferral(), 0);
     if (!logged) return;
-    const p = state.profile || {};
+    const p = state.profile || {}, known = !!state.profile;
     // Nigdy nie pokazujemy fragmentu e-maila jako nazwy — tylko pseudonim.
     const nick = p.display_name || "A sua conta";
     const plan = p.role === "admin" ? "admin" : (p.vip || p.plan === "premium" || p.role === "premium" ? "pro" : "free");
@@ -1439,16 +1441,24 @@
     applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avaUrl(p.avatar));
     
     const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
-    if (state.profileLoaded) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; }
+    if (known || state.profileError) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-nick").textContent = nick; }
     
-    $("#set-plan").textContent = plan === "pro" ? "Premium" : plan === "admin" ? "Admin" : "Free"; $("#set-plan-vip").hidden = plan === "pro" || plan === "admin";
-    const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || "não definido";
+    $("#set-plan").textContent = !known ? "—" : plan === "pro" ? "Premium" : plan === "admin" ? "Admin" : "Free"; $("#set-plan-vip").hidden = !known || plan !== "free";
+    const nickEl = $("#set-nick"); if (nickEl) nickEl.textContent = p.display_name || (known ? "não definido" : "—");
     const delNick = $("#del-nick"); if (delNick) delNick.textContent = p.display_name || state.session.user?.email || "—";
     const delOpen = $("#del-open"), delDesc = $("#del-desc");
     if (delOpen) delOpen.hidden = p.role === "admin";
     if (delDesc && p.role === "admin") delDesc.textContent = "Uma conta de administrador não pode ser eliminada nas definições.";
     if (currentView === "vip" && !window.OwlCheckout?.match(location.hash)) renderVip();
   }
+
+  // Konto się nie wczytało (26.12.2026): mówimy o tym wprost zamiast pokazywać plan Free.
+  function accountNotice() {
+    const box = $("#acc-fail"); if (!box) return; const why = state.session ? state.profileError : null; box.hidden = !why; if (!why) return;
+    $("#acc-fail-text").textContent = why === "blocked" ? "Esta conta está bloqueada. Se for um engano, escreve para support@owltips.app." : "Não foi possível carregar a tua conta. Vamos tentar novamente dentro de momentos."; $("#acc-fail-retry").hidden = why === "blocked";
+  }
+  $("#acc-fail-retry")?.addEventListener("click", async (e) => { const b = e.currentTarget; b.disabled = true; try { await window.PredyktorAuth?.reloadProfile?.(); } catch { /* komunikat zostaje */ } finally { b.disabled = false; } });
+  window.addEventListener("predyktor:profile-error", () => { if (state.profile) return; state.profileError = window.PredyktorAuth?.profileError?.() || null; renderUser(); });
 
   // ---------- usunięcie konta (22.12.2026) ----------
   const delExpected = () => String(state.profile?.display_name || state.session?.user?.email || "").trim().toLowerCase();
@@ -1716,7 +1726,8 @@
   // ---------- sesja ----------
   async function refreshSession() {
     try { state.session = await window.PredyktorAuth?.getSession?.() || null; } catch { state.session = null; }
-    try { state.profile = state.session ? await window.PredyktorAuth?.getProfile?.() || null : null; } catch { state.profile = null; }
+    if (!state.session) { state.profile = null; state.profileError = null; } else if (!state.profileLoaded) route(); // newsy i ustawienia od razu, sekcje Premium po poznaniu planu
+    if (state.session) { const p = await window.PredyktorAuth?.getProfile?.().catch(() => null) || null; state.profile = p; state.profileError = p ? null : window.PredyktorAuth?.profileError?.() || null; }
     state.profileLoaded = true;
     renderUser();
     vipFilter();
@@ -1737,7 +1748,8 @@
     const q = new URLSearchParams(location.search);
     if (!token && !q.has("code") && q.get("auth") !== "reset-password") leaveTo("/");
   });
-  window.addEventListener("predyktor:profile", (e) => { state.profile = e.detail?.profile || state.profile; renderUser(); nicknameCheck(); if (ADMIN_HASH.test(location.hash)) route(); });
+  window.addEventListener("predyktor:profile", (e) => { const late = !!state.profileError; state.profile = e.detail?.profile || state.profile; state.profileError = null; renderUser(); nicknameCheck();
+    if (late) { vipFilter(); load(); } if (late || ADMIN_HASH.test(location.hash)) route(); });
   renderUser();
   render();
   (async () => {

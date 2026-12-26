@@ -17,13 +17,16 @@
   if (recovery || failed) { location.replace("/login/" + location.search + location.hash); return; }
   const client = window.supabase?.createClient?.(SUPABASE_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
   if (!client) { console.error("Supabase Auth initialization failed"); return; }
-  let user = null, profileData = null, seq = 0;
-  function setUser(u) { user = u; if (!u) seq++; window.dispatchEvent(new CustomEvent("predyktor:auth", { detail: { user: u } })); }
+  let user = null, profileData = null, seq = 0, loading = null, loadingFor = null, failure = null, retry = null;
+  function setUser(u) { user = u; if (!u) { seq++; profileData = null; loading = null; loadingFor = null; failure = null; clearTimeout(retry); } window.dispatchEvent(new CustomEvent("predyktor:auth", { detail: { user: u } })); }
   const HOME_PATH = "/home/"; // adres powrotu dozwolony w Supabase
   const confirmPassword = async (password) => { const { error } = await client.auth.signInWithPassword({ email: user.email, password }); if (error) throw error; };
   window.PredyktorAuth = {
     getSession: async () => { const { data, error } = await client.auth.getSession(); if (error) throw error; return data.session || null; },
-    getProfile: async () => profileData,
+    // Czeka na pierwszą odpowiedź serwera, żeby strona nie zgadywała planu (26.12.2026). Null: nie udało się wczytać, powód w profileError.
+    getProfile: async () => { const { data } = await client.auth.getSession(); if (!data.session) return null; await profile(data.session); return profileData; },
+    profileError: () => failure,
+    reloadProfile: async () => { const { data } = await client.auth.getSession(); if (!data.session) return null; await profile(data.session, true); return profileData; },
     // „Wyloguj” dotyczy tylko tego urządzenia (decyzja właściciela, 26.12.2026). Przepustka sprzed otwarcia też znika.
     signOut: async () => {
       try { await fetch("/gate", { method: "DELETE" }); } catch { /* bez przepustki */ }
@@ -53,14 +56,28 @@
       return true;
     },
   };
-  async function profile(session) {
-    const n = ++seq;
+  // Jedno pobranie na użytkownika. Awaria serwera: do trzech ponowień w tle; błąd nigdy nie wygląda jak utrata planu.
+  const RETRY = [3000, 10000, 30000];
+  function profile(session, again = false, tries = 0) {
+    if (loading && loadingFor === session.user.id && !again) return loading;
+    clearTimeout(retry); loadingFor = session.user.id; return loading = fetchProfile(session, tries);
+  }
+  const askProfile = (token) => fetch(API + "/me", { headers: { authorization: "Bearer " + token, accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout?.(12000) });
+  async function fetchProfile(session, tries) {
+    const n = ++seq, stale = () => n !== seq; let why = "server";
     try {
-      const r = await fetch(API + "/me", { headers: { authorization: "Bearer " + session.access_token, accept: "application/json" }, cache: "no-store" });
-      if (!r.ok) throw Error();
-      const d = await r.json(); if (n !== seq || !user || user.id !== session.user.id) return;
-      profileData = d?.profile || null; window.dispatchEvent(new CustomEvent("predyktor:profile", { detail: { profile: profileData, settings: d?.settings || null } }));
-    } catch { /* platforma pokaże widok bez planu i spróbuje przy następnym odświeżeniu */ }
+      let r = await askProfile(session.access_token);
+      // Token mógł się zestarzeć w uśpionej karcie. Gdy sesji nie da się odnowić, Supabase sam wylogowuje.
+      if (r.status === 401) { const { data } = await client.auth.refreshSession(); if (stale() || !data?.session) return; r = await askProfile(data.session.access_token); }
+      const d = await r.json().catch(() => null); if (stale()) return;
+      if (r.status === 403 && d?.error === "account_unavailable") why = "blocked";
+      if (!r.ok || !d?.profile) throw Error();
+      profileData = d.profile; failure = null; window.dispatchEvent(new CustomEvent("predyktor:profile", { detail: { profile: profileData, settings: d.settings || null } }));
+    } catch {
+      if (stale()) return;
+      failure = why; window.dispatchEvent(new Event("predyktor:profile-error"));
+      if (why === "server" && tries < RETRY.length) retry = setTimeout(async () => { const { data } = await client.auth.getSession().catch(() => ({})); if (data?.session && !stale()) profile(data.session, true, tries + 1); }, RETRY[tries]);
+    }
   }
   client.auth.onAuthStateChange((event, session) => {
     // 22.12.2026: odświeżenie tokenu i powrót do karty (ten sam użytkownik) nie przeładowują platformy.

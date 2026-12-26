@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-27"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-28"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Zum Inhalt springen</a>
 <header class="site-top">
@@ -91,6 +91,7 @@
  </aside>
 
  <main id="main" tabindex="-1">
+  <div id="acc-fail" class="acc-fail" role="alert" hidden><p id="acc-fail-text"></p><button type="button" class="sx-btn" id="acc-fail-retry">Erneut versuchen</button></div>
   <section id="home-view" aria-label="Neueste News">
    <div id="news-grid"><div class="nh-skel" role="status" aria-label="News werden geladen…"><div class="skel"></div><div><span class="skel skel-line w40"></span><span class="skel skel-line w80 h18"></span><span class="skel skel-line w60"></span></div></div></div>
   </section>
@@ -252,7 +253,7 @@
      <div class="me-edit" id="me-password"><div class="me-row"><span>Passwort</span><div><b id="set-via" hidden></b><button type="button" class="sx-btn" id="set-password-btn" data-edit aria-expanded="false">Passwort ändern</button></div></div>
       <form novalidate hidden><label>Aktuelles Passwort<input name="current" type="password" autocomplete="current-password"></label><label>Neues Passwort<input name="next" type="password" autocomplete="new-password" placeholder="mind. 10 Zeichen"></label><label>Passwort wiederholen<input name="again" type="password" autocomplete="new-password"></label><button type="button" class="me-link" id="me-forgot">Passwort vergessen?</button><div class="me-act"><button type="button" class="sx-btn" data-cancel>Abbrechen</button><button type="submit" class="sx-btn main">Speichern</button></div></form>
       <p class="settings-feedback" role="status"></p></div>
-     <div class="me-row"><span>Tarif</span><div><b id="set-plan">Free</b><button type="button" class="sx-btn" id="set-plan-vip">Premium ansehen</button></div></div>
+     <div class="me-row"><span>Tarif</span><div><b id="set-plan">—</b><button type="button" class="sx-btn" id="set-plan-vip" hidden>Premium ansehen</button></div></div>
      <div class="me-ref" id="settings-referrals"><h3>Empfehlungscode</h3>
       <p class="st-text">Für jede geworbene Person, die Premium kauft, erhältst du einen Monat Premium gratis. Die Prämien starten zusammen mit dem kostenpflichtigen Premium-Tarif.</p>
       <div class="ref-link-row"><input id="ref-link" type="text" readonly aria-label="Dein Link"><button type="button" id="ref-copy">Kopieren</button></div>
@@ -324,7 +325,7 @@
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="/de/src/auth.js?v=7f9f25fd"></script>
+<script src="/de/src/auth.js?v=90448b44"></script>
 <script src="/src/vendor/qrcode.min.js"></script>
 <script src="/src/tooltips.js?v=20261226-2"></script>
 <script src="/de/src/alerts.js?v=9820e9fc"></script>
@@ -332,10 +333,10 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/de/src/checkout.js?v=f3bae78c"></script>
   <script src="/de/src/server-text.js?v=ba6bb1a5"></script>
- <script src="/de/src/platform-v3.js?v=7efc6b4b"></script>
+ <script src="/de/src/platform-v3.js?v=557f17d3"></script>
  <script src="/de/src/select.js?v=ec5bf68e"></script>
  <script src="/de/src/notify.js?v=166f4cf7"></script>
  <script src="/de/src/account.js?v=f5c218e7"></script>
  <script src="/src/stats.js?v=20261226-1" defer></script>
- <script src="/src/admin-console.js?v=20261226-27"></script>
+ <script src="/src/admin-console.js?v=20261226-28"></script>
 </body></html>
