@@ -1038,7 +1038,6 @@
   "Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów.": "Не шукайте сенсації. Шукайте ситуацію, у якій коефіцієнт на аутсайдера вищий, ніж мав би бути за незалежною, добре відкаліброваною оцінкою. Такий підхід потребує вибірковості та готовності пропускати більшість матчів.",
   ", razem:": ", усього:",
   "H2H i statystyki": "H2H і статистика",
-  "· kursy": "· коефіцієнти",
   "· kurs": "· коефіцієнт",
   "← Wszystkie strategie": "← Усі стратегії",
   "← Wszystkie promocje": "← Усі акції",
@@ -1248,9 +1247,9 @@
   "Porównaj kursy": "Порівняти коефіцієнти",
   "Ukryj kursy": "Приховати коефіцієнти",
   "Bukmacherzy: {n}": "Букмекери: {n}",
-  "Szansa z kursu bez marży i kurs": "Шанс за коефіцієнтом без маржі та коефіцієнт",
-  "Po kliknięciu „Porównaj kursy” odsłania się prawa połowa kafelka: przy każdym bukmacherze jest szansa z jego kursu bez marży i sam kurs.": "Натисніть «Порівняти коефіцієнти», щоб відкрити праву половину картки: для кожного букмекера видно шанс за його коефіцієнтом без маржі та сам коефіцієнт.",
   "Wyczyść filtry": "Скинути фільтри",
-  "Wyniki: {n}": "Результати: {n}"
+  "Wyniki: {n}": "Результати: {n}",
+  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Натисніть «Порівняти коефіцієнти», щоб побачити коефіцієнт кожного букмекера.",
+  "Kursy bukmacherów": "Коефіцієнти букмекерів"
  }
 }

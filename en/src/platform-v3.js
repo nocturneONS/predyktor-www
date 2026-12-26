@@ -849,19 +849,18 @@
   const VB_PICK = { over25: "Over 2.5 goals", under25: "Under 2.5 goals", btts_yes: "Both teams to score", btts_no: "Both teams to score: no" };
   const VB_KIND = { winner: "Match winner", goals: "Total goals", btts: "Both teams to score" };
   const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) + " pp";
-  const share = (v) => Math.round(v) + "%";
   /**
-   * Kafelek na pół (właściciel, 26.12.2026, 22:51): z lewej zakład, z prawej bukmacherzy (logo, szansa z kursu bez marży, kurs).
+   * Kafelek (właściciel, 26.12.2026, 22:51 i 23:05): z lewej na 2/3 zakład, z prawej na 1/3 bukmacherzy (logo i kurs).
    * Prawa strona jest zasłonięta; klik odsuwa zasłonę, drugi klik ją zasuwa.
    */
   function edgeCard(d) {
     const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
-    const id = "edge|" + [d.sport, d.event_id, d.market].join("|"), quotes = d.quotes || [], on = vb.open.has(id), pct = (v) => Number(v).toFixed(1) + "%";
-    const list = quotes.map((q, i) => { const p = String(q.provider).toLowerCase(), nm = BOOK[p] || p; return '<li style="--i:' + i + '"' + (q.provider === d.provider ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img width="24" height="24" src="' + LOGO(p) + '" alt="' + esc(nm) + '" title="' + esc(nm) + '">' : "<i>" + esc(nm.slice(0, 2)) + "</i>") + '<span>' + pct(q.fair_pct) + '</span><b>' + odd(q.odds) + '</b></li>'; }).join("");
+    const id = "edge|" + [d.sport, d.event_id, d.market].join("|"), quotes = d.quotes || [], on = vb.open.has(id);
+    const list = quotes.map((q, i) => { const p = String(q.provider).toLowerCase(), nm = BOOK[p] || p; return '<li style="--i:' + i + '"' + (q.provider === d.provider ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img width="24" height="24" src="' + LOGO(p) + '" alt="' + esc(nm) + '" title="' + esc(nm) + '">' : "<i>" + esc(nm.slice(0, 2)) + "</i>") + '<b>' + odd(q.odds) + '</b></li>'; }).join("");
     return '<article class="me' + (on ? " on" : "") + (quotes.length ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + leagueOf(d.sport, d.competition, d.tournament, d.competition) + '</span>'
       + '<h2>' + esc(name) + '</h2>' + (VB_KIND[d.market] && VB_KIND[d.market] !== name ? '<p class="me-kind">' + esc(VB_KIND[d.market]) + '</p>' : "") + '<p class="me-match"><b>' + esc(d.home + " vs. " + d.away) + '</b><time datetime="' + esc(d.event_start) + '">' + esc(fmt(d.event_start)) + '</time></p>'
-      + '<div class="me-foot"><p class="me-best"><img width="26" height="26" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><b>' + odd(d.odds) + '</b></p><p class="me-diff' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</p><p class="me-pct">Owl ' + share(d.model_pct) + " · odds " + share(d.market_pct) + '</p></div></div>'
-      + (quotes.length ? "<div class=\"me-r\"><ul aria-label=\"Probability from margin-free odds, and the odds\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Hide odds" : "Compare odds") + "\"><span class=\"me-curtain\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4\"/></svg><b>Compare odds</b><small>" + "Bookmakers: {n}".replace("{n}", quotes.length) + '</small></span></button></div>' : "") + '</article>';
+      + '<div class="me-foot"><p class="me-diff' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</p><p class="me-best"><img width="26" height="26" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><b>' + odd(d.odds) + '</b></p></div></div>'
+      + (quotes.length ? "<div class=\"me-r\"><ul aria-label=\"Bookmakers' odds\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Hide odds" : "Compare odds") + "\"><span class=\"me-curtain\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4\"/></svg><b>Compare odds</b><small>" + "Bookmakers: {n}".replace("{n}", quotes.length) + '</small></span></button></div>' : "") + '</article>';
   }
   const EDGE_FILTERS = { "vb-sport": "", "vb-diff": "5", "vb-sort": "ev" };
   function drawDifferences(host) {

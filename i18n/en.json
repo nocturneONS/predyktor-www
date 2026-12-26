@@ -1057,7 +1057,6 @@
   "Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów.": "Do not look for an upset. Look for a situation where the odds on the outsider are higher than they should be according to an independent, well-calibrated estimate. This approach requires being selective and ready to skip most matches.",
   ", razem:": ", total:",
   "H2H i statystyki": "H2H and statistics",
-  "· kursy": "· odds",
   "· kurs": "· odds",
   "← Wszystkie strategie": "← All strategies",
   "← Wszystkie promocje": "← All promotions",
@@ -1249,9 +1248,9 @@
   "Porównaj kursy": "Compare odds",
   "Ukryj kursy": "Hide odds",
   "Bukmacherzy: {n}": "Bookmakers: {n}",
-  "Szansa z kursu bez marży i kurs": "Probability from margin-free odds, and the odds",
-  "Po kliknięciu „Porównaj kursy” odsłania się prawa połowa kafelka: przy każdym bukmacherze jest szansa z jego kursu bez marży i sam kurs.": "Click “Compare odds” to reveal the right half of the tile: for each bookmaker you see the probability from its margin-free odds and the odds.",
   "Wyczyść filtry": "Clear filters",
-  "Wyniki: {n}": "Results: {n}"
+  "Wyniki: {n}": "Results: {n}",
+  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Click “Compare odds” to reveal each bookmaker's odds.",
+  "Kursy bukmacherów": "Bookmakers' odds"
  }
 }

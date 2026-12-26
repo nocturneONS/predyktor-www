@@ -1053,7 +1053,6 @@
   "Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów.": "Suche keine Überraschung. Suche eine Situation, in der die Quote auf den Außenseiter höher ist, als sie nach einer unabhängigen, gut kalibrierten Einschätzung sein sollte. Dieser Ansatz verlangt Auswahl und die Bereitschaft, die meisten Spiele auszulassen.",
   ", razem:": ", insgesamt:",
   "H2H i statystyki": "H2H und Statistiken",
-  "· kursy": "· Quoten",
   "· kurs": "· Quote",
   "← Wszystkie strategie": "← Alle Strategien",
   "← Wszystkie promocje": "← Alle Aktionen",
@@ -1245,9 +1244,9 @@
   "Porównaj kursy": "Quoten vergleichen",
   "Ukryj kursy": "Quoten ausblenden",
   "Bukmacherzy: {n}": "Buchmacher: {n}",
-  "Szansa z kursu bez marży i kurs": "Wahrscheinlichkeit aus der Quote ohne Marge und die Quote",
-  "Po kliknięciu „Porównaj kursy” odsłania się prawa połowa kafelka: przy każdym bukmacherze jest szansa z jego kursu bez marży i sam kurs.": "Ein Klick auf „Quoten vergleichen“ deckt die rechte Hälfte der Kachel auf: Bei jedem Buchmacher stehen die Wahrscheinlichkeit aus seiner Quote ohne Marge und die Quote.",
   "Wyczyść filtry": "Filter zurücksetzen",
-  "Wyniki: {n}": "Ergebnisse: {n}"
+  "Wyniki: {n}": "Ergebnisse: {n}",
+  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Ein Klick auf „Quoten vergleichen“ zeigt die Quote jedes Buchmachers.",
+  "Kursy bukmacherów": "Quoten der Buchmacher"
  }
 }

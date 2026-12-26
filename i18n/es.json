@@ -1057,7 +1057,6 @@
   "Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów.": "No busques la sorpresa. Busca una situación en la que la cuota del no favorito sea más alta de lo que debería según una estimación independiente y bien calibrada. Este enfoque exige ser selectivo y estar dispuesto a descartar la mayoría de los partidos.",
   ", razem:": ", total:",
   "H2H i statystyki": "H2H y estadísticas",
-  "· kursy": "· cuotas",
   "· kurs": "· cuota",
   "← Wszystkie strategie": "← Todas las estrategias",
   "← Wszystkie promocje": "← Todas las promociones",
@@ -1249,9 +1248,9 @@
   "Porównaj kursy": "Comparar cuotas",
   "Ukryj kursy": "Ocultar cuotas",
   "Bukmacherzy: {n}": "Casas de apuestas: {n}",
-  "Szansa z kursu bez marży i kurs": "Probabilidad de la cuota sin margen y la cuota",
-  "Po kliknięciu „Porównaj kursy” odsłania się prawa połowa kafelka: przy każdym bukmacherze jest szansa z jego kursu bez marży i sam kurs.": "Al hacer clic en «Comparar cuotas» se descubre la mitad derecha de la tarjeta: para cada casa de apuestas ves la probabilidad de su cuota sin margen y la cuota.",
   "Wyczyść filtry": "Borrar filtros",
-  "Wyniki: {n}": "Resultados: {n}"
+  "Wyniki: {n}": "Resultados: {n}",
+  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Al hacer clic en «Comparar cuotas» se muestra la cuota de cada casa de apuestas.",
+  "Kursy bukmacherów": "Cuotas de las casas de apuestas"
  }
 }
