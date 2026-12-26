@@ -758,7 +758,7 @@
   }
   $("#post-tips")?.addEventListener("click", (e) => { const a = e.target.closest(".post-tip"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); location.hash = a.getAttribute("href").slice(1); });
   window.addEventListener("owltips:tips", drawPostTips);
-  const SEL = { player_a: (e) => last(e.home_player) + " wygra", player_b: (e) => last(e.away_player) + " wygra", over: () => "Powyżej", under: () => "Poniżej" };
+  const SEL = { player_a: (e) => e.home_player, player_b: (e) => e.away_player, over: () => "Powyżej", under: () => "Poniżej" };
   function dropLabel(e, d) {
     const m = d.market || {}, line = fmtLine(m.canonical_line);
     if (e.sport === "nba" || e.sport === "nhl") {

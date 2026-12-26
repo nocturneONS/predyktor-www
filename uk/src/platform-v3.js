@@ -758,7 +758,7 @@
   }
   $("#post-tips")?.addEventListener("click", (e) => { const a = e.target.closest(".post-tip"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); location.hash = a.getAttribute("href").slice(1); });
   window.addEventListener("owltips:tips", drawPostTips);
-  const SEL = { player_a: (e) => last(e.home_player) + " переможе", player_b: (e) => last(e.away_player) + " переможе", over: () => "Більше", under: () => "Менше" };
+  const SEL = { player_a: (e) => e.home_player, player_b: (e) => e.away_player, over: () => "Більше", under: () => "Менше" };
   function dropLabel(e, d) {
     const m = d.market || {}, line = fmtLine(m.canonical_line);
     if (e.sport === "nba" || e.sport === "nhl") {
