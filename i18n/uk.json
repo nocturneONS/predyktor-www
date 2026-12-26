@@ -501,10 +501,7 @@
   "Zaloguj się lub załóż konto": "Увійдіть або зареєструйтеся",
   "Logowanie lub rejestracja": "Вхід або реєстрація",
   "Rejestracja": "Реєстрація",
-  "Widoczny na czacie i w rankingu. Nie można go później zmienić.": "Видимий у чаті та в рейтингу. Змінити його пізніше неможливо.",
-  "Co najmniej 10 znaków…": "Щонайменше 10 символів…",
   "Pokaż hasło": "Показати пароль",
-  "Pseudonim osoby polecającej…": "Псевдонім того, хто запросив…",
   "Inne sposoby logowania": "Інші способи входу",
   "lub przez": "або через",
   "Nie pamiętasz hasła?": "Забули пароль?",
@@ -1108,7 +1105,6 @@
   "30 dni": "30 днів",
   "3–24 znaki: tylko litery A–Z i cyfry": "3–24 символи: лише латинські літери A–Z і цифри",
   "np. Sowa7…": "напр. Sowa7…",
-  "(opcjonalnie)": "(необовʼязково)",
   "E-mail": "Ел. пошта",
   "wygra": "переможе",
   "seta": "сету",
@@ -1247,6 +1243,9 @@
   "Tenis, piłka nożna, koszykówka, hokej i e-sport.": "Теніс, футбол, баскетбол, хокей і кіберспорт.",
   "Typy to analizy, a nie gwarancja wygranej.": "Прогнози — це аналітика, а не гарантія виграшу.",
   "Graj odpowiedzialnie, 18+.": "Грайте відповідально, 18+.",
-  "Discord: wkrótce": "Discord: незабаром"
+  "Discord: wkrótce": "Discord: незабаром",
+  "opcjonalnie": "необовʼязково",
+  "Widoczny dla innych. Nie można go później zmienić.": "Видно іншим. Змінити згодом не можна.",
+  "min. 10 znaków": "мін. 10 символів"
  }
 }

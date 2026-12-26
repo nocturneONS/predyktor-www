@@ -515,10 +515,7 @@
   "Zaloguj się lub załóż konto": "Melde dich an oder erstelle ein Konto",
   "Logowanie lub rejestracja": "Anmeldung oder Registrierung",
   "Rejestracja": "Registrieren",
-  "Widoczny na czacie i w rankingu. Nie można go później zmienić.": "Sichtbar im Chat und in der Rangliste. Kann später nicht geändert werden.",
-  "Co najmniej 10 znaków…": "Mindestens 10 Zeichen…",
   "Pokaż hasło": "Passwort anzeigen",
-  "Pseudonim osoby polecającej…": "Nickname der werbenden Person…",
   "Inne sposoby logowania": "Andere Anmeldemöglichkeiten",
   "lub przez": "oder über",
   "Nie pamiętasz hasła?": "Passwort vergessen?",
@@ -1123,7 +1120,6 @@
   "30 dni": "30 Tage",
   "3–24 znaki: tylko litery A–Z i cyfry": "3–24 Zeichen: nur Buchstaben A–Z und Ziffern",
   "np. Sowa7…": "z. B. Eule7…",
-  "(opcjonalnie)": "(optional)",
   "E-mail": "E-Mail",
   "wygra": "gewinnt",
   "seta": "Sätze",
@@ -1244,6 +1240,9 @@
   "Tenis, piłka nożna, koszykówka, hokej i e-sport.": "Tennis, Fußball, Basketball, Eishockey und E-Sport.",
   "Typy to analizy, a nie gwarancja wygranej.": "Tipps sind Analysen, keine Gewinngarantie.",
   "Graj odpowiedzialnie, 18+.": "Spiele verantwortungsvoll, 18+.",
-  "Discord: wkrótce": "Discord: demnächst"
+  "Discord: wkrótce": "Discord: demnächst",
+  "opcjonalnie": "optional",
+  "Widoczny dla innych. Nie można go później zmienić.": "Für andere sichtbar. Später nicht änderbar.",
+  "min. 10 znaków": "mind. 10 Zeichen"
  }
 }
