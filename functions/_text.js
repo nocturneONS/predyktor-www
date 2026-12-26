@@ -7,7 +7,6 @@ export const TEXT = {
   "photo": "Fot. ",
   "cropped": "zdjęcie przycięte",
   "cats": "Kategorie",
-  "all": "Wszystkie",
   "path": "Ścieżka",
   "updated": "aktualizacja",
   "min": "{n} min czytania",
@@ -16,9 +15,8 @@ export const TEXT = {
   "copied": "Link skopiowany",
   "latest": "Najnowsze",
   "related": "Zobacz też",
-  "more": "Więcej newsów",
-  "older": "Zobacz starsze",
-  "newer": "Nowsze",
+  "older": "Następna strona",
+  "newer": "Poprzednia strona",
   "pages": "Strony listy",
   "none": "Na razie nic tu nie ma.",
   "missing": "Nie ma takiego newsa",
@@ -27,7 +25,7 @@ export const TEXT = {
   "downText": "Spróbuj ponownie za kilka minut.",
   "back": "Wszystkie wiadomości",
   "desc": "{n}: najnowsze wiadomości, składy i zmiany ważne przed meczem. Owltips.",
-  "descAll": "Najnowsze wiadomości sportowe: kontuzje, transfery i zmiany ważne przed meczem.",
+  "descAll": "Najnowsze wiadomości sportowe: transfery, wywiady, kontuzje i zmiany ważne przed meczem.",
   "cat": {
    "tennis": "Tenis",
    "football": "Piłka nożna",
@@ -37,8 +35,9 @@ export const TEXT = {
   },
   "topic": {
    "general": "Ogólne",
-   "injury": "Kontuzje",
-   "transfer": "Transfery"
+   "transfer": "Transfery",
+   "interview": "Wywiady",
+   "injury": "Kontuzje"
   },
   "locale": "pl-PL"
  },
@@ -49,7 +48,6 @@ export const TEXT = {
   "source": "Quelle: ",
   "post": "Beitrag",
   "cats": "Kategorien",
-  "all": "Alle",
   "path": "Pfad",
   "updated": "aktualisiert",
   "min": "{n} Min. Lesezeit",
@@ -58,9 +56,8 @@ export const TEXT = {
   "copied": "Link kopiert",
   "latest": "Neueste",
   "related": "Mehr zum Thema",
-  "more": "Weitere News",
-  "older": "Ältere anzeigen",
-  "newer": "Neuere",
+  "older": "Nächste Seite",
+  "newer": "Vorherige Seite",
   "pages": "Seiten der Liste",
   "none": "Hier gibt es noch nichts.",
   "missing": "Diese News gibt es nicht",
@@ -69,7 +66,7 @@ export const TEXT = {
   "downText": "Versuche es in ein paar Minuten noch einmal.",
   "back": "Alle News",
   "desc": "{n}: aktuelle News, Aufstellungen und wichtige Änderungen vor dem Spiel. Owltips.",
-  "descAll": "Aktuelle Sportnews: Verletzungen, Transfers und wichtige Änderungen vor dem Spiel.",
+  "descAll": "Aktuelle Sportnews: Transfers, Interviews, Verletzungen und wichtige Änderungen vor dem Spiel.",
   "cat": {
    "tennis": "Tennis",
    "football": "Fußball",
@@ -79,8 +76,9 @@ export const TEXT = {
   },
   "topic": {
    "general": "Allgemein",
-   "injury": "Verletzungen",
-   "transfer": "Transfers"
+   "transfer": "Transfers",
+   "interview": "Interviews",
+   "injury": "Verletzungen"
   },
   "locale": "de-DE"
  },
@@ -91,7 +89,6 @@ export const TEXT = {
   "source": "Source: ",
   "post": "Article",
   "cats": "Categories",
-  "all": "All",
   "path": "Path",
   "updated": "updated",
   "min": "{n} min read",
@@ -100,9 +97,8 @@ export const TEXT = {
   "copied": "Link copied",
   "latest": "Latest",
   "related": "Related",
-  "more": "More news",
-  "older": "See older",
-  "newer": "Newer",
+  "older": "Next page",
+  "newer": "Previous page",
   "pages": "List pages",
   "none": "Nothing here yet.",
   "missing": "This article doesn’t exist",
@@ -111,7 +107,7 @@ export const TEXT = {
   "downText": "Try again in a few minutes.",
   "back": "All news",
   "desc": "{n}: the latest news, line-ups and changes that matter before the match. Owltips.",
-  "descAll": "The latest sports news: injuries, transfers and changes that matter before the match.",
+  "descAll": "The latest sports news: transfers, interviews, injuries and changes that matter before the match.",
   "cat": {
    "tennis": "Tennis",
    "football": "Football",
@@ -121,8 +117,9 @@ export const TEXT = {
   },
   "topic": {
    "general": "General",
-   "injury": "Injuries",
-   "transfer": "Transfers"
+   "transfer": "Transfers",
+   "interview": "Interviews",
+   "injury": "Injuries"
   },
   "locale": "en-GB"
  },
@@ -133,7 +130,6 @@ export const TEXT = {
   "source": "Fuente: ",
   "post": "Artículo",
   "cats": "Categorías",
-  "all": "Todas",
   "path": "Ruta",
   "updated": "actualizado",
   "min": "{n} min de lectura",
@@ -142,9 +138,8 @@ export const TEXT = {
   "copied": "Enlace copiado",
   "latest": "Lo último",
   "related": "Ver también",
-  "more": "Más noticias",
-  "older": "Ver anteriores",
-  "newer": "Más recientes",
+  "older": "Página siguiente",
+  "newer": "Página anterior",
   "pages": "Páginas de la lista",
   "none": "Todavía no hay nada aquí.",
   "missing": "Esta noticia no existe",
@@ -153,7 +148,7 @@ export const TEXT = {
   "downText": "Inténtalo de nuevo en unos minutos.",
   "back": "Todas las noticias",
   "desc": "{n}: últimas noticias, alineaciones y cambios importantes antes del partido. Owltips.",
-  "descAll": "Últimas noticias deportivas: lesiones, fichajes y cambios importantes antes del partido.",
+  "descAll": "Últimas noticias deportivas: fichajes, entrevistas, lesiones y cambios importantes antes del partido.",
   "cat": {
    "tennis": "Tenis",
    "football": "Fútbol",
@@ -163,8 +158,9 @@ export const TEXT = {
   },
   "topic": {
    "general": "General",
-   "injury": "Lesiones",
-   "transfer": "Fichajes"
+   "transfer": "Fichajes",
+   "interview": "Entrevistas",
+   "injury": "Lesiones"
   },
   "locale": "es-ES"
  },
@@ -175,7 +171,6 @@ export const TEXT = {
   "source": "Fonte: ",
   "post": "Articolo",
   "cats": "Categorie",
-  "all": "Tutte",
   "path": "Percorso",
   "updated": "aggiornato",
   "min": "{n} min di lettura",
@@ -184,9 +179,8 @@ export const TEXT = {
   "copied": "Link copiato",
   "latest": "Ultime",
   "related": "Leggi anche",
-  "more": "Altre notizie",
-  "older": "Mostra precedenti",
-  "newer": "Più recenti",
+  "older": "Pagina successiva",
+  "newer": "Pagina precedente",
   "pages": "Pagine dell’elenco",
   "none": "Qui non c’è ancora nulla.",
   "missing": "Questa notizia non esiste",
@@ -195,7 +189,7 @@ export const TEXT = {
   "downText": "Riprova tra qualche minuto.",
   "back": "Tutte le notizie",
   "desc": "{n}: ultime notizie, formazioni e cambiamenti importanti prima della partita. Owltips.",
-  "descAll": "Ultime notizie sportive: infortuni, trasferimenti e cambiamenti importanti prima della partita.",
+  "descAll": "Ultime notizie sportive: trasferimenti, interviste, infortuni e cambiamenti importanti prima della partita.",
   "cat": {
    "tennis": "Tennis",
    "football": "Calcio",
@@ -205,8 +199,9 @@ export const TEXT = {
   },
   "topic": {
    "general": "Generali",
-   "injury": "Infortuni",
-   "transfer": "Trasferimenti"
+   "transfer": "Trasferimenti",
+   "interview": "Interviste",
+   "injury": "Infortuni"
   },
   "locale": "it-IT"
  },
@@ -217,7 +212,6 @@ export const TEXT = {
   "source": "Fonte: ",
   "post": "Artigo",
   "cats": "Categorias",
-  "all": "Todas",
   "path": "Caminho",
   "updated": "atualizado",
   "min": "{n} min de leitura",
@@ -226,9 +220,8 @@ export const TEXT = {
   "copied": "Link copiado",
   "latest": "Mais recentes",
   "related": "Ver também",
-  "more": "Mais notícias",
-  "older": "Ver mais antigas",
-  "newer": "Mais novas",
+  "older": "Página seguinte",
+  "newer": "Página anterior",
   "pages": "Páginas da lista",
   "none": "Ainda não há nada aqui.",
   "missing": "Esta notícia não existe",
@@ -237,7 +230,7 @@ export const TEXT = {
   "downText": "Tenta novamente dentro de alguns minutos.",
   "back": "Todas as notícias",
   "desc": "{n}: últimas notícias, equipas e mudanças importantes antes do jogo. Owltips.",
-  "descAll": "Últimas notícias desportivas: lesões, transferências e mudanças importantes antes do jogo.",
+  "descAll": "Últimas notícias desportivas: transferências, entrevistas, lesões e mudanças importantes antes do jogo.",
   "cat": {
    "tennis": "Ténis",
    "football": "Futebol",
@@ -247,8 +240,9 @@ export const TEXT = {
   },
   "topic": {
    "general": "Geral",
-   "injury": "Lesões",
-   "transfer": "Transferências"
+   "transfer": "Transferências",
+   "interview": "Entrevistas",
+   "injury": "Lesões"
   },
   "locale": "pt-PT"
  },
@@ -259,7 +253,6 @@ export const TEXT = {
   "source": "Джерело: ",
   "post": "Допис",
   "cats": "Категорії",
-  "all": "Усі",
   "path": "Шлях",
   "updated": "оновлено",
   "min": "{n} хв читання",
@@ -268,9 +261,8 @@ export const TEXT = {
   "copied": "Посилання скопійовано",
   "latest": "Найновіші",
   "related": "Дивіться також",
-  "more": "Більше новин",
-  "older": "Показати старіші",
-  "newer": "Новіші",
+  "older": "Наступна сторінка",
+  "newer": "Попередня сторінка",
   "pages": "Сторінки списку",
   "none": "Тут поки нічого немає.",
   "missing": "Такої новини немає",
@@ -279,7 +271,7 @@ export const TEXT = {
   "downText": "Спробуйте ще раз за кілька хвилин.",
   "back": "Усі новини",
   "desc": "{n}: останні новини, склади та важливі зміни перед матчем. Owltips.",
-  "descAll": "Останні спортивні новини: травми, трансфери та важливі зміни перед матчем.",
+  "descAll": "Останні спортивні новини: трансфери, інтерв'ю, травми та важливі зміни перед матчем.",
   "cat": {
    "tennis": "Теніс",
    "football": "Футбол",
@@ -289,8 +281,9 @@ export const TEXT = {
   },
   "topic": {
    "general": "Загальні",
-   "injury": "Травми",
-   "transfer": "Трансфери"
+   "transfer": "Трансфери",
+   "interview": "Інтерв'ю",
+   "injury": "Травми"
   },
   "locale": "uk-UA"
  }

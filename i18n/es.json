@@ -242,7 +242,6 @@
   "source": "Fuente: ",
   "post": "Artículo",
   "cats": "Categorías",
-  "all": "Todas",
   "path": "Ruta",
   "updated": "actualizado",
   "min": "{n} min de lectura",
@@ -251,9 +250,8 @@
   "copied": "Enlace copiado",
   "latest": "Lo último",
   "related": "Ver también",
-  "more": "Más noticias",
-  "older": "Ver anteriores",
-  "newer": "Más recientes",
+  "older": "Página siguiente",
+  "newer": "Página anterior",
   "pages": "Páginas de la lista",
   "none": "Todavía no hay nada aquí.",
   "missing": "Esta noticia no existe",
@@ -262,7 +260,7 @@
   "downText": "Inténtalo de nuevo en unos minutos.",
   "back": "Todas las noticias",
   "desc": "{n}: últimas noticias, alineaciones y cambios importantes antes del partido. Owltips.",
-  "descAll": "Últimas noticias deportivas: lesiones, fichajes y cambios importantes antes del partido.",
+  "descAll": "Últimas noticias deportivas: fichajes, entrevistas, lesiones y cambios importantes antes del partido.",
   "cat": {
    "tennis": "Tenis",
    "football": "Fútbol",
@@ -272,8 +270,9 @@
   },
   "topic": {
    "general": "General",
-   "injury": "Lesiones",
-   "transfer": "Fichajes"
+   "transfer": "Fichajes",
+   "interview": "Entrevistas",
+   "injury": "Lesiones"
   }
  },
  "text": {
@@ -338,10 +337,6 @@
   "Zwroty: {a}, wycofane: {b}": "Devueltos: {a}, retirados: {b}",
   "do {n}": "hasta {n}",
   "od {n}": "desde {n}",
-  "Zobacz starsze": "Ver anteriores",
-  "Trending": "Trending",
-  "Więcej newsów": "Más noticias",
-  "Nie udało się. Spróbuj ponownie": "No ha funcionado. Inténtalo de nuevo",
   "Nie udało się pobrać newsów. Spróbuj za chwilę.": "No se han podido cargar las noticias. Inténtalo en un momento.",
   "Wyczyść": "Borrar",
   "Powiadomienia o typach i spadkach kursów są w planie Premium.": "Las notificaciones sobre pronósticos y bajadas de cuotas forman parte del plan Premium.",
@@ -1254,12 +1249,13 @@
   "Kontuzje": "Lesiones",
   "Transfery": "Fichajes",
   "Kategorie": "Categorías",
-  "Na razie nic tu nie ma.": "Todavía no hay nada aquí.",
-  "E-sport": "Esports",
   "Nasz typ": "Nuestro pronóstico",
   "Nasze typy": "Nuestros pronósticos",
   "Owltips na Facebooku": "Owltips en Facebook",
   "Owltips na YouTube": "Owltips en YouTube",
-  "Owltips na TikToku": "Owltips en TikTok"
+  "Owltips na TikToku": "Owltips en TikTok",
+  "Wywiady": "Entrevistas",
+  "Następna strona": "Página siguiente",
+  "Strony listy": "Páginas de la lista"
  }
 }

@@ -3,6 +3,8 @@
 // Szkic zapisuje się sam na serwerze, a zmiany w newsie zaplanowanym lub widocznym na stronie tylko w tej przeglądarce, do kliknięcia przycisku. AI tylko proponuje.
 (() => {
   const { API, call, esc, $, when, day, say, plain, CATEGORY, SPORT_CATEGORY, error, loading } = window.OwlAdmin;
+  // Kategorie widoczne na stronie (właściciel, 26.12.2026, 22:14). Dyscyplina zostaje w edytorze, bo dopasowuje typ do newsa.
+  const TOPIC = { general: "Ogólne", transfer: "Transfery", interview: "Wywiady", injury: "Kontuzje" };
   const PL = { ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" };
   const slugify = (s) => String(s || "").toLowerCase().replace(/[ąćęłńóśźż]/g, (c) => PL[c]).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
   const live = (p) => p?.status === "published" || (p?.status === "scheduled" && Date.parse(p.publish_at) <= Date.now());
@@ -17,7 +19,7 @@
     try {
       const [queue, posts] = await Promise.all([call("/admin/news?status=pending&limit=100"), call("/admin/news/posts?status=all")]);
       rows = [...(queue.items || []).map((n) => ({ id: n.id, state: "proposal", title: n.title, category: SPORT_CATEGORY[n.sport] || null, topic: n.topic || "general", source: n.source, url: n.url, at: n.published_at, note: "propozycja z " + when(n.published_at), text: n.description || "" })),
-        ...(posts.posts || []).map((p) => { const st = stateOf(p); return { id: p.id, state: st, title: p.title, category: p.category, source: p.source_items?.[0]?.source || "", at: p.updated_at, pub: p.publish_at || p.published_at, slug: p.slug, text: (p.tags || []).join(" "),
+        ...(posts.posts || []).map((p) => { const st = stateOf(p); return { id: p.id, state: st, title: p.title, category: p.category, topic: p.topic || "general", source: p.source_items?.[0]?.source || "", at: p.updated_at, pub: p.publish_at || p.published_at, slug: p.slug, text: (p.tags || []).join(" "),
           public: st === "live" || (st === "archive" && !!p.published_at), note: st === "live" ? "na stronie od " + day(p.publish_at || p.published_at) : st === "wait" ? "wyjdzie " + day(p.publish_at) : st === "archive" ? (p.published_at ? "adres dalej działa" : "schowany szkic") : "zapisany " + when(p.updated_at) }; })];
       failed = null; for (const id of [...picked]) if (!rows.some((r) => r.id === id)) picked.delete(id);
     } catch (e) { failed = e.message; }
@@ -33,7 +35,7 @@
     const c = $("news-review-count"); if (c && !failed) c.textContent = String(count("proposal"));
     const host = $("nr-list"); if (failed && !rows.length) { host.innerHTML = error(failed, "news"); return; }
     const q = plain($("nr-q").value).split(/\s+/).filter(Boolean), cat = $("nr-cat").value, sort = $("nr-sort").value;
-    const list = rows.filter((r) => (tab === "all" ? r.state !== "archive" : r.state === tab) && (!cat || r.category === cat) && q.every((w) => plain(r.title + " " + r.source + " " + r.text).includes(w)))
+    const list = rows.filter((r) => (tab === "all" ? r.state !== "archive" : r.state === tab) && (!cat || r.topic === cat) && q.every((w) => plain(r.title + " " + r.source + " " + r.text).includes(w)))
       // Newsy widoczne na stronie zawsze pierwsze, od najnowszego (26.12.2026); reszta według wybranego sortowania.
       .sort((a, b) => (b.state === "live") - (a.state === "live") || (a.state === "live" ? Date.parse(b.pub || 0) - Date.parse(a.pub || 0) : 0) || Date.parse((sort === "pub" ? b.pub : b.at) || 0) - Date.parse((sort === "pub" ? a.pub : a.at) || 0));
     const many = picked.size; $("nr-picked").hidden = !many; if (many) $("nr-picked-text").textContent = "Zaznaczone propozycje: " + many + (many > 5 ? ". Naraz można połączyć najwyżej 5." : ""); $("nr-picked-go").disabled = many > 5;
@@ -41,7 +43,7 @@
     const act = (r) => r.state === "proposal" ? iconBtn("add", "Dodaj", "data-write", r) + iconBtn("reject", "Odrzuć", "data-reject", r)
       : (r.state === "archive" ? iconBtn("restore", "Przywróć", "data-restore-post", r) : iconBtn("edit", "Edytuj", "data-edit", r)) + (r.public ? '<a class="ed-ico" href="/pl/news/' + esc(r.slug) + '" target="_blank" rel="noopener" title="Otwórz na stronie" aria-label="Otwórz na stronie: ' + esc(r.title) + '">' + icon("open") + "</a>" : "") + (r.state === "archive" ? "" : iconBtn("archive", "Archiwizuj", "data-archive", r));
     host.innerHTML = '<table class="ed-table"><thead><tr><th scope="col">News</th><th scope="col">Kategoria</th><th scope="col">Źródło</th><th scope="col">Stan</th><th scope="col">Czynności</th></tr></thead><tbody>' + list.map((r) => '<tr><th scope="row"><div class="ed-title">' + (r.state === "proposal" ? '<input type="checkbox" data-pick="' + esc(r.id) + '"' + (picked.has(r.id) ? " checked" : "") + ' aria-label="Zaznacz: ' + esc(r.title) + '">' : "") + "<span>" + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : r.state === "archive" ? "<b>" + esc(r.title) + "</b>" : '<button type="button" class="ed-open" data-edit="' + esc(r.id) + '">' + esc(r.title) + "</button>") + "<small>" + esc(r.note) + "</small></span></div></th>"
-      + '<td data-l="Kategoria">' + esc(CATEGORY[r.category] || "—") + '</td><td data-l="Źródło">' + esc(r.source || "—") + '</td><td><span class="ed-state" data-state="' + r.state + '">' + STATE[r.state] + '</span></td><td class="ed-acts"><div>' + act(r) + "</div></td></tr>").join("") + "</tbody></table>";
+      + '<td data-l="Kategoria">' + esc(TOPIC[r.topic] || "—") + '</td><td data-l="Źródło">' + esc(r.source || "—") + '</td><td><span class="ed-state" data-state="' + r.state + '">' + STATE[r.state] + '</span></td><td class="ed-acts"><div>' + act(r) + "</div></td></tr>").join("") + "</tbody></table>";
   }
   async function usage() {
     try { const u = (await call("/admin/ai/settings")).usage || {}, p = u.cap ? Math.min(100, Math.round(u.today / u.cap * 100)) : null; document.querySelectorAll(".ed-ai-use").forEach((x) => { x.textContent = p === null ? "" : "AI: zużyte " + p + "% dziennego limitu"; }); } catch { /* licznik jest dodatkiem */ }
@@ -230,7 +232,7 @@
   }
   function drawIdeas(w) {
     const row = (k, label, v) => (v ? '<div class="ed-idea"><span>' + label + "</span><p>" + esc(v) + '</p><button class="button secondary" type="button" data-idea="' + k + '">Wstaw</button></div>' : "");
-    $("post-ideas").hidden = false; $("post-ideas").innerHTML = '<div class="ed-row"><h3>Propozycje AI</h3><button class="ed-link" type="button" data-idea="close">Zamknij</button></div>' + ideas.titles.map((t, i) => row("title:" + i, i ? "" : "Tytuł", t)).join("") + row("lead", "Wstęp", ideas.lead) + row("seo_title", "Tytuł w Google", ideas.seo_title) + row("meta_description", "Opis w Google", ideas.meta_description) + row("category", "Kategoria", CATEGORY[ideas.category]) + row("tags", "Tagi", ideas.tags.join(", ")) + '<p class="ed-note" data-error="' + !!w?.length + '">' + esc(warn(w)) + "</p>";
+    $("post-ideas").hidden = false; $("post-ideas").innerHTML = '<div class="ed-row"><h3>Propozycje AI</h3><button class="ed-link" type="button" data-idea="close">Zamknij</button></div>' + ideas.titles.map((t, i) => row("title:" + i, i ? "" : "Tytuł", t)).join("") + row("lead", "Wstęp", ideas.lead) + row("seo_title", "Tytuł w Google", ideas.seo_title) + row("meta_description", "Opis w Google", ideas.meta_description) + row("category", "Dyscyplina", CATEGORY[ideas.category]) + row("tags", "Tagi", ideas.tags.join(", ")) + '<p class="ed-note" data-error="' + !!w?.length + '">' + esc(warn(w)) + "</p>";
   }
   function useIdea(k, b) {
     if (k === "close") { $("post-ideas").hidden = true; return; } const [f, i] = k.split(":");
