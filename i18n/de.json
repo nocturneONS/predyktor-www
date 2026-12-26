@@ -375,8 +375,6 @@
   "Szczegółowe statystyki": "Detaillierte Statistiken",
   "TikTok: wkrótce": "TikTok: demnächst",
   "Owltips, strona główna": "Owltips, Startseite",
-  "YouTube: wkrótce": "YouTube: demnächst",
-  "Facebook: wkrótce": "Facebook: demnächst",
   "Przejdź do treści": "Zum Inhalt springen",
   "Otwórz menu": "Menü öffnen",
   "Menu": "Menü",
@@ -1262,6 +1260,8 @@
   "Na razie nic tu nie ma.": "Hier gibt es noch nichts.",
   "E-sport": "E-Sport",
   "Nasz typ": "Unser Tipp",
-  "Nasze typy": "Unsere Tipps"
+  "Nasze typy": "Unsere Tipps",
+  "Owltips na Facebooku": "Owltips auf Facebook",
+  "Owltips na YouTube": "Owltips auf YouTube"
  }
 }
