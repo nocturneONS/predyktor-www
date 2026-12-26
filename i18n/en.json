@@ -383,8 +383,6 @@
   "Szczegółowe statystyki": "Detailed statistics",
   "TikTok: wkrótce": "TikTok: coming soon",
   "Owltips, strona główna": "Owltips, home page",
-  "YouTube: wkrótce": "YouTube: coming soon",
-  "Facebook: wkrótce": "Facebook: coming soon",
   "Przejdź do treści": "Skip to content",
   "Otwórz menu": "Open menu",
   "Typy": "Tips",
@@ -1266,6 +1264,8 @@
   "Na razie nic tu nie ma.": "Nothing here yet.",
   "E-sport": "Esports",
   "Nasz typ": "Our tip",
-  "Nasze typy": "Our tips"
+  "Nasze typy": "Our tips",
+  "Owltips na Facebooku": "Owltips on Facebook",
+  "Owltips na YouTube": "Owltips on YouTube"
  }
 }
