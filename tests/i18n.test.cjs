@@ -23,11 +23,13 @@ test("języki: nazwy typów i rynków z serwera",()=>{
  assert.deepEqual(all.slice(0,6).map(t("de")),["Arsenal gewinnt","Über 2,5 Tore","Boston Celtics -4,5","Utah Jazz −4,5 im 1. Viertel","Denver Nuggets gewinnt und unter 236,5 Punkte","Unter 5,5 Tore in 60 Minuten"]);
  for(const l of LANGS) for(const s of all.slice(0,-1)) assert.doesNotMatch(t(l)(s),/wygra|owyżej|oniżej|kwar|minutach|gola|punktu|Dokładny|: bez |undefined|\{/,l+": "+s);
 });
-test("wybór języka: ciasteczko, potem przeglądarka, inny język = angielski",async()=>{
+test("wybór języka: ciasteczko, potem kraj, potem przeglądarka, inny = angielski",async()=>{
  const src=read("functions/_lang.js"),{pickLang,pagePath}=await import("data:text/javascript,"+encodeURIComponent(src));
  const p=(cookie,al)=>pickLang(new Request("https://owltips.app/",{headers:{...(cookie&&{cookie}),...(al&&{"accept-language":al})}}));
  assert.equal(p("","pl-PL,pl;q=0.9,en;q=0.8"),"pl");assert.equal(p("","en-US,en;q=0.9"),"en");assert.equal(p("","de-DE,de;q=0.9"),"de");assert.equal(p("","pt-BR,pt;q=0.9,en;q=0.8"),"pt");assert.equal(p("","uk-UA,uk;q=0.9,en;q=0.8"),"uk");assert.equal(p("","sv,pl;q=0.5,en;q=0.3"),"pl");assert.equal(p("","sv-SE"),"en");
- assert.equal(p("a=1; owltips-lang=en","pl"),"en");assert.equal(p("owltips-lang=pl","en"),"pl");assert.equal(p("owltips-lang=xx","pl"),"pl");assert.equal(p("",""),"pl");
+ assert.equal(p("a=1; owltips-lang=en","pl"),"en");assert.equal(p("owltips-lang=pl","en"),"pl");assert.equal(p("owltips-lang=xx","pl"),"pl");assert.equal(p("",""),"en");
+ const c=(country,cookie="",al="pl")=>pickLang({headers:new Headers({cookie,"accept-language":al}),cf:{country}}); // kraj ma pierwszeństwo przed przeglądarką, wybór użytkownika przed krajem
+ for(const [k,l] of Object.entries({PL:"pl",DE:"de",AT:"de",ES:"es",MX:"es",IT:"it",PT:"pt",BR:"pt",UA:"uk",GB:"en",US:"en",FR:"en",CZ:"en"})) assert.equal(c(k),l,k); assert.equal(c("DE","owltips-lang=pl"),"pl"); assert.equal(c("XX"),"pl"); assert.equal(c("T1","","sv"),"en");
  assert.equal(pagePath("en","/login/"),"/en/login/");assert.equal(pagePath("pl","/"),"/");
  const listed=[...read("src/platform-v3.js").matchAll(/\["([a-z]{2})", "[A-Z]{2}", "[a-z]{2}", "[^"]+", true\]/g)].map((m)=>m[1]);assert.deepEqual(listed,["de","en","es","it","pl","pt","uk"],"menu języków = języki serwera");
 });

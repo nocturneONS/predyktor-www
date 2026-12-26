@@ -36,7 +36,7 @@ test("strona z licznikiem: zapis na listę, cztery ikony social i nic więcej",(
  assert.match(h,/href="\/privacy\/"/);
 });
 test("link do zmiany hasła prowadzi na stronę logowania przed otwarciem i po nim (etap 2)",async()=>{
- const {onRequest}=await mod("functions/_middleware.js"),go=async(u,env={})=>{const r=await onRequest({request:new Request("https://owltips.app"+u),env,next:async()=>new Response("ok")});return r.headers.get("location")},open={SITE_OPEN_AT:"2026-01-01T00:00:00Z"};
+ const {onRequest}=await mod("functions/_middleware.js"),go=async(u,env={})=>{const r=await onRequest({request:new Request("https://owltips.app"+u),env,next:async()=>new Response("ok")});return r.headers.get("location")},open={SITE_OPEN_AT:"2026-01-01T00:00:00Z",ASSETS:{fetch:async()=>new Response("ok")}};
  for(const env of [{},open]){ assert.equal(await go("/?auth=reset-password&code=abc",env),"/login/?auth=reset-password&code=abc"); assert.equal(await go("/home/?token_hash=x&type=recovery",env),"/login/?token_hash=x&type=recovery"); }
  assert.equal(await go("/?code=abc",open),null);
 });

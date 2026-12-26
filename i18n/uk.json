@@ -510,7 +510,6 @@
   "Nie pamiętasz hasła?": "Забули пароль?",
   "Wróć do logowania": "Повернутися до входу",
   "Wróć na stronę bez logowania": "Повернутися на сайт без входу",
-  "Graj odpowiedzialnie, 18+. Typy to analizy, a nie gwarancja wygranej.": "Грайте відповідально, 18+. Прогнози — це аналіз, а не гарантія виграшу.",
   "Źródła danych": "Джерела даних",
   "Koszykówka": "Баскетбол",
   "Hokej": "Хокей",
@@ -1246,6 +1245,9 @@
   "Ten link wygasł albo został już użyty. Zaloguj się, a jeśli trzeba, wyślemy nowy.": "Це посилання застаріло або вже використане. Увійдіть, і за потреби ми надішлемо нове.",
   "Nie udało się wysłać linku. Spróbuj ponownie za kilka minut.": "Не вдалося надіслати посилання. Спробуйте ще раз за кілька хвилин.",
   "Typy, kursy i analizy w jednym miejscu": "Прогнози, коефіцієнти й аналітика в одному місці",
-  "Tenis, piłka nożna, koszykówka, hokej i e-sport.": "Теніс, футбол, баскетбол, хокей і кіберспорт."
+  "Tenis, piłka nożna, koszykówka, hokej i e-sport.": "Теніс, футбол, баскетбол, хокей і кіберспорт.",
+  "Typy to analizy, a nie gwarancja wygranej.": "Прогнози — це аналітика, а не гарантія виграшу.",
+  "Graj odpowiedzialnie, 18+.": "Грайте відповідально, 18+.",
+  "Discord: wkrótce": "Discord: незабаром"
  }
 }

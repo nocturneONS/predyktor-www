@@ -43,6 +43,8 @@
     reset: { title: "Passwort vergessen?", sub: "Wir senden dir einen Link zum Festlegen eines neuen Passworts", submit: "Link senden", busy: "Wird gesendet…" },
     update: { title: "Neues Passwort festlegen", sub: "Danach melden wir dich direkt an", submit: "Neues Passwort speichern", busy: "Wird gespeichert…" },
   };
+  // „tips” w nazwie Owltips w kolorze marki.
+  function drawTitle(text) { const [before, ...rest] = text.split("Owltips"), h = $("lg-title"); if (!rest.length) { h.textContent = text; return; } const s = document.createElement("span"); s.textContent = "tips"; h.replaceChildren(before + "Owl", s, rest.join("Owltips")); }
   function setMode(m) {
     if (closed && m === "signup") m = "login"; mode = m;
     const signup = m === "signup", reset = m === "reset", update = m === "update";
@@ -50,11 +52,13 @@
     document.querySelector(".lg-tabs").hidden = reset || update;
     $("f-nick").hidden = $("f-ref").hidden = $("f-terms").hidden = !signup; $("f-pass").hidden = reset; $("f-email").hidden = update; $("f-again").hidden = !update;
     $("lg-pass").autocomplete = signup || update ? "new-password" : "current-password"; $("lg-pass").placeholder = signup || update ? "Mindestens 10 Zeichen…" : "";
-    $("lg-title").textContent = TEXT[m].title; $("lg-sub").textContent = TEXT[m].sub; if (!busy) $("lg-submit").textContent = TEXT[m].submit;
+    drawTitle(TEXT[m].title); $("lg-sub").textContent = TEXT[m].sub; if (!busy) $("lg-submit").textContent = TEXT[m].submit;
     $("lg-forgot").hidden = m !== "login"; $("lg-back").hidden = !reset && !update; $("lg-social").hidden = reset || update || !socialOn;
     if (signup && !$("lg-ref").value) $("lg-ref").value = savedRef();
     resendFor(""); fieldErr(null); msg("");
   }
+  // Flagi: wybrany język zapisuje serwer w ciasteczku; rejestracja i reset zostają otwarte po zmianie języka.
+  document.querySelectorAll("#lg-langs a").forEach((a) => { if (a.lang === (document.documentElement.lang || "pl")) a.setAttribute("aria-current", "true"); a.addEventListener("click", () => { a.search = mode === "signup" || mode === "reset" ? "?mode=" + mode : ""; }); });
   document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
   $("lg-forgot").addEventListener("click", () => { setMode("reset"); $("lg-email").focus(); });
   $("lg-back").addEventListener("click", () => { setMode("login"); $("lg-email").focus(); });
