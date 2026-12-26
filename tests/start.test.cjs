@@ -29,11 +29,12 @@ test("mapa strony przed otwarciem ma tylko stronę główną",async()=>{
  const {onRequestGet}=await mod("functions/sitemap.xml.js"); assert.deepEqual([...(await (await onRequestGet({env:{SITE_OPEN_AT:"2099-01-01T00:00:00Z"}})).text()).matchAll(/<loc>([^<]+)/g)].map(m=>m[1]),["https://owltips.app/"]);
 });
 test("strona z licznikiem: zapis na listę, cztery ikony social i nic więcej",()=>{
- const h=read("start/index.html"),main=h.slice(h.indexOf("<main>"),h.indexOf("<dialog"));
+ const h=read("start/index.html"),main=h.slice(h.indexOf("<main>"),h.indexOf("</main>"));
  for(const gone of ["Graj odpowiedzialnie","/terms/","o północy","Obserwuj nas","w jednym miejscu"]) assert.ok(!main.includes(gone),gone);
  const at=["Owltips na X","Facebook: wkrótce","TikTok: wkrótce","YouTube: wkrótce"].map(x=>main.indexOf(x)); assert.ok(at.every((v,i)=>v>0&&(!i||v>at[i-1]))); assert.ok(main.includes('id="wl-open"'));
  for(const id of new Set([...(read("src/waitlist.js")+read("src/countdown.js")).matchAll(/\$\("([\w-]+)"\)/g)].map(m=>m[1]))) assert.ok(h.includes('id="'+id+'"'),id);
- assert.match(h,/href="\/privacy\/"/);
+ // 26.12.2026, 18:52: bez okienka i bez zgód; przycisk zamienia się w pole e-mail, języki to flagi.
+ assert.ok(!h.includes("<dialog")&&!h.includes("wl-adult")&&!/18 lat/.test(h)); assert.ok(main.indexOf('id="wl-email"')<main.indexOf('id="wl-send"')&&main.indexOf('id="wl-send"')<main.indexOf('class="socials"')&&main.indexOf('class="socials"')<main.indexOf('class="langs"')); assert.equal((h.match(/class="flag f-/g)||[]).length,7);
 });
 test("link do zmiany hasła prowadzi na stronę logowania przed otwarciem i po nim (etap 2)",async()=>{
  const {onRequest}=await mod("functions/_middleware.js"),go=async(u,env={})=>{const r=await onRequest({request:new Request("https://owltips.app"+u),env,next:async()=>new Response("ok")});return r.headers.get("location")},open={SITE_OPEN_AT:"2026-01-01T00:00:00Z",ASSETS:{fetch:async()=>new Response("ok")}};

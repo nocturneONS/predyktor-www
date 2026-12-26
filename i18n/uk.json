@@ -235,13 +235,9 @@
  },
  "text": {
   "Dołącz do listy oczekujących": "До списку очікування",
-  "Damy Ci znać, gdy otworzymy Owltips. Na start dostaniesz Premium za darmo, od 14 do 20 stycznia 2027.": "Ми повідомимо, коли Owltips відкриється. На старті ви отримаєте Premium безкоштовно, з 14 до 20 січня 2027.",
-  "Na koncie z tym adresem włączymy Premium.": "Ми ввімкнемо Premium в обліковому записі з цією адресою.",
-  "Mam co najmniej 18 lat i zgadzam się na wiadomości o otwarciu Owltips. Mogę się wypisać w każdej chwili.": "Мені щонайменше 18 років, і я погоджуюся отримувати повідомлення про відкриття Owltips. Я можу вийти зі списку будь-коли.",
   "Zapisz mnie": "Записати мене",
   "Wypisz mnie z listy": "Видалити мене зі списку",
   "Nie udało się połączyć. Spróbuj ponownie za chwilę.": "Не вдалося з'єднатися. Спробуйте ще раз за мить.",
-  "Zaznacz zgodę, żeby dołączyć do listy.": "Поставте позначку, щоб приєднатися до списку.",
   "Sprawdź skrzynkę": "Перевірте пошту",
   "Kliknij link w wiadomości, żeby potwierdzić zapis. Jeśli jej nie widzisz, zajrzyj do spamu. Czasem dochodzi z opóźnieniem.": "Натисніть посилання в листі, щоб підтвердити запис. Якщо листа немає, перевірте спам. Іноді він надходить із затримкою.",
   "Za dużo prób z tego połączenia. Spróbuj ponownie jutro.": "Забагато спроб із цього з'єднання. Спробуйте завтра.",
@@ -470,7 +466,6 @@
   "Pseudonim": "Псевдонім",
   "3–24 znaki: tylko litery A–Z i cyfry — bez polskich znaków, spacji, kropek, przecinków, - i _.": "3–24 символи: лише латинські літери A–Z і цифри — без кирилиці, пробілів, крапок, ком, - та _.",
   "Zapisz": "Зберегти",
-  "Zamknij": "Закрити",
   "Zaloguj się": "Увійти",
   "Powtórz hasło": "Повторіть пароль",
   "Twoje konto": "Ваш обліковий запис",
@@ -794,7 +789,6 @@
   "Konto z tym adresem już istnieje. Zaloguj się.": "Обліковий запис із цією адресою вже існує. Увійдіть.",
   "Wysłaliśmy już kilka wiadomości. Spróbuj ponownie za kilka minut.": "Ми вже надіслали кілька листів. Спробуйте ще раз за кілька хвилин.",
   "Hasło musi mieć co najmniej 10 znaków.": "Пароль має містити щонайменше 10 символів.",
-  "Podaj prawidłowy adres e-mail, np. jan@poczta.pl.": "Укажіть правильну адресу електронної пошти, напр. ivan@poshta.ua.",
   "Wysyłanie…": "Надсилання…",
   "Zakładanie konta…": "Створення облікового запису…",
   "Logowanie jest chwilowo niedostępne. Odśwież stronę.": "Вхід тимчасово недоступний. Оновіть сторінку.",
@@ -1220,6 +1214,8 @@
   "Kurs, który obserwujesz, zmienił się o co najmniej 5%": "Коефіцієнт, за яким ви стежите, змінився щонайменше на 5%",
   "Pokazuj innym, gdy obserwuję typ": "Показувати іншим, коли я стежу за прогнозом",
   "Nowy valuebet": "Новий value bet",
-  "Kurs spada": "Коефіцієнт падає"
+  "Kurs spada": "Коефіцієнт падає",
+  "Na start dostaniesz Premium za darmo na 7 dni, od 14 do 20 stycznia 2027.": "На старті ви отримаєте Premium безкоштовно на 7 днів, з 14 до 20 січня 2027.",
+  "Podaj prawidłowy adres e-mail.": "Укажіть правильну адресу електронної пошти."
  }
 }

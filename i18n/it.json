@@ -241,13 +241,9 @@
  },
  "text": {
   "Dołącz do listy oczekujących": "Entra nella lista d'attesa",
-  "Damy Ci znać, gdy otworzymy Owltips. Na start dostaniesz Premium za darmo, od 14 do 20 stycznia 2027.": "Ti avviseremo quando apre Owltips. Al lancio avrai Premium gratis, dal 14 al 20 gennaio 2027.",
-  "Na koncie z tym adresem włączymy Premium.": "Attiveremo Premium sull'account con questo indirizzo.",
-  "Mam co najmniej 18 lat i zgadzam się na wiadomości o otwarciu Owltips. Mogę się wypisać w każdej chwili.": "Ho almeno 18 anni e accetto di ricevere messaggi sull'apertura di Owltips. Posso cancellarmi in qualsiasi momento.",
   "Zapisz mnie": "Iscrivimi",
   "Wypisz mnie z listy": "Toglimi dalla lista",
   "Nie udało się połączyć. Spróbuj ponownie za chwilę.": "Connessione non riuscita. Riprova tra poco.",
-  "Zaznacz zgodę, żeby dołączyć do listy.": "Spunta la casella per entrare nella lista.",
   "Sprawdź skrzynkę": "Controlla la posta",
   "Kliknij link w wiadomości, żeby potwierdzić zapis. Jeśli jej nie widzisz, zajrzyj do spamu. Czasem dochodzi z opóźnieniem.": "Clicca sul link nel messaggio per confermare. Se non lo vedi, controlla lo spam. A volte arriva in ritardo.",
   "Za dużo prób z tego połączenia. Spróbuj ponownie jutro.": "Troppi tentativi da questa connessione. Riprova domani.",
@@ -478,7 +474,6 @@
   "Pseudonim": "Nickname",
   "3–24 znaki: tylko litery A–Z i cyfry — bez polskich znaków, spacji, kropek, przecinków, - i _.": "3–24 caratteri: solo lettere A–Z e cifre, senza accenti, spazi, punti, virgole, - e _.",
   "Zapisz": "Salva",
-  "Zamknij": "Chiudi",
   "Zaloguj się": "Accedi",
   "Powtórz hasło": "Ripeti la password",
   "Twoje konto": "Il tuo account",
@@ -805,7 +800,6 @@
   "Konto z tym adresem już istnieje. Zaloguj się.": "Esiste già un account con questo indirizzo. Accedi.",
   "Wysłaliśmy już kilka wiadomości. Spróbuj ponownie za kilka minut.": "Abbiamo già inviato diversi messaggi. Riprova tra qualche minuto.",
   "Hasło musi mieć co najmniej 10 znaków.": "La password deve avere almeno 10 caratteri.",
-  "Podaj prawidłowy adres e-mail, np. jan@poczta.pl.": "Inserisci un indirizzo e-mail valido, ad esempio mario@mail.it.",
   "Wysyłanie…": "Invio…",
   "Zakładanie konta…": "Creazione account…",
   "Logowanie jest chwilowo niedostępne. Odśwież stronę.": "L'accesso non è al momento disponibile. Ricarica la pagina.",
@@ -1215,6 +1209,8 @@
   "Kurs, który obserwujesz, zmienił się o co najmniej 5%": "Una quota che segui è cambiata di almeno il 5%",
   "Pokazuj innym, gdy obserwuję typ": "Mostra agli altri quando seguo un pronostico",
   "Nowy valuebet": "Nuova value bet",
-  "Kurs spada": "La quota scende"
+  "Kurs spada": "La quota scende",
+  "Na start dostaniesz Premium za darmo na 7 dni, od 14 do 20 stycznia 2027.": "Al lancio avrai Premium gratis per 7 giorni, dal 14 al 20 gennaio 2027.",
+  "Podaj prawidłowy adres e-mail.": "Inserisci un indirizzo e-mail valido."
  }
 }

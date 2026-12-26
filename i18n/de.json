@@ -246,13 +246,9 @@
  },
  "text": {
   "Dołącz do listy oczekujących": "Auf die Warteliste",
-  "Damy Ci znać, gdy otworzymy Owltips. Na start dostaniesz Premium za darmo, od 14 do 20 stycznia 2027.": "Wir sagen dir Bescheid, wenn Owltips öffnet. Zum Start bekommst du Premium kostenlos, vom 14. bis 20. Januar 2027.",
-  "Na koncie z tym adresem włączymy Premium.": "Premium schalten wir auf dem Konto mit dieser Adresse frei.",
-  "Mam co najmniej 18 lat i zgadzam się na wiadomości o otwarciu Owltips. Mogę się wypisać w każdej chwili.": "Ich bin mindestens 18 Jahre alt und möchte Nachrichten zur Eröffnung von Owltips erhalten. Ich kann mich jederzeit austragen.",
   "Zapisz mnie": "Eintragen",
   "Wypisz mnie z listy": "Von der Liste streichen",
   "Nie udało się połączyć. Spróbuj ponownie za chwilę.": "Keine Verbindung. Versuche es gleich noch einmal.",
-  "Zaznacz zgodę, żeby dołączyć do listy.": "Setze das Häkchen, um dich einzutragen.",
   "Sprawdź skrzynkę": "Schau in dein Postfach",
   "Kliknij link w wiadomości, żeby potwierdzić zapis. Jeśli jej nie widzisz, zajrzyj do spamu. Czasem dochodzi z opóźnieniem.": "Klicke auf den Link in der Nachricht, um deinen Eintrag zu bestätigen. Wenn du sie nicht siehst, schau im Spam nach. Manchmal kommt sie verspätet an.",
   "Za dużo prób z tego połączenia. Spróbuj ponownie jutro.": "Zu viele Versuche über diese Verbindung. Versuche es morgen noch einmal.",
@@ -484,7 +480,6 @@
   "Pseudonim": "Nickname",
   "3–24 znaki: tylko litery A–Z i cyfry — bez polskich znaków, spacji, kropek, przecinków, - i _.": "3–24 Zeichen: nur Buchstaben A–Z und Ziffern, ohne Umlaute, Leerzeichen, Punkte, Kommas, - und _.",
   "Zapisz": "Speichern",
-  "Zamknij": "Schließen",
   "Zaloguj się": "Anmelden",
   "Powtórz hasło": "Passwort wiederholen",
   "Twoje konto": "Dein Konto",
@@ -809,7 +804,6 @@
   "Konto z tym adresem już istnieje. Zaloguj się.": "Ein Konto mit dieser Adresse existiert bereits. Melde dich an.",
   "Wysłaliśmy już kilka wiadomości. Spróbuj ponownie za kilka minut.": "Wir haben bereits mehrere Nachrichten gesendet. Versuche es in ein paar Minuten erneut.",
   "Hasło musi mieć co najmniej 10 znaków.": "Das Passwort muss mindestens 10 Zeichen haben.",
-  "Podaj prawidłowy adres e-mail, np. jan@poczta.pl.": "Gib eine gültige E-Mail-Adresse ein, z. B. max@mail.de.",
   "Wysyłanie…": "Wird gesendet…",
   "Zakładanie konta…": "Konto wird erstellt…",
   "Logowanie jest chwilowo niedostępne. Odśwież stronę.": "Die Anmeldung ist vorübergehend nicht verfügbar. Lade die Seite neu.",
@@ -1217,6 +1211,8 @@
   "Kurs, który obserwujesz, zmienił się o co najmniej 5%": "Eine Quote, die du beobachtest, hat sich um mindestens 5% geändert",
   "Pokazuj innym, gdy obserwuję typ": "Anderen zeigen, wenn ich einen Tipp beobachte",
   "Nowy valuebet": "Neue Value Bet",
-  "Kurs spada": "Quote fällt"
+  "Kurs spada": "Quote fällt",
+  "Na start dostaniesz Premium za darmo na 7 dni, od 14 do 20 stycznia 2027.": "Zum Start bekommst du Premium 7 Tage kostenlos, vom 14. bis 20. Januar 2027.",
+  "Podaj prawidłowy adres e-mail.": "Gib eine gültige E-Mail-Adresse ein."
  }
 }
