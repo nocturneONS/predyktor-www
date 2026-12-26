@@ -1320,7 +1320,7 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
 .top-auth{display:flex;gap:8px}.top-login{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 13px;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
 .top-login:hover{background:var(--hover)}.top-login.main{background:#d2f51d;border-color:#d2f51d;color:#0b0e12}.top-login.main:hover{background:#c3e60f}
 .app{display:block;min-height:calc(100dvh - var(--top))}
-.side-brand,.site-top a.brand{display:flex;align-items:center;gap:1.5px;flex:none;color:var(--text);text-decoration:none}.o-mark{flex:none;display:block;width:26px;height:26px}.side-brand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
+.side-brand,.site-top a.brand{display:flex;align-items:center;gap:1.5px;flex:none;color:var(--text);text-decoration:none}.o-mark{overflow:visible;flex:none;display:block;width:26px;height:26px}.side-brand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
 @media (min-width:861px){
  .app{padding-left:var(--rail)}
  /* 26.12.2026, 16:46: lewe menu to same ikony (nazwy w dymkach, src/tooltips.js), nie rozwija się; bez ramek; samo „O”. */

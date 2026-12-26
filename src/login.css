@@ -90,3 +90,12 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (max-width:480px){.lg-docs{font-size:11px;letter-spacing:-.01em}}
 @media (max-width:480px) and (max-height:700px){:root{--pad:10px;--gap:7px}[data-screen=login] .lg-home{display:none}.lg-foot{margin-top:5px}}
 @media (max-width:480px) and (max-height:600px){.lg-logo,.lg-sub{display:none}.lg h1{margin-bottom:10px}}
+/* 26.12.2026, 17:39: węższe pola logowania i większe, równe odstępy na dole; ciaśniej tylko w rejestracji. */
+.lg-o,.lg-logo svg{overflow:visible}
+.lg-inner:not([data-screen=signup]){max-width:440px}.lg-inner:not([data-screen=signup]) :is(#lg-form,.lg-tabs){width:100%;max-width:320px;margin-inline:auto}
+.lg-inner:not([data-screen=signup]) #lg-form{row-gap:clamp(10px,2.3vh,18px)}.lg-inner:not([data-screen=signup]) .lg-submit{margin-top:clamp(2px,.9vh,8px)}
+.lg-foot{margin-top:clamp(9px,3.6vh,32px)}.lg-langs,.lg-docs{margin-top:clamp(6px,2.4vh,20px)}
+[data-screen=signup] .lg-foot{margin-top:clamp(7px,2.6vh,28px)}[data-screen=signup] :is(.lg-langs,.lg-docs){margin-top:clamp(3px,1.7vh,18px)}
+@media (max-width:480px){.lg-inner:not([data-screen=signup]) :is(#lg-form,.lg-tabs){max-width:none}}
+@media (max-width:480px) and (max-height:860px){[data-screen=signup] .lg-foot{margin-top:6px}[data-screen=signup] :is(.lg-langs,.lg-docs){margin-top:2px}}
+@media (max-height:760px){.lg-inner:has(.lg-msg:not(:empty)) .lg-foot{margin-top:6px}.lg-inner:has(.lg-msg:not(:empty)) :is(.lg-langs,.lg-docs){margin-top:3px}}
