@@ -28,7 +28,7 @@ test("czat na stałe w Społeczności po prawej, bez Użytkownika miesiąca (25.
 });
 test("menu: gość ma linki tylko po lewej, zalogowany u góry i po lewej (25.12.2026, 22:25)",()=>{
  const html=read("index.html"),css=read("src/platform-v3.css"),links=(a,b)=>[...html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a))).matchAll(/data-nav="([a-z-]+)"/g)].map((m)=>m[1]);
- assert.deepEqual(links('id="top-nav"',"</nav>"),["home","rankings","strategies"]); assert.deepEqual(links("guest-nav","</nav>"),["home","rankings","strategies","community","vip"]);
+ assert.deepEqual(links('id="top-nav"',"</nav>"),["home","rankings","strategies","help"]); assert.deepEqual(links("guest-nav","</nav>"),["home","rankings","strategies","help","community","vip"]);
  assert.deepEqual(links("user-nav","</nav>"),["market-edge","value","dropping","tips","vip","community"]); assert.match(css,/\.guest :is\(\.top-nav,\.user-nav/); assert.match(css,/html:not\(\.guest\) :is\(\.guest-nav/);
  assert.ok(html.includes(">Rankingi</a>")&&!html.includes("Rankingi i tabele")); assert.match(read("src/platform-v3.js"),/request\("\/tip-statistics"\)/);
 });
@@ -369,7 +369,7 @@ test("adresy sekcji po angielsku, dawne polskie prowadzą w to samo miejsce (24.
  const f=new Function(js.slice(a,b)+";return englishHash")();
  for(const [from,to] of [["#typy","#tips"],["#typ-00000000-0000-4000-8000-000000000001","#tip-00000000-0000-4000-8000-000000000001"],["#strategie","#strategies"],["#strategia-kryterium-kellyego","#strategy-kelly-criterion"],["#strategia-hedging","#strategy-hedging"],["#tabele-nba","#rankings-nba"],["#ustawienia-notifications","#settings-notifications"],["#promocje","#promotions"],["#vip","#premium"],["#tips","#tips"],["#admin-add-tip","#admin-add-tip"],["#market-edge","#market-edge"],["",""]]) assert.equal(f(from),to);
  for(const id of [...read("src/strategies-library.js").matchAll(/id:"([a-z0-9-]+)"/g)].map(m=>m[1])) assert.ok(js.includes(id),"brak grafiki lub skrótu: "+id);
- assert.deepEqual([...html.matchAll(/<a href="#([a-z-]*)" data-nav/g)].map(m=>m[1]),["","rankings","strategies","","rankings","strategies","community","premium","market-edge","value","dropping","tips","premium","community"]);
+ assert.deepEqual([...html.matchAll(/<a href="#([a-z-]*)" data-nav/g)].map(m=>m[1]),["","rankings","strategies","help","","rankings","strategies","help","community","premium","market-edge","value","dropping","tips","premium","community"]);
 });
 
 test("awatar: jeden plik 150×150 z przeglądarki, widoczny w czacie i rankingu (25.12.2026)",()=>{
