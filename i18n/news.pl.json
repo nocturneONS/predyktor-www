@@ -11,7 +11,7 @@
  "older": "Następna strona",
  "newer": "Poprzednia strona",
  "pages": "Strony listy",
- "none": "Na razie nic tu nie ma.",
+ "none": "Brak newsów. Nowe wpisy pojawią się tutaj.",
  "missing": "Nie ma takiego newsa",
  "missingText": "Adres jest nieprawidłowy albo news został usunięty.",
  "down": "Nie udało się wczytać newsa",
@@ -31,5 +31,6 @@
   "transfer": "Transfery",
   "interview": "Wywiady",
   "injury": "Kontuzje"
- }
+ },
+ "all": "Wszystkie"
 }

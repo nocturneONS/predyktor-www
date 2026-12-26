@@ -684,7 +684,10 @@
   const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
   // Kategorie na stronie; dyscypliny newsa czytelnik nie widzi.
   const NEWS_TOPIC = { general: "General", transfer: "Fichajes", interview: "Entrevistas", injury: "Lesiones" };
-  const home = { news: null, loadedAt: 0 };
+  const TOPIC_PATH = { general: "general", transfer: "transfers", interview: "interviews", injury: "injuries" };
+  // Filtr i strona listy; z adresu /news/injuries albo ?page=2 ustawia je serwer strony.
+  const home = { news: null, topic: "", page: 1, run: 0, seen: new Map(), ...(window.__OWLTIPS_NEWS__ && { topic: window.__OWLTIPS_NEWS__.topic, page: window.__OWLTIPS_NEWS__.page }) };
+  const newsHref = (topic, page) => NEWS_ROOT + (topic ? "/" + TOPIC_PATH[topic] : "") + (page > 1 ? "?page=" + page : "");
   const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? "hace {n} min".replace("{n}", m) : m < 1440 ? "hace {n} h".replace("{n}", Math.round(m / 60)) : new Date(t).toLocaleDateString("es-ES", { day: "numeric", month: "long" }); };
   function newsCover(n, big) {
     if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
@@ -698,20 +701,43 @@
       meta: '<span class="nw-meta">' + '<b>' + esc(NEWS_TOPIC[n.topic] || NEWS_TOPIC.general) + '</b>' + (n.read_min ? '<span>' + "{n} min de lectura".replace("{n}", Number(n.read_min)) + '</span>' : "") + '</span>' };
   }
   const newsCard = (n, big) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + (big === true && p.lead ? '<p class="nw-intro">' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
-  // Ten sam układ co na serwerze: layout i pager w functions/_post.js. Następne strony to zwykłe adresy (?page=2).
+  // Ten sam układ co na serwerze: layout i pager w functions/_post.js. Linki to prawdziwe adresy, a klik podmienia kafelki na miejscu.
   function newsHtml({ items, pages }) {
     if (!items.length) return "<div class=\"placeholder\">No hay noticias. Los nuevos artículos aparecerán aquí.</div>";
-    const [lead, ...side] = items.slice(0, 3), rest = items.slice(3), nums = [...new Set([1, 2, pages])].filter((n) => n <= pages);
-    return '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n)).join("") + '</div>' : "") + '</div>' + (rest.length ? '<div class="nw-grid">' + rest.map((n) => newsCard(n)).join("") + '</div>' : "")
-      + (pages > 1 ? "<nav class=\"nw-pages\" aria-label=\"Páginas de la lista\">" + nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span>…</span>' : "") + '<a href="' + NEWS_ROOT + (n > 1 ? "?page=" + n : "") + '"' + (n === 1 ? ' aria-current="page"' : "") + '>' + n + '</a>').join("") + '<a class="nw-step" rel="next" href="' + NEWS_ROOT + "?page=2\" aria-label=\"Página siguiente\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg></a></nav>" : "");
+    const page = home.page, to = (n) => newsHref(home.topic, n), [lead, ...side] = page > 1 ? [] : items.slice(0, 3), rest = page > 1 ? items : items.slice(3), nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+    const step = (n, rel, label, d) => n < 1 || n > pages ? "" : '<a class="nw-step" rel="' + rel + '" href="' + to(n) + '" data-page="' + n + '" aria-label="' + label + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></a>';
+    return (lead ? '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n)).join("") + '</div>' : "") + '</div>' : "") + (rest.length ? '<div class="nw-grid">' + rest.map((n) => newsCard(n)).join("") + '</div>' : "")
+      + (pages > 1 ? "<nav class=\"nw-pages\" aria-label=\"Páginas de la lista\">" + step(page - 1, "prev", "Página anterior", "M15 5l-7 7 7 7") + nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span>…</span>' : "") + '<a href="' + to(n) + '" data-page="' + n + '"' + (n === page ? ' aria-current="page"' : "") + '>' + n + '</a>').join("") + step(page + 1, "next", "Página siguiente", "M9 5l7 7-7 7") + '</nav>' : "");
   }
-  function drawNews() {
+  function drawNews(changed) {
     const grid = $("#news-grid"); if (!grid || !home.news) return;
     // Rysujemy tylko przy zmianie treści (24.12.2026): każde przerysowanie buduje kafelki i zdjęcia od nowa, czyli widać mrugnięcie.
     const html = newsHtml(home.news); if (html === home.html) return;
     const first = home.html === undefined && !grid.querySelector(".nw"); home.html = html; // treść z serwera podmieniamy bez animacji
-    grid.classList.remove("appear"); grid.innerHTML = html; if (first) appear(grid);
+    grid.classList.remove("appear"); grid.innerHTML = html; if (first || changed === true) appear(grid);
   }
+  /** Newsy dla wybranego filtra i strony. Każdy zestaw pamiętamy przez minutę, więc powrót do filtra jest natychmiastowy. */
+  async function loadNews(changed) {
+    const grid = $("#news-grid"), run = ++home.run, key = home.topic + "|" + home.page, hit = home.seen.get(key); if (!grid) return;
+    if (hit) { home.news = hit; drawNews(changed); if (Date.now() - hit.at < 60000) return grid.removeAttribute("aria-busy"); } else if (changed) grid.setAttribute("aria-busy", "true");
+    try {
+      const d = await request(langQuery("/news/list?" + (home.topic ? "topic=" + home.topic + "&" : "") + "page=" + home.page)); if (run !== home.run) return;
+      home.news = { items: d.items || [], pages: Number(d.pages) || 1, at: Date.now() }; home.seen.set(key, home.news); drawNews(changed && !hit);
+    } catch { if (run === home.run && !hit && (changed || !grid.querySelector(".nw"))) { home.html = null; grid.innerHTML = "<div class=\"placeholder\">No se han podido cargar las noticias. Inténtalo en un momento.</div>"; } }
+    finally { if (run === home.run) grid.removeAttribute("aria-busy"); }
+  }
+  // Filtr działa na miejscu, bez nowej strony (właściciel, 26.12.2026, 22:29). Na adresach /news zmienia się też adres, żeby odświeżenie i zmiana języka nie gubiły filtra.
+  function setNews(topic, page) {
+    if (topic === home.topic && page === home.page) return; const turned = page !== home.page && topic === home.topic; home.topic = topic; home.page = page;
+    document.querySelectorAll("#home-view .nw-cats a").forEach((a) => a.getAttribute("href") === newsHref(topic, 1) ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+    if (ON_NEWS && !PAGE) history.replaceState(history.state, "", newsHref(topic, page) + location.hash);
+    loadNews(true); if (turned) window.scrollTo(0, 0);
+  }
+  $("#home-view")?.addEventListener("click", (e) => {
+    const a = e.target.closest(".nw-cats a, .nw-pages a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault();
+    if (a.dataset.page) { setNews(home.topic, Number(a.dataset.page)); return; }
+    setNews(Object.keys(TOPIC_PATH).find((t) => a.getAttribute("href") === newsHref(t, 1)) || "", 1);
+  });
   // Odczyt wpisu (najczęściej czytane, do statystyk). Niczego nie zapisujemy w przeglądarce; powtórki odsiewa serwer.
   if (window.__OWLTIPS_POST__?.slug) setTimeout(() => request("/news/read", { method: "POST", body: { slug: window.__OWLTIPS_POST__.slug } }).catch(() => {}), 4000);
   document.addEventListener("click", async (e) => {
@@ -887,12 +913,7 @@
   });
   ["vb-sport", "vb-sign", "vb-diff", "vb-sort", "lb-sport", "lb-market", "lb-book", "lb-kind", "lb-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
 
-  async function renderHome() {
-    drawNews();
-    if (Date.now() - home.loadedAt < 60000) return;
-    home.loadedAt = Date.now();
-    request(langQuery("/news/list?page=1")).then((d) => { home.news = { items: d.items || [], pages: Number(d.pages) || 1 }; }).catch(() => { home.loadedAt = 0; if (!home.news && !$("#news-grid .nw")) $("#news-grid").innerHTML = "<div class=\"placeholder\">No se han podido cargar las noticias. Inténtalo en un momento.</div>"; }).finally(drawNews);
-  }
+  function renderHome() { loadNews(false); }
 
   // ---------- biblioteka strategii bukmacherskich ----------
   const strategyLibrary = window.OWLTIPS_STRATEGIES || { items: [], disclaimer: "" };
@@ -1171,7 +1192,7 @@
     }
   }
   window.addEventListener("hashchange", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && PAGE) { location.assign(NEWS_ROOT); return; } if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && PAGE) { location.assign(NEWS_ROOT); return; } if (!h) setNews("", 1); if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = a.getAttribute("href").slice(1); if (location.hash === "#" + h) route(); else location.hash = h; });
 

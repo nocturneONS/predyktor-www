@@ -18,7 +18,7 @@ export const TEXT = {
   "older": "Następna strona",
   "newer": "Poprzednia strona",
   "pages": "Strony listy",
-  "none": "Na razie nic tu nie ma.",
+  "none": "Brak newsów. Nowe wpisy pojawią się tutaj.",
   "missing": "Nie ma takiego newsa",
   "missingText": "Adres jest nieprawidłowy albo news został usunięty.",
   "down": "Nie udało się wczytać newsa",
@@ -39,6 +39,7 @@ export const TEXT = {
    "interview": "Wywiady",
    "injury": "Kontuzje"
   },
+  "all": "Wszystkie",
   "locale": "pl-PL"
  },
  "de": {
@@ -59,7 +60,7 @@ export const TEXT = {
   "older": "Nächste Seite",
   "newer": "Vorherige Seite",
   "pages": "Seiten der Liste",
-  "none": "Hier gibt es noch nichts.",
+  "none": "Keine News. Neue Beiträge erscheinen hier.",
   "missing": "Diese News gibt es nicht",
   "missingText": "Die Adresse ist falsch oder die News wurde entfernt.",
   "down": "Die News konnte nicht geladen werden",
@@ -80,6 +81,7 @@ export const TEXT = {
    "interview": "Interviews",
    "injury": "Verletzungen"
   },
+  "all": "Alle",
   "locale": "de-DE"
  },
  "en": {
@@ -100,7 +102,7 @@ export const TEXT = {
   "older": "Next page",
   "newer": "Previous page",
   "pages": "List pages",
-  "none": "Nothing here yet.",
+  "none": "No news yet. New articles will appear here.",
   "missing": "This article doesn’t exist",
   "missingText": "The address is wrong or the article has been removed.",
   "down": "We couldn’t load this article",
@@ -121,6 +123,7 @@ export const TEXT = {
    "interview": "Interviews",
    "injury": "Injuries"
   },
+  "all": "All",
   "locale": "en-GB"
  },
  "es": {
@@ -141,7 +144,7 @@ export const TEXT = {
   "older": "Página siguiente",
   "newer": "Página anterior",
   "pages": "Páginas de la lista",
-  "none": "Todavía no hay nada aquí.",
+  "none": "No hay noticias. Los nuevos artículos aparecerán aquí.",
   "missing": "Esta noticia no existe",
   "missingText": "La dirección no es correcta o la noticia se ha eliminado.",
   "down": "No hemos podido cargar la noticia",
@@ -162,6 +165,7 @@ export const TEXT = {
    "interview": "Entrevistas",
    "injury": "Lesiones"
   },
+  "all": "Todas",
   "locale": "es-ES"
  },
  "it": {
@@ -182,7 +186,7 @@ export const TEXT = {
   "older": "Pagina successiva",
   "newer": "Pagina precedente",
   "pages": "Pagine dell’elenco",
-  "none": "Qui non c’è ancora nulla.",
+  "none": "Nessuna notizia. I nuovi articoli appariranno qui.",
   "missing": "Questa notizia non esiste",
   "missingText": "L’indirizzo è sbagliato oppure la notizia è stata rimossa.",
   "down": "Non siamo riusciti a caricare la notizia",
@@ -203,6 +207,7 @@ export const TEXT = {
    "interview": "Interviste",
    "injury": "Infortuni"
   },
+  "all": "Tutte",
   "locale": "it-IT"
  },
  "pt": {
@@ -223,7 +228,7 @@ export const TEXT = {
   "older": "Página seguinte",
   "newer": "Página anterior",
   "pages": "Páginas da lista",
-  "none": "Ainda não há nada aqui.",
+  "none": "Sem notícias. Os novos artigos aparecerão aqui.",
   "missing": "Esta notícia não existe",
   "missingText": "O endereço está errado ou a notícia foi removida.",
   "down": "Não foi possível carregar a notícia",
@@ -244,6 +249,7 @@ export const TEXT = {
    "interview": "Entrevistas",
    "injury": "Lesões"
   },
+  "all": "Todas",
   "locale": "pt-PT"
  },
  "uk": {
@@ -264,7 +270,7 @@ export const TEXT = {
   "older": "Наступна сторінка",
   "newer": "Попередня сторінка",
   "pages": "Сторінки списку",
-  "none": "Тут поки нічого немає.",
+  "none": "Новин немає. Нові публікації з’являться тут.",
   "missing": "Такої новини немає",
   "missingText": "Адреса неправильна або новину видалено.",
   "down": "Не вдалося завантажити новину",
@@ -285,6 +291,7 @@ export const TEXT = {
    "interview": "Інтерв'ю",
    "injury": "Травми"
   },
+  "all": "Усі",
   "locale": "uk-UA"
  }
 };

@@ -255,7 +255,7 @@
   "older": "Nächste Seite",
   "newer": "Vorherige Seite",
   "pages": "Seiten der Liste",
-  "none": "Hier gibt es noch nichts.",
+  "none": "Keine News. Neue Beiträge erscheinen hier.",
   "missing": "Diese News gibt es nicht",
   "missingText": "Die Adresse ist falsch oder die News wurde entfernt.",
   "down": "Die News konnte nicht geladen werden",
@@ -275,7 +275,8 @@
    "transfer": "Transfers",
    "interview": "Interviews",
    "injury": "Verletzungen"
-  }
+  },
+  "all": "Alle"
  },
  "text": {
   "Dołącz do listy oczekujących": "Auf die Warteliste",
@@ -1258,6 +1259,7 @@
   "Owltips na TikToku": "Owltips auf TikTok",
   "Wywiady": "Interviews",
   "Następna strona": "Nächste Seite",
-  "Strony listy": "Seiten der Liste"
+  "Strony listy": "Seiten der Liste",
+  "Poprzednia strona": "Vorherige Seite"
  }
 }

@@ -263,7 +263,7 @@
   "older": "Next page",
   "newer": "Previous page",
   "pages": "List pages",
-  "none": "Nothing here yet.",
+  "none": "No news yet. New articles will appear here.",
   "missing": "This article doesn’t exist",
   "missingText": "The address is wrong or the article has been removed.",
   "down": "We couldn’t load this article",
@@ -283,7 +283,8 @@
    "transfer": "Transfers",
    "interview": "Interviews",
    "injury": "Injuries"
-  }
+  },
+  "all": "All"
  },
  "text": {
   "Dołącz do listy oczekujących": "Join waitlist",
@@ -1262,6 +1263,7 @@
   "Owltips na TikToku": "Owltips on TikTok",
   "Wywiady": "Interviews",
   "Następna strona": "Next page",
-  "Strony listy": "List pages"
+  "Strony listy": "List pages",
+  "Poprzednia strona": "Previous page"
  }
 }
