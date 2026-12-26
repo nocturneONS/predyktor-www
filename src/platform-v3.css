@@ -852,6 +852,7 @@ a.tile-row:hover{background:var(--hover)}
 .vb-filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
 .vb-filters [hidden]{display:none}
 .vb-filters select{font:inherit;font-size:13px;font-weight:500;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:0 30px 0 10px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px;background-size:5px 5px;background-repeat:no-repeat}
+.vb-q{flex:0 0 240px}.vb-q input{width:100%;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:500 13px Inter,sans-serif}.vb-q input::placeholder{color:var(--muted);opacity:1}.vb-q input.is-set{border-color:var(--text)}.vb-q input:focus-visible{outline:2px solid var(--text);outline-offset:1px}@media (max-width:680px){.vb-q{flex-basis:100%}.vb-q input{font-size:16px}}
 .vb-filters select:focus-visible{outline:2px solid var(--text);outline-offset:1px}
 
 /* 22.12.2026 (08:31): Value Bets jako kafelki; H2H: imię/nazwisko, separator, „Forma”; czat bez przewijania strony */

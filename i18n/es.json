@@ -628,7 +628,6 @@
   "Liczba goli": "Total de goles",
   "Obie drużyny strzelą": "Ambos equipos marcan",
   "Liczba punktów": "Total de puntos",
-  "Wynik po 60 minutach": "Resultado a los 60 minutos",
   "Liczba goli po 60 minutach": "Total de goles en 60 minutos",
   "Ładowanie spadków kursów…": "Cargando bajadas de cuotas…",
   "Błąd": "Error",
@@ -1242,6 +1241,11 @@
   "Kursy bukmacherów": "Cuotas de las casas de apuestas",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Al pulsar «Comparar cuotas» se muestra la cuota de cada casa de apuestas y, si la línea va con retraso, también su línea.",
   "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "Encima de la cuota está el tamaño de la bajada; la cuota tachada de al lado es la primera que registramos. Al pulsar «Comparar cuotas» se muestra la cuota actual de cada casa de apuestas.",
-  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.": "Mostramos apuestas en las que al menos 3 casas han bajado la cuota un 5% o más respecto a la primera que registramos en ellas. En la tarjeta aparece la casa con la mayor bajada. Seguimos el fútbol (ganador, total de goles 2,5, ambos equipos marcan, sin empates), el tenis, la NBA y la NHL (ganador, hándicap y total, si la línea no ha cambiado). Actualizamos las cuotas cada 2 horas aproximadamente."
+  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.": "Mostramos apuestas en las que al menos 3 casas han bajado la cuota un 5% o más respecto a la primera que registramos en ellas. En la tarjeta aparece la casa con la mayor bajada. Seguimos el fútbol (ganador, total de goles 2,5, ambos equipos marcan, sin empates), el tenis, la NBA y la NHL (ganador, hándicap y total, si la línea no ha cambiado). Actualizamos las cuotas cada 2 horas aproximadamente.",
+  "Powyżej 2,5": "Más de 2,5",
+  "Poniżej 2,5": "Menos de 2,5",
+  "Nie": "No",
+  "Zwycięzca 1x2": "Ganador 1x2",
+  "Mecz": "Partido"
  }
 }

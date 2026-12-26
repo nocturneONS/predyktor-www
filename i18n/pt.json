@@ -626,7 +626,6 @@
   "Liczba goli": "Total de golos",
   "Obie drużyny strzelą": "Ambas as equipas marcam",
   "Liczba punktów": "Total de pontos",
-  "Wynik po 60 minutach": "Resultado aos 60 minutos",
   "Liczba goli po 60 minutach": "Total de golos em 60 minutos",
   "Ładowanie spadków kursów…": "A carregar descidas de odds…",
   "Błąd": "Erro",
@@ -1242,6 +1241,11 @@
   "Kursy bukmacherów": "Odds das casas de apostas",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Ao clicar em «Comparar odds» aparece a odd de cada casa de apostas e, no caso de uma linha atrasada, também a sua linha.",
   "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "Acima da odd está o tamanho da queda; a odd riscada ao lado é a primeira que registámos. Ao clicar em «Comparar odds» aparece a odd atual de cada casa de apostas.",
-  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.": "Mostramos apostas em que pelo menos 3 casas baixaram a odd em 5% ou mais face à primeira que registámos nelas. No cartão está a casa com a maior descida. Acompanhamos futebol (vencedor, total de golos 2,5, ambas as equipas marcam, sem empates), ténis, NBA e NHL (vencedor, handicap e total, se a linha não mudou). Atualizamos as odds aproximadamente a cada 2 horas."
+  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.": "Mostramos apostas em que pelo menos 3 casas baixaram a odd em 5% ou mais face à primeira que registámos nelas. No cartão está a casa com a maior descida. Acompanhamos futebol (vencedor, total de golos 2,5, ambas as equipas marcam, sem empates), ténis, NBA e NHL (vencedor, handicap e total, se a linha não mudou). Atualizamos as odds aproximadamente a cada 2 horas.",
+  "Powyżej 2,5": "Mais de 2,5",
+  "Poniżej 2,5": "Menos de 2,5",
+  "Nie": "Não",
+  "Zwycięzca 1x2": "Vencedor 1x2",
+  "Mecz": "Jogo"
  }
 }
