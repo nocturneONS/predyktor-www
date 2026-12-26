@@ -115,30 +115,25 @@
   const root = document.documentElement;
   function applyTheme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
-    $("#theme")?.setAttribute("aria-checked", String(dark));
+    document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.themeSet === "dark") === dark)));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0f141a" : "#ffffff");
   }
   applyTheme(root.dataset.theme === "dark");
-  document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); }));
+  document.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => { const dark = b.dataset.themeSet === "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); }));
 
-  // Wybór języka u gościa stoi w górnym pasku (25.12.2026); zalogowany zmienia język w Ustawieniach.
+  // Język, motyw, format kursów i strefa czasowa: koło zębate na dole lewego menu (26.12.2026, 16:46); to samo ustawienie jest w Ustawieniach konta.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
   const LANGS = [["de", "DE", "de", "Deutsch", true], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
     ["pt", "PT", "pt", "Português", true], ["uk", "UA", "ua", "Українська", true]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
   (() => {
-    const btn = $("#lang-btn"), menu = $("#lang-menu"); if (!btn || !menu) return;
-    const now = siteLang(), disc = (fl) => '<span class="fi fi-' + fl + ' fis" aria-hidden="true"></span>';
-    btn.innerHTML = disc(now[2]); btn.setAttribute("aria-label", "Idioma: " + now[3]);
-    // Alfabetycznie według nazwy języka w języku strony (po polsku: angielski, francuski, hiszpański…).
-    let named = (l) => l[3]; try { const names = new Intl.DisplayNames(PAGE_LANG, { type: "language" }); named = (l) => names.of(l[0]) || l[3]; } catch {}
-    menu.innerHTML = LANGS.filter((l) => l[4]).sort((a, b) => named(a).localeCompare(named(b), PAGE_LANG)).map(([code, , fl, name]) => '<button type="button" class="side-round" lang="' + code + '" data-lang="' + code + '" aria-pressed="' + (code === now[0]) + '" aria-label="' + name + '">' + disc(fl) + '</button>').join("");
-    const place = () => { if (!menu.matches(":popover-open")) return; const r = btn.getBoundingClientRect(), up = r.bottom + menu.offsetHeight + 16 > innerHeight;
-      menu.style.left = Math.max(8, Math.min(r.left + r.width / 2 - menu.offsetWidth / 2, innerWidth - menu.offsetWidth - 8)) + "px"; menu.style.top = (up ? r.top - menu.offsetHeight - 8 : r.bottom + 8) + "px"; };
+    const btn = $("#cfg-btn"), menu = $("#cfg-menu"); if (!btn || !menu) return;
+    const place = () => { if (!menu.matches(":popover-open")) return; const r = btn.getBoundingClientRect(), phone = innerWidth <= 860;
+      menu.style.left = (phone ? Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) : r.right + 12) + "px";
+      menu.style.top = Math.max(8, phone ? r.top - menu.offsetHeight - 8 : r.bottom - menu.offsetHeight) + "px"; };
     menu.addEventListener("toggle", (e) => { btn.setAttribute("aria-expanded", String(e.newState === "open")); place(); });
     window.addEventListener("resize", place);
-    menu.addEventListener("click", (e) => { const b = e.target.closest("[data-lang]"); if (b) { menu.hidePopover(); setLang(b.dataset.lang); } });
   })();
 
   // ---------- dane ----------
@@ -1186,9 +1181,9 @@
   const syncSide = () => { if (!side) return; const open = side.classList.contains("open"); side.inert = mobileNav.matches && !open; $("#menu-open")?.setAttribute("aria-expanded", String(open)); };
   function closeMenu() { const was = side?.classList.contains("open"); side?.classList.remove("open"); document.querySelector(".scrim")?.remove(); syncSide(); if (was) $("#menu-open")?.focus(); }
   $("#menu-open")?.addEventListener("click", () => { side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); syncSide(); side.querySelector(".nav a:not([aria-disabled])")?.focus(); });
-  // Na telefonie górne menu, język i motyw są w wysuwanym menu; te same elementy, tylko w innym miejscu.
-  const topNav = $("#top-nav"), tools = $("#top-tools"), topRight = tools?.parentElement;
-  const placeNav = () => { if (!side || !topNav || !tools) return; if (mobileNav.matches) { side.prepend(topNav); side.querySelector(".side-foot").prepend(tools); } else { topRight.before(topNav); $("#bell").after(tools); } };
+  // Na telefonie górne menu jest w wysuwanym menu; te same elementy, tylko w innym miejscu.
+  const topNav = $("#top-nav"), topRight = document.querySelector(".top-right");
+  const placeNav = () => { if (!side || !topNav || !topRight) return; if (mobileNav.matches) side.prepend(topNav); else topRight.before(topNav); };
   mobileNav.addEventListener?.("change", () => { closeMenu(); placeNav(); syncSide(); }); placeNav(); syncSide();
 
   // Link „Przejdź do treści”: bez zmiany adresu (hash steruje widokami).
@@ -1344,28 +1339,30 @@
   const ZONE_GROUPS = { Europe: "Europa", America: "América", Asia: "Ásia", Africa: "África", Australia: "Austrália", Pacific: "Pacífico", Atlantic: "Atlântico", Indian: "Oceano Índico", Antarctica: "Antártida", Arctic: "Ártico" };
   const zoneOffset = (z) => { try { return new Intl.DateTimeFormat("en", { timeZone: z, timeZoneName: "shortOffset" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName").value.replace("GMT", "UTC").replace("-", "−"); } catch { return ""; } };
   const zoneLabel = (z) => (ZONE_NAMES[z] || z.split("/").slice(1).join(", ").replace(/_/g, " ") || z) + (z === "UTC" ? "" : " (" + (zoneOffset(z) || "UTC") + ")");
+  // Te same pola są w menu „Konfiguracja strony” i w Ustawieniach konta.
+  const prefFields = (k) => [...document.querySelectorAll('[data-pref="' + k + '"]')], onPref = (k, fn) => prefFields(k).forEach((x) => x.addEventListener("change", fn));
   function fillZones() {
-    const sel = $("#up-tz"); if (!sel || sel.dataset.filled) return; sel.dataset.filled = "1";
+    const sels = prefFields("tz").filter((x) => !x.dataset.filled); if (!sels.length) return;
     let all = []; try { all = Intl.supportedValuesOf("timeZone"); } catch { /* starsza przeglądarka: same częste strefy */ }
     const opt = (z, t) => '<option value="' + esc(z) + '">' + esc(t) + "</option>", common = Object.keys(ZONE_NAMES).filter(validZone);
     const rest = all.filter((z) => !common.includes(z) && ZONE_GROUPS[z.split("/")[0]]);
     if (preferences.timeZone !== "auto" && !common.includes(preferences.timeZone) && !rest.includes(preferences.timeZone)) common.push(preferences.timeZone);
-    sel.innerHTML = opt("auto", "Automático: " + zoneLabel(deviceZone())) + "<optgroup label=\"Mais escolhidos\">" + common.map((z) => opt(z, zoneLabel(z))).join("") + "</optgroup>"
+    const html = opt("auto", "Automático: " + zoneLabel(deviceZone())) + "<optgroup label=\"Mais escolhidos\">" + common.map((z) => opt(z, zoneLabel(z))).join("") + "</optgroup>"
       + Object.entries(ZONE_GROUPS).map(([k, t]) => { const x = rest.filter((z) => z.startsWith(k + "/")); return x.length ? '<optgroup label="' + t + '">' + x.map((z) => opt(z, zoneLabel(z))).join("") + "</optgroup>" : ""; }).join("");
+    sels.forEach((x) => { x.innerHTML = html; x.dataset.filled = "1"; });
   }
   function renderSettingsPreferences() {
-    if ($("#up-lang")) $("#up-lang").value = preferences.language;
-    if ($("#up-odds")) $("#up-odds").value = preferences.oddsFormat;
-    fillZones(); if ($("#up-tz")) $("#up-tz").value = preferences.timeZone;
+    fillZones();
+    for (const [k, v] of [["lang", preferences.language], ["odds", preferences.oddsFormat], ["tz", preferences.timeZone]]) prefFields(k).forEach((x) => { x.value = v; });
     if ($("#up-tz-now")) $("#up-tz-now").textContent = "Horas dos jogos e datas. Lá são agora " + new Intl.DateTimeFormat("pt-PT", { timeZone: zone(), hour: "2-digit", minute: "2-digit" }).format(new Date()) + ".";
     if ($("#up-odds-now")) $("#up-odds-now").textContent = "Exemplo: " + [1.5, 1.91, 2.75].map(odd).join(", ") + ". O formato não altera o valor da odd.";
   }
-  $("#up-lang")?.addEventListener("change", (e) => setLang(e.target.value));
-  $("#up-odds")?.addEventListener("change", (e) => {
+  onPref("lang", (e) => setLang(e.target.value));
+  onPref("odds", (e) => {
     preferences.oddsFormat = ["dec", "frac", "american"].includes(e.target.value) ? e.target.value : "dec";
     savePreferences({ odds_format: preferences.oddsFormat }); renderSettingsPreferences(); render(); route();
   });
-  $("#up-tz")?.addEventListener("change", (e) => {
+  onPref("tz", (e) => {
     preferences.timeZone = validZone(e.target.value) ? e.target.value : "Europe/Warsaw";
     savePreferences({ timezone: preferences.timeZone }); renderSettingsPreferences(); render(); route();
   });

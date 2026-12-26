@@ -340,7 +340,6 @@
   "Statystyki": "Статистика",
   "Szczegółowe statystyki": "Детальна статистика",
   "TikTok: wkrótce": "TikTok: незабаром",
-  "Discord: wkrótce": "Discord: незабаром",
   "Owltips, strona główna": "Owltips, головна сторінка",
   "YouTube: wkrótce": "YouTube: незабаром",
   "Facebook: wkrótce": "Facebook: незабаром",
@@ -356,11 +355,9 @@
   "Ustawienia": "Налаштування",
   "Wyloguj": "Вийти",
   "Logowanie": "Вхід",
-  "Język: polski": "Мова: українська",
   "Wybierz język": "Виберіть мову",
   "Social media Owltips": "Соціальні мережі Owltips",
   "Owltips na X": "Owltips в X",
-  "Ciemny motyw": "Темна тема",
   "Najnowsze newsy": "Останні новини",
   "Ładowanie newsów…": "Завантаження новин…",
   "Filtry": "Фільтри",
@@ -529,7 +526,6 @@
   "Hokej": "Хокей",
   "Flaga neutralna": "Нейтральний прапор",
   "Kraj nieznany": "Країна невідома",
-  "Język:": "Мова:",
   "Nie udało się pobrać danych.": "Не вдалося отримати дані.",
   "Typ": "Прогноз",
   "Powyżej": "Більше",
@@ -1253,6 +1249,10 @@
   "Polityka prywatności": "Політика конфіденційності",
   ". Jak używamy Twoich danych:": ". Як ми використовуємо ваші дані:",
   "Regulamin serwisu": "Умови користування",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "Зміна мови також установлює часовий пояс і формат коефіцієнтів."
+  "Zmiana języka ustawia też strefę czasową i format kursów.": "Зміна мови також установлює часовий пояс і формат коефіцієнтів.",
+  "Konfiguracja strony": "Налаштування сайту",
+  "Motyw": "Тема",
+  "Jasny": "Світла",
+  "Ciemny": "Темна"
  }
 }

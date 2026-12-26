@@ -346,7 +346,6 @@
   "Statystyki": "Statistiche",
   "Szczegółowe statystyki": "Statistiche dettagliate",
   "TikTok: wkrótce": "TikTok: prossimamente",
-  "Discord: wkrótce": "Discord: prossimamente",
   "Owltips, strona główna": "Owltips, pagina iniziale",
   "YouTube: wkrótce": "YouTube: prossimamente",
   "Facebook: wkrótce": "Facebook: prossimamente",
@@ -362,11 +361,9 @@
   "Ustawienia": "Impostazioni",
   "Wyloguj": "Esci",
   "Logowanie": "Accedi",
-  "Język: polski": "Lingua: italiano",
   "Wybierz język": "Scegli la lingua",
   "Social media Owltips": "Owltips sui social",
   "Owltips na X": "Owltips su X",
-  "Ciemny motyw": "Tema scuro",
   "Najnowsze newsy": "Ultime notizie",
   "Ładowanie newsów…": "Caricamento notizie…",
   "Filtry": "Filtri",
@@ -537,7 +534,6 @@
   "Hokej": "Hockey",
   "Flaga neutralna": "Bandiera neutrale",
   "Kraj nieznany": "Paese sconosciuto",
-  "Język:": "Lingua:",
   "Nie udało się pobrać danych.": "Impossibile caricare i dati.",
   "Typ": "Pronostico",
   "Powyżej": "Over",
@@ -1248,6 +1244,10 @@
   "Polityka prywatności": "Informativa sulla privacy",
   ". Jak używamy Twoich danych:": ". Come usiamo i tuoi dati:",
   "Regulamin serwisu": "Termini di servizio",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "La lingua imposta anche il fuso orario e il formato delle quote."
+  "Zmiana języka ustawia też strefę czasową i format kursów.": "La lingua imposta anche il fuso orario e il formato delle quote.",
+  "Konfiguracja strony": "Impostazioni del sito",
+  "Motyw": "Tema",
+  "Jasny": "Chiaro",
+  "Ciemny": "Scuro"
  }
 }

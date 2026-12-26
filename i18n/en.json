@@ -359,7 +359,6 @@
   "Statystyki": "Statistics",
   "Szczegółowe statystyki": "Detailed statistics",
   "TikTok: wkrótce": "TikTok: coming soon",
-  "Discord: wkrótce": "Discord: coming soon",
   "Owltips, strona główna": "Owltips, home page",
   "YouTube: wkrótce": "YouTube: coming soon",
   "Facebook: wkrótce": "Facebook: coming soon",
@@ -375,11 +374,9 @@
   "Ustawienia": "Settings",
   "Wyloguj": "Log out",
   "Logowanie": "Log in",
-  "Język: polski": "Language: English",
   "Wybierz język": "Choose language",
   "Social media Owltips": "Owltips on social media",
   "Owltips na X": "Owltips on X",
-  "Ciemny motyw": "Dark theme",
   "Najnowsze newsy": "Latest news",
   "Ładowanie newsów…": "Loading news…",
   "Filtry": "Filters",
@@ -548,7 +545,6 @@
   "Hokej": "Hockey",
   "Flaga neutralna": "Neutral flag",
   "Kraj nieznany": "Unknown country",
-  "Język:": "Language:",
   "Nie udało się pobrać danych.": "Could not load the data.",
   "Typ": "Tip",
   "Powyżej": "Over",
@@ -1253,6 +1249,10 @@
   "Polityka prywatności": "Privacy Policy",
   ". Jak używamy Twoich danych:": ". How we use your data:",
   "Regulamin serwisu": "Terms of Service",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "Changing the language also sets the time zone and odds format."
+  "Zmiana języka ustawia też strefę czasową i format kursów.": "Changing the language also sets the time zone and odds format.",
+  "Konfiguracja strony": "Site settings",
+  "Motyw": "Theme",
+  "Jasny": "Light",
+  "Ciemny": "Dark"
  }
 }

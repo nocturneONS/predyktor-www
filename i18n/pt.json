@@ -347,7 +347,6 @@
   "Statystyki": "Estatísticas",
   "Szczegółowe statystyki": "Estatísticas detalhadas",
   "TikTok: wkrótce": "TikTok: em breve",
-  "Discord: wkrótce": "Discord: em breve",
   "Owltips, strona główna": "Owltips, página inicial",
   "YouTube: wkrótce": "YouTube: em breve",
   "Facebook: wkrótce": "Facebook: em breve",
@@ -363,11 +362,9 @@
   "Ustawienia": "Definições",
   "Wyloguj": "Terminar sessão",
   "Logowanie": "Iniciar sessão",
-  "Język: polski": "Idioma: português",
   "Wybierz język": "Escolher idioma",
   "Social media Owltips": "Owltips nas redes sociais",
   "Owltips na X": "Owltips no X",
-  "Ciemny motyw": "Tema escuro",
   "Najnowsze newsy": "Últimas notícias",
   "Ładowanie newsów…": "A carregar notícias…",
   "Filtry": "Filtros",
@@ -537,7 +534,6 @@
   "Hokej": "Hóquei",
   "Flaga neutralna": "Bandeira neutra",
   "Kraj nieznany": "País desconhecido",
-  "Język:": "Idioma:",
   "Nie udało się pobrać danych.": "Não foi possível carregar os dados.",
   "Typ": "Prognóstico",
   "Powyżej": "Mais de",
@@ -1248,6 +1244,10 @@
   "Polityka prywatności": "Política de privacidade",
   ". Jak używamy Twoich danych:": ". Como usamos os seus dados:",
   "Regulamin serwisu": "Termos de serviço",
-  "Zmiana języka ustawia też strefę czasową i format kursów.": "O idioma define também o fuso horário e o formato das odds."
+  "Zmiana języka ustawia też strefę czasową i format kursów.": "O idioma define também o fuso horário e o formato das odds.",
+  "Konfiguracja strony": "Configurações do site",
+  "Motyw": "Tema",
+  "Jasny": "Claro",
+  "Ciemny": "Escuro"
  }
 }
