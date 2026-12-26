@@ -1249,22 +1249,6 @@
     try { await window.PredyktorAuth?.signOut?.(); }
     finally { leaveTo("/"); } });
 
-  const setPasswordStatus = (message, error = false) => {
-    const el = $("#set-password-status");
-    if (el) { el.textContent = message || ""; el.dataset.error = String(error); }
-  };
-  $("#set-password-btn")?.addEventListener("click", async (e) => {
-    const button = e.currentTarget;
-    button.disabled = true;
-    setPasswordStatus("");
-    try {
-      await window.PredyktorAuth?.requestPasswordReset?.();
-      setPasswordStatus("Ми надіслали посилання для встановлення нового пароля на адресу, привʼязану до облікового запису.");
-    } catch (error) {
-      setPasswordStatus(error?.message || "Не вдалося надіслати посилання. Спробуйте ще раз.", true);
-    } finally { button.disabled = false; }
-  });
-
   function applyAvatar(containerId, initialId, imageId, nick, url) {
     const initial = $("#" + initialId), image = $("#" + imageId);
     if (initial) initial.textContent = String(nick || "K").slice(0, 1).toUpperCase();

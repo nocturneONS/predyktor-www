@@ -1249,22 +1249,6 @@
     try { await window.PredyktorAuth?.signOut?.(); }
     finally { leaveTo("/"); } });
 
-  const setPasswordStatus = (message, error = false) => {
-    const el = $("#set-password-status");
-    if (el) { el.textContent = message || ""; el.dataset.error = String(error); }
-  };
-  $("#set-password-btn")?.addEventListener("click", async (e) => {
-    const button = e.currentTarget;
-    button.disabled = true;
-    setPasswordStatus("");
-    try {
-      await window.PredyktorAuth?.requestPasswordReset?.();
-      setPasswordStatus("We have sent a link for setting a new password to the email address of your account.");
-    } catch (error) {
-      setPasswordStatus(error?.message || "Could not send the link. Try again.", true);
-    } finally { button.disabled = false; }
-  });
-
   function applyAvatar(containerId, initialId, imageId, nick, url) {
     const initial = $("#" + initialId), image = $("#" + imageId);
     if (initial) initial.textContent = String(nick || "K").slice(0, 1).toUpperCase();

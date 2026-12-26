@@ -19,6 +19,8 @@
   if (!client) { console.error("Supabase Auth initialization failed"); return; }
   let user = null, profileData = null, seq = 0;
   function setUser(u) { user = u; if (!u) seq++; window.dispatchEvent(new CustomEvent("predyktor:auth", { detail: { user: u } })); }
+  const HOME_PATH = "/home/"; // adres powrotu dozwolony w Supabase
+  const confirmPassword = async (password) => { const { error } = await client.auth.signInWithPassword({ email: user.email, password }); if (error) throw error; };
   window.PredyktorAuth = {
     getSession: async () => { const { data, error } = await client.auth.getSession(); if (error) throw error; return data.session || null; },
     getProfile: async () => profileData,
@@ -33,10 +35,19 @@
     // Konta z Google, Discorda, X i Telegrama akceptują regulamin razem z wyborem pseudonimu.
     termsAccepted: () => !!user?.user_metadata?.terms_version,
     acceptTerms: async (version) => { const { data, error } = await client.auth.updateUser({ data: { terms_version: version, terms_accepted_at: new Date().toISOString() } }); if (error) throw error; if (data?.user) user = data.user; },
+    // Sposoby logowania na koncie; „email” oznacza konto z hasłem.
+    providers: () => user?.app_metadata?.providers || (user?.app_metadata?.provider ? [user.app_metadata.provider] : []),
+    hasPassword: () => !!user?.email && window.PredyktorAuth.providers().includes("email"),
+    // Ponowne logowanie tym samym kontem sprawdza obecne hasło i odświeża sesję; błędne hasło nie rusza obecnej.
+    changePassword: async (current, next) => {
+      await confirmPassword(current); const { error } = await client.auth.updateUser({ password: next }); if (error) throw error;
+      await client.auth.signOut({ scope: "others" }).catch(() => {}); // stare hasło przestaje działać także na innych urządzeniach
+    },
+    changeEmail: async (current, email) => { await confirmPassword(current); const { error } = await client.auth.updateUser({ email }, { emailRedirectTo: new URL(HOME_PATH, location.href).href }); if (error) throw error; },
     requestPasswordReset: async () => {
       const email = user?.email;
       if (!email) throw Error(user ? "Цей обліковий запис не має адреси електронної пошти, тому не має й пароля. Ви входите через Telegram." : "Увійдіть, щоб змінити пароль.");
-      const redirect = new URL("/home/", location.href); redirect.searchParams.set("auth", "reset-password");
+      const redirect = new URL(HOME_PATH, location.href); redirect.searchParams.set("auth", "reset-password");
       const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: redirect.href });
       if (error) { console.warn("password_reset_failed", error.code || error.message); throw Error("Не вдалося надіслати посилання. Спробуйте ще раз за кілька хвилин."); }
       return true;
