@@ -1355,14 +1355,13 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
 .top-login:hover{background:var(--hover)}.top-login.main{background:#d2f51d;border-color:#d2f51d;color:#0b0e12}.top-login.main:hover{background:#c3e60f}
 .app{display:block;min-height:calc(100dvh - var(--top))}
 .side-brand,.site-top a.brand{display:flex;align-items:center;gap:1.5px;flex:none;color:var(--text);text-decoration:none}.o-mark{flex:none;display:block;width:26px;height:26px}:is(.side-brand,.site-top .brand) b{font-size:28px;font-weight:800;letter-spacing:-.05em;line-height:26px;white-space:nowrap;position:relative;top:2px}.brand b span,.side-brand b span{color:var(--nav-ink)}.side-brand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
-.ic-line{fill:none!important;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .side-pop button{appearance:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}.side-pop button:hover,.side-pop button[aria-pressed=true]{background:var(--hover)}
 .side .side-social,.side .side-social:hover{width:44px;height:44px;border-radius:12px}.side .side-social svg{width:19px;height:19px}.side a.side-social:hover{background:var(--hover)}.side .side-social.is-off{opacity:.38;cursor:not-allowed}
 @media (min-width:861px){
  .app{padding-left:var(--rail)}
  /* 26.12.2026, 16:08: logo stoi u góry lewego menu, nie w górnym pasku. Zwinięte: samo „O”, rozwinięte: Owltips, „tips” w kolorze marki. */
  .site-top{margin-left:var(--rail);padding-left:4px}.site-top a.brand{display:none}
- .side-brand{height:calc(var(--top) + env(safe-area-inset-top));margin:0 0 12px;padding:env(safe-area-inset-top) 0 0 2px}
+ .side-brand{margin:0 0 14px;padding:calc(16px + env(safe-area-inset-top)) 0 0 2px}
  .side-brand b{transition:opacity .15s}.side:not(:hover,:has(:focus-visible)) .side-brand b{opacity:0}
  .side{position:fixed;top:0;left:0;bottom:0;z-index:45;width:var(--rail);height:auto;padding:0 5px 10px;overflow:hidden auto;scrollbar-width:none;transition:width .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s}
  .side:hover,.side:has(:focus-visible){width:205px;box-shadow:18px 0 40px rgba(0,0,0,.18)}
