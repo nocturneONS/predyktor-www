@@ -30,6 +30,8 @@
   const PAGE_LANG = document.documentElement.lang || "pl", langQuery = (path) => PAGE_LANG === "pl" ? path : path + (path.includes("?") ? "&" : "?") + "lang=" + PAGE_LANG;
   // Newsy mają adres w każdym języku (/pl/news/…, 26.12.2026): tam o języku decyduje adres, nie konto ani kraj.
   const NEWS_ROOT = "/" + PAGE_LANG + "/news", ON_NEWS = /^\/[a-z]{2}\/news(\/|$)/.test(location.pathname), PAGE = window.__OWLTIPS_PAGE__ || null;
+  /** Tekst do wyszukiwania: małe litery, bez znaków diakrytycznych. */
+  const fold = (v) => String(v || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
   const srv = (s) => typeof s === "string" && window.OwlServerText ? window.OwlServerText(s) : s;
   const langCookie = () => /(?:^|; )owltips-lang=([a-z]{2})(?:;|$)/.exec(document.cookie)?.[1] || null;
   // Język ustawia strefę i format kursów (decyzja 24.12.2026). Po angielsku mówi wiele krajów, więc strefa jest z urządzenia, a format z regionu przeglądarki.
@@ -501,7 +503,7 @@
   }
   function tbRows() {
     const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Гравець" : "Команда", step = 100;
-    const fold = (v) => String(v || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, ""), q = fold(tb.q).trim();
+    const q = fold(tb.q).trim();
     return d.tables.map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
       if (!rows.length) return "<div class=\"placeholder\">Немає такої позиції в цьому рейтингу.</div>";
@@ -770,10 +772,22 @@
     if (/TOTAL_SETS/.test(m.canonical_market_id || "")) return sel + " " + line + " сету";
     return sel;
   }
+  // Krótkie nazwy na kafelkach kursów (właściciel, 26.12.2026, 23:34): pod spodem jest nazwa rynku, więc nie powtarzamy „wygra”, jednostki ani „obie drużyny strzelą”.
+  const PICK_SHORT = { over25: "Більше 2,5", under25: "Менше 2,5", btts_yes: "Обидві команди забʼють", btts_no: "Ні" };
+  /** Nazwa zakładu z serwera (zawsze po polsku), skrócona i w języku strony. */
+  const shortBet = (s) => (/^Nie (strzelą|obie)/.test(s) ? "Ні" : srv(String(s || "").replace(/ w (1\. kwarcie|60 minutach)$/, "").replace(/ wygra( 1\. kwartę)?$/, "").replace(/ wygra i (?=powyżej|poniżej)/, ", ").replace(/^Dokładny wynik /, "").replace(/^((?:.* )?(?:powyżej |poniżej |[+−-])\d+(?:,\d+)?) .+$/i, "$1")).replace(",:", ","));
+  const marketName = (s) => (/^Wygrana w 60/.test(s) ? "Переможець 1x2" : srv(s));
+  function dropName(e, d) {
+    const v = d.selection, line = fmtLine(d.market?.canonical_line);
+    if (/^hcp_/.test(v)) return dropLabel(e, d);
+    if (/^(home|player_a)/.test(v)) return e.home_player; if (/^(away|player_b)/.test(v)) return e.away_player;
+    if (PICK_SHORT[v]) return PICK_SHORT[v];
+    return /^over/.test(v) ? "Більше " + line : /^under/.test(v) ? "Менше " + line : String(v || "");
+  }
   // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; tylko Premium, pilnuje tego serwer ----------
   const dp = { data: null, at: 0, loading: false, error: null, who: null };
   const viewer = () => state.session ? "user" : state.profileLoaded ? "guest" : null;
-  const DO_MARKET = { TENNIS_MATCH_WINNER: "Переможець матчу", TENNIS_MATCH_TOTAL_GAMES: "Кількість геймів", TENNIS_MATCH_TOTAL_SETS: "Кількість сетів", TENNIS_MATCH_SET_SCORE: "Точний рахунок", FOOTBALL_WINNER: "Переможець матчу", FOOTBALL_GOALS: "Кількість голів", FOOTBALL_BTTS: "Обидві команди забʼють", NBA_WINNER: "Переможець матчу", NBA_HANDICAP: "Фора", NBA_TOTAL: "Кількість очок", NHL_WINNER: "Переможець матчу", NHL_REGULATION: "Результат після 60 хвилин", NHL_HANDICAP: "Фора", NHL_TOTAL: "Кількість голів", NHL_TOTAL60: "Кількість голів після 60 хвилин" };
+  const DO_MARKET = { TENNIS_MATCH_WINNER: "Переможець матчу", TENNIS_MATCH_TOTAL_GAMES: "Кількість геймів", TENNIS_MATCH_TOTAL_SETS: "Кількість сетів", TENNIS_MATCH_SET_SCORE: "Точний рахунок", FOOTBALL_WINNER: "Переможець матчу", FOOTBALL_GOALS: "Кількість голів", FOOTBALL_BTTS: "Обидві команди забʼють", NBA_WINNER: "Переможець матчу", NBA_HANDICAP: "Фора", NBA_TOTAL: "Кількість очок", NHL_WINNER: "Переможець матчу", NHL_REGULATION: "Переможець 1x2", NHL_HANDICAP: "Фора", NHL_TOTAL: "Кількість голів", NHL_TOTAL60: "Кількість голів після 60 хвилин" };
   const footballDrop = (e) => e.sport === "football", dropSport = (e) => e.sport || "tennis";
   const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL" };
   async function loadDropping(force = false) {
@@ -809,11 +823,11 @@
   }
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + "<br><button type=\"button\" class=\"sx-btn\" data-retry>Спробувати ще раз</button></div>"; };
   /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry” (sortowanie zostaje). */
-  const FILTERS = { vb: { sport: "", diff: "5", sort: "ev" }, lb: { sport: "", market: "", sort: "gap" }, do: { sport: "", market: "", min: "5", sort: "drop" } };
+  const FILTERS = { vb: { sport: "", diff: "5", sort: "ev" }, lb: { sport: "", market: "", sort: "gap" }, do: { q: "", sport: "", market: "", min: "5", sort: "drop" } };
   const pick = (k, name) => $("#" + k + "-" + name);
   function markFilters(k, n) {
     let any = false;
-    Object.entries(FILTERS[k]).forEach(([name, v]) => { const set = pick(k, name).value !== v; pick(k, name).classList.toggle("is-set", set); if (set && name !== "sort") any = true; });
+    Object.entries(FILTERS[k]).forEach(([name, v]) => { const set = pick(k, name).value.trim() !== v; pick(k, name).classList.toggle("is-set", set); if (set && name !== "sort") any = true; });
     pick(k, "clear").hidden = !any; pick(k, "count").textContent = n == null ? "" : "Результати: {n}".replace("{n}", n);
   }
   function fillPick(el, first, list) {
@@ -822,7 +836,7 @@
     return el.value;
   }
   function wireCards(k, draw, load) {
-    Object.keys(FILTERS[k]).forEach((name) => pick(k, name)?.addEventListener("change", draw));
+    Object.keys(FILTERS[k]).forEach((name) => pick(k, name)?.addEventListener(name === "q" ? "input" : "change", draw));
     pick(k, "clear")?.addEventListener("click", () => { Object.entries(FILTERS[k]).forEach(([name, v]) => { if (name !== "sort") pick(k, name).value = v; }); draw(); pick(k, "sport").focus({ preventScroll: true }); });
     pick(k, "list")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-retry]")) { load(true); return; }
@@ -836,15 +850,15 @@
     if (dp.error && !dp.data) { markFilters("do", null); cardsFailed(host, "Не вдалося отримати падіння коефіцієнтів. Спробуйте за мить."); return; }
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d, books: Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [] })));
     // Rynki zależą od dyscypliny; ta sama nazwa (Zwycięzca meczu) łączy oba sporty.
-    const sport = $("#do-sport").value, min = Number($("#do-min").value) || 5;
+    const sport = $("#do-sport").value, min = Number($("#do-min").value) || 5, words = fold($("#do-q").value).split(/\s+/).filter(Boolean);
     const market = fillPick($("#do-market"), "Усі", [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(DO_PREFIX[sport] + "_")).map(([, n]) => n))].map((n) => [n, n]));
-    const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market))
+    const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market) && words.every((w) => fold([x.e.home_player, x.e.away_player, x.e.tournament_name].join(" ")).includes(w)))
       .map((x) => ({ ...x, b: [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
     rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
     markFilters("do", rows.length);
     putCards(host, rows.map(({ e, d, b }) => {
       const all = [...(d.bookmakers || []), ...(d.others || [])].sort((p, q) => q.current_odds - p.current_odds), top = Number(all[0]?.current_odds);
-      return { id: dropId(e, d), league: leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")), name: dropLabel(e, d), kind: DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "",
+      return { id: dropId(e, d), league: leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")), name: dropName(e, d), kind: DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "",
         home: e.home_player, away: e.away_player, start: e.event_start, big: pctText(b.drop_pct, "−"), tone: "drop", provider: b.provider, odds: b.current_odds, was: b.opening_odds, list: all.map((q) => ({ provider: q.provider, odds: q.current_odds, best: Number(q.current_odds) === top })) };
     }), lists.length ? "Жодне падіння не відповідає фільтрам." : "Зараз немає падінь коефіцієнтів. Вони зʼявляться, коли щонайменше 3 букмекери знизять коефіцієнт мінімум на 5%.");
   }
@@ -877,7 +891,7 @@
     if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("vb", rows.length);
     putCards(host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
-      name: d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection, kind: VB_KIND[d.market],
+      name: d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection, kind: VB_KIND[d.market],
       home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, best: q.provider === d.provider })) })),
       all.length ? "Жодна різниця не відповідає фільтрам." : "Зараз немає різниць між Owl і букмекерами.");
   }
@@ -885,14 +899,14 @@
   function drawLate(host) {
     const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now());
     const sport = $("#lb-sport").value;
-    const market = fillPick($("#lb-market"), "Усі", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, srv(n)]));
+    const market = fillPick($("#lb-market"), "Усі", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, marketName(n)]));
     const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || i.market_name === market));
     if ($("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("lb", rows.length);
     putCards(host, rows.map((i) => {
       // Kursy na różne linie nie są porównywalne, dlatego wtedy (i tylko wtedy) pod kursem jest linia.
       const lines = new Set(i.books.map((b) => b.line)).size > 1;
-      return { id: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: srv(i.label), kind: srv(i.market_name), home: i.home, away: i.away, start: i.event_start,
+      return { id: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: shortBet(i.label), kind: marketName(i.market_name), home: i.home, away: i.away, start: i.event_start,
         big: i.kind === "line" ? "лінія " + signedLine(i, i.line) : pctText(i.gap_pct, "+"), provider: i.provider, odds: i.odds,
         list: i.books.map((b) => ({ provider: b.provider, odds: b.odds, best: b.provider === i.provider && b.line === i.line, line: lines && b.line != null ? signedLine(i, b.line) : "" })) };
     }), all.length ? "Жоден коефіцієнт не відповідає фільтрам." : !late.generated_at ? "Коефіцієнти чекають на перевірку. Робимо це приблизно кожні 2 години." : "Зараз жоден букмекер не відстає від решти. Коефіцієнти перевіряємо приблизно кожні 2 години.");
