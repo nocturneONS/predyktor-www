@@ -1403,3 +1403,6 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
 .cfg-theme button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 @media (max-width:860px){.cfg-row select{font-size:16px}}
 .nick-card .nick-terms{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:500;font-size:14px}.nick-card .nick-terms[hidden]{display:none}.nick-card .nick-terms input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--text)}.nick-terms a{color:inherit;text-underline-offset:3px}
+/* Social media pod „Wyloguj” (właściciel, 26.12.2026, 17:19). Nieaktywne czekają na konta. */
+.up-socials{display:flex;justify-content:space-between;margin-top:4px;padding:10px 2px 2px;border-top:1px solid var(--line)}
+.up-social{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--muted)}.up-social svg{width:18px;height:18px}a.up-social:hover{background:var(--hover);color:var(--text)}.up-social.is-off{opacity:.38;cursor:not-allowed}

@@ -524,7 +524,6 @@
   "Nie pamiętasz hasła?": "Passwort vergessen?",
   "Wróć do logowania": "Zurück zur Anmeldung",
   "Wróć na stronę bez logowania": "Zurück zur Seite ohne Anmeldung",
-  "Graj odpowiedzialnie, 18+. Typy to analizy, a nie gwarancja wygranej.": "Spiele verantwortungsvoll, 18+. Tipps sind Analysen, keine Gewinngarantie.",
   "Źródła danych": "Datenquellen",
   "Koszykówka": "Basketball",
   "Hokej": "Eishockey",
@@ -1243,6 +1242,9 @@
   "Ten link wygasł albo został już użyty. Zaloguj się, a jeśli trzeba, wyślemy nowy.": "Dieser Link ist abgelaufen oder wurde bereits verwendet. Melde dich an; bei Bedarf senden wir einen neuen.",
   "Nie udało się wysłać linku. Spróbuj ponownie za kilka minut.": "Der Link konnte nicht gesendet werden. Versuche es in ein paar Minuten erneut.",
   "Typy, kursy i analizy w jednym miejscu": "Tipps, Quoten und Analysen an einem Ort",
-  "Tenis, piłka nożna, koszykówka, hokej i e-sport.": "Tennis, Fußball, Basketball, Eishockey und E-Sport."
+  "Tenis, piłka nożna, koszykówka, hokej i e-sport.": "Tennis, Fußball, Basketball, Eishockey und E-Sport.",
+  "Typy to analizy, a nie gwarancja wygranej.": "Tipps sind Analysen, keine Gewinngarantie.",
+  "Graj odpowiedzialnie, 18+.": "Spiele verantwortungsvoll, 18+.",
+  "Discord: wkrótce": "Discord: demnächst"
  }
 }
