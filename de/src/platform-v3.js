@@ -773,10 +773,10 @@
     return sel;
   }
   // Krótkie nazwy na kafelkach kursów (właściciel, 26.12.2026, 23:34): pod spodem jest nazwa rynku, więc nie powtarzamy „wygra”, jednostki ani „obie drużyny strzelą”.
-  const PICK_SHORT = { over25: "Über 2,5", under25: "Unter 2,5", btts_yes: "Beide Teams treffen", btts_no: "Nein" };
+  const PICK_SHORT = { over25: "Über 2,5", under25: "Unter 2,5", btts_yes: "Ja", btts_no: "Nein" };
   /** Nazwa zakładu z serwera (zawsze po polsku), skrócona i w języku strony. */
-  const shortBet = (s) => (/^Nie (strzelą|obie)/.test(s) ? "Nein" : srv(String(s || "").replace(/ w (1\. kwarcie|60 minutach)$/, "").replace(/ wygra( 1\. kwartę)?$/, "").replace(/ wygra i (?=powyżej|poniżej)/, ", ").replace(/^Dokładny wynik /, "").replace(/^((?:.* )?(?:powyżej |poniżej |[+−-])\d+(?:,\d+)?) .+$/i, "$1")).replace(",:", ","));
-  const marketName = (s) => (/^Wygrana w 60/.test(s) ? "Sieger 1x2" : srv(s));
+  const shortBet = (s) => (/^Nie (strzelą|obie)/.test(s) ? "Nein" : /^Obie drużyny strzelą$/.test(s) ? "Ja" : srv(String(s || "").replace(/ w (1\. kwarcie|60 minutach)$/, "").replace(/ wygra( 1\. kwartę)?$/, "").replace(/ wygra i (?=powyżej|poniżej)/, ", ").replace(/^Dokładny wynik /, "").replace(/^((?:.* )?(?:powyżej |poniżej |[+−-])\d+(?:,\d+)?) .+$/i, "$1")).replace(",:", ","));
+  const marketName = (s) => (/^Wygrana w 60/.test(s) ? "Sieger des Spiels" : srv(s));
   function dropName(e, d) {
     const v = d.selection, line = fmtLine(d.market?.canonical_line);
     if (/^hcp_/.test(v)) return dropLabel(e, d);
@@ -787,7 +787,7 @@
   // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; tylko Premium, pilnuje tego serwer ----------
   const dp = { data: null, at: 0, loading: false, error: null, who: null };
   const viewer = () => state.session ? "user" : state.profileLoaded ? "guest" : null;
-  const DO_MARKET = { TENNIS_MATCH_WINNER: "Sieger des Spiels", TENNIS_MATCH_TOTAL_GAMES: "Anzahl Spiele (Games)", TENNIS_MATCH_TOTAL_SETS: "Anzahl Sätze", TENNIS_MATCH_SET_SCORE: "Genaues Ergebnis", FOOTBALL_WINNER: "Sieger des Spiels", FOOTBALL_GOALS: "Anzahl Tore", FOOTBALL_BTTS: "Beide Teams treffen", NBA_WINNER: "Sieger des Spiels", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Anzahl Punkte", NHL_WINNER: "Sieger des Spiels", NHL_REGULATION: "Sieger 1x2", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Anzahl Tore", NHL_TOTAL60: "Anzahl Tore nach 60 Minuten" };
+  const DO_MARKET = { TENNIS_MATCH_WINNER: "Sieger des Spiels", TENNIS_MATCH_TOTAL_GAMES: "Anzahl Spiele (Games)", TENNIS_MATCH_TOTAL_SETS: "Anzahl Sätze", TENNIS_MATCH_SET_SCORE: "Genaues Ergebnis", FOOTBALL_WINNER: "Sieger des Spiels", FOOTBALL_GOALS: "Anzahl Tore", FOOTBALL_BTTS: "Beide Teams treffen", NBA_WINNER: "Sieger des Spiels", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Anzahl Punkte", NHL_WINNER: "Sieger des Spiels (inkl. Verlängerung und Penaltyschießen)", NHL_REGULATION: "Sieger des Spiels", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Anzahl Tore", NHL_TOTAL60: "Anzahl Tore nach 60 Minuten" };
   const footballDrop = (e) => e.sport === "football", dropSport = (e) => e.sport || "tennis";
   const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL" };
   async function loadDropping(force = false) {
@@ -899,8 +899,8 @@
   function drawLate(host) {
     const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now());
     const sport = $("#lb-sport").value;
-    const market = fillPick($("#lb-market"), "Alle", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, marketName(n)]));
-    const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || i.market_name === market));
+    const market = fillPick($("#lb-market"), "Alle", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => marketName(i.market_name)))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, n]));
+    const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || marketName(i.market_name) === market));
     if ($("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("lb", rows.length);
     putCards(host, rows.map((i) => {

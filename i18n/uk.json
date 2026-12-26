@@ -192,7 +192,8 @@
    "Tenis": "Теніс",
    "Konferencja Wschodnia": "Східна конференція",
    "Konferencja Zachodnia": "Західна конференція",
-   "Super League (Grecja)": "Super League (Греція)"
+   "Super League (Grecja)": "Super League (Греція)",
+   "Handicap": "Фора"
   },
   "units": {
    "pkt, zb. i as.": "очк. + підб. + перед.",
@@ -1241,7 +1242,8 @@
   "Powyżej 2,5": "Більше 2,5",
   "Poniżej 2,5": "Менше 2,5",
   "Nie": "Ні",
-  "Zwycięzca 1x2": "Переможець 1x2",
-  "Mecz": "Матч"
+  "Mecz": "Матч",
+  "Tak": "Так",
+  "Zwycięzca meczu (z dogrywką i karnymi)": "Переможець матчу (з овертаймом і буллітами)"
  }
 }

@@ -211,7 +211,8 @@
    "Tenis": "Tennis",
    "Konferencja Wschodnia": "Eastern Conference",
    "Konferencja Zachodnia": "Western Conference",
-   "Super League (Grecja)": "Super League (Greece)"
+   "Super League (Grecja)": "Super League (Greece)",
+   "Handicap": "Handicap"
   },
   "units": {
    "pkt, zb. i as.": "pts + reb + ast",
@@ -1242,7 +1243,8 @@
   "Powyżej 2,5": "Over 2.5",
   "Poniżej 2,5": "Under 2.5",
   "Nie": "No",
-  "Zwycięzca 1x2": "Winner 1x2",
-  "Mecz": "Match"
+  "Mecz": "Match",
+  "Tak": "Yes",
+  "Zwycięzca meczu (z dogrywką i karnymi)": "Match winner (incl. overtime and shootout)"
  }
 }
