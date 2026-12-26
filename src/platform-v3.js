@@ -1082,7 +1082,7 @@
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", community: "#community-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view",
-    promotions: "#promotions-view", promotion: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", vip: "#vip-view", settings: "#settings" };
+    promotions: "#promotions-view", promotion: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", help: "#help-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
     if (prev === name) { showViewNow(name, prev); return; }
@@ -1108,6 +1108,7 @@
     const valueView = $("#value-view"); if (valueView) valueView.hidden = name !== "value";
     const edgeView = $("#edge-view"); if (edgeView) edgeView.hidden = name !== "market-edge";
     const droppingView = $("#dropping-view"); if (droppingView) droppingView.hidden = name !== "dropping";
+    const helpView = $("#help-view"); if (helpView) helpView.hidden = name !== "help";
     const vipView = $("#vip-view"); if (vipView) vipView.hidden = name !== "vip";
     const setView = $("#settings"); if (setView) setView.hidden = name !== "settings";
     if (prev === "settings" && name !== "settings") leaveSettings();
@@ -1125,7 +1126,7 @@
   // Gość z takim linkiem trafia na logowanie i wraca, konto Free na ekran Premium. To tylko wygoda; danych odmawia serwer (User API, czat).
   const PREMIUM = /^#(tips$|tip-|market-edge$|dropping$)/, MEMBERS = /^#value$/;
   // Adresy sekcji są po angielsku (24.12.2026). Dawne polskie (zakładki, linki w wiadomościach) prowadzą w to samo miejsce.
-  const OLD_ROUTE = { typy: "tips", typ: "tip", strategie: "strategies", strategia: "strategy", tabele: "rankings", statystyki: "statistics", promocje: "promotions", promocja: "promotion", ustawienia: "settings", vip: "premium" };
+  const OLD_ROUTE = { typy: "tips", typ: "tip", strategie: "strategies", strategia: "strategy", tabele: "rankings", statystyki: "statistics", promocje: "promotions", promocja: "promotion", ustawienia: "settings", pomoc: "help", vip: "premium" };
   const OLD_STRATEGY = { "arbitraz-bukmacherski": "arbitrage-betting", "gole-w-koncowce": "late-goals", "kryterium-kellyego": "kelly-criterion", "zaklady-na-underdogow": "underdog-betting", "zarzadzanie-bankrollem": "bankroll-management", "system-dalemberta": "dalembert-system", "system-fibonacciego": "fibonacci-system" };
   function englishHash(hash) {
     const m = /^#([a-z]+)(?:-(.+))?$/i.exec(hash), to = m && Object.hasOwn(OLD_ROUTE, m[1]) && OLD_ROUTE[m[1]]; if (!to) return hash;
@@ -1173,6 +1174,7 @@
           showView("admin");
           window.PredyktorAdminConsole?.show(view || null, area);
         }
+        else if (location.hash === "#help") showView("help");
         else if (location.hash === "#tips") showView("tips");
         else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
         else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
