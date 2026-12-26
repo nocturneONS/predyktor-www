@@ -773,10 +773,10 @@
     return sel;
   }
   // Krótkie nazwy na kafelkach kursów (właściciel, 26.12.2026, 23:34): pod spodem jest nazwa rynku, więc nie powtarzamy „wygra”, jednostki ani „obie drużyny strzelą”.
-  const PICK_SHORT = { over25: "Over 2.5", under25: "Under 2.5", btts_yes: "Both teams to score", btts_no: "No" };
+  const PICK_SHORT = { over25: "Over 2.5", under25: "Under 2.5", btts_yes: "Yes", btts_no: "No" };
   /** Nazwa zakładu z serwera (zawsze po polsku), skrócona i w języku strony. */
-  const shortBet = (s) => (/^Nie (strzelą|obie)/.test(s) ? "No" : srv(String(s || "").replace(/ w (1\. kwarcie|60 minutach)$/, "").replace(/ wygra( 1\. kwartę)?$/, "").replace(/ wygra i (?=powyżej|poniżej)/, ", ").replace(/^Dokładny wynik /, "").replace(/^((?:.* )?(?:powyżej |poniżej |[+−-])\d+(?:,\d+)?) .+$/i, "$1")).replace(",:", ","));
-  const marketName = (s) => (/^Wygrana w 60/.test(s) ? "Winner 1x2" : srv(s));
+  const shortBet = (s) => (/^Nie (strzelą|obie)/.test(s) ? "No" : /^Obie drużyny strzelą$/.test(s) ? "Yes" : srv(String(s || "").replace(/ w (1\. kwarcie|60 minutach)$/, "").replace(/ wygra( 1\. kwartę)?$/, "").replace(/ wygra i (?=powyżej|poniżej)/, ", ").replace(/^Dokładny wynik /, "").replace(/^((?:.* )?(?:powyżej |poniżej |[+−-])\d+(?:,\d+)?) .+$/i, "$1")).replace(",:", ","));
+  const marketName = (s) => (/^Wygrana w 60/.test(s) ? "Match winner" : srv(s));
   function dropName(e, d) {
     const v = d.selection, line = fmtLine(d.market?.canonical_line);
     if (/^hcp_/.test(v)) return dropLabel(e, d);
@@ -787,7 +787,7 @@
   // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; tylko Premium, pilnuje tego serwer ----------
   const dp = { data: null, at: 0, loading: false, error: null, who: null };
   const viewer = () => state.session ? "user" : state.profileLoaded ? "guest" : null;
-  const DO_MARKET = { TENNIS_MATCH_WINNER: "Match winner", TENNIS_MATCH_TOTAL_GAMES: "Total games", TENNIS_MATCH_TOTAL_SETS: "Total sets", TENNIS_MATCH_SET_SCORE: "Exact score", FOOTBALL_WINNER: "Match winner", FOOTBALL_GOALS: "Total goals", FOOTBALL_BTTS: "Both teams to score", NBA_WINNER: "Match winner", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Total points", NHL_WINNER: "Match winner", NHL_REGULATION: "Winner 1x2", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Total goals", NHL_TOTAL60: "Total goals in 60 minutes" };
+  const DO_MARKET = { TENNIS_MATCH_WINNER: "Match winner", TENNIS_MATCH_TOTAL_GAMES: "Total games", TENNIS_MATCH_TOTAL_SETS: "Total sets", TENNIS_MATCH_SET_SCORE: "Exact score", FOOTBALL_WINNER: "Match winner", FOOTBALL_GOALS: "Total goals", FOOTBALL_BTTS: "Both teams to score", NBA_WINNER: "Match winner", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Total points", NHL_WINNER: "Match winner (incl. overtime and shootout)", NHL_REGULATION: "Match winner", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Total goals", NHL_TOTAL60: "Total goals in 60 minutes" };
   const footballDrop = (e) => e.sport === "football", dropSport = (e) => e.sport || "tennis";
   const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL" };
   async function loadDropping(force = false) {
@@ -899,8 +899,8 @@
   function drawLate(host) {
     const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now());
     const sport = $("#lb-sport").value;
-    const market = fillPick($("#lb-market"), "All", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, marketName(n)]));
-    const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || i.market_name === market));
+    const market = fillPick($("#lb-market"), "All", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => marketName(i.market_name)))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, n]));
+    const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || marketName(i.market_name) === market));
     if ($("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("lb", rows.length);
     putCards(host, rows.map((i) => {
