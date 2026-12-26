@@ -1183,7 +1183,6 @@
   ". Powodzenia!": ". Viel Glück!",
   "reszta": "andere",
   "kurs": "Quote",
-  "Newsy": "News",
   "{n} min temu": "vor {n} Min.",
   "{n} h temu": "vor {n} Std.",
   "Zwycięstwa w 60 minutach": "Siege in 60 Minuten",
@@ -1249,6 +1248,7 @@
   "Konfiguracja strony": "Seiteneinstellungen",
   "Motyw": "Design",
   "Jasny": "Hell",
-  "Ciemny": "Dunkel"
+  "Ciemny": "Dunkel",
+  "Wiadomości": "News"
  }
 }

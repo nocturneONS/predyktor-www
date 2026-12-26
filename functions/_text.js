@@ -1,7 +1,7 @@
 // Plik budowany przez tools/build-i18n.mjs z sekcji "news" w i18n/<język>.json.
 export const TEXT = {
  "pl": {
-  "news": "Newsy",
+  "news": "Wiadomości",
   "source": "Źródło: ",
   "post": "Wpis",
   "photo": "Fot. ",

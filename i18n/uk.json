@@ -1168,7 +1168,6 @@
   ". Powodzenia!": ". Успіхів!",
   "reszta": "решта",
   "kurs": "коефіцієнт",
-  "Newsy": "Новини",
   "{n} min temu": "{n} хв тому",
   "{n} h temu": "{n} год тому",
   "Zwycięstwa w 60 minutach": "Перемоги за 60 хвилин",
@@ -1253,6 +1252,7 @@
   "Konfiguracja strony": "Налаштування сайту",
   "Motyw": "Тема",
   "Jasny": "Світла",
-  "Ciemny": "Темна"
+  "Ciemny": "Темна",
+  "Wiadomości": "Новини"
  }
 }

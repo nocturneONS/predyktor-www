@@ -554,9 +554,9 @@
     return "<article class=\"panel st-chart\"><h2>Beneficio acumulado</h2><p>Unidades con una apuesta fija de 1 unidad por pronóstico.</p><div class=\"st-plot\"><span class=\"st-hi\">" + stSign(hi) + '</span><span class="st-lo">' + stSign(lo) + '</span><svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc("Beneficio acumulado: {n}".replace("{n}", stSign(end.units))) + '"><path class="st-area" d="' + line + " L" + W + " " + y(0) + " L0 " + y(0) + 'Z"/><path class="st-zero" d="M0 ' + y(0) + " H" + W + '"/><path class="st-line" d="' + line + '"/></svg></div><div class="st-x"><span>' + esc(day(series[0].day)) + '</span><span>' + esc(day(end.day)) + '</span></div></article>';
   }
   function drawStats() {
-    const host = $("#stats-view"), d = st.data, t = d.total, n = t.won + t.lost + t.void; if (!n) { host.innerHTML = "<h1 class=\"st-h\">Estadísticas de nuestros pronósticos</h1><div class=\"placeholder\">Aún no tenemos pronósticos liquidados. Los resultados aparecerán tras los primeros partidos.</div>"; return; }
+    const host = $("#stats-view"), d = st.data, t = d.total, n = t.won + t.lost + t.void; if (!n) { host.innerHTML = "<h2 class=\"st-h\">Estadísticas de nuestros pronósticos</h2><div class=\"placeholder\">Aún no tenemos pronósticos liquidados. Los resultados aparecerán tras los primeros partidos.</div>"; return; }
     const tile = (label, value, note, tone = "") => '<div class="panel st-tile"><span>' + label + '</span><b class="st-v' + tone + '">' + value + '</b><small>' + note + '</small></div>', FORM = { won: ["✓", "Acertado"], lost: ["×", "Fallado"], void: ["–", "Reembolso"] };
-    host.innerHTML = "<h1 class=\"st-h\">Estadísticas de nuestros pronósticos</h1>"
+    host.innerHTML = "<h2 class=\"st-h\">Estadísticas de nuestros pronósticos</h2>"
       + (n < 30 ? "<p class=\"st-few\"><b>Pocos datos.</b> " + "Pronósticos liquidados: {n}. Con tan pocos, el resultado depende sobre todo del azar.".replace("{n}", n) + '</p>' : "")
       + '<div class="st-tiles">' + tile("Acierto", stPct(t.hit_rate), "Acertados: {a} de {b}".replace("{a}", t.won).replace("{b}", t.won + t.lost)) + tile("Beneficio", stSign(t.profit_units), "unidades con apuesta de 1", stTone(t.profit_units)) + tile("ROI", stYield(t.yield), "beneficio dividido por lo apostado", stTone(t.yield))
       + tile("Cuota media", t.average_odds ? stNum(t.average_odds) : "—", "en el momento de publicar") + tile("Pronósticos liquidados", n, "Devueltos: {a}, retirados: {b}".replace("{a}", t.void).replace("{b}", d.withdrawn)) + '</div>'
@@ -1071,7 +1071,7 @@
   let currentView = null;
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", community: "#community-view", statistics: "#stats-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view",
+  const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", community: "#community-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view",
     promotions: "#promotions-view", promotion: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
@@ -1086,7 +1086,7 @@
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
     $("#community-view").hidden = name !== "community"; chatOpen(name === "community"); // połączenie z czatem tylko wtedy, gdy go widać
-    $("#stats-view").hidden = name !== "statistics";
+    $("#stats-view").hidden = name !== "vip" || !!window.OwlCheckout?.match(location.hash); // statystyki stoją pod cennikiem (26.12.2026, 16:57)
     const tablesView = $("#tables-view"); if (tablesView) tablesView.hidden = name !== "rankings";
     const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategies" && name !== "strategy";
     const promotionsView = $("#promotions-view"); if (promotionsView) promotionsView.hidden = name !== "promotions" && name !== "promotion";
@@ -1151,7 +1151,8 @@
         const m = location.hash.match(/^#tip-([0-9a-f-]{36})$/i);
         if (m) openDetail(m[1]);
         else if (/^#rankings(-[a-z0-9-]+)?$/.test(location.hash)) { showView("rankings"); loadTable(location.hash.slice(10)); }
-        else if (location.hash === "#statistics") { showView("statistics"); loadStats(); }
+        // Dawny adres Statystyk prowadzi do tego samego miejsca w Premium.
+        else if (location.hash === "#statistics") { history.replaceState(history.state, "", location.pathname + location.search + "#premium"); route(); loadStats().then(() => setTimeout(() => { if (currentView === "vip") $("#stats-view").scrollIntoView({ block: "start" }); }, 450)); }
         else if (location.hash === "#community") { showView("community"); loadRanking(); }
         else if (ADMIN_HASH.test(location.hash)) {
           const [, area, view] = ADMIN_HASH.exec(location.hash);
@@ -1162,7 +1163,7 @@
         else if (location.hash === "#tips") showView("tips");
         else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
         else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
-        else if (location.hash === "#premium") { renderVip(); showView("vip"); }
+        else if (location.hash === "#premium") { renderVip(); showView("vip"); loadStats(); }
         else if (window.OwlCheckout?.match(location.hash)) { showView("vip"); window.OwlCheckout.open(location.hash); }
         else if (/^#settings(-(config|notifications|referrals))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
         else { showView("home"); renderHome(); }
@@ -1183,7 +1184,10 @@
   $("#menu-open")?.addEventListener("click", () => { side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); syncSide(); side.querySelector(".nav a:not([aria-disabled])")?.focus(); });
   // Na telefonie górne menu jest w wysuwanym menu; te same elementy, tylko w innym miejscu.
   const topNav = $("#top-nav"), topRight = document.querySelector(".top-right");
-  const placeNav = () => { if (!side || !topNav || !topRight) return; if (mobileNav.matches) side.prepend(topNav); else topRight.before(topNav); };
+  const placeNav = () => { if (!side || !topNav || !topRight) return; const phone = mobileNav.matches, bell = $("#bell");
+    if (phone) side.prepend(topNav); else topRight.before(topNav);
+    // Dzwonek stoi w lewym menu nad kołem zębatym; na telefonie to menu jest schowane, więc zostaje w górnym pasku.
+    if (bell) { if (phone) $("#userpanel").after(bell); else side.querySelector(".side-foot").prepend(bell); $("#bell-btn").className = phone ? "top-btn" : "nav-btn"; } };
   mobileNav.addEventListener?.("change", () => { closeMenu(); placeNav(); syncSide(); }); placeNav(); syncSide();
 
   // Link „Przejdź do treści”: bez zmiany adresu (hash steruje widokami).
