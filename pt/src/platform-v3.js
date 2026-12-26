@@ -1012,10 +1012,11 @@
 
   // ---------- Premium: porównanie planów; zakup w src/checkout.js, gdy serwer ma włączone płatności ----------
   // Ceny w USD do porównania planów. Kwotę zamówienia zawsze podaje serwer (billing.plans), więc zmiana ceny = zmiana w obu miejscach.
+  // after: cena, która wchodzi po promocji na start (właściciel, 26.12.2026). Nie „stara cena”: nikt jeszcze tyle nie płacił.
   const PLANS = [
-    { id: "month", name: "Premium mensal", price: 19.99, per: "por mês" },
-    { id: "year", name: "Premium anual", price: 119.99, per: "por ano" },
-    { id: "lifetime", name: "Premium vitalício", price: 199, per: "pagamento único" },
+    { id: "month", name: "Premium mensal", price: 20, after: 25, per: "por mês" },
+    { id: "year", name: "Premium anual", price: 100, per: "por ano" },
+    { id: "lifetime", name: "Premium vitalício", price: 250, per: "pagamento único" },
   ];
   // Korzyści Premium, takie same w każdym okresie (decyzje właściciela 24 i 25.12.2026).
   const PLAN_ROWS = ["Prognósticos e análises", "Market Edge", "Dropping odds", "Estatísticas detalhadas", "Canal VIP", "Alertas no telemóvel"];
@@ -1023,8 +1024,8 @@
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
     const month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
-    host.innerHTML = "<h1 class=\"sr-only\">Comparação de planos</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + '</h2>'
-      + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", ou seja, " + usd(Math.round(year / 12 * 100) / 100) + " por mês" : "") + '</span></p>'
+    host.innerHTML = "<h1 class=\"sr-only\">Comparação de planos</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + (p.after ? " <span class=\"plan-save\">Oferta de lançamento</span>" : "") + '</h2>'
+      + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", ou seja, " + usd(Math.round(year / 12 * 100) / 100) + " por mês" : "") + '</span>' + (p.after ? "<span>Preço após a oferta: " + usd(p.after) + '</span>' : "") + '</p>'
       + '<button type="button" class="plan-btn main" data-plan="' + p.id + '" disabled>' + (state.session && isVip() ? "Tem Premium" : "Em breve") + '</button>'
       + '<ul>' + PLAN_ROWS.map((text) => '<li class="yes"><span aria-hidden="true">✓</span>' + text + '</li>').join("") + '</ul></article>').join("") + '</div>'
       + "<p class=\"vip-foot\">A compra será possível quando os pagamentos forem ativados. Os preços são provisórios e podem mudar. Os prognósticos são análises, não uma garantia de ganhar. Jogue com responsabilidade, 18+.</p>";
