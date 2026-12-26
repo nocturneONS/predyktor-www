@@ -28,8 +28,8 @@ export function plDate(iso, locale = "pl-PL") { const t = Date.parse(iso || "");
 /** Dyscyplina newsa: tylko do dopasowania typów i dla wyszukiwarek; na stronie jej nie widać (właściciel, 26.12.2026, 22:14). */
 export const CATEGORIES = ["tennis", "football", "basketball", "hockey", "esport"];
 /** Kategorie na stronie: końcówka adresu → klucz z bazy. */
-export const TOPICS = { general: "general", transfers: "transfer", interviews: "interview", injuries: "injury" };
-export const topicPath = (topic) => Object.keys(TOPICS).find((k) => TOPICS[k] === topic) || "general";
+export const TOPICS = { events: "general", transfers: "transfer", interviews: "interview", injuries: "injury" };
+export const topicPath = (topic) => Object.keys(TOPICS).find((k) => TOPICS[k] === topic) || "events";
 export const newsUrl = (lang, slug = "") => "/" + lang + "/news" + (slug ? "/" + slug : "");
 const when = (n, T) => '<time datetime="' + esc(n.published_at) + '">' + esc(plDate(n.published_at, T.locale)) + "</time>";
 const cover = (n, extra = ' loading="lazy" width="1200" height="630"') => n.cover_key ? '<img src="' + esc(coverUrl(n.cover_key)) + '" alt="' + esc(n.cover_alt || "") + '"' + extra + ">" : "";

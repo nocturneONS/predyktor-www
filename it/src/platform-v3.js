@@ -540,7 +540,7 @@
 
   // ---------- Statystyki naszych typów (25.12.2026): publiczne, zbiorcze liczby z rozliczonych typów; liczy je serwer (tip-history.ts) ----------
   const st = { data: null, at: 0 };
-  const stNum = (v, d = 2) => Number(v).toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d }), stSign = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + stNum(Math.abs(v), d);
+  const stNum = (v, d = 2) => Number(v).toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
   const stPct = (v) => v == null ? "—" : stNum(v * 100, 1) + "%";
   const stMonth = (k) => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("it-IT", { month: "long", year: "numeric", timeZone: "UTC" }); };
   // Ogółem i 6 ostatnich miesięcy, bez zysku i ROI (właściciel, 26.12.2026, 22:39).
@@ -548,11 +548,12 @@
     const row = (r, name) => '<tr><th scope="row">' + esc(name) + '</th><td>' + r.won + " / " + (r.won + r.lost) + '</td><td>' + stPct(r.hit_rate) + '</td><td>' + (r.average_odds ? stNum(r.average_odds) : "—") + '</td></tr>';
     return "<article class=\"panel st-t\"><div class=\"st-scroll\"><table><thead><tr><th></th><th>Corretti</th><th>Precisione</th><th>Quota media</th></tr></thead><tbody>" + row(total, "Totale") + months.slice(0, 6).map((m) => row(m, stMonth(m.key))).join("") + '</tbody></table></div></article>';
   }
+  // Skuteczność narastająco, skala 0–100% (właściciel, 26.12.2026, 22:51, zamiast zysku).
   function stChart(series) {
-    const W = 1000, H = 240, pts = [{ units: 0 }, ...series], lo = Math.min(0, ...series.map((p) => p.units)), hi = Math.max(0, ...series.map((p) => p.units)), span = hi - lo || 1;
-    const x = (i) => i / (pts.length - 1) * W, y = (v) => 12 + (hi - v) / span * (H - 24), day = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("it-IT", { day: "numeric", month: "short", timeZone: "UTC" });
-    const line = pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.units).toFixed(1)).join(" "), end = series[series.length - 1];
-    return "<article class=\"panel st-chart\"><h2>Profitto cumulato</h2><p>Unità con puntata fissa di 1 unità per pronostico.</p><div class=\"st-plot\"><span class=\"st-hi\">" + stSign(hi) + '</span><span class="st-lo">' + stSign(lo) + '</span><svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc("Profitto cumulato: {n}".replace("{n}", stSign(end.units))) + '"><path class="st-area" d="' + line + " L" + W + " " + y(0) + " L0 " + y(0) + 'Z"/><path class="st-zero" d="M0 ' + y(0) + " H" + W + '"/><path class="st-line" d="' + line + '"/></svg></div><div class="st-x"><span>' + esc(day(series[0].day)) + '</span><span>' + esc(day(end.day)) + '</span></div></article>';
+    const pts = series.filter((p) => Number.isFinite(p.hit_rate)); if (!pts.length) return "";
+    const W = 1000, H = 240, two = pts.length > 1 ? pts : [pts[0], pts[0]], x = (i) => i / (two.length - 1) * W, y = (v) => 12 + (1 - v) * (H - 24), day = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("it-IT", { day: "numeric", month: "short", timeZone: "UTC" });
+    const line = two.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.hit_rate).toFixed(1)).join(" "), end = pts[pts.length - 1];
+    return "<article class=\"panel st-chart\"><h2>Percentuale di successo nel tempo</h2><p>Pronostici vincenti dal primo fino a ciascun giorno, in percentuale.</p><div class=\"st-plot\"><span class=\"st-hi\">100%</span><span class=\"st-mid\">50%</span><span class=\"st-lo\">0%</span><svg viewBox=\"0 0 " + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc("Percentuale di successo nel tempo: {n}".replace("{n}", stPct(end.hit_rate))) + '"><path class="st-area" d="' + line + " L" + W + " " + y(0) + " L0 " + y(0) + 'Z"/><path class="st-zero" d="M0 ' + y(.5) + " H" + W + '"/><path class="st-line" d="' + line + '"/></svg></div><div class="st-x"><span>' + esc(day(pts[0].day)) + '</span><span>' + (pts.length > 1 ? esc(day(end.day)) : "") + '</span></div></article>';
   }
   function drawStats() {
     const host = $("#stats-view"), d = st.data, t = d.total, n = t.won + t.lost + t.void; if (!n) { host.innerHTML = "<h2 class=\"st-h\">Statistiche dei nostri pronostici</h2><div class=\"placeholder\">Non abbiamo ancora pronostici conclusi. I risultati appariranno dopo le prime partite.</div>"; return; }
@@ -681,8 +682,8 @@
   const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
   const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
   // Kategorie na stronie; dyscypliny newsa czytelnik nie widzi.
-  const NEWS_TOPIC = { general: "Generali", transfer: "Trasferimenti", interview: "Interviste", injury: "Infortuni" };
-  const TOPIC_PATH = { general: "general", transfer: "transfers", interview: "interviews", injury: "injuries" };
+  const NEWS_TOPIC = { general: "Eventi", transfer: "Trasferimenti", interview: "Interviste", injury: "Infortuni" };
+  const TOPIC_PATH = { general: "events", transfer: "transfers", interview: "interviews", injury: "injuries" };
   // Filtr i strona listy; z adresu /news/injuries albo ?page=2 ustawia je serwer strony.
   const home = { news: null, topic: "", page: 1, run: 0, seen: new Map(), ...(window.__OWLTIPS_NEWS__ && { topic: window.__OWLTIPS_NEWS__.topic, page: window.__OWLTIPS_NEWS__.page }) };
   const newsHref = (topic, page) => NEWS_ROOT + (topic ? "/" + TOPIC_PATH[topic] : "") + (page > 1 ? "?page=" + page : "");
@@ -849,29 +850,36 @@
   const VB_KIND = { winner: "Vincente partita", goals: "Numero di gol", btts: "Entrambe le squadre segnano" };
   const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + " pp";
   const share = (v) => Math.round(v) + "%";
-  /** Rewers: szansa, kurs i różnica u każdego bukmachera. W pierwszym wierszu Owl i kurs, który odpowiada jego szansie. */
-  function edgeBack(d, name, on) {
-    const pct = (v) => Number(v).toFixed(1).replace(".", ",") + "%";
-    return '<div class="card vb-card flip-b" aria-hidden="' + !on + '"><div class="flip-h"><b>' + esc(name) + '</b><span>' + esc(d.home + " vs. " + d.away) + '</span></div><ul class="flip-l edge"><li class="own"><span class="brand-owl" aria-hidden="true"></span><span class="nm">Owl</span><span class="was">' + pct(d.model_pct) + '</span><b>' + odd(100 / d.model_pct) + '</b><span class="ch"></span></li>'
-      + d.quotes.map((q) => { const p = String(q.provider).toLowerCase(); return '<li' + (q.provider === d.provider ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img class="logo" width="22" height="22" src="' + LOGO(p) + '" alt="">' : "<i></i>") + '<span class="nm">' + esc(BOOK[p] || p) + '</span><span class="was">' + pct(q.fair_pct) + '</span><b>' + odd(q.odds) + '</b><span class="ch">' + pp(d.model_pct - q.fair_pct) + '</span></li>'; }).join("") + '</ul></div>';
+  /**
+   * Kafelek na pół (właściciel, 26.12.2026, 22:51): z lewej zakład, z prawej bukmacherzy (logo, szansa z kursu bez marży, kurs).
+   * Prawa strona jest zasłonięta; klik odsuwa zasłonę, drugi klik ją zasuwa.
+   */
+  function edgeCard(d) {
+    const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
+    const id = "edge|" + [d.sport, d.event_id, d.market].join("|"), quotes = d.quotes || [], on = vb.open.has(id), pct = (v) => Number(v).toFixed(1).replace(".", ",") + "%";
+    const list = quotes.map((q, i) => { const p = String(q.provider).toLowerCase(), nm = BOOK[p] || p; return '<li style="--i:' + i + '"' + (q.provider === d.provider ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img width="24" height="24" src="' + LOGO(p) + '" alt="' + esc(nm) + '" title="' + esc(nm) + '">' : "<i>" + esc(nm.slice(0, 2)) + "</i>") + '<span>' + pct(q.fair_pct) + '</span><b>' + odd(q.odds) + '</b></li>'; }).join("");
+    return '<article class="me' + (on ? " on" : "") + (quotes.length ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + leagueOf(d.sport, d.competition, d.tournament, d.competition) + '</span>'
+      + '<h2>' + esc(name) + '</h2>' + (VB_KIND[d.market] && VB_KIND[d.market] !== name ? '<p class="me-kind">' + esc(VB_KIND[d.market]) + '</p>' : "") + '<p class="me-match"><b>' + esc(d.home + " vs. " + d.away) + '</b><time datetime="' + esc(d.event_start) + '">' + esc(fmt(d.event_start)) + '</time></p>'
+      + '<div class="me-foot"><p class="me-best"><img width="26" height="26" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><b>' + odd(d.odds) + '</b></p><p class="me-diff' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</p><p class="me-pct">Owl ' + share(d.model_pct) + " · quote " + share(d.market_pct) + '</p></div></div>'
+      + (quotes.length ? "<div class=\"me-r\"><ul aria-label=\"Probabilità dalla quota senza margine e la quota\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Nascondi le quote" : "Confronta le quote") + "\"><span class=\"me-curtain\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4\"/></svg><b>Confronta le quote</b><small>" + "Bookmaker: {n}".replace("{n}", quotes.length) + '</small></span></button></div>' : "") + '</article>';
   }
+  const EDGE_FILTERS = { "vb-sport": "", "vb-diff": "5", "vb-sort": "ev" };
   function drawDifferences(host) {
-    const all = vb.data?.differences?.items || [], sport = $("#vb-sport").value, sign = $("#vb-sign").value, min = Number($("#vb-diff").value) || 3;
-    const rows = all.filter((d) => Date.parse(d.event_start) > Date.now() && (!sport || d.sport === sport) && (!sign || (sign === "plus") === (d.diff_pp > 0)) && Math.abs(d.diff_pp) >= min);
+    const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now()), sport = $("#vb-sport").value, min = Number($("#vb-diff").value) || 5;
+    const rows = all.filter((d) => (!sport || d.sport === sport) && Math.abs(d.diff_pp) >= min);
     if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
-    if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Nessuna differenza corrisponde ai filtri." : "Al momento non ci sono differenze tra Owl e i bookmaker.") + "</div>"; return; }
-    host.innerHTML = rows.map((d) => {
-      const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
-      const id = "edge|" + [d.sport, d.event_id, d.market].join("|"), turns = d.quotes?.length > 0, on = turns && vb.open.has(id);
-      const front = '<article class="card vb-card' + (turns ? ' flip-a" aria-hidden="' + on : "") + '"><div class="card-top"><span class="disc">' + leagueOf(d.sport, d.competition, d.tournament, d.competition) + '</span>'
-        + '<span class="vb-type ' + (plus ? "stale" : "minus") + '">' + (plus ? "Owl più alto" : "Bookmaker più alto") + (turns ? TURN : "") + '</span></div>'
-        + '<h2 class="title">' + esc(name) + '<small class="vb-mk">' + esc(VB_KIND[d.market] || "") + '</small></h2>'
-        + '<div class="match"><span class="match-players">' + esc(d.home + " vs. " + d.away) + '</span><span class="match-date">' + esc(fmt(d.event_start)) + '</span></div>'
-        + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><span class="odds">' + odd(d.odds) + '</span></div>'
-        + '<div class="vb-foot"><span class="vb-evbig' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</span><span class="vb-fair">Owl ' + share(d.model_pct) + " · quote " + share(d.market_pct) + '</span></div></div></article>';
-      return turns ? '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(id) + '"><div class="flip-in">' + front + edgeBack(d, name, on) + '</div></div>' : front;
-    }).join("");
+    Object.entries(EDGE_FILTERS).forEach(([id, v]) => $("#" + id).classList.toggle("is-set", $("#" + id).value !== v)); $("#vb-clear").hidden = !sport && $("#vb-diff").value === EDGE_FILTERS["vb-diff"];
+    $("#vb-count").textContent = "Risultati: {n}".replace("{n}", rows.length);
+    // Co minutę lista jest liczona od nowa; bez zmian nie przerysowujemy, żeby odsłonięcie nie mrugało.
+    const html = rows.length ? rows.map(edgeCard).join("") : '<div class="placeholder">' + (all.length ? "Nessuna differenza corrisponde ai filtri." : "Al momento non ci sono differenze tra Owl e i bookmaker.") + "</div>";
+    if (host._html !== html || !host.querySelector(".me,.placeholder")) { host._html = html; host.innerHTML = html; }
   }
+  $("#vb-clear")?.addEventListener("click", () => { for (const id of ["vb-sport", "vb-diff"]) $("#" + id).value = EDGE_FILTERS[id]; drawValue(); $("#vb-sport").focus({ preventScroll: true }); });
+  $("#vb-list")?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-retry]")) { loadValue(true); return; }
+    const b = e.target.closest("[data-edge]"); if (!b) return; const id = b.dataset.edge, on = !vb.open.has(id); vb.open[on ? "add" : "delete"](id);
+    b.closest(".me").classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "Nascondi le quote" : "Confronta le quote"); b.previousElementSibling.inert = !on;
+  });
   const num1 = (v) => String(v).replace(".", ","), signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
   /** Rewers: wszyscy bukmacherzy na ten zakład. Linię dopisujemy tylko tam, gdzie się różnią. */
   function lateBack(i, on) {
@@ -902,14 +910,14 @@
     }).join("");
   }
   function drawValue() {
-    if (vb.error && !vb.data) { valueHosts().forEach((h) => { h.innerHTML = "<div class=\"placeholder\">Impossibile caricare i dati. Riprova tra poco.</div>"; }); return; }
+    if (vb.error && !vb.data) { valueHosts().forEach((h) => { h.innerHTML = "<div class=\"placeholder\">Impossibile caricare i dati. Riprova tra poco." + (h.id === "vb-list" ? "<br><button type=\"button\" class=\"sx-btn\" data-retry>Riprova</button>" : "") + '</div>'; h._html = null; }); return; }
     drawDifferences($("#vb-list")); drawLate($("#lb-list"));
   }
-  ["#lb-list", "#vb-list"].forEach((list) => {
+  ["#lb-list"].forEach((list) => {
     $(list)?.addEventListener("click", (e) => { const f = e.target.closest("[data-flip]"); if (f) flipDrop(f, vb.open); });
     $(list)?.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) { e.preventDefault(); flipDrop(e.target, vb.open); } });
   });
-  ["vb-sport", "vb-sign", "vb-diff", "vb-sort", "lb-sport", "lb-market", "lb-book", "lb-kind", "lb-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
+  ["vb-sport", "vb-diff", "vb-sort", "lb-sport", "lb-market", "lb-book", "lb-kind", "lb-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
 
   function renderHome() { loadNews(false); }
 
@@ -1030,17 +1038,26 @@
   // Korzyści Premium, takie same w każdym okresie (decyzje właściciela 24 i 25.12.2026).
   const PLAN_ROWS = ["Pronostici e analisi", "Market Edge", "Dropping odds", "Statistiche dettagliate", "Canale VIP", "Avvisi sul telefono"];
   const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
+  // Osoba z Premium widzi ten sam cennik, a nad przyciskiem termin swojego dostępu (właściciel, 26.12.2026, 22:51).
+  function premiumTerm() {
+    if (!state.session || !isVip()) return ""; const end = Date.parse(state.profile?.premium_until || ""); if (!Number.isFinite(end)) return "Valido senza scadenza";
+    const days = Math.max(1, Math.ceil((end - Date.now()) / 864e5)), d = new Date(end).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: zone() });
+    return (days === 1 ? "Valido ancora 1 giorno, fino al {d}" : "Valido ancora {n} giorni, fino al {d}").replace("{n}", days).replace("{d}", d);
+  }
+  // Dostęp bez końca z planu dożywotniego: nie ma czego przedłużać.
+  const premiumForever = () => !!state.session && isVip() && !state.profile?.premium_until && !state.profile?.premium_by_role;
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
-    const month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
+    const term = premiumTerm(), month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
     host.innerHTML = "<h1 class=\"sr-only\">Confronto dei piani</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan' + (p.id === "year" ? " plan-top" : "") + '"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + (p.after ? " <span class=\"plan-save\">Offerta di lancio</span>" : "") + '</h2>'
       + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", cioè " + usd(Math.round(year / 12 * 100) / 100) + " al mese" : "") + '</span>' + (p.after ? "<span>Prezzo dopo l'offerta: " + usd(p.after) + '</span>' : "") + '</p>'
-      + '<button type="button" class="plan-btn main" data-plan="' + p.id + '" disabled>' + (state.session && isVip() ? "Hai Premium" : "Prossimamente") + '</button>'
+      + (term ? '<p class="plan-term">' + (p.id === "lifetime" ? "" : esc(term)) + '</p>' : "")
+      + '<button type="button" class="plan-btn main" data-plan="' + p.id + '" disabled>' + (premiumForever() ? "Hai Premium" : term && p.id !== "lifetime" ? "Prolunga" : "Prossimamente") + '</button>'
       + '<ul>' + PLAN_ROWS.map((text) => '<li class="yes"><span aria-hidden="true">✓</span>' + text + '</li>').join("") + '</ul></article>').join("") + '</div>'
       + "<p class=\"vip-foot\">I pronostici sono analisi, non una garanzia di vincita. Gioca responsabilmente, 18+.</p>";
     window.OwlCheckout?.plans();
   }
-  window.OwlCheckout?.init({ request, signedIn: () => !!state.session, isPremium: () => isVip(), refreshProfile: async () => { await window.PredyktorAuth?.reloadProfile?.(); await refreshSession(); },
+  window.OwlCheckout?.init({ request, signedIn: () => !!state.session, isPremium: () => isVip(), forever: premiumForever, refreshProfile: async () => { await window.PredyktorAuth?.reloadProfile?.(); await refreshSession(); },
     login: (hash) => { if (!state.profileLoaded) return; history.replaceState(null, "", location.pathname + "#premium"); openLogin(null, location.pathname + hash); } });
 
   // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.

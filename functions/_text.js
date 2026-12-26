@@ -34,7 +34,7 @@ export const TEXT = {
    "esport": "E-sport"
   },
   "topic": {
-   "general": "Ogólne",
+   "general": "Wydarzenia",
    "transfer": "Transfery",
    "interview": "Wywiady",
    "injury": "Kontuzje"
@@ -76,7 +76,7 @@ export const TEXT = {
    "esport": "E-Sport"
   },
   "topic": {
-   "general": "Allgemein",
+   "general": "Ereignisse",
    "transfer": "Transfers",
    "interview": "Interviews",
    "injury": "Verletzungen"
@@ -118,7 +118,7 @@ export const TEXT = {
    "esport": "Esports"
   },
   "topic": {
-   "general": "General",
+   "general": "Events",
    "transfer": "Transfers",
    "interview": "Interviews",
    "injury": "Injuries"
@@ -160,7 +160,7 @@ export const TEXT = {
    "esport": "Esports"
   },
   "topic": {
-   "general": "General",
+   "general": "Eventos",
    "transfer": "Fichajes",
    "interview": "Entrevistas",
    "injury": "Lesiones"
@@ -202,7 +202,7 @@ export const TEXT = {
    "esport": "Esport"
   },
   "topic": {
-   "general": "Generali",
+   "general": "Eventi",
    "transfer": "Trasferimenti",
    "interview": "Interviste",
    "injury": "Infortuni"
@@ -244,7 +244,7 @@ export const TEXT = {
    "esport": "Esports"
   },
   "topic": {
-   "general": "Geral",
+   "general": "Eventos",
    "transfer": "Transferências",
    "interview": "Entrevistas",
    "injury": "Lesões"
@@ -286,7 +286,7 @@ export const TEXT = {
    "esport": "Кіберспорт"
   },
   "topic": {
-   "general": "Загальні",
+   "general": "Події",
    "transfer": "Трансфери",
    "interview": "Інтерв'ю",
    "injury": "Травми"
