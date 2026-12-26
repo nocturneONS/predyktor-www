@@ -50,7 +50,7 @@
   // ---------------- Edytor: stan i zapis ----------------
   let post = null, sources = [], candidates = [], coverBlob = null, clean = "", run = 0, timer = null, chain = Promise.resolve(), opened = false;
   const body = () => window.OwlPost.read($("post-body"));
-  const form = () => { const ev = $("post-event"); return { title: $("post-title").value.trim(), slug: $("post-slug").value || slugify($("post-title").value), lead: $("post-lead").value.trim(), body_md: body(), category: $("post-cat").value || null, seo_title: $("post-seo").value.trim(), meta_description: $("post-meta").value.trim(),
+  const form = () => { const ev = $("post-event"); return { cover_credit: credit, title: $("post-title").value.trim(), slug: $("post-slug").value || slugify($("post-title").value), lead: $("post-lead").value.trim(), body_md: body(), category: $("post-cat").value || null, seo_title: $("post-seo").value.trim(), meta_description: $("post-meta").value.trim(),
     tags: $("post-tags").value.split(",").map((t) => t.trim()).filter(Boolean), cover_alt: $("post-alt").value.trim(), event_id: ev.value || null, match_label: ev.value ? ev.selectedOptions[0]?.textContent : null, source_items: sources }; };
   const snap = () => JSON.stringify(form()), dirty = () => opened && (snap() !== clean || !!coverBlob);
   const keepKey = (id = post?.id) => "owltips-post:" + (id || "new");
@@ -99,7 +99,7 @@
   function drawSources() { $("post-sources").innerHTML = sources.map((s, i) => '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.source) + '</a><button class="ed-link" type="button" data-src-off="' + i + '" aria-label="Usuń źródło ' + esc(s.source) + '">Usuń</button></li>').join("") || '<li class="ed-dim">Dodaj źródło, np. Sky Sports. Bez niego news się nie opublikuje.</li>'; $("post-src-form").hidden = sources.length > 0; }
   function put(f) { for (const [id, v] of [["post-title", f.title], ["post-lead", f.lead], ["post-seo", f.seo_title], ["post-meta", f.meta_description], ["post-tags", (f.tags || []).join(", ")], ["post-alt", f.cover_alt], ["post-cat", f.category]]) $(id).value = v || ""; if (!$("post-slug").readOnly) $("post-slug").value = f.slug || ""; $("post-body").innerHTML = window.OwlPost.render(f.body_md); }
   function fill(p) {
-    post = p || null; run++; clearTimeout(timer); coverBlob = null; resetShots(); ideas = null; $("post-ideas").hidden = true; $("post-ai-result").hidden = true; showEditor(true); sources = (p?.source_items || sources).slice(); $("post-slug").readOnly = false;
+    post = p || null; run++; clearTimeout(timer); coverBlob = null; credit = p?.cover_credit || null; photoTopic = ""; resetShots(); ideas = null; $("post-ideas").hidden = true; $("post-ai-result").hidden = true; showEditor(true); sources = (p?.source_items || sources).slice(); $("post-slug").readOnly = false;
     const evs = candidates.length ? candidates : p?.event_id ? [{ event_id: p.event_id, label: p.match_label || p.event_id }] : [];
     $("post-event").innerHTML = '<option value="">Bez powiązania z meczem</option>' + evs.map((c) => '<option value="' + esc(c.event_id) + '"' + (c.event_id === p?.event_id ? " selected" : "") + ">" + esc(c.label) + "</option>").join(""); $("post-event").closest("label").hidden = !evs.length;
     put(p || {}); drawSources(); $("post-slug").dataset.touched = p?.slug && p.slug !== slugify(p.title) ? "1" : "";
@@ -129,37 +129,53 @@
 
   // ---------------- Zdjęcia ----------------
   /** Własne zdjęcie: zmniejszone i zapisane jako WebP w przeglądarce. crop: kadr 1200×630 na zdjęcie główne. */
-  async function webp(file, crop) {
+  async function webp(file, crop, focus = .5) {
     if (!file || !/^image\//.test(file.type)) throw Error("Wybierz plik ze zdjęciem.");
     let bmp; try { bmp = await createImageBitmap(file); } catch { throw Error("Nie udało się otworzyć tego zdjęcia. Zapisz je jako JPG albo PNG."); }
     const W = crop ? 1200 : Math.min(1400, bmp.width), H = crop ? 630 : Math.round(bmp.height * W / bmp.width), k = Math.max(W / bmp.width, H / bmp.height), sw = W / k, sh = H / k, c = document.createElement("canvas"); c.width = W; c.height = H;
-    c.getContext("2d").drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 0, 0, W, H);
-    for (const quality of [.85, .7, .5]) { const b = await new Promise((ok) => c.toBlob(ok, "image/webp", quality)); if (b?.type !== "image/webp") throw Error("Ta przeglądarka nie zapisuje WebP. Użyj Chrome, Edge albo Firefoksa."); if (b.size < 1_450_000) return { blob: b, small: bmp.width < 1200 }; }
+    c.getContext("2d").drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) * focus, sw, sh, 0, 0, W, H);
+    for (const quality of [.85, .7, .5]) { const b = await new Promise((ok) => c.toBlob(ok, "image/webp", quality)); if (b?.type !== "image/webp") throw Error("Ta przeglądarka nie zapisuje WebP. Użyj Chrome, Edge albo Firefoksa."); if (b.size < 1_450_000) return { blob: b, small: bmp.width < 1200, tall: bmp.height - sh > 12 }; }
     throw Error("Zdjęcie jest za duże. Wybierz mniejsze.");
   }
-  async function pickCover(file) { try { const { blob, small } = await webp(file, true); coverBlob = blob; const img = $("post-cover-preview"); img.src = URL.createObjectURL(blob); img.hidden = false; shown = null; drawShots(); msg(small ? "Zdjęcie jest węższe niż 1200 px, więc może być nieostre." : ""); changed(); } catch (e) { msg(e.message, true); } }
-  // Zdjęcie z AI (26.12.2026): serwer wymyśla scenę z tekstu newsa i rysuje obraz. Każde kliknięcie daje nową; sześć ostatnich można przywrócić.
-  let shots = [], genAlt = "", generating = false, shown = null;
+  async function pickCover(file) { try { const { blob, small } = await webp(file, true); coverBlob = blob; const img = $("post-cover-preview"); img.src = URL.createObjectURL(blob); img.hidden = false; shown = null; credit = null; drawShots(); msg(small ? "Zdjęcie jest węższe niż 1200 px, więc może być nieostre." : ""); changed(); } catch (e) { msg(e.message, true); } }
+  // Zdjęcie główne (26.12.2026): news o osobie lub klubie dostaje zdjęcia na wolnej licencji z Wikimedia Commons, inny obraz AI. Kolejne kliknięcie daje następne.
+  let shots = [], genAlt = "", generating = false, shown = null, credit = null;
   const genNote = (t, err) => say($("post-gen-note"), t, err);
   function drawShots() {
-    $("post-gen").textContent = shots.length ? "Generuj jeszcze raz" : "Generuj z AI"; $("post-gen-list").hidden = shots.length < 2;
-    $("post-gen-list").innerHTML = shots.map((s, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (s === shown) + '" aria-label="Zdjęcie ' + (i + 1) + ": " + esc(s.alt) + '"><img src="' + s.url + '" alt=""></button>').join("");
+    $("post-gen").textContent = shots.length ? "Pokaż inne zdjęcie" : "Generuj z AI"; $("post-gen-list").hidden = shots.length < 2;
+    $("post-gen-list").innerHTML = shots.map((s, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (s === shown) + '" aria-label="Zdjęcie ' + (i + 1) + ": " + esc(s.alt) + '"><img src="' + esc(s.url) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></button>').join("");
+    // Kadr w pionie da się przesunąć tylko wtedy, gdy zdjęcie jest wyższe niż 1200 × 630.
+    $("post-focus-row").hidden = !shown?.tall; if (shown) $("post-focus").value = String(Math.round(shown.focus * 100)); drawCredit();
   }
-  function resetShots() { for (const s of shots) URL.revokeObjectURL(s.url); shots = []; shown = null; genAlt = ""; genNote(""); $("post-gen-hint").value = ""; drawShots(); }
-  function useShot(s) {
-    coverBlob = s.blob; shown = s; const img = $("post-cover-preview"), alt = $("post-alt"); img.src = s.url; img.hidden = false; $("post-cover").value = "";
-    // Opis podmieniamy tylko wtedy, gdy jest pusty albo pochodzi z poprzedniego zdjęcia z AI.
+  const creditHtml = (c) => 'Fot. <a href="' + esc(c.source) + '" target="_blank" rel="noopener">' + esc(c.author) + "</a>, " + (c.license_url ? '<a href="' + esc(c.license_url) + '" target="_blank" rel="noopener">' + esc(c.license) + "</a>" : esc(c.license)) + ", Wikimedia Commons, zdjęcie przycięte";
+  function drawCredit() { const p = $("post-credit"); p.hidden = !credit; p.innerHTML = credit ? creditHtml(credit) + "." : ""; }
+  function resetShots() { for (const s of shots) if (s.local) URL.revokeObjectURL(s.url); shots = []; shown = null; genAlt = ""; genNote(""); $("post-gen-hint").value = ""; $("post-gen-mode").value = "auto"; drawShots(); }
+  function addShot(s) { shots.push(s); while (shots.length > 12) { const i = shots.findIndex((x) => x !== shown && x !== s), old = shots.splice(i, 1)[0]; if (old.local) URL.revokeObjectURL(old.url); } }
+  async function useShot(s, focus = s.focus) {
+    const mine = run; if (!s.src) { const r = await fetch(s.url, { referrerPolicy: "no-referrer" }).catch(() => null); if (!r?.ok) throw Error("Nie udało się pobrać tego zdjęcia. Wybierz inne."); s.src = await r.blob(); }
+    const { blob, tall } = await webp(s.src, true, focus); if (mine !== run) return;
+    s.focus = focus; s.tall = tall; s.used = true; shown = s; credit = s.credit || null; coverBlob = blob; const img = $("post-cover-preview"), alt = $("post-alt"); if (img.src.startsWith("blob:") && !shots.some((x) => x.url === img.src)) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); img.hidden = false; $("post-cover").value = "";
+    // Opis podmieniamy tylko wtedy, gdy jest pusty albo pochodzi z poprzedniego zdjęcia z tej listy.
     if (!alt.value.trim() || alt.value === genAlt) { alt.value = s.alt; genAlt = s.alt; } drawShots(); changed();
   }
+  const useOrTell = (s, focus) => useShot(s, focus).catch((e) => genNote(e.message, true));
+  let photoTopic = "";
   async function generateCover() {
     if (generating) return; if ($("post-title").value.trim().length < 5) { genNote("Wpisz najpierw tytuł newsa.", true); $("post-title").focus(); return; }
-    const mine = run, b = $("post-gen"); generating = true; b.disabled = true; b.textContent = "AI tworzy zdjęcie…"; genNote("Trwa to zwykle od kilku do kilkudziesięciu sekund.");
+    const mine = run, b = $("post-gen"), mode = $("post-gen-mode").value, topic = [mode, $("post-title").value.trim(), $("post-gen-hint").value.trim()].join("|"), next = mode === "ai" || topic !== photoTopic ? null : shots.find((s) => s.credit && !s.used);
+    generating = true; b.disabled = true; b.textContent = next || mode === "photo" ? "Szukam zdjęcia…" : "Szukam lub tworzę zdjęcie…"; genNote(next ? "" : "Trwa to zwykle od kilku do kilkudziesięciu sekund.");
     try {
-      const f = form(), d = await call("/admin/ai/cover", { body: { title: f.title, lead: f.lead, body: f.body_md, category: f.category, hint: $("post-gen-hint").value.trim(), quality: $("post-gen-best").checked ? "best" : "fast", avoid: shots.map((s) => s.scene) } });
+      if (next) { await useShot(next); if (mine === run) genNote("Zdjęcie na wolnej licencji. Podpis z autorem pokaże się pod newsem."); return; }
+      // Zdjęcia tej osoby już się skończyły: w trybie automatycznym robimy obraz AI.
+      const out = topic === photoTopic; if (out && mode === "photo") { genNote("To już wszystkie zdjęcia. Wybierz jedno z miniatur albo obraz AI."); return; }
+      const f = form(), d = await call("/admin/ai/cover", { body: { mode: out ? "ai" : mode, title: f.title, lead: f.lead, body: f.body_md, category: f.category, hint: $("post-gen-hint").value.trim(), quality: $("post-gen-best").checked ? "best" : "fast", avoid: shots.map((s) => s.scene).filter(Boolean) } }); if (mine !== run) return;
+      if (d.kind === "photos") {
+        photoTopic = topic; const fresh = d.photos.map((p) => ({ url: p.url, alt: d.label, credit: p.credit, focus: p.height > p.width ? .15 : .3 })); shots = shots.filter((s) => !s.credit || s === shown); fresh.forEach(addShot);
+        await useShot(fresh[0]); if (mine === run) genNote(d.label + (d.description ? " (" + d.description + ")" : "") + ". Znalezione zdjęcia: " + d.photos.length + ". Sprawdź, czy to właściwa osoba lub klub."); return;
+      }
       const [, type, data] = /^data:(image\/[a-z]+);base64,(.+)$/s.exec(d.image) || []; if (!data) throw Error("Nie udało się odczytać zdjęcia. Spróbuj jeszcze raz.");
-      const { blob } = await webp(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type }), true); if (mine !== run) return;
-      const s = { blob, url: URL.createObjectURL(blob), alt: d.alt, scene: d.scene }; shots.push(s); if (shots.length > 6) URL.revokeObjectURL(shots.shift().url); useShot(s);
-      genNote("Gotowe. Sprawdź, czy nie ma napisów, znaków klubów ani błędów.");
+      const src = new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type }), s = { src, url: URL.createObjectURL(src), local: true, alt: d.alt, scene: d.scene, focus: .5 }; addShot(s); await useShot(s);
+      if (mine === run) genNote((d.subject && mode === "auto" && !out ? "Nie ma wolnych zdjęć: " + d.subject + ". To obraz AI. " : "Obraz AI. ") + "Sprawdź napisy, herby i szczegóły, bo AI często je przekręca.");
     } catch (e) { if (mine === run) genNote(e.message, true); } finally { generating = false; b.disabled = false; drawShots(); }
   }
   let range = null; // ostatnie zaznaczenie w treści
@@ -235,7 +251,7 @@
   // ---------------- Podgląd ----------------
   function preview() {
     const f = form(), theme = document.documentElement.dataset.theme || "light", css = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.outerHTML.replace(/href="\//, 'href="' + location.origin + "/")).join(""), img = $("post-cover-preview");
-    const html = '<!doctype html><html lang="pl" data-theme="' + theme + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">' + css + '<style>body{padding:16px;background:var(--bg)}main{max-width:900px;margin:0 auto}a{pointer-events:none}</style></head><body><main><article class="post-article"><nav class="post-crumbs">Newsy</nav><h1>' + esc(f.title || "Bez tytułu") + '</h1><p class="post-meta">' + new Date(post?.publish_at || Date.now()).toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }) + "</p>" + (img.hidden ? "" : '<img class="post-cover" src="' + esc(img.src) + '" alt="">') + (f.lead ? '<p class="post-lead">' + esc(f.lead) + "</p>" : "") + '<div class="post-body">' + window.OwlPost.render(f.body_md) + "</div>"
+    const html = '<!doctype html><html lang="pl" data-theme="' + theme + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">' + css + '<style>body{padding:16px;background:var(--bg)}main{max-width:900px;margin:0 auto}a{pointer-events:none}</style></head><body><main><article class="post-article"><nav class="post-crumbs">Newsy</nav><h1>' + esc(f.title || "Bez tytułu") + '</h1><p class="post-meta">' + new Date(post?.publish_at || Date.now()).toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }) + "</p>" + (img.hidden ? "" : '<img class="post-cover" src="' + esc(img.src) + '" alt="">' + (credit ? '<p class="post-credit">' + creditHtml(credit) + "</p>" : "")) + (f.lead ? '<p class="post-lead">' + esc(f.lead) + "</p>" : "") + '<div class="post-body">' + window.OwlPost.render(f.body_md) + "</div>"
       + (sources.length ? '<p class="post-source">Źródło: ' + sources.map((s) => esc(s.source)).join(", ") + "</p>" : "") + (f.tags.length ? '<p class="post-tags">' + f.tags.map((t) => "<span>" + esc(t) + "</span>").join("") + "</p>" : "") + "</article></main></body></html>";
     const dialog = $("post-preview"); dialog.querySelector("iframe").srcdoc = html; size("desk"); dialog.showModal();
   }
@@ -276,7 +292,7 @@
     if (b.id === "post-link-ok") return link(false); if (b.id === "post-link-off") return link(true); if (b.id === "post-link-no") { $("post-link").hidden = true; return; }
     if (d.ai) { if (d.ai === "tone") { const on = $("post-tones").hidden; $("post-tones").hidden = !on; b.setAttribute("aria-expanded", String(on)); return; } return aiEdit(d.ai, b); }
     if (b.id === "post-ai-use") return useEdit(true); if (b.id === "post-ai-no") return useEdit(false);
-    if (b.id === "post-gen") return generateCover(); if (d.shot) return useShot(shots[Number(d.shot)]);
+    if (b.id === "post-gen") return generateCover(); if (d.shot) return useOrTell(shots[Number(d.shot)]);
     if (b.id === "post-suggest") return aiFields(b); if (d.idea) return useIdea(d.idea, b);
     if (b.id === "post-redraft") { if (body() && asked !== b) { asked = b; b.textContent = "Zastąpić obecny tekst?"; setTimeout(() => { if (asked === b) { asked = null; b.textContent = "Napisz od nowa z AI"; } }, 4000); return; } asked = null; b.textContent = "Napisz od nowa z AI"; return aiDraft(sources.map((s) => s.id).filter((x) => /^[0-9a-f]{24}$/.test(x))); }
     if (d.srcOff) { sources.splice(+d.srcOff, 1); drawSources(); return changed(); }
@@ -290,12 +306,12 @@
   // Zaznaczenie w treści nie znika po kliknięciu przycisku.
   document.addEventListener("mousedown", (e) => { if (e.target.closest?.("#post-tools button, #post-ai-bar button")) e.preventDefault(); });
   document.addEventListener("input", (e) => {
-    const t = e.target; if (t.id === "nr-q") return draw(); if (!opened || !t.closest?.("#post-editor") || t.closest("#post-en, #post-src-form, #post-link, .ed-gen") || t.type === "file") return;
+    const t = e.target; if (t.id === "nr-q") return draw(); if (!opened || !t.closest?.("#post-editor") || t.closest("#post-en, #post-src-form, #post-link, .ed-gen, #post-focus-row") || t.type === "file") return;
     if (t.id === "post-title" && !$("post-slug").readOnly && !$("post-slug").dataset.touched) $("post-slug").value = slugify(t.value); if (t.id === "post-slug") { t.dataset.touched = "1"; t.value = t.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"); } changed();
   });
   document.addEventListener("change", (e) => {
     const t = e.target; if (t.id === "nr-cat" || t.id === "nr-sort") return draw(); if (t.dataset?.pick) { if (t.checked) picked.add(t.dataset.pick); else picked.delete(t.dataset.pick); return draw(); }
-    if (t.id === "post-cover") return void pickCover(t.files?.[0]); if (t.id === "post-image") { pickImage(t.files?.[0]); t.value = ""; return; } if (t.id === "post-en-lang") return void translations(); if (["post-event", "post-cat"].includes(t.id)) changed();
+    if (t.id === "post-focus") return void (shown && useOrTell(shown, Number(t.value) / 100)); if (t.id === "post-cover") return void pickCover(t.files?.[0]); if (t.id === "post-image") { pickImage(t.files?.[0]); t.value = ""; return; } if (t.id === "post-en-lang") return void translations(); if (["post-event", "post-cat"].includes(t.id)) changed();
   });
   const area = $("post-body");
   area.addEventListener("paste", (e) => { e.preventDefault(); const text = e.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n").trim(); cmd("insertHTML", text.split(/\n{2,}/).length > 1 ? text.split(/\n{2,}/).map((p) => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join("") : esc(text).replace(/\n/g, "<br>")); });

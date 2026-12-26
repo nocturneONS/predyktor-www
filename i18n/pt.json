@@ -233,6 +233,8 @@
   }
  },
  "news": {
+  "photo": "Foto: ",
+  "cropped": "recortada",
   "news": "Notícias",
   "source": "Fonte: ",
   "post": "Artigo"
