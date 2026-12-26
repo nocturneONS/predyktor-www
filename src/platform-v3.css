@@ -848,44 +848,13 @@ a.tile-row:hover{background:var(--hover)}
 .post-tags{display:flex;flex-wrap:wrap;gap:6px}.post-tags span{font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px}
 
 /* 22.12.2026: Value Bets */
-#value-view{max-width:1100px}
-.vb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-.vb-head h1{margin:0 0 4px;font-size:24px}
-.vb-sub{margin:0;color:var(--muted);font-size:13.5px;max-width:680px}
-.vb-upd{margin:0;color:var(--muted);font-size:12.5px}
 .vb-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
 .vb-filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
-.vb-filters .vb-check{flex-direction:row;align-items:center;gap:8px;min-height:38px;color:var(--text)}
-.vb-list{display:flex;flex-direction:column;gap:10px}
-.vb-event header{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line2);margin-bottom:6px}
-.vb-event header b{display:block;font-size:14.5px}.vb-event header span,.vb-event time{font-size:12.5px;color:var(--muted)}
-.vb-row{display:grid;grid-template-columns:minmax(0,1.6fr) 92px repeat(3,minmax(64px,.5fr)) minmax(0,1.4fr);gap:10px;align-items:center;padding:8px 0}
-.vb-row + .vb-row{border-top:1px dashed var(--line2)}
-.vb-sel b{display:block;font-size:13.5px}.vb-sel span{font-size:12px;color:var(--muted)}
-.vb-logo{width:84px;height:24px;object-fit:contain;border-radius:6px}
-.vb-num{text-align:center}.vb-num b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.vb-num span{font-size:11px;color:var(--muted)}
-.vb-ev b{color:#16a34a}
-.vb-meta{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
-.vb-type{align-self:flex-start;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
-.vb-type.stale{background:rgba(22,163,74,.12);color:#15803d}.vb-type.own{background:var(--hover);color:var(--muted)}
-:root[data-theme=dark] .vb-type.stale{color:#4ade80}
-.vb-type.minus{background:rgba(180,83,9,.12);color:#b45309}.vb-evbig.minus{color:#b45309}:root[data-theme=dark] .vb-type.minus,:root[data-theme=dark] .vb-evbig.minus{color:#fbbf24}
 .vb-filters [hidden]{display:none}
-.vb-how{margin-top:16px;font-size:13px;color:var(--muted)}.vb-how summary{cursor:pointer;font-weight:600;color:var(--text)}.vb-how p{max-width:780px}
-@media (max-width:760px){.vb-row{grid-template-columns:repeat(4,minmax(0,1fr))}.vb-sel,.vb-meta{grid-column:1/-1}}
 .vb-filters select{font:inherit;font-size:13px;font-weight:500;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:0 30px 0 10px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px;background-size:5px 5px;background-repeat:no-repeat}
 .vb-filters select:focus-visible{outline:2px solid var(--text);outline-offset:1px}
-.vb-filters input[type=checkbox]{width:16px;height:16px;accent-color:#16a34a}
 
 /* 22.12.2026 (08:31): Value Bets jako kafelki; H2H: imię/nazwisko, separator, „Forma”; czat bez przewijania strony */
-.vb-grid{margin-top:4px}
-.vb-card .card-top{justify-content:space-between}
-.vb-card .title small.vb-mk{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
-.vb-foot{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
-.vb-evbig:not(.minus){color:#16a34a}.vb-evbig{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
-:root[data-theme=dark] .vb-evbig:not(.minus){color:#4ade80}
-.vb-fair{font-size:11.5px;color:var(--muted)}
-.vb-grid > .placeholder{grid-column:1/-1}
 .h2h-name{display:flex;flex-direction:column;align-items:center;gap:1px}
 .h2h-first{font-size:12px;font-weight:500;color:var(--muted);line-height:1.2}
 .h2h-last{font-size:16px;font-weight:700;line-height:1.2}
@@ -1084,7 +1053,6 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 :root[data-theme=dark] .brand-owl{--owl-line:#0b0e12;background-image:url(../assets/owltips-logo-limonka.svg)}
 .brand .tm{font-size:.5em;font-weight:600;vertical-align:super;margin-left:1px;letter-spacing:0;color:var(--muted)}
 
-.vb-evbig.drop:not(.minus){color:var(--down)}.vb-limit{margin:0 0 12px;font-size:13px;color:var(--muted)}
 /* 23.12.2026: własne ikony menu Owltips — pełne sylwetki, siatka 24 px; aktywna zakładka = cała ikona limonkowa */
 :root{--nav-lime:#94b300}:root[data-theme=dark]{--nav-lime:#d2f51d}
 /* Ikona ma nieparzystą wysokość jak wielkie litery (11 px), a margines przesuwa jej środek dokładnie na środek liter. Rysunki są wyśrodkowane przez viewBox. */
@@ -1218,18 +1186,8 @@ html:not(.premium,.guest) .nav a[data-nav=vip]::after{width:3px;height:5px;borde
 #admin-view select:not([multiple]):not([size]){background-image:var(--sel-arrow)!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px!important;padding-right:34px!important}
 .tb-form .ot{background-image:linear-gradient(135deg,transparent 72%,#f5b301 73%)}
 /* Dropping odds: obracane kafelki (24.12.2026) */
-.flip{perspective:1200px;cursor:pointer;border-radius:14px;outline:none;-webkit-tap-highlight-color:transparent}.flip:focus-visible{outline:2px solid var(--nav-lime);outline-offset:2px}
-.flip-in{display:grid;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.8,.3,1)}.flip.on .flip-in{transform:rotateY(180deg)}
-.flip-in>.card{grid-area:1/1;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:none;transition:none}.flip-in>.card:hover{border-color:var(--line)}.flip-in>.card:active{transform:none}
-.flip-in>.flip-b,.flip-in>.flip-b:active{transform:rotateY(180deg);gap:6px;padding:12px 14px}
-.flip .vb-type svg{width:11px;height:11px;margin-left:5px;vertical-align:-1px}
-.flip-h b{display:block;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.flip-h span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.flip-l{list-style:none;margin:0;padding:0;font-size:13px;font-variant-numeric:tabular-nums}.flip-l li{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto 62px;align-items:center;gap:6px;min-height:28px;border-top:1px solid var(--line2)}
-.flip-l .logo{width:22px;height:22px;border-radius:5px}.flip-l .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.flip-l .was{color:var(--muted);white-space:nowrap}.flip-l b,.flip-l .ch{text-align:right}.flip-l .ch{font-size:12px;color:var(--muted)}.flip-l .dn{color:var(--down)}.flip-l .up{color:var(--up)}.flip-l .best b{color:var(--up)}
-@media (prefers-reduced-motion:reduce){.flip-in{transition:none}}
 /* Flaga i nazwa ligi na kafelkach */
-.card-top>.disc{min-width:0}.disc>.fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}.lg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.disc-surf,.disc-sep,.card-top>.vb-type{flex:none;white-space:nowrap}.card-top>.vb-type{align-self:center}
-.flip-l.lines li{grid-template-columns:22px minmax(0,1fr) auto 44px}
+.card-top>.disc{min-width:0}.disc>.fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}.lg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.disc-surf,.disc-sep{flex:none;white-space:nowrap}
 /* Counter-Strike: wiersz drużyny rozwija skład (24.12.2026) */
 .tb-team{cursor:pointer}.tb-team .nick button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;max-width:100%}.tb-team .nick button::after{content:"";flex:none;width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .18s ease}.tb-team.on .nick button::after{transform:translateY(1px) rotate(225deg)}
 .tb-team .nick button:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
@@ -1246,7 +1204,6 @@ html:not(.premium,.guest) .nav a[data-nav=vip]::after{width:3px;height:5px;borde
 #ava-msg{min-height:20px;margin:0 0 8px}#ava-other{margin-right:auto}
 #ava-dialog .nick-actions{flex-wrap:wrap}#ava-dialog .nick-actions button{white-space:nowrap}@media (max-width:420px){#ava-dialog .nick-actions button{padding:0 12px;font-size:14px}}
 /* Rewers Market Edge (25.12.2026): Owl w pierwszym wierszu */
-.flip-l .brand-owl{width:22px}.flip-l .own .nm,.flip-l .own .was{font-weight:700;color:var(--text)}
 /* Układ z 25.12.2026: górny pasek na całą szerokość, wąskie lewe menu z ikonami, które rozwija się NAD stroną i nie zmienia jej układu */
 /* 26.12.2026: pasek i zwinięte menu mniejsze (68 → 39 px, 72 → 41 px), bez sowy i bez e-maila */
 :root{--top:39px;--rail:52px}
@@ -1412,14 +1369,14 @@ html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post
 .me{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);min-height:236px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}.me.solo{grid-template-columns:minmax(0,1fr)}.me p{margin:0}
 .me-l{display:flex;flex-direction:column;min-width:0;padding:14px 10px 14px 14px}.me-lg{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;font-weight:600}.me-lg .fi{flex:none;width:20px;height:15px;border-radius:2px}
 .me h2{margin:10px 0 2px;font-size:16.5px;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}.me-kind{font-size:12px;color:var(--muted)}.me-match{display:grid;gap:2px;padding-top:7px;font-size:12px;line-height:1.35;color:var(--muted)}.me-match b{font-weight:550;overflow-wrap:anywhere}
-.me-foot{margin-top:auto;padding-top:12px}.me-best{display:flex;align-items:center;gap:8px}.me-best img{border-radius:6px}.me-best b{font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.me-diff{padding-bottom:6px;font-size:15px;letter-spacing:-.01em;font-weight:800;font-variant-numeric:tabular-nums;color:var(--up)}.me-diff.minus{color:#b45309}:root[data-theme=dark] .me-diff.minus{color:#fbbf24}
+.me-foot{margin-top:auto;padding-top:12px}.me-best{display:flex;align-items:center;gap:8px}.me-best img{border-radius:6px}.me-best i{width:26px;font:700 10px/26px Inter,sans-serif;text-align:center;border-radius:6px;background:var(--line2)}.me-best s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.me-best b{font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.me-diff{padding-bottom:6px;font-size:15px;letter-spacing:-.01em;font-weight:800;font-variant-numeric:tabular-nums;color:var(--up)}.me-diff.minus{color:#b45309}:root[data-theme=dark] .me-diff.minus{color:#fbbf24}.me-diff.drop{color:var(--down)}
 .me-r{position:relative;min-width:0;overflow:hidden}.me-r ul{display:flex;flex-direction:column;justify-content:center;height:100%;margin:0;padding:10px 12px;list-style:none;font-size:13px;font-variant-numeric:tabular-nums}
-.me-r li{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:8px;min-height:32px;opacity:0;transform:translateX(-10px);transition:opacity .2s,transform .2s}.me-r li+li{border-top:1px solid var(--line2)}.me-r li img{border-radius:6px}.me-r li i{font:700 10px/24px Inter,sans-serif;text-align:center;border-radius:6px;background:var(--line2)}.me-r li b{font-size:14px;text-align:right}.me-r .best b{color:var(--up)}
+.me-r li{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:8px;min-height:32px;opacity:0;transform:translateX(-10px);transition:opacity .2s,transform .2s}.me-r li+li{border-top:1px solid var(--line2)}.me-r li img{border-radius:6px}.me-r li i{font:700 10px/24px Inter,sans-serif;text-align:center;border-radius:6px;background:var(--line2)}.me-r li b{font-size:14px;text-align:right}.me-r .best b{color:var(--up)}.me-r li small{display:block;padding-bottom:3px;font-size:11.5px;font-weight:500;line-height:1.1;color:var(--muted)}
 .me.on li{opacity:1;transform:none;transition:opacity .3s calc(.1s + var(--i)*45ms),transform .35s calc(.1s + var(--i)*45ms) cubic-bezier(.2,.8,.3,1)}
 .me-cover{position:absolute;inset:0;width:100%;padding:0;border:0;background:none;color:var(--text);font-family:inherit;cursor:pointer}.me-curtain{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 4px;text-align:center;background:var(--hover);transition:transform .45s cubic-bezier(.6,0,.2,1)}
 .me-curtain svg{width:26px;height:26px;margin-bottom:4px;color:var(--nav-ink)}.me-curtain b{font-size:13.5px;line-height:1.3}.me.on .me-curtain{transform:translateX(101%)}.me:not(.on) .me-cover:hover .me-curtain{transform:translateX(7px)}
 :root[data-theme=dark] .me-curtain{background:color-mix(in srgb,var(--hover) 60%,var(--card))}
 .me-cover:focus-visible{outline:2px solid var(--text);outline-offset:-3px}
-html[data-theme=light] #edge-view{--muted:#586170}
+html[data-theme=light] :is(#edge-view,#value-view,#dropping-view,#help-view){--muted:#586170}
 @media (max-width:1320px){.me-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){.me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){.me-grid{grid-template-columns:minmax(0,1fr)}.me-count{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.me-curtain,.me-r li,.me.on li{transition:none}}

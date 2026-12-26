@@ -637,11 +637,9 @@
   "Liczba goli po 60 minutach": "Total de golos em 60 minutos",
   "Ładowanie spadków kursów…": "A carregar descidas de odds…",
   "Błąd": "Erro",
-  "bez zmian": "sem alterações",
   "Nie udało się pobrać spadków kursów. Spróbuj za chwilę.": "Não foi possível carregar as descidas de odds. Tente dentro de momentos.",
   "Żaden spadek nie spełnia filtrów.": "Nenhuma descida corresponde aos filtros.",
   "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.": "De momento não há descidas de odds. Aparecem quando pelo menos 3 casas baixam a odd em 5% ou mais.",
-  "bukmacherów": "casas de apostas",
   "wcześniej": "antes",
   "Ładowanie kursów…": "A carregar odds…",
   "Powyżej 2,5 gola": "Mais de 2,5 golos",
@@ -1057,7 +1055,6 @@
   "Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów.": "Não procure a surpresa. Procure uma situação em que a odd do não favorito seja mais alta do que deveria segundo uma estimativa independente e bem calibrada. Esta abordagem exige seletividade e disponibilidade para dispensar a maioria dos jogos.",
   ", razem:": ", total:",
   "H2H i statystyki": "H2H e estatísticas",
-  "· kurs": "· odd",
   "← Wszystkie strategie": "← Todas as estratégias",
   "← Wszystkie promocje": "← Todas as promoções",
   "21 grudnia 2026 r.": "21 de dezembro de 2026",
@@ -1101,7 +1098,6 @@
   "Wróć na stronę główną": "Voltar à página inicial",
   "Najczęściej wybierane": "Mais escolhidos",
   "Odkryj Owltips – platformę analiz i prognoz bukmacherskich. Zaawansowane modele predykcyjne, statystyki zawodników, analiza kursów i wyszukiwanie wartościowych zakładów.": "Descubra a Owltips, a plataforma de análises e previsões de apostas. Modelos de previsão avançados, estatísticas de jogadores, análise de odds e pesquisa de value bets.",
-  "reszta": "restantes",
   "kurs": "odd",
   "{n} min temu": "há {n} min",
   "{n} h temu": "há {n} h",
@@ -1250,6 +1246,8 @@
   "Wyczyść filtry": "Limpar filtros",
   "Wyniki: {n}": "Resultados: {n}",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Ao clicar em «Comparar odds» revela-se a odd de cada casa de apostas.",
-  "Kursy bukmacherów": "Odds das casas de apostas"
+  "Kursy bukmacherów": "Odds das casas de apostas",
+  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Ao clicar em «Comparar odds» aparece a odd de cada casa de apostas e, no caso de uma linha atrasada, também a sua linha.",
+  "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "Acima da odd está o tamanho da queda; a odd riscada ao lado é a primeira que registámos. Ao clicar em «Comparar odds» aparece a odd atual de cada casa de apostas."
  }
 }

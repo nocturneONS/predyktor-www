@@ -623,11 +623,9 @@
   "Liczba goli po 60 minutach": "Кількість голів після 60 хвилин",
   "Ładowanie spadków kursów…": "Завантаження падінь коефіцієнтів…",
   "Błąd": "Помилка",
-  "bez zmian": "без змін",
   "Nie udało się pobrać spadków kursów. Spróbuj za chwilę.": "Не вдалося отримати падіння коефіцієнтів. Спробуйте за мить.",
   "Żaden spadek nie spełnia filtrów.": "Жодне падіння не відповідає фільтрам.",
   "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.": "Зараз немає падінь коефіцієнтів. Вони зʼявляться, коли щонайменше 3 букмекери знизять коефіцієнт мінімум на 5%.",
-  "bukmacherów": "букмекерів",
   "wcześniej": "раніше",
   "Ładowanie kursów…": "Завантаження коефіцієнтів…",
   "Powyżej 2,5 gola": "Більше 2,5 гола",
@@ -1038,7 +1036,6 @@
   "Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów.": "Не шукайте сенсації. Шукайте ситуацію, у якій коефіцієнт на аутсайдера вищий, ніж мав би бути за незалежною, добре відкаліброваною оцінкою. Такий підхід потребує вибірковості та готовності пропускати більшість матчів.",
   ", razem:": ", усього:",
   "H2H i statystyki": "H2H і статистика",
-  "· kurs": "· коефіцієнт",
   "← Wszystkie strategie": "← Усі стратегії",
   "← Wszystkie promocje": "← Усі акції",
   "21 grudnia 2026 r.": "21 грудня 2026 р.",
@@ -1082,7 +1079,6 @@
   "Wróć na stronę główną": "Повернутися на головну",
   "Najczęściej wybierane": "Найчастіше вибирають",
   "Odkryj Owltips – platformę analiz i prognoz bukmacherskich. Zaawansowane modele predykcyjne, statystyki zawodników, analiza kursów i wyszukiwanie wartościowych zakładów.": "Відкрийте Owltips – платформу аналізу та букмекерських прогнозів. Просунуті прогностичні моделі, статистика гравців, аналіз коефіцієнтів і пошук цінних ставок.",
-  "reszta": "решта",
   "kurs": "коефіцієнт",
   "{n} min temu": "{n} хв тому",
   "{n} h temu": "{n} год тому",
@@ -1249,6 +1245,8 @@
   "Wyczyść filtry": "Скинути фільтри",
   "Wyniki: {n}": "Результати: {n}",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Натисніть «Порівняти коефіцієнти», щоб побачити коефіцієнт кожного букмекера.",
-  "Kursy bukmacherów": "Коефіцієнти букмекерів"
+  "Kursy bukmacherów": "Коефіцієнти букмекерів",
+  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Після натискання «Порівняти коефіцієнти» відкривається коефіцієнт кожного букмекера, а для запізнілої лінії також його лінія.",
+  "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "Над коефіцієнтом указано величину падіння, а закреслений коефіцієнт поруч є першим, який ми записали. Після натискання «Порівняти коефіцієнти» відкривається поточний коефіцієнт кожного букмекера."
  }
 }

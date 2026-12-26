@@ -639,11 +639,9 @@
   "Liczba goli po 60 minutach": "Total de goles en 60 minutos",
   "Ładowanie spadków kursów…": "Cargando bajadas de cuotas…",
   "Błąd": "Error",
-  "bez zmian": "sin cambios",
   "Nie udało się pobrać spadków kursów. Spróbuj za chwilę.": "No se han podido cargar las bajadas de cuotas. Inténtalo en un momento.",
   "Żaden spadek nie spełnia filtrów.": "Ninguna bajada cumple los filtros.",
   "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.": "Ahora mismo no hay bajadas de cuotas. Aparecerán cuando al menos 3 casas bajen la cuota un 5% o más.",
-  "bukmacherów": "casas de apuestas",
   "wcześniej": "antes",
   "Ładowanie kursów…": "Cargando cuotas…",
   "Powyżej 2,5 gola": "Más de 2,5 goles",
@@ -1057,7 +1055,6 @@
   "Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów.": "No busques la sorpresa. Busca una situación en la que la cuota del no favorito sea más alta de lo que debería según una estimación independiente y bien calibrada. Este enfoque exige ser selectivo y estar dispuesto a descartar la mayoría de los partidos.",
   ", razem:": ", total:",
   "H2H i statystyki": "H2H y estadísticas",
-  "· kurs": "· cuota",
   "← Wszystkie strategie": "← Todas las estrategias",
   "← Wszystkie promocje": "← Todas las promociones",
   "21 grudnia 2026 r.": "21 de diciembre de 2026",
@@ -1101,7 +1098,6 @@
   "Wróć na stronę główną": "Volver a la página principal",
   "Najczęściej wybierane": "Las más elegidas",
   "Odkryj Owltips – platformę analiz i prognoz bukmacherskich. Zaawansowane modele predykcyjne, statystyki zawodników, analiza kursów i wyszukiwanie wartościowych zakładów.": "Descubre Owltips, la plataforma de análisis y predicciones de apuestas. Modelos de predicción avanzados, estadísticas de jugadores, análisis de cuotas y búsqueda de value bets.",
-  "reszta": "resto",
   "kurs": "cuota",
   "{n} min temu": "hace {n} min",
   "{n} h temu": "hace {n} h",
@@ -1250,6 +1246,8 @@
   "Wyczyść filtry": "Borrar filtros",
   "Wyniki: {n}": "Resultados: {n}",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Al hacer clic en «Comparar cuotas» se muestra la cuota de cada casa de apuestas.",
-  "Kursy bukmacherów": "Cuotas de las casas de apuestas"
+  "Kursy bukmacherów": "Cuotas de las casas de apuestas",
+  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Al pulsar «Comparar cuotas» se muestra la cuota de cada casa de apuestas y, si la línea va con retraso, también su línea.",
+  "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "Encima de la cuota está el tamaño de la bajada; la cuota tachada de al lado es la primera que registramos. Al pulsar «Comparar cuotas» se muestra la cuota actual de cada casa de apuestas."
  }
 }
