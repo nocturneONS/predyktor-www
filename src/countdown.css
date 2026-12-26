@@ -2,9 +2,9 @@
 *{box-sizing:border-box;min-width:0}
 :root{color-scheme:dark;--ink:#f3f5f7;--muted:#a3adb7;--lime:#d2f51d}
 body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#0b0e12;color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-/* Tło: stadion (zdjęcie właściciela, 26.12.2026, 18:46). Rozmycie jest już w pliku; przyciemnienie: całość, boki, góra i dół. */
+/* Tło: stadion (zdjęcie właściciela, 26.12.2026, 18:46). Rozmycie jest już w pliku, na środku mniejsze; przyciemnienie: całość, boki, góra i dół. */
 body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
-body::before{background:url(/assets/start-stadium.webp?v=1) 50% 42%/cover no-repeat}
+body::before{background:url(/assets/start-stadium.webp?v=2) 50% 42%/cover no-repeat}
 body::after{background:linear-gradient(90deg,#0b0e12f2 0,#0b0e1299 12%,#0b0e1200 34% 66%,#0b0e1299 88%,#0b0e12f2 100%),linear-gradient(#0b0e1280 0,#0b0e1200 34% 62%,#0b0e12d9 96%),#0b0e125c}
 @media (max-width:640px){body::after{background:linear-gradient(90deg,#0b0e12a6,#0b0e1200 30% 70%,#0b0e12a6),linear-gradient(#0b0e1280 0,#0b0e1200 34% 62%,#0b0e12d9 96%),#0b0e126b}}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(20px,4.5vh,40px) max(20px,env(safe-area-inset-left)) clamp(14px,3vh,32px) max(20px,env(safe-area-inset-right))}
