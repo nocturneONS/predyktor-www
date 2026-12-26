@@ -1218,6 +1218,9 @@
   "Nowy adres e-mail": "Nuevo correo electrónico",
   "Obecne hasło": "Contraseña actual",
   "Nowe hasło": "Nueva contraseña",
-  "Zapisano.": "Guardado."
+  "Zapisano.": "Guardado.",
+  "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Esta cuenta está bloqueada. Si es un error, escribe a support@owltips.app.",
+  "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "No hemos podido cargar tu cuenta. Lo intentaremos de nuevo en un momento.",
+  "Spróbuj ponownie": "Intentar de nuevo"
  }
 }

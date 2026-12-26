@@ -1220,6 +1220,9 @@
   "Nowy adres e-mail": "Neue E-Mail-Adresse",
   "Obecne hasło": "Aktuelles Passwort",
   "Nowe hasło": "Neues Passwort",
-  "Zapisano.": "Gespeichert."
+  "Zapisano.": "Gespeichert.",
+  "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Dieses Konto ist gesperrt. Falls das ein Irrtum ist, schreib an support@owltips.app.",
+  "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "Dein Konto konnte nicht geladen werden. Wir versuchen es gleich noch einmal.",
+  "Spróbuj ponownie": "Erneut versuchen"
  }
 }

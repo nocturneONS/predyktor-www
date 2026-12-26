@@ -1382,3 +1382,6 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
 .me-link{justify-self:start;min-height:32px;padding:0;border:0;background:none;color:var(--muted);font-family:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.me-link:hover{color:var(--text)}
 .me-edit>.settings-feedback{margin:0 0 14px!important;font-size:13px!important;line-height:1.45}
 #al-saved{grid-column:1/-1;min-height:20px;margin:0;font-size:13px}
+/* Konto się nie wczytało: komunikat zamiast fałszywego „Free” */
+.acc-fail{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:18px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.acc-fail[hidden]{display:none}.acc-fail p{margin:0;font-size:14px}
+.acc-failed :is(.ntf-free,#settings-referrals,#set-delete){display:none}

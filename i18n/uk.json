@@ -1223,6 +1223,9 @@
   "Nowy adres e-mail": "Нова адреса e-mail",
   "Obecne hasło": "Поточний пароль",
   "Nowe hasło": "Новий пароль",
-  "Zapisano.": "Збережено."
+  "Zapisano.": "Збережено.",
+  "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Цей обліковий запис заблоковано. Якщо це помилка, напишіть на support@owltips.app.",
+  "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "Не вдалося завантажити ваш обліковий запис. Незабаром спробуємо ще раз.",
+  "Spróbuj ponownie": "Спробувати ще раз"
  }
 }

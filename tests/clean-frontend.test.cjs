@@ -294,6 +294,8 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(auth.includes("resetPasswordForEmail"));
  assert.ok(alerts.includes('window.addEventListener("owltips:alerts-open", load)'));
  assert.ok(alerts.includes('window.addEventListener("owltips:alerts-close", stopLinking)'));
+ // 26.12.2026 (etap 2E): plan znamy dopiero po odpowiedzi serwera; awaria nie wygląda jak utrata Premium ani nie zmienia zapisanego planu.
+ assert.match(auth,/getProfile: async \(\) => \{[^\n]*await profile\(/); assert.ok(html.includes('id="acc-fail"')&&js.includes("logged && state.profileError")&&js.includes('known ? "nie ustawiono" : "—"'));
  // 26.12.2026 (etap 2D): ustawienia Telegrama zapisują się od razu, bez przycisku.
  assert.ok(!st.slice(st.indexOf('id="alerts-form"'),st.indexOf("</form>",st.indexOf('id="alerts-form"'))).includes('type="submit"')&&st.includes('id="al-saved"')&&/form\?\.addEventListener\("change"/.test(alerts));
 });
