@@ -1,55 +1,65 @@
 "use strict";
-(()=>{const SUPABASE_URL="https://aruivojpzsotaenoppti.supabase.co",KEY="sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq",PROFILE="https://predyktor-user-api.psz3ola4.workers.dev";
-const $=id=>document.getElementById(id),client=window.supabase?.createClient?.(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
-const dialog=$("auth-dialog"),open=$("auth-open-button"),form=$("auth-form");if(!client||!dialog||!open||!form){console.error("Supabase Auth initialization failed");return}
-let mode="login",user=null,profileData=null,seq=0;const NICK=/^[A-Za-z0-9]{3,24}$/;
-const msg=(s,error=false)=>{$("auth-message").textContent=s;$("auth-message").style.color=error?"#ff9aa9":"#d2f51d"};
-function setMode(m){mode=m;$("auth-form-panel").hidden=false;$("auth-account-panel").hidden=true;$("auth-title").textContent=m==="signup"?"Utwórz konto":m==="reset"?"Reset hasła":m==="update"?"Ustaw nowe hasło":"Zaloguj się";$("auth-description").textContent=m==="signup"?"Pseudonim: 3–24 znaki, tylko litery A–Z i cyfry. Będzie widoczny na czacie i w rankingu — nie można go później zmienić.":m==="reset"?"Wyślemy link do zmiany hasła.":"Zaloguj się do swojego konta.";$("display-name-field").hidden=m!=="signup";{const rf=$("ref-field");if(rf){rf.hidden=m!=="signup";if(m==="signup"&&!$("auth-ref").value){try{const s=JSON.parse(localStorage.getItem("owltips-ref")||"null");if(s?.code)$("auth-ref").value=s.code}catch{}}}}$("password-field").hidden=m==="reset";$("confirm-field").hidden=m!=="update";$("auth-password").required=m!=="reset";$("auth-confirm").required=m==="update";$("auth-submit").textContent=m==="signup"?"Utwórz konto":m==="reset"?"Wyślij link":m==="update"?"Zapisz nowe hasło":"Zaloguj się";document.querySelector(".auth-links").hidden=m==="update";msg("")}
-function show(){dialog.hidden=false;if(user){$("auth-form-panel").hidden=true;$("auth-account-panel").hidden=false;$("auth-account-email").textContent=user.email||""}else setMode("login")}
-function close(){if(window.PredyktorAuth?.locked)return;dialog.hidden=true}
-function setUser(u){user=u;$("account-label").textContent=u?"Moje konto":"Konto";if(!u)seq++;window.dispatchEvent(new CustomEvent("predyktor:auth",{detail:{user:u}}))}
-open.onclick=show;dialog.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-form.onsubmit=async e=>{e.preventDefault();let email=$("auth-email").value.trim().toLowerCase(),password=$("auth-password").value,confirm=$("auth-confirm").value,displayName=$("auth-display-name").value.trim(),btn=$("auth-submit");btn.disabled=true;msg("");try{if(mode==="signup"){if(password.length<10)throw Error("Hasło musi mieć co najmniej 10 znaków.");if(!NICK.test(displayName))throw Error("Pseudonim: 3–24 znaki, tylko litery A–Z i cyfry (bez polskich znaków, spacji i symboli).");{let a=await fetch(PROFILE+"/nickname-available?name="+encodeURIComponent(displayName),{cache:"no-store"}).then(r=>r.json()).catch(()=>null);if(a&&a.available===false)throw Error("Ten pseudonim jest już zajęty. Wybierz inny.")}{const rc=($("auth-ref")?.value||"").trim();if(rc&&!NICK.test(rc))throw Error("Kod polecający to pseudonim polecającego: 3–24 litery A–Z lub cyfry.");if(rc&&rc.toLowerCase()===displayName.toLowerCase())throw Error("Nie możesz polecić samego siebie.");try{if(rc)localStorage.setItem("owltips-ref",JSON.stringify({code:rc,at:Date.now()}));}catch{}}let {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:displayName},emailRedirectTo:new globalThis.URL("/home/",location.href).href}});if(error)throw error;msg(data.session?"Konto utworzone.":"Wysłaliśmy link weryfikacyjny na e-mail.");form.reset()}else if(mode==="login"){let {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;close()}else if(mode==="reset"){let redirect=new globalThis.URL("/home/",location.href);redirect.searchParams.set("auth","reset-password");let {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:redirect.href});if(error)throw error;msg("Jeśli konto istnieje, otrzymasz link do zmiany hasła.")}else if(mode==="update"){if(password.length<10||password!==confirm)throw Error(password.length<10?"Hasło musi mieć co najmniej 10 znaków.":"Hasła nie są identyczne.");let {error}=await client.auth.updateUser({password});if(error)throw error;setMode("login");msg("Hasło zostało zmienione.")}}catch(err){msg(err.message||"Wystąpił błąd.",true)}finally{btn.disabled=false}};
-$("auth-signout").onclick=async()=>{let {error}=await client.auth.signOut();if(error)msg(error.message,true);else{setUser(null);setMode("login");close()}};
-window.PredyktorAuth={
-getSession:async()=>{const {data,error}=await client.auth.getSession();if(error)throw error;return data.session||null},
-getProfile:async()=>profileData,
-signOutAll:async()=>{try{await fetch("/gate",{method:"DELETE"})}catch{}try{let {error}=await client.auth.signOut();if(error)await client.auth.signOut({scope:"local"})}catch{try{await client.auth.signOut({scope:"local"})}catch{}}setUser(null)},
-signOutLocal:async()=>{try{await client.auth.signOut({scope:"local"})}catch{}setUser(null);setMode("login")},
-locked:false,
-show:(m)=>{show();if(m)setMode(m)},
-setProfile:(p)=>{profileData=p;window.dispatchEvent(new CustomEvent("predyktor:profile",{detail:{profile:p}}))},
-requestPasswordReset:async()=>{
- const email=user?.email;
- if(!email)throw Error(user?"To konto nie ma adresu e-mail, więc nie ma też hasła. Logujesz się przez Telegram.":"Zaloguj się, aby zmienić hasło.");
- const redirect=new globalThis.URL("/home/",location.href);
- redirect.searchParams.set("auth","reset-password");
- const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:redirect.href});
- if(error)throw error;
- return true;
-}
-};
-async function profile(session){let n=++seq;try{let r=await fetch(PROFILE+"/me",{headers:{authorization:"Bearer "+session.access_token,accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error();let d=await r.json();if(n!==seq||!user||user.id!==session.user.id)return;profileData=d?.profile||null;window.dispatchEvent(new CustomEvent("predyktor:profile",{detail:{profile:profileData,settings:d?.settings||null}}));let roles={admin:"Administrator",premium:"Premium",user:"Free"};$("auth-account-role").textContent="Poziom dostępu: "+(roles[d?.profile?.role]||"nieznany")}catch{if(n===seq)$("auth-account-role").textContent="Poziom dostępu: niedostępny"}}
-client.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){setUser(session?.user||null);if(session)profile(session);show();setMode("update");return}/* 22.12.2026: odświeżenie tokenu i powrót do karty (ten sam użytkownik) nie przeładowują platformy */const id=session?.user?.id||null;if(id&&user&&user.id===id&&event!=="USER_UPDATED"){user=session.user;return}setUser(session?.user||null);if(session)profile(session)});
-(async()=>{const here=new globalThis.URL(location.href),hash=new URLSearchParams(location.hash.replace(/^#/,""))
-const isRecovery=here.searchParams.get("auth")==="reset-password"||here.searchParams.get("type")==="recovery"||hash.get("type")==="recovery"
-const linkError=here.searchParams.get("error_description")||hash.get("error_description")
-const tokenHash=here.searchParams.get("token_hash")
-// Powrót z logowania przez Google, Discord, X lub Telegram: błąd wraca na ekran logowania, sukces na stronę, z której ktoś przyszedł.
-let oauthBack=false,after="";try{oauthBack=sessionStorage.getItem("owltips-oauth")==="1";sessionStorage.removeItem("owltips-oauth");if(oauthBack){after=sessionStorage.getItem("owltips-after-login")||"";sessionStorage.removeItem("owltips-after-login")}}catch{}
-if(oauthBack&&(linkError||here.searchParams.has("error"))&&!isRecovery){location.replace("/login/?oauth=error");return}
-// Cross-device recovery: an email template that links here with token_hash works in any browser (PKCE links only work in the browser that requested them).
-if(tokenHash&&here.searchParams.get("type")==="recovery"){const {error}=await client.auth.verifyOtp({token_hash:tokenHash,type:"recovery"})
-if(error){history.replaceState(null,"",location.pathname);show();setMode("reset");msg("Link do zmiany hasła wygasł albo został już użyty. Wyślij nowy link.",true);return}}
-const {data}=await client.auth.getSession()
-setUser(data.session?.user||null)
-if(oauthBack&&!data.session&&!isRecovery){location.replace("/login/?oauth=error");return}
-if(oauthBack&&data.session&&/^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(after)&&after!=="/"){location.replace(after);return}
-if(data.session)profile(data.session)
-if(isRecovery||linkError){show()
-if(data.session&&isRecovery&&!linkError){setMode("update")
-msg("Ustaw nowe hasło dla swojego konta.")}else{setMode("reset")
-msg(linkError?"Link do zmiany hasła jest nieprawidłowy lub wygasł. Wyślij nowy link.":"Nie udało się otworzyć linku zmiany hasła. Otwórz go w tej samej przeglądarce, w której prosiłeś o reset, albo wyślij nowy link.",true)}}
-if(isRecovery||linkError||tokenHash)history.replaceState(null,"",location.pathname)})().catch(err=>{console.error("Auth initialization failed",err)})
-
+// Sesja użytkownika na platformie. Od 26.12.2026 (etap 2) logowanie, rejestracja, reset i nowe hasło są tylko na stronie /login/;
+// ten plik pilnuje sesji, pobiera profil i przekazuje powroty z e-maili oraz logowania społecznościowego.
+(() => {
+  const SUPABASE_URL = "https://aruivojpzsotaenoppti.supabase.co", KEY = "sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq";
+  const API = "https://predyktor-user-api.psz3ola4.workers.dev";
+  const here = new URL(location.href), hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  let oauthBack = false, after = "";
+  try {
+    oauthBack = sessionStorage.getItem("owltips-oauth") === "1"; sessionStorage.removeItem("owltips-oauth");
+    if (oauthBack) { after = sessionStorage.getItem("owltips-after-login") || ""; sessionStorage.removeItem("owltips-after-login"); }
+  } catch { /* bez pamięci przeglądarki */ }
+  const recovery = here.searchParams.get("auth") === "reset-password" || here.searchParams.has("token_hash") || hash.get("type") === "recovery";
+  const failed = here.searchParams.has("error") || here.searchParams.has("error_description") || hash.has("error_description");
+  if (oauthBack && failed && !recovery) { location.replace("/login/?oauth=error"); return; }
+  // Linki z e-maili obsługuje strona logowania; adres przechodzi bez zmian.
+  if (recovery || failed) { location.replace("/login/" + location.search + location.hash); return; }
+  const client = window.supabase?.createClient?.(SUPABASE_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
+  if (!client) { console.error("Supabase Auth initialization failed"); return; }
+  let user = null, profileData = null, seq = 0;
+  function setUser(u) { user = u; if (!u) seq++; window.dispatchEvent(new CustomEvent("predyktor:auth", { detail: { user: u } })); }
+  window.PredyktorAuth = {
+    getSession: async () => { const { data, error } = await client.auth.getSession(); if (error) throw error; return data.session || null; },
+    getProfile: async () => profileData,
+    // „Wyloguj” dotyczy tylko tego urządzenia (decyzja właściciela, 26.12.2026). Przepustka sprzed otwarcia też znika.
+    signOut: async () => {
+      try { await fetch("/gate", { method: "DELETE" }); } catch { /* bez przepustki */ }
+      try { await client.auth.signOut({ scope: "local" }); } catch { /* sesja i tak znika z przeglądarki */ }
+      setUser(null);
+    },
+    signOutLocal: async () => { try { await client.auth.signOut({ scope: "local" }); } catch { /* konto mogło już zniknąć */ } setUser(null); },
+    setProfile: (p) => { profileData = p; window.dispatchEvent(new CustomEvent("predyktor:profile", { detail: { profile: p } })); },
+    // Konta z Google, Discorda, X i Telegrama akceptują regulamin razem z wyborem pseudonimu.
+    termsAccepted: () => !!user?.user_metadata?.terms_version,
+    acceptTerms: async (version) => { const { data, error } = await client.auth.updateUser({ data: { terms_version: version, terms_accepted_at: new Date().toISOString() } }); if (error) throw error; if (data?.user) user = data.user; },
+    requestPasswordReset: async () => {
+      const email = user?.email;
+      if (!email) throw Error(user ? "To konto nie ma adresu e-mail, więc nie ma też hasła. Logujesz się przez Telegram." : "Zaloguj się, aby zmienić hasło.");
+      const redirect = new URL("/home/", location.href); redirect.searchParams.set("auth", "reset-password");
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: redirect.href });
+      if (error) { console.warn("password_reset_failed", error.code || error.message); throw Error("Nie udało się wysłać linku. Spróbuj ponownie za kilka minut."); }
+      return true;
+    },
+  };
+  async function profile(session) {
+    const n = ++seq;
+    try {
+      const r = await fetch(API + "/me", { headers: { authorization: "Bearer " + session.access_token, accept: "application/json" }, cache: "no-store" });
+      if (!r.ok) throw Error();
+      const d = await r.json(); if (n !== seq || !user || user.id !== session.user.id) return;
+      profileData = d?.profile || null; window.dispatchEvent(new CustomEvent("predyktor:profile", { detail: { profile: profileData, settings: d?.settings || null } }));
+    } catch { /* platforma pokaże widok bez planu i spróbuje przy następnym odświeżeniu */ }
+  }
+  client.auth.onAuthStateChange((event, session) => {
+    // 22.12.2026: odświeżenie tokenu i powrót do karty (ten sam użytkownik) nie przeładowują platformy.
+    const id = session?.user?.id || null; if (id && user && user.id === id) { user = session.user; return; }
+    setUser(session?.user || null); if (session) profile(session);
+  });
+  (async () => {
+    const { data } = await client.auth.getSession();
+    if (oauthBack && !data.session) { location.replace("/login/?oauth=error"); return; }
+    if (oauthBack && /^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(after) && after !== "/") { location.replace(after); return; }
+    if (!user || user.id !== data.session?.user?.id) { setUser(data.session?.user || null); if (data.session) profile(data.session); }
+  })().catch((err) => console.error("Auth initialization failed", err));
 })();

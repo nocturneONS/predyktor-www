@@ -1,15 +1,21 @@
 "use strict";
-// Logowanie i rejestracja Owltips (22.12.2026). Po zalogowaniu → strona główna. Od 24.12.2026 logowanie jest pod /login/, a platforma pod /. Linki z e-maili i logowanie społecznościowe wracają na /home/
-// (adres dozwolony w Supabase, przekierowany na / z zachowaniem parametrów); tam auth.js kończy weryfikację i reset hasła.
+// Logowanie, rejestracja, reset i nowe hasło Owltips (22.12.2026; przebudowa 26.12.2026, etap 2). Po zalogowaniu → strona główna albo miejsce, z którego ktoś przyszedł.
+// Linki z e-maili i logowanie społecznościowe wracają na /home/ (adres dozwolony w Supabase): potwierdzenie konta kończy się na platformie, zmiana hasła tutaj.
 (() => {
   const SUPABASE_URL = "https://aruivojpzsotaenoppti.supabase.co", KEY = "sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq";
   const API = "https://predyktor-user-api.psz3ola4.workers.dev";
-  const NICK = /^[A-Za-z0-9]{3,24}$/;
+  const TERMS_VERSION = "2026-12-25"; // ta sama co w tools/build-i18n.mjs; pilnuje tego test
+  const NICK = /^[A-Za-z0-9]{3,24}$/, MIN = 10;
   const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const tokenHash = params.get("type") === "recovery" ? params.get("token_hash") : null;
+  const recovery = params.get("auth") === "reset-password" || !!tokenHash || hash.get("type") === "recovery";
   const client = window.supabase?.createClient?.(SUPABASE_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
   const HOME = location.origin + "/home/";
-  let mode = "login", socialOn = false;
+  let mode = "login", socialOn = false, busy = false;
   const msg = (t, err = false) => { const m = $("lg-msg"); m.textContent = t; m.dataset.error = String(err); };
+  // Błąd z gotowym komunikatem dla użytkownika; wszystkie inne dostają tekst z ERR albo ogólny.
+  const fail = (text, field) => Object.assign(Error(text), { own: true, field });
   // Przed otwarciem (26.12.2026) wchodzi tylko admin i redaktor: rolę sprawdza serwer i wydaje przepustkę (functions/gate.js).
   const closed = document.documentElement.hasAttribute("data-closed");
   async function allowed() {
@@ -20,49 +26,77 @@
     } catch { /* komunikat niżej */ }
     msg("No se pudo comprobar el acceso. Inténtalo de nuevo en un momento.", true); return false;
   }
-  const go = async () => { if (!(await allowed())) return; let to = params.get("auth") === "reset-password" ? "/?auth=reset-password" : "/"; try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch {} window.OwlTransition ? window.OwlTransition.go(to) : location.replace(to); };
+  const go = async () => {
+    if (!(await allowed())) return; let to = "/";
+    try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch { /* bez pamięci przeglądarki */ }
+    window.OwlTransition ? window.OwlTransition.go(to) : location.replace(to);
+  };
 
   // Kod polecający z linku ?ref= (ten sam zapis co na platformie: 30 dni).
-  const params = new URLSearchParams(location.search);
-  const ref = params.get("ref");
-  if (ref && NICK.test(ref)) { try { localStorage.setItem("owltips-ref", JSON.stringify({ code: ref, at: Date.now() })); } catch {} }
+  const ref = params.get("ref"), saveRef = (code) => { try { localStorage.setItem("owltips-ref", JSON.stringify({ code, at: Date.now() })); } catch { /* bez pamięci przeglądarki */ } };
+  if (ref && NICK.test(ref)) saveRef(ref);
   const savedRef = () => { try { const s = JSON.parse(localStorage.getItem("owltips-ref") || "null"); return s && Date.now() - (s.at || 0) < 30 * 86400e3 ? s.code : ""; } catch { return ""; } };
 
+  const TEXT = {
+    login: { title: "Te damos la bienvenida a Owltips", sub: closed ? "Acceso para el equipo" : "Inicia sesión o crea una cuenta", submit: "Iniciar sesión", busy: "Iniciando sesión…" },
+    signup: { title: "Te damos la bienvenida a Owltips", sub: "Crea una cuenta gratis", submit: "Crear cuenta", busy: "Creando cuenta…" },
+    reset: { title: "¿Olvidaste la contraseña?", sub: "Te enviaremos un enlace para crear una nueva contraseña", submit: "Enviar enlace", busy: "Enviando…" },
+    update: { title: "Crear nueva contraseña", sub: "Después iniciaremos tu sesión", submit: "Guardar nueva contraseña", busy: "Guardando…" },
+  };
   function setMode(m) {
     if (closed && m === "signup") m = "login"; mode = m;
-    const signup = m === "signup", reset = m === "reset";
-    $("tab-login").setAttribute("aria-selected", String(m === "login"));
-    $("tab-signup").setAttribute("aria-selected", String(signup));
-    document.querySelector(".lg-tabs").hidden = reset;
-    $("f-nick").hidden = !signup; $("f-ref").hidden = !signup; $("f-pass").hidden = reset;
-    $("lg-pass").autocomplete = signup ? "new-password" : "current-password";
-    $("lg-sub").textContent = reset ? "Te enviaremos un enlace para crear una nueva contraseña" : signup ? "Crea una cuenta gratis" : closed ? "Acceso para el equipo" : "Inicia sesión o crea una cuenta";
-    $("lg-submit").textContent = reset ? "Enviar enlace" : signup ? "Crear cuenta" : "Iniciar sesión";
-    $("lg-forgot").hidden = reset || signup; $("lg-back").hidden = !reset; $("lg-social").hidden = reset || !socialOn;
+    const signup = m === "signup", reset = m === "reset", update = m === "update";
+    $("tab-login").setAttribute("aria-selected", String(m === "login")); $("tab-signup").setAttribute("aria-selected", String(signup));
+    document.querySelector(".lg-tabs").hidden = reset || update;
+    $("f-nick").hidden = $("f-ref").hidden = $("f-terms").hidden = !signup; $("f-pass").hidden = reset; $("f-email").hidden = update; $("f-again").hidden = !update;
+    $("lg-pass").autocomplete = signup || update ? "new-password" : "current-password"; $("lg-pass").placeholder = signup || update ? "Al menos 10 caracteres…" : "";
+    $("lg-title").textContent = TEXT[m].title; $("lg-sub").textContent = TEXT[m].sub; if (!busy) $("lg-submit").textContent = TEXT[m].submit;
+    $("lg-forgot").hidden = m !== "login"; $("lg-back").hidden = !reset && !update; $("lg-social").hidden = reset || update || !socialOn;
     if (signup && !$("lg-ref").value) $("lg-ref").value = savedRef();
-    msg("");
+    resendFor(""); fieldErr(null); msg("");
   }
   document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
-  $("lg-forgot").addEventListener("click", () => setMode("reset"));
-  $("lg-eye").addEventListener("click", () => { const i = $("lg-pass"), show = i.type === "password"; i.type = show ? "text" : "password"; $("lg-eye").setAttribute("aria-pressed", String(show)); $("lg-eye").setAttribute("aria-label", show ? "Ocultar contraseña" : "Mostrar contraseña"); i.focus(); });
+  $("lg-forgot").addEventListener("click", () => { setMode("reset"); $("lg-email").focus(); });
+  $("lg-back").addEventListener("click", () => { setMode("login"); $("lg-email").focus(); });
+  $("lg-eye").addEventListener("click", () => { const i = $("lg-pass"), show = i.type === "password"; i.type = $("lg-again").type = show ? "text" : "password"; $("lg-eye").setAttribute("aria-pressed", String(show)); $("lg-eye").setAttribute("aria-label", show ? "Ocultar contraseña" : "Mostrar contraseña"); i.focus(); });
   // Błąd przy konkretnym polu: oznaczenie i fokus na nim.
-  const fieldErr = (id) => { document.querySelectorAll("#lg-form input").forEach((x) => x.removeAttribute("aria-invalid")); const el = id && $(id); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
-  $("lg-back").addEventListener("click", () => setMode("login"));
-  setMode(params.get("mode") === "signup" || ref ? "signup" : params.get("mode") === "reset" ? "reset" : "login");
+  function fieldErr(id) { document.querySelectorAll("#lg-form input").forEach((x) => x.removeAttribute("aria-invalid")); const el = id && $(id); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } }
 
-  const ERR = { "Invalid login credentials": "Correo o contraseña incorrectos.", "Email not confirmed": "Confirma tu correo. Enviamos el enlace en el mensaje posterior al registro.", "User already registered": "Ya existe una cuenta con esta dirección. Inicia sesión.",
-    "Email rate limit exceeded": "Ya hemos enviado varios mensajes. Inténtalo dentro de unos minutos.",
-    "For security purposes, you can only request this after 60 seconds.": "Por seguridad, espera un minuto e inténtalo de nuevo.",
-    "Password should be at least 10 characters.": "La contraseña debe tener al menos 10 caracteres.",
-    "Unable to validate email address: invalid format": "Introduce un correo válido, por ejemplo juan@correo.es." };
+  // Ponowne wysłanie linku potwierdzającego: przycisk pod komunikatem, najwcześniej po minucie od poprzedniego.
+  let resendTo = "", resendAt = 0, resendTick = null;
+  function resendDraw() {
+    const b = $("lg-resend"), left = Math.ceil((resendAt - Date.now()) / 1000); b.hidden = !resendTo; b.disabled = left > 0;
+    b.textContent = left > 0 ? "Reenviar el enlace en {n} s".replace("{n}", left) : "Reenviar el enlace";
+    if (left <= 0 || !resendTo) { clearInterval(resendTick); resendTick = null; }
+  }
+  function resendFor(email, wait = 0) { resendTo = email; resendAt = Date.now() + wait * 1000; clearInterval(resendTick); resendTick = email && wait ? setInterval(resendDraw, 1000) : null; resendDraw(); }
+  $("lg-resend").addEventListener("click", async () => {
+    const email = resendTo; resendFor(email, 60);
+    const { error } = await client.auth.resend({ type: "signup", email, options: { emailRedirectTo: HOME } }).catch((e) => ({ error: e }));
+    if (resendTo !== email) return; if (error) msg(textOf(error), true); else msg("Hemos enviado un nuevo enlace a {email}. Revisa también la carpeta de spam.".replace("{email}", email));
+  });
+
+  const ERR = { invalid_credentials: "Correo o contraseña incorrectos.", email_not_confirmed: "Confirma tu correo electrónico: haz clic en el enlace del mensaje que te enviamos tras el registro.",
+    user_already_exists: "Ya existe una cuenta con esta dirección. Inicia sesión.", email_exists: "Ya existe una cuenta con esta dirección. Inicia sesión.",
+    over_email_send_rate_limit: "Ya hemos enviado varios mensajes. Inténtalo dentro de unos minutos.", over_request_rate_limit: "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+    weak_password: "Esta contraseña es demasiado fácil de adivinar. Elige otra de al menos 10 caracteres.", same_password: "La nueva contraseña debe ser distinta de la actual.",
+    email_address_invalid: "Introduce un correo válido, por ejemplo juan@correo.es.", validation_failed: "Introduce un correo válido, por ejemplo juan@correo.es.", signup_disabled: "El registro está cerrado en este momento.", user_banned: "Esta cuenta está bloqueada.",
+    session_not_found: "El enlace para cambiar la contraseña ha caducado. Solicita uno nuevo.", reauthentication_needed: "El enlace para cambiar la contraseña ha caducado. Solicita uno nuevo." };
+  // Starsze odpowiedzi serwera logowania mają sam tekst, bez kodu.
+  const OLD = { "Invalid login credentials": "invalid_credentials", "Email not confirmed": "email_not_confirmed", "User already registered": "user_already_exists" };
+  function textOf(err) {
+    if (err?.own) return err.message; const code = err?.code || OLD[err?.message]; if (!ERR[code]) console.warn("auth_error", code || err?.message);
+    return ERR[code] || (err?.status === 429 ? ERR.over_request_rate_limit : "Algo ha ido mal. Comprueba tu conexión y vuelve a intentarlo.");
+  }
   $("lg-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = $("lg-email").value.trim().toLowerCase(), password = $("lg-pass").value, nick = $("lg-nick").value.trim(), code = $("lg-ref").value.trim();
-    const btn = $("lg-submit"), label = btn.textContent; btn.disabled = true; btn.textContent = mode === "reset" ? "Enviando…" : mode === "signup" ? "Creando cuenta…" : "Iniciando sesión…"; msg(""); fieldErr(null);
+    e.preventDefault(); if (busy) return;
+    const email = $("lg-email").value.trim().toLowerCase(), password = $("lg-pass").value, nick = $("lg-nick").value.trim(), code = $("lg-ref").value.trim(), btn = $("lg-submit"), started = mode;
+    busy = true; btn.disabled = true; btn.textContent = TEXT[mode].busy; msg(""); fieldErr(null); resendFor("");
     try {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fieldErr("lg-email"); throw Error("Introduce un correo válido, por ejemplo juan@correo.es."); }
-      if (!client) throw Error("El inicio de sesión no está disponible temporalmente. Recarga la página.");
+      if (!client) throw fail("El inicio de sesión no está disponible temporalmente. Recarga la página.");
+      if (mode !== "update" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Introduce un correo válido, por ejemplo juan@correo.es.", "lg-email");
       if (mode === "login") {
+        if (!password) throw fail("Escribe tu contraseña.", "lg-pass");
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
         await go(); return;
@@ -71,46 +105,73 @@
         const redirect = new URL(HOME); redirect.searchParams.set("auth", "reset-password");
         const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: redirect.href });
         if (error) throw error;
-        msg("Si la cuenta existe, hemos enviado un enlace para cambiar la contraseña."); return;
+        msg("Si la cuenta existe, hemos enviado un enlace para cambiar la contraseña. Ábrelo en este mismo navegador."); return;
       }
-      if (password.length < 10) { fieldErr("lg-pass"); throw Error("La contraseña debe tener al menos 10 caracteres."); }
-      if (!NICK.test(nick)) { fieldErr("lg-nick"); throw Error("Apodo: 3–24 caracteres, solo letras A–Z y cifras (sin acentos, espacios ni símbolos)."); }
-      if (code && !NICK.test(code)) throw Error("El código de recomendación es el apodo de quien te recomienda: 3–24 letras A–Z o cifras.");
-      if (code && code.toLowerCase() === nick.toLowerCase()) throw Error("No puedes recomendarte a ti mismo.");
+      if (password.length < MIN) throw fail("La contraseña debe tener al menos 10 caracteres.", "lg-pass");
+      if (mode === "update") {
+        if (password !== $("lg-again").value) throw fail("Las contraseñas no coinciden.", "lg-again");
+        const { error } = await client.auth.updateUser({ password });
+        if (error) throw error;
+        await client.auth.signOut({ scope: "others" }).catch(() => {}); // stare sesje na innych urządzeniach przestają działać
+        msg("La contraseña se ha cambiado."); setTimeout(go, 900); return;
+      }
+      if (!NICK.test(nick)) throw fail("Apodo: 3–24 caracteres, solo letras A–Z y cifras (sin acentos, espacios ni símbolos).", "lg-nick");
+      if (code && !NICK.test(code)) throw fail("El código de recomendación es el apodo de quien te recomienda: 3–24 letras A–Z o cifras.", "lg-ref");
+      if (code && code.toLowerCase() === nick.toLowerCase()) throw fail("No puedes recomendarte a ti mismo.", "lg-ref");
+      if (!$("lg-terms").checked) throw fail("Acepta los términos del servicio para crear una cuenta.", "lg-terms");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
-      if (a && a.available === false) { fieldErr("lg-nick"); throw Error("Ese apodo ya está en uso. Elige otro."); }
-      try { if (code) localStorage.setItem("owltips-ref", JSON.stringify({ code, at: Date.now() })); } catch {}
-      const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: nick }, emailRedirectTo: HOME } });
+      if (a && a.available === false) throw fail("Ese apodo ya está en uso. Elige otro.", "lg-nick");
+      if (code) saveRef(code);
+      const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: nick, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() }, emailRedirectTo: HOME } });
       if (error) throw error;
-      if (data.session) { go(); return; }
-      msg("Hemos enviado un enlace de verificación a " + email + ". Ábrelo para completar el registro.");
+      if (data.session) { await go(); return; }
       $("lg-form").reset(); if (code) $("lg-ref").value = code;
+      msg("Hemos enviado un enlace a {email}. Haz clic en él para completar el registro. Revisa también la carpeta de spam.".replace("{email}", email)); resendFor(email, 60);
     } catch (err) {
-      msg(ERR[err?.message] || err?.message || "Algo ha salido mal. Inténtalo de nuevo.", true);
-    } finally { btn.disabled = false; btn.textContent = label; }
+      msg(textOf(err), true); if (err?.field) fieldErr(err.field);
+      if ((err?.code || OLD[err?.message]) === "email_not_confirmed" && started === "login") resendFor(email);
+    } finally { busy = false; btn.disabled = false; btn.textContent = TEXT[mode].submit; }
   });
+
   // Google, Discord, X i Telegram (23.12.2026). Przycisk pokazuje się dopiero, gdy dostawca jest włączony w Supabase.
+  // Nowe konto z tych serwisów akceptuje regulamin na platformie, razem z wyborem pseudonimu.
   // Telegram to własny dostawca (custom:telegram), którego lista ustawień może nie podawać — włącza go stała poniżej.
   const TELEGRAM_ON = false;
   const social = $("lg-social"), oauth = [...document.querySelectorAll("[data-oauth]")];
   fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: KEY } }).then((r) => r.ok ? r.json() : null).then((d) => {
     oauth.forEach((b) => { b.hidden = b.dataset.oauth === "custom:telegram" ? !TELEGRAM_ON : d?.external?.[b.dataset.oauth] !== true; });
-    socialOn = oauth.some((b) => !b.hidden); social.hidden = !socialOn || mode === "reset";
+    socialOn = oauth.some((b) => !b.hidden); social.hidden = !socialOn || mode === "reset" || mode === "update";
   }).catch(() => {});
   oauth.forEach((b) => b.addEventListener("click", async () => {
     const code = $("lg-ref").value.trim();
     msg(""); fieldErr(null);
-    if (mode === "signup" && code && !NICK.test(code)) { fieldErr("lg-ref"); msg("El código de recomendación es el apodo de quien te recomienda: 3–24 letras A–Z o cifras.", true); return; }
+    if (mode === "signup" && code && !NICK.test(code)) { msg("El código de recomendación es el apodo de quien te recomienda: 3–24 letras A–Z o cifras.", true); fieldErr("lg-ref"); return; }
     oauth.forEach((x) => { x.disabled = true; });
     try {
-      if (!client) throw Error("El inicio de sesión no está disponible temporalmente. Recarga la página.");
-      try { if (mode === "signup" && code) localStorage.setItem("owltips-ref", JSON.stringify({ code, at: Date.now() })); sessionStorage.setItem("owltips-oauth", "1"); } catch {}
+      if (!client) throw Error("client");
+      if (mode === "signup" && code) saveRef(code); try { sessionStorage.setItem("owltips-oauth", "1"); } catch { /* bez pamięci przeglądarki */ }
       const { error } = await client.auth.signInWithOAuth({ provider: b.dataset.oauth, options: { redirectTo: HOME } });
       if (error) throw error;
     } catch { oauth.forEach((x) => { x.disabled = false; }); msg("No se ha podido abrir el inicio de sesión. Inténtalo de nuevo o usa tu correo.", true); }
   }));
   // Powrót przyciskiem „wstecz” ze strony dostawcy: przyciski znów aktywne.
   addEventListener("pageshow", () => oauth.forEach((x) => { x.disabled = false; }));
-  if (params.get("oauth") === "error") { msg("El inicio de sesión se ha interrumpido. Inténtalo de nuevo o usa tu correo.", true); history.replaceState(null, "", location.pathname); }
-  client?.auth.getSession().then(({ data }) => { if (data?.session && (mode !== "reset" || closed && params.has("code"))) go(); });
+
+  // ---------- start: link z e-maila, powrót od dostawcy albo zwykłe wejście ----------
+  (async () => {
+    const linkError = params.has("error") || params.has("error_description") || hash.has("error_description"), failedOauth = params.get("oauth") === "error";
+    setMode(recovery ? "update" : params.get("mode") === "signup" || ref ? "signup" : params.get("mode") === "reset" ? "reset" : "login");
+    if (recovery) {
+      $("lg-submit").disabled = true; let session = null;
+      try { if (tokenHash) await client.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" }); if (!linkError) session = (await client.auth.getSession()).data?.session; } catch { /* komunikat niżej */ }
+      history.replaceState(null, "", location.pathname); $("lg-submit").disabled = false;
+      if (session) { $("lg-pass").focus(); return; }
+      setMode("reset"); msg("El enlace para cambiar la contraseña ha caducado, ya se ha usado o se abrió en otro navegador. Solicita uno nuevo.", true); return;
+    }
+    if (failedOauth || linkError) {
+      msg(failedOauth ? "El inicio de sesión se ha interrumpido. Inténtalo de nuevo o usa tu correo." : "Este enlace ha caducado o ya se ha usado. Inicia sesión y, si hace falta, te enviaremos uno nuevo.", true);
+      history.replaceState(null, "", location.pathname); return;
+    }
+    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset") go();
+  })();
 })();

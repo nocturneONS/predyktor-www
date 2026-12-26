@@ -1245,7 +1245,7 @@
   const leaveTo = (url) => window.OwlTransition ? window.OwlTransition.go(url) : location.replace(url);
   // Strona jest „zamrożona” od kliknięcia (bez przerysowania na widok gościa), potem płynne przejście.
   $("#up-logout")?.addEventListener("click", async () => { setMenu(false); window.OwlTransition?.freeze(); closeSettings(); closeMenu();
-    try { if (window.PredyktorAuth?.signOutAll) await window.PredyktorAuth.signOutAll(); else $("#auth-signout")?.click(); }
+    try { await window.PredyktorAuth?.signOut?.(); }
     finally { leaveTo("/"); } });
 
   const setPasswordStatus = (message, error = false) => {
@@ -1498,25 +1498,6 @@
   $("#set-plan-vip")?.addEventListener("click", () => { closeSettings(); location.hash = "premium"; });
 
 
-  // ---------- dostęp (22.12.2026: wszystko widoczne bez logowania; lockScreen nieużywany) ----------
-  function lockScreen() {
-    document.body.classList.add("locked");
-    if (window.PredyktorAuth) window.PredyktorAuth.locked = true;
-    const dlg = $("#auth-dialog");
-    if (dlg && dlg.hidden) {
-      const wantsSignup = new URLSearchParams(location.search).get("auth") === "signup";
-      window.PredyktorAuth?.show?.(wantsSignup ? "signup" : "login");
-    }
-  }
-  function unlockScreen() {
-    if (window.PredyktorAuth) window.PredyktorAuth.locked = false;
-    if (document.body.classList.contains("locked")) {
-      document.body.classList.remove("locked");
-      const dlg = $("#auth-dialog"); if (dlg && !$("#auth-form-panel")?.hidden) dlg.hidden = true;
-      if (new URLSearchParams(location.search).has("auth")) history.replaceState(null, "", location.pathname + location.hash);
-    }
-  }
-
   // ---------- pseudonim ----------
   const NICK = /^[A-Za-z0-9]{3,24}$/;
   // Pseudonim ustawia się raz (21.12.2026) — okno tylko dla kont, które go jeszcze nie mają.
@@ -1527,7 +1508,7 @@
     $("#nick-cancel").hidden = !!required;
     $("#nick-title").textContent = "Nickname wählen";
     $("#nick-input").value = state.profile?.display_name || "";
-    $("#nick-msg").textContent = "";
+    $("#nick-msg").textContent = ""; $("#nick-terms-row").hidden = !!window.PredyktorAuth?.termsAccepted?.();
     d.hidden = false; setTimeout(() => $("#nick-input")?.focus(), 30);
   }
   $("#nick-cancel")?.addEventListener("click", () => { if ($("#nick-dialog").dataset.required !== "true") $("#nick-dialog").hidden = true; });
@@ -1535,8 +1516,10 @@
     e.preventDefault();
     const name = $("#nick-input").value.trim(), msg = $("#nick-msg"), btn = $("#nick-save");
     if (!NICK.test(name)) { msg.textContent = "3–24 Zeichen, nur Buchstaben A–Z und Ziffern, ohne Umlaute, Leerzeichen und Symbole."; msg.dataset.error = "true"; return; }
+    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = "Akzeptiere die Nutzungsbedingungen, um ein Konto zu erstellen."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
     btn.disabled = true; msg.textContent = "Wird gespeichert…"; msg.dataset.error = "false";
     try {
+      if (terms) await window.PredyktorAuth.acceptTerms("2026-12-25");
       const d = await request("/me", { method: "PATCH", body: { display_name: name } });
       state.profile = { ...(state.profile || {}), ...(d.profile || {}), display_name: d.profile?.display_name || name };
       window.PredyktorAuth?.setProfile?.(state.profile);
@@ -1751,7 +1734,6 @@
     renderUser();
     vipFilter();
     if (currentView === "dropping") loadDropping(); else if (currentView === "value" || currentView === "market-edge") loadValue();
-    unlockScreen();
     if (!state.session) { chat.msgs = []; chat.cache = {}; chatOpen(false); return; }
     if (currentView === "community") chatOpen(true);
     nicknameCheck();

@@ -16,6 +16,8 @@ export async function onRequest({ request, env, next }) {
   if (/^\/zrodla\/?$/.test(url.pathname)) return new Response(null, { status: 301, headers: { location: "/sources/" } });
   // Bezpośredni link do wersji językowej (owltips.app/en/) zapisuje wybór i prowadzi pod zwykły adres.
   if (direct && LANGS.includes(direct[1])) return new Response(null, { status: 302, headers: { location: direct[2] + url.search, "set-cookie": "owltips-lang=" + direct[1] + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure", "cache-control": "no-store" } });
+  // Link do zmiany hasła z e-maila: nowe hasło ustawia się na stronie logowania (etap 2, 26.12.2026).
+  if (/^\/(?:home\/?)?$/.test(url.pathname) && /[?&](?:auth=reset-password|token_hash=)/.test(url.search)) return goTo("/login/" + url.search);
   // Licznik do otwarcia (26.12.2026): bez przepustki zespołu widać tylko odliczanie i logowanie. Przekierowania są tymczasowe, bo adresy newsów mają wrócić.
   if (/^\/(?:[a-z]{2}\/)?start(?:\/|$)/.test(url.pathname)) return goTo("/");
   if (isClosed(env)) {
