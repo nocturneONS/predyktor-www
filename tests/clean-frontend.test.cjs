@@ -390,7 +390,7 @@ test("strona otwarta dla wyszukiwarek (25.12.2026, 22:50); logowanie, dane i kop
 
 test("logo stoi w lewym menu, a nie w górnym pasku komputera (26.12.2026, 16:08)",()=>{
  const html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("src/platform-v3.css","utf8");
- assert.match(html,/<aside class="side"[^>]*>\s*<a class="side-brand" href="\/" data-nav="home"/); assert.match(html,/<g class="o-wing">/);
+ assert.match(html,/<aside class="side"[^>]*>\s*<a class="side-brand" href="\/" data-nav="home"/); assert.match(html,/<b>wl<span>tips<\/span><\/b>/);
  assert.match(css,/\.site-top a\.brand\{display:none\}/); assert.match(css,/\.side:hover,\.side:has\(:focus-visible\)\{width:205px/);
  assert.ok(fs.existsSync("favicon.ico"));
 });
