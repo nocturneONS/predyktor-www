@@ -99,7 +99,7 @@
   function drawSources() { $("post-sources").innerHTML = sources.map((s, i) => '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.source) + '</a><button class="ed-link" type="button" data-src-off="' + i + '" aria-label="Usuń źródło ' + esc(s.source) + '">Usuń</button></li>').join("") || '<li class="ed-dim">Dodaj źródło, np. Sky Sports. Bez niego news się nie opublikuje.</li>'; $("post-src-form").hidden = sources.length > 0; }
   function put(f) { for (const [id, v] of [["post-title", f.title], ["post-lead", f.lead], ["post-seo", f.seo_title], ["post-meta", f.meta_description], ["post-tags", (f.tags || []).join(", ")], ["post-alt", f.cover_alt], ["post-cat", f.category]]) $(id).value = v || ""; if (!$("post-slug").readOnly) $("post-slug").value = f.slug || ""; $("post-body").innerHTML = window.OwlPost.render(f.body_md); }
   function fill(p) {
-    post = p || null; run++; clearTimeout(timer); coverBlob = null; ideas = null; $("post-ideas").hidden = true; $("post-ai-result").hidden = true; showEditor(true); sources = (p?.source_items || sources).slice(); $("post-slug").readOnly = false;
+    post = p || null; run++; clearTimeout(timer); coverBlob = null; resetShots(); ideas = null; $("post-ideas").hidden = true; $("post-ai-result").hidden = true; showEditor(true); sources = (p?.source_items || sources).slice(); $("post-slug").readOnly = false;
     const evs = candidates.length ? candidates : p?.event_id ? [{ event_id: p.event_id, label: p.match_label || p.event_id }] : [];
     $("post-event").innerHTML = '<option value="">Bez powiązania z meczem</option>' + evs.map((c) => '<option value="' + esc(c.event_id) + '"' + (c.event_id === p?.event_id ? " selected" : "") + ">" + esc(c.label) + "</option>").join(""); $("post-event").closest("label").hidden = !evs.length;
     put(p || {}); drawSources(); $("post-slug").dataset.touched = p?.slug && p.slug !== slugify(p.title) ? "1" : "";
@@ -137,7 +137,31 @@
     for (const quality of [.85, .7, .5]) { const b = await new Promise((ok) => c.toBlob(ok, "image/webp", quality)); if (b?.type !== "image/webp") throw Error("Ta przeglądarka nie zapisuje WebP. Użyj Chrome, Edge albo Firefoksa."); if (b.size < 1_450_000) return { blob: b, small: bmp.width < 1200 }; }
     throw Error("Zdjęcie jest za duże. Wybierz mniejsze.");
   }
-  async function pickCover(file) { try { const { blob, small } = await webp(file, true); coverBlob = blob; const img = $("post-cover-preview"); img.src = URL.createObjectURL(blob); img.hidden = false; msg(small ? "Zdjęcie jest węższe niż 1200 px, więc może być nieostre." : ""); changed(); } catch (e) { msg(e.message, true); } }
+  async function pickCover(file) { try { const { blob, small } = await webp(file, true); coverBlob = blob; const img = $("post-cover-preview"); img.src = URL.createObjectURL(blob); img.hidden = false; shown = null; drawShots(); msg(small ? "Zdjęcie jest węższe niż 1200 px, więc może być nieostre." : ""); changed(); } catch (e) { msg(e.message, true); } }
+  // Zdjęcie z AI (26.12.2026): serwer wymyśla scenę z tekstu newsa i rysuje obraz. Każde kliknięcie daje nową; sześć ostatnich można przywrócić.
+  let shots = [], genAlt = "", generating = false, shown = null;
+  const genNote = (t, err) => say($("post-gen-note"), t, err);
+  function drawShots() {
+    $("post-gen").textContent = shots.length ? "Generuj jeszcze raz" : "Generuj z AI"; $("post-gen-list").hidden = shots.length < 2;
+    $("post-gen-list").innerHTML = shots.map((s, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (s === shown) + '" aria-label="Zdjęcie ' + (i + 1) + ": " + esc(s.alt) + '"><img src="' + s.url + '" alt=""></button>').join("");
+  }
+  function resetShots() { for (const s of shots) URL.revokeObjectURL(s.url); shots = []; shown = null; genAlt = ""; genNote(""); $("post-gen-hint").value = ""; drawShots(); }
+  function useShot(s) {
+    coverBlob = s.blob; shown = s; const img = $("post-cover-preview"), alt = $("post-alt"); img.src = s.url; img.hidden = false; $("post-cover").value = "";
+    // Opis podmieniamy tylko wtedy, gdy jest pusty albo pochodzi z poprzedniego zdjęcia z AI.
+    if (!alt.value.trim() || alt.value === genAlt) { alt.value = s.alt; genAlt = s.alt; } drawShots(); changed();
+  }
+  async function generateCover() {
+    if (generating) return; if ($("post-title").value.trim().length < 5) { genNote("Wpisz najpierw tytuł newsa.", true); $("post-title").focus(); return; }
+    const mine = run, b = $("post-gen"); generating = true; b.disabled = true; b.textContent = "AI tworzy zdjęcie…"; genNote("Trwa to zwykle od kilku do kilkudziesięciu sekund.");
+    try {
+      const f = form(), d = await call("/admin/ai/cover", { body: { title: f.title, lead: f.lead, body: f.body_md, category: f.category, hint: $("post-gen-hint").value.trim(), quality: $("post-gen-best").checked ? "best" : "fast", avoid: shots.map((s) => s.scene) } });
+      const [, type, data] = /^data:(image\/[a-z]+);base64,(.+)$/s.exec(d.image) || []; if (!data) throw Error("Nie udało się odczytać zdjęcia. Spróbuj jeszcze raz.");
+      const { blob } = await webp(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type }), true); if (mine !== run) return;
+      const s = { blob, url: URL.createObjectURL(blob), alt: d.alt, scene: d.scene }; shots.push(s); if (shots.length > 6) URL.revokeObjectURL(shots.shift().url); useShot(s);
+      genNote("Gotowe. Sprawdź, czy nie ma napisów, znaków klubów ani błędów.");
+    } catch (e) { if (mine === run) genNote(e.message, true); } finally { generating = false; b.disabled = false; drawShots(); }
+  }
   let range = null; // ostatnie zaznaczenie w treści
   async function pickImage(file) {
     const mine = run;
@@ -252,6 +276,7 @@
     if (b.id === "post-link-ok") return link(false); if (b.id === "post-link-off") return link(true); if (b.id === "post-link-no") { $("post-link").hidden = true; return; }
     if (d.ai) { if (d.ai === "tone") { const on = $("post-tones").hidden; $("post-tones").hidden = !on; b.setAttribute("aria-expanded", String(on)); return; } return aiEdit(d.ai, b); }
     if (b.id === "post-ai-use") return useEdit(true); if (b.id === "post-ai-no") return useEdit(false);
+    if (b.id === "post-gen") return generateCover(); if (d.shot) return useShot(shots[Number(d.shot)]);
     if (b.id === "post-suggest") return aiFields(b); if (d.idea) return useIdea(d.idea, b);
     if (b.id === "post-redraft") { if (body() && asked !== b) { asked = b; b.textContent = "Zastąpić obecny tekst?"; setTimeout(() => { if (asked === b) { asked = null; b.textContent = "Napisz od nowa z AI"; } }, 4000); return; } asked = null; b.textContent = "Napisz od nowa z AI"; return aiDraft(sources.map((s) => s.id).filter((x) => /^[0-9a-f]{24}$/.test(x))); }
     if (d.srcOff) { sources.splice(+d.srcOff, 1); drawSources(); return changed(); }
@@ -265,7 +290,7 @@
   // Zaznaczenie w treści nie znika po kliknięciu przycisku.
   document.addEventListener("mousedown", (e) => { if (e.target.closest?.("#post-tools button, #post-ai-bar button")) e.preventDefault(); });
   document.addEventListener("input", (e) => {
-    const t = e.target; if (t.id === "nr-q") return draw(); if (!opened || !t.closest?.("#post-editor") || t.closest("#post-en, #post-src-form, #post-link") || t.type === "file") return;
+    const t = e.target; if (t.id === "nr-q") return draw(); if (!opened || !t.closest?.("#post-editor") || t.closest("#post-en, #post-src-form, #post-link, .ed-gen") || t.type === "file") return;
     if (t.id === "post-title" && !$("post-slug").readOnly && !$("post-slug").dataset.touched) $("post-slug").value = slugify(t.value); if (t.id === "post-slug") { t.dataset.touched = "1"; t.value = t.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"); } changed();
   });
   document.addEventListener("change", (e) => {
