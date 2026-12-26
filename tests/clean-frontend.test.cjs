@@ -387,3 +387,10 @@ test("strona otwarta dla wyszukiwarek (25.12.2026, 22:50); logowanie, dane i kop
  for(const u of ["https://owltips.app/","https://owltips.app/news/a-b","https://owltips.app/terms/","https://owltips.app/src/platform-v3.js"]) assert.equal(hidden(new URL(u)),false,u);
  for(const u of ["https://owltips.app/login/","https://owltips.app/en/login/","https://owltips.app/data/x.json","https://abc.owltips.pages.dev/"]) assert.equal(hidden(new URL(u)),true,u);
 });
+
+test("logo stoi w lewym menu, a nie w górnym pasku komputera (26.12.2026, 16:08)",()=>{
+ const html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("src/platform-v3.css","utf8");
+ assert.match(html,/<aside class="side"[^>]*>\s*<a class="side-brand" href="\/" data-nav="home"/); assert.match(html,/<g class="o-wing">/);
+ assert.match(css,/\.site-top a\.brand\{display:none\}/); assert.match(css,/\.side:hover,\.side:has\(:focus-visible\)\{width:205px/);
+ assert.ok(fs.existsSync("favicon.ico"));
+});
