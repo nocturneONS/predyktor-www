@@ -244,13 +244,9 @@
  },
  "text": {
   "Dołącz do listy oczekujących": "Únete a la lista de espera",
-  "Damy Ci znać, gdy otworzymy Owltips. Na start dostaniesz Premium za darmo, od 14 do 20 stycznia 2027.": "Te avisaremos cuando abra Owltips. Al inicio tendrás Premium gratis, del 14 al 20 de enero de 2027.",
-  "Na koncie z tym adresem włączymy Premium.": "Activaremos Premium en la cuenta con esta dirección.",
-  "Mam co najmniej 18 lat i zgadzam się na wiadomości o otwarciu Owltips. Mogę się wypisać w każdej chwili.": "Tengo al menos 18 años y acepto recibir mensajes sobre la apertura de Owltips. Puedo darme de baja en cualquier momento.",
   "Zapisz mnie": "Apuntarme",
   "Wypisz mnie z listy": "Quitarme de la lista",
   "Nie udało się połączyć. Spróbuj ponownie za chwilę.": "No se pudo conectar. Inténtalo de nuevo en un momento.",
-  "Zaznacz zgodę, żeby dołączyć do listy.": "Marca la casilla para unirte a la lista.",
   "Sprawdź skrzynkę": "Revisa tu correo",
   "Kliknij link w wiadomości, żeby potwierdzić zapis. Jeśli jej nie widzisz, zajrzyj do spamu. Czasem dochodzi z opóźnieniem.": "Haz clic en el enlace del mensaje para confirmar. Si no lo ves, mira en el spam. A veces tarda un poco.",
   "Za dużo prób z tego połączenia. Spróbuj ponownie jutro.": "Demasiados intentos desde esta conexión. Inténtalo mañana.",
@@ -480,7 +476,6 @@
   "Pseudonim": "Apodo",
   "3–24 znaki: tylko litery A–Z i cyfry — bez polskich znaków, spacji, kropek, przecinków, - i _.": "3–24 caracteres: solo letras A–Z y cifras, sin acentos, espacios, puntos, comas, - ni _.",
   "Zapisz": "Guardar",
-  "Zamknij": "Cerrar",
   "Zaloguj się": "Iniciar sesión",
   "Powtórz hasło": "Repite la contraseña",
   "Twoje konto": "Tu cuenta",
@@ -805,7 +800,6 @@
   "Konto z tym adresem już istnieje. Zaloguj się.": "Ya existe una cuenta con esta dirección. Inicia sesión.",
   "Wysłaliśmy już kilka wiadomości. Spróbuj ponownie za kilka minut.": "Ya hemos enviado varios mensajes. Inténtalo dentro de unos minutos.",
   "Hasło musi mieć co najmniej 10 znaków.": "La contraseña debe tener al menos 10 caracteres.",
-  "Podaj prawidłowy adres e-mail, np. jan@poczta.pl.": "Introduce un correo válido, por ejemplo juan@correo.es.",
   "Wysyłanie…": "Enviando…",
   "Zakładanie konta…": "Creando cuenta…",
   "Logowanie jest chwilowo niedostępne. Odśwież stronę.": "El inicio de sesión no está disponible temporalmente. Recarga la página.",
@@ -1215,6 +1209,8 @@
   "Kurs, który obserwujesz, zmienił się o co najmniej 5%": "Una cuota que sigues ha cambiado al menos un 5%",
   "Pokazuj innym, gdy obserwuję typ": "Mostrar a otros cuando sigo un pronóstico",
   "Nowy valuebet": "Nueva value bet",
-  "Kurs spada": "La cuota baja"
+  "Kurs spada": "La cuota baja",
+  "Na start dostaniesz Premium za darmo na 7 dni, od 14 do 20 stycznia 2027.": "En el lanzamiento tendrás Premium gratis durante 7 días, del 14 al 20 de enero de 2027.",
+  "Podaj prawidłowy adres e-mail.": "Introduce un correo válido."
  }
 }

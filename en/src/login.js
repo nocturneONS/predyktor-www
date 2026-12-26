@@ -84,7 +84,7 @@
     user_already_exists: "An account with this address already exists. Log in.", email_exists: "An account with this address already exists. Log in.",
     over_email_send_rate_limit: "We have already sent several messages. Try again in a few minutes.", over_request_rate_limit: "Too many attempts. Wait a few minutes and try again.",
     weak_password: "This password is too easy to guess. Choose another one with at least 10 characters.", same_password: "Your new password must be different from the current one.",
-    email_address_invalid: "Enter a valid email address, for example john@mail.com.", validation_failed: "Enter a valid email address, for example john@mail.com.", signup_disabled: "Sign-up is currently closed.", user_banned: "This account is blocked.",
+    email_address_invalid: "Enter a valid email address.", validation_failed: "Enter a valid email address.", signup_disabled: "Sign-up is currently closed.", user_banned: "This account is blocked.",
     session_not_found: "The password reset link has expired. Request a new one.", reauthentication_needed: "The password reset link has expired. Request a new one." };
   // Starsze odpowiedzi serwera logowania mają sam tekst, bez kodu.
   const OLD = { "Invalid login credentials": "invalid_credentials", "Email not confirmed": "email_not_confirmed", "User already registered": "user_already_exists" };
@@ -98,7 +98,7 @@
     busy = true; btn.disabled = true; btn.textContent = TEXT[mode].busy; msg(""); fieldErr(null); resendFor("");
     try {
       if (!client) throw fail("Login is temporarily unavailable. Refresh the page.");
-      if (mode !== "update" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Enter a valid email address, for example john@mail.com.", "lg-email");
+      if (mode !== "update" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Enter a valid email address.", "lg-email");
       if (mode === "login") {
         if (!password) throw fail("Enter your password.", "lg-pass");
         const { error } = await client.auth.signInWithPassword({ email, password });

@@ -84,7 +84,7 @@
     user_already_exists: "Konto z tym adresem już istnieje. Zaloguj się.", email_exists: "Konto z tym adresem już istnieje. Zaloguj się.",
     over_email_send_rate_limit: "Wysłaliśmy już kilka wiadomości. Spróbuj ponownie za kilka minut.", over_request_rate_limit: "Za dużo prób. Odczekaj kilka minut i spróbuj ponownie.",
     weak_password: "To hasło jest zbyt łatwe do odgadnięcia. Wybierz inne, co najmniej 10 znaków.", same_password: "Nowe hasło musi być inne niż dotychczasowe.",
-    email_address_invalid: "Podaj prawidłowy adres e-mail, np. jan@poczta.pl.", validation_failed: "Podaj prawidłowy adres e-mail, np. jan@poczta.pl.", signup_disabled: "Rejestracja jest teraz zamknięta.", user_banned: "To konto jest zablokowane.",
+    email_address_invalid: "Podaj prawidłowy adres e-mail.", validation_failed: "Podaj prawidłowy adres e-mail.", signup_disabled: "Rejestracja jest teraz zamknięta.", user_banned: "To konto jest zablokowane.",
     session_not_found: "Link do zmiany hasła wygasł. Wyślij nowy.", reauthentication_needed: "Link do zmiany hasła wygasł. Wyślij nowy." };
   // Starsze odpowiedzi serwera logowania mają sam tekst, bez kodu.
   const OLD = { "Invalid login credentials": "invalid_credentials", "Email not confirmed": "email_not_confirmed", "User already registered": "user_already_exists" };
@@ -98,7 +98,7 @@
     busy = true; btn.disabled = true; btn.textContent = TEXT[mode].busy; msg(""); fieldErr(null); resendFor("");
     try {
       if (!client) throw fail("Logowanie jest chwilowo niedostępne. Odśwież stronę.");
-      if (mode !== "update" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Podaj prawidłowy adres e-mail, np. jan@poczta.pl.", "lg-email");
+      if (mode !== "update" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Podaj prawidłowy adres e-mail.", "lg-email");
       if (mode === "login") {
         if (!password) throw fail("Wpisz hasło.", "lg-pass");
         const { error } = await client.auth.signInWithPassword({ email, password });

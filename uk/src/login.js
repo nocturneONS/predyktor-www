@@ -84,7 +84,7 @@
     user_already_exists: "Обліковий запис із цією адресою вже існує. Увійдіть.", email_exists: "Обліковий запис із цією адресою вже існує. Увійдіть.",
     over_email_send_rate_limit: "Ми вже надіслали кілька листів. Спробуйте ще раз за кілька хвилин.", over_request_rate_limit: "Забагато спроб. Зачекайте кілька хвилин і спробуйте ще раз.",
     weak_password: "Цей пароль надто легко вгадати. Виберіть інший, щонайменше 10 символів.", same_password: "Новий пароль має відрізнятися від поточного.",
-    email_address_invalid: "Укажіть правильну адресу електронної пошти, напр. ivan@poshta.ua.", validation_failed: "Укажіть правильну адресу електронної пошти, напр. ivan@poshta.ua.", signup_disabled: "Реєстрацію зараз закрито.", user_banned: "Цей обліковий запис заблоковано.",
+    email_address_invalid: "Укажіть правильну адресу електронної пошти.", validation_failed: "Укажіть правильну адресу електронної пошти.", signup_disabled: "Реєстрацію зараз закрито.", user_banned: "Цей обліковий запис заблоковано.",
     session_not_found: "Термін дії посилання для зміни пароля минув. Надішліть нове.", reauthentication_needed: "Термін дії посилання для зміни пароля минув. Надішліть нове." };
   // Starsze odpowiedzi serwera logowania mają sam tekst, bez kodu.
   const OLD = { "Invalid login credentials": "invalid_credentials", "Email not confirmed": "email_not_confirmed", "User already registered": "user_already_exists" };
@@ -98,7 +98,7 @@
     busy = true; btn.disabled = true; btn.textContent = TEXT[mode].busy; msg(""); fieldErr(null); resendFor("");
     try {
       if (!client) throw fail("Вхід тимчасово недоступний. Оновіть сторінку.");
-      if (mode !== "update" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Укажіть правильну адресу електронної пошти, напр. ivan@poshta.ua.", "lg-email");
+      if (mode !== "update" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Укажіть правильну адресу електронної пошти.", "lg-email");
       if (mode === "login") {
         if (!password) throw fail("Введіть пароль.", "lg-pass");
         const { error } = await client.auth.signInWithPassword({ email, password });

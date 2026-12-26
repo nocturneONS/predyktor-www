@@ -84,7 +84,7 @@
     user_already_exists: "Esiste già un account con questo indirizzo. Accedi.", email_exists: "Esiste già un account con questo indirizzo. Accedi.",
     over_email_send_rate_limit: "Abbiamo già inviato diversi messaggi. Riprova tra qualche minuto.", over_request_rate_limit: "Troppi tentativi. Attendi qualche minuto e riprova.",
     weak_password: "Questa password è troppo facile da indovinare. Scegline un’altra di almeno 10 caratteri.", same_password: "La nuova password deve essere diversa da quella attuale.",
-    email_address_invalid: "Inserisci un indirizzo e-mail valido, ad esempio mario@mail.it.", validation_failed: "Inserisci un indirizzo e-mail valido, ad esempio mario@mail.it.", signup_disabled: "La registrazione è al momento chiusa.", user_banned: "Questo account è bloccato.",
+    email_address_invalid: "Inserisci un indirizzo e-mail valido.", validation_failed: "Inserisci un indirizzo e-mail valido.", signup_disabled: "La registrazione è al momento chiusa.", user_banned: "Questo account è bloccato.",
     session_not_found: "Il link per cambiare la password è scaduto. Richiedine uno nuovo.", reauthentication_needed: "Il link per cambiare la password è scaduto. Richiedine uno nuovo." };
   // Starsze odpowiedzi serwera logowania mają sam tekst, bez kodu.
   const OLD = { "Invalid login credentials": "invalid_credentials", "Email not confirmed": "email_not_confirmed", "User already registered": "user_already_exists" };
@@ -98,7 +98,7 @@
     busy = true; btn.disabled = true; btn.textContent = TEXT[mode].busy; msg(""); fieldErr(null); resendFor("");
     try {
       if (!client) throw fail("L'accesso non è al momento disponibile. Ricarica la pagina.");
-      if (mode !== "update" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Inserisci un indirizzo e-mail valido, ad esempio mario@mail.it.", "lg-email");
+      if (mode !== "update" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail("Inserisci un indirizzo e-mail valido.", "lg-email");
       if (mode === "login") {
         if (!password) throw fail("Inserisci la password.", "lg-pass");
         const { error } = await client.auth.signInWithPassword({ email, password });

@@ -254,13 +254,9 @@
  },
  "text": {
   "Dołącz do listy oczekujących": "Join waitlist",
-  "Damy Ci znać, gdy otworzymy Owltips. Na start dostaniesz Premium za darmo, od 14 do 20 stycznia 2027.": "We'll let you know when Owltips opens. At launch you get Premium for free, from 14 to 20 January 2027.",
-  "Na koncie z tym adresem włączymy Premium.": "We'll turn on Premium on the account with this address.",
-  "Mam co najmniej 18 lat i zgadzam się na wiadomości o otwarciu Owltips. Mogę się wypisać w każdej chwili.": "I am at least 18 years old and agree to receive messages about the opening of Owltips. I can leave the list at any time.",
   "Zapisz mnie": "Sign me up",
   "Wypisz mnie z listy": "Take me off the list",
   "Nie udało się połączyć. Spróbuj ponownie za chwilę.": "We couldn't connect. Try again in a moment.",
-  "Zaznacz zgodę, żeby dołączyć do listy.": "Tick the box to join the list.",
   "Sprawdź skrzynkę": "Check your inbox",
   "Kliknij link w wiadomości, żeby potwierdzić zapis. Jeśli jej nie widzisz, zajrzyj do spamu. Czasem dochodzi z opóźnieniem.": "Click the link in the message to confirm. If you can't see it, check your spam folder. It can sometimes take a while.",
   "Za dużo prób z tego połączenia. Spróbuj ponownie jutro.": "Too many attempts from this connection. Try again tomorrow.",
@@ -489,7 +485,6 @@
   "Pseudonim": "Nickname",
   "3–24 znaki: tylko litery A–Z i cyfry — bez polskich znaków, spacji, kropek, przecinków, - i _.": "3–24 characters: only letters A–Z and digits, with no accented letters, spaces, dots, commas, - or _.",
   "Zapisz": "Save",
-  "Zamknij": "Close",
   "Zaloguj się": "Log in",
   "Powtórz hasło": "Repeat password",
   "Twoje konto": "Your account",
@@ -813,7 +808,6 @@
   "Konto z tym adresem już istnieje. Zaloguj się.": "An account with this address already exists. Log in.",
   "Wysłaliśmy już kilka wiadomości. Spróbuj ponownie za kilka minut.": "We have already sent several messages. Try again in a few minutes.",
   "Hasło musi mieć co najmniej 10 znaków.": "The password must have at least 10 characters.",
-  "Podaj prawidłowy adres e-mail, np. jan@poczta.pl.": "Enter a valid email address, for example john@mail.com.",
   "Wysyłanie…": "Sending…",
   "Zakładanie konta…": "Creating account…",
   "Logowanie jest chwilowo niedostępne. Odśwież stronę.": "Login is temporarily unavailable. Refresh the page.",
@@ -1221,6 +1215,8 @@
   "Kurs, który obserwujesz, zmienił się o co najmniej 5%": "Odds you follow have changed by at least 5%",
   "Pokazuj innym, gdy obserwuję typ": "Show others when I follow a tip",
   "Nowy valuebet": "New value bet",
-  "Kurs spada": "Odds are dropping"
+  "Kurs spada": "Odds are dropping",
+  "Na start dostaniesz Premium za darmo na 7 dni, od 14 do 20 stycznia 2027.": "At launch you get Premium free for 7 days, from 14 to 20 January 2027.",
+  "Podaj prawidłowy adres e-mail.": "Enter a valid email address."
  }
 }
