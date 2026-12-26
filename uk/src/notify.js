@@ -4,10 +4,10 @@
 (() => {
   const FEED = "wss://predyktor-chat.psz3ola4.workers.dev/feed";
   const KEY = "owltips-notify", SEEN = "owltips-notify-seen";
-  const SHOW_MS = 9000, GAP_MS = 1200, SOON_MIN = 30, ODDS_PCT = 5, VOTES_EVERY = 60000;
+  const SHOW_MS = 9000, GAP_MS = 1200, ODDS_PCT = 5, VOTES_EVERY = 60000;
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-  const KINDS = ["tips", "start", "odds", "drops", "votes"];
+  const KINDS = ["tips", "odds", "drops", "votes"];
   const prefs = { on: true, ...Object.fromEntries(KINDS.map((k) => [k, true])), ...read(KEY, {}) };
   const wants = (k) => prefs.on && prefs[k];
   const P = () => window.OwlPlatform;
@@ -15,7 +15,7 @@
 
   // ---------- okienko ----------
   const ICON = {
-    tips: '<path d="M4 6h16v4a2 2 0 000 4v4H4v-4a2 2 0 000-4z"/><path d="M9 12l2 2 4-4"/>', start: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    tips: '<path d="M4 6h16v4a2 2 0 000 4v4H4v-4a2 2 0 000-4z"/><path d="M9 12l2 2 4-4"/>',
     odds: '<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>', drops: '<path d="M4 7l5 5 4-4 7 8"/><path d="M15 16h5v-5"/>', votes: '<path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88zM7 10v12"/>',
   };
   const box = document.createElement("section"); box.className = "ntf-box"; box.setAttribute("aria-label", "Сповіщення"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
@@ -72,9 +72,10 @@
   window.addEventListener("owltips:premium", drawBell);
   setTimeout(drawBell, 0);
 
-  // ---------- typy: nowe, zmiana kursu, start meczu ----------
-  const seen = { tips: null, start: {}, base: {}, ...read(SEEN, {}) };
-  const saveSeen = () => { const live = new Set((P()?.tips() || []).map((t) => t.id)); for (const k of ["start", "base"]) for (const id of Object.keys(seen[k])) if (!live.has(id)) delete seen[k][id]; write(SEEN, seen); };
+  // ---------- typy: nowe, zmiana kursu ----------
+  // „Obserwuje typ” w tekstach powiadomień to kciuk w górę (nazwa od właściciela, 26.12.2026, 18:42).
+  const seen = { tips: null, base: {}, ...read(SEEN, {}) };
+  const saveSeen = () => { const live = new Set((P()?.tips() || []).map((t) => t.id)); delete seen.start; for (const id of Object.keys(seen.base)) if (!live.has(id)) delete seen.base[id]; write(SEEN, seen); };
   const match = (t) => t.a + " – " + t.b;
   function onTips() {
     const p = P(); if (!p || !p.signedIn()) return;
@@ -94,17 +95,8 @@
       seen.base[t.id] = now;
       push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "Коефіцієнт вашого прогнозу зріс" : "Коефіцієнт вашого прогнозу впав", title: t.title + ": " + p.odd(was) + " → " + p.odd(now), text: (pct > 0 ? "+" : "−") + Math.abs(pct).toFixed(1).replace(".", ",") + "%, " + match(t), hash: "#tip-" + t.id });
     }
-    soon(); saveSeen();
+    saveSeen();
   }
-  function soon() {
-    const p = P(); if (!p || !p.signedIn()) return;
-    for (const t of p.tips()) {
-      const min = Math.ceil((Date.parse(t.start) - Date.now()) / 60000); if (!(min > 0 && min <= SOON_MIN) || seen.start[t.id]) continue;
-      seen.start[t.id] = 1; saveSeen();
-      push({ kind: "start", head: "Матч через " + min + " хв", title: match(t), text: t.my === "up" ? "Ваш палець угору: " + t.title + ". Успіхів!" : t.my === "down" ? "Ваш палець униз: " + t.title + "." : "Уже проголосували? Прогноз: " + t.title + ".", hash: "#tip-" + t.id });
-    }
-  }
-  setInterval(soon, 30000);
   window.addEventListener("owltips:tips", onTips);
 
   // ---------- zdarzenia z serwera ----------
@@ -113,7 +105,7 @@
     votesTimer = null; const p = P(), list = votes; votes = []; if (!p || !list.length) return; lastVotes = Date.now();
     const known = list.map((v) => ({ ...v, t: p.tips().find((t) => t.id === v.tip_id) })).filter((v) => v.t && Date.parse(v.t.start) > Date.now()); if (!known.length) return;
     const v = known[known.length - 1], others = new Set(known.map((x) => x.nick)).size - 1;
-    push({ kind: "votes", head: "Новий палець угору", title: v.nick + (others ? " і ще " + others : "") + ": палець угору за прогноз „" + v.t.title + "”", text: match(v.t), hash: "#tip-" + v.t.id });
+    push({ kind: "votes", head: "Хтось стежить за прогнозом", title: (others ? "{nick} та ще {n} стежать за прогнозом «{typ}»" : "{nick} стежить за прогнозом «{typ}»").replace("{nick}", () => v.nick).replace("{n}", others).replace("{typ}", () => v.t.title), text: match(v.t), hash: "#tip-" + v.t.id });
   }
   function onDrops(items) {
     const p = P(); if (!p) return; const live = (items || []).filter((d) => Date.parse(d.start) > Date.now());
