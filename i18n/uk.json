@@ -374,12 +374,6 @@
   ": bukmacherzy dają mu więcej niż Owl. Pokazujemy różnice od 5 punktów procentowych, bo mniejsze mogą wynikać z błędu statystycznego. Różnica nie mówi, kto ma rację: w naszym teście na 23 673 meczach piłkarskich (2019–2025) przy różnicach od 10 pp bliżej wyniku byli bukmacherzy.": ": букмекери дають йому більше, ніж Owl. Показуємо різниці від 5 відсоткових пунктів, бо менші можуть бути статистичною похибкою. Різниця не говорить, хто правий: у нашому тесті на 23 673 футбольних матчах (2019–2025) за різниць від 10 pp ближчими до результату були букмекери.",
   "Kursy odświeżamy co około 2 godziny. Kurs u bukmachera mógł się już zmienić, sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.": "Коефіцієнти оновлюємо приблизно кожні 2 години. Коефіцієнт у букмекера міг уже змінитися, перевірте його перед ставкою. Грайте відповідально, 18+.",
   "Rynek": "Ринок",
-  "Bukmacher": "Букмекер",
-  "Wszyscy": "Усі",
-  "Rodzaj": "Тип",
-  "Kurs i linia": "Коефіцієнт і лінія",
-  "Spóźniony kurs": "Запізнілий коефіцієнт",
-  "Spóźniona linia": "Запізніла лінія",
   "Szukamy bukmachera, który nie nadążył za resztą. Sprawdzamy wszystkie kursy, jakie zbieramy: tenis, piłkę nożną, NBA (także statystyki zawodników), NHL i CS2.": "Шукаємо букмекера, який не встиг за рештою. Перевіряємо всі коефіцієнти, які збираємо: теніс, футбол, NBA (також статистику гравців), NHL і CS2.",
   "Spóźniony kurs:": "Запізнілий коефіцієнт:",
   "co najmniej 3 innych bukmacherów obniżyło kurs na ten sam zakład o minimum 2%, a ten został przy starym albo obniżył go o mniej niż połowę tego co reszta. Procent na kafelku mówi, o ile jego kurs jest wyższy od mediany pozostałych. Pokazujemy różnice od 3%.": "щонайменше 3 інші букмекери знизили коефіцієнт на ту саму ставку мінімум на 2%, а цей лишив старий або знизив його менш ніж наполовину від решти. Відсоток на картці показує, наскільки його коефіцієнт вищий за медіану інших. Показуємо різниці від 3%.",
@@ -388,7 +382,6 @@
   "Wyższy kurs niż u reszty nie jest gwarancją zysku, bo każdy kurs zawiera marżę. Kursy odświeżamy co około 2 godziny, a spóźniony kurs może zniknąć w kilka minut. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.": "Вищий коефіцієнт, ніж у решти, не гарантує прибутку, бо кожен коефіцієнт містить маржу. Коефіцієнти оновлюємо приблизно кожні 2 години, а запізнілий коефіцієнт може зникнути за кілька хвилин. Перевірте його перед ставкою. Грайте відповідально, 18+.",
   "Min. spadek": "Мін. падіння",
   "Największy spadek": "Найбільше падіння",
-  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem, a po wybraniu bukmachera w filtrze jego własny spadek. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.": "Показуємо ставки, на які щонайменше 3 букмекери знизили коефіцієнт мінімум на 5% порівняно з першим коефіцієнтом, який ми в них записали. На картці — букмекер із найбільшим падінням, а після вибору букмекера у фільтрі — його власне падіння. Стежимо за футболом (переможець, кількість голів 2,5, обидві забʼють, без нічиїх), тенісом, NBA і NHL (переможець, фора і тотал, якщо лінія не змінилася). Коефіцієнти оновлюємо приблизно кожні 2 години.",
   "Spadek kursu nie jest gwarancją wygranej, a kurs mógł się już zmienić. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.": "Падіння коефіцієнта не гарантує виграшу, а коефіцієнт міг уже змінитися. Перевірте його перед ставкою. Грайте відповідально, 18+.",
   "Filtry typów": "Фільтри прогнозів",
   "Szukaj meczu lub turnieju": "Шукайте матч або турнір",
@@ -1247,6 +1240,7 @@
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Натисніть «Порівняти коефіцієнти», щоб побачити коефіцієнт кожного букмекера.",
   "Kursy bukmacherów": "Коефіцієнти букмекерів",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Після натискання «Порівняти коефіцієнти» відкривається коефіцієнт кожного букмекера, а для запізнілої лінії також його лінія.",
-  "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "Над коефіцієнтом указано величину падіння, а закреслений коефіцієнт поруч є першим, який ми записали. Після натискання «Порівняти коефіцієнти» відкривається поточний коефіцієнт кожного букмекера."
+  "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "Над коефіцієнтом указано величину падіння, а закреслений коефіцієнт поруч є першим, який ми записали. Після натискання «Порівняти коефіцієнти» відкривається поточний коефіцієнт кожного букмекера.",
+  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.": "Показуємо ставки, на які щонайменше 3 букмекери знизили коефіцієнт мінімум на 5% порівняно з першим коефіцієнтом, який ми в них записали. На картці — букмекер із найбільшим падінням. Стежимо за футболом (переможець, кількість голів 2,5, обидві забʼють, без нічиїх), тенісом, NBA і NHL (переможець, фора і тотал, якщо лінія не змінилася). Коефіцієнти оновлюємо приблизно кожні 2 години."
  }
 }

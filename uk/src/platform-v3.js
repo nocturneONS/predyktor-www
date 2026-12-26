@@ -809,7 +809,7 @@
   }
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + "<br><button type=\"button\" class=\"sx-btn\" data-retry>Спробувати ще раз</button></div>"; };
   /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry” (sortowanie zostaje). */
-  const FILTERS = { vb: { sport: "", diff: "5", sort: "ev" }, lb: { sport: "", market: "", book: "", kind: "", sort: "gap" }, do: { sport: "", market: "", min: "5", book: "", sort: "drop" } };
+  const FILTERS = { vb: { sport: "", diff: "5", sort: "ev" }, lb: { sport: "", market: "", sort: "gap" }, do: { sport: "", market: "", min: "5", sort: "drop" } };
   const pick = (k, name) => $("#" + k + "-" + name);
   function markFilters(k, n) {
     let any = false;
@@ -835,12 +835,11 @@
     const host = $("#do-list"); if (!host) return;
     if (dp.error && !dp.data) { markFilters("do", null); cardsFailed(host, "Не вдалося отримати падіння коефіцієнтів. Спробуйте за мить."); return; }
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d, books: Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [] })));
-    const book = fillPick($("#do-book"), "Усі", [...new Set(lists.flatMap((x) => x.books.map((b) => String(b.provider).toLowerCase())))].sort().map((b) => [b, BOOK[b] || b]));
     // Rynki zależą od dyscypliny; ta sama nazwa (Zwycięzca meczu) łączy oba sporty.
     const sport = $("#do-sport").value, min = Number($("#do-min").value) || 5;
     const market = fillPick($("#do-market"), "Усі", [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(DO_PREFIX[sport] + "_")).map(([, n]) => n))].map((n) => [n, n]));
     const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market))
-      .map((x) => ({ ...x, b: book ? x.books.find((b) => String(b.provider).toLowerCase() === book) : [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
+      .map((x) => ({ ...x, b: [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
     rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
     markFilters("do", rows.length);
     putCards(host, rows.map(({ e, d, b }) => {
@@ -885,10 +884,9 @@
   const signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
   function drawLate(host) {
     const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now());
-    const sport = $("#lb-sport").value, kind = $("#lb-kind").value;
+    const sport = $("#lb-sport").value;
     const market = fillPick($("#lb-market"), "Усі", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, srv(n)]));
-    const book = fillPick($("#lb-book"), "Усі", [...new Set(all.map((i) => i.provider))].sort().map((b) => [b, BOOK[b] || b]));
-    const rows = all.filter((i) => (!sport || i.sport === sport) && (!kind || i.kind === kind) && (!market || i.market_name === market) && (!book || i.provider === book));
+    const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || i.market_name === market));
     if ($("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("lb", rows.length);
     putCards(host, rows.map((i) => {
