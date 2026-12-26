@@ -1395,7 +1395,7 @@ a.nw-older{width:max-content;display:flex;align-items:center;text-decoration:non
 html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post-tip-top>span{display:inline-flex;align-items:center;gap:6px}
 .cfg-lang{position:relative;display:block}.app .cfg-lang select:not([multiple]):not([size]){padding-left:42px}
 .cfg-lang .fi,.sel-flag.fi{width:20px;height:20px;border-radius:50%;background-size:cover;flex:none}.cfg-lang .fi{position:absolute;left:12px;top:50%;margin-top:-10px;pointer-events:none}.sel-flag.fi{margin-right:10px}
-/* Typy: 1X2 z limonkową jedynką (właściciel, 26.12.2026, 22:04) */
+/* Typy: 1X2 z limonkowym X (właściciel, 26.12.2026, 22:07) */
 .ic-lime{stroke:var(--nav-lime)}
 /* Pomoc (26.12.2026, 21:48): opisy przeniesione spod Market Edge, Value Bets i Dropping odds */
 .help{max-width:820px}.help h1{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}.help h2{margin:0 0 16px;font-size:15px;font-weight:500;color:var(--muted)}
