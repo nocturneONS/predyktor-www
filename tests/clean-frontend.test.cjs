@@ -14,7 +14,11 @@ test("owltips.app opens the platform, sign-in lives under /login/ (24.12.2026)",
  assert.match(home,/<div class="top-auth"><a class="top-login" id="top-login" href="\/login\/">Zaloguj<\/a><a class="top-login main" href="\/login\/\?mode=signup">Rejestracja<\/a>/,"gość: dwa przyciski w górnym pasku (25.12.2026)");
  assert.match(read("_redirects"),/^\/home\/\* \/ 302$/m);
  // Supabase pozwala wracać tylko na /home/**.
- assert.ok(!auth.includes('URL("./"')); assert.equal(auth.split('URL("/home/"').length-1,3);
+ assert.ok(!auth.includes('URL("./"')); assert.equal(auth.split('URL("/home/"').length-1,1); assert.match(read("src/login.js"),/const HOME = location\.origin \+ "\/home\/"/);
+ // Etap 2 (26.12.2026): jedno miejsce logowania, bez starego okna; „Wyloguj” tylko na tym urządzeniu; akceptacja regulaminu z wersją.
+ assert.ok(!home.includes("auth-dialog")); assert.ok(!/signOut\(\)/.test(auth)&&auth.includes('signOut({ scope: "local" })'));
+ for(const id of ["f-terms","lg-terms","lg-again","lg-resend"]) assert.ok(login.includes('id="'+id+'"'),id); assert.ok(!/18/.test(login.slice(login.indexOf('id="f-terms"'),login.indexOf('id="lg-submit"'))));
+ const v=/TERMS_VERSION = "([\d-]+)"/; assert.equal(read("src/login.js").match(v)[1],read("tools/build-i18n.mjs").match(v)[1]); assert.ok(js.includes('acceptTerms("'+read("tools/build-i18n.mjs").match(v)[1]+'")'));
  assert.match(js,/e\.detail\?\.user \|\| !state\.session\) return/,"guest page must not reload itself");
 });
 test("czat na stałe w Społeczności po prawej, bez Użytkownika miesiąca (25.12.2026)",()=>{
@@ -54,10 +58,10 @@ test("product navigation exposes only the approved, active tip categories",()=>{
  assert.doesNotMatch(html,/KUPON DNIA|Kupony|Kupon dnia/);
 });
 test("signup validates and reads the display name field",()=>{
- const auth=read("src/auth.js");
- assert.match(auth,/displayName=\$\("auth-display-name"\)\.value\.trim\(\)/);
- assert.match(auth,/NICK\.test\(displayName\)/);
- assert.match(auth,/nickname-available\?name=/);
+ const login=read("src/login.js");
+ assert.match(login,/nick = \$\("lg-nick"\)\.value\.trim\(\)/);
+ assert.match(login,/NICK\.test\(nick\)/);
+ assert.match(login,/nickname-available\?name=/);
 });
 test("dashboard and auth JavaScript pass Node syntax validation",()=>{
  for(const file of ["src/dashboard-v2.js","src/auth.js"]){
@@ -135,7 +139,7 @@ test("placeholder sections without content are not in the navigation",()=>{
 
 test("platforma v3: approved layout, light theme by default, real data sources",()=>{
  const html=read("index.html");
- for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="tips-vip"','id="detail-view"','id="community-view"','id="userpanel"','id="cfg-btn"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
+ for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="tips-vip"','id="detail-view"','id="community-view"','id="userpanel"','id="cfg-btn"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
  // 20.12: panel admina jako zakładka platformy; bez linku do wersji klasycznej; motyw w menu użytkownika
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
  const right=['id="up-nick"','id="up-avatar"','id="bell"','id="cfg-btn"'].map((x)=>html.indexOf(x));assert.ok(right[0]>0&&right[0]<right[1]&&right[1]<html.indexOf("</header>")&&html.indexOf("</header>")<right[2]&&right[2]<right[3],"nick i awatar u góry, dzwonek nad kołem zębatym (26.12.2026, 16:57)");assert.ok(html.indexOf('id="vip-view"')<html.indexOf('id="stats-view"')&&html.indexOf('id="stats-view"')-html.indexOf('id="vip-view"')<120,"statystyki pod cennikiem");
@@ -285,7 +289,7 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(js.includes('owltips-ui-preferences'));
  assert.ok(js.includes('fractionalOdds'));
  assert.ok(js.includes('preferences.timeZone'));
- assert.ok(auth.includes("requestPasswordReset:async"));
+ assert.ok(auth.includes("requestPasswordReset: async"));
  assert.ok(auth.includes("resetPasswordForEmail"));
  assert.ok(alerts.includes('window.addEventListener("owltips:alerts-open", load)'));
  assert.ok(alerts.includes('window.addEventListener("owltips:alerts-close", stopLinking)'));

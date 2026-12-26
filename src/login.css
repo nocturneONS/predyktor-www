@@ -10,11 +10,8 @@ button,input{font:inherit;color:inherit}
 .lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100%}
 .lg-form{background:#16191d;display:flex;align-items:center;justify-content:center;padding:48px max(5vw,20px)}
 .lg-inner{width:100%;max-width:380px;display:flex;flex-direction:column}
-.lg-logo{align-self:center;width:184px;margin-bottom:18px}
-.lg-owl{display:block;aspect-ratio:712/564}
-.lg-logo img{width:100%;height:auto;display:block}
-@media(max-width:860px){.lg-logo{width:140px;margin-bottom:14px}}
-@media(max-height:760px){.lg-logo{width:96px;margin-bottom:12px}}
+.lg-logo{align-self:center;width:72px;margin-bottom:22px}.lg-logo svg{display:block;width:100%;height:auto}
+@media(max-height:760px){.lg-logo{width:52px;margin-bottom:14px}}
 .lg h1{margin:0;text-align:center;font-size:32px;line-height:1.1;letter-spacing:-.02em}
 .lg-sub{margin:8px 0 24px;text-align:center;color:#a3adb7;font-size:14px}
 .lg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0f1215;border:1px solid #2a2f36;border-radius:12px;padding:4px;margin-bottom:18px}
@@ -23,10 +20,10 @@ button,input{font:inherit;color:inherit}
 #lg-form{display:grid;gap:14px}
 .lg-field{display:grid;gap:6px}
 .lg-field span{font-size:13px;font-weight:600;color:#cfd5db}
-.lg-field em{font-style:normal;color:#6f7d89;font-weight:500}
-.lg-field small{font-size:12px;color:#6f7d89}
+.lg-field em{font-style:normal;color:#93a0ab;font-weight:500}
+.lg-field small{font-size:12px;color:#93a0ab}
 .lg-field input{min-height:46px;border:1px solid #343a42;background:#1f2327;border-radius:10px;padding:0 14px;font-size:16px;outline:none}
-.lg-field input::placeholder{color:#6f7d89}
+.lg-field input::placeholder{color:#93a0ab}
 .lg-field input:focus{border-color:#d2f51d}
 .lg-submit{min-height:48px;border:0;border-radius:12px;background:#f3f5f7;color:#0b0e12;font-weight:700;font-size:15px;cursor:pointer;margin-top:4px}
 .lg-submit:hover{background:#fff}
@@ -38,17 +35,16 @@ button,input{font:inherit;color:inherit}
 .lg-social p::before,.lg-social p::after{content:"";flex:1;height:1px;background:#2a2f36}
 .lg-social div{display:flex;flex-wrap:wrap;gap:10px}
 .lg-social button{flex:1 1 40%;min-height:44px;border:1px solid #343a42;border-radius:10px;background:#1f2327;font-weight:600;font-size:14px;cursor:pointer}
-.lg-social button:hover{border-color:#6f7d89}
+.lg-social button:hover{border-color:#93a0ab}
 .lg-social button:disabled{opacity:.6;cursor:progress}
 .lg-links{display:flex;justify-content:center;gap:16px;margin-top:4px}
 .lg-links button{border:0;background:none;color:#a3adb7;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:36px}
 .lg-links button:hover{color:#fff}
-.lg-foot{margin:28px 0 0;text-align:center;font-size:12px;color:#6f7d89}
-.lg-art{position:relative;overflow:hidden;background:#0b0e12}
-.lg-court{position:absolute;inset:0;width:100%;height:100%}
-.lg-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(to top,rgba(11,14,18,.92),rgba(11,14,18,0))}
-.lg-art-copy{z-index:1;position:absolute;left:0;right:0;bottom:8%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 24px;text-align:center}
-.lg-art-copy b{font-size:clamp(24px,3vw,38px);line-height:1.1;letter-spacing:-.02em}
+.lg-foot{margin:28px 0 0;text-align:center;font-size:12px;color:#93a0ab}
+.lg-art{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;background:#0b0e12}
+.lg-o{width:min(46%,340px);height:auto;color:#d2f51d}
+.lg-art-copy{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 24px;text-align:center}
+.lg-art-copy b{max-width:480px;text-wrap:balance;font-size:clamp(24px,2.6vw,34px);line-height:1.1;letter-spacing:-.02em}
 .lg-art-copy span{color:#cfd5db;font-size:14px;max-width:420px}
 @media(max-width:860px){.lg{grid-template-columns:1fr}.lg-art{display:none}.lg-form{min-height:100%;padding:40px 20px}}
 .lg-field label{font-size:13px;font-weight:600;color:#cfd5db}
@@ -63,3 +59,9 @@ button,input{font:inherit;color:inherit}
 button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .lg-home{margin:14px 0 0;text-align:center}.lg-home a{display:inline-flex;align-items:center;min-height:36px;color:#a3adb7;font-size:13px;text-underline-offset:3px}.lg-home a:hover{color:#fff}
 .lg-foot a{color:inherit;text-underline-offset:3px}
+/* 26.12.2026, etap 2: regulamin, ponowne wysłanie linku */
+.lg-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:#cfd5db;cursor:pointer}
+.lg-check input{width:20px;height:20px;flex:none;margin:0;accent-color:#d2f51d}.lg-check input[aria-invalid=true]{outline:2px solid #ff9aa9;outline-offset:2px}
+.lg-check a{color:#fff;text-underline-offset:3px}
+.lg-msg:empty{min-height:0}
+.lg-resend{justify-self:start;min-height:40px;padding:0 14px;border:1px solid #343a42;border-radius:10px;background:#1f2327;font-size:14px;font-weight:600;cursor:pointer}.lg-resend:hover{border-color:#93a0ab}.lg-resend:disabled{color:#a3adb7;cursor:default}

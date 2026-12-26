@@ -263,22 +263,6 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* logowanie (src/auth.js) */
-.auth-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px}
-#auth-dialog[hidden]{display:none!important}
-#auth-dialog .backdrop{position:absolute;inset:0;border:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px)}
-#auth-dialog .auth-card{position:relative;width:min(420px,100%);padding:28px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 25px 80px rgba(0,0,0,.25);color:var(--text)}
-#auth-dialog .close{position:absolute;right:12px;top:8px;border:0;background:none;color:var(--muted);font-size:24px;cursor:pointer;width:40px;height:40px}
-#auth-dialog .brand-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--brand);color:var(--brand-ink);font-weight:800;font-size:0}
-#auth-dialog .brand-mark::after{content:"O";font-size:20px}
-#auth-dialog h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:14px 0 4px}
-#auth-dialog p,#auth-dialog label{color:var(--muted);font-size:12.5px}
-#auth-dialog label{display:grid;gap:6px;margin:12px 0}
-#auth-dialog label[hidden]{display:none}
-#auth-dialog input{height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px;color:var(--text);font-size:16px;outline:none}
-#auth-dialog input:focus{border-color:var(--focus)}
-#auth-dialog .primary{width:100%;height:44px;margin-top:8px;background:var(--pill-on);border:0;border-radius:10px;color:var(--pill-on-text);font-weight:700;cursor:pointer}
-#auth-dialog .auth-links{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
-#auth-dialog .auth-links button{border:0;background:none;color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;min-height:36px;text-decoration:underline;text-underline-offset:3px}
 #auth-message{min-height:16px;color:var(--up)!important}
 .fi{width:22px;height:15px;border-radius:3px;flex:none;display:inline-block;background-size:cover;background-position:center;box-shadow:0 0 0 1px var(--line2)}
 .fi-neutral{background:var(--line2)}
@@ -555,9 +539,6 @@ a.tile-row:hover{background:var(--hover)}
 .d-tour .fi{width:20px;height:20px}
 
 /* 21.12.2026: platforma tylko po zalogowaniu — treść rozmyta, okno logowania bez zamykania */
-body.locked .app{filter:blur(14px) saturate(.7);pointer-events:none;user-select:none}
-body.locked #auth-dialog .close{display:none}
-body.locked #auth-dialog .backdrop{pointer-events:none;background:rgba(15,23,42,.35)}
 /* Pseudonim */
 #nick-dialog{z-index:60}
 .nick-card{padding:24px;width:min(420px,100%)}
@@ -1421,3 +1402,4 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
 .cfg-theme button{min-height:34px;border:0;border-radius:7px;background:transparent;color:var(--text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .cfg-theme button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 @media (max-width:860px){.cfg-row select{font-size:16px}}
+.nick-card .nick-terms{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:500;font-size:14px}.nick-card .nick-terms[hidden]{display:none}.nick-card .nick-terms input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--text)}.nick-terms a{color:inherit;text-underline-offset:3px}

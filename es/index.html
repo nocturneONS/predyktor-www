@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-18"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-19"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir al contenido</a>
 <header class="site-top">
@@ -264,7 +264,6 @@
 </div>
 
 <!-- Elementy wymagane przez src/auth.js i src/admin-console.js -->
-<button id="auth-open-button" type="button" hidden aria-label="Abrir cuenta"><span id="account-label"></span></button>
 <button id="admin-console-button" type="button" hidden aria-label="Abrir panel de administración"></button>
 <div class="modal" id="chat-rules" hidden role="dialog" aria-modal="true" aria-labelledby="chat-rules-title">
  <div class="dialog nick-card rules-card">
@@ -305,13 +304,12 @@
  <div class="dialog nick-card">
   <h2 id="nick-title">Elige un apodo</h2>
   <p>Los demás usuarios verán el apodo en el chat y en el ranking. <b>Se elige una vez y no se puede cambiar después.</b> Tu correo nunca se muestra.</p>
-  <form id="nick-form" autocomplete="off"><label>Apodo<input id="nick-input" type="text" minlength="3" maxlength="24" required autocomplete="nickname" pattern="[A-Za-z0-9]{3,24}" title="3–24 caracteres: solo letras A–Z y cifras"></label><p class="nick-hint">3–24 caracteres: solo letras A–Z y cifras, sin acentos, espacios, puntos, comas, - ni _.</p><div class="nick-actions"><button type="button" id="nick-cancel" class="ghost" hidden>Cancelar</button><button type="submit" id="nick-save" class="primary">Guardar</button></div></form>
+  <form id="nick-form" autocomplete="off"><label>Apodo<input id="nick-input" type="text" minlength="3" maxlength="24" required autocomplete="nickname" pattern="[A-Za-z0-9]{3,24}" title="3–24 caracteres: solo letras A–Z y cifras"></label><p class="nick-hint">3–24 caracteres: solo letras A–Z y cifras, sin acentos, espacios, puntos, comas, - ni _.</p><label class="nick-terms" id="nick-terms-row" hidden><input id="nick-terms" type="checkbox"><span>Acepto los <a href="/es/terms/" target="_blank" rel="noopener">términos del servicio</a></span></label><div class="nick-actions"><button type="button" id="nick-cancel" class="ghost" hidden>Cancelar</button><button type="submit" id="nick-save" class="primary">Guardar</button></div></form>
   <p id="nick-msg" role="status"></p>
  </div>
 </div>
-<div id="auth-dialog" class="modal" hidden><button class="backdrop" data-close aria-label="Cerrar ventana" tabindex="-1"></button><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" data-close aria-label="Cerrar">×</button><div class="brand-mark">P</div><div id="auth-form-panel"><h2 id="auth-title">Iniciar sesión</h2><p id="auth-description">Inicia sesión en tu cuenta.</p><form id="auth-form"><label>Correo electrónico<input id="auth-email" type="email" required autocomplete="email"></label><label id="display-name-field" hidden>Apodo<input id="auth-display-name" type="text" minlength="3" maxlength="24" autocomplete="nickname" pattern="[A-Za-z0-9]{3,24}" title="3–24 caracteres: solo letras A–Z y cifras"></label><label id="ref-field" hidden>Código de recomendación (opcional)<input id="auth-ref" type="text" maxlength="24" autocomplete="off" pattern="[A-Za-z0-9]{3,24}" title="Apodo de la persona que te recomendó"></label><label id="password-field">Contraseña<input id="auth-password" type="password" minlength="10" autocomplete="current-password"></label><label id="confirm-field" hidden>Repite la contraseña<input id="auth-confirm" type="password" minlength="10"></label><button id="auth-submit" class="primary">Iniciar sesión</button></form><div class="auth-links"><button data-mode="signup">Crear cuenta</button><button data-mode="login">Iniciar sesión</button><button data-mode="reset">Restablecer contraseña</button></div><p id="auth-message" role="status"></p></div><div id="auth-account-panel" hidden><h2>Tu cuenta</h2><p id="auth-account-email"></p><p id="auth-account-role"></p><button id="auth-signout" class="primary">Cerrar sesión</button></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="/es/src/auth.js?v=b42d008d"></script>
+<script src="/es/src/auth.js?v=0f102c5c"></script>
 <script src="/src/vendor/qrcode.min.js"></script>
 <script src="/src/tooltips.js?v=20261226-2"></script>
 <script src="/es/src/alerts.js?v=675307fe"></script>
@@ -319,9 +317,9 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/es/src/checkout.js?v=ffb2885d"></script>
   <script src="/es/src/server-text.js?v=8047a923"></script>
- <script src="/es/src/platform-v3.js?v=7c2230e2"></script>
+ <script src="/es/src/platform-v3.js?v=ae8a3269"></script>
  <script src="/es/src/select.js?v=5e008be1"></script>
  <script src="/es/src/notify.js?v=2c282d2f"></script>
  <script src="/src/stats.js?v=20261226-1" defer></script>
- <script src="/src/admin-console.js?v=20261226-18"></script>
+ <script src="/src/admin-console.js?v=20261226-19"></script>
 </body></html>
