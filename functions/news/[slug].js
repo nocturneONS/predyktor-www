@@ -1,5 +1,5 @@
 // /news/<slug> — strona wpisu renderowana na serwerze (SEO), w powłoce platformy: lewe menu zostaje.
-import { API, SITE, esc, md, coverUrl, photoCredit, plDate } from "../_post.js";
+import { API, SITE, esc, md, coverUrl, photoCredit, plDate, CATEGORIES, card, row, share } from "../_post.js";
 import { pagePath, pickLang } from "../_lang.js";
 import { gateHeaders } from "../_start.js";
 import { TEXT } from "../_text.js";
@@ -7,16 +7,16 @@ const HOME_META = /<!--home-meta-->[\s\S]*?<!--\/home-meta-->\n?/;
 
 export async function onRequestGet({ params, env, request }) {
   // Tłumaczenie robi serwer przy publikacji; gdy go nie ma, treść zostaje polska, a otoczenie jest w języku użytkownika.
-  const slug = String(params.slug || ""), lang = pickLang(request), T = TEXT[lang], shellUrl = new URL(pagePath(lang, "/"), request.url), vary = { "cache-control": "private, max-age=60", vary: "Cookie, Accept-Language" };
+  const slug = String(params.slug || ""), lang = pickLang(request), T = { path: "Ścieżka", updated: "aktualizacja", min: "{n} min czytania", share: "Udostępnij", copy: "Kopiuj link", latest: "Najnowsze", related: "Zobacz też", match: "Mamy typ na ten mecz", ...TEXT[lang] }, shellUrl = new URL(pagePath(lang, "/"), request.url), vary = { "cache-control": "private, max-age=60", vary: "Cookie, Accept-Language" };
   const notFound = async () => {
     const shell = await (await env.ASSETS.fetch(shellUrl)).text();
     return new Response(shell.replace(HOME_META, "").replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex">').replace("<head>", '<head>\n<base href="/">'), { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
   };
   if (!/^[a-z0-9-]{3,90}$/.test(slug)) return notFound();
-  let post = null;
+  let post = null, related = [], latest = [];
   try {
     const r = await fetch(API + "/news/post?slug=" + slug + (lang === "pl" ? "" : "&lang=" + lang), { headers: gateHeaders(request), cf: { cacheTtl: 60 } });
-    if (r.ok) post = (await r.json()).post;
+    if (r.ok) ({ post, related = [], latest = [] } = await r.json());
   } catch { post = null; }
   if (!post) return notFound();
   const url = SITE + "/news/" + post.slug;
@@ -49,16 +49,18 @@ export async function onRequestGet({ params, env, request }) {
     '<script type="application/ld+json">' + JSON.stringify(crumbs).replace(/</g, "\\u003c") + "</script>",
     '<script>window.__OWLTIPS_POST__=' + JSON.stringify(post).replace(/</g, "\\u003c") + ";</script>",
   ].join("\n");
-  const article = '<article class="post-article"' + (lang !== "pl" && !post.lang ? ' lang="pl"' : "") + ">"
-    + '<nav class="post-crumbs" aria-label="' + T.news + '"><a href="/">' + T.news + '</a></nav>'
-    + "<h1>" + esc(post.title) + "</h1>"
-    + '<p class="post-meta">' + esc(plDate(published, T.locale)) + (post.match_label ? " · " + esc(post.match_label) : "") + "</p>"
-    + (img ? '<img class="post-cover" src="' + esc(img) + '" width="1200" height="630" alt="' + esc(post.cover_alt || "") + '">' + photoCredit(post.cover_credit, T) : "")
-    + (post.lead ? '<p class="post-lead">' + esc(post.lead) + "</p>" : "")
+  const day = (v) => plDate(v, T.locale), edited = Date.parse(post.updated_at) - Date.parse(published) > 36e5, cat = CATEGORIES[post.category] && (T.cat?.[post.category] || CATEGORIES[post.category]);
+  const article = '<div class="post-page"><article class="post-article"' + (lang !== "pl" && !post.lang ? ' lang="pl"' : "") + ">"
+    + '<nav class="post-crumbs" aria-label="' + T.path + '"><a href="/">' + T.news + "</a>" + (cat ? '<a href="/news/' + post.category + '">' + esc(cat) + "</a>" : "") + "</nav>"
+    + "<h1>" + esc(post.title) + "</h1>" + (post.lead ? '<p class="post-lead">' + esc(post.lead) + "</p>" : "")
+    + '<div class="post-bar"><p class="post-meta"><time datetime="' + esc(published) + '">' + esc(day(published)) + "</time>" + (edited ? "<span>" + T.updated + ' <time datetime="' + esc(post.updated_at) + '">' + esc(day(post.updated_at)) + "</time></span>" : "") + (post.read_min ? "<span>" + T.min.replace("{n}", post.read_min) + "</span>" : "") + "</p>" + share(url, post.title, T) + "</div>"
+    + (img ? '<img class="post-cover" src="' + esc(img) + '" width="1200" height="630" fetchpriority="high" alt="' + esc(post.cover_alt || "") + '">' + photoCredit(post.cover_credit, T) : "")
     + '<div class="post-body">' + md(post.body_md) + "</div>"
+    + (post.match_label ? '<a class="post-match" href="/#tips"><span>' + T.match + "</span><b>" + esc(post.match_label) + "</b></a>" : "")
     + ((post.source_items || []).length ? '<p class="post-source">' + T.source + post.source_items.map((s) => '<a href="' + esc(s.url) + '" rel="nofollow noopener" target="_blank">' + esc(s.source) + "</a>").join(", ") + "</p>" : "")
     + ((post.tags || []).length ? '<p class="post-tags">' + post.tags.map((t) => "<span>" + esc(t) + "</span>").join("") + "</p>" : "")
-    + "</article>";
+    + "</article>" + (latest.length ? '<aside class="post-side" aria-labelledby="post-latest"><h2 id="post-latest">' + T.latest + "</h2><ul>" + latest.map((n) => row(n, T)).join("") + "</ul></aside>" : "") + "</div>"
+    + (related.length ? '<section class="post-more" aria-labelledby="post-more"><h2 class="nw-h" id="post-more">' + T.related + '</h2><div class="nw-grid">' + related.map((n) => card(n, T)).join("") + "</div></section>" : "");
   let html = await (await env.ASSETS.fetch(shellUrl)).text();
   html = html.replace(HOME_META, "").replace("<head>", "<head>\n" + '<base href="/">')
     .replace(/<title>[^<]*<\/title>/, () => "<title>" + esc(title) + "</title>")
