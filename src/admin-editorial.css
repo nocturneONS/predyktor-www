@@ -72,3 +72,4 @@
 .admin-groups.ed-icons a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}.admin-groups.ed-icons svg{width:36px;height:36px}
 .admin-groups.ed-icons .count{position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;margin:0;padding:0 6px;border:2px solid var(--bg);border-radius:12px;font-size:12px;line-height:20px;text-align:center}
 #admin-view .ed-tabs .button{flex:none;margin-right:8px}
+#admin-view .ed-acts>div{display:flex;gap:8px}#admin-view .ed-ico{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}#admin-view .ed-ico:hover{color:var(--text);border-color:var(--dim)}#admin-view .ed-ico svg{width:20px;height:20px}#admin-view .ed-ico.sure{width:auto;padding:0 12px;border-color:var(--down);color:var(--down)}#admin-view .ed-ico:disabled{opacity:.5}
