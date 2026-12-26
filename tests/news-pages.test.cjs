@@ -13,7 +13,7 @@ test("artykuł: własny adres, hreflang tylko dla gotowych języków, bez obcego
  api((u)=>({post:{...post,...(u.searchParams.get("lang")==="de"?{lang:"de",title:"Verletzung"}:{})},latest:[item(1)],related:[item(2)],langs:["pl","de","en"]}));
  const {res,html}=await get(slug,"/pl/news/kontuzja-igi",{lang:"pl",slug:"kontuzja-igi"}); assert.equal(res.status,200); assert.equal(res.headers.get("content-language"),"pl");
  assert.ok(html.includes('<link rel="canonical" href="https://owltips.app/pl/news/kontuzja-igi">')); assert.deepEqual([...html.matchAll(/hreflang="([\w-]+)" href="https:\/\/owltips\.app(\/[^"]*news\/[^"]*)"/g)].map(m=>m[1]+m[2]),["de/de/news/kontuzja-igi","en/en/news/kontuzja-igi","pl/pl/news/kontuzja-igi","x-default/news/kontuzja-igi"]);
- assert.ok(html.includes("<h1>Kontuzja &lt;b&gt;Igi&lt;/b&gt;</h1>")&&!html.includes("<b>Igi</b>")); assert.ok(html.includes('href="/pl/news/inny-wpis"')&&html.includes('href="/pl/news/wpis-1"')&&html.includes('href="/pl/news/tennis"'));
+ assert.ok(html.includes("<title>Kontuzja &lt;b&gt;Igi&lt;/b&gt;</title>")); assert.ok(html.includes("<h1>Kontuzja &lt;b&gt;Igi&lt;/b&gt;</h1>")&&!html.includes("<b>Igi</b>")); assert.ok(html.includes('href="/pl/news/inny-wpis"')&&html.includes('href="/pl/news/wpis-1"')&&html.includes('href="/pl/news/tennis"'));
  assert.ok(html.includes('id="post-tips" class="post-tips" hidden></div>'),"o typie serwer strony nic nie mówi"); assert.ok(!html.includes("aktualizacja <time"),"zmiana po 5 minutach to nie aktualizacja");
  for(const x of ["x.com/intent","facebook.com/sharer","data-copy="]) assert.ok(html.includes(x),x); assert.ok(!/wa\.me|t\.me\/share/.test(html));
  assert.ok(html.includes('<section id="home-view" hidden')&&!/<section id="post-view" hidden/.test(html));
@@ -23,7 +23,7 @@ test("artykuł: własny adres, hreflang tylko dla gotowych języków, bez obcego
 });
 test("kategoria i dział: linki, strony, pusta poza Google",async()=>{
  let asked=[];api((u)=>{asked.push(u.search);return {items:u.searchParams.get("category")==="hockey"?[]:[item(1),item(2)],more:true}});
- const a=await get(slug,"/en/news/football?page=2",{lang:"en",slug:"football"}); assert.equal(asked[0],"?category=football&page=2&lang=en"); assert.ok(a.html.includes("<title>Football (2) | Owltips</title>")&&a.html.includes('rel="prev" href="/en/news/football"')&&a.html.includes('rel="next" href="/en/news/football?page=3"')&&a.html.includes('href="/en/news/football" aria-current="page"'));
+ const a=await get(slug,"/en/news/football?page=2",{lang:"en",slug:"football"}); assert.equal(asked[0],"?category=football&page=2&lang=en"); assert.ok(a.html.includes("<title>Owltips</title>")&&a.html.includes('rel="prev" href="/en/news/football"')&&a.html.includes('rel="next" href="/en/news/football?page=3"')&&a.html.includes('href="/en/news/football" aria-current="page"'));
  const b=await get(slug,"/pl/news/injuries",{lang:"pl",slug:"injuries"}); assert.equal(asked[1],"?topic=injury&page=1"); assert.ok(b.html.includes('<h1 class="nw-title">Kontuzje</h1>'));
  const c=await get(slug,"/pl/news/hockey",{lang:"pl",slug:"hockey"}); assert.ok(c.html.includes('content="noindex, follow"')&&c.html.includes("Na razie nic tu nie ma."));
 });
@@ -35,7 +35,7 @@ test("brak artykułu to 404 z komunikatem, awaria to 503, obcy język idzie dale
 test("adres bez języka prowadzi do wersji według kraju; strona Wiadomości ma linki w kodzie",async()=>{
  const r=await get("functions/news/[slug].js","/news/abc?x=1",{slug:"abc"},{country:"DE"}); assert.equal(r.res.status,302); assert.equal(r.res.headers.get("location"),"/de/news/abc?x=1"); assert.equal((await get("functions/news/index.js","/news",{},{country:"US"})).res.headers.get("location"),"/en/news");
  api(()=>({topics:{general:[item(1),item(2)],injury:[],transfer:[item(3)]},trending:[],latest:[item(4)],next:"1_a"})); const {html}=await get("functions/[lang]/news/index.js","/pl/news",{lang:"pl"});
- for(const x of ['href="/pl/news/wpis-1"','href="/pl/news/wpis-4"','href="/pl/news/injuries"','href="/pl/news?page=2"','rel="canonical" href="https://owltips.app/pl/news"','hreflang="uk" href="https://owltips.app/uk/news"',"Na razie nic tu nie ma."]) assert.ok(html.includes(x),x); assert.ok(!html.includes("nt-skel")&&!html.includes("<!--news-->"));
+ for(const x of ['href="/pl/news/wpis-1"','href="/pl/news/wpis-4"','href="/pl/news/injuries"','href="/pl/news?page=2"','rel="canonical" href="https://owltips.app/pl/news"','hreflang="uk" href="https://owltips.app/uk/news"',"Na razie nic tu nie ma.","<title>Owltips</title>"]) assert.ok(html.includes(x),x); assert.ok(!html.includes("nt-skel")&&!html.includes("<!--news-->"));
  api(()=>new Response("",{status:500})); assert.ok((await get("functions/[lang]/news/index.js","/pl/news",{lang:"pl"})).html.includes("nt-skel"),"awaria: zostaje szkielet, dane dociągnie przeglądarka");
 });
 test("RSS i mapa strony we wszystkich gotowych językach",async()=>{
