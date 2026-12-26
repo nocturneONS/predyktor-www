@@ -1095,8 +1095,9 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .cmp-note{margin:10px 0 0;font-size:12px;color:var(--muted)}
 /* Ikona VIP tańczy co 15 sekund (23.12.2026); sam taniec trwa ok. 1,6 s na końcu cyklu */
 @keyframes vip-dance{0%,89%,100%{transform:none}89.9%{transform:translateY(-3px) rotate(-12deg)}91%{transform:rotate(10deg)}92.1%{transform:translateY(-3px) rotate(-10deg)}93.2%{transform:rotate(9deg)}94.5%{transform:translateY(-4px) scale(1.08)}95.6%{transform:rotate(-8deg)}96.7%{transform:translateY(-2px) rotate(7deg)}97.8%{transform:rotate(-4deg)}98.9%{transform:rotate(2deg)}}
-.nav a[data-nav=vip] svg.ic{transform-origin:50% 90%;animation:vip-dance 15s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.nav a[data-nav=vip] svg.ic{animation:none}}
+/* Taniec tylko dla konta Free (właściciel, 26.12.2026, 22:25): Premium, redakcja, moderatorzy i admin już go mają. */
+html:not(.premium,.guest) .nav a[data-nav=vip] svg.ic{transform-origin:50% 90%;animation:vip-dance 15s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){html:not(.premium,.guest) .nav a[data-nav=vip] svg.ic{animation:none}}
 /* Powiadomienia na stronie (23.12.2026) */
 .ntf-box{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:90;display:flex;flex-direction:column;gap:10px;width:min(320px,calc(100vw - 32px));pointer-events:none}
 .ntf{pointer-events:auto;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.28);animation:ntf-in .28s cubic-bezier(.2,.8,.3,1)}
@@ -1166,8 +1167,8 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
 @media (min-width:1101px){.c-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
 /* Limonkowe konfetti przy tańczącej ikonie VIP (24.12.2026): co drugi taniec, czyli co 30 sekund (taniec co 15) */
 .nav a[data-nav=vip]{position:relative}
-.nav a[data-nav=vip]::before,.nav a[data-nav=vip]::after{content:"";position:absolute;left:18px;top:50%;width:4px;height:4px;margin-top:-4px;border-radius:1px;pointer-events:none;opacity:0;animation:vip-confetti 30s linear infinite}
-.nav a[data-nav=vip]::after{width:3px;height:5px;border-radius:50%;animation-name:vip-confetti2}
+html:not(.premium,.guest) .nav a[data-nav=vip]::before,html:not(.premium,.guest) .nav a[data-nav=vip]::after{content:"";position:absolute;left:18px;top:50%;width:4px;height:4px;margin-top:-4px;border-radius:1px;pointer-events:none;opacity:0;animation:vip-confetti 30s linear infinite}
+html:not(.premium,.guest) .nav a[data-nav=vip]::after{width:3px;height:5px;border-radius:50%;animation-name:vip-confetti2}
 @keyframes vip-confetti{
 0%,95%{opacity:0;transform:none;box-shadow:0 0 #d2f51d,0 0 #d2f51d,0 0 #a8d400,0 0 #eaff70,0 0 #d2f51d,0 0 #a8d400,0 0 #eaff70,0 0 #d2f51d}
 95.2%{opacity:1}
@@ -1178,7 +1179,7 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],[data-nav=dropping
 96.65%{opacity:1}
 98.1%{opacity:1;transform:rotate(-20deg);box-shadow:-9px -20px #d2f51d,10px -21px #eaff70,22px -13px #a8d400,-18px -10px #d2f51d,35px -3px #eaff70,49px -9px #d2f51d}
 100%{opacity:0;transform:rotate(-34deg) translateY(12px);box-shadow:-14px -11px #d2f51d,15px -12px #eaff70,33px -3px #a8d400,-25px 1px #d2f51d,50px 10px #eaff70,68px 3px #d2f51d}}
-@media (prefers-reduced-motion:reduce){.nav a[data-nav=vip]::before,.nav a[data-nav=vip]::after{animation:none}}
+@media (prefers-reduced-motion:reduce){html:not(.premium,.guest) .nav a[data-nav=vip]::before,html:not(.premium,.guest) .nav a[data-nav=vip]::after{animation:none}}
 /* Ustawienia: 2/3 powiadomienia, 1/3 konto (24.12.2026) */
 .settings-page .panel>h3{margin:0 0 10px;font-size:17px;letter-spacing:-.01em}
 #ntf-form fieldset,#alerts-form fieldset{border:0;margin:0;padding:0 0 14px;display:grid;gap:6px;align-content:start}
