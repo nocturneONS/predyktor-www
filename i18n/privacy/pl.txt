@@ -8,6 +8,7 @@ Zapisujemy w Twojej przeglądarce tylko to, co jest potrzebne do działania stro
 | Sesja logowania | Nie musisz logować się przy każdej wizycie | Pamięć przeglądarki | Do wylogowania |
 | Motyw i ustawienia widoku | Zapamiętanie wyglądu strony, ostatniej tabeli i otwartego czatu | Pamięć przeglądarki | Do usunięcia przez Ciebie |
 | Ustawienia powiadomień | Zapamiętanie, jakie powiadomienia chcesz widzieć i które już widać było | Pamięć przeglądarki | Do usunięcia przez Ciebie |
+| Lista powiadomień | Powiadomienia znikają po zakończonej sesji | Pamięć przeglądarki i plik cookie | Do wylogowania lub zamknięcia przeglądarki |
 | Kod polecający | Rozliczenie polecenia, jeśli wejdziesz z linku znajomego | Pamięć przeglądarki | 30 dni |
 | Miejsce powrotu po logowaniu | Powrót na stronę, z której przyszedłeś | Pamięć karty | Do zamknięcia karty |
 Możesz usunąć te dane w ustawieniach przeglądarki. Strona nadal będzie działać, ale wylogujemy Cię i wrócą ustawienia domyślne. Jeśli zablokujesz zapisywanie danych, logowanie może nie działać.

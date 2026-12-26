@@ -8,6 +8,7 @@ We store in your browser only what the site needs to work and to remember your s
 | Login session | You do not have to log in on every visit | Browser storage | Until you log out |
 | Theme and view settings | Remembering the look of the site, your last table and whether the chat was open | Browser storage | Until you delete it |
 | Notification settings | Remembering which notifications you want and which you have already seen | Browser storage | Until you delete it |
+| Notification list | Notifications disappear when your session ends | Browser storage and cookie | Until you log out or close the browser |
 | Referral code | Crediting a referral if you arrive from a friend's link | Browser storage | 30 days |
 | Where to return after login | Taking you back to the page you came from | Tab storage | Until you close the tab |
 You can delete this data in your browser settings. The site will still work, but you will be logged out and the default settings will return. If you block data storage, logging in may not work.

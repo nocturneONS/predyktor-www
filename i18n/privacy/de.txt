@@ -8,6 +8,7 @@ Wir speichern in deinem Browser nur, was die Website zum Funktionieren und zum M
 | Anmeldesitzung | Du musst dich nicht bei jedem Besuch anmelden | Browserspeicher | Bis zur Abmeldung |
 | Design und Ansichtseinstellungen | Merken des Aussehens, der letzten Tabelle und des geöffneten Chats | Browserspeicher | Bis du sie löschst |
 | Benachrichtigungseinstellungen | Merken, welche Benachrichtigungen du möchtest und welche du schon gesehen hast | Browserspeicher | Bis du sie löschst |
+| Benachrichtigungsliste | Benachrichtigungen verschwinden nach dem Ende der Sitzung | Browserspeicher und Cookie | Bis zur Abmeldung oder bis du den Browser schließt |
 | Empfehlungscode | Zuordnung der Empfehlung, wenn du über den Link eines Freundes kommst | Browserspeicher | 30 Tage |
 | Rückkehrort nach der Anmeldung | Rückkehr zur Seite, von der du gekommen bist | Tab-Speicher | Bis du den Tab schließt |
 Du kannst diese Daten in den Browsereinstellungen löschen. Die Website funktioniert weiterhin, aber du wirst abgemeldet und die Standardeinstellungen kehren zurück. Wenn du das Speichern von Daten blockierst, funktioniert die Anmeldung möglicherweise nicht.
