@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-24"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-25"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
 <header class="site-top">
@@ -203,13 +203,12 @@
      <fieldset><legend>Show notifications</legend>
       <label class="alerts-check"><input type="checkbox" name="ntf_on"> On</label>
       <label class="alerts-check"><input type="checkbox" name="ntf_tips"> New tip</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_start"> A match from Tips starts in half an hour</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_odds"> Odds on a tip you gave a thumbs up have changed by 5% or more</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_odds"> Odds you follow have changed by at least 5%</label>
       <label class="alerts-check"><input type="checkbox" name="ntf_drops"> Odds drop (Dropping odds)</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_votes"> Someone gave a thumbs up</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_votes"> Someone is following a tip</label>
      </fieldset>
      <fieldset><legend>Privacy</legend>
-      <label class="alerts-check"><input type="checkbox" name="ntf_show" checked> Show my nickname to others when I give a thumbs up</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_show" checked> Show others when I follow a tip</label>
      </fieldset>
      <div class="alerts-actions"><button type="button" id="ntf-test">Show an example</button></div>
     </form>
@@ -220,27 +219,19 @@
     <div id="alerts-status" class="alerts-card" role="status"><p>Open the Notifications tab to load your settings.</p></div>
     <form id="alerts-form" class="alerts-card" hidden>
      <fieldset><legend>Value bets</legend>
-      <label class="alerts-check"><input type="checkbox" id="al-value" name="value_enabled"> Send value bets</label>
+      <label class="alerts-check"><input type="checkbox" id="al-value" name="value_enabled"> New value bet</label>
       <label class="alerts-check"><input type="checkbox" id="al-stale" name="stale_only"> Only “late bookmaker”</label>
       <label class="alerts-field">Minimum edge (%)<input type="number" id="al-ev" min="3" max="50" step="0.5" inputmode="decimal"></label>
      </fieldset>
      <fieldset><legend>Dropping Odds</legend>
-      <label class="alerts-check"><input type="checkbox" id="al-drop" name="dropping_enabled"> Send odds drops</label>
+      <label class="alerts-check"><input type="checkbox" id="al-drop" name="dropping_enabled"> Odds are dropping</label>
       <label class="alerts-field">Minimum drop (%)<input type="number" id="al-drop-min" min="5" max="80" step="1" inputmode="numeric"></label>
-     </fieldset>
-     <fieldset><legend>Market movement</legend>
-      <label class="alerts-check"><input type="checkbox" id="al-move"> Send market movement (estimated from odds)</label>
-      <label class="alerts-field">Minimum change in probability (pp)<input type="number" id="al-move-min" min="3" max="30" step="1" inputmode="numeric"></label>
-     </fieldset>
-     <fieldset><legend>News</legend>
-      <label class="alerts-check"><input type="checkbox" id="al-news"> Send withdrawals, injuries and schedule changes</label>
      </fieldset>
      <fieldset><legend>Quiet hours</legend>
       <label class="alerts-check"><input type="checkbox" id="al-quiet"> Do not send at night</label>
       <div class="alerts-row"><label class="alerts-field">From<input type="time" id="al-quiet-from"></label><label class="alerts-field">To<input type="time" id="al-quiet-to"></label></div>
      </fieldset>
      <div class="alerts-actions"><button type="submit" class="primary">Save settings</button><button type="button" id="al-test">Send a test</button><button type="button" id="al-pause"></button><button type="button" id="al-unlink" class="danger">Disconnect Telegram</button></div>
-     <p class="alerts-note">We send alerts after every odds update (about every 2 hours).</p>
     </form>
    </section>
     </article>
@@ -332,14 +323,14 @@
 <script src="/en/src/auth.js?v=2f049050"></script>
 <script src="/src/vendor/qrcode.min.js"></script>
 <script src="/src/tooltips.js?v=20261226-2"></script>
-<script src="/en/src/alerts.js?v=fcaf95ff"></script>
+<script src="/en/src/alerts.js?v=b065f26e"></script>
 <script src="/en/src/strategies-library.js?v=8db7684e"></script>
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/en/src/checkout.js?v=cb72694e"></script>
   <script src="/en/src/server-text.js?v=b05b185d"></script>
  <script src="/en/src/platform-v3.js?v=f229db9e"></script>
  <script src="/en/src/select.js?v=77459d8e"></script>
- <script src="/en/src/notify.js?v=438fff97"></script>
+ <script src="/en/src/notify.js?v=abfe5301"></script>
  <script src="/src/stats.js?v=20261226-1" defer></script>
- <script src="/src/admin-console.js?v=20261226-24"></script>
+ <script src="/src/admin-console.js?v=20261226-25"></script>
 </body></html>

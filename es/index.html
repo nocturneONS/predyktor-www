@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-24"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-25"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir al contenido</a>
 <header class="site-top">
@@ -203,13 +203,12 @@
      <fieldset><legend>Mostrar notificaciones</legend>
       <label class="alerts-check"><input type="checkbox" name="ntf_on"> Activadas</label>
       <label class="alerts-check"><input type="checkbox" name="ntf_tips"> Nuevo pronóstico</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_start"> Un partido de Pronósticos empieza en media hora</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_odds"> La cuota de un pronóstico al que diste pulgar arriba ha cambiado un 5% o más</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_odds"> Una cuota que sigues ha cambiado al menos un 5%</label>
       <label class="alerts-check"><input type="checkbox" name="ntf_drops"> Bajada de cuota (Dropping odds)</label>
-      <label class="alerts-check"><input type="checkbox" name="ntf_votes"> Alguien ha dado pulgar arriba</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_votes"> Alguien sigue un pronóstico</label>
      </fieldset>
      <fieldset><legend>Privacidad</legend>
-      <label class="alerts-check"><input type="checkbox" name="ntf_show" checked> Mostrar mi apodo a los demás cuando doy pulgar arriba</label>
+      <label class="alerts-check"><input type="checkbox" name="ntf_show" checked> Mostrar a otros cuando sigo un pronóstico</label>
      </fieldset>
      <div class="alerts-actions"><button type="button" id="ntf-test">Ver ejemplo</button></div>
     </form>
@@ -220,27 +219,19 @@
     <div id="alerts-status" class="alerts-card" role="status"><p>Abre la pestaña Notificaciones para cargar los ajustes.</p></div>
     <form id="alerts-form" class="alerts-card" hidden>
      <fieldset><legend>Value bets</legend>
-      <label class="alerts-check"><input type="checkbox" id="al-value" name="value_enabled"> Enviar value bets</label>
+      <label class="alerts-check"><input type="checkbox" id="al-value" name="value_enabled"> Nueva value bet</label>
       <label class="alerts-check"><input type="checkbox" id="al-stale" name="stale_only"> Solo «casa rezagada»</label>
       <label class="alerts-field">Ventaja mínima (%)<input type="number" id="al-ev" min="3" max="50" step="0.5" inputmode="decimal"></label>
      </fieldset>
      <fieldset><legend>Dropping Odds</legend>
-      <label class="alerts-check"><input type="checkbox" id="al-drop" name="dropping_enabled"> Enviar bajadas de cuotas</label>
+      <label class="alerts-check"><input type="checkbox" id="al-drop" name="dropping_enabled"> La cuota baja</label>
       <label class="alerts-field">Bajada mínima (%)<input type="number" id="al-drop-min" min="5" max="80" step="1" inputmode="numeric"></label>
-     </fieldset>
-     <fieldset><legend>Movimiento del mercado</legend>
-      <label class="alerts-check"><input type="checkbox" id="al-move"> Enviar movimiento del mercado (estimación a partir de las cuotas)</label>
-      <label class="alerts-field">Cambio mínimo de probabilidad (pp)<input type="number" id="al-move-min" min="3" max="30" step="1" inputmode="numeric"></label>
-     </fieldset>
-     <fieldset><legend>Noticias deportivas</legend>
-      <label class="alerts-check"><input type="checkbox" id="al-news"> Enviar bajas, lesiones y cambios de horario</label>
      </fieldset>
      <fieldset><legend>Horas de silencio</legend>
       <label class="alerts-check"><input type="checkbox" id="al-quiet"> No enviar por la noche</label>
       <div class="alerts-row"><label class="alerts-field">Desde<input type="time" id="al-quiet-from"></label><label class="alerts-field">Hasta<input type="time" id="al-quiet-to"></label></div>
      </fieldset>
      <div class="alerts-actions"><button type="submit" class="primary">Guardar ajustes</button><button type="button" id="al-test">Enviar prueba</button><button type="button" id="al-pause"></button><button type="button" id="al-unlink" class="danger">Desconectar Telegram</button></div>
-     <p class="alerts-note">Enviamos alertas tras cada actualización de cuotas (cada 2 horas aprox.).</p>
     </form>
    </section>
     </article>
@@ -332,14 +323,14 @@
 <script src="/es/src/auth.js?v=0f102c5c"></script>
 <script src="/src/vendor/qrcode.min.js"></script>
 <script src="/src/tooltips.js?v=20261226-2"></script>
-<script src="/es/src/alerts.js?v=675307fe"></script>
+<script src="/es/src/alerts.js?v=16db0dd4"></script>
 <script src="/es/src/strategies-library.js?v=c208e2b5"></script>
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/es/src/checkout.js?v=ffb2885d"></script>
   <script src="/es/src/server-text.js?v=8047a923"></script>
  <script src="/es/src/platform-v3.js?v=3b0a4b64"></script>
  <script src="/es/src/select.js?v=5e008be1"></script>
- <script src="/es/src/notify.js?v=2c282d2f"></script>
+ <script src="/es/src/notify.js?v=4648f839"></script>
  <script src="/src/stats.js?v=20261226-1" defer></script>
- <script src="/src/admin-console.js?v=20261226-24"></script>
+ <script src="/src/admin-console.js?v=20261226-25"></script>
 </body></html>
