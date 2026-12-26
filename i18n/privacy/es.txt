@@ -8,6 +8,7 @@ Guardamos en tu navegador solo lo necesario para que el sitio funcione y recuerd
 | Sesión iniciada | No tienes que iniciar sesión en cada visita | Almacenamiento del navegador | Hasta que cierres sesión |
 | Tema y ajustes de vista | Recordar el aspecto del sitio, la última tabla y si el chat estaba abierto | Almacenamiento del navegador | Hasta que lo borres |
 | Ajustes de notificaciones | Recordar qué notificaciones quieres ver y cuáles ya has visto | Almacenamiento del navegador | Hasta que lo borres |
+| Lista de notificaciones | Las notificaciones desaparecen al terminar la sesión | Almacenamiento del navegador y cookie | Hasta que cierres sesión o el navegador |
 | Código de recomendación | Registrar la recomendación si llegas desde el enlace de un amigo | Almacenamiento del navegador | 30 días |
 | Página de retorno tras iniciar sesión | Volver a la página de la que venías | Almacenamiento de la pestaña | Hasta que cierres la pestaña |
 Puedes borrar estos datos en los ajustes del navegador. El sitio seguirá funcionando, pero se cerrará tu sesión y volverán los ajustes predeterminados. Si bloqueas el almacenamiento de datos, es posible que no puedas iniciar sesión.

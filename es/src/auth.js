@@ -19,6 +19,8 @@
   if (!client) { console.error("Supabase Auth initialization failed"); return; }
   let user = null, profileData = null, seq = 0, loading = null, loadingFor = null, failure = null, retry = null;
   function setUser(u) { user = u; if (!u) { seq++; profileData = null; loading = null; loadingFor = null; failure = null; clearTimeout(retry); } window.dispatchEvent(new CustomEvent("predyktor:auth", { detail: { user: u } })); }
+  // Lista w dzwonku trwa jedną sesję (właściciel, 26.12.2026, 21:37): wylogowanie ją czyści, zamknięcie przeglądarki rozpoznaje src/notify.js.
+  const clearBell = () => { try { Object.keys(localStorage).filter((k) => k.startsWith("owltips-bell:")).forEach((k) => localStorage.removeItem(k)); } catch { /* bez pamięci przeglądarki */ } };
   const HOME_PATH = "/home/"; // adres powrotu dozwolony w Supabase
   const confirmPassword = async (password) => { const { error } = await client.auth.signInWithPassword({ email: user.email, password }); if (error) throw error; };
   window.PredyktorAuth = {
@@ -31,9 +33,9 @@
     signOut: async () => {
       try { await fetch("/gate", { method: "DELETE" }); } catch { /* bez przepustki */ }
       try { await client.auth.signOut({ scope: "local" }); } catch { /* sesja i tak znika z przeglądarki */ }
-      setUser(null);
+      clearBell(); setUser(null);
     },
-    signOutLocal: async () => { try { await client.auth.signOut({ scope: "local" }); } catch { /* konto mogło już zniknąć */ } setUser(null); },
+    signOutLocal: async () => { try { await client.auth.signOut({ scope: "local" }); } catch { /* konto mogło już zniknąć */ } clearBell(); setUser(null); },
     setProfile: (p) => { profileData = p; window.dispatchEvent(new CustomEvent("predyktor:profile", { detail: { profile: p } })); },
     // Konta z Google, Discorda, X i Telegrama akceptują regulamin razem z wyborem pseudonimu.
     termsAccepted: () => !!user?.user_metadata?.terms_version,

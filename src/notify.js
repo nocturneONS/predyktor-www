@@ -49,6 +49,15 @@
 
   // ---------- dzwonek w górnym pasku (25.12.2026): 20 ostatnich powiadomień z tej przeglądarki, osobno dla każdego konta ----------
   const bellBtn = document.getElementById("bell-btn"), bellPop = document.getElementById("bell-pop"), bellCount = document.getElementById("bell-count");
+  // Lista trwa jedną sesję (26.12.2026, 21:37). Koniec sesji to wylogowanie (src/auth.js) albo zamknięcie przeglądarki: znika wtedy plik cookie sesji.
+  // Przeglądarka, która po starcie przywraca karty, zostawia go, dlatego sesję kończy też 30 minut bez otwartej strony.
+  const ALIVE = "owltips-alive", alive = () => write(ALIVE, Date.now());
+  (() => {
+    const last = Number(read(ALIVE, 0)), cookie = !navigator.cookieEnabled || /(?:^|; )owltips-session=1/.test(document.cookie);
+    if (!cookie || (last && Date.now() - last > 30 * 60000)) try { Object.keys(localStorage).filter((k) => k.startsWith("owltips-bell:")).forEach((k) => localStorage.removeItem(k)); } catch {}
+    document.cookie = "owltips-session=1; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; secure" : "");
+    alive(); setInterval(alive, 60000); window.addEventListener("pagehide", alive);
+  })();
   const bellKey = () => "owltips-bell:" + (P()?.uid() || ""), bell = () => ({ items: [], seen: 0, ...read(bellKey(), {}) });
   function remember(n) { if (!P()?.uid()) return; const b = bell(); b.items = [{ kind: n.kind, icon: n.icon, head: n.head, title: n.title, text: n.text, hash: n.hash, t: Date.now() }, ...b.items].slice(0, 20); if (!bellPop.hidden) b.seen = Date.now(); write(bellKey(), b); drawBell(); }
   function drawBell() {
