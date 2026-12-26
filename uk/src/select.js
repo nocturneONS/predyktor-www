@@ -17,9 +17,13 @@
   }
   function open(el) {
     if (sel) close(false);
+    // Lista otwarta z okienka (popover) musi być w nim: okienko leży nad całą stroną i zasłaniałoby listę, a klik w nią by je zamykał.
+    const host = el.closest("[popover]") || document.body; if (box.parentElement !== host) host.append(box);
     sel = el; rows = []; box.textContent = ""; box.style.left = box.style.top = "0";
     const add = (o, i) => {
-      const d = document.createElement("div"); d.setAttribute("role", "option"); d.id = "sel-opt-" + i; d.className = "sel-opt"; d.textContent = o.textContent; d.setAttribute("aria-selected", String(o.selected));
+      const d = document.createElement("div"); d.setAttribute("role", "option"); d.id = "sel-opt-" + i; d.className = "sel-opt"; d.textContent = o.textContent;
+      if (o.dataset.flag) { const f = document.createElement("span"); f.className = "sel-flag fi fis fi-" + o.dataset.flag; f.setAttribute("aria-hidden", "true"); d.prepend(f); }
+      d.setAttribute("aria-selected", String(o.selected));
       if (o.disabled || o.parentElement.disabled) d.setAttribute("aria-disabled", "true"); else rows.push({ el: d, i });
       d.dataset.row = String(o.disabled ? -1 : rows.length - 1); box.append(d);
     };
@@ -38,7 +42,11 @@
     const r = rows[n], el = sel; if (!r || !el) return; const changed = el.selectedIndex !== r.i; close();
     if (changed) { el.selectedIndex = r.i; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
   }
-  document.addEventListener("pointerdown", (e) => { touch = e.pointerType === "touch"; if (sel && !box.contains(e.target) && e.target !== sel) close(false); }, true);
+  // Ramka fokusu tylko przy obsłudze klawiaturą (26.12.2026).
+  const byPointer = (el, on) => { if (usable(el)) el.classList.toggle("sel-mouse", on); };
+  box.addEventListener("pointerdown", () => byPointer(sel, true));
+  document.addEventListener("keydown", (e) => byPointer(sel || e.target, false), true);
+  document.addEventListener("pointerdown", (e) => { byPointer(e.target, true); touch = e.pointerType === "touch"; if (sel && !box.contains(e.target) && e.target !== sel) close(false); }, true);
   document.addEventListener("mousedown", (e) => {
     if (box.contains(e.target)) { e.preventDefault(); return; }
     if (touch || e.button || !usable(e.target)) return;

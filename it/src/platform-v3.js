@@ -1360,6 +1360,7 @@
   function renderSettingsPreferences() {
     fillZones();
     for (const [k, v] of [["lang", preferences.language], ["odds", preferences.oddsFormat], ["tz", preferences.timeZone]]) prefFields(k).forEach((x) => { x.value = v; });
+    const f = $("#cfg-flag"); if (f) f.className = "fi fis fi-" + siteLang()[2];
   }
   onPref("lang", (e) => setLang(e.target.value));
   onPref("odds", (e) => {
