@@ -57,12 +57,14 @@ jobs:
           assert "predyktor-user-api.psz3ola4.workers.dev" in dashboard
           assert 'request("/tips?limit=100' in dashboard
           assert "predyktor:auth" in dashboard
+          login = Path("src/login.js").read_text()  # 26.12.2026: logowanie tylko na /login/
           assert "createClient" in auth
-          assert "signInWithPassword" in auth
-          assert "auth.signUp" in auth
-          assert "resetPasswordForEmail" in auth
+          assert "createClient" in login
+          assert "signInWithPassword" in login
+          assert "auth.signUp" in login
+          assert "resetPasswordForEmail" in login
           assert "favorites" not in dashboard_index.lower()
-          for token in ('src/platform-v3.css', 'src/platform-v3.js', 'src/auth.js', 'id="auth-dialog"', 'id="grid"', 'id="admin-view"', 'id="admin-subnav"'):
+          for token in ('src/platform-v3.css', 'src/platform-v3.js', 'src/auth.js', 'id="grid"', 'id="admin-view"', 'id="admin-subnav"'):
               assert token in platform_v3, f"Missing platform v3 wiring: {token}"
           assert 'langQuery("/tips?limit=100' in Path("src/platform-v3.js").read_text()
           print("Published tips dashboard wiring verified.")
