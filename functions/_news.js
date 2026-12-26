@@ -25,6 +25,13 @@ export async function page({ env, request, lang, status = 200, title, desc = "",
   if (home !== null) html = html.replace(/<!--news-->[\s\S]*?<!--\/news-->/, () => home);
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "content-language": lang, "cache-control": cache } });
 }
+export const pageNo = (request) => Math.min(500, Math.max(1, Math.trunc(Number(new URL(request.url).searchParams.get("page"))) || 1));
+/** Nagłówek listy newsów: cała lista albo jedna kategoria (`key`: końcówka adresu, `name`: jej nazwa). */
+export function list(lang, T, n, key = "", name = "", full = true) {
+  const q = n > 1 ? "?page=" + n : "", self = SITE + newsUrl(lang, key) + q, title = name || T.news;
+  return { desc: name ? T.desc.replace("{n}", name) : T.descAll, head: ['<link rel="canonical" href="' + self + '">', full ? alternates(LANGS, key).replace(/(\/news[^"]*)"/g, "$1" + q + '"') : "", '<meta property="og:type" content="website"><meta property="og:site_name" content="Owltips"><meta property="og:title" content="' + esc(title) + ' | Owltips"><meta property="og:url" content="' + self + '">',
+    crumbs([[T.news, SITE + newsUrl(lang)], ...(name ? [[name, SITE + newsUrl(lang, key)]] : [])])] };
+}
 export const redirect = (to, status = 302) => new Response(null, { status, headers: { location: to, "cache-control": "no-store" } });
 /** Adres bez języka (/news, /news/…): przenosi do wersji wybranej ręcznie albo według kraju. */
 export { pickLang } from "./_lang.js";

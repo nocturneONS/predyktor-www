@@ -678,12 +678,13 @@
     if (list && !list.hidden && !e.target.closest(".dd")) list.hidden = true;
   });
 
-  // ---------- Home: newsy (25.12.2026): slider z 3 najnowszymi, wiersz najczęściej czytanych, reszta porcjami. Podział robi serwer (/news/feed) ----------
+  // ---------- Home: newsy (właściciel, 26.12.2026, 22:14): duży najnowszy, obok dwa mniejsze, niżej jednakowe i numery stron (/news/list) ----------
   // Zdjęcia tylko własne; dawne streszczenia bez zdjęcia dostają okładkę rysowaną lokalnie.
   const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
   const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
-  const NEWS_CAT = { tennis: "Теніс", football: "Футбол", basketball: "Баскетбол", hockey: "Хокей", esport: "Кіберспорт" };
-  const home = { news: null, loadedAt: 0, older: false }, NEWS_STEP = 8;
+  // Kategorie na stronie; dyscypliny newsa czytelnik nie widzi.
+  const NEWS_TOPIC = { general: "Загальні", transfer: "Трансфери", interview: "Інтерв'ю", injury: "Травми" };
+  const home = { news: null, loadedAt: 0 };
   const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? "{n} хв тому".replace("{n}", m) : m < 1440 ? "{n} год тому".replace("{n}", Math.round(m / 60)) : new Date(t).toLocaleDateString("uk-UA", { day: "numeric", month: "long" }); };
   function newsCover(n, big) {
     if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
@@ -694,39 +695,24 @@
     const post = n.kind === "post", url = post ? NEWS_ROOT + "/" + n.slug : /^https:\/\//.test(n.url || "") ? n.url : "", when = n.reviewed_at || n.published_at, t = Date.parse(when || "");
     return { title: (post ? n.title : n.summary || n.title) || "", lead: post ? n.lead || "" : "", open: url ? '<a class="nw-link" href="' + esc(url) + '"' + (post ? "" : ' target="_blank" rel="noopener nofollow"') + '>' : '<div class="nw-link">', close: url ? "</a>" : "</div>",
       date: Number.isFinite(t) ? '<time datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "",
-      meta: '<span class="nw-meta">' + (NEWS_CAT[n.category] ? '<b>' + esc(NEWS_CAT[n.category]) + '</b>' : "") + (n.read_min ? '<span>' + "{n} хв читання".replace("{n}", Number(n.read_min)) + '</span>' : "") + '</span>' };
+      meta: '<span class="nw-meta">' + '<b>' + esc(NEWS_TOPIC[n.topic] || NEWS_TOPIC.general) + '</b>' + (n.read_min ? '<span>' + "{n} хв читання".replace("{n}", Number(n.read_min)) + '</span>' : "") + '</span>' };
   }
-  const newsCard = (n, big) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + p.meta + '</span>' + p.close + '</article>'; };
-  const newsRow = (n) => { const p = newsParts(n); return '<li>' + p.open + (n.kind === "post" && n.cover_key ? '<img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="" loading="lazy" width="96" height="64">' : '<i></i>') + '<span><b>' + esc(p.title) + '</b>' + p.date + '</span>' + p.close + '</li>'; };
-  // Adres działa też bez skryptu i dla wyszukiwarek; kliknięcie dokłada newsy na miejscu.
-  const olderButton = (next) => next ? '<a class="nw-older" id="news-older" href="' + NEWS_ROOT + "?page=2\">Показати старіші</a>" : "";
-  // Trzy działy (właściciel, 26.12.2026, 20:59): Ogólne, Kontuzje, Transfery. Zawsze wszystkie trzy, żeby układ się nie zmieniał.
-  const NEWS_TOPICS = [["general", "general", "Загальні"], ["injury", "injuries", "Травми"], ["transfer", "transfers", "Трансфери"]];
-  const topicItems = (d) => NEWS_TOPICS.flatMap(([k]) => d.topics[k] || []);
-  function newsHtml(d) {
-    if (!topicItems(d).length && !d.latest.length) return "<div class=\"placeholder\">Новин немає. Нові публікації з’являться тут.</div>";
-    return '<div class="nt">' + NEWS_TOPICS.map(([k, path, name]) => { const l = d.topics[k] || []; return '<section class="nt-col"><h2><a href="' + NEWS_ROOT + '/' + path + '">' + name + '</a></h2>' + (l.length ? newsCard(l[0], true) + '<ul>' + l.slice(1).map(newsRow).join("") + '</ul>' : "<p class=\"nt-none\">Тут поки нічого немає.</p>") + '</section>'; }).join("") + '</div>'
-      + (d.trending.length ? '<section aria-labelledby="nw-trending"><h2 class="nw-h" id="nw-trending">Trending</h2><div class="nw-row">' + d.trending.map((n) => newsCard(n)).join("") + '</div></section>' : "")
-      + (d.latest.length ? "<section aria-labelledby=\"nw-latest\"><h2 class=\"nw-h\" id=\"nw-latest\">Більше новин</h2><div class=\"nw-grid\" id=\"nw-grid\">" + d.latest.map((n) => newsCard(n)).join("") + '</div>' + olderButton(d.next) + '</section>' : "");
+  const newsCard = (n, big) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + (big === true && p.lead ? '<p class="nw-intro">' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
+  // Ten sam układ co na serwerze: layout i pager w functions/_post.js. Następne strony to zwykłe adresy (?page=2).
+  function newsHtml({ items, pages }) {
+    if (!items.length) return "<div class=\"placeholder\">Новин немає. Нові публікації з’являться тут.</div>";
+    const [lead, ...side] = items.slice(0, 3), rest = items.slice(3), nums = [...new Set([1, 2, pages])].filter((n) => n <= pages);
+    return '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n)).join("") + '</div>' : "") + '</div>' + (rest.length ? '<div class="nw-grid">' + rest.map((n) => newsCard(n)).join("") + '</div>' : "")
+      + (pages > 1 ? "<nav class=\"nw-pages\" aria-label=\"Сторінки списку\">" + nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span>…</span>' : "") + '<a href="' + NEWS_ROOT + (n > 1 ? "?page=" + n : "") + '"' + (n === 1 ? ' aria-current="page"' : "") + '>' + n + '</a>').join("") + '<a class="nw-step" rel="next" href="' + NEWS_ROOT + "?page=2\" aria-label=\"Наступна сторінка\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg></a></nav>" : "");
   }
   function drawNews() {
     const grid = $("#news-grid"); if (!grid || !home.news) return;
     // Rysujemy tylko przy zmianie treści (24.12.2026): każde przerysowanie buduje kafelki i zdjęcia od nowa, czyli widać mrugnięcie.
     const html = newsHtml(home.news); if (html === home.html) return;
-    const first = home.html === undefined && !grid.querySelector(".nt"); home.html = html; // treść z serwera podmieniamy bez animacji
+    const first = home.html === undefined && !grid.querySelector(".nw"); home.html = html; // treść z serwera podmieniamy bez animacji
     grid.classList.remove("appear"); grid.innerHTML = html; if (first) appear(grid);
   }
-  const newsPath = (before) => langQuery("/news/feed?limit=" + NEWS_STEP + (before ? "&before=" + encodeURIComponent(before) + "&skip=" + [...topicItems(home.news), ...home.news.trending].map((n) => encodeURIComponent(n.id)).join(",") : ""));
-  $("#news-grid")?.addEventListener("click", async (e) => {
-    const b = e.target.closest("#news-older"); if (!b || !home.news || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (b.getAttribute("aria-disabled") === "true") return; b.setAttribute("aria-disabled", "true"); b.textContent = "Завантаження…";
-    try {
-      const d = await request(newsPath(home.news.next)), grid = $("#nw-grid"), from = grid.children.length, known = new Set(home.news.latest.map((n) => n.id)), fresh = (d.latest || []).filter((n) => !known.has(n.id));
-      home.older = true; home.news = { ...home.news, latest: [...home.news.latest, ...fresh], next: d.next };
-      grid.insertAdjacentHTML("beforeend", fresh.map((n) => newsCard(n)).join("")); b.outerHTML = olderButton(d.next); home.html = newsHtml(home.news);
-      grid.children[from]?.querySelector("a")?.focus({ preventScroll: true });
-    } catch { b.removeAttribute("aria-disabled"); b.textContent = "Не вдалося. Спробуйте ще раз"; }
-  });
-  // Odczyt wpisu do „Trending”. Niczego nie zapisujemy w przeglądarce; powtórki odsiewa serwer.
+  // Odczyt wpisu (najczęściej czytane, do statystyk). Niczego nie zapisujemy w przeglądarce; powtórki odsiewa serwer.
   if (window.__OWLTIPS_POST__?.slug) setTimeout(() => request("/news/read", { method: "POST", body: { slug: window.__OWLTIPS_POST__.slug } }).catch(() => {}), 4000);
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-copy]"); if (!b) return; const said = b.parentElement.querySelector(".post-copied");
@@ -905,8 +891,7 @@
     drawNews();
     if (Date.now() - home.loadedAt < 60000) return;
     home.loadedAt = Date.now();
-    if (home.older) return; // ktoś doładował starsze: nie zwijamy mu listy
-    request(newsPath()).then((d) => { home.news = { topics: d.topics || {}, trending: d.trending || [], latest: d.latest || [], next: d.next || null }; }).catch(() => { home.loadedAt = 0; if (!home.news && !$("#news-grid .nt")) $("#news-grid").innerHTML = "<div class=\"placeholder\">Не вдалося завантажити новини. Спробуйте за мить.</div>"; }).finally(drawNews);
+    request(langQuery("/news/list?page=1")).then((d) => { home.news = { items: d.items || [], pages: Number(d.pages) || 1 }; }).catch(() => { home.loadedAt = 0; if (!home.news && !$("#news-grid .nw")) $("#news-grid").innerHTML = "<div class=\"placeholder\">Не вдалося завантажити новини. Спробуйте за мить.</div>"; }).finally(drawNews);
   }
 
   // ---------- biblioteka strategii bukmacherskich ----------
