@@ -637,11 +637,9 @@
   "Liczba goli po 60 minutach": "Anzahl Tore nach 60 Minuten",
   "Ładowanie spadków kursów…": "Quotenrückgänge werden geladen…",
   "Błąd": "Fehler",
-  "bez zmian": "unverändert",
   "Nie udało się pobrać spadków kursów. Spróbuj za chwilę.": "Quotenrückgänge konnten nicht geladen werden. Versuche es gleich noch einmal.",
   "Żaden spadek nie spełnia filtrów.": "Kein Rückgang entspricht den Filtern.",
   "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.": "Derzeit keine Quotenrückgänge. Sie erscheinen, wenn mindestens 3 Buchmacher die Quote um mindestens 5% senken.",
-  "bukmacherów": "Buchmacher",
   "wcześniej": "vorher",
   "Ładowanie kursów…": "Quoten werden geladen…",
   "Powyżej 2,5 gola": "Über 2,5 Tore",
@@ -1053,7 +1051,6 @@
   "Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów.": "Suche keine Überraschung. Suche eine Situation, in der die Quote auf den Außenseiter höher ist, als sie nach einer unabhängigen, gut kalibrierten Einschätzung sein sollte. Dieser Ansatz verlangt Auswahl und die Bereitschaft, die meisten Spiele auszulassen.",
   ", razem:": ", insgesamt:",
   "H2H i statystyki": "H2H und Statistiken",
-  "· kurs": "· Quote",
   "← Wszystkie strategie": "← Alle Strategien",
   "← Wszystkie promocje": "← Alle Aktionen",
   "21 grudnia 2026 r.": "21. Dezember 2026",
@@ -1097,7 +1094,6 @@
   "Wróć na stronę główną": "Zurück zur Startseite",
   "Najczęściej wybierane": "Am häufigsten gewählt",
   "Odkryj Owltips – platformę analiz i prognoz bukmacherskich. Zaawansowane modele predykcyjne, statystyki zawodników, analiza kursów i wyszukiwanie wartościowych zakładów.": "Entdecke Owltips, die Plattform für Wettanalysen und Prognosen. Fortgeschrittene Prognosemodelle, Spielerstatistiken, Quotenanalyse und die Suche nach Value Bets.",
-  "reszta": "andere",
   "kurs": "Quote",
   "{n} min temu": "vor {n} Min.",
   "{n} h temu": "vor {n} Std.",
@@ -1246,6 +1242,8 @@
   "Wyczyść filtry": "Filter zurücksetzen",
   "Wyniki: {n}": "Ergebnisse: {n}",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.": "Ein Klick auf „Quoten vergleichen“ zeigt die Quote jedes Buchmachers.",
-  "Kursy bukmacherów": "Quoten der Buchmacher"
+  "Kursy bukmacherów": "Quoten der Buchmacher",
+  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Ein Klick auf „Quoten vergleichen“ zeigt die Quote jedes Buchmachers, bei einer verspäteten Linie auch seine Linie.",
+  "Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.": "Über der Quote steht die Höhe des Rückgangs, die durchgestrichene Quote daneben ist die erste, die wir erfasst haben. Ein Klick auf „Quoten vergleichen“ zeigt die aktuelle Quote jedes Buchmachers."
  }
 }

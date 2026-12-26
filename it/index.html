@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-49"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-50"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Vai al contenuto</a>
 <header class="site-top">
@@ -107,26 +107,28 @@
    <div id="vb-list" class="me-grid"></div>
   </section>
   <section id="value-view" hidden aria-label="Value Bets">
-   <h1 class="sr-only">Value Bets</h1>
+   <h1 class="me-h">Value Bets</h1>
    <div class="vb-filters" role="group" aria-label="Filtri">
     <label>Sport<select id="lb-sport" class="select"><option value="">Tutti</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select></label>
     <label>Mercato<select id="lb-market" class="select"><option value="">Tutti</option></select></label>
     <label>Bookmaker<select id="lb-book" class="select"><option value="">Tutti</option></select></label>
     <label>Tipo<select id="lb-kind" class="select"><option value="">Quota e linea</option><option value="price">Quota in ritardo</option><option value="line">Linea in ritardo</option></select></label>
     <label>Ordina<select id="lb-sort" class="select"><option value="gap">Differenza maggiore</option><option value="time">Partite più vicine</option></select></label>
+    <button type="button" class="me-clear" id="lb-clear" hidden>Azzera filtri</button><span class="me-count" id="lb-count" role="status"></span>
    </div>
-   <div id="lb-list" class="grid vb-grid" aria-live="polite"></div>
+   <div id="lb-list" class="me-grid"></div>
   </section>
   <section id="dropping-view" hidden aria-label="Dropping odds">
-   <h1 class="sr-only">Dropping odds</h1>
+   <h1 class="me-h">Dropping odds</h1>
    <div class="vb-filters" role="group" aria-label="Filtri">
     <label>Sport<select id="do-sport" class="select"><option value="">Tutti</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select></label>
     <label>Mercato<select id="do-market" class="select"><option value="">Tutti</option></select></label>
     <label>Calo min.<select id="do-min" class="select"><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option><option value="20">20%</option></select></label>
     <label>Bookmaker<select id="do-book" class="select"><option value="">Tutti</option></select></label>
     <label>Ordina<select id="do-sort" class="select"><option value="drop">Calo maggiore</option><option value="time">Partite più vicine</option></select></label>
+    <button type="button" class="me-clear" id="do-clear" hidden>Azzera filtri</button><span class="me-count" id="do-count" role="status"></span>
    </div>
-   <div id="do-list" class="grid vb-grid" aria-live="polite"></div>
+   <div id="do-list" class="me-grid"></div>
   </section>
   <section id="vip-view" hidden aria-label="Premium"></section>
   <section id="stats-view" hidden aria-label="Statistiche"></section>
@@ -161,11 +163,13 @@
     <p>Cerchiamo un bookmaker che non ha tenuto il passo degli altri. Controlliamo tutte le quote che raccogliamo: tennis, calcio, NBA (anche le statistiche dei giocatori), NHL e CS2.</p>
     <p><b>Quota in ritardo:</b> almeno 3 altri bookmaker hanno abbassato la quota della stessa scommessa del 2% o più, mentre questo ha mantenuto la vecchia o l'ha abbassata di meno della metà rispetto agli altri. La percentuale sulla scheda dice di quanto la sua quota supera la mediana degli altri. Mostriamo le differenze dal 3% in su.</p>
     <p><b>Linea in ritardo:</b> almeno 3 altri hanno spostato la linea, ad esempio da 235,5 a 237,5 punti, mentre questo accetta ancora scommesse sulla vecchia e paga almeno altrettanto.</p>
+    <p>Cliccando su «Confronta le quote» compare la quota di ogni bookmaker e, per una linea in ritardo, anche la sua linea.</p>
     <p>Una quota più alta delle altre non garantisce un guadagno, perché ogni quota contiene un margine. Aggiorniamo le quote circa ogni 2 ore, e una quota in ritardo può sparire in pochi minuti. Controllala prima di scommettere. Gioca responsabilmente, 18+.</p>
    </article>
    <article id="help-dropping">
     <h3>Dropping odds</h3>
     <p>Mostriamo le scommesse su cui almeno 3 bookmaker hanno abbassato la quota del 5% o più rispetto alla prima quota che abbiamo registrato da loro. Sulla scheda c'è il bookmaker con il calo maggiore o, se ne scegli uno nel filtro, il suo calo. Seguiamo il calcio (vincente, numero di gol 2,5, entrambe le squadre segnano, senza pareggi), il tennis, la NBA e la NHL (vincente, handicap e totale, se la linea non è cambiata). Aggiorniamo le quote circa ogni 2 ore.</p>
+    <p>Sopra la quota c'è l'entità del calo; la quota barrata accanto è la prima che abbiamo registrato. Cliccando su «Confronta le quote» compare la quota attuale di ogni bookmaker.</p>
     <p>Un calo della quota non garantisce la vincita, e la quota potrebbe essere cambiata nel frattempo. Controllala prima di scommettere. Gioca responsabilmente, 18+.</p>
    </article>
   </section>
@@ -341,10 +345,10 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/it/src/checkout.js?v=7fe3ceca"></script>
   <script src="/it/src/server-text.js?v=cd835e53"></script>
- <script src="/it/src/platform-v3.js?v=4425fabe"></script>
+ <script src="/it/src/platform-v3.js?v=9971839c"></script>
  <script src="/it/src/select.js?v=b2c6c05c"></script>
  <script src="/it/src/notify.js?v=a809fd9b"></script>
  <script src="/it/src/account.js?v=064785aa"></script>
  <script src="/src/stats.js?v=20261226-4" defer></script>
- <script src="/src/admin-console.js?v=20261226-49"></script>
+ <script src="/src/admin-console.js?v=20261226-50"></script>
 </body></html>

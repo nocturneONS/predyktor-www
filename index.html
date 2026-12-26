@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-49"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261226-50"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <header class="site-top">
@@ -107,26 +107,28 @@
    <div id="vb-list" class="me-grid"></div>
   </section>
   <section id="value-view" hidden aria-label="Value Bets">
-   <h1 class="sr-only">Value Bets</h1>
+   <h1 class="me-h">Value Bets</h1>
    <div class="vb-filters" role="group" aria-label="Filtry">
     <label>Dyscyplina<select id="lb-sport" class="select"><option value="">Wszystkie</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select></label>
     <label>Rynek<select id="lb-market" class="select"><option value="">Wszystkie</option></select></label>
     <label>Bukmacher<select id="lb-book" class="select"><option value="">Wszyscy</option></select></label>
     <label>Rodzaj<select id="lb-kind" class="select"><option value="">Kurs i linia</option><option value="price">Spóźniony kurs</option><option value="line">Spóźniona linia</option></select></label>
     <label>Sortuj<select id="lb-sort" class="select"><option value="gap">Największa różnica</option><option value="time">Najbliższe mecze</option></select></label>
+    <button type="button" class="me-clear" id="lb-clear" hidden>Wyczyść filtry</button><span class="me-count" id="lb-count" role="status"></span>
    </div>
-   <div id="lb-list" class="grid vb-grid" aria-live="polite"></div>
+   <div id="lb-list" class="me-grid"></div>
   </section>
   <section id="dropping-view" hidden aria-label="Dropping odds">
-   <h1 class="sr-only">Dropping odds</h1>
+   <h1 class="me-h">Dropping odds</h1>
    <div class="vb-filters" role="group" aria-label="Filtry">
     <label>Dyscyplina<select id="do-sport" class="select"><option value="">Wszystkie</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select></label>
     <label>Rynek<select id="do-market" class="select"><option value="">Wszystkie</option></select></label>
     <label>Min. spadek<select id="do-min" class="select"><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option><option value="20">20%</option></select></label>
     <label>Bukmacher<select id="do-book" class="select"><option value="">Wszyscy</option></select></label>
     <label>Sortuj<select id="do-sort" class="select"><option value="drop">Największy spadek</option><option value="time">Najbliższe mecze</option></select></label>
+    <button type="button" class="me-clear" id="do-clear" hidden>Wyczyść filtry</button><span class="me-count" id="do-count" role="status"></span>
    </div>
-   <div id="do-list" class="grid vb-grid" aria-live="polite"></div>
+   <div id="do-list" class="me-grid"></div>
   </section>
   <section id="vip-view" hidden aria-label="Premium"></section>
   <section id="stats-view" hidden aria-label="Statystyki"></section>
@@ -161,11 +163,13 @@
     <p>Szukamy bukmachera, który nie nadążył za resztą. Sprawdzamy wszystkie kursy, jakie zbieramy: tenis, piłkę nożną, NBA (także statystyki zawodników), NHL i CS2.</p>
     <p><b>Spóźniony kurs:</b> co najmniej 3 innych bukmacherów obniżyło kurs na ten sam zakład o minimum 2%, a ten został przy starym albo obniżył go o mniej niż połowę tego co reszta. Procent na kafelku mówi, o ile jego kurs jest wyższy od mediany pozostałych. Pokazujemy różnice od 3%.</p>
     <p><b>Spóźniona linia:</b> co najmniej 3 innych przesunęło linię, np. z 235,5 na 237,5 punktu, a ten nadal przyjmuje zakłady po starej i płaci co najmniej tyle samo.</p>
+    <p>Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.</p>
     <p>Wyższy kurs niż u reszty nie jest gwarancją zysku, bo każdy kurs zawiera marżę. Kursy odświeżamy co około 2 godziny, a spóźniony kurs może zniknąć w kilka minut. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.</p>
    </article>
    <article id="help-dropping">
     <h3>Dropping odds</h3>
     <p>Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem, a po wybraniu bukmachera w filtrze jego własny spadek. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA i NHL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła). Kursy odświeżamy co około 2 godziny.</p>
+    <p>Nad kursem jest wielkość spadku, a przekreślony kurs obok to pierwszy, jaki zapisaliśmy. Po kliknięciu „Porównaj kursy” odsłania się obecny kurs u każdego bukmachera.</p>
     <p>Spadek kursu nie jest gwarancją wygranej, a kurs mógł się już zmienić. Sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.</p>
    </article>
   </section>
@@ -340,10 +344,10 @@
 <script src="/src/strategies-library.js?v=20261224-1"></script>
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/src/checkout.js?v=20261226-2"></script>
-  <script src="/src/platform-v3.js?v=20261226-49"></script>
+  <script src="/src/platform-v3.js?v=20261226-50"></script>
  <script src="/src/select.js?v=20261226-1"></script>
  <script src="/src/notify.js?v=20261226-2"></script>
  <script src="/src/account.js?v=1"></script>
  <script src="/src/stats.js?v=20261226-4" defer></script>
- <script src="/src/admin-console.js?v=20261226-49"></script>
+ <script src="/src/admin-console.js?v=20261226-50"></script>
 </body></html>

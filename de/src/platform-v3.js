@@ -771,16 +771,16 @@
     return sel;
   }
   // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; tylko Premium, pilnuje tego serwer ----------
-  const dp = { data: null, at: 0, loading: false, error: null, who: null, open: new Set() };
+  const dp = { data: null, at: 0, loading: false, error: null, who: null };
   const viewer = () => state.session ? "user" : state.profileLoaded ? "guest" : null;
   const DO_MARKET = { TENNIS_MATCH_WINNER: "Sieger des Spiels", TENNIS_MATCH_TOTAL_GAMES: "Anzahl Spiele (Games)", TENNIS_MATCH_TOTAL_SETS: "Anzahl Sätze", TENNIS_MATCH_SET_SCORE: "Genaues Ergebnis", FOOTBALL_WINNER: "Sieger des Spiels", FOOTBALL_GOALS: "Anzahl Tore", FOOTBALL_BTTS: "Beide Teams treffen", NBA_WINNER: "Sieger des Spiels", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Anzahl Punkte", NHL_WINNER: "Sieger des Spiels", NHL_REGULATION: "Ergebnis nach 60 Minuten", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Anzahl Tore", NHL_TOTAL60: "Anzahl Tore nach 60 Minuten" };
   const footballDrop = (e) => e.sport === "football", dropSport = (e) => e.sport || "tennis";
   const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL" };
-  async function loadDropping() {
+  async function loadDropping(force = false) {
     const host = $("#do-list"); if (!host) return;
     const who = viewer(); if (dp.who !== who) { dp.data = null; dp.who = who; }
     if (!who) { host.innerHTML = loadingBox(SKEL.cards(4), "Quotenrückgänge werden geladen…"); return; }
-    if (dp.data && Date.now() - dp.at < 120000) { drawDropping(); return; }
+    if (!force && dp.data && Date.now() - dp.at < 120000) { drawDropping(); return; }
     if (dp.loading) return; dp.loading = true;
     if (!dp.data) host.innerHTML = loadingBox(SKEL.cards(4), "Quotenrückgänge werden geladen…");
     try { dp.data = await request("/dropping-odds"); dp.at = Date.now(); dp.error = null; }
@@ -788,47 +788,70 @@
     finally { dp.loading = false; }
     drawDropping();
   }
-  // Kafelek obraca się po kliknięciu: na rewersie kursy wszystkich bukmacherów na ten sam zakład, najwyższy pierwszy (24.12.2026).
-  const TURN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4.3L21 14.5M21 20v-5.5h-5.5"/></svg>';
-  const dropId = (e, d) => [e.event_id, d.market?.canonical_market_id, d.market?.canonical_line, d.selection].join("|");
-  function dropBack(e, d, on) {
-    const list = [...(d.bookmakers || []), ...(d.others || [])].sort((a, b) => b.current_odds - a.current_odds), top = Number(list[0]?.current_odds);
-    return '<div class="card vb-card flip-b" aria-hidden="' + !on + '"><div class="flip-h"><b>' + esc(dropLabel(e, d)) + '</b><span>' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span></div><ul class="flip-l">'
-      + list.map((b) => { const p = String(b.provider || "").toLowerCase(), was = Number(b.opening_odds), now = Number(b.current_odds), pct = was > 1 ? (now - was) / was * 100 : null, same = pct == null || Math.abs(pct) < 0.05;
-        return '<li' + (now === top ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img class="logo" width="22" height="22" src="' + LOGO(p) + '" alt="">' : "<i></i>") + '<span class="nm">' + esc(BOOK[p] || p) + '</span><span class="was">' + (same ? "" : odd(was) + " →") + '</span><b>' + odd(now) + '</b><span class="ch' + (same ? "" : pct < 0 ? " dn" : " up") + '">' + (pct == null ? "" : same ? "unverändert" : (pct < 0 ? "−" : "+") + Math.abs(pct).toFixed(1).replace(".", ",") + "%") + '</span></li>'; }).join("") + '</ul></div>';
+  /**
+   * Wspólny kafelek Market Edge, Value Bets i Dropping odds (właściciel, 26.12.2026): z lewej na 2/3 zakład, z prawej na 1/3 bukmacherzy (logo i kurs).
+   * Prawa strona jest zasłonięta; klik odsuwa zasłonę, drugi klik ją zasuwa. t.list: { provider, odds, best, line }.
+   */
+  const opened = new Set(), num1 = (v) => String(v).replace(".", ",");
+  const pctText = (v, sign) => sign + num1(Number(v).toFixed(1)) + "%";
+  function oddsCard(t) {
+    const on = opened.has(t.id), nm = (p) => BOOK[p] || p, logo = (p, n) => (BOOK[p] ? '<img width="' + n + '" height="' + n + '" src="' + LOGO(p) + '" alt="' + esc(nm(p)) + '" title="' + esc(nm(p)) + '">' : "<i>" + esc(nm(p).slice(0, 2)) + "</i>");
+    const list = t.list.map((q, i) => '<li style="--i:' + i + '"' + (q.best ? ' class="best"' : "") + '>' + logo(String(q.provider || "").toLowerCase(), 24) + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b></li>').join("");
+    return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + '</span>'
+      + '<h2>' + esc(t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + esc((t.home || "") + " vs. " + (t.away || "")) + '</b><time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time></p>'
+      + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p><p class="me-best">' + logo(String(t.provider || "").toLowerCase(), 26) + '<b>' + odd(t.odds) + '</b>' + (t.was ? "<s><span class=\"sr-only\">vorher </span>" + odd(t.was) + '</s>' : "") + '</p></div></div>'
+      + (list ? "<div class=\"me-r\"><ul aria-label=\"Quoten der Buchmacher\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + "\"><span class=\"me-curtain\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4\"/></svg><b>Quoten vergleichen</b></span></button></div>" : "") + '</article>';
   }
-  function flipDrop(el, open = dp.open) {
-    const on = !el.classList.contains("on"), id = el.dataset.flip; el.classList.toggle("on", on); el.setAttribute("aria-expanded", String(on)); if (on) open.add(id); else open.delete(id);
-    el.querySelector(".flip-a").setAttribute("aria-hidden", String(on)); el.querySelector(".flip-b").setAttribute("aria-hidden", String(!on));
+  // Co minutę lista jest liczona od nowa; bez zmian nie przerysowujemy, żeby odsłonięcie nie mrugało.
+  function putCards(host, rows, empty) {
+    const html = rows.length ? rows.map(oddsCard).join("") : '<div class="placeholder">' + empty + "</div>";
+    if (host._html !== html || !host.querySelector(".me,.placeholder")) { host._html = html; host.innerHTML = html; }
   }
-  $("#do-list")?.addEventListener("click", (e) => { const f = e.target.closest("[data-flip]"); if (f) flipDrop(f); });
-  $("#do-list")?.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) { e.preventDefault(); flipDrop(e.target); } });
+  const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + "<br><button type=\"button\" class=\"sx-btn\" data-retry>Erneut versuchen</button></div>"; };
+  /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry” (sortowanie zostaje). */
+  const FILTERS = { vb: { sport: "", diff: "5", sort: "ev" }, lb: { sport: "", market: "", book: "", kind: "", sort: "gap" }, do: { sport: "", market: "", min: "5", book: "", sort: "drop" } };
+  const pick = (k, name) => $("#" + k + "-" + name);
+  function markFilters(k, n) {
+    let any = false;
+    Object.entries(FILTERS[k]).forEach(([name, v]) => { const set = pick(k, name).value !== v; pick(k, name).classList.toggle("is-set", set); if (set && name !== "sort") any = true; });
+    pick(k, "clear").hidden = !any; pick(k, "count").textContent = n == null ? "" : "Ergebnisse: {n}".replace("{n}", n);
+  }
+  function fillPick(el, first, list) {
+    const cur = el.value, html = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '">' + esc(n) + "</option>").join("");
+    if (el._html !== html) { el._html = html; el.innerHTML = html; el.value = list.some(([v]) => v === cur) ? cur : ""; }
+    return el.value;
+  }
+  function wireCards(k, draw, load) {
+    Object.keys(FILTERS[k]).forEach((name) => pick(k, name)?.addEventListener("change", draw));
+    pick(k, "clear")?.addEventListener("click", () => { Object.entries(FILTERS[k]).forEach(([name, v]) => { if (name !== "sort") pick(k, name).value = v; }); draw(); pick(k, "sport").focus({ preventScroll: true }); });
+    pick(k, "list")?.addEventListener("click", (e) => {
+      if (e.target.closest("[data-retry]")) { load(true); return; }
+      const b = e.target.closest("[data-edge]"); if (!b) return; const id = b.dataset.edge, on = !opened.has(id); opened[on ? "add" : "delete"](id);
+      b.closest(".me").classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "Quoten ausblenden" : "Quoten vergleichen"); b.previousElementSibling.inert = !on;
+    });
+  }
+  const dropId = (e, d) => ["drop", e.event_id, d.market?.canonical_market_id, d.market?.canonical_line, d.selection].join("|");
   function drawDropping() {
     const host = $("#do-list"); if (!host) return;
-    if (dp.error && !dp.data) { host.innerHTML = "<div class=\"placeholder\">Quotenrückgänge konnten nicht geladen werden. Versuche es gleich noch einmal.</div>"; return; }
+    if (dp.error && !dp.data) { markFilters("do", null); cardsFailed(host, "Quotenrückgänge konnten nicht geladen werden. Versuche es gleich noch einmal."); return; }
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d, books: Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [] })));
-    const bookSel = $("#do-book"), cur = bookSel.value, books = [...new Set(lists.flatMap((x) => x.books.map((b) => String(b.provider).toLowerCase())))].sort();
-    bookSel.innerHTML = "<option value=\"\">Alle</option>" + books.map((b) => '<option value="' + esc(b) + '"' + (b === cur ? " selected" : "") + ">" + esc(BOOK[b] || b) + "</option>").join("");
+    const book = fillPick($("#do-book"), "Alle", [...new Set(lists.flatMap((x) => x.books.map((b) => String(b.provider).toLowerCase())))].sort().map((b) => [b, BOOK[b] || b]));
     // Rynki zależą od dyscypliny; ta sama nazwa (Zwycięzca meczu) łączy oba sporty.
-    const sport = $("#do-sport").value, marketSel = $("#do-market"), chosen = marketSel.value;
-    const names = [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(DO_PREFIX[sport] + "_")).map(([, n]) => n))];
-    marketSel.innerHTML = "<option value=\"\">Alle</option>" + names.map((n) => '<option value="' + esc(n) + '"' + (n === chosen ? " selected" : "") + ">" + esc(n) + "</option>").join("");
-    const market = marketSel.value, min = Number($("#do-min").value) || 5, book = bookSel.value;
+    const sport = $("#do-sport").value, min = Number($("#do-min").value) || 5;
+    const market = fillPick($("#do-market"), "Alle", [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(DO_PREFIX[sport] + "_")).map(([, n]) => n))].map((n) => [n, n]));
     const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market))
       .map((x) => ({ ...x, b: book ? x.books.find((b) => String(b.provider).toLowerCase() === book) : [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
     rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
-    if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (lists.length ? "Kein Rückgang entspricht den Filtern." : "Derzeit keine Quotenrückgänge. Sie erscheinen, wenn mindestens 3 Buchmacher die Quote um mindestens 5% senken.") + "</div>"; return; }
-    host.innerHTML = rows.map(({ e, d, b }) => { const p = String(b.provider || "").toLowerCase(), n = Number(d.bookmaker_count) || 1;
-      const id = dropId(e, d), on = dp.open.has(id);
-      return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")) + '</span><span class="vb-type own">' + n + " Buchmacher" + TURN + "</span></div>"
-        + '<h2 class="title">' + esc(dropLabel(e, d)) + '<small class="vb-mk">' + esc(DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "") + "</small></h2>"
-        + '<div class="match"><span class="match-players">' + esc((e.home_player || "") + " vs. " + (e.away_player || "")) + '</span><span class="match-date">' + esc(fmt(e.event_start)) + "</span></div>"
-        + '<div class="card-foot"><div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(b.current_odds) + "</span></div>"
-        + '<div class="vb-foot"><span class="vb-evbig drop">−' + esc(Number(b.drop_pct).toFixed(1).replace(".", ",")) + "%</span><span class=\"vb-fair\">vorher " + odd(b.opening_odds) + "</span></div></div></article>" + dropBack(e, d, on) + "</div></div>"; }).join("");
+    markFilters("do", rows.length);
+    putCards(host, rows.map(({ e, d, b }) => {
+      const all = [...(d.bookmakers || []), ...(d.others || [])].sort((p, q) => q.current_odds - p.current_odds), top = Number(all[0]?.current_odds);
+      return { id: dropId(e, d), league: leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")), name: dropLabel(e, d), kind: DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "",
+        home: e.home_player, away: e.away_player, start: e.event_start, big: pctText(b.drop_pct, "−"), tone: "drop", provider: b.provider, odds: b.current_odds, was: b.opening_odds, list: all.map((q) => ({ provider: q.provider, odds: q.current_odds, best: Number(q.current_odds) === top })) };
+    }), lists.length ? "Kein Rückgang entspricht den Filtern." : "Derzeit keine Quotenrückgänge. Sie erscheinen, wenn mindestens 3 Buchmacher die Quote um mindestens 5% senken.");
   }
-  ["do-sport", "do-market", "do-min", "do-book", "do-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawDropping));
+  wireCards("do", drawDropping, loadDropping);
   // ---------- Market Edge (model kontra bukmacherzy) i Value Bets (spóźniony bukmacher): jedna odpowiedź serwera, dwie zakładki (24.12.2026) ----------
-  const vb = { data: null, at: 0, loading: false, error: null, who: null, open: new Set() };
+  const vb = { data: null, at: 0, loading: false, error: null, who: null };
   const valueHosts = () => ["#vb-list", "#lb-list"].map((id) => $(id)).filter(Boolean);
   async function loadValue(force = false) {
     const hosts = valueHosts(), wait = () => hosts.forEach((h) => { h.innerHTML = loadingBox(SKEL.cards(4), "Quoten werden geladen…"); }); if (!hosts.length) return;
@@ -849,74 +872,38 @@
   const VB_PICK = { over25: "Über 2,5 Tore", under25: "Unter 2,5 Tore", btts_yes: "Beide Teams treffen", btts_no: "Beide Teams treffen: Nein" };
   const VB_KIND = { winner: "Sieger des Spiels", goals: "Anzahl Tore", btts: "Beide Teams treffen" };
   const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + " pp";
-  /**
-   * Kafelek (właściciel, 26.12.2026, 22:51 i 23:05): z lewej na 2/3 zakład, z prawej na 1/3 bukmacherzy (logo i kurs).
-   * Prawa strona jest zasłonięta; klik odsuwa zasłonę, drugi klik ją zasuwa.
-   */
-  function edgeCard(d) {
-    const plus = d.diff_pp > 0, name = d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection;
-    const id = "edge|" + [d.sport, d.event_id, d.market].join("|"), quotes = d.quotes || [], on = vb.open.has(id);
-    const list = quotes.map((q, i) => { const p = String(q.provider).toLowerCase(), nm = BOOK[p] || p; return '<li style="--i:' + i + '"' + (q.provider === d.provider ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img width="24" height="24" src="' + LOGO(p) + '" alt="' + esc(nm) + '" title="' + esc(nm) + '">' : "<i>" + esc(nm.slice(0, 2)) + "</i>") + '<b>' + odd(q.odds) + '</b></li>'; }).join("");
-    return '<article class="me' + (on ? " on" : "") + (quotes.length ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + leagueOf(d.sport, d.competition, d.tournament, d.competition) + '</span>'
-      + '<h2>' + esc(name) + '</h2>' + (VB_KIND[d.market] && VB_KIND[d.market] !== name ? '<p class="me-kind">' + esc(VB_KIND[d.market]) + '</p>' : "") + '<p class="me-match"><b>' + esc(d.home + " vs. " + d.away) + '</b><time datetime="' + esc(d.event_start) + '">' + esc(fmt(d.event_start)) + '</time></p>'
-      + '<div class="me-foot"><p class="me-diff' + (plus ? "" : " minus") + '">' + pp(d.diff_pp) + '</p><p class="me-best"><img width="26" height="26" src="' + LOGO(d.provider) + '" alt="' + esc(BOOK[d.provider] || d.provider) + '"><b>' + odd(d.odds) + '</b></p></div></div>'
-      + (quotes.length ? "<div class=\"me-r\"><ul aria-label=\"Quoten der Buchmacher\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + "\"><span class=\"me-curtain\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4\"/></svg><b>Quoten vergleichen</b></span></button></div>" : "") + '</article>';
-  }
-  const EDGE_FILTERS = { "vb-sport": "", "vb-diff": "5", "vb-sort": "ev" };
   function drawDifferences(host) {
     const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now()), sport = $("#vb-sport").value, min = Number($("#vb-diff").value) || 5;
     const rows = all.filter((d) => (!sport || d.sport === sport) && Math.abs(d.diff_pp) >= min);
     if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
-    Object.entries(EDGE_FILTERS).forEach(([id, v]) => $("#" + id).classList.toggle("is-set", $("#" + id).value !== v)); $("#vb-clear").hidden = !sport && $("#vb-diff").value === EDGE_FILTERS["vb-diff"];
-    $("#vb-count").textContent = "Ergebnisse: {n}".replace("{n}", rows.length);
-    // Co minutę lista jest liczona od nowa; bez zmian nie przerysowujemy, żeby odsłonięcie nie mrugało.
-    const html = rows.length ? rows.map(edgeCard).join("") : '<div class="placeholder">' + (all.length ? "Keine Differenz entspricht den Filtern." : "Derzeit keine Differenzen zwischen Owl und den Buchmachern.") + "</div>";
-    if (host._html !== html || !host.querySelector(".me,.placeholder")) { host._html = html; host.innerHTML = html; }
+    markFilters("vb", rows.length);
+    putCards(host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
+      name: d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : VB_PICK[d.selection] || d.selection, kind: VB_KIND[d.market],
+      home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, best: q.provider === d.provider })) })),
+      all.length ? "Keine Differenz entspricht den Filtern." : "Derzeit keine Differenzen zwischen Owl und den Buchmachern.");
   }
-  $("#vb-clear")?.addEventListener("click", () => { for (const id of ["vb-sport", "vb-diff"]) $("#" + id).value = EDGE_FILTERS[id]; drawValue(); $("#vb-sport").focus({ preventScroll: true }); });
-  $("#vb-list")?.addEventListener("click", (e) => {
-    if (e.target.closest("[data-retry]")) { loadValue(true); return; }
-    const b = e.target.closest("[data-edge]"); if (!b) return; const id = b.dataset.edge, on = !vb.open.has(id); vb.open[on ? "add" : "delete"](id);
-    b.closest(".me").classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "Quoten ausblenden" : "Quoten vergleichen"); b.previousElementSibling.inert = !on;
-  });
-  const num1 = (v) => String(v).replace(".", ","), signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
-  /** Rewers: wszyscy bukmacherzy na ten zakład. Linię dopisujemy tylko tam, gdzie się różnią. */
-  function lateBack(i, on) {
-    const lines = new Set(i.books.map((b) => b.line)).size > 1;
-    return '<div class="card vb-card flip-b" aria-hidden="' + !on + '"><div class="flip-h"><b>' + esc(srv(i.label)) + '</b><span>' + esc(i.home + " vs. " + i.away) + '</span></div><ul class="flip-l' + (lines ? " lines" : "") + '">'
-      + i.books.map((b) => { const p = String(b.provider).toLowerCase(), moved = b.open_line !== b.line, pct = !moved && b.open > 1 ? (b.odds - b.open) / b.open * 100 : null, same = pct != null && Math.abs(pct) < 0.05;
-        return '<li' + (b.provider === i.provider && b.line === i.line ? ' class="best"' : "") + '>' + (BOOK[p] ? '<img class="logo" width="22" height="22" src="' + LOGO(p) + '" alt="">' : "<i></i>") + '<span class="nm">' + esc(BOOK[p] || p) + '</span>'
-          + (lines ? '<span class="was">' + (moved ? "Linie " + signedLine(i, b.open_line) + " → " : "Linie ") + signedLine(i, b.line) + '</span><b>' + odd(b.odds) + '</b>'
-            : '<span class="was">' + (same || pct == null ? "" : odd(b.open) + " →") + '</span><b>' + odd(b.odds) + '</b><span class="ch' + (same || pct == null ? "" : pct < 0 ? " dn" : " up") + '">' + (pct == null ? "" : same ? "unverändert" : (pct < 0 ? "−" : "+") + num1(Math.abs(pct).toFixed(1)) + "%") + '</span>') + '</li>'; }).join("") + '</ul></div>';
-  }
+  const signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
   function drawLate(host) {
     const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now());
     const sport = $("#lb-sport").value, kind = $("#lb-kind").value;
-    const fill = (id, first, list) => { const el = $(id), cur = el.value; el.innerHTML = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(n) + "</option>").join(""); return el.value; };
-    const market = fill("#lb-market", "Alle", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, srv(n)]));
-    const book = fill("#lb-book", "Alle", [...new Set(all.map((i) => i.provider))].sort().map((b) => [b, BOOK[b] || b]));
+    const market = fillPick($("#lb-market"), "Alle", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => i.market_name))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, srv(n)]));
+    const book = fillPick($("#lb-book"), "Alle", [...new Set(all.map((i) => i.provider))].sort().map((b) => [b, BOOK[b] || b]));
     const rows = all.filter((i) => (!sport || i.sport === sport) && (!kind || i.kind === kind) && (!market || i.market_name === market) && (!book || i.provider === book));
     if ($("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
-    if (!rows.length) { host.innerHTML = '<div class="placeholder">' + (all.length ? "Keine Quote entspricht den Filtern." : !late.generated_at ? "Die Quoten warten auf die Prüfung. Das machen wir etwa alle 2 Stunden." : "Derzeit hinkt kein Buchmacher den anderen hinterher. Wir prüfen die Quoten etwa alle 2 Stunden.") + "</div>"; return; }
-    host.innerHTML = rows.map((i) => {
-      const on = vb.open.has(i.id), line = i.kind === "line";
-      return '<div class="flip' + (on ? " on" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '" data-flip="' + esc(i.id) + '"><div class="flip-in"><article class="card vb-card flip-a" aria-hidden="' + on + '"><div class="card-top"><span class="disc">' + leagueOf(i.sport, i.competition, i.tournament, i.competition) + '</span>'
-        + '<span class="vb-type stale">' + (line ? "Verspätete Linie" : "Verspätete Quote") + TURN + '</span></div>'
-        + '<h2 class="title">' + esc(srv(i.label)) + '<small class="vb-mk">' + esc(srv(i.market_name)) + '</small></h2>'
-        + '<div class="match"><span class="match-players">' + esc(i.home + " vs. " + i.away) + '</span><span class="match-date">' + esc(fmt(i.event_start)) + '</span></div>'
-        + '<div class="card-foot"><div class="best"><img class="logo" width="28" height="28" src="' + LOGO(i.provider) + '" alt="' + esc(BOOK[i.provider] || i.provider) + '"><span class="odds">' + odd(i.odds) + '</span></div>'
-        + '<div class="vb-foot"><span class="vb-evbig">' + (line ? "Linie " + signedLine(i, i.line) : "+" + num1(Number(i.gap_pct).toFixed(1)) + "%") + '</span><span class="vb-fair">' + (line ? "andere " + signedLine(i, i.rest_line) + " · Quote " + odd(i.rest_odds) : "andere " + odd(i.rest_odds)) + '</span></div></div></article>' + lateBack(i, on) + "</div></div>";
-    }).join("");
+    markFilters("lb", rows.length);
+    putCards(host, rows.map((i) => {
+      // Kursy na różne linie nie są porównywalne, dlatego wtedy (i tylko wtedy) pod kursem jest linia.
+      const lines = new Set(i.books.map((b) => b.line)).size > 1;
+      return { id: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: srv(i.label), kind: srv(i.market_name), home: i.home, away: i.away, start: i.event_start,
+        big: i.kind === "line" ? "Linie " + signedLine(i, i.line) : pctText(i.gap_pct, "+"), provider: i.provider, odds: i.odds,
+        list: i.books.map((b) => ({ provider: b.provider, odds: b.odds, best: b.provider === i.provider && b.line === i.line, line: lines && b.line != null ? signedLine(i, b.line) : "" })) };
+    }), all.length ? "Keine Quote entspricht den Filtern." : !late.generated_at ? "Die Quoten warten auf die Prüfung. Das machen wir etwa alle 2 Stunden." : "Derzeit hinkt kein Buchmacher den anderen hinterher. Wir prüfen die Quoten etwa alle 2 Stunden.");
   }
   function drawValue() {
-    if (vb.error && !vb.data) { valueHosts().forEach((h) => { h.innerHTML = "<div class=\"placeholder\">Daten konnten nicht geladen werden. Versuche es gleich noch einmal." + (h.id === "vb-list" ? "<br><button type=\"button\" class=\"sx-btn\" data-retry>Erneut versuchen</button>" : "") + '</div>'; h._html = null; }); return; }
+    if (vb.error && !vb.data) { markFilters("vb", null); markFilters("lb", null); valueHosts().forEach((h) => cardsFailed(h, "Daten konnten nicht geladen werden. Versuche es gleich noch einmal.")); return; }
     drawDifferences($("#vb-list")); drawLate($("#lb-list"));
   }
-  ["#lb-list"].forEach((list) => {
-    $(list)?.addEventListener("click", (e) => { const f = e.target.closest("[data-flip]"); if (f) flipDrop(f, vb.open); });
-    $(list)?.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-flip]")) { e.preventDefault(); flipDrop(e.target, vb.open); } });
-  });
-  ["vb-sport", "vb-diff", "vb-sort", "lb-sport", "lb-market", "lb-book", "lb-kind", "lb-sort"].forEach((id) => document.getElementById(id)?.addEventListener("change", drawValue));
+  wireCards("vb", drawValue, loadValue); wireCards("lb", drawValue, loadValue);
 
   function renderHome() { loadNews(false); }
 
