@@ -135,10 +135,10 @@ test("placeholder sections without content are not in the navigation",()=>{
 
 test("platforma v3: approved layout, light theme by default, real data sources",()=>{
  const html=read("index.html");
- for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="tips-vip"','id="detail-view"','id="community-view"','id="userpanel"','id="theme"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
+ for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="auth-dialog"','id="auth-open-button"','id="admin-console-button" type="button" hidden','id="grid"','id="q"','id="tips-vip"','id="detail-view"','id="community-view"','id="userpanel"','id="cfg-btn"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
  // 20.12: panel admina jako zakładka platformy; bez linku do wersji klasycznej; motyw w menu użytkownika
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
- const right=["id=\"bell\"","id=\"theme\"","id=\"userpanel\""].map((x)=>html.indexOf(x));assert.ok(right[0]>0&&right[0]<right[1]&&right[1]<right[2]&&right[2]<html.indexOf("</header>"),"dzwonek, motyw, konto w górnym pasku (25.12.2026)");
+ const right=['id="up-nick"','id="up-avatar"','id="bell"'].map((x)=>html.indexOf(x));assert.ok(right[0]>0&&right[0]<right[1]&&right[1]<right[2]&&right[2]<html.indexOf("</header>"),"nick, awatar, dzwonek w górnym pasku (26.12.2026, 16:46)");
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
  for(const nav of [">Newsy<",">Market Edge<",">Value Bets<",">Typy<",">Strategie<",">Statystyki<",">Społeczność<",">Premium<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
@@ -274,21 +274,17 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.includes('id="alerts-view"') && html.includes('id="alerts-form"'));
  assert.ok(!html.includes('id="alerts-modal"'));
  assert.ok(!html.includes('id="up-alerts"'));
- assert.ok(html.includes('id="theme"') && html.includes('data-theme-toggle'));
+ const cfg=html.slice(html.indexOf('id="cfg-menu"'),html.indexOf("</aside>")); for(const x of ['data-pref="odds"','data-pref="tz"','data-pref="lang"','data-theme-set="light"','data-theme-set="dark"']) assert.ok(cfg.includes(x),x);
  assert.ok(html.includes('id="up-lang"') && html.includes('id="up-odds"') && html.includes('id="up-tz"'));
  assert.ok(html.includes('id="set-password-btn"') && html.includes('id="set-plan"') && html.includes('id="set-avatar"'));
- assert.ok(html.includes('class="side-socials"'));
- assert.ok(html.indexOf('class="side-socials"') < html.indexOf('<main'));
+ assert.ok(!html.includes("side-social"),"social media tylko na stronie z licznikiem");
  assert.ok(!html.includes('class="socials"'));
- const foot=html.slice(html.indexOf('<div class="side-foot">'),html.indexOf('</aside>'));
- const at=["x-social","discord-social","facebook-social","tiktok-social","youtube-social"].map(c=>foot.indexOf(c)); assert.ok(at.every((v,i)=>v>0&&(!i||v>at[i-1]))&&!/telegram/i.test(foot),"X, Discord, Facebook, TikTok, YouTube (25.12.2026, 23:39)");
- assert.ok(html.indexOf('id="lang-btn"')<html.indexOf('id="theme"')&&html.indexOf('id="theme"')<html.indexOf('id="userpanel"'),"język przed przełącznikiem motywu"); assert.match(html,/<a class="brand" href="\/" data-nav="home"/);
+ assert.match(html,/<a class="brand" href="\/" data-nav="home"/);
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
  assert.ok(js.includes('requestPasswordReset'));
  assert.ok(js.includes('owltips-ui-preferences'));
  assert.ok(js.includes('fractionalOdds'));
  assert.ok(js.includes('preferences.timeZone'));
- assert.ok(css.includes(".side-socials"));
  assert.ok(auth.includes("requestPasswordReset:async"));
  assert.ok(auth.includes("resetPasswordForEmail"));
  assert.ok(alerts.includes('window.addEventListener("owltips:alerts-open", load)'));
@@ -390,7 +386,7 @@ test("strona otwarta dla wyszukiwarek (25.12.2026, 22:50); logowanie, dane i kop
 
 test("logo stoi w lewym menu, a nie w górnym pasku komputera (26.12.2026, 16:08)",()=>{
  const html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("src/platform-v3.css","utf8");
- assert.match(html,/<aside class="side"[^>]*>\s*<a class="side-brand" href="\/" data-nav="home"/); assert.match(html,/<b>wl<span>tips<\/span><\/b>/);
- assert.match(css,/\.site-top a\.brand\{display:none\}/); assert.match(css,/\.side:hover,\.side:has\(:focus-visible\)\{width:205px/);
+ assert.match(html,/<aside class="side"[^>]*>\s*<a class="side-brand" href="\/" data-nav="home"/); assert.ok(!html.includes("<b>wl"),"samo O");
+ assert.match(css,/\.site-top a\.brand\{display:none\}/); assert.doesNotMatch(css,/\.side:hover[^{]*\{width/);
  assert.ok(fs.existsSync("favicon.ico"));
 });
