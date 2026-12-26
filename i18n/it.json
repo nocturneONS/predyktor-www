@@ -237,7 +237,41 @@
   "cropped": "ritagliata",
   "news": "Notizie",
   "source": "Fonte: ",
-  "post": "Articolo"
+  "post": "Articolo",
+  "cats": "Categorie",
+  "all": "Tutte",
+  "path": "Percorso",
+  "updated": "aggiornato",
+  "min": "{n} min di lettura",
+  "share": "Condividi",
+  "copy": "Copia link",
+  "copied": "Link copiato",
+  "latest": "Ultime",
+  "related": "Leggi anche",
+  "more": "Altre notizie",
+  "older": "Mostra precedenti",
+  "newer": "Più recenti",
+  "pages": "Pagine dell’elenco",
+  "none": "Qui non c’è ancora nulla.",
+  "missing": "Questa notizia non esiste",
+  "missingText": "L’indirizzo è sbagliato oppure la notizia è stata rimossa.",
+  "down": "Non siamo riusciti a caricare la notizia",
+  "downText": "Riprova tra qualche minuto.",
+  "back": "Tutte le notizie",
+  "desc": "{n}: ultime notizie, formazioni e cambiamenti importanti prima della partita. Owltips.",
+  "descAll": "Ultime notizie sportive: infortuni, trasferimenti e cambiamenti importanti prima della partita.",
+  "cat": {
+   "tennis": "Tennis",
+   "football": "Calcio",
+   "basketball": "Basket",
+   "hockey": "Hockey",
+   "esport": "Esport"
+  },
+  "topic": {
+   "general": "Generali",
+   "injury": "Infortuni",
+   "transfer": "Trasferimenti"
+  }
  },
  "text": {
   "Dołącz do listy oczekujących": "Entra nella lista d'attesa",
@@ -302,9 +336,6 @@
   "do {n}": "fino a {n}",
   "od {n}": "da {n}",
   "Zobacz starsze": "Mostra precedenti",
-  "Newsy dnia": "Notizie del giorno",
-  "Poprzedni news": "Notizia precedente",
-  "Następny news": "Notizia successiva",
   "Trending": "Trending",
   "Więcej newsów": "Altre notizie",
   "Nie udało się. Spróbuj ponownie": "Non ha funzionato. Riprova",
@@ -1221,6 +1252,14 @@
   "Zapisano.": "Salvato.",
   "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Questo account è bloccato. Se è un errore, scrivi a support@owltips.app.",
   "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "Non siamo riusciti a caricare il tuo account. Riproveremo tra poco.",
-  "Spróbuj ponownie": "Riprova"
+  "Spróbuj ponownie": "Riprova",
+  "Ogólne": "Generali",
+  "Kontuzje": "Infortuni",
+  "Transfery": "Trasferimenti",
+  "Kategorie": "Categorie",
+  "Na razie nic tu nie ma.": "Qui non c’è ancora nulla.",
+  "E-sport": "Esport",
+  "Nasz typ": "Il nostro pronostico",
+  "Nasze typy": "I nostri pronostici"
  }
 }

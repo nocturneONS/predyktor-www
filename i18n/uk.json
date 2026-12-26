@@ -231,7 +231,41 @@
   "cropped": "кадровано",
   "news": "Новини",
   "source": "Джерело: ",
-  "post": "Допис"
+  "post": "Допис",
+  "cats": "Категорії",
+  "all": "Усі",
+  "path": "Шлях",
+  "updated": "оновлено",
+  "min": "{n} хв читання",
+  "share": "Поділитися",
+  "copy": "Копіювати посилання",
+  "copied": "Посилання скопійовано",
+  "latest": "Найновіші",
+  "related": "Дивіться також",
+  "more": "Більше новин",
+  "older": "Показати старіші",
+  "newer": "Новіші",
+  "pages": "Сторінки списку",
+  "none": "Тут поки нічого немає.",
+  "missing": "Такої новини немає",
+  "missingText": "Адреса неправильна або новину видалено.",
+  "down": "Не вдалося завантажити новину",
+  "downText": "Спробуйте ще раз за кілька хвилин.",
+  "back": "Усі новини",
+  "desc": "{n}: останні новини, склади та важливі зміни перед матчем. Owltips.",
+  "descAll": "Останні спортивні новини: травми, трансфери та важливі зміни перед матчем.",
+  "cat": {
+   "tennis": "Теніс",
+   "football": "Футбол",
+   "basketball": "Баскетбол",
+   "hockey": "Хокей",
+   "esport": "Кіберспорт"
+  },
+  "topic": {
+   "general": "Загальні",
+   "injury": "Травми",
+   "transfer": "Трансфери"
+  }
  },
  "text": {
   "Dołącz do listy oczekujących": "До списку очікування",
@@ -296,9 +330,6 @@
   "do {n}": "до {n}",
   "od {n}": "від {n}",
   "Zobacz starsze": "Показати старіші",
-  "Newsy dnia": "Новини дня",
-  "Poprzedni news": "Попередня новина",
-  "Następny news": "Наступна новина",
   "Trending": "Trending",
   "Więcej newsów": "Більше новин",
   "Nie udało się. Spróbuj ponownie": "Не вдалося. Спробуйте ще раз",
@@ -1226,6 +1257,14 @@
   "Zapisano.": "Збережено.",
   "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Цей обліковий запис заблоковано. Якщо це помилка, напишіть на support@owltips.app.",
   "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "Не вдалося завантажити ваш обліковий запис. Незабаром спробуємо ще раз.",
-  "Spróbuj ponownie": "Спробувати ще раз"
+  "Spróbuj ponownie": "Спробувати ще раз",
+  "Ogólne": "Загальні",
+  "Kontuzje": "Травми",
+  "Transfery": "Трансфери",
+  "Kategorie": "Категорії",
+  "Na razie nic tu nie ma.": "Тут поки нічого немає.",
+  "E-sport": "Кіберспорт",
+  "Nasz typ": "Наш прогноз",
+  "Nasze typy": "Наші прогнози"
  }
 }

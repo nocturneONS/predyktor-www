@@ -49,7 +49,7 @@ export function termsPage(lang) {
 }
 const load = (lang) => JSON.parse(read("i18n/" + lang + ".json"));
 /** Teksty stron wpisów renderowanych na serwerze (functions/news). */
-export const newsText = () => "// Plik budowany przez tools/build-i18n.mjs z sekcji \"news\" w i18n/<język>.json.\nexport const TEXT = " + JSON.stringify({ pl: { news: "Wiadomości", source: "Źródło: ", post: "Wpis", photo: "Fot. ", cropped: "zdjęcie przycięte", locale: "pl-PL" }, ...Object.fromEntries(Object.entries(LOCALE).map(([l, locale]) => [l, { ...load(l).news, locale }])) }, null, 1) + ";\n";
+export const newsText = () => "// Plik budowany przez tools/build-i18n.mjs z sekcji \"news\" w i18n/<język>.json.\nexport const TEXT = " + JSON.stringify({ pl: { news: "Wiadomości", source: "Źródło: ", post: "Wpis", photo: "Fot. ", cropped: "zdjęcie przycięte", ...JSON.parse(read("i18n/news.pl.json")), locale: "pl-PL" }, ...Object.fromEntries(Object.entries(LOCALE).map(([l, locale]) => [l, { ...load(l).news, locale }])) }, null, 1) + ";\n";
 export function build(lang) {
   const dict = load(lang), same = new Set(dict.same), missing = new Map(), used = new Set(), out = {};
   const tr = (file) => (u) => { if (Object.hasOwn(dict.text, u)) { used.add(u); return dict.text[u]; } if (!same.has(u) && looksHuman(u)) missing.set(u, file); return u; };
@@ -58,7 +58,7 @@ export function build(lang) {
   for (const f of JS) { const js = translateJs(patch(f, read(f)), tr(f)).replaceAll('"pl-PL"', JSON.stringify(LOCALE[lang])); out[lang + "/" + f] = dict.server.point ? js.replaceAll('.replace(".", ",")', "") : js; }
   out[lang + "/src/server-text.js"] = read("i18n/server-text.js").replace("__DATA__", JSON.stringify(dict.server));
   const tag = (f) => createHash("sha256").update(out[lang + "/" + f]).digest("hex").slice(0, 8), names = JS.map((f) => f.slice(4, -3)).join("|");
-  for (const f of HTML) out[lang + "/" + f] = translateHtml(patch(f, read(f)), tr(f)).replace('<html lang="pl"', '<html lang="' + lang + '"').replaceAll("/deed.pl", "/deed." + lang).replaceAll('href="/terms/"', 'href="/' + lang + '/terms/"').replaceAll('href="/privacy/"', 'href="/' + lang + '/privacy/"')
+  for (const f of HTML) out[lang + "/" + f] = translateHtml(patch(f, read(f)), tr(f)).replace('<html lang="pl"', '<html lang="' + lang + '"').replaceAll("/deed.pl", "/deed." + lang).replaceAll('href="/pl/news', 'href="/' + lang + '/news').replaceAll('href="/terms/"', 'href="/' + lang + '/terms/"').replaceAll('href="/privacy/"', 'href="/' + lang + '/privacy/"')
     .replace(new RegExp('<script src="/src/(' + names + ')\\.js\\?v=[\\w-]+"></script>', "g"), (_, n) => (n === "platform-v3" ? '<script src="/' + lang + "/src/server-text.js?v=" + tag("src/server-text.js") + '"></script>\n ' : "") + '<script src="/' + lang + "/src/" + n + ".js?v=" + tag("src/" + n + ".js") + '"></script>');
   out[lang + "/terms/index.html"] = termsPage(lang); out[lang + "/privacy/index.html"] = privacyPage(lang);
   return { out, missing, unused: Object.keys(dict.text).filter((k) => !used.has(k)) };

@@ -28,6 +28,8 @@
   const zone = () => preferences.timeZone === "auto" ? deviceZone() : preferences.timeZone;
   // Język strony = język zbudowanego pliku (tools/build-i18n.mjs). Wybór: ciasteczko czytane przez functions/_middleware.js i ustawienia konta.
   const PAGE_LANG = document.documentElement.lang || "pl", langQuery = (path) => PAGE_LANG === "pl" ? path : path + (path.includes("?") ? "&" : "?") + "lang=" + PAGE_LANG;
+  // Newsy mają adres w każdym języku (/pl/news/…, 26.12.2026): tam o języku decyduje adres, nie konto ani kraj.
+  const NEWS_ROOT = "/" + PAGE_LANG + "/news", ON_NEWS = /^\/[a-z]{2}\/news(\/|$)/.test(location.pathname), PAGE = window.__OWLTIPS_PAGE__ || null;
   const srv = (s) => typeof s === "string" && window.OwlServerText ? window.OwlServerText(s) : s;
   const langCookie = () => /(?:^|; )owltips-lang=([a-z]{2})(?:;|$)/.exec(document.cookie)?.[1] || null;
   // Język ustawia strefę i format kursów (decyzja 24.12.2026). Po angielsku mówi wiele krajów, więc strefa jest z urządzenia, a format z regionu przeglądarki.
@@ -39,7 +41,7 @@
   };
   function setLang(code, save = true) {
     document.cookie = "owltips-lang=" + code + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
-    const go = () => { if (code !== PAGE_LANG) location.reload(); };
+    const go = () => { if (code === PAGE_LANG) return; const news = /^\/[a-z]{2}(\/news(?:\/.*)?)$/.exec(location.pathname); if (news) location.assign("/" + code + news[1] + location.search + location.hash); else location.reload(); };
     if (!save || code === PAGE_LANG) return go();
     const reg = regionFor(code); preferences.oddsFormat = reg.odds; preferences.timeZone = reg.zone;
     Promise.race([savePreferences({ locale: code, odds_format: reg.odds, timezone: reg.zone }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
@@ -680,6 +682,7 @@
   // Zdjęcia tylko własne; dawne streszczenia bez zdjęcia dostają okładkę rysowaną lokalnie.
   const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
   const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
+  const NEWS_CAT = { tennis: "Tennis", football: "Calcio", basketball: "Basket", hockey: "Hockey", esport: "Esport" };
   const home = { news: null, loadedAt: 0, older: false }, NEWS_STEP = 8;
   const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? "{n} min fa".replace("{n}", m) : m < 1440 ? "{n} h fa".replace("{n}", Math.round(m / 60)) : new Date(t).toLocaleDateString("it-IT", { day: "numeric", month: "short" }); };
   function newsCover(n, big) {
@@ -688,53 +691,60 @@
   }
   // Wpis prowadzi do /news/<slug>; dawne streszczenie (bez własnej strony) do źródła. Źródło wpisu jest na jego stronie.
   function newsParts(n) {
-    const post = n.kind === "post", url = post ? "/news/" + n.slug : /^https:\/\//.test(n.url || "") ? n.url : "", when = n.reviewed_at || n.published_at, t = Date.parse(when || "");
+    const post = n.kind === "post", url = post ? NEWS_ROOT + "/" + n.slug : /^https:\/\//.test(n.url || "") ? n.url : "", when = n.reviewed_at || n.published_at, t = Date.parse(when || "");
     return { title: (post ? n.title : n.summary || n.title) || "", lead: post ? n.lead || "" : "", open: url ? '<a class="nw-link" href="' + esc(url) + '"' + (post ? "" : ' target="_blank" rel="noopener nofollow"') + '>' : '<div class="nw-link">', close: url ? "</a>" : "</div>",
       date: Number.isFinite(t) ? '<time datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "",
-      meta: '<span class="nw-meta">' + (n.tags?.[0] ? '<b>' + esc(n.tags[0]) + '</b>' : "") + (n.read_min ? '<span>' + "{n} min di lettura".replace("{n}", Number(n.read_min)) + '</span>' : "") + '</span>' };
+      meta: '<span class="nw-meta">' + (NEWS_CAT[n.category] ? '<b>' + esc(NEWS_CAT[n.category]) + '</b>' : "") + (n.read_min ? '<span>' + "{n} min di lettura".replace("{n}", Number(n.read_min)) + '</span>' : "") + '</span>' };
   }
-  const newsCard = (n) => { const p = newsParts(n); return '<article class="nw">' + p.open + newsCover(n, false) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + p.meta + '</span>' + p.close + '</article>'; };
-  const newsSlide = (n, i, all) => { const p = newsParts(n); return '<article class="nh-slide" role="group" aria-roledescription="slajd" aria-label="' + (i + 1) + "/" + all.length + '">' + p.open + newsCover(n, true) + '<span class="nh-body">' + p.date + '<h2>' + esc(p.title) + '</h2>' + (p.lead ? '<p>' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
-  const NEWS_ARROW = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7") + '"/></svg>';
-  const olderButton = (next) => next ? "<button type=\"button\" class=\"nw-older\" id=\"news-older\">Mostra precedenti</button>" : "";
+  const newsCard = (n, big) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + p.meta + '</span>' + p.close + '</article>'; };
+  const newsRow = (n) => { const p = newsParts(n); return '<li>' + p.open + (n.kind === "post" && n.cover_key ? '<img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="" loading="lazy" width="96" height="64">' : '<i></i>') + '<span><b>' + esc(p.title) + '</b>' + p.date + '</span>' + p.close + '</li>'; };
+  // Adres działa też bez skryptu i dla wyszukiwarek; kliknięcie dokłada newsy na miejscu.
+  const olderButton = (next) => next ? '<a class="nw-older" id="news-older" href="' + NEWS_ROOT + "?page=2\">Mostra precedenti</a>" : "";
+  // Trzy działy (właściciel, 26.12.2026, 20:59): Ogólne, Kontuzje, Transfery. Zawsze wszystkie trzy, żeby układ się nie zmieniał.
+  const NEWS_TOPICS = [["general", "general", "Generali"], ["injury", "injuries", "Infortuni"], ["transfer", "transfers", "Trasferimenti"]];
+  const topicItems = (d) => NEWS_TOPICS.flatMap(([k]) => d.topics[k] || []);
   function newsHtml(d) {
-    if (!d.hero.length) return "<div class=\"placeholder\">Nessuna notizia. I nuovi articoli appariranno qui.</div>";
-    return "<section class=\"nh\" aria-label=\"Notizie del giorno\"><div class=\"nh-track\" tabindex=\"-1\">" + d.hero.map(newsSlide).join("") + '</div>'
-      + (d.hero.length > 1 ? "<div class=\"nh-ctl\"><button type=\"button\" data-slide=\"-1\" aria-label=\"Notizia precedente\">" + NEWS_ARROW(-1) + '</button><span class="nh-dots" aria-hidden="true">' + d.hero.map((_, i) => '<i' + (i ? "" : ' class="on"') + '></i>').join("") + "</span><button type=\"button\" data-slide=\"1\" aria-label=\"Notizia successiva\">" + NEWS_ARROW(1) + '</button></div>' : "") + '</section>'
-      + (d.trending.length ? '<section aria-labelledby="nw-trending"><h2 class="nw-h" id="nw-trending">Trending</h2><div class="nw-row">' + d.trending.map(newsCard).join("") + '</div></section>' : "")
-      + (d.latest.length ? "<section aria-labelledby=\"nw-latest\"><h2 class=\"nw-h\" id=\"nw-latest\">Altre notizie</h2><div class=\"nw-grid\" id=\"nw-grid\">" + d.latest.map(newsCard).join("") + '</div>' + olderButton(d.next) + '</section>' : "");
+    if (!topicItems(d).length && !d.latest.length) return "<div class=\"placeholder\">Nessuna notizia. I nuovi articoli appariranno qui.</div>";
+    return '<div class="nt">' + NEWS_TOPICS.map(([k, path, name]) => { const l = d.topics[k] || []; return '<section class="nt-col"><h2><a href="' + NEWS_ROOT + '/' + path + '">' + name + '</a></h2>' + (l.length ? newsCard(l[0], true) + '<ul>' + l.slice(1).map(newsRow).join("") + '</ul>' : "<p class=\"nt-none\">Qui non c’è ancora nulla.</p>") + '</section>'; }).join("") + '</div>'
+      + (d.trending.length ? '<section aria-labelledby="nw-trending"><h2 class="nw-h" id="nw-trending">Trending</h2><div class="nw-row">' + d.trending.map((n) => newsCard(n)).join("") + '</div></section>' : "")
+      + (d.latest.length ? "<section aria-labelledby=\"nw-latest\"><h2 class=\"nw-h\" id=\"nw-latest\">Altre notizie</h2><div class=\"nw-grid\" id=\"nw-grid\">" + d.latest.map((n) => newsCard(n)).join("") + '</div>' + olderButton(d.next) + '</section>' : "");
   }
   function drawNews() {
     const grid = $("#news-grid"); if (!grid || !home.news) return;
     // Rysujemy tylko przy zmianie treści (24.12.2026): każde przerysowanie buduje kafelki i zdjęcia od nowa, czyli widać mrugnięcie.
     const html = newsHtml(home.news); if (html === home.html) return;
-    const first = home.html === undefined; home.html = html;
+    const first = home.html === undefined && !grid.querySelector(".nt"); home.html = html; // treść z serwera podmieniamy bez animacji
     grid.classList.remove("appear"); grid.innerHTML = html; if (first) appear(grid);
-    slider(grid.querySelector(".nh"));
   }
-  // Slider: przewija się sam co 7 s, dopóki nikt go nie dotknie; staje pod kursorem, przy fokusie i przy ograniczonym ruchu.
-  function slider(box) {
-    clearInterval(home.timer); const track = box?.querySelector(".nh-track"), dots = box ? [...box.querySelectorAll(".nh-dots i")] : []; if (dots.length < 2) return;
-    const at = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth)), go = (i) => track.scrollTo({ left: ((i + dots.length) % dots.length) * track.clientWidth, behavior: reducedMotion() ? "auto" : "smooth" });
-    const slides = [...track.children], sync = () => { const i = at(); dots.forEach((d, k) => d.classList.toggle("on", k === i)); slides.forEach((x, k) => { x.inert = k !== i; }); }; sync();
-    track.addEventListener("scroll", sync, { passive: true });
-    const stop = () => clearInterval(home.timer);
-    box.addEventListener("click", (e) => { const b = e.target.closest("[data-slide]"); if (b) { stop(); go(at() + Number(b.dataset.slide)); } });
-    ["pointerdown", "wheel", "keydown"].forEach((t) => track.addEventListener(t, stop, { passive: true }));
-    if (!reducedMotion()) home.timer = setInterval(() => { if (!document.hidden && currentView === "home" && !box.matches(":hover, :focus-within")) go(at() + 1); }, 7000);
-  }
-  const newsPath = (before) => langQuery("/news/feed?limit=" + NEWS_STEP + (before ? "&before=" + encodeURIComponent(before) + "&skip=" + [...home.news.hero, ...home.news.trending].map((n) => encodeURIComponent(n.id)).join(",") : ""));
+  const newsPath = (before) => langQuery("/news/feed?limit=" + NEWS_STEP + (before ? "&before=" + encodeURIComponent(before) + "&skip=" + [...topicItems(home.news), ...home.news.trending].map((n) => encodeURIComponent(n.id)).join(",") : ""));
   $("#news-grid")?.addEventListener("click", async (e) => {
-    const b = e.target.closest("#news-older"); if (!b || b.disabled) return; b.disabled = true; b.textContent = "Caricamento…";
+    const b = e.target.closest("#news-older"); if (!b || !home.news || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (b.getAttribute("aria-disabled") === "true") return; b.setAttribute("aria-disabled", "true"); b.textContent = "Caricamento…";
     try {
       const d = await request(newsPath(home.news.next)), grid = $("#nw-grid"), from = grid.children.length, known = new Set(home.news.latest.map((n) => n.id)), fresh = (d.latest || []).filter((n) => !known.has(n.id));
       home.older = true; home.news = { ...home.news, latest: [...home.news.latest, ...fresh], next: d.next };
-      grid.insertAdjacentHTML("beforeend", fresh.map(newsCard).join("")); b.outerHTML = olderButton(d.next); home.html = newsHtml(home.news);
+      grid.insertAdjacentHTML("beforeend", fresh.map((n) => newsCard(n)).join("")); b.outerHTML = olderButton(d.next); home.html = newsHtml(home.news);
       grid.children[from]?.querySelector("a")?.focus({ preventScroll: true });
-    } catch { b.disabled = false; b.textContent = "Non ha funzionato. Riprova"; }
+    } catch { b.removeAttribute("aria-disabled"); b.textContent = "Non ha funzionato. Riprova"; }
   });
   // Odczyt wpisu do „Trending”. Niczego nie zapisujemy w przeglądarce; powtórki odsiewa serwer.
   if (window.__OWLTIPS_POST__?.slug) setTimeout(() => request("/news/read", { method: "POST", body: { slug: window.__OWLTIPS_POST__.slug } }).catch(() => {}), 4000);
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copy]"); if (!b) return; const said = b.parentElement.querySelector(".post-copied");
+    try { await navigator.clipboard.writeText(b.dataset.copy); said.textContent = b.dataset.done; } catch { said.textContent = b.dataset.copy; }
+    clearTimeout(b.timer); b.timer = setTimeout(() => { said.textContent = ""; }, 3000);
+  });
+  // Typ dopasowany do newsa (właściciel, 26.12.2026): tylko Premium. Dopasowuje serwer (/news/tips), Free o niczym się nie dowiaduje.
+  let postTips = null;
+  async function drawPostTips() {
+    const box = $("#post-tips"), slug = window.__OWLTIPS_POST__?.slug; if (!box || !slug) return;
+    if (!state.session || !isVip()) { box.hidden = true; box.replaceChildren(); postTips = null; return; }
+    if (!state.loaded) return;
+    try { postTips ||= (await request("/news/tips?slug=" + encodeURIComponent(slug))).tips || []; } catch { return; }
+    const list = postTips.map((m) => state.tips.find((t) => t.id === m.id)).filter((t) => t && notStarted(t)); box.hidden = !list.length;
+    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "I nostri pronostici" : "Il nostro pronostico") + '</h2>' + list.map((t) => '<a class="post-tip" href="/#tip-' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(t.title) + '</b><span class="post-tip-match">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") : "";
+  }
+  $("#post-tips")?.addEventListener("click", (e) => { const a = e.target.closest(".post-tip"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); location.hash = a.getAttribute("href").slice(1); });
+  window.addEventListener("owltips:tips", drawPostTips);
   const SEL = { player_a: (e) => last(e.home_player) + " vince", player_b: (e) => last(e.away_player) + " vince", over: () => "Over", under: () => "Under" };
   function dropLabel(e, d) {
     const m = d.market || {}, line = fmtLine(m.canonical_line);
@@ -896,7 +906,7 @@
     if (Date.now() - home.loadedAt < 60000) return;
     home.loadedAt = Date.now();
     if (home.older) return; // ktoś doładował starsze: nie zwijamy mu listy
-    request(newsPath()).then((d) => { home.news = { hero: d.hero || [], trending: d.trending || [], latest: d.latest || [], next: d.next || null }; }).catch(() => { home.loadedAt = 0; if (!home.news) $("#news-grid").innerHTML = "<div class=\"placeholder\">Impossibile caricare le notizie. Riprova tra poco.</div>"; }).finally(drawNews);
+    request(newsPath()).then((d) => { home.news = { topics: d.topics || {}, trending: d.trending || [], latest: d.latest || [], next: d.next || null }; }).catch(() => { home.loadedAt = 0; if (!home.news && !$("#news-grid .nt")) $("#news-grid").innerHTML = "<div class=\"placeholder\">Impossibile caricare le notizie. Riprova tra poco.</div>"; }).finally(drawNews);
   }
 
   // ---------- biblioteka strategii bukmacherskich ----------
@@ -1129,8 +1139,8 @@
     if (PREMIUM.test(location.hash) && state.session && state.profileError) { showView("home"); renderHome(); return; } // plan nieznany przez awarię: adres zostaje, sekcja otworzy się po wczytaniu konta
     if (PREMIUM.test(location.hash) && !state.profileLoaded) return; // plan jeszcze nieznany, widok otworzy się po wczytaniu profilu
     if (PREMIUM.test(location.hash) && !isVip()) history.replaceState(history.state, "", location.pathname + location.search + "#premium");
-    // Wpis /news/<slug> (22.12.2026): treść wyrenderowana na serwerze; bez hasha zostajemy na wpisie.
-    if (window.__OWLTIPS_POST__ && !location.hash) { showView("post"); return; }
+    // Artykuł, kategoria i dział są wyrenderowane na serwerze; bez hasha zostajemy na nich.
+    if (PAGE && !location.hash) { showView("post"); return; }
     const promotionMatch = location.hash.match(/^#promotion-([a-z0-9-]+)$/i);
     if (promotionMatch) {
       const item = promotionItems.find((p) => p.id === promotionMatch[1]);
@@ -1172,7 +1182,7 @@
     }
   }
   window.addEventListener("hashchange", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && window.__OWLTIPS_POST__) { location.assign("/"); return; } if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && PAGE) { location.assign(NEWS_ROOT); return; } if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = a.getAttribute("href").slice(1); if (location.hash === "#" + h) route(); else location.hash = h; });
 
@@ -1363,7 +1373,7 @@
   function applyAccountSettings(st) {
     if (!st) return;
     // Język wybrany na innym urządzeniu; „pl-PL” to wartość domyślna konta, a nie wybór.
-    if (!langCookie() && LANGS.some((l) => l[0] === st.locale && l[4])) { if (st.locale !== PAGE_LANG) return setLang(st.locale, false); }
+    if (!langCookie() && LANGS.some((l) => l[0] === st.locale && l[4])) { if (st.locale !== PAGE_LANG && !ON_NEWS) return setLang(st.locale, false); }
     // Pierwsze logowanie po zmianie: konto nie ma jeszcze zapisanego motywu — przenosimy lokalne preferencje na konto.
     if (st.theme == null) {
       const theme = root.dataset.theme === "dark" ? "dark" : "light";

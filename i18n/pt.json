@@ -238,7 +238,41 @@
   "cropped": "recortada",
   "news": "Notícias",
   "source": "Fonte: ",
-  "post": "Artigo"
+  "post": "Artigo",
+  "cats": "Categorias",
+  "all": "Todas",
+  "path": "Caminho",
+  "updated": "atualizado",
+  "min": "{n} min de leitura",
+  "share": "Partilhar",
+  "copy": "Copiar link",
+  "copied": "Link copiado",
+  "latest": "Mais recentes",
+  "related": "Ver também",
+  "more": "Mais notícias",
+  "older": "Ver mais antigas",
+  "newer": "Mais novas",
+  "pages": "Páginas da lista",
+  "none": "Ainda não há nada aqui.",
+  "missing": "Esta notícia não existe",
+  "missingText": "O endereço está errado ou a notícia foi removida.",
+  "down": "Não foi possível carregar a notícia",
+  "downText": "Tenta novamente dentro de alguns minutos.",
+  "back": "Todas as notícias",
+  "desc": "{n}: últimas notícias, equipas e mudanças importantes antes do jogo. Owltips.",
+  "descAll": "Últimas notícias desportivas: lesões, transferências e mudanças importantes antes do jogo.",
+  "cat": {
+   "tennis": "Ténis",
+   "football": "Futebol",
+   "basketball": "Basquetebol",
+   "hockey": "Hóquei",
+   "esport": "Esports"
+  },
+  "topic": {
+   "general": "Geral",
+   "injury": "Lesões",
+   "transfer": "Transferências"
+  }
  },
  "text": {
   "Dołącz do listy oczekujących": "Entra na lista de espera",
@@ -303,9 +337,6 @@
   "do {n}": "até {n}",
   "od {n}": "desde {n}",
   "Zobacz starsze": "Ver mais antigas",
-  "Newsy dnia": "Notícias do dia",
-  "Poprzedni news": "Notícia anterior",
-  "Następny news": "Notícia seguinte",
   "Trending": "Trending",
   "Więcej newsów": "Mais notícias",
   "Nie udało się. Spróbuj ponownie": "Não funcionou. Tente novamente",
@@ -1221,6 +1252,14 @@
   "Zapisano.": "Guardado.",
   "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Esta conta está bloqueada. Se for um engano, escreve para support@owltips.app.",
   "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "Não foi possível carregar a tua conta. Vamos tentar novamente dentro de momentos.",
-  "Spróbuj ponownie": "Tentar novamente"
+  "Spróbuj ponownie": "Tentar novamente",
+  "Ogólne": "Geral",
+  "Kontuzje": "Lesões",
+  "Transfery": "Transferências",
+  "Kategorie": "Categorias",
+  "Na razie nic tu nie ma.": "Ainda não há nada aqui.",
+  "E-sport": "Esports",
+  "Nasz typ": "O nosso prognóstico",
+  "Nasze typy": "Os nossos prognósticos"
  }
 }
