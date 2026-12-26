@@ -1,21 +1,13 @@
 // /<język>/news/<adres>: artykuł albo kategoria (general, transfers, interviews, injuries). Dawne adresy dyscyplin prowadzą do wszystkich newsów.
-import { CATEGORIES, SITE, TOPICS, card, catBar, coverUrl, esc, grid, layout, md, newsUrl, pager, photoCredit, plDate, rows, share, topicPath } from "../../_post.js";
-import { alternates, ask, crumbs, isLang, ld, list, page, pageNo, redirect, text, withLang } from "../../_news.js";
+import { CATEGORIES, SITE, TOPICS, card, coverUrl, esc, grid, md, newsUrl, photoCredit, plDate, rows, share, topicPath } from "../../_post.js";
+import { alternates, ask, crumbs, isLang, ld, newsList, page, redirect, text, withLang } from "../../_news.js";
 import { LANGS } from "../../_lang.js";
 
 export async function onRequestGet({ params, env, request, next }) {
   const lang = String(params.lang || ""), slug = String(params.slug || ""); if (!isLang(lang)) return next();
   if (CATEGORIES.includes(slug)) return redirect(newsUrl(lang), 301);
-  if (Object.hasOwn(TOPICS, slug)) return section(env, request, lang, slug);
+  if (Object.hasOwn(TOPICS, slug)) return await newsList({ params, env, request, next, key: slug }) || missing(env, request, lang, 503);
   return article(env, request, lang, slug);
-}
-
-/** Kategoria: ten sam układ co wszystkie newsy. */
-async function section(env, request, lang, key) {
-  const T = text(lang), n = pageNo(request), name = T.topic[TOPICS[key]], r = await ask(request, withLang("/news/list?topic=" + TOPICS[key] + "&page=" + n, lang)); if (!r.data) return missing(env, request, lang, 503);
-  const items = (r.data.items || []).filter((i) => i.kind === "post"); if (!items.length && n > 1) return redirect(newsUrl(lang, key));
-  const view = catBar(lang, T, key) + '<h1 class="sr-only">' + esc(name) + "</h1>" + (items.length ? layout(items, lang, T, n) : '<div class="placeholder">' + T.none + "</div>") + pager(n, r.data.pages, newsUrl(lang, key), T);
-  return page({ env, request, lang, title: "Owltips", index: items.length > 0, ...list(lang, T, n, key, name, items.length > 0), view, boot: "window.__OWLTIPS_PAGE__=" + JSON.stringify({ path: "/news/" + key }) + ";" });
 }
 
 /** Nie ma takiego newsa: mówimy to wprost i podajemy najnowsze. Awaria serwera to 503, żeby wyszukiwarka nie skasowała adresu. */

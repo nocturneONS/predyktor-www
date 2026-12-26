@@ -77,7 +77,8 @@
   "Wikipedia",
   "use strict",
   "x wide",
-  "Українська"
+  "Українська",
+  "Todas"
  ],
  "patches": [
   [
@@ -149,6 +150,11 @@
    "src/platform-v3.js",
    "[\"ZD\", ",
    "[\"VP\", "
+  ],
+  [
+   "index.html",
+   "aria-current=\"true\">Wszystkie</a>",
+   "aria-current=\"true\">Todas</a>"
   ]
  ],
  "server": {
@@ -251,7 +257,7 @@
   "older": "Página seguinte",
   "newer": "Página anterior",
   "pages": "Páginas da lista",
-  "none": "Ainda não há nada aqui.",
+  "none": "Sem notícias. Os novos artigos aparecerão aqui.",
   "missing": "Esta notícia não existe",
   "missingText": "O endereço está errado ou a notícia foi removida.",
   "down": "Não foi possível carregar a notícia",
@@ -271,7 +277,8 @@
    "transfer": "Transferências",
    "interview": "Entrevistas",
    "injury": "Lesões"
-  }
+  },
+  "all": "Todas"
  },
  "text": {
   "Dołącz do listy oczekujących": "Entra na lista de espera",
@@ -1256,6 +1263,7 @@
   "Owltips na TikToku": "Owltips no TikTok",
   "Wywiady": "Entrevistas",
   "Następna strona": "Página seguinte",
-  "Strony listy": "Páginas da lista"
+  "Strony listy": "Páginas da lista",
+  "Poprzednia strona": "Página anterior"
  }
 }
