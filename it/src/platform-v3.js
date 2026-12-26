@@ -540,14 +540,13 @@
 
   // ---------- Statystyki naszych typów (25.12.2026): publiczne, zbiorcze liczby z rozliczonych typów; liczy je serwer (tip-history.ts) ----------
   const st = { data: null, at: 0 };
-  const ST_SPORT = { tennis: "Tennis", football: "Calcio", nba: "NBA", nhl: "NHL", cs2: "CS2" }, ST_KIND = { winner: "Vincente partita", handicap: "Handicap", total: "Più / meno", btts: "Entrambe le squadre segnano", score: "Risultato esatto", other: "Altro" };
   const stNum = (v, d = 2) => Number(v).toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d }), stSign = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + stNum(Math.abs(v), d);
-  const stPct = (v) => v == null ? "—" : stNum(v * 100, 1) + "%", stYield = (v) => v == null ? "—" : stSign(v * 100, 1) + "%", stTone = (v) => v > 0 ? " up" : v < 0 ? " down" : "";
+  const stPct = (v) => v == null ? "—" : stNum(v * 100, 1) + "%";
   const stMonth = (k) => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("it-IT", { month: "long", year: "numeric", timeZone: "UTC" }); };
-  const stOdds = (k) => { const [a, b] = k.split("-").map((x) => x && stNum(x)); return !a ? "fino a {n}".replace("{n}", b) : !b ? "da {n}".replace("{n}", a) : a + "–" + b; };
-  function stTable(title, rows, name) {
-    return '<article class="panel st-t"><h2>' + title + "</h2><div class=\"st-scroll\"><table><thead><tr><th></th><th>Corretti</th><th>Precisione</th><th>Quota media</th><th>Profitto</th><th>ROI</th></tr></thead><tbody>"
-      + rows.map((r) => '<tr><th scope="row">' + esc(name(r.key)) + '</th><td>' + r.won + " / " + (r.won + r.lost) + '</td><td>' + stPct(r.hit_rate) + '</td><td>' + (r.average_odds ? stNum(r.average_odds) : "—") + '</td><td class="st-v' + stTone(r.profit_units) + '">' + stSign(r.profit_units) + '</td><td class="st-v' + stTone(r.yield) + '">' + stYield(r.yield) + '</td></tr>').join("") + '</tbody></table></div></article>';
+  // Ogółem i 6 ostatnich miesięcy, bez zysku i ROI (właściciel, 26.12.2026, 22:39).
+  function stTable(total, months) {
+    const row = (r, name) => '<tr><th scope="row">' + esc(name) + '</th><td>' + r.won + " / " + (r.won + r.lost) + '</td><td>' + stPct(r.hit_rate) + '</td><td>' + (r.average_odds ? stNum(r.average_odds) : "—") + '</td></tr>';
+    return "<article class=\"panel st-t\"><div class=\"st-scroll\"><table><thead><tr><th></th><th>Corretti</th><th>Precisione</th><th>Quota media</th></tr></thead><tbody>" + row(total, "Totale") + months.slice(0, 6).map((m) => row(m, stMonth(m.key))).join("") + '</tbody></table></div></article>';
   }
   function stChart(series) {
     const W = 1000, H = 240, pts = [{ units: 0 }, ...series], lo = Math.min(0, ...series.map((p) => p.units)), hi = Math.max(0, ...series.map((p) => p.units)), span = hi - lo || 1;
@@ -557,17 +556,16 @@
   }
   function drawStats() {
     const host = $("#stats-view"), d = st.data, t = d.total, n = t.won + t.lost + t.void; if (!n) { host.innerHTML = "<h2 class=\"st-h\">Statistiche dei nostri pronostici</h2><div class=\"placeholder\">Non abbiamo ancora pronostici conclusi. I risultati appariranno dopo le prime partite.</div>"; return; }
-    const tile = (label, value, note, tone = "") => '<div class="panel st-tile"><span>' + label + '</span><b class="st-v' + tone + '">' + value + '</b><small>' + note + '</small></div>', FORM = { won: ["✓", "Vinto"], lost: ["×", "Perso"], void: ["–", "Rimborsato"] };
+    const tile = (label, value, note) => '<div class="panel st-tile"><span>' + label + '</span><b>' + value + '</b><small>' + note + '</small></div>', FORM = { won: ["✓", "Vinto"], lost: ["×", "Perso"], void: ["–", "Rimborsato"] };
     host.innerHTML = "<h2 class=\"st-h\">Statistiche dei nostri pronostici</h2>"
       + (n < 30 ? "<p class=\"st-few\"><b>Pochi dati.</b> " + "Pronostici conclusi: {n}. Con così pochi pronostici il risultato dipende soprattutto dal caso.".replace("{n}", n) + '</p>' : "")
-      + '<div class="st-tiles">' + tile("Precisione", stPct(t.hit_rate), "Vinti: {a} su {b}".replace("{a}", t.won).replace("{b}", t.won + t.lost)) + tile("Profitto", stSign(t.profit_units), "unità con puntata 1", stTone(t.profit_units)) + tile("ROI", stYield(t.yield), "profitto diviso per le puntate", stTone(t.yield))
+      + '<div class="st-tiles">' + tile("Precisione", stPct(t.hit_rate), "Vinti: {a} su {b}".replace("{a}", t.won).replace("{b}", t.won + t.lost))
       + tile("Quota media", t.average_odds ? stNum(t.average_odds) : "—", "al momento della pubblicazione") + tile("Pronostici conclusi", n, "Rimborsati: {a}, ritirati: {b}".replace("{a}", t.void).replace("{b}", d.withdrawn)) + '</div>'
       + "<div class=\"st-form\"><span>Ultimi pronostici</span>" + d.form.map((r) => '<i class="' + r + '" title="' + FORM[r][1] + '" aria-label="' + FORM[r][1] + '">' + FORM[r][0] + '</i>').join("") + '</div>'
-      + stChart(d.series) + '<div class="st-grid">' + stTable("Sport", d.sports, (k) => ST_SPORT[k] || k) + stTable("Tipi di scommessa", d.markets, (k) => ST_KIND[k] || k) + stTable("Quote", d.odds, stOdds) + stTable("Mesi", d.months, stMonth) + '</div>'
-      + "<details class=\"vb-how\"><summary>Come calcoliamo</summary><p>Contiamo tutti i pronostici conclusi, anche quelli persi. La quota è quella al momento della pubblicazione. Un pronostico vinto vale la quota meno 1 unità, uno perso meno 1 e un rimborso 0.</p><p>La precisione è il numero di pronostici vinti diviso per vinti e persi. Quelli ritirati prima della partita non entrano nel risultato, ma ne indichiamo il numero.</p><p>I risultati passati non garantiscono profitti. Gioca responsabilmente, 18+.</p></details>";
+      + '<div class="st-grid">' + stChart(d.series) + stTable(t, d.months) + '</div>';
   }
   async function loadStats() {
-    const host = $("#stats-view"); if (st.data) drawStats(); else host.innerHTML = loadingBox('<div class="st-tiles">' + SKEL.cards(5) + '</div>', "Caricamento statistiche…");
+    const host = $("#stats-view"); if (st.data) drawStats(); else host.innerHTML = loadingBox('<div class="st-tiles">' + SKEL.cards(3) + '</div>', "Caricamento statistiche…");
     if (Date.now() - st.at < 300000) return;
     try { st.data = await request("/tip-statistics"); st.at = Date.now(); drawStats(); } catch { if (!st.data) host.innerHTML = "<div class=\"placeholder\">Impossibile caricare le statistiche. Riprova tra poco.</div>"; }
   }
@@ -1035,11 +1033,11 @@
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
     const month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
-    host.innerHTML = "<h1 class=\"sr-only\">Confronto dei piani</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + (p.after ? " <span class=\"plan-save\">Offerta di lancio</span>" : "") + '</h2>'
+    host.innerHTML = "<h1 class=\"sr-only\">Confronto dei piani</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan' + (p.id === "year" ? " plan-top" : "") + '"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + (p.after ? " <span class=\"plan-save\">Offerta di lancio</span>" : "") + '</h2>'
       + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", cioè " + usd(Math.round(year / 12 * 100) / 100) + " al mese" : "") + '</span>' + (p.after ? "<span>Prezzo dopo l'offerta: " + usd(p.after) + '</span>' : "") + '</p>'
       + '<button type="button" class="plan-btn main" data-plan="' + p.id + '" disabled>' + (state.session && isVip() ? "Hai Premium" : "Prossimamente") + '</button>'
       + '<ul>' + PLAN_ROWS.map((text) => '<li class="yes"><span aria-hidden="true">✓</span>' + text + '</li>').join("") + '</ul></article>').join("") + '</div>'
-      + "<p class=\"vip-foot\">L'acquisto sarà possibile dopo l'attivazione dei pagamenti. I prezzi sono provvisori e possono cambiare. I pronostici sono analisi, non una garanzia di vincita. Gioca responsabilmente, 18+.</p>";
+      + "<p class=\"vip-foot\">I pronostici sono analisi, non una garanzia di vincita. Gioca responsabilmente, 18+.</p>";
     window.OwlCheckout?.plans();
   }
   window.OwlCheckout?.init({ request, signedIn: () => !!state.session, isPremium: () => isVip(), refreshProfile: async () => { await window.PredyktorAuth?.reloadProfile?.(); await refreshSession(); },

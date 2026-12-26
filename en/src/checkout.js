@@ -145,7 +145,6 @@
     const t = stop(), view = host(); if (!view) return;
     if (!await available() || !active(t)) return;
     view.querySelectorAll("[data-plan]").forEach((b) => { b.disabled = false; b.textContent = ctx.signedIn() && ctx.isPremium() && b.dataset.plan !== "lifetime" ? "Extend" : "Buy"; });
-    const foot = view.querySelector(".vip-foot"); if (foot) foot.textContent = "One-time payment in USDC or USDT, with no automatic renewal. Tips are analysis, not a guarantee of winning. Play responsibly, 18+.";
     if (!ctx.signedIn()) return;
     try {
       const rows = (await ctx.request("/billing/orders")).orders.filter((o) => OPEN.has(o.status) || o.status === "manual_review"); if (!active(t) || !rows.length || view.querySelector(".co-open")) return;
