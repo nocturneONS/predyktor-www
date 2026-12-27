@@ -361,7 +361,7 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
 
 test("rankingi i tabele: menu, źródło danych i widok (24.12.2026)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js");
- assert.match(html,/href="#rankings" data-nav="rankings"/); assert.ok(html.includes('id="tables-view"')&&html.includes('id="tb-select"'));
+ assert.match(html,/href="#rankings" data-nav="rankings"/); assert.ok(html.includes('id="tables-view"')&&html.includes('id="tb-menu"'));
  assert.match(js,/request\("\/standings\?id=" \+ next\)/);
  for(const id of ["atp","wta","ekstraklasa","premier-league","nba","nhl","cs2"]) assert.ok(js.includes('["'+id+'",'),id);
 });
