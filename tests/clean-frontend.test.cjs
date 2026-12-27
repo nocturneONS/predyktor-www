@@ -314,6 +314,8 @@ test("Tips list separates filter toolbar from results grid",()=>{
  assert.ok(list.indexOf('class="vb-filters" id="tips-filters"') >= 0 && list.indexOf('class="vb-filters"') < list.indexOf('class="tips-results-section"'));
  assert.ok(list.indexOf('id="grid"') > list.indexOf('class="tips-results-section"'));
  for (const id of ["q", "tips-sport", "tips-clear", "vb-q", "lb-q", "do-q"]) assert.ok(html.includes('id="' + id + '"'), id);
+ // Kafelki albo lista (27.12.2026, 12:13) w Market Edge, Value Bets i Dropping odds, przed liczbą na stronie.
+ for (const k of ["vb", "lb", "do"]) assert.match(html, new RegExp('id="' + k + '-pager" hidden><div class="me-look"[^\\n]*data-look="tiles"[^\\n]*data-look="list"[^\\n]*id="' + k + '-per"'));
  assert.match(css, /\.slip-main\{[^}]*justify-content:center/);
 });
 test("platforma v3 JavaScript passes Node syntax validation",()=>{
