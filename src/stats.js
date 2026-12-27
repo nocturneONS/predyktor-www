@@ -11,6 +11,7 @@
     if (/\/login\/?$/.test(location.pathname)) return ["login", "/login"];
     if (document.getElementById("clock")) return ["start", "/start"];
     const h = location.hash.slice(1), slug = window.__OWLTIPS_POST__?.slug;
+    const own = window.__OWLTIPS_PAGE__; if (!h && own?.section) return [own.section, "/" + own.section + (own.id ? "/" + own.id : "")];
     if (!h) return slug ? ["post", "/news/" + slug] : ["news", window.__OWLTIPS_NEWS__?.path || "/"];
     if (/^tip-/.test(h)) return ["tips", "#tip"];
     const m = /^(strateg(?:ies|y)|calculators?|statistics|rankings|community|market-edge|value|dropping|tips|premium|settings|help)(?:-[a-z0-9-]+)?$/.exec(h); if (!m) return null;

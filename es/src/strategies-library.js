@@ -13,6 +13,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Ejemplo: un partido de tenis",paragraphs:["Un operador ofrece 2.10 por el jugador A y otro 2.10 por el jugador B. La suma de los inversos es 95,24%. Con un fondo de 1000 € apuestas 500 € a cada lado.","Un pago de 1050 € supone 50 € por encima de la apuesta total, es decir, un 5% antes de costes y ajustes de liquidación."],table:{headers:["Resultado","Cuota","Apuesta","Pago bruto"],rows:[["Jugador A","2.10","500 €","1050 €"],["Jugador B","2.10","500 €","1050 €"]]}},
         {title:"¿Qué puede estropear un sistema aparentemente seguro?",bullets:["La cuota puede cambiar antes de que se acepte la segunda apuesta, y el cálculo inicial deja de valer.","Todas las apuestas deben tener reglas de liquidación compatibles. Las diferencias en caso de retirada, walkover, prórroga o anulación pueden dejar un resultado sin cobertura completa.","El operador puede limitar o rechazar la apuesta. Los impuestos, las comisiones, el cambio de divisa y los límites de pago pueden comerse el margen. Por eso, Q por debajo de 1 es una señal para comprobar, no una garantía automática de beneficio: verifica la cobertura completa del mercado, los reglamentos y la aceptación de todas las apuestas."]}
       ],
+      steps:["Busca el mismo mercado en varias casas y anota la cuota más alta para cada resultado posible.","Suma los inversos de las cuotas y comprueba que dé menos de 1.","Compara las reglas: retirada, prórroga y anulación deben liquidarse igual.","Reparte el importe, revisa otra vez las cuotas y solo entonces haz todas las apuestas."],
+      pros:["El resultado no depende de quién gane si todos los desenlaces están cubiertos.","No hace falta estimar probabilidades, basta con comparar cuotas."],
+      cons:["Las ocasiones son raras, pequeñas y desaparecen rápido.","La casa puede limitar tus apuestas y los impuestos suelen llevarse todo el beneficio."],
       takeaway:"El arbitraje exige cubrir por completo todos los resultados posibles. La condición matemática Q < 1 por sí sola no elimina el riesgo de cambio de cuota, las diferencias de reglamento, los límites ni los costes."
     },
     {
@@ -25,6 +28,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"¿Por qué no siempre basta con duplicar?",paragraphs:["La variante clásica funciona de forma más sencilla con una cuota de 2.00. Con otras cuotas hay que calcular la apuesta, no duplicarla mecánicamente. Si la pérdida total acumulada es L, el beneficio objetivo del ciclo es G y la cuota decimal de la siguiente apuesta es O, la apuesta mínima es:"],formula:"Nueva apuesta = (L + G) ÷ (O − 1)",note:"La fórmula supone una apuesta simple sin costes adicionales. Por ejemplo, tras perder 70 €, con una cuota de 1.80 y un objetivo de 10 €, la apuesta necesaria es de 100 €. Así pues, duplicar la última apuesta puede no recuperar las pérdidas."},
         {title:"La mayor limitación: la escala del riesgo",paragraphs:["La apuesta crece de forma exponencial. Con una base de 10 €, los siguientes niveles son 10, 20, 40, 80, 160, 320 y 640 €. Varias apuestas falladas seguidas pueden consumir muchas veces la apuesta inicial. A eso se suman los límites de las casas y el hecho de que el siguiente partido no tiene por qué salir como quiere el jugador."]}
       ],
+      steps:["Fija el presupuesto de todo el ciclo y la apuesta máxima en la que paras.","Elige una apuesta inicial pequeña y calcula cuántas pérdidas seguidas aguanta el presupuesto.","Tras perder calcula la nueva apuesta con la fórmula; tras ganar vuelve a la inicial."],
+      pros:["Una regla sencilla y fácil de entender.","Las rachas cortas de pérdidas acaban con un pequeño beneficio si alcanzan el presupuesto y el límite."],
+      cons:["Una racha larga de pérdidas puede llevarse todo el presupuesto.","No mejora ni la probabilidad ni la cuota, así que el margen de la casa actúa igual."],
       takeaway:"Martingale no aumenta la probabilidad de acertar ni el valor esperado de la apuesta. Cambia pequeños resultados positivos frecuentes por pérdidas más raras pero potencialmente muy grandes. Un alto acierto en series cortas no demuestra ventaja."
     },
     {
@@ -37,6 +43,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Ejemplo de planificación de una serie",paragraphs:["Tomemos un presupuesto de 600 €, una serie de 8 apuestas simples, 5 aciertos previstos y una cuota media de 1.85. Estos datos son la entrada de una versión concreta de la calculadora Masaniello. La herramienta fija las apuestas y, tras cada liquidación, recalcula el resto del ciclo según el saldo actual y los aciertos que aún faltan."],note:"Importante: Masaniello tiene distintas implementaciones. No existe un estándar único para todas las calculadoras Masaniello. Cada versión puede definir de otra forma el objetivo, la reserva de capital y el recálculo de las apuestas restantes. No mezcles reglas de calculadoras distintas ni cambies los parámetros a mitad del ciclo."},
         {title:"Disciplina en la ejecución",paragraphs:["En el enfoque clásico, las apuestas deben ser simples y liquidarse una tras otra. El siguiente pronóstico se juega cuando se conoce el resultado del anterior, porque el plan depende del estado de la serie. Combinar varios pronósticos en una apuesta acumulada cambia la estructura de probabilidad y puede no encajar con los cálculos.","Conviene probar primero la versión elegida con datos históricos o en una hoja de simulación. Comprueba cómo se comporta con distintas secuencias de aciertos y fallos, no solo en el escenario previsto."]}
       ],
+      steps:["Elige una calculadora Masaniello y no la cambies durante la serie.","Introduce el presupuesto, el número de apuestas, los aciertos esperados y la cuota media.","Haz las apuestas de una en una y recalcula la siguiente tras cada resultado.","Termina cuando alcances los aciertos previstos o ya no sea posible alcanzarlos."],
+      pros:["Desde el principio se sabe cuánto se puede perder como máximo en la serie.","Permite varias pérdidas si se cumple el número total de aciertos."],
+      cons:["Prever demasiados aciertos acaba con la pérdida de todo el presupuesto de la serie.","Es difícil de calcular sin calculadora y cada versión tiene reglas distintas."],
       takeaway:"Masaniello ordena el reparto de las apuestas en una serie, pero no hace más probables los pronósticos. El resultado depende de la calidad de la selección y de que el acierto previsto y las cuotas medias sean realistas."
     },
     {
@@ -49,6 +58,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Ejemplo numérico",paragraphs:["Supongamos que la cuota es 2.10 y tu modelo estima la probabilidad de ganar en un 55%. Con estos supuestos, el Kelly completo indica alrededor del 14,1% del capital actual. Con un bankroll de 1000 € serían unos 141 €. Medio Kelly serían unos 70 € y un cuarto de Kelly unos 35 €."],table:{headers:["Variante","Parte del capital","Ejemplo para 1000 €"],rows:[["Kelly completo","14,1%","141 €"],["Medio Kelly","7,05%","70 €"],["Cuarto de Kelly","3,53%","35 €"]]}},
         {title:"¿Por qué se usa el Kelly fraccionario?",paragraphs:["El Kelly completo es sensible a los errores en la probabilidad. Si el modelo sobrestima la probabilidad de ganar, la apuesta calculada puede ser demasiado alta. Las variantes fraccionarias limitan la volatilidad y las caídas a cambio de un crecimiento más lento cuando la ventaja existe de verdad."]}
       ],
+      steps:["Estima tu propia probabilidad de ganar antes de mirar la cuota.","Pon la probabilidad y la cuota en la fórmula o en la calculadora.","Si el resultado es negativo o cero, no apuestes.","Apuesta la mitad o un cuarto de la cantidad, porque la estimación suele fallar."],
+      pros:["La apuesta crece con la ventaja y baja con el presupuesto.","Dice claramente cuándo no apostar."],
+      cons:["Una estimación demasiado alta da una apuesta excesiva.","La apuesta completa provoca grandes oscilaciones del presupuesto."],
       takeaway:"Kelly no crea ventaja: aprovecha una ventaja que antes hay que estimar de forma fiable. Lo más difícil no es calcular la fórmula, sino comprobar que la probabilidad de entrada esté bien calibrada."
     },
     {
@@ -61,6 +73,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Ejemplo: cuota 1.90",paragraphs:["La cuota 1.90 equivale a un umbral bruto de alrededor del 52,63%. Si tu estimación, bien calibrada, es del 56%, el valor esperado de una apuesta de una unidad es 0,56 × 1,90 − 1 = 0,064, es decir, el 6,4% de la apuesta. Es una media matemática en una larga serie de apuestas similares, no el beneficio previsto en un solo partido."]},
         {title:"Margen del mercado y comparación de cuotas",paragraphs:["En mercados con varios resultados, la suma de los inversos de las cuotas suele superar el 100%. Es el margen de la casa. Por eso no conviene comparar sin más tu probabilidad con el valor bruto 1/O y olvidar los demás resultados. Ayuda estimar las probabilidades una vez descontado el margen y comparar precios entre operadores.","Un buen proceso de value betting exige registrar las previsiones antes del partido, evaluar la calibración del modelo, revisar la cuota de cierre y analizar los resultados con una muestra grande. Una sola apuesta acertada no confirma la ventaja, y una mala racha por sí sola no invalida un modelo bien construido."]}
       ],
+      steps:["Valora la probabilidad del resultado con datos, no por simpatía.","Multiplícala por la cuota y resta 1. Un resultado por encima de cero indica valor.","Compara las cuotas de varias casas y elige la más alta.","Anota cada apuesta con tu estimación y revísala a lo largo de muchos partidos."],
+      pros:["Se basa en el precio de la apuesta, no en una corazonada.","Tus estimaciones se pueden comprobar y mejorar."],
+      cons:["Si la estimación es mala, el valor es solo aparente.","Las rachas largas de pérdidas ocurren incluso con buenas estimaciones."],
       takeaway:"El value es la relación entre probabilidad y precio, no una etiqueta para un pronóstico concreto. Sin un modelo de probabilidad fiable, el «value» no pasa de ser una suposición."
     },
     {
@@ -72,6 +87,8 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Reglas básicas",bullets:["Separa el bankroll del dinero para facturas, alquiler, ahorros y otras obligaciones. No lo amplíes después de perder.","Fija el presupuesto máximo y el límite de pérdidas por sesión o día antes de empezar.","Define una unidad (unit), por ejemplo el 1% de un bankroll de ejemplo. Así es más fácil comparar apuestas y resultados entre periodos.","No subas la apuesta para «recuperar» una pérdida anterior. El resultado de la apuesta anterior no mejora las opciones de la siguiente.","Lleva un registro: fecha, mercado, cuota, apuesta, resultado, origen de la previsión y posible cambio de cuota.","Observa no solo el beneficio, sino también el volumen, el yield, el ROI, la caída máxima del capital y la calidad de las previsiones."]},
         {title:"Ejemplo de unidad",paragraphs:["Si el bankroll de ejemplo es de 1000 € y la unidad es el 1%, una unidad vale 10 €. Una apuesta de 2 units son 20 €. En el modelo porcentual, la apuesta se recalcula al cambiar el saldo; con apuesta fija sigue igual hasta que el jugador cambie el plan."],table:{headers:["Medida","¿Qué muestra?"],rows:[["Unit","La unidad estándar de apuesta, que facilita las comparaciones."],["ROI / yield","La relación entre el resultado neto y el total apostado."],["Drawdown","La caída del capital desde un máximo anterior hasta un mínimo posterior."],["CLV","Si la cuota obtenida al apostar fue mejor que la cuota de cierre."]]}}
       ],
+      pros:["Una pérdida no acaba con todo.","Es más fácil valorar los resultados porque las apuestas son comparables."],
+      cons:["No convierte los malos pronósticos en buenos.","Exige seguir el plan también después de perder."],
       takeaway:"Una buena gestión del bankroll no garantiza beneficios, pero ayuda a superar la volatilidad sin aumentar el riesgo de forma caótica. Si perder la cantidad reservada fuera un problema, no debería destinarse a apuestas."
     },
     {
@@ -84,6 +101,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Ejemplo: tres resultados elegidos",paragraphs:["En el mercado de ganador del torneo eliges a tres personas con cuotas 2.50, 3.50 y 4.50. El fondo total es de 120 €. La calculadora de dutching lo repartirá más o menos así:"],table:{headers:["Selección","Cuota","Apuesta","Pago bruto"],rows:[["A","2.50","52,87 €","132,18 €"],["B","3.50","37,76 €","132,16 €"],["C","4.50","29,37 €","132,17 €"],["Total","—","120,00 €","unos 132,17 €"]]},note:"Si gana una de las tres personas elegidas, el pago será similar sea cual sea. Si gana alguien fuera de la lista, se pueden perder las tres apuestas."},
         {title:"Dutching y arbitraje",paragraphs:["El dutching no es automáticamente una surebet. Igualar los pagos entre las selecciones elegidas no cubre los resultados no jugados. Solo cuando el conjunto incluye todos los resultados posibles y la suma de los inversos de las cuotas es menor que 1 puede cumplirse la condición de arbitraje."]}
       ],
+      steps:["Elige el mercado y los resultados que quieres cubrir.","Suma los inversos de sus cuotas. Un total menor que 1 da beneficio si aciertas uno de ellos.","Reparte la cantidad según la fórmula y haz todas las apuestas a la vez."],
+      pros:["Basta con que acierte uno de los resultados elegidos.","El pago es parecido sea cual sea el que acierte."],
+      cons:["Un resultado fuera de tu lista supone perder toda la cantidad.","Cada resultado añadido reduce el beneficio."],
       takeaway:"El dutching ayuda a repartir el presupuesto entre varios escenarios, pero no aumenta la probabilidad de que ocurra ninguno. Comprueba primero si cubres todo el mercado o solo los resultados elegidos."
     },
     {
@@ -93,9 +113,10 @@ window.OWLTIPS_STRATEGIES = {
       intro:"D’Alembert es un sistema progresivo que, a diferencia de Martingale, no duplica la cantidad tras cada derrota. Los cambios son lineales: una derrota sube la apuesta una unidad y una victoria la baja una unidad. Suele describirse para mercados con cuotas cercanas a 2.00.",
       sections:[
         {title:"Cómo funciona la regla",bullets:["Fija el valor de una unidad y empieza apostando una unidad.","Tras perder, aumenta la siguiente apuesta en una unidad.","Tras ganar, reduce la siguiente apuesta en una unidad, pero no bajes del mínimo fijado en el plan.","Antes de empezar, fija el límite de apuesta máxima y la pérdida máxima de toda la sesión."]},
-        {title:"Ejemplo con una unidad de 5 €",table:{headers:["Evento","Apuesta realizada","Siguiente apuesta"],rows:[["Start","5 €","—"],["Perdida","5 €","10 €"],["Perdida","10 €","15 €"],["Victoria","15 €","10 €"],["Victoria","10 €","5 €"]]},note:"Es solo una variante de ejemplo. Las descripciones del sistema tratan de forma distinta el empate, el objetivo de la sesión y la apuesta mínima. Conviene adoptar una versión y no cambiarla durante el proceso."},
-        {title:"Ventajas y limitaciones",paragraphs:["La ventaja es que la apuesta crece más despacio que en Martingale. El inconveniente sigue siendo la mayor exposición tras una mala racha. A largo plazo, el sistema no elimina el margen de la casa ni el valor esperado negativo de la apuesta. Que sea menos agresivo no significa que la progresión sea segura."]}
+        {title:"Ejemplo con una unidad de 5 €",table:{headers:["Evento","Apuesta realizada","Siguiente apuesta"],rows:[["Start","5 €","—"],["Perdida","5 €","10 €"],["Perdida","10 €","15 €"],["Victoria","15 €","10 €"],["Victoria","10 €","5 €"]]},note:"Es solo una variante de ejemplo. Las descripciones del sistema tratan de forma distinta el empate, el objetivo de la sesión y la apuesta mínima. Conviene adoptar una versión y no cambiarla durante el proceso."}
       ],
+      pros:["Las apuestas suben más despacio que en Martingala.","La siguiente apuesta se calcula fácilmente de cabeza."],
+      cons:["Tras una racha de pérdidas apuestas cada vez más, aunque la probabilidad no ha cambiado.","No elimina el margen de la casa, así que no cambia el resultado a largo plazo."],
       takeaway:"D’Alembert ordena los cambios de apuesta, pero no mejora la calidad de la selección. El resultado final sigue dependiendo de las probabilidades, las cuotas y los costes."
     },
     {
@@ -108,6 +129,8 @@ window.OWLTIPS_STRATEGIES = {
         {title:"¿Cómo moverse por la sucesión?",bullets:["Tras perder, avanza una posición a la derecha, lo que aumenta la siguiente apuesta.","Tras ganar, retrocede dos posiciones, lo que suele reducir la siguiente apuesta.","Si estás al principio de la sucesión, fija de antemano una regla que impida bajar de la primera posición.","Hay variantes que difieren en la posición inicial, los pasos de retroceso tras ganar y la condición para terminar la sesión. Al comparar resultados, comprueba qué versión exacta describe la calculadora o el autor."]},
         {title:"¿Qué aporta Fibonacci y qué no?",paragraphs:["Las apuestas crecen más despacio que en el Martingale clásico, pero en una mala racha larga las cantidades también se vuelven altas. La sucesión no predice el siguiente partido ni cambia la ventaja de la casa. Incluso varias victorias pueden no recuperar enseguida las pérdidas anteriores."]}
       ],
+      pros:["Las apuestas salen directamente de la secuencia, sin más cálculos.","Las apuestas suben más despacio que al doblar."],
+      cons:["En una racha larga de pérdidas las apuestas acaban siendo altas igualmente.","Una victoria no suele recuperar las pérdidas anteriores."],
       takeaway:"La sucesión de Fibonacci es una regla para cambiar la apuesta, no un modelo de probabilidad. No confundas la regularidad matemática de la sucesión con la previsibilidad de los resultados deportivos."
     },
     {
@@ -120,6 +143,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Resultado en ambos escenarios",table:{headers:["Escenario","Primera apuesta","Hedge","Resultado total"],rows:[["Gana A","+150 €","−138,89 €","+11,11 €"],["Gana B","−100 €","+111,11 €","+11,11 €"]]}},
         {title:"¿Cuándo tiene sentido un hedge?",paragraphs:["La cobertura puede ser razonable cuando ha cambiado la valoración del riesgo, la apuesta original pesa demasiado en el capital o es posible limitar la pérdida a un nivel aceptable. No tiene por qué igualar por completo los resultados: un hedge parcial puede solo suavizar los escenarios extremos.","Hay que tener en cuenta la comisión de la bolsa de apuestas, los impuestos, el cambio de divisa, los límites, la posible no aceptación de la apuesta y las reglas específicas de liquidación. El cash-out que ofrece la casa no tiene por qué equivaler a cubrirse por cuenta propia a la cuota de mercado."]}
       ],
+      steps:["Comprueba cuánto puedes ganar y perder con la primera apuesta.","Busca la cuota actual del resultado contrario y calcula la apuesta con la fórmula.","Compara el resultado con la oferta de cash-out y decide si cubres todo o una parte."],
+      pros:["Permite asegurar un beneficio o reducir una pérdida antes del final.","Tú decides qué parte cubres."],
+      cons:["Pagas el margen por segunda vez, así que renuncias a parte de la posible ganancia.","La cuota del resultado contrario puede desaparecer o bajar antes de que apuestes."],
       takeaway:"El hedging es una herramienta para gestionar una posición abierta. No siempre aumenta el beneficio esperado: a menudo cambia parte de la ganancia potencial por menor volatilidad o una pérdida limitada."
     },
     {
@@ -132,6 +158,8 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Ejemplo breve",paragraphs:["Con una unidad de 10 € empiezas con 10 €. Si pierdes la primera apuesta, la siguiente sigue siendo de 10 €. Cuando ganas la siguiente con cuota 2.00, el resultado del ciclo vuelve a cero. En la variante con objetivo de +10 €, la siguiente apuesta puede limitarse a 10 € para que una victoria cierre la sesión en el nivel previsto."]},
         {title:"¿Cuándo tiene dificultades el sistema?",paragraphs:["En una larga secuencia de derrotas el capital baja poco a poco, aunque la apuesta no suba. Si llega una racha de victorias, la progresión puede acelerarse, pero una derrota posterior con una apuesta mayor puede borrar buena parte del avance. El método también es sensible a cuotas alejadas de 2.00."]}
       ],
+      pros:["La apuesta no sube después de perder.","La sesión tiene un objetivo claro y pequeño, y un final."],
+      cons:["Una pérdida con la apuesta aumentada borra varias victorias anteriores.","La sesión puede durar mucho y no alcanzar el objetivo."],
       takeaway:"Oscar’s Grind limita el ritmo de aumento de las apuestas tras las pérdidas en comparación con Martingale, pero no garantiza beneficio en la sesión. El resultado sigue dependiendo de la probabilidad y del precio de la apuesta."
     },
     {
@@ -144,6 +172,8 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Esquema práctico de observación",steps:["Antes del partido, define el perfil básico de ambos equipos: ritmo, goles, calidad de ataque y defensa, reacción al ponerse por delante y situación de la plantilla.","Durante el partido, valora si el juego confirma tus supuestos previos. No des por hecho que tener más posesión implica peligro real.","Compara tu estimación de la probabilidad del próximo gol con la cuota disponible en ese momento, teniendo en cuenta el tiempo restante y el margen.","Descarta la apuesta si no tienes datos suficientes o si la cuota ya refleja la ventaja que observas."]},
         {title:"¿Por qué hay que tener cuidado?",paragraphs:["Los estudios estadísticos sobre partidos de fútbol indican que la intensidad goleadora cambia con el tiempo y depende también del marcador y de la fuerza de los equipos. El que pierde puede aumentar la presión al final, pero el que gana también puede cerrar bien el partido. Las cuotas en vivo se actualizan precisamente para reflejar el estado cambiante del juego."]}
       ],
+      pros:["Decides según lo que ocurre en el campo.","Puedes esperar y no apostar si el partido no confirma tus previsiones."],
+      cons:["Las cuotas en vivo cambian rápido y suelen tener más margen.","Es fácil apostar con prisas por la emoción y el tiempo."],
       takeaway:"No apuestes «a un gol porque es el minuto 80». Busca un motivo concreto por el que el próximo gol sea más probable de lo que indica la cuota actual. Sin ventaja no hay apuesta."
     },
     {
@@ -156,6 +186,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"¿Qué comprobar antes de elegir un underdog?",bullets:["Choque de estilos: ¿tiene el no favorito armas para neutralizar los puntos fuertes del favorito?","Situación de la plantilla y física: lesiones, sanciones, cansancio, viajes y poco descanso.","Condiciones de juego: superficie, clima, pista cubierta o estadio, altitud y particularidades del recinto.","Forma medida por la calidad del juego, no solo por el balance de victorias y derrotas.","Motivación y calendario: prioridades del equipo, rotaciones e importancia del siguiente partido.","Movimiento de la cuota y diferencias entre operadores: ¿el precio es atractivo frente al mercado o solo parece alto?"]},
         {title:"La trampa de la cuota alta",paragraphs:["Una cuota alta tienta porque un solo acierto puede dar un gran pago. Sin embargo, parte de los no favoritos tiene un precio correcto, y otros pueden estar incluso infravalorados por el mercado debido a la popularidad de apostar a los favoritos. En la literatura también se describe el favourite–longshot bias: en algunos mercados, las cuotas muy altas suelen ser relativamente menos favorables para el jugador que las más bajas. Eso no significa que todo underdog sea una mala selección: hay que valorar el precio y la probabilidad."]}
       ],
+      steps:["Estima la probabilidad del menos favorito antes de mirar la cuota.","Compárala con el umbral de rentabilidad, es decir, 1 dividido entre la cuota.","Busca un motivo concreto de la ventaja: estilo, alineación, cansancio o superficie.","Apuesta menos que a un favorito, porque las pérdidas serán frecuentes."],
+      pros:["Una victoria puede cubrir varias pérdidas.","La popularidad del favorito a veces sube la cuota de su rival."],
+      cons:["La mayoría de estas apuestas se pierde, así que las rachas malas son largas.","Las cuotas muy altas suelen ser menos ventajosas de lo que parecen."],
       takeaway:"No busques la sorpresa. Busca una situación en la que la cuota del no favorito sea más alta de lo que debería según una estimación independiente y bien calibrada. Este enfoque exige ser selectivo y estar dispuesto a descartar la mayoría de los partidos."
     }
   ]

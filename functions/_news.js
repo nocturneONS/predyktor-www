@@ -15,13 +15,14 @@ export const alternates = (langs, path) => langs.map((l) => '<link rel="alternat
 export const ld = (o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, "\\u003c") + "</script>";
 export const crumbs = (list) => ld({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
 /** Powłoka platformy w danym języku z treścią strony. `view`: gotowy HTML do #post-view; `home`: HTML do listy na stronie Wiadomości. */
-export async function page({ env, request, lang, status = 200, title, desc = "", head = [], index = true, view = null, home = null, heading = null, boot = null, cache = "private, max-age=60" }) {
+export async function page({ env, request, lang, status = 200, title, desc = "", head = [], index = true, view = null, section = null, home = null, heading = null, boot = null, cache = "private, max-age=60" }) {
   const T = TEXT[lang]; let html = await (await env.ASSETS.fetch(new URL(pagePath(lang, "/"), request.url))).text();
   const top = ['<link rel="alternate" type="application/rss+xml" title="Owltips: ' + esc(T.news) + '" href="' + SITE + newsUrl(lang, "rss.xml") + '">', ...head, boot ? "<script>" + boot + "</script>" : ""].filter(Boolean).join("\n");
   html = html.replace(/<!--home-meta-->[\s\S]*?<!--\/home-meta-->\n?/, "").replace("<head>", '<head>\n<base href="/">').replace(/<title>[^<]*<\/title>/, () => "<title>" + esc(title) + "</title>")
     .replace(/<meta name="description" content="[^"]*">/, () => '<meta name="description" content="' + esc(desc) + '">').replace("</head>", () => top + "\n</head>");
   if (!index) html = html.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow">');
   if (view !== null) html = html.replace(/<section id="home-view"/, '<section id="home-view" hidden').replace(/<section id="post-view" hidden([^>]*)><\/section>/, (_, a) => '<section id="post-view"' + a + ">" + view + "</section>");
+  if (section) html = html.replace(/<section id="home-view"/, '<section id="home-view" hidden').replace(new RegExp('<section id="' + section[0] + '-view" hidden([^>]*)></section>'), (_, a) => '<section id="' + section[0] + '-view"' + a + ">" + section[1] + "</section>");
   if (heading) html = html.replace(/(<section id="home-view"[^>]*>\s*<h1 class="sr-only">)[^<]*/, (_, a) => a + esc(heading));
   if (home !== null) html = html.replace(/<!--news-->[\s\S]*?<!--\/news-->/, () => home);
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "content-language": htmlLang(lang), "cache-control": cache } });
