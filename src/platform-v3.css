@@ -1355,7 +1355,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .slip-main{padding:12px 0}.slip .match{margin-top:12px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg{--ls:56px}.slip .lg-none{--ls:32px}
 @container (max-width:620px){.tb-who .nick{white-space:normal;overflow-wrap:break-word;line-height:1.25}}
 @media (max-width:700px){.tb-who{gap:7px}.tb-who .nick{font-size:13px}.lg-m{--ls:24px}.tb td,.tb thead th{padding-left:3px;padding-right:3px}.tb-pos{gap:1px}}
-@media (max-width:360px){.tb-nba tr>:nth-child(6),.tb-nba .tb-mv,.tb-nhl .tb-mv{display:none}.tb-nba td:first-child,.tb-nba thead th:first-child,.tb-nhl td:first-child,.tb-nhl thead th:first-child{width:30px;padding-left:0}.tb-who .nick{font-size:12.5px}}
+@media (max-width:360px){.tb-nba .tb-mv,.tb-nhl .tb-mv{display:none}.tb-nba td:first-child,.tb-nba thead th:first-child,.tb-nhl td:first-child,.tb-nhl thead th:first-child{width:30px;padding-left:0}.tb-who .nick{font-size:12.5px}}
 @media (max-width:360px){.tb-tennis tr>:nth-child(4){display:none}.lg-m{--ls:22px}.tb-nhl thead th{font-size:10.5px}.tb-nhl .tb-who{gap:5px}.tb-nhl td,.tb-nhl thead th{padding-left:2px;padding-right:2px}}
 /* Rankingi (15:39): wyśrodkowane przyciski dyscyplin z rozwijaną listą. */
 .tb-menu{position:relative;z-index:6;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 18px}.tb-item{position:relative}
@@ -1376,3 +1376,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .me h2{white-space:nowrap}.me-kind{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me-l .me-match{margin:auto 0;padding:10px 0}.me-l .me-foot{margin-top:0;padding-top:0}.me-match .lg-match{margin:0}
 .me-match .lg{--ls:46px}.me-match .lg-match:has(.lg-team) .lg{--ls:32px}
 .slip .title{max-width:100%}.slip .title .cut{justify-content:center}.disc-date{flex:none;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+/* 27.12.2026, 16:13: kursy leżą nad przyciskiem, żeby działał dymek „1.65 → 1.95”; długie menu ma dwie kolumny. */
+.me.on .me-r li{position:relative;z-index:1;cursor:pointer}
+.tb-list.tb-two:not([hidden]){display:grid;grid-template-columns:repeat(2,auto);width:max-content;outline:0;column-gap:4px;overscroll-behavior:contain}
+@media (max-width:700px){.tb-list.tb-two:not([hidden]){width:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.tb-two a{gap:8px;padding:0 6px;font-size:13px;line-height:1.2;white-space:normal}}

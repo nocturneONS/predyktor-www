@@ -97,6 +97,11 @@
   ],
   [
    "src/platform-v3.js",
+   "[\"Z\", \"Zwycięstwa bez dogrywki",
+   "[\"W\", \"Zwycięstwa bez dogrywki"
+  ],
+  [
+   "src/platform-v3.js",
    "{ w: [\"Z\",",
    "{ w: [\"W\","
   ],
@@ -139,6 +144,11 @@
    "src/platform-v3.js",
    "[\"P\", \"Porażki w 60",
    "[\"L\", \"Porażki w 60"
+  ],
+  [
+   "src/platform-v3.js",
+   "[\"P\", \"Porażki bez dogrywki",
+   "[\"L\", \"Porażki bez dogrywki"
   ],
   [
    "src/platform-v3.js",
@@ -572,6 +582,10 @@
   "Suma punktów": "Total points",
   "Zwycięzca i suma punktów": "Moneyline + total",
   "Zwycięzca (z dogrywką)": "Moneyline (incl. OT)",
+  "Zwycięstwa bez dogrywki": "Regulation wins",
+  "Zwycięstwa po dogrywce": "Overtime wins",
+  "Porażki bez dogrywki": "Regulation losses",
+  "Porażki po dogrywce": "Overtime losses",
   "Kciuk w górę": "Thumbs up",
   "Kciuk w dół": "Thumbs down",
   "Cofnij:": "Undo:",
@@ -618,9 +632,6 @@
   "Bramki": "Goals",
   "Bramki zdobyte i stracone": "Goals for and against",
   "Pkt": "Pts",
-  "Procent zwycięstw": "Winning percentage",
-  "Strata": "GB",
-  "Strata do lidera w meczach": "Games behind the leader",
   "Dom": "Home",
   "Bilans u siebie": "Home record",
   "Wyjazd": "Away",

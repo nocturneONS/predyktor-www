@@ -498,7 +498,7 @@
 
   // ---------- rankingi i tabele (24.12.2026) ----------
   // Dane: gotowe pliki liczone raz dziennie (standings/build.py w repo predyktor), GET /standings?id=.
-  const TB_MENU = [["tennis", [["atp", "Ranking ATP"], ["wta", "Ranking WTA"]]],
+  const TB_MENU = [["tennis", [["atp", "ATP", , "Ranking ATP"], ["wta", "WTA", , "Ranking WTA"]]],
     ["football", [["ekstraklasa", "Ekstraklasa", "pl"], ["premier-league", "Premier League", "gb-eng"], ["laliga", "LaLiga", "es"], ["serie-a", "Serie A", "it"], ["bundesliga", "Bundesliga", "de"], ["ligue-1", "Ligue 1", "fr"],
       ["championship", "Championship", "gb-eng"], ["eredivisie", "Eredivisie", "nl"], ["liga-portugal", "Liga Portugal", "pt"], ["jupiler", "Jupiler Pro League", "be"], ["super-lig", "Süper Lig", "tr"], ["super-league", "Super League", "gr"], ["premiership", "Premiership", "gb-sct"]]],
     ["basketball", [["nba", "NBA", "us"]]], ["hockey", [["nhl", "NHL", "us"]]], ["cs2", [["cs2", "Ranking CS2"]]]];
@@ -530,8 +530,8 @@
     cs2: [FORM, ["Punti", "Punti", (r) => '<b>' + r.pts.toLocaleString("it-IT") + '</b>']],
     football: [["G", "Partite", (r) => r.p], ["V", "Vittorie", (r) => r.w], ["N", "Pareggi", (r) => r.d], ["P", "Sconfitte", (r) => r.l], ["Gol", "Gol fatti e subiti", (r) => r.gf + ":" + r.ga, "x"],
       [...FORM_OT, "x"], ["Pt", "Punti", (r) => '<b>' + r.pts + '</b>']],
-    nba: [["G", "Partite", (r) => r.p, "x"], ["V", "Vittorie", (r) => '<b>' + r.w + '</b>'], ["P", "Sconfitte", (r) => r.l], ["Dist.", "Distanza dalla prima in partite", (r) => r.gb ? String(r.gb).replace(".", ",") : "—"],
-      ["Casa", "Bilancio in casa", (r) => r.home, "x wide"], ["Trasf.", "Bilancio in trasferta", (r) => r.away, "x wide"], ["+/−", "Differenza media punti a partita", (r) => signed(r.diff), "x"], ["Ultime 10", "Bilancio delle ultime 10 partite", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["%", "Percentuale di vittorie", (r) => (r.pct * 100).toFixed(1).replace(".", ",")], ["Serie", "Serie in corso", (r) => tbStreak(r.streak), "x wide"]],
+    nba: [["G", "Partite", (r) => r.p, "x"], ["V", "Vittorie senza overtime", (r) => '<b>' + (r.w - (r.otw || 0)) + '</b>'], ["VS", "Vittorie dopo overtime", (r) => r.otw ?? "—"], ["P", "Sconfitte senza overtime", (r) => r.l - (r.otl || 0)], ["PS", "Sconfitte dopo overtime", (r) => r.otl ?? "—"],
+      ["Casa", "Bilancio in casa", (r) => r.home, "x wide"], ["Trasf.", "Bilancio in trasferta", (r) => r.away, "x wide"], ["+/−", "Differenza media punti a partita", (r) => signed(r.diff), "x"], ["Ultime 10", "Bilancio delle ultime 10 partite", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Serie", "Serie in corso", (r) => tbStreak(r.streak), "x wide"]],
     // NHL: Z i P to mecze rozstrzygnięte w 60 minut, ZD i PD po dogrywce lub karnych; razem dają M.
     nhl: [["G", "Partite", (r) => r.p, "x"], ["V", "Vittorie in 60 minuti", (r) => r.w - (r.otw || 0)], ["VS", "Vittorie ai supplementari o ai rigori (2 punti)", (r) => r.otw ?? "—"], ["P", "Sconfitte in 60 minuti", (r) => r.l], ["PS", "Sconfitte ai supplementari o ai rigori (1 punto)", (r) => r.otl], ["Gol", "Gol fatti e subiti", (r) => r.gf + ":" + r.ga, "x wide"],
       ["Ultime 10", "Ultime 10 partite: vittorie, sconfitte, sconfitte ai supplementari", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Serie", "Serie in corso", (r) => tbStreak(r.streak), "x wide"], ["Pt", "Punti", (r) => '<b>' + r.pts + '</b>']],
@@ -543,7 +543,7 @@
   function tbMenu() {
     const box = $("#tb-menu"), mine = TB_MENU.find(([, l]) => l.some((x) => x[0] === tb.id))[0];
     if (!box.innerHTML) box.innerHTML = TB_MENU.map(([d, l]) => '<div class="tb-item">' + (l.length < 2 ? '<a class="tb-btn" href="#rankings-' + l[0][0] + '" data-tb-disc="' + d + '">' + tbDisc(d) + '</a>'
-      : '<button type="button" class="tb-btn" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + TB_CHEV + '</button><ul class="tb-list" id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#rankings-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>') + '</div>').join("");
+      : '<button type="button" class="tb-btn" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + TB_CHEV + '</button><ul class="tb-list' + (l.length > 7 ? " tb-two" : "") + '" tabindex="-1" id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#rankings-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>') + '</div>').join("");
     box.querySelectorAll("[data-tb-disc]").forEach((b) => b.classList.toggle("on", b.dataset.tbDisc === mine));
     box.querySelectorAll("a").forEach((a) => { if (a.getAttribute("href") === "#rankings-" + tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   }
@@ -569,7 +569,7 @@
     const two = d.tables.length === 2 && d.tables.every((t) => t.title);
     box.classList.toggle("tb-one", !two && d.kind !== "tennis");
     if (two) { box.innerHTML = TB_DEFS + [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)) + season, tbRows(t) + date)).join(""); return; }
-    box.innerHTML = TB_DEFS + tbPanel(icon + esc(entry[1]) + season, '<div id="tb-body">' + tbRows() + '</div>' + date, !long ? "" : '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Cerca giocatore" : "Cerca squadra o giocatore") + "\" aria-label=\"Cerca nella classifica\"></label>")
+    box.innerHTML = TB_DEFS + tbPanel(icon + esc(entry[3] || entry[1]) + season, '<div id="tb-body">' + tbRows() + '</div>' + date, !long ? "" : '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Cerca giocatore" : "Cerca squadra o giocatore") + "\" aria-label=\"Cerca nella classifica\"></label>")
       + (d.kind === "tennis" ? tbPanel(d.id.toUpperCase() + " Race", "<div class=\"tb-empty\">In preparazione</div>") : "");
   }
   async function loadTable(id) {
@@ -583,6 +583,8 @@
     catch { if (tb.id === next && !tb.data[next]) box.innerHTML = "<div class=\"placeholder\">Impossibile caricare la tabella. Riprova più tardi.</div>"; }
   }
   document.addEventListener("click", (e) => {
+    // Klik w pasek przewijania albo w pusty brzeg listy jej nie zamyka (tabindex listy zatrzymuje w niej fokus).
+    if (e.target.closest(".tb-list") && !e.target.closest("a")) return;
     const b = e.target.closest("#tb-menu button[data-tb-disc]"); tbClose(b);
     if (b) { const on = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", String(on)); b.nextElementSibling.hidden = !on; }
   });
@@ -840,7 +842,7 @@
   // Lista: gruba strzałka mówi, czy kurs wzrósł, czy spadł od otwarcia; dymek całego kursu pokazuje zmianę. Bez kursu otwarcia (albo bez zmiany) strzałki nie ma.
   const moveMark = (q) => { const a = Number(q.open), b = Number(q.odds); if (!(a > 1) || Math.abs(a - b) < 0.005) return ""; const up = b > a;
     return '<span class="ml-move ' + (up ? "up" : "down") + '" role="img" aria-label="' + (up ? "La quota è salita" : "La quota è scesa") + ": " + esc(odd(a) + " → " + odd(b)) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + (up ? "M12 3l8.5 9H15.5v9h-7v-9H3.5z" : "M12 21l8.5-9H15.5V3h-7v9H3.5z") + '"/></svg></span>'; };
-  const bookItems = (t, moves) => t.list.map((q, i) => '<li style="--i:' + i + '"' + (q.best ? ' class="best"' : "") + (moves && q.open > 1 ? ' title="' + esc(odd(q.open) + " → " + odd(q.odds)) + '"' : "") + '>' + (moves ? bookLogo(String(q.provider || "").toLowerCase(), 24).replace(/ title="[^"]*"/, "") : bookLogo(String(q.provider || "").toLowerCase(), 24)) + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b>' + (moves ? moveMark(q) : "") + '</li>').join("");
+  const bookItems = (t, moves) => t.list.map((q, i) => '<li style="--i:' + i + '"' + (q.best ? ' class="best"' : "") + (q.open > 1 ? ' title="' + esc(odd(q.open) + " → " + odd(q.odds)) + '"' : "") + '>' + (moves || q.open > 1 ? bookLogo(String(q.provider || "").toLowerCase(), 24).replace(/ title="[^"]*"/, "") : bookLogo(String(q.provider || "").toLowerCase(), 24)) + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b>' + (moves ? moveMark(q) : "") + '</li>').join("");
   const bestOdds = (t) => bookLogo(String(t.provider || "").toLowerCase(), 26) + '<b>' + odd(t.odds) + '</b>' + (t.was ? "<s><span class=\"sr-only\">prima </span>" + odd(t.was) + '</s>' : "");
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookItems(t);
@@ -914,7 +916,7 @@
     pick(k, "list")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-retry]")) { load(true); return; }
       const h = e.target.closest("[data-sort]"); if (h) { const by = h.dataset.sort, s = sortOf[k]; sortOf[k] = s.by === by ? { by, up: !s.up } : { by, up: by === "date" }; first(); pick(k, "list").querySelector('[data-sort="' + by + '"]')?.focus({ preventScroll: true }); return; }
-      const b = e.target.closest("[data-edge]"); if (!b) return; const id = b.dataset.edge, on = !opened.has(id); opened[on ? "add" : "delete"](id);
+      const b = e.target.closest("[data-edge]") || e.target.closest(".me.on .me-r")?.querySelector("[data-edge]"); if (!b) return; const id = b.dataset.edge, on = !opened.has(id); opened[on ? "add" : "delete"](id);
       const group = b.closest(".ml tbody"); if (group) { group.classList.toggle("on", on); group.querySelector(".ml-books").hidden = !on; b.setAttribute("aria-expanded", String(on)); const label = on ? "Nascondi le quote" : "Confronta le quote"; b.setAttribute("aria-label", label); b.dataset.tip = label; b.removeAttribute("title"); return; }
       b.closest(".me").classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "Nascondi le quote" : "Confronta le quote"); b.previousElementSibling.inert = !on;
     });
