@@ -1330,6 +1330,8 @@
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = a.getAttribute("href").slice(1); if (location.hash === "#" + h) route(); else location.hash = h; });
 
+  // Rok w stopce zmienia się sam.
+  { const p = document.querySelector("#foot p"), y = String(new Date().getFullYear()); if (p && y > "2026") p.firstChild.data = p.firstChild.data.replace("2026", y); }
   // ---------- menu na telefonie ----------
   const side = $("#side");
   const mobileNav = window.matchMedia("(max-width:860px)");
