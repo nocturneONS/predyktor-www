@@ -1332,13 +1332,15 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 
 /* 27.12.2026, 14:53: logo NBA, NHL i CS2. Same loga, bez tła (właściciel, 15:19). */
 .lg-box{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:none}
-/* Stała wysokość logo (właściciel, 27.12.2026, 15:34): --lh to wysokość w danym miejscu, --lw największa szerokość. Tylko bardzo szerokie napisy (NRG, MOUZ, Spurs) są niższe, bo mieszczą się w --lw. */
-.lg{--lh:28px;--lw:56px;flex:none;display:flex;align-items:center;justify-content:center;height:var(--lh)}.lg img{display:block;height:var(--lh);width:auto;max-width:var(--lw);object-fit:contain}.lg-none{width:var(--lh)}
+/* Każde logo mieści się w takim samym kwadracie (właściciel, 27.12.2026, 15:46); --ls to jego bok w danym miejscu. Kształt znaku zostaje, nic nie jest rozciągane. */
+.lg{--ls:32px;flex:none;width:var(--ls);height:var(--ls)}.lg img{display:block;width:var(--ls);height:var(--ls);object-fit:contain}.lg-none::before{display:block}
 /* Logo w jednym ciemnym kolorze ginęłoby na ciemnym tle, więc tam jest białe. */
 :root[data-theme=dark] .lg-dark img{filter:brightness(0) invert(1)}
-.lg-xl{--lh:52px;--lw:104px}
-/* Rankingi: pole ma też stałą szerokość, żeby nazwy stały w jednej linii, a wiersze są równe także przy nazwie w dwóch liniach. */
-.lg-m{--lh:24px;--lw:40px;width:var(--lw)}.tb tbody tr:not(.tb-roster)>*{height:46px;padding-top:4px;padding-bottom:4px}
+/* Czarno-szare (np. Spurs): odwrócone, szczegóły zostają. */
+:root[data-theme=dark] .lg-gray img{filter:invert(1)}
+.lg-xl{--ls:56px}
+/* Rankingi: wiersze są równe także przy nazwie w dwóch liniach. */
+.lg-m{--ls:28px}.tb tbody tr:not(.tb-roster)>*{height:46px;padding-top:4px;padding-bottom:4px}
 .lg-none::before{content:"";width:100%;height:100%;background:color-mix(in srgb,var(--muted) 34%,transparent);-webkit-mask:url(/assets/logo-empty.svg) center/92% no-repeat;mask:url(/assets/logo-empty.svg) center/92% no-repeat}
 .lg-match{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin:2px 0}.lg-match .lg-box{flex:0 1 auto}.lg-name{min-width:0;overflow-wrap:anywhere}
 .slip .lg-match{justify-content:center}.tb-cc .fi{width:20px;height:15px;line-height:15px;border-radius:2px;vertical-align:middle}
@@ -1353,11 +1355,11 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 @container (max-width:900px){.tb .wide{display:none}}
 @media (min-width:701px){@container (max-width:900px){.tb td,.tb thead th,.tb tbody th{padding-left:6px;padding-right:6px}.tb thead th:first-child{padding-left:44px}}}
 /* Karta typu (15:27): data nad nazwą typu, większe logo w tej samej wysokości kafelka. */
-.slip-main{padding:12px 0}.slip-main>.match-date{margin-bottom:5px}.slip .match{margin-top:8px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg:not(.lg-none){--lh:42px;--lw:88px}
+.slip-main{padding:12px 0}.slip-main>.match-date{margin-bottom:5px}.slip .match{margin-top:8px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg{--ls:44px}.slip .lg-none{--ls:32px}
 @container (max-width:620px){.tb-who .nick{white-space:normal;overflow-wrap:break-word;line-height:1.25}}
-@media (max-width:700px){.tb-who{gap:7px}.tb-who .nick{font-size:13px}.lg-m{--lh:20px;--lw:32px}.tb td,.tb thead th{padding-left:3px;padding-right:3px}.tb-pos{gap:1px}}
+@media (max-width:700px){.tb-who{gap:7px}.tb-who .nick{font-size:13px}.lg-m{--ls:24px}.tb td,.tb thead th{padding-left:3px;padding-right:3px}.tb-pos{gap:1px}}
 @media (max-width:360px){.tb-nba tr>:nth-child(6),.tb-nba .tb-mv,.tb-nhl .tb-mv{display:none}.tb-nba td:first-child,.tb-nba thead th:first-child,.tb-nhl td:first-child,.tb-nhl thead th:first-child{width:30px;padding-left:0}.tb-who .nick{font-size:12.5px}}
-@media (max-width:360px){.tb-tennis tr>:nth-child(4){display:none}.lg-m{--lw:24px}.tb-nhl thead th{font-size:10.5px}.tb-nhl .tb-who{gap:5px}.tb-nhl td,.tb-nhl thead th{padding-left:2px;padding-right:2px}}
+@media (max-width:360px){.tb-tennis tr>:nth-child(4){display:none}.lg-m{--ls:22px}.tb-nhl thead th{font-size:10.5px}.tb-nhl .tb-who{gap:5px}.tb-nhl td,.tb-nhl thead th{padding-left:2px;padding-right:2px}}
 /* Rankingi (15:39): wyśrodkowane przyciski dyscyplin z rozwijaną listą. */
 .tb-menu{position:relative;z-index:6;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 18px}.tb-item{position:relative}
 .tb-btn{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:600 14px/1.2 Inter,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
@@ -1367,3 +1369,4 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .tb-list a{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:8px;color:var(--text);font-size:14px;text-decoration:none;white-space:nowrap}.tb-list a:hover{background:var(--hover)}.tb-list a[aria-current]{background:var(--hover);font-weight:700}
 .tb-list .fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}
 @media (max-width:700px){.tb-menu{gap:8px;margin-bottom:14px}.tb-item{position:static}.tb-btn{padding:0 12px;gap:7px;font-size:13px}}
+.me-lg time{flex:none;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
