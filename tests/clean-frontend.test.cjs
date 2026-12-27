@@ -330,7 +330,9 @@ test("admin: silnik typów Market-First — propozycje, dodaj typ, progi", () =>
   for (const id of ["view-pick-proposals", "view-add-tip", "view-pick-engine", "pick-list", "at-bets", "pick-config-form", "pick-report"]) assert.ok(markup.includes('id="' + id + '"'), id);
   assert.match(js, /\/admin\/picks\/" \+ id \+ "\/approve"/);
   assert.match(js, /\/admin\/picks\/" \+ id \+ "\/reject"/);
-  assert.match(js, /Wpisz powód odrzucenia/);
+  // 27.12.2026 (właściciel): bez powodu odrzucenia; analizę propozycji pisze AI.
+  assert.doesNotMatch(js, /[Pp]owód odrzucenia|pick-note|rule-note/);
+  assert.ok(js.includes("rule-ai") && js.includes("rule_id: card.dataset.ruleId"));
   assert.match(js, /model niezwalidowany/);
   assert.doesNotMatch(js, /innerHTML = [^;]*\b(p|r|s|m)\.(player_a|reasons|tournament_name)\b(?![^;]*esc)/);
 });
