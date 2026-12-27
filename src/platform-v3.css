@@ -1401,3 +1401,5 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .me-l .me-diff{padding:0;font-size:22px;line-height:1.15;letter-spacing:-.02em}.me-l .me-best{margin-top:8px}.ml .me-diff{font-size:16px}
 .me-r ul{display:grid;grid-auto-rows:minmax(0,32px);align-content:center;padding:8px 12px}.me-r li{min-height:0;grid-template-rows:100%}.me-r li img{width:auto;height:min(24px,100% - 3px);aspect-ratio:1}.me-r li b{line-height:1.05}.me-r li small{padding:1px 0 0;font-size:11px;line-height:1}
 .ml-books .best small{color:var(--text)}
+/* Linia pod logo w lewym menu, taki sam odstęp nad i pod „O” (27.12.2026, 16:51). */
+@media (min-width:861px){.side-brand{margin-bottom:-6px;padding-bottom:16px;border-bottom:1px solid var(--line)}}
