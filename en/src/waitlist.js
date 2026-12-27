@@ -17,7 +17,7 @@
     e.preventDefault(); const value = email.value.trim(), b = $("wl-send"); email.removeAttribute("aria-invalid");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { email.setAttribute("aria-invalid", "true"); msg(BAD, true); email.focus(); return; }
     b.disabled = true; msg("Saving…");
-    try { await post("", { email: value, lang: document.documentElement.lang.slice(0, 2), website: form.elements.website.value }); say("Check your inbox", "Click the link in the message to confirm. If you can't see it, check your spam folder. It can sometimes take a while."); }
+    try { await post("", { email: value, lang: (document.documentElement.dataset.lang || document.documentElement.lang).slice(0, 2), website: form.elements.website.value }); say("Check your inbox", "Click the link in the message to confirm. If you can't see it, check your spam folder. It can sometimes take a while."); }
     catch (err) { msg(err.code === "invalid_email" ? BAD : err.code === "too_many" ? "Too many attempts from this connection. Try again tomorrow." : FAIL, true); }
     finally { b.disabled = false; }
   });

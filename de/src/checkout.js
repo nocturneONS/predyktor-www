@@ -12,10 +12,10 @@
   const OPEN = new Set(["pending", "confirming", "partially_paid"]);
   let ctx = null, enabled = null, options = null, pick = null, agreed = false, order = null, poll = null, clock = null, token = 0;
 
-  const optionsPath = () => "/billing/options?lang=" + (document.documentElement.lang || "pl");
+  const optionsPath = () => "/billing/options?lang=" + (document.documentElement.lang || "pl").slice(0, 2);
   // Link prowadzi do tej wersji językowej, którą serwer zapisze przy zamówieniu.
   const termsPath = () => (/^[a-z]{2}$/.test(options.terms.lang) && options.terms.lang !== "pl" ? "/" + options.terms.lang : "") + "/terms/";
-  const privacyPath = () => { const l = document.documentElement.lang; return (l && l !== "pl" ? "/" + l : "") + "/privacy/"; };
+  const privacyPath = () => { const l = document.documentElement.dataset.lang || document.documentElement.lang; return (l && l !== "pl" ? "/" + l : "") + "/privacy/"; };
   const network = (id) => NETWORK[id] || id;
   const usd = (cents) => (cents % 100 ? (cents / 100).toFixed(2).replace(".", ",") : String(cents / 100)) + " $";
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);

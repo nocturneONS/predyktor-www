@@ -1,6 +1,6 @@
 // Strony newsów renderowane na serwerze (etap 3, 26.12.2026). Każdy język ma własny adres: owltips.app/<język>/news/…, także polski.
 import { API, SITE, TOPICS, catBar, esc, layout, newsUrl, pager } from "./_post.js";
-import { LANGS, pagePath } from "./_lang.js";
+import { LANGS, htmlLang, pagePath } from "./_lang.js";
 import { gateHeaders } from "./_start.js";
 import { TEXT } from "./_text.js";
 export const isLang = (l) => LANGS.includes(l);
@@ -11,7 +11,7 @@ export async function ask(request, path, ttl = 60) {
   try { const r = await fetch(API + path, { headers: gateHeaders(request), cf: { cacheTtl: ttl } }); return r.ok ? { data: await r.json() } : { down: r.status >= 500 }; } catch { return { down: true }; }
 }
 /** Ta sama strona w innych językach. x-default: adres bez języka, który wybiera język po kraju. */
-export const alternates = (langs, path) => langs.map((l) => '<link rel="alternate" hreflang="' + l + '" href="' + SITE + newsUrl(l, path) + '">').join("") + '<link rel="alternate" hreflang="x-default" href="' + SITE + "/news" + (path ? "/" + path : "") + '">';
+export const alternates = (langs, path) => langs.map((l) => '<link rel="alternate" hreflang="' + htmlLang(l) + '" href="' + SITE + newsUrl(l, path) + '">').join("") + '<link rel="alternate" hreflang="x-default" href="' + SITE + "/news" + (path ? "/" + path : "") + '">';
 export const ld = (o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, "\\u003c") + "</script>";
 export const crumbs = (list) => ld({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
 /** Powłoka platformy w danym języku z treścią strony. `view`: gotowy HTML do #post-view; `home`: HTML do listy na stronie Wiadomości. */
@@ -25,7 +25,7 @@ export async function page({ env, request, lang, status = 200, title, desc = "",
   if (bar) html = html.replace(/<nav class="nw-cats"[\s\S]*?<\/nav>/, () => bar);
   if (heading) html = html.replace(/(<section id="home-view"[^>]*>\s*<h1 class="sr-only">)[^<]*/, (_, a) => a + esc(heading));
   if (home !== null) html = html.replace(/<!--news-->[\s\S]*?<!--\/news-->/, () => home);
-  return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "content-language": lang, "cache-control": cache } });
+  return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "content-language": htmlLang(lang), "cache-control": cache } });
 }
 export const pageNo = (request) => Math.min(500, Math.max(1, Math.trunc(Number(new URL(request.url).searchParams.get("page"))) || 1));
 /** Nagłówek listy newsów: cała lista albo jedna kategoria (`key`: końcówka adresu, `name`: jej nazwa). */

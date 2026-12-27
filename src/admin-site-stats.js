@@ -8,7 +8,7 @@
   const SECTION = { start: "Licznik do otwarcia", news: "Newsy", post: "Strona newsa", strategies: "Strategie", statistics: "Statystyki", rankings: "Rankingi", community: "Społeczność", "market-edge": "Market Edge", value: "Value Bets", dropping: "Dropping odds", tips: "Typy", premium: "Premium", settings: "Ustawienia", help: "Pomoc", login: "Logowanie i rejestracja" };
   const DEVICE = { desktop: "Komputer", phone: "Telefon", tablet: "Tablet" }, PLAN = { guest: "Niezalogowani", free: "Free", premium: "Premium" };
   const names = (type) => { try { const d = new Intl.DisplayNames("pl", { type }); return (k) => { try { return d.of(k) || k; } catch { return k; } }; } catch { return (k) => k; } };
-  const country = names("region"), language = names("language"), flag = (k) => '<span class="fi fi-' + esc(String(k).toLowerCase()) + '" aria-hidden="true"></span> ';
+  const country = names("region"), langName = names("language"), language = (k) => k === "us" ? "angielski (USA)" : k === "en" ? "angielski (UK)" : langName(k), flag = (k) => '<span class="fi fi-' + esc(String(k).toLowerCase()) + '" aria-hidden="true"></span> ';
   const path = (k) => k === "/" ? "Newsy (strona główna)" : k === "/login" ? "Logowanie i rejestracja" : k === "#tip" ? "Szczegóły typu" : SECTION[String(k).slice(1)] || String(k).replace(/^#/, "");
   let run = 0;
   // Zmiana względem poprzedniego okresu tej samej długości.
@@ -27,7 +27,7 @@
   const LANG_API = async (q = "") => { const s = await window.PredyktorAuth?.getSession?.(); if (!s) throw Error("Zaloguj się ponownie."); const r = await fetch(API + "/admin/waitlist" + q, { cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + s.access_token } }), d = await r.json().catch(() => ({})); if (!r.ok) throw Error(d.message || "Błąd API (" + r.status + ")"); return d; };
   async function waitlist() {
     const host = $("wl-admin"); if (!host) return;
-    try { const d = await LANG_API(); host.innerHTML = '<div class="panel-head"><div><h3>Lista oczekujących</h3><p>Potwierdzone: <b>' + num(d.confirmed) + '</b>. Czekają na kliknięcie linku: ' + num(d.pending) + (d.queued ? ', w tym e-mail jeszcze nie wysłany: ' + num(d.queued) : '') + '. E-maile dziś: ' + num(d.mail_today) + ' z ' + num(d.mail_cap) + '.' + (d.langs.length ? ' Języki: ' + d.langs.map((x) => esc(x.k) + ' ' + num(x.n)).join(', ') + '.' : '') + '</p></div>' + (d.confirmed ? '<button class="button secondary" type="button" id="wl-csv">Pobierz CSV</button>' : '') + '</div>'; }
+    try { const d = await LANG_API(); host.innerHTML = '<div class="panel-head"><div><h3>Lista oczekujących</h3><p>Potwierdzone: <b>' + num(d.confirmed) + '</b>. Czekają na kliknięcie linku: ' + num(d.pending) + (d.queued ? ', w tym e-mail jeszcze nie wysłany: ' + num(d.queued) : '') + '. E-maile dziś: ' + num(d.mail_today) + ' z ' + num(d.mail_cap) + '.' + (d.langs.length ? ' Języki: ' + d.langs.map((x) => esc(language(x.k)) + ' ' + num(x.n)).join(', ') + '.' : '') + '</p></div>' + (d.confirmed ? '<button class="button secondary" type="button" id="wl-csv">Pobierz CSV</button>' : '') + '</div>'; }
     catch (e) { host.innerHTML = '<h3>Lista oczekujących</h3><p class="review-meta">' + esc(e.message) + '</p>'; }
   }
   async function csv(b) {

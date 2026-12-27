@@ -293,5 +293,47 @@ export const TEXT = {
   },
   "all": "Усі",
   "locale": "uk-UA"
+ },
+ "us": {
+  "photo": "Photo: ",
+  "cropped": "cropped",
+  "news": "News",
+  "source": "Source: ",
+  "post": "Article",
+  "cats": "Categories",
+  "path": "Path",
+  "updated": "updated",
+  "min": "{n} min read",
+  "share": "Share",
+  "copy": "Copy link",
+  "copied": "Link copied",
+  "latest": "Latest",
+  "related": "Related",
+  "older": "Next page",
+  "newer": "Previous page",
+  "pages": "List pages",
+  "none": "No news yet. New articles will appear here.",
+  "missing": "This article doesn’t exist",
+  "missingText": "The address is wrong or the article has been removed.",
+  "down": "We couldn’t load this article",
+  "downText": "Try again in a few minutes.",
+  "back": "All news",
+  "desc": "{n}: the latest news, lineups and changes that matter before the match. Owltips.",
+  "descAll": "The latest sports news: transfers, interviews, injuries and changes that matter before the match.",
+  "cat": {
+   "tennis": "Tennis",
+   "football": "Soccer",
+   "basketball": "Basketball",
+   "hockey": "Hockey",
+   "esport": "Esports"
+  },
+  "topic": {
+   "general": "Events",
+   "transfer": "Transfers",
+   "interview": "Interviews",
+   "injury": "Injuries"
+  },
+  "all": "All",
+  "locale": "en-US"
  }
 };

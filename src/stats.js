@@ -21,7 +21,7 @@
     const plan = window.OwlPlatform ? window.OwlPlatform.plan() : "guest", p = place(); if (plan === null || plan === "staff" || !p) { if (plan !== null) { flush(); view = key = null; } return; }
     if (p[1] === key) return; flush(); const n = ++run; key = p[1]; view = null; ms = sent = 0;
     try {
-      const r = await post("/stats/view", { section: p[0], path: p[1], plan, lang: document.documentElement.lang.slice(0, 2), ...(first && { ref: document.referrer, source: q.get("utm_source"), campaign: q.get("utm_campaign") }) });
+      const r = await post("/stats/view", { section: p[0], path: p[1], plan, lang: (document.documentElement.dataset.lang || document.documentElement.lang).slice(0, 2), ...(first && { ref: document.referrer, source: q.get("utm_source"), campaign: q.get("utm_campaign") }) });
       first = false; const d = await r.json(); if (n === run) view = d.view;
     } catch { /* statystyki nigdy nie przeszkadzają stronie */ }
   }

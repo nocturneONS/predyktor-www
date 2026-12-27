@@ -4,24 +4,26 @@ import fs from "node:fs"; import path from "node:path"; import { createHash } fr
 import { looksHuman, translateHtml, translateJs } from "./i18n-lib.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 export const JS = ["platform-v3", "checkout", "notify", "alerts", "account", "login", "auth", "select", "strategies-library", "waitlist"].map((n) => "src/" + n + ".js"), HTML = ["index.html", "login/index.html", "sources/index.html", "start/index.html"];
-export const LOCALE = { de: "de-DE", en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", uk: "uk-UA" };
+export const LOCALE = { de: "de-DE", en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", uk: "uk-UA", us: "en-US" };
+// Angielski amerykański ma własne tłumaczenie strony, ale ten sam regulamin i politykę co "en" (jeden dokument prawny po angielsku).
+const htmlLang = (l) => (l === "us" ? "en-US" : l), doc = (l) => (l === "us" ? "en" : l);
 // Regulamin: jedno źródło na język (i18n/terms/<język>.txt). Ta sama treść trafia do billing.statements (predyktor), więc zmiana = nowa wersja w obu miejscach.
 export const TERMS_VERSION = "2026-12-25";
-const TERMS = { pl: ["Regulamin", "Wersja", "Wróć na stronę główną", "Polski"], en: ["Terms of Service", "Version", "Back to the home page", "English"], de: ["Nutzungsbedingungen", "Version", "Zurück zur Startseite", "Deutsch"], es: ["Términos del servicio", "Versión", "Volver a la página principal", "Español"], it: ["Termini di servizio", "Versione", "Torna alla pagina principale", "Italiano"], pt: ["Termos de serviço", "Versão", "Voltar à página inicial", "Português"], uk: ["Умови користування", "Версія", "Повернутися на головну", "Українська"] };
+const TERMS = { pl: ["Regulamin", "Wersja", "Wróć na stronę główną", "Polski"], en: ["Terms of Service", "Version", "Back to the home page", "United Kingdom"], us: ["Terms of Service", "Version", "Back to the home page", "United States"], de: ["Nutzungsbedingungen", "Version", "Zurück zur Startseite", "Deutsch"], es: ["Términos del servicio", "Versión", "Volver a la página principal", "Español"], it: ["Termini di servizio", "Versione", "Torna alla pagina principale", "Italiano"], pt: ["Termos de serviço", "Versão", "Voltar à página inicial", "Português"], uk: ["Умови користування", "Версія", "Повернутися на головну", "Українська"] };
 const home = (lang) => (lang === "pl" ? "/" : "/" + lang + "/");
 // Polityka prywatności: i18n/privacy/<język>.txt. Bez nazw dostawców i bez nazw ustaw (decyzja właściciela 25.12.2026).
 export const PRIVACY_VERSION = "2026-12-26";
-const PRIVACY = { pl: "Polityka prywatności", en: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies", uk: "Політика конфіденційності та файлів cookie" };
+const PRIVACY = { pl: "Polityka prywatności", en: "Privacy and Cookie Policy", us: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies", uk: "Політика конфіденційності та файлів cookie" };
 function frame(kind, lang, html) {
   const [terms, version, back] = TERMS[lang], title = kind === "terms" ? terms : PRIVACY[lang], other = kind === "terms" ? ["privacy", PRIVACY[lang]] : ["terms", terms];
-  const links = Object.keys(TERMS).map((l) => l === lang ? '<b aria-current="page">' + TERMS[l][3] + "</b>" : '<a href="' + home(l) + kind + '/" lang="' + l + '" hreflang="' + l + '">' + TERMS[l][3] + "</a>").join(" ");
-  return '<!doctype html>\n<!-- Plik budowany przez tools/build-i18n.mjs z i18n/' + kind + "/" + lang + '.txt. -->\n<html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + " | Owltips</title>\n"
+  const links = Object.keys(TERMS).map((l) => l === lang ? '<b aria-current="page">' + TERMS[l][3] + "</b>" : '<a href="' + home(l) + kind + '/" lang="' + htmlLang(l) + '" hreflang="' + htmlLang(l) + '">' + TERMS[l][3] + "</a>").join(" ");
+  return '<!doctype html>\n<!-- Plik budowany przez tools/build-i18n.mjs z i18n/' + kind + "/" + doc(lang) + '.txt. -->\n<html lang="' + htmlLang(lang) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + " | Owltips</title>\n"
     + "<style>:root{color-scheme:light dark}body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;background:light-dark(#f4f5f7,#0b0e12);color:light-dark(#111827,#f3f5f7)}main{max-width:680px;margin:0 auto;padding:40px 20px;overflow-wrap:break-word}h1{font-size:26px;margin:0 0 14px}h2{font-size:18px;margin:32px 0 8px}ol,ul{padding-left:24px;margin:0}li{margin:8px 0}a{color:inherit}.v{font-size:14px;opacity:.75}nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 24px;font-size:14px}nav>*{padding:6px 0}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px;line-height:1.5}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid light-dark(#d5dae1,#2a313a)}tbody th{font-weight:600}@media (max-width:600px){thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody,tr,tbody th,td{display:block}tr{padding:12px 0;border-bottom:1px solid light-dark(#d5dae1,#2a313a)}tbody th,td{border:0;padding:2px 0}td::before{content:attr(data-label) \": \";opacity:.75}}</style></head>\n"
     + "<body><main><nav>" + links + "</nav><h1>" + title + "</h1>\n" + html + '<p class="v">' + version + ": " + (kind === "terms" ? TERMS_VERSION : PRIVACY_VERSION) + '</p><p><a href="' + home(lang) + other[0] + '/">' + other[1] + '</a></p><p><a href="' + home(lang) + '">' + back + "</a></p></main></body></html>\n";
 }
 /** Strona polityki: „##” to nagłówek, „|” wiersz tabeli (pierwszy to nagłówki), „-” podpunkt, „**” pogrubienie. Na telefonie wiersz tabeli staje się kartą. */
 export function privacyPage(lang) {
-  const text = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"), lines = read("i18n/privacy/" + lang + ".txt").trim().split("\n").slice(1);
+  const text = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"), lines = read("i18n/privacy/" + doc(lang) + ".txt").trim().split("\n").slice(1);
   let html = "", head = null, list = false;
   lines.forEach((line, i) => {
     const next = lines[i + 1] ?? "";
@@ -37,7 +39,7 @@ export function privacyPage(lang) {
 }
 /** Strona regulaminu: „§” to nagłówek, „1.” punkt, „-” podpunkt. */
 export function termsPage(lang) {
-  const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;"), lines = read("i18n/terms/" + lang + ".txt").trim().split("\n").slice(1);
+  const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;"), lines = read("i18n/terms/" + doc(lang) + ".txt").trim().split("\n").slice(1);
   let html = "", open = false;
   lines.forEach((line, i) => {
     const item = line.match(/^\d+\. (.*)$/), next = lines[i + 1] ?? "";
@@ -58,7 +60,7 @@ export function build(lang) {
   for (const f of JS) { const js = translateJs(patch(f, read(f)), tr(f)).replaceAll('"pl-PL"', JSON.stringify(LOCALE[lang])); out[lang + "/" + f] = dict.server.point ? js.replaceAll('.replace(".", ",")', "") : js; }
   out[lang + "/src/server-text.js"] = read("i18n/server-text.js").replace("__DATA__", JSON.stringify(dict.server));
   const tag = (f) => createHash("sha256").update(out[lang + "/" + f]).digest("hex").slice(0, 8), names = JS.map((f) => f.slice(4, -3)).join("|");
-  for (const f of HTML) out[lang + "/" + f] = translateHtml(patch(f, read(f)), tr(f)).replace('<html lang="pl"', '<html lang="' + lang + '"').replaceAll("/deed.pl", "/deed." + lang).replaceAll('href="/pl/news', 'href="/' + lang + '/news').replaceAll('href="/terms/"', 'href="/' + lang + '/terms/"').replaceAll('href="/privacy/"', 'href="/' + lang + '/privacy/"')
+  for (const f of HTML) out[lang + "/" + f] = translateHtml(patch(f, read(f)), tr(f)).replace('<html lang="pl"', '<html lang="' + htmlLang(lang) + '"' + (lang === "us" ? ' data-lang="us"' : "")).replaceAll("/deed.pl", "/deed." + doc(lang)).replaceAll('href="/pl/news', 'href="/' + lang + '/news').replaceAll('href="/terms/"', 'href="/' + lang + '/terms/"').replaceAll('href="/privacy/"', 'href="/' + lang + '/privacy/"')
     .replace(new RegExp('<script src="/src/(' + names + ')\\.js\\?v=[\\w-]+"></script>', "g"), (_, n) => (n === "platform-v3" ? '<script src="/' + lang + "/src/server-text.js?v=" + tag("src/server-text.js") + '"></script>\n ' : "") + '<script src="/' + lang + "/src/" + n + ".js?v=" + tag("src/" + n + ".js") + '"></script>');
   out[lang + "/terms/index.html"] = termsPage(lang); out[lang + "/privacy/index.html"] = privacyPage(lang);
   return { out, missing, unused: Object.keys(dict.text).filter((k) => !used.has(k)) };

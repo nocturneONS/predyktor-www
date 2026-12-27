@@ -1,4 +1,4 @@
-import { LANGS, pagePath, pickLang } from "./_lang.js";
+import { LANGS, htmlLang, pagePath, pickLang } from "./_lang.js";
 import { PUBLIC_WHEN_CLOSED, hasPass, isClosed, openAt } from "./_start.js";
 // 25.12.2026: strona otwarta dla wyszukiwarek. Bez indeksowania zostają: logowanie, dane pomocnicze i kopie pod innym adresem (np. *.pages.dev).
 // 24.12.2026: te same adresy we wszystkich językach; plik strony wybiera pickLang.
@@ -8,8 +8,8 @@ const goTo = (to) => new Response(null, { status: 302, headers: { location: to, 
 // Przed otwarciem strony nie zapisujemy w przeglądarce: w chwili startu ma się wczytać nowa wersja.
 async function closedPage(env, request, url, path, lang) {
   const res = await env.ASSETS.fetch(new Request(new URL(path, url))), out = new HTMLRewriter().on("html", { element(el) { el.setAttribute("data-closed", ""); el.setAttribute("data-now", String(Date.now())); el.setAttribute("data-open", String(openAt(env))); } })
-    .on(".langs a[lang=" + lang + "]", { element(el) { el.setAttribute("aria-current", "true"); } }).transform(new Response(res.body, res));
-  out.headers.delete("ETag"); out.headers.delete("Last-Modified"); out.headers.set("Cache-Control", "no-store"); out.headers.set("Content-Language", lang); if (hidden(url)) out.headers.set("X-Robots-Tag", "noindex, nofollow"); return out;
+    .on('.langs a[href="/' + lang + '/"]', { element(el) { el.setAttribute("aria-current", "true"); } }).transform(new Response(res.body, res));
+  out.headers.delete("ETag"); out.headers.delete("Last-Modified"); out.headers.set("Cache-Control", "no-store"); out.headers.set("Content-Language", htmlLang(lang)); if (hidden(url)) out.headers.set("X-Robots-Tag", "noindex, nofollow"); return out;
 }
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url), direct = /^\/([a-z]{2})(\/(?:login\/|sources\/)?)$/.exec(url.pathname);
@@ -34,6 +34,6 @@ export async function onRequest({ request, env, next }) {
   const res = page && lang !== "pl" ? await env.ASSETS.fetch(new Request(new URL(pagePath(lang, url.pathname), url), request)) : await next();
   const out = new Response(res.body, res);
   if (hidden(url)) out.headers.set("X-Robots-Tag", "noindex, nofollow");
-  if (page) { out.headers.set("Cache-Control", "private, no-cache"); out.headers.append("Vary", "Cookie, Accept-Language"); out.headers.set("Content-Language", lang); out.headers.set("ETag", 'W/"' + lang + "-" + (res.headers.get("etag") || "").replace(/^W\/|"/g, "") + '"'); }
+  if (page) { out.headers.set("Cache-Control", "private, no-cache"); out.headers.append("Vary", "Cookie, Accept-Language"); out.headers.set("Content-Language", htmlLang(lang)); out.headers.set("ETag", 'W/"' + lang + "-" + (res.headers.get("etag") || "").replace(/^W\/|"/g, "") + '"'); }
   return out;
 }
