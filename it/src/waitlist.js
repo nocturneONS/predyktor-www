@@ -17,7 +17,7 @@
     e.preventDefault(); const value = email.value.trim(), b = $("wl-send"); email.removeAttribute("aria-invalid");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { email.setAttribute("aria-invalid", "true"); msg(BAD, true); email.focus(); return; }
     b.disabled = true; msg("Salvataggio…");
-    try { await post("", { email: value, lang: document.documentElement.lang.slice(0, 2), website: form.elements.website.value }); say("Controlla la posta", "Clicca sul link nel messaggio per confermare. Se non lo vedi, controlla lo spam. A volte arriva in ritardo."); }
+    try { await post("", { email: value, lang: (document.documentElement.dataset.lang || document.documentElement.lang).slice(0, 2), website: form.elements.website.value }); say("Controlla la posta", "Clicca sul link nel messaggio per confermare. Se non lo vedi, controlla lo spam. A volte arriva in ritardo."); }
     catch (err) { msg(err.code === "invalid_email" ? BAD : err.code === "too_many" ? "Troppi tentativi da questa connessione. Riprova domani." : FAIL, true); }
     finally { b.disabled = false; }
   });

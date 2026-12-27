@@ -83,11 +83,11 @@ test("Redakcja (etap 1, 25.12.2026): newsy, dodawanie typu i lista typów podł�
  for(const js of [html,read("src/admin-picks.js"),add]) assert.doesNotMatch(js,/value="free"|>PRO<|Poziom dostępu/); assert.match(add,/access_tier: "premium"/);
  for(const gone of ["admin-tips.js","src/admin-news.js","src/admin-posts.js"]) assert.equal(fs.existsSync(path.join(root,gone)),false,gone);
 });
-test("zdjęcie z Wikimedia: podpis z autorem, licencją i linkiem w 7 językach, bez obcych adresów i HTML (26.12.2026)",async()=>{
+test("zdjęcie z Wikimedia: podpis z autorem, licencją i linkiem w 8 językach, bez obcych adresów i HTML (26.12.2026)",async()=>{
  const url=f=>require("node:url").pathToFileURL(path.join(root,f)).href,{photoCredit}=await import(url("functions/_post.js")),{TEXT}=await import(url("functions/_text.js"));
  const c={author:"Jan <b>K</b>",license:"CC BY-SA 4.0",license_url:"https://creativecommons.org/licenses/by-sa/4.0",source:"https://commons.wikimedia.org/wiki/File:A.jpg"};
  for(const [l,T] of Object.entries(TEXT)){const h=photoCredit(c,T);assert.ok(h.includes(c.source)&&h.includes(c.license_url)&&h.includes("Jan &lt;b&gt;K")&&h.includes(T.cropped)&&!/undefined/.test(h),l);}
- assert.equal(Object.keys(TEXT).length,7); assert.equal(photoCredit(null,TEXT.pl),""); assert.equal(photoCredit({...c,source:"javascript:x"},TEXT.pl),""); assert.ok(!photoCredit({...c,license_url:"javascript:x"},TEXT.pl).includes("javascript"));
+ assert.equal(Object.keys(TEXT).length,8); assert.equal(photoCredit(null,TEXT.pl),""); assert.equal(photoCredit({...c,source:"javascript:x"},TEXT.pl),""); assert.ok(!photoCredit({...c,license_url:"javascript:x"},TEXT.pl).includes("javascript"));
 });
 test("Redakcja: trzy ikony (Newsy, Social media, Typy), Narzędzia w Panelu admina (26.12.2026)",()=>{
  const js=read("src/admin-console.js"),g=[...js.matchAll(/\{id:"([\w-]+)",(area:"editorial",)?label:"([^"]+)"/g)]; assert.deepEqual(g.filter(m=>m[2]).map(m=>m[3]),["Newsy","Social media","Typy"]); assert.ok(g.some(m=>m[1]==="tools"&&!m[2]));
@@ -280,7 +280,7 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(!html.includes('id="alerts-modal"'));
  assert.ok(!html.includes('id="up-alerts"'));
  const cfg=html.slice(html.indexOf('id="cfg-menu"'),html.indexOf("</aside>")); for(const x of ['data-pref="odds"','data-pref="tz"','data-pref="lang"','data-theme-set="light"','data-theme-set="dark"']) assert.ok(cfg.includes(x),x);
- assert.equal((cfg.match(/data-flag="/g)||[]).length,7,"flaga przy każdym języku"); assert.match(read("src/select.js"),/closest\("\[popover\]"\)/,"lista otwiera się w okienku, nie pod nim");
+ assert.equal((cfg.match(/data-flag="/g)||[]).length,8,"flaga przy każdym języku"); assert.match(read("src/select.js"),/closest\("\[popover\]"\)/,"lista otwiera się w okienku, nie pod nim");
  assert.ok(html.includes('id="set-password-btn"') && html.includes('id="set-plan"') && html.includes('id="set-avatar"'));
  assert.ok(!html.includes("side-social"),"social media tylko na stronie z licznikiem");
  assert.ok(!html.includes('class="socials"'));
@@ -388,7 +388,7 @@ test("statystyki strony i role (25.12.2026): bez cookies i pamięci przeglądark
 
 test("strona otwarta dla wyszukiwarek (25.12.2026, 22:50); logowanie, dane i kopie pod innym adresem nie",async()=>{
  const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),rd=f=>fs.readFileSync(path.join(root,f),"utf8");
- for(const l of ["","de/","en/","es/","it/","pt/","uk/"]){ assert.match(rd(l+"index.html"),/name="robots" content="index, follow/); for(const p of ["sources","terms","privacy"]) assert.doesNotMatch(rd(l+p+"/index.html"),/noindex/); assert.match(rd(l+"login/index.html"),/noindex/); }
+ for(const l of ["","de/","en/","es/","it/","pt/","uk/","us/"]){ assert.match(rd(l+"index.html"),/name="robots" content="index, follow/); for(const p of ["sources","terms","privacy"]) assert.doesNotMatch(rd(l+p+"/index.html"),/noindex/); assert.match(rd(l+"login/index.html"),/noindex/); }
  assert.doesNotMatch(rd("robots.txt"),/^Disallow/m); assert.match(rd("robots.txt"),/^Sitemap: https:\/\/owltips\.app\/sitemap\.xml$/m);
  const src=rd("functions/_middleware.js"),hidden=new Function("return "+/const hidden = (.+);/.exec(src)[1])();
  for(const u of ["https://owltips.app/","https://owltips.app/news/a-b","https://owltips.app/terms/","https://owltips.app/src/platform-v3.js"]) assert.equal(hidden(new URL(u)),false,u);

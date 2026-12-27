@@ -17,7 +17,7 @@
     e.preventDefault(); const value = email.value.trim(), b = $("wl-send"); email.removeAttribute("aria-invalid");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { email.setAttribute("aria-invalid", "true"); msg(BAD, true); email.focus(); return; }
     b.disabled = true; msg("Збереження…");
-    try { await post("", { email: value, lang: document.documentElement.lang.slice(0, 2), website: form.elements.website.value }); say("Перевірте пошту", "Натисніть посилання в листі, щоб підтвердити запис. Якщо листа немає, перевірте спам. Іноді він надходить із затримкою."); }
+    try { await post("", { email: value, lang: (document.documentElement.dataset.lang || document.documentElement.lang).slice(0, 2), website: form.elements.website.value }); say("Перевірте пошту", "Натисніть посилання в листі, щоб підтвердити запис. Якщо листа немає, перевірте спам. Іноді він надходить із затримкою."); }
     catch (err) { msg(err.code === "invalid_email" ? BAD : err.code === "too_many" ? "Забагато спроб із цього з'єднання. Спробуйте завтра." : FAIL, true); }
     finally { b.disabled = false; }
   });

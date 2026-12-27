@@ -27,7 +27,7 @@
   const deviceZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Warsaw"; } catch { return "Europe/Warsaw"; } };
   const zone = () => preferences.timeZone === "auto" ? deviceZone() : preferences.timeZone;
   // Język strony = język zbudowanego pliku (tools/build-i18n.mjs). Wybór: ciasteczko czytane przez functions/_middleware.js i ustawienia konta.
-  const PAGE_LANG = document.documentElement.lang || "pl", langQuery = (path) => PAGE_LANG === "pl" ? path : path + (path.includes("?") ? "&" : "?") + "lang=" + PAGE_LANG;
+  const PAGE_LANG = document.documentElement.dataset.lang || document.documentElement.lang || "pl", langQuery = (path) => PAGE_LANG === "pl" ? path : path + (path.includes("?") ? "&" : "?") + "lang=" + PAGE_LANG;
   // Newsy mają adres w każdym języku (/pl/news/…, 26.12.2026): tam o języku decyduje adres, nie konto ani kraj.
   const NEWS_ROOT = "/" + PAGE_LANG + "/news", ON_NEWS = /^\/[a-z]{2}\/news(\/|$)/.test(location.pathname), PAGE = window.__OWLTIPS_PAGE__ || null;
   /** Tekst do wyszukiwania: małe litery, bez znaków diakrytycznych. */
@@ -37,9 +37,10 @@
   // Język ustawia strefę i format kursów (decyzja 24.12.2026). Po angielsku mówi wiele krajów, więc strefa jest z urządzenia, a format z regionu przeglądarki.
   // Ceny Premium są dla wszystkich takie same, w dolarach (decyzja 24.12.2026, 23:15).
   const regionFor = (code) => {
+    if (code === "us") return { zone: "auto", odds: "american" };
     if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", it: "Europe/Rome", pt: "Europe/Lisbon", uk: "Europe/Kyiv" }[code] || "auto", odds: "dec" };
     const tag = (navigator.languages || [navigator.language || ""]).find((l) => /^en-/i.test(l)) || "", cc = tag.slice(3, 5).toUpperCase();
-    return { zone: "auto", odds: cc === "US" ? "american" : cc === "GB" ? "frac" : "dec" };
+    return { zone: "auto", odds: cc === "GB" ? "frac" : "dec" };
   };
   function setLang(code, save = true) {
     document.cookie = "owltips-lang=" + code + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
@@ -127,8 +128,8 @@
 
   // Język, motyw, format kursów i strefa czasowa: koło zębate na dole lewego menu (26.12.2026, 16:46); to samo ustawienie jest w Ustawieniach konta.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
-  const LANGS = [["de", "DE", "de", "Deutsch", true], ["en", "EN", "gb", "English", true], ["es", "ES", "es", "Español", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
-    ["pt", "PT", "pt", "Português", true], ["uk", "UA", "ua", "Українська", true]];
+  const LANGS = [["de", "DE", "de", "Deutsch", true], ["es", "ES", "es", "Español", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
+    ["pt", "PT", "pt", "Português", true], ["en", "EN", "gb", "United Kingdom", true], ["us", "US", "us", "United States", true], ["uk", "UA", "ua", "Українська", true]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
   (() => {
@@ -1579,7 +1580,7 @@
   function chatBlocked(text) { const t = text.normalize("NFKC"); return CHAT_LINK.some((r) => r.test(t)) ? "link_blocked" : CHAT_CODE.some((r) => r.test(t)) ? "code_blocked" : null; }
   function chatNote(text, err) { const n = $("#chat-status"); if (n) { n.textContent = text || ""; n.dataset.error = String(!!err); } }
   function chatTabs() {
-    const own = $("#chat-lang"), lang = siteLang(); if (own) { own.dataset.chan = "lang-" + lang[0]; own.textContent = lang[3]; own.lang = lang[0]; }
+    const own = $("#chat-lang"), lang = siteLang(); if (own) { own.dataset.chan = "lang-" + lang[0]; own.textContent = lang[3]; own.lang = lang[0] === "us" ? "en-US" : lang[0]; }
     document.querySelectorAll("#chat-tabs [data-chan]").forEach((b) => {
       b.setAttribute("aria-selected", String(b.dataset.chan === chat.chan));
       // VIP tylko dla VIP (i admina) — gość i Free nie widzą tej zakładki.

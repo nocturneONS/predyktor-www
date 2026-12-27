@@ -17,7 +17,7 @@
     e.preventDefault(); const value = email.value.trim(), b = $("wl-send"); email.removeAttribute("aria-invalid");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { email.setAttribute("aria-invalid", "true"); msg(BAD, true); email.focus(); return; }
     b.disabled = true; msg("Wird gespeichert…");
-    try { await post("", { email: value, lang: document.documentElement.lang.slice(0, 2), website: form.elements.website.value }); say("Schau in dein Postfach", "Klicke auf den Link in der Nachricht, um deinen Eintrag zu bestätigen. Wenn du sie nicht siehst, schau im Spam nach. Manchmal kommt sie verspätet an."); }
+    try { await post("", { email: value, lang: (document.documentElement.dataset.lang || document.documentElement.lang).slice(0, 2), website: form.elements.website.value }); say("Schau in dein Postfach", "Klicke auf den Link in der Nachricht, um deinen Eintrag zu bestätigen. Wenn du sie nicht siehst, schau im Spam nach. Manchmal kommt sie verspätet an."); }
     catch (err) { msg(err.code === "invalid_email" ? BAD : err.code === "too_many" ? "Zu viele Versuche über diese Verbindung. Versuche es morgen noch einmal." : FAIL, true); }
     finally { b.disabled = false; }
   });

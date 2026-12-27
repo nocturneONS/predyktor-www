@@ -1,11 +1,11 @@
 // /sitemap.xml: strona główna, newsy we wszystkich gotowych językach, kategorie i strony informacyjne (25–26.12.2026).
 import { isClosed } from "./_start.js";
 import { API, SITE, TOPICS, esc, newsUrl } from "./_post.js";
-import { LANGS } from "./_lang.js";
+import { LANGS, htmlLang } from "./_lang.js";
 export async function onRequestGet({ env }) {
   let posts = [];
   if (!isClosed(env)) try { const r = await fetch(API + "/news/slugs", { cf: { cacheTtl: 300 } }); if (r.ok) posts = (await r.json()).posts || []; } catch {}
-  const each = (langs, slug, lastmod) => { const alt = langs.map((l) => '<xhtml:link rel="alternate" hreflang="' + l + '" href="' + esc(SITE + newsUrl(l, slug)) + '"/>').join("") + '<xhtml:link rel="alternate" hreflang="x-default" href="' + esc(SITE + "/news" + (slug ? "/" + slug : "")) + '"/>'; return langs.map((l) => ({ loc: SITE + newsUrl(l, slug), lastmod, alt })); };
+  const each = (langs, slug, lastmod) => { const alt = langs.map((l) => '<xhtml:link rel="alternate" hreflang="' + htmlLang(l) + '" href="' + esc(SITE + newsUrl(l, slug)) + '"/>').join("") + '<xhtml:link rel="alternate" hreflang="x-default" href="' + esc(SITE + "/news" + (slug ? "/" + slug : "")) + '"/>'; return langs.map((l) => ({ loc: SITE + newsUrl(l, slug), lastmod, alt })); };
   const last = posts[0]?.published_at, urls = [{ loc: SITE + "/" }];
   if (!isClosed(env)) urls.push(...each(LANGS, "", last), ...posts.flatMap((p) => each(LANGS.filter((l) => (p.langs || ["pl"]).includes(l)), p.slug, p.updated_at || p.published_at)), ...["sources", "terms", "privacy"].map((p) => ({ loc: SITE + "/" + p + "/" })));
   // Kategorie znajduje się po linkach; pustych nie zgłaszamy.
