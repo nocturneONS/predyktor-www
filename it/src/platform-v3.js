@@ -860,11 +860,12 @@
   // Widok listy (moves): kursy od najmniejszego do największego, największy z prawej (właściciel, 27.12.2026, 16:32).
   const bookItems = (t, moves) => (moves ? [...t.list].sort((a, b) => a.odds - b.odds) : t.list).map((q, i) => '<li style="--i:' + i + '"' + (q.best ? ' class="best"' : "") + (q.open > 1 ? ' title="' + esc(odd(q.open) + " → " + odd(q.odds)) + '"' : "") + '>' + (moves || q.open > 1 ? bookLogo(String(q.provider || "").toLowerCase(), 24).replace(/ title="[^"]*"/, "") : bookLogo(String(q.provider || "").toLowerCase(), 24)) + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b>' + (moves ? moveMark(q) : "") + '</li>').join("");
   const bestOdds = (t) => bookLogo(String(t.provider || "").toLowerCase(), 26) + '<b>' + odd(t.odds) + '</b>' + (t.was ? "<s><span class=\"sr-only\">prima </span>" + odd(t.was) + '</s>' : "");
+  // Bukmacher i kurs są tylko w porównaniu, w kafelku i na liście zostaje sama różnica (właściciel, 27.12.2026, 16:46). Bez porównania kurs zostaje, bo nie byłoby go nigdzie.
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookItems(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + t.league + '</span>'
       + '<h2>' + oneLine(t.name, t.player) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
-      + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p><p class="me-best">' + bestOdds(t) + '</p></div></div>'
+      + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p>' + (list ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + '</div></div>'
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Quote dei bookmaker\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Nascondi le quote" : "Confronta le quote") + '"><span class="me-curtain">' + COMPARE + '</span></button></div>' : "") + '</article>';
   }
   // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Zwykła kolejność to największa różnica na górze; kafelki idą w tej samej kolejności.
@@ -882,13 +883,13 @@
     return cut === full ? esc(full) : '<span title="' + esc(full) + '"><span class="ml-full">' + esc(full) + '</span><span class="ml-cut" aria-hidden="true">' + esc(cut) + "</span></span>"; };
   function oddsTable(k, rows) {
     const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>";
-    return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + [["Data", "date"], ["Lega"], ["Partita"], ["Pronostico"], ["Mercato"], [k === "do" ? "Calo" : "Differenza", "diff"], ["Quota"]].map(([h, by]) => !by ? '<th role="columnheader" scope="col">' + h + "</th>"
+    return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + [["Data", "date"], ["Lega"], ["Partita"], ["Pronostico"], ["Mercato"], [k === "do" ? "Calo" : "Differenza", "diff"]].map(([h, by]) => !by ? '<th role="columnheader" scope="col">' + h + "</th>"
         : '<th role="columnheader" scope="col" class="ml-s"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>").join("") + "<th role=\"columnheader\" scope=\"col\"><span class=\"sr-only\">Confronta le quote</span></th></tr></thead>"
       + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t, true);
         return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", esc(t.name)) + cell("kind", esc(t.kind || ""))
-          + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>") + cell("odds", '<span class="me-best">' + bestOdds(t) + "</span>")
-          + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Nascondi le quote" : "Confronta le quote") + '" title="' + (on ? "Nascondi le quote" : "Confronta le quote") + '">' + COMPARE + "</button>" : "") + "</tr>"
-          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"8\"><ul aria-label=\"Quote dei bookmaker\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
+          + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>")
+          + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Nascondi le quote" : "Confronta le quote") + '" title="' + (on ? "Nascondi le quote" : "Confronta le quote") + '">' + COMPARE + "</button>" : '<span class="me-best">' + bestOdds(t) + "</span>") + "</tr>"
+          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"7\"><ul aria-label=\"Quote dei bookmaker\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
   }
   // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
   let look = (() => { try { return localStorage.getItem("owltips-look") === "list" ? "list" : "tiles"; } catch { return "tiles"; } })();
