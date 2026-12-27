@@ -933,7 +933,7 @@
     const rows = all.filter((d) => (!sport || d.sport === sport) && Math.abs(d.diff_pp) >= min && found(d.home, d.away, d.competition, d.tournament?.tournament_name));
     markFilters("vb", rows.length);
     putCards("vb", host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
-      name: d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection, kind: VB_KIND[d.market],
+      name: d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection, kind: TIP_MARKET[{ nba: "NBA_WINNER", nhl: "NHL_WINNER" }[d.sport]] || VB_KIND[d.market],
       home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) })),
       all.length ? "No difference matches the filters." : "No differences between Owl and the sportsbooks right now.");
   }

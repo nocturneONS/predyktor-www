@@ -420,3 +420,7 @@ test("piłka: predykcja modelu pod analizą, tylko gdy serwer ją dał (27.12.20
 test("NBA i NHL: sucha predykcja z dopiskiem, przy linii liczba zamiast szansy (27.12.2026, 14:29)",()=>{
  const js=read("src/platform-v3.js"); for(const t of ["Przewidywana suma goli","Przewidywana różnica punktów","Linia zakładu: ","Bez informacji o kontuzjach i składzie."]) assert.ok(js.includes(t),t); assert.ok(js.includes("me.dry ?"));
 });
+test("Market Edge: NBA i NHL w filtrze, nazwa rynku z dogrywką, wyjaśnienie w Pomocy (27.12.2026, 14:41)",()=>{
+ const html=read("index.html"),js=read("src/platform-v3.js"),vb=/<select id="vb-sport"[^>]*>(.*?)<\/select>/.exec(html)[1]; for(const v of ["football","tennis","nba","nhl"]) assert.ok(vb.includes('value="'+v+'"'),v);
+ assert.ok(js.includes('nba: "NBA_WINNER", nhl: "NHL_WINNER"')); assert.ok(html.slice(html.indexOf('id="help-market-edge"'),html.indexOf('id="help-value"')).includes("celowo nie zna kontuzji"));
+});
