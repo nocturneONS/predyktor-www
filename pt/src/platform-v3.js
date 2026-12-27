@@ -223,7 +223,7 @@
   const RESULT = { won: "Certo", lost: "Errado", void: "Reembolso" };
   // Nazwa linii pod typem i krótka nazwa zakładu, jak na kafelkach kursów (właściciel, 27.12.2026, 10:53): „Chelsea”, a pod spodem „Zwycięzca meczu”.
   const TIP_MARKET = { FOOTBALL_1X2: "Vencedor do jogo", FOOTBALL_TOTAL_GOALS: "Total de golos", FOOTBALL_BTTS: "Ambas as equipas marcam",
-    NBA_WINNER: "Vencedor do jogo (com prolongamento)", NBA_HANDICAP: "Handicap (com prolongamento)", NBA_TOTAL_POINTS: "Total de pontos (com prolongamento)", NBA_WINNER_TOTAL: "Vencedor e total de pontos (com prolongamento)", NBA_Q1_WINNER: "Vencedor do 1.º período (o empate perde)", NBA_Q1_HANDICAP: "Handicap no 1.º período", NBA_Q1_TOTAL: "Total de pontos no 1.º período", NBA_PLAYER_POINTS: "Pontos do jogador", NBA_PLAYER_REB: "Ressaltos do jogador", NBA_PLAYER_AST: "Assistências do jogador", NBA_PLAYER_3PT: "Triplos do jogador", NBA_PLAYER_BLK: "Desarmes do jogador", NBA_PLAYER_STL: "Roubos de bola do jogador",
+    NBA_WINNER: "Vencedor do jogo (com prolongamento)", NBA_HANDICAP: "Handicap (com prolongamento)", NBA_TOTAL_POINTS: "Total de pontos (com prolongamento)", NBA_WINNER_TOTAL: "Vencedor e total de pontos (com prolongamento)", NBA_Q1_WINNER: "Vencedor do 1.º período (o empate perde)", NBA_Q1_HANDICAP: "Handicap no 1.º período", NBA_Q1_TOTAL: "Total de pontos no 1.º período", NBA_PLAYER_POINTS: "Pontos do jogador", NBA_PLAYER_REB: "Ressaltos do jogador", NBA_PLAYER_AST: "Assistências do jogador", NBA_PLAYER_3PT: "Triplos do jogador", NBA_PLAYER_BLK: "Desarmes do jogador", NBA_PLAYER_STL: "Roubos de bola do jogador", NBA_PLAYER_PR: "Pontos e ressaltos do jogador", NBA_PLAYER_PA: "Pontos e assistências do jogador", NBA_PLAYER_RA: "Ressaltos e assistências do jogador", NBA_PLAYER_PRA: "Pontos, ressaltos e assistências do jogador", NBA_PLAYER_DD: "Estatísticas do jogador", NBA_PLAYER_TD: "Estatísticas do jogador",
     NHL_WINNER: "Vencedor do jogo (com prolongamento e penáltis)", NHL_WINNER_60: "Vencedor do jogo", NHL_HANDICAP: "Handicap", NHL_TOTAL_GOALS: "Total de golos (com prolongamento)", NHL_TOTAL_GOALS_60: "Total de golos em 60 minutos",
     CS2_WINNER: "Vencedor do jogo", CS2_TOTAL_MAPS: "Total de mapas", CS2_HANDICAP_MAPS: "Handicap de mapas",
     TENNIS_MATCH_WINNER: "Vencedor do jogo", TENNIS_MATCH_TOTAL_GAMES: "Total de jogos (games)", TENNIS_MATCH_TOTAL_SETS: "Total de sets", TENNIS_MATCH_SET_SCORE: "Resultado exato em sets", TENNIS_MATCH_SET_HANDICAP: "Handicap de sets" };
@@ -303,9 +303,9 @@
   // Ostatnie 10 meczów obu stron obok siebie: rywal, wynik i data wprost, bez dymków i bez nagłówka (właściciel, 27.12.2026, 13:15).
   const dayMonth = (v) => { const d = new Date(String(v || "") + "T12:00:00"); return isNaN(d) ? "" : new Intl.DateTimeFormat("pt-PT", { day: "2-digit", month: "2-digit" }).format(d); };
   function formTile(sides) {
-    const col = ({ name, full, games }) => { const won = games.filter((g) => g.win).length;
-      return '<section class="fm"><header><b title="' + esc(full) + '">' + esc(name) + '</b><span>' + won + "–" + (games.length - won) + '</span></header><ol>'
-        + games.map((g) => '<li class="' + (g.win ? "w" : "l") + '"><i aria-hidden="true">' + (g.win ? "✓" : "×") + '</i><p><b>' + esc(g.opp) + '</b><small>' + esc(g.score || "") + '</small></p><time datetime="' + esc(g.date) + '">' + esc(dayMonth(g.date)) + '</time><span class="sr-only">' + (g.win ? "Vitória" : "Derrota") + '</span></li>').join("") + '</ol></section>'; };
+    const col = ({ name, full, games }) => { const won = games.filter((g) => g.win).length, tie = games.filter((g) => g.draw).length, kind = (g) => (g.draw ? "d" : g.win ? "w" : "l");
+      return '<section class="fm"><header><b title="' + esc(full) + '">' + esc(name) + '</b><span>' + won + (tie ? "–" + tie : "") + "–" + (games.length - won - tie) + '</span></header><ol>'
+        + games.map((g) => '<li class="' + kind(g) + '"><i aria-hidden="true">' + { w: "✓", d: "=", l: "×" }[kind(g)] + '</i><p><b title="' + esc(g.opp) + '">' + esc(g.opp) + '</b><small>' + esc(g.score || "") + '</small></p><time datetime="' + esc(g.date) + '">' + esc(dayMonth(g.date)) + '</time><span class="sr-only">' + (g.draw ? "Empate" : g.win ? "Vitória" : "Derrota") + '</span></li>').join("") + '</ol></section>'; };
     const list = sides.filter((x) => x.games.length); return list.length ? '<article class="panel form-panel" aria-label="Forma">' + list.map(col).join("") + '</article>' : "";
   }
   function tennisForm(t) {
@@ -313,24 +313,31 @@
     return formTile([side(ps.a, t.a), side(ps.b, t.b)]);
   }
 
-  // ---------- NBA: mecz i zakłady na zawodnika (właściciel, 27.12.2026) ----------
+  // ---------- Statystyki poza tenisem: NBA, piłka, hokej, CS2 i zakłady na zawodnika (właściciel, 27.12.2026) ----------
   // Serwer podaje klucze i pary liczb [sezon, ostatnie 5 meczów]; nazwy i skale są tutaj. low: niższa wartość jest lepsza.
-  const NBA_STAT = { ortg: { t: "Pontos por 100 posses", lo: 90, hi: 130 }, drtg: { t: "Pontos sofridos por 100 posses", lo: 90, hi: 130, low: true }, efg: { t: "Eficácia de lançamento (eFG%)", lo: 35, hi: 70, pct: true }, reb: { t: "% de ressaltos ganhos", lo: 35, hi: 65, pct: true } };
+  const TEAM_STAT = { ortg: { t: "Pontos por 100 posses", lo: 90, hi: 130 }, drtg: { t: "Pontos sofridos por 100 posses", lo: 90, hi: 130, low: true }, efg: { t: "Eficácia de lançamento (eFG%)", lo: 35, hi: 70, pct: true }, reb: { t: "% de ressaltos ganhos", lo: 35, hi: 65, pct: true },
+    xg: { t: "Golos esperados (xG)", lo: 0, hi: 3.2, dp: 2 }, xga: { t: "Golos esperados sofridos (xGA)", lo: 0, hi: 3.2, dp: 2, low: true }, sot: { t: "Remates à baliza por jogo", lo: 0, hi: 9 }, conv: { t: "% de remates à baliza que dão golo", lo: 0, hi: 65, pct: true },
+    gf: { t: "Golos marcados por jogo", lo: 0, hi: 5.5, dp: 2 }, ga: { t: "Golos sofridos por jogo", lo: 0, hi: 5.5, dp: 2, low: true }, sog: { t: "Remates à baliza por jogo", lo: 15, hi: 42 }, pp: { t: "Golos em superioridade (por 60 min)", lo: 0, hi: 16 }, pk: { t: "Golos sofridos em inferioridade (por 60 min)", lo: 0, hi: 16, low: true },
+    won: { t: "% de jogos ganhos", lo: 0, hi: 100, pct: true }, maps: { t: "% de mapas ganhos", lo: 0, hi: 100, pct: true } };
   const NBA_PLAYER = { pts: ["Pontos por jogo"], min: ["Minutos por jogo"], usg: ["Participação no ataque (Usage)", true], fga: ["Lançamentos por jogo"], reb: ["Ressaltos por jogo"], miss: ["Lançamentos falhados nos jogos da equipa"], rebp: ["% de ressaltos quando está em campo", true], ast: ["Assistências por jogo"], ast36: ["Assistências por 36 minutos"], astp: ["% de cestos dos colegas após o seu passe", true],
     "3pt": ["Triplos marcados por jogo"], "3pa": ["Tentativas de 3 por jogo"], "3pct": ["Eficácia de 3 pontos", true], cover: ["% de jogos a cobrir a linha", true], blk: ["Desarmes por jogo"], blkp: ["% de lançamentos de 2 do adversário desarmados", true], opp_fg2a: ["Lançamentos de 2 do adversário por jogo"], stl: ["Roubos de bola por jogo"], stlp: ["% de posses do adversário com roubo seu", true], opp_tov: ["Perdas de bola do adversário por jogo"], sum: ["Média por jogo"] };
-  const statNum = (v, pct) => (v == null ? "—" : num1(Math.round(Number(v) * 10) / 10) + (pct ? "%" : ""));
-  const teamName = (name) => { const m = /^(.*) (Trail Blazers|\S+)$/.exec(name) || [, "", name]; return (m[1] ? '<small class="h2h-first">' + esc(m[1]) + '</small>' : "") + '<span class="h2h-last">' + esc(m[2]) + '</span>'; };
+  const statNum = (v, pct, dp = 1) => (v == null ? "—" : num1(dp === 2 ? Number(v).toFixed(2) : Math.round(Number(v) * 10) / 10) + (pct ? "%" : ""));
+  const nameParts = (name) => /^(.*?) (Trail Blazers|Maple Leafs|Blue Jackets|Red Wings|Golden Knights|\S+)$/.exec(name) || [, "", name];
+  const teamName = (name) => { const m = nameParts(name); return (m[1] ? '<small class="h2h-first">' + esc(m[1]) + '</small>' : "") + '<span class="h2h-last">' + esc(m[2]) + '</span>'; };
   const SEASON_ROWS = [["Média da época", 0], ["Média dos últimos 5 jogos", 1]];
-  function nbaMatch(st) {
-    const col = (x) => '<div class="h2h-col"><span class="p-ava tm-ava" aria-hidden="true">' + esc(x.code) + '</span><b class="h2h-name">' + teamName(x.name) + '</b></div>';
-    const h = st.h2h || { a: 0, b: 0, games: [] }, won = (g) => { const [x, y] = g.score.split(":").map(Number); return (x > y) === g.home ? st.a.name : st.b.name; };
-    const head = '<div class="h2h-head">' + col(st.a) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "–") + '</strong>' + col(st.b) + '</div>'
-      + (h.games.length ? '<ul class="h2h-list">' + h.games.slice(0, 4).map((g) => '<li><span>' + esc(fmtDay(g.date)) + '</span><b>' + esc(won(g)) + '</b><span>' + esc(g.score) + '</span></li>').join("") + '</ul>' : "<p class=\"h2h-note\">Estas equipas ainda não se defrontaram esta época.</p>");
-    return head + st.rows.filter((x) => NBA_STAT[x.key]).map((x) => { const d = NBA_STAT[x.key], w = (v) => (v == null ? 0 : Math.max(2, Math.min(100, (v - d.lo) / (d.hi - d.lo) * 100)));
+  const SPAN_ROWS = [["Últimos 6 meses", 0], ["Últimos 5 jogos", 1]];
+  /** Skrót w kwadracie: kod drużyny z NBA i NHL, w piłce i CS2 początek nazwy (herbów klubów nie pokazujemy). */
+  const teamCode = (st, x) => (/^(nba|nhl)$/.test(st.sport) ? x.code : x.name.replace(/^Team (?=\S)/, "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase());
+  function teamMatch(st) {
+    const col = (x) => '<div class="h2h-col"><span class="p-ava tm-ava" aria-hidden="true">' + esc(teamCode(st, x)) + '</span><b class="h2h-name">' + teamName(x.name) + '</b></div>';
+    const h = st.h2h || { a: 0, b: 0, games: [] }, won = (g) => { const [x, y] = g.score.split(":").map(Number); return x === y ? "Empate" : (x > y) === g.home ? st.a.name : st.b.name; };
+    const head = '<div class="h2h-head">' + col(st.a) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "–") + (h.d ? "<small>Empates: " + h.d + '</small>' : "") + '</strong>' + col(st.b) + '</div>'
+      + (h.games.length ? '<ul class="h2h-list">' + h.games.slice(0, 4).map((g) => '<li><span>' + esc(fmtDay(g.date)) + '</span><b>' + esc(won(g)) + '</b><span>' + esc(g.score) + '</span></li>').join("") + '</ul>' : '<p class="h2h-note">' + (st.sport === "nba" ? "Estas equipas ainda não se defrontaram esta época." : "Não temos jogos entre estas equipas na nossa base de dados.") + '</p>');
+    return head + st.rows.filter((x) => TEAM_STAT[x.key]).map((x) => { const d = TEAM_STAT[x.key], w = (v) => (v == null ? 0 : Math.max(2, Math.min(100, (v - d.lo) / (d.hi - d.lo) * 100)));
       const better = (p) => p[0] != null && p[1] != null && (d.low ? p[1] < p[0] : p[1] > p[0]);
       const tone = (p, i, c) => (i && better(p) ? c : p[i] != null && !(i ? better([p[1], p[0]]) || p[0] === p[1] : better(p)) ? "hi" : "lo");
-      const val = (p, i, c) => { const k = tone(p, i, c); return '<span class="duel-v ' + (k === c ? "hot " + c : "t-" + k) + '">' + esc(statNum(p[i], d.pct)) + '</span>'; };
-      return '<div class="duel"><div class="duel-title">' + d.t + '</div>' + SEASON_ROWS.map(([label, i]) => '<div class="duel-row">' + val(x.a, i, "fav") + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + tone(x.a, i, "fav") + '" style="width:' + w(x.a[i]).toFixed(1) + '%"></i></span><span class="duel-side b"><i class="' + tone(x.b, i, "dog") + '" style="width:' + w(x.b[i]).toFixed(1) + '%"></i></span></span>' + val(x.b, i, "dog") + '<small class="duel-l">' + label + '</small></div>').join("") + '</div>'; }).join("");
+      const val = (p, i, c) => { const k = tone(p, i, c); return '<span class="duel-v ' + (k === c ? "hot " + c : "t-" + k) + '">' + esc(statNum(p[i], d.pct, d.dp)) + '</span>'; };
+      return '<div class="duel"><div class="duel-title">' + d.t + '</div>' + (st.sport === "cs2" ? SPAN_ROWS : SEASON_ROWS).map(([label, i]) => '<div class="duel-row">' + val(x.a, i, "fav") + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + tone(x.a, i, "fav") + '" style="width:' + w(x.a[i]).toFixed(1) + '%"></i></span><span class="duel-side b"><i class="' + tone(x.b, i, "dog") + '" style="width:' + w(x.b[i]).toFixed(1) + '%"></i></span></span>' + val(x.b, i, "dog") + '<small class="duel-l">' + label + '</small></div>').join("") + '</div>'; }).join("");
   }
   function nbaPlayer(st) {
     const vs = st.opponent ? '<span>' + esc(st.player.team_name) + ' vs. ' + esc(st.opponent.name) + '</span>' : '<span>' + esc(st.player.team_name) + '</span>';
@@ -654,16 +661,16 @@
     // Pomarańczowy = wyższe prawdopodobieństwo (dłuższy pasek), niebieski = niższe.
     const probRow = (name, c, v, hi, color) => '<div class="prob-row' + (hi ? " hi" : "") + '"><b title="' + esc(name) + '">' + esc((() => { const ch = Array.from(String(name || "")); return ch.length > 25 ? ch.slice(0, 25).join("") + "..." : ch.join(""); })()) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%"></i></div></div>';
     // Właściciel, 27.12.2026, 13:15: bez kafelka z porównaniem kursów. Koszykówka ma układ z tenisa: statystyki, kupon i forma albo pokrycie linii.
-    const ns = t.discipline === "basketball" && t.snap.statistics?.source === "nba_form" ? t.snap.statistics : null, wide = tennis || ns;
-    const nbaGames = (x) => ({ name: x.code, full: x.name, games: x.games.map((g) => ({ ...g, opp: (g.home ? "vs. " : "@ ") + g.opp })) });
+    const ns = /^(match|player)$/.test(t.snap.statistics?.kind || "") && Array.isArray(t.snap.statistics.rows) ? t.snap.statistics : null, wide = tennis || ns;
+    const teamGames = (x) => ({ name: /^(nba|nhl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (ns.sport === "nhl" ? nameParts(g.opp)[2] : g.opp) })) });
     const v = $("#detail-view");
     // 22.12.2026 (08:44): bez przycisku Wstecz.
     v.innerHTML = ''
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (wide ? "" : " d-row-solo") + '">'
       + (tennis ? "<article class=\"panel h2h-section\" aria-label=\"H2H e estatísticas\">" + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
-        : ns ? "<article class=\"panel h2h-section\" aria-label=\"Estatísticas\">" + (ns.kind === "player" ? nbaPlayer(ns) : nbaMatch(ns)) + '</article>'
+        : ns ? "<article class=\"panel h2h-section\" aria-label=\"Estatísticas\">" + (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) + '</article>'
         : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div>' + tipHead(t) + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + '</div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
-      + (wide ? '<div class="d-col">' + tipTile(t) + (tennis ? tennisForm(t) : ns.kind === "player" ? coverTile(ns) : formTile([nbaGames(ns.a), nbaGames(ns.b)])) + '</div>' : "")
+      + (wide ? '<div class="d-col">' + tipTile(t) + (tennis ? tennisForm(t) : ns.kind === "player" ? coverTile(ns) : formTile([teamGames(ns.a), teamGames(ns.b)])) + '</div>' : "")
       + '</div>'
       + '</div><aside class="d-side">'
       // Jeden kafelek bez nagłówków (21.12.2026, 23:27): najpierw analiza, pod nią predykcja modelu z paskami.
