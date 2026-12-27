@@ -24,7 +24,9 @@
   function show(el) {
     const text = adopt(el); if (!text || !el.isConnected) return;
     const t = ensure(); current = el;
-    t.textContent = text; t.hidden = false; t.dataset.place = "top";
+    // Strzałka zmiany kursu („1.65 → 1.95”) jest rysowana: znak z czcionki zastępczej leżał na dolnej linii.
+    t.textContent = ""; text.split(" → ").forEach((part, i) => { if (i) t.insertAdjacentHTML("beforeend", '<svg class="ot-arr" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="→"><path d="M1 4.5h11M8.5 1L12 4.5 8.5 8"/></svg>'); t.append(part); });
+    t.hidden = false; t.dataset.place = "top";
     if (!inRail(el)) el.setAttribute("aria-describedby", "ot-tip");
     const z = zoom(), r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
     const vw = innerWidth / z, vh = innerHeight / z;
