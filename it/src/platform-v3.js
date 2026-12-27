@@ -822,14 +822,29 @@
    */
   const opened = new Set(), num1 = (v) => String(v).replace(".", ",");
   const pctText = (v, sign) => sign + num1(Number(v).toFixed(1)) + "%";
+  const COMPARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>';
+  const bookLogo = (p, n) => { const nm = BOOK[p] || p; return BOOK[p] ? '<img width="' + n + '" height="' + n + '" src="' + LOGO(p) + '" alt="' + esc(nm) + '" title="' + esc(nm) + '">' : "<i>" + esc(nm.slice(0, 2)) + "</i>"; };
+  const bookItems = (t) => t.list.map((q, i) => '<li style="--i:' + i + '"' + (q.best ? ' class="best"' : "") + '>' + bookLogo(String(q.provider || "").toLowerCase(), 24) + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b></li>').join("");
+  const bestOdds = (t) => bookLogo(String(t.provider || "").toLowerCase(), 26) + '<b>' + odd(t.odds) + '</b>' + (t.was ? "<s><span class=\"sr-only\">prima </span>" + odd(t.was) + '</s>' : "");
   function oddsCard(t) {
-    const on = opened.has(t.id), nm = (p) => BOOK[p] || p, logo = (p, n) => (BOOK[p] ? '<img width="' + n + '" height="' + n + '" src="' + LOGO(p) + '" alt="' + esc(nm(p)) + '" title="' + esc(nm(p)) + '">' : "<i>" + esc(nm(p).slice(0, 2)) + "</i>");
-    const list = t.list.map((q, i) => '<li style="--i:' + i + '"' + (q.best ? ' class="best"' : "") + '>' + logo(String(q.provider || "").toLowerCase(), 24) + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b></li>').join("");
+    const on = opened.has(t.id), list = bookItems(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + '</span>'
       + '<h2>' + esc(t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + esc((t.home || "") + " vs. " + (t.away || "")) + '</b><time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time></p>'
-      + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p><p class="me-best">' + logo(String(t.provider || "").toLowerCase(), 26) + '<b>' + odd(t.odds) + '</b>' + (t.was ? "<s><span class=\"sr-only\">prima </span>" + odd(t.was) + '</s>' : "") + '</p></div></div>'
-      + (list ? "<div class=\"me-r\"><ul aria-label=\"Quote dei bookmaker\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Nascondi le quote" : "Confronta le quote") + "\"><span class=\"me-curtain\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4\"/></svg><b>Confronta le quote</b></span></button></div>" : "") + '</article>';
+      + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p><p class="me-best">' + bestOdds(t) + '</p></div></div>'
+      + (list ? "<div class=\"me-r\"><ul aria-label=\"Quote dei bookmaker\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Nascondi le quote" : "Confronta le quote") + '"><span class="me-curtain">' + COMPARE + "<b>Confronta le quote</b></span></button></div>" : "") + '</article>';
   }
+  /** Widok listy (właściciel, 27.12.2026, 12:13): te same dane w wierszach i kolumnach; kursy bukmacherów rozwijają się pod wierszem. Role są wpisane wprost, bo na telefonie wiersz układa się w siatkę. */
+  function oddsTable(k, rows) {
+    const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>";
+    return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + ["Data", "Lega", "Partita", "Pronostico", "Mercato", k === "do" ? "Calo" : "Differenza", "Quota"].map((h) => '<th role="columnheader" scope="col">' + h + "</th>").join("") + "<th role=\"columnheader\" scope=\"col\"><span class=\"sr-only\">Confronta le quote</span></th></tr></thead>"
+      + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t);
+        return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", esc((t.home || "") + " vs. " + (t.away || ""))) + cell("name", esc(t.name)) + cell("kind", esc(t.kind || ""))
+          + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>") + cell("odds", '<span class="me-best">' + bestOdds(t) + "</span>")
+          + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '">' + COMPARE + "<span>" + (on ? "Nascondi le quote" : "Confronta le quote") + "</span></button>" : "") + "</tr>"
+          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"8\"><ul aria-label=\"Quote dei bookmaker\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
+  }
+  // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
+  let look = (() => { try { return localStorage.getItem("owltips-look") === "list" ? "list" : "tiles"; } catch { return "tiles"; } })();
   // Co minutę lista jest liczona od nowa; bez zmian nie przerysowujemy, żeby odsłonięcie nie mrugało.
   // Strony na pasku filtrów, z prawej (właściciel, 27.12.2026, 10:24). Liczba kafelków na stronie jest wspólna dla trzech sekcji i zapamiętana w przeglądarce.
   const PER = [12, 24, 48, 96], pageOf = { vb: 1, lb: 1, do: 1 };
@@ -842,8 +857,9 @@
   }
   function putCards(k, host, rows, empty) {
     const from = drawPager(k, rows.length); rows = rows.slice(from, from + perPage);
-    const html = rows.length ? rows.map(oddsCard).join("") : '<div class="placeholder">' + empty + "</div>";
-    if (host._html !== html || !host.querySelector(".me,.placeholder")) { host._html = html; host.innerHTML = html; }
+    pick(k, "pager").querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look))); host.classList.toggle("as-list", look === "list");
+    const html = rows.length ? (look === "list" ? oddsTable(k, rows) : rows.map(oddsCard).join("")) : '<div class="placeholder">' + empty + "</div>";
+    if (host._html !== html || !host.querySelector(".me,.ml,.placeholder")) { host._html = html; host.innerHTML = html; }
   }
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + "<br><button type=\"button\" class=\"sx-btn\" data-retry>Riprova</button></div>"; };
   /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry” (sortowanie zostaje). */
@@ -862,12 +878,14 @@
   function wireCards(k, draw, load) {
     const first = () => { pageOf[k] = 1; draw(); };
     pick(k, "per")?.addEventListener("change", (e) => { const at = (pageOf[k] - 1) * perPage; perPage = Number(e.target.value); pageOf[k] = Math.floor(at / perPage) + 1; try { localStorage.setItem("owltips-per-page", perPage); } catch {} draw(); });
-    pick(k, "pager")?.addEventListener("click", (e) => { const b = e.target.closest("[data-page]"); if (!b || b.getAttribute("aria-disabled") === "true") return; pageOf[k] += Number(b.dataset.page); draw(); });
+    pick(k, "pager")?.addEventListener("click", (e) => { const v = e.target.closest("[data-look]"); if (v) { look = v.dataset.look; try { localStorage.setItem("owltips-look", look); } catch {} draw(); return; }
+      const b = e.target.closest("[data-page]"); if (!b || b.getAttribute("aria-disabled") === "true") return; pageOf[k] += Number(b.dataset.page); draw(); });
     Object.keys(FILTERS[k]).forEach((name) => pick(k, name)?.addEventListener(name === "q" ? "input" : "change", first));
     pick(k, "clear")?.addEventListener("click", () => { Object.entries(FILTERS[k]).forEach(([name, v]) => { if (name !== "sort") pick(k, name).value = v; }); first(); pick(k, "sport").focus({ preventScroll: true }); });
     pick(k, "list")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-retry]")) { load(true); return; }
       const b = e.target.closest("[data-edge]"); if (!b) return; const id = b.dataset.edge, on = !opened.has(id); opened[on ? "add" : "delete"](id);
+      const group = b.closest(".ml tbody"); if (group) { group.classList.toggle("on", on); group.querySelector(".ml-books").hidden = !on; b.setAttribute("aria-expanded", String(on)); b.querySelector("span").textContent = on ? "Nascondi le quote" : "Confronta le quote"; return; }
       b.closest(".me").classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "Nascondi le quote" : "Confronta le quote"); b.previousElementSibling.inert = !on;
     });
   }
