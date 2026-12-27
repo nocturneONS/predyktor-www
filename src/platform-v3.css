@@ -1351,7 +1351,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 @container (max-width:900px){.tb .wide{display:none}}
 @media (min-width:701px){@container (max-width:900px){.tb td,.tb thead th,.tb tbody th{padding-left:6px;padding-right:6px}.tb thead th:first-child{padding-left:44px}}}
 /* Karta typu (15:27): data nad nazwą typu, większe logo w tej samej wysokości kafelka. */
-.slip-main{padding:12px 0}.slip .match{margin-top:12px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg{--ls:56px}.slip .lg-none{--ls:32px}
+.slip-main{padding:12px 0 18px}.slip .match{margin-top:12px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg{--ls:56px}.slip .lg-none{--ls:32px}
 @container (max-width:620px){.tb-who .nick{white-space:normal;overflow-wrap:break-word;line-height:1.25}}
 @media (max-width:700px){.tb-who{gap:7px}.tb-who .nick{font-size:13px}.lg-m{--ls:24px}.tb td,.tb thead th{padding-left:3px;padding-right:3px}.tb-pos{gap:1px}}
 @media (max-width:360px){.tb-nba .tb-mv,.tb-nhl .tb-mv{display:none}.tb-nba td:first-child,.tb-nba thead th:first-child,.tb-nhl td:first-child,.tb-nhl thead th:first-child{width:30px;padding-left:0}.tb-who .nick{font-size:12.5px}}
@@ -1403,7 +1403,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Linia pod logo w lewym menu, taki sam odstęp nad i pod „O” (27.12.2026, 16:51). */
 @media (min-width:861px){.side-brand{margin-bottom:-6px;padding-bottom:16px;border-bottom:1px solid var(--line)}}
 /* Jedna wysokość każdego kafelka kursów, otwartego i zamkniętego (27.12.2026, 16:53): jest w niej miejsce na nazwę w dwóch wierszach, więc rozwinięcie kursów nie rusza rzędu. */
-.me:not(.solo){height:190px;min-height:0}.me.solo{min-height:190px}.me-l .me-match{padding:6px 0}.me-match .lg-match:is(:has(.lg-team),:has(.lg-person)) .lg{--ls:28px}.me-match .lg-match:is(:has(.lg-team),:has(.lg-person))>span:not(.lg-box){line-height:28px}
+.me:not(.solo){height:214px;min-height:0}.me.solo{min-height:214px}.me-l .me-match{padding:6px 0 14px}.me-match .lg-match:is(:has(.lg-team),:has(.lg-person)) .lg{--ls:28px}.me-match .lg-match:is(:has(.lg-team),:has(.lg-person))>span:not(.lg-box){line-height:28px}
 .me-match .lg-match:is(:has(.lg-team),:has(.lg-person)) .lg-box{gap:2px}.me-match :is(.lg-team,.lg-person){line-height:14px}
 /* Kciuki przy kursach (27.12.2026, 17:58): na kafelku przed różnicą, w jednym wierszu także po rozwinięciu porównania; na liście w ostatniej kolumnie. */
 .me-foot:has(.me-votes){display:flex;align-items:center;justify-content:space-between;gap:6px}.me-votes{position:relative;gap:0;margin-left:-6px}.me-votes .vote{min-width:40px;min-height:32px;padding:0 5px;gap:4px;font-size:12px}.me-votes .vote svg{width:18px;height:18px}
@@ -1420,3 +1420,5 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:16px 48px;margin:0 clamp(16px,3vw,32px);padding:20px 0 24px;border-top:1px solid var(--line);color:var(--foot);font-size:12px;line-height:1.55;--foot:#6b7280}:root[data-theme=dark] .foot{--foot:#7f8b97}
 .foot p{margin:0;max-width:820px;text-align:right;text-wrap:pretty}.foot a{display:flex;align-items:center;gap:9px;flex:none;color:var(--muted);font-size:14px;font-weight:600;text-decoration:none}.foot a:hover{color:var(--text)}.foot a:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:6px}.foot b{display:grid;place-items:center;width:30px;height:30px;border:2px solid;border-radius:50%;font-size:11px;font-weight:700}
 @media (max-width:860px){.foot{flex-direction:column;align-items:flex-start;padding-bottom:max(24px,calc(12px + env(safe-area-inset-bottom)))}.foot p{text-align:left}}
+/* Kafelki (właściciel, 27.12.2026, 19:51): większy odstęp pod logami i linia nad kciukami i różnicą. */
+.me-l .me-foot{padding-top:9px;border-top:1px solid var(--line)}
