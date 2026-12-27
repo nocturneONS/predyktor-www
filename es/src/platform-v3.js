@@ -594,9 +594,9 @@
   const tbRanges = (l) => l.reduce((a, n) => { const e = a[a.length - 1]; if (e && e[1] === n - 1) e[1] = n; else a.push([n, n]); return a; }, []).map(([a, b]) => a === b ? a : a + "–" + b).join(", ");
   const tbLegend = (rows) => { const got = Object.keys(TB_ZONES).map((k) => [k, rows.filter((r) => r.zone === k).map((r) => r.pos)]).filter(([, l]) => l.length).sort((a, b) => a[1][0] - b[1][0]);
     return got.length ? "<ul class=\"tb-legend\" aria-label=\"Significado de los puestos\">" + got.map(([k, l]) => '<li><i class="tz-' + k + '" aria-hidden="true"></i><b>' + tbRanges(l) + '</b><span>' + TB_ZONES[k] + '</span></li>').join("") + '</ul>' : ""; };
-  function tbRows(only) {
+  function tbRows(only, whole) {
     const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || d.tables.some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Jugador" : "Equipo", step = 100;
-    const q = fold(tb.q).trim();
+    const q = whole ? "" : fold(tb.q).trim();
     return (only ? [only] : d.tables).map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
       if (!rows.length) return "<div class=\"placeholder\">No existe esa entrada en este ranking.</div>";
@@ -615,10 +615,11 @@
     const played = d.last && d.last !== d.as_of ? new Date(d.last + "T12:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "UTC" }) : "";
     const date = "<p class=\"tb-date\">Datos del " + esc(day) + (played ? '. ' + "Último partido: {d}".replace("{d}", esc(played)) : "") + '</p>', season = d.season ? ' <span>' + esc(d.season) + '</span>' : "", entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
     const two = d.tables.length === 2 && d.tables.every((t) => t.title);
-    box.classList.toggle("tb-one", !two && d.kind !== "tennis"); box.classList.toggle("tb-foot", d.kind === "football");
+    box.classList.toggle("tb-one", !two && !d.race); box.classList.toggle("tb-foot", d.kind === "football");
     if (two) { box.innerHTML = [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)) + season, tbRows(t) + date)).join(""); return; }
     box.innerHTML = tbPanel(icon + esc(entry[3] || entry[1]) + season, '<div id="tb-body">' + tbRows() + '</div>' + date, !long ? "" : '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Buscar jugador" : "Buscar equipo o jugador") + "\" aria-label=\"Buscar en el ranking\"></label>")
-      + (d.kind === "tennis" ? tbPanel(d.id.toUpperCase() + " Race", "<div class=\"tb-empty\">En preparación</div>") : "");
+      // Race (27.12.2026, 23:03): pierwsza dwudziestka z Wikipedii. Poza sezonem pliku z danymi nie ma, więc zostaje sam ranking na środku.
+      + (d.race ? tbPanel(d.id.toUpperCase() + " Race", tbRows({ rows: d.race.rows }, true) + "<p class=\"tb-date\">Datos del " + esc(new Date(d.race.as_of + "T12:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })) + '</p>') : "");
   }
   async function loadTable(id) {
     let last = null; try { last = localStorage.getItem("owltips-table"); } catch {}

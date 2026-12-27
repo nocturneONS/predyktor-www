@@ -1347,7 +1347,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Rankingi (27.12.2026, 15:27): dwie równe kolumny; pojedyncza tabela ma szerokość jednej kolumny i stoi na środku. Kolumny tabel chowają się według szerokości kafelka. */
 .tb-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.tb-cols.tb-one{grid-template-columns:minmax(0,calc(50% - 7px));justify-content:center}
 @media (max-width:1100px){.tb-cols,.tb-cols.tb-one{grid-template-columns:minmax(0,1fr)}}
-.tb-panel{container-type:inline-size}.tb-empty{display:grid;place-items:center;min-height:220px;color:var(--muted);font-size:14px}
+.tb-panel{container-type:inline-size}
 @container (max-width:900px){.tb .wide{display:none}}
 @media (min-width:701px){@container (max-width:900px){.tb td,.tb thead th,.tb tbody th{padding-left:6px;padding-right:6px}.tb thead th:first-child{padding-left:44px}}}
 /* Karta typu (15:27): data nad nazwą typu, większe logo w tej samej wysokości kafelka. */

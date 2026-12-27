@@ -89,7 +89,7 @@
     + '<div class="calc-how"><h3>' + esc("Come calcoliamo") + '</h3><p>' + esc(c.how) + '</p>' + (c.strategy ? '<a href="' + H.href("strategy", c.strategy) + '">' + esc("Leggi di questa strategia") + '</a>' : "") + '</div>';
   const find = (id) => CALC.find((c) => c.id === id) || CALC[0];
   /** Cała sekcja jako HTML. Ten sam kod buduje strony dla wyszukiwarek (tools/build-i18n.mjs). */
-  const markup = (id) => { const now = find(id); return '<h1 class="me-h">' + esc("Calcolatori") + '</h1><div class="calc"><nav class="calc-nav" aria-label="' + esc("Calcolatori") + '">' + CALC.map((c) => '<a href="' + H.href("calculator", c.id) + '"' + (c === now ? ' aria-current="page"' : "") + '>' + esc(c.name) + '</a>').join("") + '</nav><div class="calc-panel" id="calc-panel">' + body(now) + '</div></div>'; };
+  const markup = (id) => { const now = find(id); return '<h1 class="sr-only">' + esc("Calcolatori") + '</h1><div class="calc"><nav class="calc-nav" aria-label="' + esc("Calcolatori") + '">' + CALC.map((c) => '<a href="' + H.href("calculator", c.id) + '"' + (c === now ? ' aria-current="page"' : "") + '>' + esc(c.name) + '</a>').join("") + '</nav><div class="calc-panel" id="calc-panel">' + body(now) + '</div></div>'; };
   function panel(focus) { root().querySelector("#calc-panel").innerHTML = body(current); if (focus) root().querySelector('[data-calc="' + focus + '"]')?.focus(); }
   function show(id, helpers) { Object.assign(H, { href: hash }, helpers); current = find(id); const view = root(); if (view) view.innerHTML = markup(id); }
   const LIMIT = { chance: (v) => v > 0 && v < 100, stake: (v) => v > 0, bank: (v) => v > 0 };
