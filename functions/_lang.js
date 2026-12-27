@@ -1,9 +1,9 @@
 // Wybór języka strony: ciasteczko „owltips-lang” (wybór użytkownika), inaczej kraj, z którego ktoś wchodzi (decyzja właściciela, 26.12.2026).
 // Kraj bez naszego języka dostaje angielski. Kraj podaje Cloudflare przy każdym wejściu; nigdzie go nie zapisujemy. Gdy go nie zna, decyduje język przeglądarki.
 // "us": angielski amerykański (właściciel, 27.12.2026), "en": brytyjski i reszta świata. To kody adresów; w HTML obowiązuje htmlLang.
-export const LANGS = ["de", "en", "es", "it", "pl", "pt", "uk", "us"];
+export const LANGS = ["de", "en", "es", "it", "pl", "pt", "us"];
 export const htmlLang = (lang) => (lang === "us" ? "en-US" : lang);
-const COUNTRIES = { pl: "PL", de: "DE AT CH LI LU", it: "IT SM VA", uk: "UA", us: "US", pt: "PT BR AO MZ CV GW ST TL", es: "ES AD MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GQ" };
+const COUNTRIES = { pl: "PL", de: "DE AT CH LI LU", it: "IT SM VA", us: "US", pt: "PT BR AO MZ CV GW ST TL", es: "ES AD MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GQ" };
 const BY_COUNTRY = Object.fromEntries(Object.entries(COUNTRIES).flatMap(([lang, list]) => list.split(" ").map((c) => [c, lang])));
 export function pickLang(request) {
   const cookie = /(?:^|;\s*)owltips-lang=([a-z]{2})(?:;|$)/.exec(request.headers.get("cookie") || "")?.[1];

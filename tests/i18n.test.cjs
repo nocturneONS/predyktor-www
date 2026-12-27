@@ -2,7 +2,7 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),read=(f)=>fs.readFileSync(path.join(root,f),"utf8");
 const mod=(f)=>import(require("node:url").pathToFileURL(path.join(root,f)).href);
-const LANGS=["de","en","es","it","pt","uk","us"],dict=(l)=>JSON.parse(read("i18n/"+l+".json"));
+const LANGS=["de","en","es","it","pt","us"],dict=(l)=>JSON.parse(read("i18n/"+l+".json"));
 test("języki: każdy tekst ma tłumaczenie, a zbudowane pliki odpowiadają bieżącym źródłom",async()=>{
  const {build,LOCALE,newsText}=await mod("tools/build-i18n.mjs");assert.deepEqual(Object.keys(LOCALE),LANGS);
  assert.equal(read("functions/_text.js"),newsText(),"uruchom node tools/build-i18n.mjs");
@@ -32,12 +32,12 @@ test("angielski amerykański: osobne słownictwo, wspólny regulamin i polityka 
 test("wybór języka: ciasteczko, potem kraj, potem przeglądarka, inny = angielski",async()=>{
  const src=read("functions/_lang.js"),{pickLang,pagePath}=await import("data:text/javascript,"+encodeURIComponent(src));
  const p=(cookie,al)=>pickLang(new Request("https://owltips.app/",{headers:{...(cookie&&{cookie}),...(al&&{"accept-language":al})}}));
- assert.equal(p("","pl-PL,pl;q=0.9,en;q=0.8"),"pl");assert.equal(p("","en-US,en;q=0.9"),"us");assert.equal(p("","en-GB,en;q=0.9"),"en");assert.equal(p("","de-DE,de;q=0.9"),"de");assert.equal(p("","pt-BR,pt;q=0.9,en;q=0.8"),"pt");assert.equal(p("","uk-UA,uk;q=0.9,en;q=0.8"),"uk");assert.equal(p("","sv,pl;q=0.5,en;q=0.3"),"pl");assert.equal(p("","sv-SE"),"en");
+ assert.equal(p("","pl-PL,pl;q=0.9,en;q=0.8"),"pl");assert.equal(p("","en-US,en;q=0.9"),"us");assert.equal(p("","en-GB,en;q=0.9"),"en");assert.equal(p("","de-DE,de;q=0.9"),"de");assert.equal(p("","pt-BR,pt;q=0.9,en;q=0.8"),"pt");assert.equal(p("","uk-UA,uk;q=0.9,en;q=0.8"),"en");assert.equal(p("","sv,pl;q=0.5,en;q=0.3"),"pl");assert.equal(p("","sv-SE"),"en");
  assert.equal(p("a=1; owltips-lang=en","pl"),"en");assert.equal(p("owltips-lang=pl","en"),"pl");assert.equal(p("owltips-lang=xx","pl"),"pl");assert.equal(p("",""),"en");
  const c=(country,cookie="",al="pl")=>pickLang({headers:new Headers({cookie,"accept-language":al}),cf:{country}}); // kraj ma pierwszeństwo przed przeglądarką, wybór użytkownika przed krajem
- for(const [k,l] of Object.entries({PL:"pl",DE:"de",AT:"de",ES:"es",MX:"es",IT:"it",PT:"pt",BR:"pt",UA:"uk",GB:"en",US:"us",CA:"en",FR:"en",CZ:"en"})) assert.equal(c(k),l,k); assert.equal(c("DE","owltips-lang=pl"),"pl"); assert.equal(c("XX"),"pl"); assert.equal(c("T1","","sv"),"en");
+ for(const [k,l] of Object.entries({PL:"pl",DE:"de",AT:"de",ES:"es",MX:"es",IT:"it",PT:"pt",BR:"pt",UA:"en",GB:"en",US:"us",CA:"en",FR:"en",CZ:"en"})) assert.equal(c(k),l,k); assert.equal(c("DE","owltips-lang=pl"),"pl"); assert.equal(c("XX"),"pl"); assert.equal(c("T1","","sv"),"en");
  assert.equal(pagePath("en","/login/"),"/en/login/");assert.equal(pagePath("pl","/"),"/");
- const listed=[...read("src/platform-v3.js").matchAll(/\["([a-z]{2})", "[A-Z]{2}", "[a-z]{2}", "[^"]+", true\]/g)].map((m)=>m[1]).sort();assert.deepEqual(listed,["de","en","es","it","pl","pt","uk","us"],"menu języków = języki serwera");
+ const listed=[...read("src/platform-v3.js").matchAll(/\["([a-z]{2})", "[A-Z]{2}", "[a-z]{2}", "[^"]+", true\]/g)].map((m)=>m[1]).sort();assert.deepEqual(listed,["de","en","es","it","pl","pt","us"],"menu języków = języki serwera");
 });
 test("język po kraju wszędzie: licznik, logowanie, platforma przed otwarciem i po nim, wpis (26.12.2026, 19:00)",async()=>{
  const url=(f)=>require("node:url").pathToFileURL(path.join(root,f)).href,{onRequest}=await import(url("functions/_middleware.js")),{makePass}=await import(url("functions/_start.js"));
@@ -46,7 +46,7 @@ test("język po kraju wszędzie: licznik, logowanie, platforma przed otwarciem i
  try{
   const go=async(p,country,env,cookie="")=>{let file=p;const r=new Request("https://owltips.app"+p,{headers:{cookie,"accept-language":"pl"}});Object.defineProperty(r,"cf",{value:{country}});
    const res=await onRequest({request:r,env:{...env,ASSETS:{fetch:async(q)=>{file=new URL(q.url).pathname;return new Response("x")}}},next:async()=>new Response("x")});return [res.headers.get("content-language"),file];};
-  for(const [c,l,d] of [["PL","pl",""],["DE","de","/de"],["UA","uk","/uk"],["FR","en","/en"],["US","us","/us"]]){
+  for(const [c,l,d] of [["PL","pl",""],["DE","de","/de"],["UA","en","/en"],["FR","en","/en"],["US","us","/us"]]){
    const h=l==="us"?"en-US":l; assert.deepEqual(await go("/",c,closed),[h,d+"/start/"]); assert.deepEqual(await go("/login/",c,closed),[h,d+"/login/"]);
    assert.deepEqual(await go("/",c,closed,pass),[h,d+"/"]); assert.deepEqual(await go("/",c,open),[h,d+"/"]); assert.deepEqual(await go("/login/",c,open),[h,d+"/login/"]); }
   assert.deepEqual(await go("/","FR",closed,pass+"; owltips-lang=it"),["it","/it/"]); // ręczny wybór zostaje po zalogowaniu

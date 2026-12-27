@@ -85,8 +85,7 @@
   "Race",
   "Wikipedia",
   "use strict",
-  "x wide",
-  "Українська"
+  "x wide"
  ],
  "patches": [
   [
@@ -727,7 +726,6 @@
   "Nie udało się wysłać linku. Spróbuj ponownie.": "Der Link konnte nicht gesendet werden. Versuche es erneut.",
   "Londyn": "London",
   "Paryż": "Paris",
-  "Kijów": "Kyjiw",
   "Nowy Jork": "New York",
   "Europa": "Europa",
   "Ameryka": "Amerika",
