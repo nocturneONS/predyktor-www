@@ -600,9 +600,12 @@
     // Pomarańczowy = wyższe prawdopodobieństwo (dłuższy pasek), niebieski = niższe.
     const probRow = (name, c, v, hi, color) => '<div class="prob-row' + (hi ? " hi" : "") + '"><b title="' + esc(name) + '">' + esc((() => { const ch = Array.from(String(name || "")); return ch.length > 25 ? ch.slice(0, 25).join("") + "..." : ch.join(""); })()) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%"></i></div></div>';
     // Piłka (27.12.2026, 14:20): szanse z naszego modelu dla rynku tego typu; serwer daje je razem z typem. Remis tylko dopełnia do 100%, nigdy nie jest typem.
-    const me = !tennis && Array.isArray(t.snap.model_event?.rows) && t.snap.model_event.rows.length ? t.snap.model_event : null, topP = me && Math.max(...me.rows.map((x) => x.p));
+    const me = !tennis && Array.isArray(t.snap.model_event?.rows) && (t.snap.model_event.rows.length || t.snap.model_event.expected) ? t.snap.model_event : null, topP = me && Math.max(0, ...me.rows.map((x) => x.p));
     const outcome = (k) => ({ home: t.a, away: t.b, draw: "Empate", yes: "Sim", no: "Não", over: "Mais de " + fmtLine(me.line), under: "Menos de " + fmtLine(me.line) })[k] || k;
-    const eventPred = me ? '<div class="pred-block"><div class="prob">' + me.rows.map((x) => probRow(outcome(x.key), null, x.p, x.p === topP)).join("") + '</div></div>' : "";
+    // NBA i NHL (14:29): sucha predykcja, bez wiedzy o kontuzjach i bramkarzach. Przy sumie i handicapie model podaje liczbę, nie szansę.
+    const exp = me?.expected, expected = !exp ? "" : '<div class="pred-num"><span>' + (exp.kind === "total" ? (exp.unit === "goals" ? "Total de golos previsto" : "Total de pontos previsto") : exp.unit === "goals" ? "Diferença de golos prevista" : "Diferença de pontos prevista") + '</span><strong>'
+      + (exp.kind === "total" ? num1(exp.value) : esc(exp.side === "away" ? t.b : t.a) + " +" + num1(exp.value)) + '</strong>' + (exp.kind === "total" && me.line != null ? "<small>Linha da aposta: " + fmtLine(me.line) + '</small>' : "") + '</div>';
+    const eventPred = me ? '<div class="pred-block">' + (me.rows.length ? '<div class="prob">' + me.rows.map((x) => probRow(outcome(x.key), null, x.p, x.p === topP)).join("") + '</div>' : "") + expected + (me.dry ? "<p class=\"pred-note\">Sem informação sobre lesões nem alinhamentos.</p>" : "") + '</div>' : "";
     // Właściciel, 27.12.2026, 13:15: bez kafelka z porównaniem kursów. Koszykówka ma układ z tenisa: statystyki, kupon i forma albo pokrycie linii.
     const ns = /^(match|player)$/.test(t.snap.statistics?.kind || "") && Array.isArray(t.snap.statistics.rows) ? t.snap.statistics : null, wide = tennis || ns;
     const teamGames = (x) => ({ name: /^(nba|nhl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (ns.sport === "nhl" ? nameParts(g.opp)[2] : g.opp) })) });

@@ -417,3 +417,6 @@ test("„Hot” w statystykach: pomarańczowy po obu stronach i ogień między l
 test("piłka: predykcja modelu pod analizą, tylko gdy serwer ją dał (27.12.2026, 14:20)",()=>{
  const js=read("src/platform-v3.js"); assert.ok(js.includes("t.snap.model_event?.rows")&&js.includes(": eventPred)")); assert.ok(js.includes('tennis || me ? "Analiza i predykcja:" : "Analiza:"'));
 });
+test("NBA i NHL: sucha predykcja z dopiskiem, przy linii liczba zamiast szansy (27.12.2026, 14:29)",()=>{
+ const js=read("src/platform-v3.js"); for(const t of ["Przewidywana suma goli","Przewidywana różnica punktów","Linia zakładu: ","Bez informacji o kontuzjach i składzie."]) assert.ok(js.includes(t),t); assert.ok(js.includes("me.dry ?"));
+});

@@ -1344,3 +1344,4 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 @media (min-width:861px){.side .up-menu{position:fixed;top:auto;right:auto;bottom:10px;left:calc(var(--rail) + 7px);z-index:46;box-shadow:0 14px 40px rgba(0,0,0,.24)}html:not(.guest) .top-right{display:none}html:not(.guest) .site-top .top-nav{margin-right:0}.chat-on .ntf-box{right:calc(clamp(14px,2vw,28px) + min(400px,100vw - 28px) + 14px)}}
 @media (max-width:860px){.chat-win{inset:calc(var(--top) + env(safe-area-inset-top) + 8px) 8px max(8px,env(safe-area-inset-bottom));width:auto;height:auto}.chat-on .ntf-box{bottom:130px}#chat-btn .chat-dot{right:auto;left:26px}#menu-open .chat-dot{right:7px;bottom:9px}}
 @media (min-width:861px){#menu-open .chat-dot{display:none}}
+.pred-num{display:grid;gap:3px}.pred-num span,.pred-num small{font-size:13px;color:var(--muted)}.pred-num strong{font-size:20px;font-variant-numeric:tabular-nums}.pred-note{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
