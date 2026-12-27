@@ -466,6 +466,7 @@
   const pending = new Set();
   async function vote(id, dir) {
     if (!state.session) { openLogin(); return; }
+    if (id.includes("|")) { oddsVote(id, dir); return; }
     const t = state.tips.find((x) => x.id === id); if (!t || !t.open || pending.has(id)) return;
     const prev = { my: t.my, up: t.up, down: t.down };
     const next = t.my === dir ? null : dir;
@@ -481,8 +482,28 @@
       else status(e.status === 401 ? "Your session has expired. Log in again." : "Could not save your vote. Try again.", true);
     } finally { pending.delete(id); refreshVotes(t); state.rankingFor = null; }
   }
+  // ---------- kciuki przy kursach (właściciel, 27.12.2026, 17:58): Market Edge, Value Bets, Dropping odds. Nie liczą się do rankingu głosujących ----------
+  const ov = { data: {}, at: 0, who: null, loading: false };
+  const oddsVotes = (id) => { const [up = 0, down = 0, my = null] = ov.data[id] || []; return { id, up, down, my, open: true }; };
+  const oddsThumbs = (t) => (t.vote ? '<div class="votes me-votes">' + voteButtons(oddsVotes(t.vote)) + '</div>' : "");
+  async function loadOddsVotes(redraw) {
+    const who = state.session?.user?.id || null; if (!who || ov.loading || (ov.who === who && Date.now() - ov.at < 120000)) return;
+    ov.loading = true; try { const d = await request("/odds-votes"); if (!pending.size) ov.data = d.votes || {}; ov.who = who; ov.at = Date.now(); redraw(); } catch { /* zostają zera, głosowanie dalej działa */ } finally { ov.loading = false; }
+  }
+  async function oddsVote(id, dir) {
+    if (pending.has(id)) return;
+    const prev = ov.data[id], t = oddsVotes(id), next = t.my === dir ? null : dir;
+    if (t.my) t[t.my] -= 1; if (next) t[next] += 1; t.my = next; const put = () => { ov.data[id] = [t.up, t.down, t.my]; };
+    pending.add(id); put(); refreshVotes(t);
+    try { const d = await request("/odds-votes", { method: "PUT", body: { item: id, vote: next } }); t.up = Number(d.votes_up ?? t.up); t.down = Number(d.votes_down ?? t.down); t.my = d.my_vote ?? null; put(); }
+    catch (e) {
+      if (prev) ov.data[id] = prev; else delete ov.data[id]; Object.assign(t, oddsVotes(id));
+      const b = document.querySelector('.thumb[data-vote-id="' + CSS.escape(id) + '"][data-vote="' + dir + '"]');
+      if (b) voteNote(b, e.status === 401 ? "Your session has expired. Log in again." : e.code === "voting_closed" ? "Voting closed, the match has already started." : e.code === "item_not_found" ? "This bet is no longer on the list." : "Could not save your vote. Try again.");
+    } finally { pending.delete(id); refreshVotes(t); }
+  }
   function refreshVotes(t) {
-    document.querySelectorAll('.card[data-id="' + CSS.escape(t.id) + '"] .votes, #detail-view .votes, #detail-view .d-votes').forEach((box) => {
+    document.querySelectorAll(t.id.includes("|") ? '.votes:has(> [data-vote-id="' + CSS.escape(t.id) + '"])' : '.card[data-id="' + CSS.escape(t.id) + '"] .votes, #detail-view .votes, #detail-view .d-votes').forEach((box) => {
       if (box.closest("#detail-view") && detail?.id !== t.id) return;
       const tmp = document.createElement("div"); tmp.innerHTML = voteButtons(t);
       if (!box.querySelector(".thumb")) { box.innerHTML = tmp.innerHTML; return; }
@@ -582,7 +603,8 @@
   function drawTable() {
     const box = $("#tb-main"), d = tb.data[tb.id]; if (!box || !d) return;
     const long = d.kind === "tennis" || d.kind === "cs2", day = new Date(d.as_of + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    const date = "<p class=\"tb-date\">As of " + esc(day) + '</p>', season = d.season ? ' <span>' + esc(d.season) + '</span>' : "", entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
+    const played = d.last && d.last !== d.as_of ? new Date(d.last + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) : "";
+    const date = "<p class=\"tb-date\">As of " + esc(day) + (played ? '. ' + "Last match: {d}".replace("{d}", esc(played)) : "") + '</p>', season = d.season ? ' <span>' + esc(d.season) + '</span>' : "", entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
     const two = d.tables.length === 2 && d.tables.every((t) => t.title);
     box.classList.toggle("tb-one", !two && d.kind !== "tennis");
     if (two) { box.innerHTML = [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)) + season, tbRows(t) + date)).join(""); return; }
@@ -846,7 +868,7 @@
     try { dp.data = await request("/dropping-odds"); dp.at = Date.now(); dp.error = null; }
     catch (e) { dp.error = e.message || "Error"; }
     finally { dp.loading = false; }
-    drawDropping();
+    drawDropping(); loadOddsVotes(drawDropping);
   }
   /**
    * Wspólny kafelek Market Edge, Value Bets i Dropping odds (właściciel, 26.12.2026): z lewej na 2/3 zakład, z prawej na 1/3 bukmacherzy (logo i kurs).
@@ -867,7 +889,7 @@
     const on = opened.has(t.id), list = bookItems(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + t.league + '</span>'
       + '<h2>' + oneLine(t.name, t.player) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
-      + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p>' + (list ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + '</div></div>'
+      + '<div class="me-foot">' + oddsThumbs(t) + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p>' + (list ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + '</div></div>'
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Bookmakers' odds\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Hide odds" : "Compare odds") + '"><span class="me-curtain">' + COMPARE + '</span></button></div>' : "") + '</article>';
   }
   // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Zwykła kolejność to największa różnica na górze; kafelki idą w tej samej kolejności.
@@ -886,12 +908,12 @@
   function oddsTable(k, rows) {
     const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>";
     return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + [["Date", "date"], ["League"], ["Match"], ["Tip"], ["Market"], [k === "do" ? "Drop" : "Difference", "diff"]].map(([h, by]) => !by ? '<th role="columnheader" scope="col">' + h + "</th>"
-        : '<th role="columnheader" scope="col" class="ml-s"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>").join("") + "<th role=\"columnheader\" scope=\"col\"><span class=\"sr-only\">Compare odds</span></th></tr></thead>"
+        : '<th role="columnheader" scope="col" class="ml-s"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>").join("") + "<th role=\"columnheader\" scope=\"col\"><span class=\"sr-only\">Compare odds</span></th><th role=\"columnheader\" scope=\"col\"><span class=\"sr-only\">Votes</span></th></tr></thead>"
       + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t, true);
         return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", esc(t.name)) + cell("kind", esc(t.kind || ""))
           + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>")
-          + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Hide odds" : "Compare odds") + '" title="' + (on ? "Hide odds" : "Compare odds") + '">' + COMPARE + "</button>" : '<span class="me-best">' + bestOdds(t) + "</span>") + "</tr>"
-          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"7\"><ul aria-label=\"Bookmakers' odds\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
+          + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Hide odds" : "Compare odds") + '" title="' + (on ? "Hide odds" : "Compare odds") + '">' + COMPARE + "</button>" : '<span class="me-best">' + bestOdds(t) + "</span>") + cell("votes", oddsThumbs(t)) + "</tr>"
+          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"8\"><ul aria-label=\"Bookmakers' odds\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
   }
   // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
   let look = (() => { try { return localStorage.getItem("owltips-look") === "list" ? "list" : "tiles"; } catch { return "tiles"; } })();
@@ -956,7 +978,7 @@
     markFilters("do", rows.length);
     putCards("do", host, rows.map(({ e, d, b }) => {
       const all = [...(d.bookmakers || []), ...(d.others || [])].sort((p, q) => q.current_odds - p.current_odds), top = Number(all[0]?.current_odds);
-      return { id: dropId(e, d), league: leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")), name: dropName(e, d), kind: DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "",
+      return { id: dropId(e, d), vote: dropId(e, d), league: leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")), name: dropName(e, d), kind: DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "",
         sport: dropSport(e), home: e.home_player, away: e.away_player, start: e.event_start, big: pctText(b.drop_pct, "−"), tone: "drop", provider: b.provider, odds: b.current_odds, was: b.opening_odds, list: all.map((q) => ({ provider: q.provider, odds: q.current_odds, open: q.opening_odds, best: Number(q.current_odds) === top })) };
     }), lists.length ? "No drop matches the filters." : "No odds drops right now. They will appear when at least 3 bookmakers cut the odds by 5% or more.");
   }
@@ -974,7 +996,7 @@
     try { vb.data = await request("/value"); vb.at = Date.now(); vb.error = null; }
     catch (e) { vb.error = e.message || "Error"; }
     finally { vb.loading = false; }
-    drawValue();
+    drawValue(); loadOddsVotes(drawValue);
   }
   // 23.12.2026: rozbieżności model–bukmacherzy. Różnica dotyczy typu modelu: + model wyżej, − bukmacherzy wyżej.
   const BASKET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c3.6 3.4 3.6 9.4 0 12.8M18.4 5.6c-3.6 3.4-3.6 9.4 0 12.8"/></svg>';
@@ -987,7 +1009,7 @@
     const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now()), sport = $("#vb-sport").value, min = Number($("#vb-diff").value) || 5, found = cardSearch("vb");
     const rows = all.filter((d) => (!sport || d.sport === sport) && Math.abs(d.diff_pp) >= min && found(d.home, d.away, d.competition, d.tournament?.tournament_name));
     markFilters("vb", rows.length);
-    putCards("vb", host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
+    putCards("vb", host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), vote: ["edge", d.sport, d.event_id, d.market, d.selection].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
       name: d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection, kind: TIP_MARKET[{ nba: "NBA_WINNER", nhl: "NHL_WINNER" }[d.sport]] || VB_KIND[d.market],
       sport: d.sport, home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) })),
       all.length ? "No difference matches the filters." : "No differences between Owl and the bookmakers right now.");
@@ -1002,7 +1024,7 @@
     putCards("lb", host, rows.map((i) => {
       // Kursy na różne linie nie są porównywalne, dlatego wtedy (i tylko wtedy) pod kursem jest linia.
       const lines = new Set(i.books.map((b) => b.line)).size > 1;
-      return { id: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: shortBet(i.label), kind: marketName(i.market_name), player: PLAYER_BET.test(i.market) || / zawodnika$/.test(i.market_name), sport: i.sport, home: i.home, away: i.away, start: i.event_start,
+      return { id: "late|" + i.id, vote: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: shortBet(i.label), kind: marketName(i.market_name), player: PLAYER_BET.test(i.market) || / zawodnika$/.test(i.market_name), sport: i.sport, home: i.home, away: i.away, start: i.event_start,
         big: i.kind === "line" ? "line " + signedLine(i, i.line) : pctText(i.gap_pct, "+"), provider: i.provider, odds: i.odds,
         list: i.books.map((b) => ({ provider: b.provider, odds: b.odds, open: b.open_line === b.line ? b.open : null, best: b.provider === i.provider && b.line === i.line, line: lines && b.line != null ? signedLine(i, b.line) : "" })) };
     }), all.length ? "No odds match the filters." : !late.generated_at ? "The odds are waiting to be checked. We do this about every 2 hours." : "No bookmaker is behind the rest right now. We check the odds about every 2 hours.");
