@@ -236,8 +236,10 @@
     return (label && shortBet(label)) || t.title;
   }
   /** Nazwa typu zawsze w jednym wierszu: skraca się nazwa („Day'Ron Sh…”), a „poniżej 11,5” zostaje. Cała jest w dymku. */
-  const oneLine = (v) => { const m = /^(.+?)( (?:\p{Ll}+ ){0,2}[+−-]?\d+(?:[.,]\d+)?)$/u.exec(v) || [, v, ""]; return '<span class="cut" title="' + esc(v) + '"><span>' + esc(m[1]) + '</span>' + (m[2] ? '<span>' + esc(m[2]) + '</span>' : "") + '</span>'; };
-  const tipHead = (t) => '<h2 class="title">' + oneLine(tipPick(t)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
+  // player: zakład na zawodnika pokazuje na kafelku samo nazwisko („Kornet poniżej 13,5”); imię jest w dymku i w widoku listy (właściciel, 27.12.2026, 16:28).
+  const oneLine = (v, player) => { const m = /^(.+?)( (?:\p{Ll}+ ){0,2}[+−-]?\d+(?:[.,]\d+)?)$/u.exec(v) || (player && /^(.+?)(: .+)$/.exec(v)) || [, v, ""]; if (player && m[2]) m[1] = m[1].replace(/^\S+\s+(?=\S)/, ""); return '<span class="cut" title="' + esc(v) + '"><span>' + esc(m[1]) + '</span>' + (m[2] ? '<span>' + esc(m[2]) + '</span>' : "") + '</span>'; };
+  const PLAYER_BET = /^NBA_PLAYER_/i;
+  const tipHead = (t) => '<h2 class="title">' + oneLine(tipPick(t), PLAYER_BET.test(t.raw.market_key)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
   // Logo NBA i NHL (właściciel, 27.12.2026, 14:53): obrazy pokazujemy wprost z serwerów Wikimedia, u nas są tylko adresy (standings/logos.py w repo predyktor).
   // Brak logo to szara sowa bez oczu (15:04), w kafelkach z nazwą pod spodem, także w tenisie i piłce. CS2 ma flagę kraju zamiast logo (15:57). Nazwa jest też w dymku.
   const hasLogos = (sport) => /^(nba|nhl)$/.test(sport), LOGO_ALIAS = { navi: "natusvincere", nip: "ninjasinpyjamas", vp: "virtuspro", laclippers: "losangelesclippers", lalakers: "losangeleslakers", lakings: "losangeleskings" };
@@ -860,7 +862,7 @@
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookItems(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + t.league + '</span>'
-      + '<h2>' + oneLine(t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
+      + '<h2>' + oneLine(t.name, t.player) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
       + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p><p class="me-best">' + bestOdds(t) + '</p></div></div>'
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Sportsbooks' odds\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Hide odds" : "Compare odds") + '"><span class="me-curtain">' + COMPARE + '</span></button></div>' : "") + '</article>';
   }
@@ -996,7 +998,7 @@
     putCards("lb", host, rows.map((i) => {
       // Kursy na różne linie nie są porównywalne, dlatego wtedy (i tylko wtedy) pod kursem jest linia.
       const lines = new Set(i.books.map((b) => b.line)).size > 1;
-      return { id: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: shortBet(i.label), kind: marketName(i.market_name), sport: i.sport, home: i.home, away: i.away, start: i.event_start,
+      return { id: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: shortBet(i.label), kind: marketName(i.market_name), player: PLAYER_BET.test(i.market) || / zawodnika$/.test(i.market_name), sport: i.sport, home: i.home, away: i.away, start: i.event_start,
         big: i.kind === "line" ? "line " + signedLine(i, i.line) : pctText(i.gap_pct, "+"), provider: i.provider, odds: i.odds,
         list: i.books.map((b) => ({ provider: b.provider, odds: b.odds, open: b.open_line === b.line ? b.open : null, best: b.provider === i.provider && b.line === i.line, line: lines && b.line != null ? signedLine(i, b.line) : "" })) };
     }), all.length ? "No odds match the filters." : !late.generated_at ? "The odds are waiting to be checked. We do this about every 2 hours." : "No sportsbook is behind the rest right now. We check the odds about every 2 hours.");
