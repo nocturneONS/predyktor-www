@@ -919,7 +919,7 @@ a.tile-row:hover{background:var(--hover)}
 #vip-view{container-type:inline-size}
 /* Cennik (właściciel, 26.12.2026, 22:39): proste rogi, treść na środku, plan roczny większy i w limonkowej ramce */
 /* Cennik Premium według projektu właściciela (27.12.2026, 10:24): kolor marki zamiast zieleni, oba motywy */
-.plans{--pl:var(--nav-lime);zoom:.9;width:90%;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr);gap:22px;padding-top:16px}.plan:not(.plan-top){margin-block:18px}
+.plans{--pl:var(--nav-lime);zoom:.9;width:90%;margin:44px auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr);gap:22px;padding-top:16px}.plan:not(.plan-top){margin-block:18px}
 .plan{position:relative;display:flex;flex-direction:column;align-items:center;padding:20px 22px 26px;border:1px solid color-mix(in srgb,var(--pl) 26%,var(--line));border-radius:18px;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--pl) 9%,var(--card)),var(--card) 42%);box-shadow:0 10px 30px rgba(16,24,40,.06)}
 .plan>:not(.plan-wave,.plan-best,.sr-only){position:relative;z-index:1}
 .plan-top{padding:38px 26px 44px;border:2px solid var(--pl);background:radial-gradient(120% 70% at 100% 100%,color-mix(in srgb,var(--pl) 22%,transparent),transparent 70%),radial-gradient(100% 60% at 0 0,color-mix(in srgb,var(--pl) 16%,transparent),transparent 70%),var(--card);box-shadow:0 0 0 4px color-mix(in srgb,var(--pl) 14%,transparent),0 12px 44px color-mix(in srgb,var(--pl) 34%,transparent)}
@@ -934,7 +934,7 @@ html[data-theme=dark] .plan{background:linear-gradient(160deg,#17232d,#0d1319 46
 .plan-wave{position:absolute;right:-1px;bottom:-1px;width:58%;height:74px;border-bottom-right-radius:17px;fill:var(--pl)}.plan-wave path{opacity:.16}.plan-wave path+path{opacity:.1}.plan-top .plan-wave path{opacity:.42}.plan-top .plan-wave path+path{opacity:.2}
 @media (prefers-reduced-motion:reduce){.plan-go{transition:none}}
 .vip-foot{font-size:12.5px;color:var(--muted);margin:20px 2px;line-height:1.5;text-align:center}html[data-theme=light] :is(.vip-foot,.st-form span){color:#586170}
-@container (max-width:640px){.plans{width:auto;grid-template-columns:minmax(0,1fr);max-width:420px;margin-inline:auto}.plan:not(.plan-top){margin-block:0}}
+@container (max-width:640px){.plans{width:auto;grid-template-columns:minmax(0,1fr);max-width:420px;margin:18px auto 0}.plan:not(.plan-top){margin-block:0}}
 /* Zakup Premium (25.12.2026) */
 .co{max-width:720px;margin:0 auto;display:grid;gap:14px}
 .co-back{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none}.co-back:hover{color:var(--text)}
