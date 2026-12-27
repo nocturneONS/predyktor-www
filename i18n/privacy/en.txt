@@ -20,7 +20,7 @@ If we ever want to use analytics or advertising cookies, we will ask for your co
 | Data from an external account if you log in with one: e-mail address, identifier, name | Logging in | Needed to provide the service |
 | E-mail address and language on the waitlist | Confirming your place, the opening message and free Premium at launch | Your consent |
 | Orders, consents given at purchase, payment address, public transaction number and sender address | Selling Premium, complaints, accounting | Needed to provide the service and meet legal obligations |
-| Chat messages, reactions and votes, moderation records | Running the community and enforcing the rules | Needed to provide the service and keep users safe |
+| Chat messages and the number of the last message you read, reactions and votes, moderation records | Running the community and enforcing the rules | Needed to provide the service and keep users safe |
 | Who referred whom | Granting the referral reward | Needed to provide the service |
 | Your messaging app account identifier and chosen alerts, if you turn them on | Sending the alerts you ask for | Needed to provide the service |
 | IP address, browser type, connection time | Security and fixing faults | Our legitimate interest: a reliable and secure site |

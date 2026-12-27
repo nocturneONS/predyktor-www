@@ -125,22 +125,25 @@
       text: d.home + " – " + d.away, hash: "#dropping" }));
     if (live.length > 2) push({ kind: "drops", head: "Dropping odds", title: live.length === 3 ? "Jeszcze jeden spadek kursu" : "Jeszcze " + (live.length - 2) + " spadki kursów", text: "Zobacz całą listę", hash: "#dropping" });
   }
+  // To samo połączenie niesie kropkę „nowe wpisy” na czacie, dlatego od 27.12.2026 ma je każdy zalogowany, także z wyłączonymi powiadomieniami.
   let ws = null, tries = 0, timer = null;
+  window.OwlFeed = (m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
   function connect() {
-    clearTimeout(timer); if (!prefs.on || ws || !P()?.premium()) return; // wszystkie powiadomienia dotyczą sekcji Premium
+    clearTimeout(timer); if (ws || !P()?.signedIn()) return;
     let s; try { s = new WebSocket(FEED); } catch { return; } ws = s;
     s.onopen = async () => { tries = 0; try { const u = await window.PredyktorAuth?.getSession?.(); if (u?.access_token && s.readyState === 1) s.send(JSON.stringify({ type: "auth", token: u.access_token })); } catch {} };
     s.onmessage = (ev) => {
       let d; try { d = JSON.parse(ev.data); } catch { return; }
+      if (d.type === "chat") { P()?.chat(d); return; }
       if (d.type === "vote" && wants("votes") && !same(d.nick, P()?.me())) { votes.push({ nick: String(d.nick), tip_id: String(d.tip_id) }); votesTimer ??= setTimeout(flushVotes, Math.max(4000, VOTES_EVERY - (Date.now() - lastVotes))); }
       if (d.type === "drops") onDrops(d.items);
       // Świeże typy i kursy. Karty odświeżają się w różnych chwilach, żeby nie pytać serwera wszystkie naraz.
       if (d.type === "tips" || d.type === "odds") { clearTimeout(reload); reload = setTimeout(() => P()?.reload(), 1000 + Math.random() * (d.type === "tips" ? 4000 : 30000)); }
     };
-    s.onclose = () => { if (ws === s) ws = null; if (prefs.on) timer = setTimeout(connect, Math.min(300000, 5000 * 2 ** tries++)); };
+    s.onclose = () => { if (ws === s) ws = null; timer = setTimeout(connect, Math.min(300000, 5000 * 2 ** tries++)); };
   }
   setInterval(() => { if (ws?.readyState === 1) ws.send("ping"); }, 240000);
-  setTimeout(connect, 3000); window.addEventListener("owltips:premium", () => setTimeout(connect, 0));
+  setTimeout(connect, 3000); window.addEventListener("owltips:premium", () => setTimeout(connect, 0)); window.addEventListener("predyktor:profile", () => setTimeout(connect, 0));
 
   // ---------- Ustawienia → Powiadomienia ----------
   const form = document.getElementById("ntf-form"); if (!form) return;
@@ -149,7 +152,7 @@
   form.addEventListener("change", (e) => {
     if (e.target.name === "ntf_show") { P()?.saveShowVotes(e.target.checked); return; }
     const k = e.target.name.slice(4); if (!(k in prefs)) return; prefs[k] = e.target.checked; write(KEY, prefs); sync();
-    if (!prefs.on) { queue.length = 0; box.replaceChildren(); ws?.close(); } else connect();
+    if (!prefs.on) { queue.length = 0; box.replaceChildren(); }
   });
   document.getElementById("ntf-test")?.addEventListener("click", () => { if (prefs.on) draw({ kind: "tips", head: "Przykład", title: "Tak wyglądają powiadomienia", text: "Znikają same po kilku sekundach.", hash: "#settings-notifications" }); });
   window.addEventListener("predyktor:profile", (e) => { const v = e.detail?.settings?.show_votes; if (typeof v === "boolean") form.elements.ntf_show.checked = v; });

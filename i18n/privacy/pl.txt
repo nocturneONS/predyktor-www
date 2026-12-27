@@ -20,7 +20,7 @@ Gdybyśmy chcieli użyć cookies analitycznych lub reklamowych, najpierw poprosi
 | Dane z konta zewnętrznego, jeśli się nim logujesz: adres e-mail, identyfikator, nazwa | Logowanie | Potrzebne do świadczenia usługi |
 | Adres e-mail i język na liście oczekujących | Potwierdzenie zapisu, wiadomość o otwarciu i darmowe Premium na start | Twoja zgoda |
 | Zamówienia, zgody złożone przy zakupie, adres wpłaty, publiczny numer transakcji i adres nadawcy | Sprzedaż Premium, reklamacje, rozliczenia | Potrzebne do świadczenia usługi i wypełnienia obowiązków prawnych |
-| Wiadomości na czacie, reakcje i głosy, zapisy moderacji | Działanie społeczności i pilnowanie regulaminu | Potrzebne do świadczenia usługi i bezpieczeństwa użytkowników |
+| Wiadomości na czacie i numer ostatniego przeczytanego wpisu, reakcje i głosy, zapisy moderacji | Działanie społeczności i pilnowanie regulaminu | Potrzebne do świadczenia usługi i bezpieczeństwa użytkowników |
 | Kto kogo polecił | Przyznanie nagrody za polecenie | Potrzebne do świadczenia usługi |
 | Identyfikator konta w komunikatorze i wybrane alerty, jeśli je włączysz | Wysyłanie alertów, o które prosisz | Potrzebne do świadczenia usługi |
 | Adres IP, rodzaj przeglądarki, czas połączenia | Bezpieczeństwo i usuwanie awarii | Nasz uzasadniony interes: sprawna i bezpieczna strona |
