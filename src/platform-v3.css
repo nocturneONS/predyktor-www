@@ -1204,8 +1204,7 @@ html:not(.premium,.guest) .nav a[data-nav=vip]::after{width:3px;height:5px;borde
 @media (max-width:860px){.cfg-row select{font-size:16px}}
 .nick-card .nick-terms{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:500;font-size:14px}.nick-card .nick-terms[hidden]{display:none}.nick-card .nick-terms input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--text)}.nick-terms a{color:inherit;text-underline-offset:3px}
 /* Social media pod „Wyloguj” (właściciel, 26.12.2026, 17:19). Nieaktywne czekają na konta. */
-.up-socials{display:flex;justify-content:space-between;margin-top:4px;padding:10px 2px 2px;border-top:1px solid var(--line)}
-.up-social{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--muted)}.up-social svg{width:18px;height:18px}a.up-social:hover{background:var(--hover);color:var(--text)}.up-social.is-off{opacity:.38;cursor:not-allowed}
+.top-socials{display:flex;align-items:center}.top-social{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--muted)}.top-social svg{width:18px;height:18px}.top-social:hover{color:var(--text)}.top-social:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 /* Ustawienia na jednej stronie (właściciel, 26.12.2026, 18:19): powiadomienia po lewej, profil po prawej. Na telefonie profil jest pierwszy. */
 .sx{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}.sx h2{margin:0 0 14px;font-size:20px;letter-spacing:-.02em;line-height:1.3}
 .sx-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
@@ -1387,7 +1386,9 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Tenis na telefonie: długi wynik setów nie mieści się obok daty, więc data stoi w dolnej linii przy turnieju. */
 @container (max-width:430px){.h2h-ten{display:block}.h2h-ten li{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:8px}.h2h-ten li>span:first-child{grid-row:2;color:var(--dim);font-size:11.5px}.h2h-list.h2h-ten li .dim{grid-row:2;grid-column:2/-1;text-align:right}}
 /* 27.12.2026, 16:25: górne menu na komputerze bez tła, wyśrodkowane i przewija się razem ze stroną. Na telefonie pasek zostaje przyklejony, bo jest w nim przycisk menu. */
-@media (min-width:861px){.site-top{position:relative;background:none;padding-left:clamp(14px,2vw,28px)}.site-top .top-nav,html:not(.guest) .site-top .top-nav{margin:0 auto}}
+/* 27.12.2026, 19:19: social media po prawej. Pusty element z lewej ma tę samą szerokość co ikony, więc menu zostaje na środku. */
+@media (min-width:861px){.site-top{position:relative;background:none;gap:12px;padding-inline:clamp(16px,3vw,32px)}.site-top .top-nav,html:not(.guest) .site-top .top-nav{margin:0}.site-top::before{content:"";flex:1 1 0;margin-left:-8px}.guest .site-top::before{margin-left:0}.top-socials{flex:1 1 0;justify-content:flex-end;margin-right:-8px}.guest .top-socials{margin-right:0}.guest .top-right{margin-left:0}}
+@media (max-width:860px){.side .top-socials{gap:6px;margin:4px 0 0 -1px}.side .top-social{width:44px;height:44px}.side .top-social svg{width:20px;height:20px}}
 
 @media (max-width:860px){:root{--stick:var(--top)}}
 /* Kafelek kursów (27.12.2026, 16:35): zasłona ma szerokość ikony z marginesami, a po kliknięciu kolumna rozsuwa się na kursy. */
