@@ -139,13 +139,17 @@
   })();
 
   // ---------- dane ----------
+  // Błąd pobierania wygląda wszędzie tak samo: komunikat i przycisk. what mówi, co wczytać jeszcze raz (RETRY).
+  const failed = (text, what) => '<div class="placeholder">' + text + '<br><button type="button" class="sx-btn" data-again="' + what + '">Spróbuj ponownie</button></div>';
+  const RETRY = { tips: () => load(), table: () => loadTable(tb.id), ranking: () => loadRanking(), news: () => { $("#news-grid").innerHTML = loadingBox(SKEL.cards(4), "Ładowanie newsów…"); loadNews(true); } };
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-again]"); if (b) RETRY[b.dataset.again]?.(); });
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
   async function request(path, opts = {}) {
     // Zawsze aktualny token (Supabase odświeża go w tle, bez przeładowania widoku).
     let live = state.session; try { live = await window.PredyktorAuth?.getSession?.() || live; if (state.session && live?.access_token) state.session = live; } catch {}
     const headers = { accept: "application/json", ...(live?.access_token ? { authorization: "Bearer " + live.access_token } : {}) };
     if (opts.body !== undefined) headers["content-type"] = "application/json";
-    const r = await fetch(USER_API + path, { cache: "no-store", method: opts.method || "GET", headers, body: opts.file || (opts.body !== undefined ? JSON.stringify(opts.body) : undefined) });
+    let r; try { r = await fetch(USER_API + path, { cache: "no-store", method: opts.method || "GET", headers, body: opts.file || (opts.body !== undefined ? JSON.stringify(opts.body) : undefined) }); } catch { throw Error("Brak połączenia. Sprawdź internet i spróbuj ponownie."); } // zamiast „Failed to fetch” z przeglądarki
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { const err = Error(d?.error?.message || d?.message || "Nie udało się pobrać danych."); err.code = typeof d?.error === "string" ? d.error : d?.error?.code; err.status = r.status; throw err; }
     return d;
@@ -201,12 +205,12 @@
     // 25.12.2026: typy tylko w Premium; innym odmawia serwer.
     if (!state.session || !isVip()) { state.tips = []; state.loaded = true; render(); route(); return; }
     if (state.loading) return; state.loading = true;
-    status(""); render();
+    state.failed = null; status(""); render();
     try {
       const d = await request(langQuery("/tips?limit=100"));
       state.tips = (d.tips || []).map(normalize);
       status(state.tips.length ? "" : "");
-    } catch (e) { state.tips = []; status(e.message, true); }
+    } catch (e) { state.tips = []; state.failed = e.status ? "Nie udało się pobrać typów." : e.message; }
     finally { state.loading = false; state.loaded = true; render(); appear($("#grid")); route(); window.dispatchEvent(new Event("owltips:tips")); }
   }
 
@@ -286,6 +290,7 @@
   function render() {
     const grid = $("#grid"); if (!grid) return; const rows = state.tips.filter(notStarted);
     if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { grid.innerHTML = loadingBox(SKEL.cards(6), "Ładowanie typów…"); return; }
+    if (state.failed) { grid.innerHTML = failed(state.failed, "tips"); return; }
     grid.innerHTML = rows.length ? rows.map(card).join("") : '<div class="empty">' + (state.loading ? "Ładowanie…" : "Brak opublikowanych typów. Nowe typy pojawią się tutaj.") + '</div>';
   }
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
@@ -318,7 +323,7 @@
   function formTile(sides) {
     const col = ({ name, full, games, flag: mini }) => { const kind = (g) => (g.draw ? "d" : g.win ? "w" : "l");
       return '<section class="fm"><header>' + (mini || "") + '<b title="' + esc(full) + '">' + esc(name) + '</b></header><ol>'
-        + games.slice(0, 10).map((g) => '<li class="' + kind(g) + '"><i aria-hidden="true">' + { w: "✓", d: "=", l: "×" }[kind(g)] + '</i><p><b title="' + esc(g.opp) + '">' + esc(g.opp) + '</b><small>' + esc(g.score || "") + '</small></p><span class="sr-only">' + (g.draw ? "Remis" : g.win ? "Wygrana" : "Porażka") + '</span></li>').join("") + '</ol></section>'; };
+        + games.slice(0, 10).map((g) => '<li class="' + kind(g) + '"><i aria-hidden="true">' + { w: "✓", d: "=", l: "×" }[kind(g)] + '</i><p><b title="' + esc(g.opp) + '">' + esc(g.opp) + '</b><small>' + esc(String(g.score || "").replace(/-/g, "\u2011")) + '</small></p><span class="sr-only">' + (g.draw ? "Remis" : g.win ? "Wygrana" : "Porażka") + '</span></li>').join("") + '</ol></section>'; };
     const list = sides.filter((x) => x.games.length); return list.length ? '<article class="panel form-panel" aria-label="Forma">' + list.map(col).join("") + '</article>' : "";
   }
   function tennisForm(t) {
@@ -629,7 +634,7 @@
     if (tb.data[next]) { if (box.dataset.id !== next) { box.dataset.id = next; drawTable(); } if (Date.now() - tb.at[next] < 600000) return; }
     else { box.dataset.id = ""; box.classList.add("tb-one"); box.classList.toggle("tb-foot", TB_MENU.find(([k]) => k === "football")?.[1].some((x) => x[0] === tb.id)); box.innerHTML = '<article class="panel tb-panel">' + loadingBox('<ol class="tile-list">' + SKEL.rows(10) + '</ol>', "Ładowanie tabeli…") + '</article>'; }
     try { const d = await request("/standings?id=" + next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
-    catch { if (tb.id === next && !tb.data[next]) box.innerHTML = '<div class="placeholder">Nie udało się pobrać tabeli. Spróbuj ponownie później.</div>'; }
+    catch { if (tb.id === next && !tb.data[next]) box.innerHTML = failed("Nie udało się pobrać tabeli.", "table"); }
   }
   document.addEventListener("click", (e) => {
     // Klik w pasek przewijania albo w pusty brzeg listy jej nie zamyka (tabindex listy zatrzymuje w niej fokus).
@@ -653,7 +658,7 @@
     if (state.rankingFor === key && state.ranking) return drawRanking();
     box.innerHTML = loadingBox('<ol class="tile-list">' + SKEL.rows(6) + '</ol>', "Ładowanie rankingu…");
     try { const d = await request("/community/ranking?period=all"); state.ranking = d.ranking || []; state.rankingFor = key; }
-    catch { state.ranking = null; box.innerHTML = '<div class="placeholder">Nie udało się pobrać rankingu. Spróbuj ponownie później.</div>'; return; }
+    catch { state.ranking = null; box.innerHTML = failed("Nie udało się pobrać rankingu.", "ranking"); return; }
     drawRanking();
   }
   const AVA = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0891b2"];
@@ -675,7 +680,7 @@
 
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
-    if (!t) { if (state.loaded) location.hash = "tips"; else showView("tips"); return; }
+    if (!t) { if (state.loaded) { location.hash = "tips"; if (!state.failed && isVip()) status("Tego typu nie ma już na liście."); } else showView("tips"); return; }
     detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
     const p = modelProbs(t), tennis = t.discipline === "tennis";
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
@@ -695,7 +700,7 @@
     const teamGames = (x) => ({ name: /^(nba|nhl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (ns.sport === "nhl" ? nameParts(g.opp)[2] : g.opp) })) });
     const v = $("#detail-view");
     // 22.12.2026 (08:44): bez przycisku Wstecz.
-    v.innerHTML = ''
+    v.innerHTML = '<h1 class="sr-only">' + esc(t.a) + ' – ' + esc(t.b) + '</h1>'
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (wide ? "" : " d-row-solo") + '">'
       + (tennis ? '<article class="panel h2h-section" aria-label="H2H i statystyki">' + h2hHtml(t) + '</article>'
         : ns ? '<article class="panel h2h-section" aria-label="Statystyki">' + (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) + '</article>'
@@ -790,7 +795,7 @@
     const grid = $("#news-grid"); if (!grid || !home.news) return;
     // Rysujemy tylko przy zmianie treści (24.12.2026): każde przerysowanie buduje kafelki i zdjęcia od nowa, czyli widać mrugnięcie.
     const html = newsHtml(home.news); if (html === home.html) return;
-    const first = home.html === undefined && !grid.querySelector(".nw"); home.html = html; // treść z serwera podmieniamy bez animacji
+    const first = home.html === undefined && !grid.querySelector(".nw:not(.nw-skel .nw)"); home.html = html; // treść z serwera podmieniamy bez animacji
     grid.classList.remove("appear"); grid.innerHTML = html; if (first || changed === true) appear(grid);
   }
   /** Newsy dla wybranego filtra i strony. Każdy zestaw pamiętamy przez minutę, więc powrót do filtra jest natychmiastowy. */
@@ -800,7 +805,7 @@
     try {
       const d = await request(langQuery("/news/list?page=" + home.page)); if (run !== home.run) return;
       home.news = { items: d.items || [], pages: Number(d.pages) || 1, at: Date.now() }; home.seen.set(key, home.news); drawNews(changed && !hit);
-    } catch { if (run === home.run && !hit && (changed || !grid.querySelector(".nw"))) { home.html = null; grid.innerHTML = '<div class="placeholder">Nie udało się pobrać newsów. Spróbuj za chwilę.</div>'; } }
+    } catch { if (run === home.run && !hit && (changed || !grid.querySelector(".nw:not(.nw-skel .nw)"))) { home.html = null; grid.innerHTML = failed("Nie udało się pobrać newsów.", "news"); } }
     finally { if (run === home.run) grid.removeAttribute("aria-busy"); }
   }
   // Numer strony działa na miejscu, bez nowej strony. Na adresach /news zmienia się też adres, żeby odświeżenie i zmiana języka go nie gubiły.
@@ -1046,7 +1051,7 @@
   // ---------- sekcje artykułów promocji (Strategie mają własny plik src/strategies.js) ----------
   function strategyTableHtml(table) {
     if (!table?.headers?.length || !table?.rows?.length) return "";
-    return '<div class="strategy-table-wrap"><table class="strategy-table"><thead><tr>'
+    return '<div class="strategy-table-wrap" tabindex="0"><table class="strategy-table"><thead><tr>'
       + table.headers.map((h) => '<th>' + esc(h) + '</th>').join("")
       + '</tr></thead><tbody>'
       + table.rows.map((row) => '<tr>' + row.map((cell) => '<td>' + esc(cell) + '</td>').join("") + '</tr>').join("")
