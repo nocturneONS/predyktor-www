@@ -67,7 +67,7 @@
     if (!bellBtn) return; const b = P()?.uid() ? bell() : { items: [], seen: 0 }, n = b.items.filter((i) => i.t > b.seen).length;
     bellCount.hidden = !n; bellCount.textContent = n > 9 ? "9+" : n; bellBtn.setAttribute("aria-label", "Benachrichtigungen" + (n ? ": " + n : ""));
     if (bellPop.hidden) return; bellPop.replaceChildren();
-    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }, head = el("header"); head.append(el("b", "", "Benachrichtigungen"));
+    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }, head = el("div", "bell-head"); head.append(el("b", "", "Benachrichtigungen"));
     if (b.items.length) { const c = el("button", "", "Leeren"); c.type = "button"; c.dataset.bell = "clear"; head.append(c); } bellPop.append(head);
     if (!P()?.premium()) { bellPop.append(el("p", "", "Benachrichtigungen zu Tipps und Quotenrückgängen gehören zum Premium-Tarif.")); const a = el("a", "bell-more", "Premium ansehen"); a.href = "#premium"; bellPop.append(a); return; }
     if (!prefs.on) bellPop.append(el("p", "", "Benachrichtigungen sind ausgeschaltet. Du kannst sie in den Einstellungen einschalten.")); else if (!b.items.length) bellPop.append(el("p", "", "Nichts Neues. Benachrichtigungen erscheinen hier, solange du die Seite geöffnet hast."));

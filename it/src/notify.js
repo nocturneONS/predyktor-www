@@ -67,7 +67,7 @@
     if (!bellBtn) return; const b = P()?.uid() ? bell() : { items: [], seen: 0 }, n = b.items.filter((i) => i.t > b.seen).length;
     bellCount.hidden = !n; bellCount.textContent = n > 9 ? "9+" : n; bellBtn.setAttribute("aria-label", "Notifiche" + (n ? ": " + n : ""));
     if (bellPop.hidden) return; bellPop.replaceChildren();
-    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }, head = el("header"); head.append(el("b", "", "Notifiche"));
+    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }, head = el("div", "bell-head"); head.append(el("b", "", "Notifiche"));
     if (b.items.length) { const c = el("button", "", "Cancella"); c.type = "button"; c.dataset.bell = "clear"; head.append(c); } bellPop.append(head);
     if (!P()?.premium()) { bellPop.append(el("p", "", "Le notifiche su pronostici e cali delle quote fanno parte del piano Premium.")); const a = el("a", "bell-more", "Vedi Premium"); a.href = "#premium"; bellPop.append(a); return; }
     if (!prefs.on) bellPop.append(el("p", "", "Le notifiche sono disattivate. Puoi attivarle nelle Impostazioni.")); else if (!b.items.length) bellPop.append(el("p", "", "Niente di nuovo. Le notifiche si raccolgono qui mentre il sito è aperto."));

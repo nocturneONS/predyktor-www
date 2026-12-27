@@ -2,7 +2,7 @@
 // Owltips — platforma v3 (zatwierdzony projekt 19.12.2026): Typy, szczegóły typu, Community,
 // panel użytkownika, jasny motyw domyślnie z przełącznikiem na ciemny.
 // Dane: zalogowani — User API GET /tips (z market_odds), goście — publiczna historia typów.
-// Głosowanie kciukami w górę i w dół (PUT/DELETE /tips/:id/vote, do startu meczu), ranking głosujących (/community/ranking),
+// Głosowanie kciukami w górę i w dół (PUT/DELETE /tips/:id/vote, do startu meczu),
 // Users choice (≥ 5 kciuków w górę od top 20). Czat: w planie.
 {
   const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
@@ -111,7 +111,7 @@
   const TENNIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c3.5 3 3.5 10 0 13M18.5 5.5c-3.5 3-3.5 10 0 13"/></svg>';
   const ARROW = { up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>', flat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>' };
 
-  const state = { tips: [], session: null, profile: null, loading: false, loaded: false, ranking: null, rankingFor: null };
+  const state = { tips: [], session: null, profile: null, loading: false, loaded: false };
 
   // ---------- motyw ----------
   const root = document.documentElement;
@@ -141,7 +141,7 @@
   // ---------- dane ----------
   // Błąd pobierania wygląda wszędzie tak samo: komunikat i przycisk. what mówi, co wczytać jeszcze raz (RETRY).
   const failed = (text, what) => '<div class="placeholder">' + text + '<br><button type="button" class="sx-btn" data-again="' + what + "\">Try again</button></div>";
-  const RETRY = { tips: () => load(), table: () => loadTable(tb.id), ranking: () => loadRanking(), news: () => { $("#news-grid").innerHTML = loadingBox(SKEL.cards(4), "Loading news…"); loadNews(true); } };
+  const RETRY = { tips: () => load(), table: () => loadTable(tb.id), news: () => { $("#news-grid").innerHTML = loadingBox(SKEL.cards(4), "Loading news…"); loadNews(true); } };
   document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-again]"); if (b) RETRY[b.dataset.again]?.(); });
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
   async function request(path, opts = {}) {
@@ -485,7 +485,7 @@
       Object.assign(t, prev);
       if (e.code === "voting_closed") { t.open = false; status("Voting on this pick is closed because the match has started.", true); }
       else status(e.status === 401 ? "Your session has expired. Log in again." : "Could not save your vote. Try again.", true);
-    } finally { pending.delete(id); refreshVotes(t); state.rankingFor = null; }
+    } finally { pending.delete(id); refreshVotes(t); }
   }
   // ---------- kciuki przy kursach (właściciel, 27.12.2026, 17:58): Market Edge, Value Bets, Dropping odds. Nie liczą się do rankingu głosujących ----------
   const ov = { data: {}, at: 0, who: null, loading: false };
@@ -622,7 +622,7 @@
     const two = d.tables.length === 2 && d.tables.every((t) => t.title);
     box.classList.toggle("tb-one", !two && !d.race); box.classList.toggle("tb-foot", d.kind === "football");
     if (two) { box.innerHTML = [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)) + season, tbRows(t) + date)).join(""); return; }
-    box.innerHTML = tbPanel(icon + esc(entry[3] || entry[1]) + season, '<div id="tb-body">' + tbRows() + '</div>' + date, !long ? "" : '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Search for a player" : "Search for a team or player") + "\" aria-label=\"Search the ranking\"></label>")
+    box.innerHTML = tbPanel(icon + esc(entry[3] || entry[1]) + season, '<div id="tb-body">' + tbRows() + '</div>' + date, !long ? "" : '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Search for a player…" : "Search for a team or player…") + "\" aria-label=\"Search the ranking\"></label>")
       // Race (27.12.2026, 23:03): pierwsza dwudziestka z Wikipedii. Poza sezonem pliku z danymi nie ma, więc zostaje sam ranking na środku.
       + (d.race ? tbPanel(d.id.toUpperCase() + " Race", tbRows({ rows: d.race.rows }, true) + "<p class=\"tb-date\">As of " + esc(new Date(d.race.as_of + "T12:00:00Z").toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })) + '</p>') : "");
   }
@@ -651,32 +651,12 @@
     if (row) { const on = row.classList.toggle("on"); row.nextElementSibling.hidden = !on; row.querySelector("button").setAttribute("aria-expanded", String(on)); tb.open[on ? "add" : "delete"](row.dataset.tbTeam); return; }
     if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
 
-  // ---------- ranking ----------
-  async function loadRanking() {
-    const box = $("#ranking"); if (!box) return;
-    const key = "all|" + (state.session ? state.session.user?.id : "");
-    if (state.rankingFor === key && state.ranking) return drawRanking();
-    box.innerHTML = loadingBox('<ol class="tile-list">' + SKEL.rows(6) + '</ol>', "Loading ranking…");
-    try { const d = await request("/community/ranking?period=all"); state.ranking = d.ranking || []; state.rankingFor = key; }
-    catch { state.ranking = null; box.innerHTML = failed("The ranking could not be loaded.", "ranking"); return; }
-    drawRanking();
-  }
+  // ---------- awatary na czacie ----------
   const AVA = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0891b2"];
   // Awatar leży na literze: gdy obraz się nie wczyta, zostaje litera (nasłuch "error" niżej).
   const avaUrl = (file) => /^[0-9a-f]{32}\.(webp|jpg)$/.test(String(file || "")) ? USER_API + "/avatar/" + file : "";
   const avaImg = (file) => { const u = avaUrl(file); return u ? '<img src="' + u + '" alt="" width="150" height="150" loading="lazy" decoding="async">' : ""; };
   document.addEventListener("error", (e) => { if (e.target.matches?.(".ava img")) e.target.remove(); }, true);
-  const nickAva = (nick, file) => { let h = 0; for (const c of nick) h = (h * 31 + c.charCodeAt(0)) >>> 0; return '<span class="ava" style="background:' + AVA[h % AVA.length] + '">' + esc(nick.slice(0, 1).toUpperCase()) + avaImg(file) + '</span>'; };
-  function drawRanking() {
-    const box = $("#ranking"), rows = state.ranking || [];
-    if (!rows.length) { box.innerHTML = '<div class="placeholder">' + "The ranking will appear once the first picks with votes are settled." + " Vote on picks before the matches start.</div>"; return; }
-    box.innerHTML = "<div style=\"overflow-x:auto\"><table class=\"rank\"><thead><tr><th>#</th><th>User</th><th>Correct</th><th>Votes</th><th>Accuracy</th></tr></thead><tbody>"
-      + rows.map((r) => { const nick = String(r.display_name || "User"); 
-        return '<tr' + (r.is_me ? ' class="me"' : '') + '><td><span class="pos' + (r.position <= 3 ? " p" + r.position : "") + '">' + r.position + '</span></td>'
-        + '<td><span class="user">' + nickAva(nick, r.avatar) + '<span class="nick">' + esc(nick) + '</span>' + (r.is_me ? " <span class=\"you\">You</span>" : '') + '</span></td>'
-        + '<td>' + r.hits + '</td><td>' + r.votes + '</td><td><span class="rate">' + Math.round(r.accuracy * 100) + '%<span class="bar"><i style="width:' + (r.accuracy * 100).toFixed(0) + '%"></i></span></span></td></tr>'; }).join("")
-      + '</tbody></table></div>';
-  }
 
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
@@ -943,6 +923,7 @@
     pick(k, "pager").querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look))); host.classList.toggle("as-list", look === "list");
     const html = rows.length ? (look === "list" ? oddsTable(k, rows) : rows.map(oddsCard).join("")) : '<div class="placeholder">' + empty + "</div>";
     if (host._html !== html || !host.querySelector(".me,.ml,.placeholder")) { host._html = html; host.innerHTML = html; }
+    if (CARDS_VIEW[currentView] === k) filtersToUrl(k);
   }
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + "<br><button type=\"button\" class=\"sx-btn\" data-retry>Try again</button></div>"; };
   /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry”. */
@@ -954,12 +935,23 @@
     pick(k, "clear").hidden = !any; pick(k, "count").textContent = n == null ? "" : "Results: {n}".replace("{n}", n); if (n == null) pick(k, "pager").hidden = true;
   }
   function fillPick(el, first, list) {
-    const cur = el.value, html = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '">' + esc(n) + "</option>").join("");
-    if (el._html !== html) { el._html = html; el.innerHTML = html; el.value = list.some(([v]) => v === cur) ? cur : ""; }
+    const cur = el._want ?? el.value, html = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '">' + esc(n) + "</option>").join("");
+    if (el._html !== html) { el._html = html; el.innerHTML = html; el.value = list.some(([v]) => v === cur) ? cur : ""; if (el.value) el._want = null; }
     return el.value;
   }
+  // Filtry, kolejność i strona są w adresie (28.12.2026): odświeżenie i wysłany link pokazują tę samą listę. Tylko dla otwartej sekcji.
+  const CARDS_VIEW = { "market-edge": "vb", value: "lb", dropping: "do" }, URL_KEYS = ["q", "sport", "market", "diff", "min", "sort", "page"];
+  function filtersToUrl(k) {
+    const u = new URL(location.href); URL_KEYS.forEach((x) => u.searchParams.delete(x));
+    if (k) { Object.entries(FILTERS[k]).forEach(([name, v]) => { const now = (pick(k, name)._want ?? pick(k, name).value).trim(); if (now !== v) u.searchParams.set(name, now); });
+      const { by, up } = sortOf[k]; if (by !== "diff" || up) u.searchParams.set("sort", by + (up ? "-up" : "")); if (pageOf[k] > 1) u.searchParams.set("page", pageOf[k]); }
+    if (u.search !== location.search) history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  }
+  { const k = CARDS_VIEW[location.hash.slice(1)], q = new URLSearchParams(location.search);
+    if (k) { Object.keys(FILTERS[k]).forEach((name) => { const v = q.get(name), el = pick(k, name); if (v == null || !el) return; if (name === "market") el._want = v.slice(0, 80); else if (name === "q") el.value = v.slice(0, 80); else if ([...el.options].some((o) => o.value === v)) el.value = v; });
+      const m = /^(diff|date)(-up)?$/.exec(q.get("sort") || ""); if (m) sortOf[k] = { by: m[1], up: !!m[2] }; pageOf[k] = Math.max(1, Math.min(999, parseInt(q.get("page"), 10) || 1)); } }
   function wireCards(k, draw, load) {
-    const first = () => { pageOf[k] = 1; draw(); };
+    const first = () => { pageOf[k] = 1; const m = pick(k, "market"); if (m) m._want = null; draw(); };
     pick(k, "per")?.addEventListener("change", (e) => { const at = (pageOf[k] - 1) * perPage; perPage = Number(e.target.value); pageOf[k] = Math.floor(at / perPage) + 1; try { localStorage.setItem("owltips-per-page", perPage); } catch {} draw(); });
     pick(k, "pager")?.addEventListener("click", (e) => { const v = e.target.closest("[data-look]"); if (v) { look = v.dataset.look; try { localStorage.setItem("owltips-look", look); } catch {} draw(); return; }
       const b = e.target.closest("[data-page]"); if (!b || b.getAttribute("aria-disabled") === "true") return; pageOf[k] += Number(b.dataset.page); draw(); });
@@ -1048,84 +1040,6 @@
 
   function renderHome() { loadNews(false); }
 
-  // ---------- sekcje artykułów promocji (Strategie mają własny plik src/strategies.js) ----------
-  function strategyTableHtml(table) {
-    if (!table?.headers?.length || !table?.rows?.length) return "";
-    return '<div class="strategy-table-wrap" tabindex="0"><table class="strategy-table"><thead><tr>'
-      + table.headers.map((h) => '<th>' + esc(h) + '</th>').join("")
-      + '</tr></thead><tbody>'
-      + table.rows.map((row) => '<tr>' + row.map((cell) => '<td>' + esc(cell) + '</td>').join("") + '</tr>').join("")
-      + '</tbody></table></div>';
-  }
-  function strategySectionHtml(section) {
-    let html = '<section class="strategy-section"><h3>' + esc(section.title || "") + '</h3>';
-    (section.paragraphs || []).forEach((p) => { html += '<p>' + esc(p) + '</p>'; });
-    if (section.bullets?.length) html += '<ul>' + section.bullets.map((item) => '<li>' + esc(item) + '</li>').join("") + '</ul>';
-    if (section.steps?.length) html += '<ol>' + section.steps.map((item) => '<li>' + esc(item) + '</li>').join("") + '</ol>';
-    if (section.formula) html += "<div class=\"strategy-formula\"><span>Formula</span><code>" + esc(section.formula) + '</code></div>';
-    if (section.table) html += strategyTableHtml(section.table);
-    if (section.note) html += '<aside class="strategy-note">' + esc(section.note) + '</aside>';
-    html += '</section>';
-    return html;
-  }
-  const LIBRARY_GLYPHS = [
-    '<path d="M32 92h58l22-30h54l24 30h76"/><circle cx="60" cy="92" r="13"/><circle cx="184" cy="92" r="13"/><path d="M120 45v35m-16-16 16-19 16 19"/>',
-    '<path d="M42 120l42-42 34 22 62-62"/><path d="M154 38h26v26"/><circle cx="84" cy="78" r="8"/><circle cx="118" cy="100" r="8"/>',
-    '<rect x="48" y="46" width="72" height="72" rx="12"/><rect x="142" y="46" width="72" height="72" rx="12"/><path d="M84 62v40m-20-20h40m74-20v40m-20-20h40"/>',
-    '<circle cx="132" cy="82" r="44"/><path d="M132 38v44l36 26"/><path d="M68 130h128"/>',
-    '<path d="M52 112l35-44 30 24 61-54"/><path d="M151 38h27v27"/><path d="M48 132h168"/>',
-    '<path d="M48 50h168v90H48z"/><path d="M70 74h80M70 96h120M70 118h58"/><circle cx="184" cy="75" r="12"/>',
-    '<path d="M44 70h176M44 94h132M44 118h92"/><circle cx="192" cy="118" r="24"/><path d="M192 104v28m-14-14h28"/>',
-    '<path d="M52 120V60m42 60V42m42 78V78m42 42V52"/><path d="M42 132h176"/><circle cx="94" cy="42" r="8"/>'
-  ];
-  function libraryArtSvg(index, tone) {
-    return '<svg viewBox="0 0 260 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
-      + '<circle cx="205" cy="28" r="70" fill="white" opacity=".07"/>'
-      + '<circle cx="35" cy="140" r="84" fill="white" opacity=".05"/>'
-      + '<g fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".78">'
-      + LIBRARY_GLYPHS[index % LIBRARY_GLYPHS.length] + '</g></svg>';
-  }
-  function libraryCard(item, kind, index) {
-    const brand = kind === "promotion" && item.wordmark
-      ? '<span class="library-wordmark">' + esc(item.wordmark) + '</span>' : "";
-    const route = "promotion-" + item.id;
-    return '<button class="library-card ' + kind + '-card ' + kind + '-tone-' + (index % 7) + '" type="button" data-library-route="' + esc(route) + "\" aria-label=\"Open: " + esc(item.title) + '">'
-      + '<span class="library-art">' + (libraryArtSvg(index, item.tone)) + brand + '</span>'
-      + '<span class="library-card-title">' + esc(item.title) + '</span></button>';
-  }
-  // ---------- biblioteka informacji o promocjach ----------
-  const promotionLibrary = window.OWLTIPS_PROMOTIONS || { items: [], notices: [], intro: "", generalNote: "" };
-  const promotionItems = Array.isArray(promotionLibrary.items) ? promotionLibrary.items : [];
-  function promotionNoticesHtml() {
-    return "<aside class=\"promotion-notices\"><div class=\"promotion-notice-title\">18+ · Important information</div>"
-      + '<ul>' + (promotionLibrary.notices || []).map((n) => '<li>' + esc(n) + '</li>').join("") + '</ul>'
-      + "<p>List of licensed operators: <a href=\"" + esc(promotionLibrary.legalSource || "https://www.gov.pl/web/finanse/legalny-hazard/") + "\" target=\"_blank\" rel=\"noopener\">Ministry of Finance</a>.</p></aside>";
-  }
-  function renderPromotionsList() {
-    const view = $("#promotions-view"); if (!view) return;
-    view.innerHTML = "<header class=\"strategy-library-head\"><div class=\"strategy-heading-row\"><div><h1>Promotions</h1><p>" + esc(promotionLibrary.intro || "") + '</p></div></div>'
-      + "<p class=\"promotion-source-date\">Material as of: " + esc(promotionLibrary.sourceDate || "no date") + '</p></header>'
-      + '<div class="library-grid promotion-grid" id="promotion-grid">' + promotionItems.map((item, i) => libraryCard(item, "promotion", i)).join("") + '</div>'
-      + promotionNoticesHtml()
-      + '<p class="promotion-general-note">' + esc(promotionLibrary.generalNote || "") + '</p>';
-    if (!promotionItems.length) view.innerHTML = "<div class=\"empty\">Could not load the list of promotions.</div>";
-  }
-  function renderPromotionDetail(item) {
-    const view = $("#promotions-view"); if (!view) return;
-    view.innerHTML = "<div class=\"strategy-detail-wrap\"><button type=\"button\" class=\"strategy-back\" data-promotion-back>← All promotions</button>"
-      + '<header class="strategy-article-head"><h1>' + esc(item.title) + '</h1><p class="strategy-subtitle">' + esc(item.summary || "") + '</p>'
-      + "<div class=\"promotion-source-date\">Offer described in the material from " + esc(promotionLibrary.sourceDate || "December 21, 2026") + " · maximum value: " + esc(item.total || "not specified") + " · minimum deposit: " + esc(item.deposit || "not specified") + '</div></header>'
-      + '<article class="strategy-reading"><p class="strategy-lead">' + esc(item.intro || "") + '</p>'
-      + (item.sections || []).map(strategySectionHtml).join("")
-      + '</article>' + promotionNoticesHtml()
-      + '<p class="promotion-general-note">' + esc(promotionLibrary.generalNote || "") + '</p></div>';
-  }
-  $("#promotions-view")?.addEventListener("click", (e) => {
-    if (e.target.closest("[data-promotion-back]")) { location.hash = "promotions"; return; }
-    const card = e.target.closest("[data-library-route]");
-    if (card && card.dataset.libraryRoute.startsWith("promotion-")) location.hash = card.dataset.libraryRoute;
-  });
-
   // ---------- Premium: porównanie planów; zakup w src/checkout.js, gdy serwer ma włączone płatności ----------
   // Ceny w USD do porównania planów. Kwotę zamówienia zawsze podaje serwer (billing.plans), więc zmiana ceny = zmiana w obu miejscach.
   // after: cena, która wchodzi po promocji na start (właściciel, 26.12.2026). Nie „stara cena”: nikt jeszcze tyle nie płacił.
@@ -1206,8 +1120,8 @@
   let currentView = null;
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", community: "#community-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view", calculators: "#calculators-view",
-    promotions: "#promotions-view", promotion: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", help: "#help-view", vip: "#vip-view", settings: "#settings" };
+  const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view", calculators: "#calculators-view",
+    admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", help: "#help-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
     if (prev === name) { showViewNow(name, prev); return; }
@@ -1222,11 +1136,9 @@
     $("#list-view").hidden = name !== "tips";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
-    $("#community-view").hidden = name !== "community";
     const tablesView = $("#tables-view"); if (tablesView) tablesView.hidden = name !== "rankings";
     const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategies" && name !== "strategy";
     const calcView = $("#calculators-view"); if (calcView) calcView.hidden = name !== "calculators";
-    const promotionsView = $("#promotions-view"); if (promotionsView) promotionsView.hidden = name !== "promotions" && name !== "promotion";
     const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
     const postView = $("#post-view"); if (postView) postView.hidden = name !== "post";
@@ -1236,9 +1148,10 @@
     const helpView = $("#help-view"); if (helpView) helpView.hidden = name !== "help";
     const vipView = $("#vip-view"); if (vipView) vipView.hidden = name !== "vip";
     const setView = $("#settings"); if (setView) setView.hidden = name !== "settings";
+    if (CARDS_VIEW[prev] && prev !== name) filtersToUrl(CARDS_VIEW[name]);
     if (prev === "settings" && name !== "settings") leaveSettings();
     $("#up-settings")?.toggleAttribute("aria-current", name === "settings");
-    const activeNav = name === "detail" ? "tips" : name === "strategy" ? "strategies" : name === "promotion" ? "promotions" : name;
+    const activeNav = name === "detail" ? "tips" : name === "strategy" ? "strategies" : name;
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
     closeMenu();
@@ -1247,11 +1160,11 @@
     const viewEl = $(VIEW_EL[name] || ""); 
     if (prev && viewEl) { if (!viewEl.hasAttribute("tabindex")) viewEl.setAttribute("tabindex", "-1"); viewEl.focus({ preventScroll: true }); }
   }
-  // 25.12.2026 (decyzja właściciela): Typy i Market Edge tylko w Premium, Value Bets i Dropping odds (od 27.12.2026) po zalogowaniu; Statystyki, Rankingi i Społeczność (bez czatu) dla każdego (22:25).
+  // 25.12.2026 (decyzja właściciela): Typy i Market Edge tylko w Premium, Value Bets i Dropping odds (od 27.12.2026) po zalogowaniu; Rankingi dla każdego (22:25).
   // Gość z takim linkiem trafia na logowanie i wraca, konto Free na ekran Premium. To tylko wygoda; danych odmawia serwer (User API, czat).
   const PREMIUM = /^#(tips$|tip-|market-edge$)/, MEMBERS = /^#(value|dropping)$/;
   // Adresy sekcji są po angielsku (24.12.2026). Dawne polskie (zakładki, linki w wiadomościach) prowadzą w to samo miejsce.
-  const OLD_ROUTE = { typy: "tips", typ: "tip", strategie: "strategies", strategia: "strategy", tabele: "rankings", statystyki: "statistics", promocje: "promotions", promocja: "promotion", ustawienia: "settings", pomoc: "help", vip: "premium" };
+  const OLD_ROUTE = { typy: "tips", typ: "tip", strategie: "strategies", strategia: "strategy", tabele: "rankings", statystyki: "statistics", ustawienia: "settings", pomoc: "help", vip: "premium" };
   const OLD_STRATEGY = { "arbitraz-bukmacherski": "arbitrage-betting", "gole-w-koncowce": "late-goals", "kryterium-kellyego": "kelly-criterion", "zaklady-na-underdogow": "underdog-betting", "zarzadzanie-bankrollem": "bankroll-management", "system-dalemberta": "dalembert-system", "system-fibonacciego": "fibonacci-system" };
   function englishHash(hash) {
     const m = /^#([a-z]+)(?:-(.+))?$/i.exec(hash), to = m && Object.hasOwn(OLD_ROUTE, m[1]) && OLD_ROUTE[m[1]]; if (!to) return hash;
@@ -1276,50 +1189,41 @@
       if (PAGE.section === "strategies" && currentView) $("#strategies-view").innerHTML = PAGE.id ? window.OwlStrategies.detail(PAGE.id, learnHref) : window.OwlStrategies.catalogue(learnHref);
       showView(PAGE.section || "post"); return;
     }
-    const promotionMatch = location.hash.match(/^#promotion-([a-z0-9-]+)$/i);
-    if (promotionMatch) {
-      const item = promotionItems.find((p) => p.id === promotionMatch[1]);
-      if (!item) { location.hash = "promotions"; return; }
-      renderPromotionDetail(item);
-      showView("promotion");
+    const strategyMatch = location.hash.match(/^#strategy-([a-z0-9-]+)$/i), learn = window.OwlStrategies;
+    if (strategyMatch) {
+      const html = learn?.detail(strategyMatch[1]);
+      if (!html) { location.hash = "strategies"; return; }
+      $("#strategies-view").innerHTML = html;
+      showView("strategy");
     }
-    else if (location.hash === "#promotions") { renderPromotionsList(); showView("promotions"); }
+    else if (location.hash === "#strategies") { $("#strategies-view").innerHTML = learn ? learn.catalogue() : '<div class="empty">' + "Could not load the strategy library." + '</div>'; showView("strategies"); }
     else {
-      const strategyMatch = location.hash.match(/^#strategy-([a-z0-9-]+)$/i), learn = window.OwlStrategies;
-      if (strategyMatch) {
-        const html = learn?.detail(strategyMatch[1]);
-        if (!html) { location.hash = "strategies"; return; }
-        $("#strategies-view").innerHTML = html;
-        showView("strategy");
+      const m = location.hash.match(/^#tip-([0-9a-f-]{36})$/i);
+      if (m) openDetail(m[1]);
+      else if (/^#rankings(-[a-z0-9-]+)?$/.test(location.hash)) { showView("rankings"); loadTable(location.hash.slice(10)); }
+      // Statystyki naszych typów usunięte (27.12.2026, 13:51); dawny adres prowadzi do Premium.
+      else if (location.hash === "#statistics") { history.replaceState(history.state, "", location.pathname + location.search + "#premium"); route(); }
+      // Społeczność i promocje usunięte (28.12.2026); dawne adresy prowadzą na stronę główną.
+      else if (/^#(?:community|promotions?|promocj[ea])(?:-|$)/.test(location.hash)) { history.replaceState(history.state, "", location.pathname + location.search); route(); }
+      else if (ADMIN_HASH.test(location.hash)) {
+        const [, area, view] = ADMIN_HASH.exec(location.hash);
+        if (!canPanel(area)) { if (state.profileLoaded) location.hash = ""; return; }
+        showView("admin");
+        window.PredyktorAdminConsole?.show(view || null, area);
       }
-      else if (location.hash === "#strategies") { $("#strategies-view").innerHTML = learn ? learn.catalogue() : '<div class="empty">' + "Could not load the strategy library." + '</div>'; showView("strategies"); }
-      else {
-        const m = location.hash.match(/^#tip-([0-9a-f-]{36})$/i);
-        if (m) openDetail(m[1]);
-        else if (/^#rankings(-[a-z0-9-]+)?$/.test(location.hash)) { showView("rankings"); loadTable(location.hash.slice(10)); }
-        // Statystyki naszych typów usunięte (27.12.2026, 13:51); dawny adres prowadzi do Premium.
-        else if (location.hash === "#statistics") { history.replaceState(history.state, "", location.pathname + location.search + "#premium"); route(); }
-        else if (location.hash === "#community") { showView("community"); loadRanking(); }
-        else if (ADMIN_HASH.test(location.hash)) {
-          const [, area, view] = ADMIN_HASH.exec(location.hash);
-          if (!canPanel(area)) { if (state.profileLoaded) location.hash = ""; return; }
-          showView("admin");
-          window.PredyktorAdminConsole?.show(view || null, area);
-        }
-        else if (/^#calculators?(-[a-z-]+)?$/.test(location.hash)) { window.OwlCalc?.show(location.hash.replace(/^#calculators?-?/, ""), calcHelpers()); showView("calculators"); }
-        else if (location.hash === "#help") showView("help");
-        else if (location.hash === "#tips") showView("tips");
-        else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
-        else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
-        else if (location.hash === "#premium") { renderVip(); showView("vip"); }
-        else if (window.OwlCheckout?.match(location.hash)) { showView("vip"); window.OwlCheckout.open(location.hash); }
-        else if (/^#settings(-(profile|notifications|referrals|security|account|config))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
-        else { showView("home"); renderHome(); }
-      }
+      else if (/^#calculators?(-[a-z-]+)?$/.test(location.hash)) { window.OwlCalc?.show(location.hash.replace(/^#calculators?-?/, ""), calcHelpers()); showView("calculators"); }
+      else if (location.hash === "#help") showView("help");
+      else if (location.hash === "#tips") showView("tips");
+      else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
+      else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
+      else if (location.hash === "#premium") { renderVip(); showView("vip"); }
+      else if (window.OwlCheckout?.match(location.hash)) { showView("vip"); window.OwlCheckout.open(location.hash); }
+      else if (/^#settings(-(profile|notifications|referrals|security|account|config))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
+      else { showView("home"); renderHome(); }
     }
   }
   window.addEventListener("hashchange", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && PAGE) { location.assign(NEWS_ROOT); return; } if (!h) setNews("", 1); if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && PAGE) { location.assign(NEWS_ROOT); return; } if (!h) setNews(1); if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = a.getAttribute("href").slice(1); if (location.hash === "#" + h) route(); else location.hash = h; });
 
@@ -1334,11 +1238,7 @@
   $("#menu-open")?.addEventListener("click", () => { side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); syncSide(); side.querySelector(".nav a:not([aria-disabled])")?.focus(); });
   // Na telefonie górne menu jest w wysuwanym menu; te same elementy, tylko w innym miejscu.
   const topNav = $("#top-nav"), topRight = document.querySelector(".top-right");
-  const placeNav = () => { if (!side || !topNav || !topRight) return; const phone = mobileNav.matches, bell = $("#bell");
-    if (phone) side.prepend(topNav); else topRight.before(topNav);
-    // Dzwonek i awatar stoją w lewym menu na dole (awatar od 27.12.2026); na telefonie to menu jest schowane, więc zostają w górnym pasku.
-    const user = $("#userpanel"); if (user) { if (phone) topRight.prepend(user); else side.querySelector(".side-foot").append(user); }
-    if (bell) { if (phone) $("#userpanel").after(bell); else side.querySelector(".side-foot").prepend(bell); $("#bell-btn").className = phone ? "top-btn" : "nav-btn"; } };
+  const placeNav = () => { if (!side || !topNav || !topRight) return; if (mobileNav.matches) side.prepend(topNav); else topRight.before(topNav); };
   mobileNav.addEventListener?.("change", () => { closeMenu(); placeNav(); syncSide(); }); placeNav(); syncSide();
 
   // Link „Przejdź do treści”: bez zmiany adresu (hash steruje widokami).
@@ -1385,7 +1285,7 @@
   // Zostaje dla zgodności wywołań: opuszczenie widoku obsługuje showView.
   function closeSettings() {}
   function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; }
-  // Awatar w lewym menu, nick w dymku (27.12.2026); rozwija Panel admina, Redakcję, Ustawienia i Wyloguj.
+  // Dzwonek i awatar są w górnym pasku po prawej (właściciel, 28.12.2026). Awatar rozwija Panel admina, Redakcję, Ustawienia i Wyloguj.
   upToggle?.addEventListener("click", () => setMenu(upMenu.hidden));
   document.addEventListener("click", (e) => { if (upMenu && !upMenu.hidden && !e.target.closest("#userpanel")) setMenu(false); });
   $("#up-settings")?.addEventListener("click", () => openSettings());
@@ -1464,7 +1364,7 @@
       g.drawImage(img, (.5 + view.x - w / 2) * SIDE, (.5 + view.y - h / 2) * SIDE, w * SIDE, h * SIDE);
       const webp = await blobOf(c, "image/webp"); return webp?.type === "image/webp" ? webp : blobOf(c, "image/jpeg"); // Safari nie zapisuje WebP
     }
-    const changed = (avatar) => { state.profile = { ...(state.profile || {}), avatar }; state.rankingFor = null; renderUser(); };
+    const changed = (avatar) => { state.profile = { ...(state.profile || {}), avatar }; renderUser(); };
     const ERR = { invalid_image: "This photo could not be saved. Choose another one.", too_fast: "Wait a few seconds and save again." };
     save.addEventListener("click", async () => {
       save.disabled = true; note("Saving…");
@@ -1729,15 +1629,27 @@
     }).join("");
     if (atBottom || chat.justLoaded) { box.scrollTop = box.scrollHeight; chat.justLoaded = false; }
   }
-  // ---------- czat na stałe w Społeczności, po prawej (25.12.2026) ----------
-  // Czat to okno po prawej, otwierane ikoną w lewym menu i niezależne od podstrony (właściciel, 27.12.2026, 13:51).
+  // ---------- czat ----------
+  // Okrągły przycisk w prawym dolnym rogu zamienia się w okno czatu (właściciel, 28.12.2026). Okno wyrasta z miejsca, w którym stoi przycisk.
   const chatBox = $("#chat"), chatBtn = $("#chat-btn");
-  function chatShow(on) {
-    if (!chatBox || (on && !state.session) || chatBox.hidden === !on) return;
-    chatBox.hidden = !on; chatBtn?.setAttribute("aria-expanded", String(on)); root.classList.toggle("chat-on", on); chatOpen(on); chatDots();
-    if (on) { closeMenu(); if (!mobileNav.matches) $("#chat-input")?.focus({ preventScroll: true }); else $("#chat-x")?.focus({ preventScroll: true }); } else if (chatBox.contains(document.activeElement) || document.activeElement === document.body) (mobileNav.matches ? $("#menu-open") : chatBtn)?.focus({ preventScroll: true });
+  // Koło przycisku jako wycinek okna, w procentach, więc niezależnie od powiększenia strony i położenia okna (na telefonie okno zajmuje ekran).
+  function chatOrigin() {
+    const b = chatBtn.getBoundingClientRect(), w = chatBox.getBoundingClientRect(); if (!w.width || !b.width) return;
+    const x = (v) => (v / w.width * 100).toFixed(2) + "%", y = (v) => (v / w.height * 100).toFixed(2) + "%";
+    chatBox.style.setProperty("--from", "inset(" + y(b.top - w.top) + " " + x(w.right - b.right) + " " + y(w.bottom - b.bottom) + " " + x(b.left - w.left) + " round " + Math.round(b.width / 2) + "px)");
   }
-  chatBtn?.addEventListener("click", () => chatShow(chatBox.hidden));
+  let chatIsOpen = false;
+  function chatShow(on) {
+    if (!chatBox || (on && !state.session) || chatIsOpen === on) return;
+    chatIsOpen = on; const calm = reducedMotion(), hadFocus = chatBox.contains(document.activeElement) || document.activeElement === document.body;
+    chatBox.classList.remove("is-opening", "is-closing"); if (on) chatBox.hidden = false; if (chatBtn && !calm) chatOrigin();
+    const done = () => { chatBox.classList.remove("is-opening", "is-closing"); if (!chatIsOpen) { chatBox.hidden = true; root.classList.remove("chat-on"); if (hadFocus) chatBtn?.focus({ preventScroll: true }); } };
+    chatBtn?.setAttribute("aria-expanded", String(on)); if (on) root.classList.add("chat-on"); chatOpen(on); chatDots();
+    if (on) { closeMenu(); (mobileNav.matches ? $("#chat-x") : $("#chat-input"))?.focus({ preventScroll: true }); }
+    if (calm) return done();
+    void chatBox.offsetWidth; chatBox.classList.add(on ? "is-opening" : "is-closing"); chatBox.onanimationend = (e) => { if (e.target === chatBox && !e.pseudoElement) done(); };
+  }
+  chatBtn?.addEventListener("click", () => chatShow(!chatIsOpen));
   $("#chat-x")?.addEventListener("click", () => chatShow(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chatBox && !chatBox.hidden && $("#emoji-pop")?.hidden !== false && $("#nick-menu")?.hidden !== false && !openModals().length && (chatBox.contains(document.activeElement) || document.activeElement === chatBtn)) chatShow(false); }, true);
   // Czerwona kropka: numer ostatniego wpisu w kanale jest większy od numeru, który ta osoba już widziała. Oba trzyma serwer czatu, przychodzą połączeniem powiadomień (src/notify.js).

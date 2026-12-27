@@ -67,7 +67,7 @@
     if (!bellBtn) return; const b = P()?.uid() ? bell() : { items: [], seen: 0 }, n = b.items.filter((i) => i.t > b.seen).length;
     bellCount.hidden = !n; bellCount.textContent = n > 9 ? "9+" : n; bellBtn.setAttribute("aria-label", "Notifications" + (n ? ": " + n : ""));
     if (bellPop.hidden) return; bellPop.replaceChildren();
-    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }, head = el("header"); head.append(el("b", "", "Notifications"));
+    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }, head = el("div", "bell-head"); head.append(el("b", "", "Notifications"));
     if (b.items.length) { const c = el("button", "", "Clear"); c.type = "button"; c.dataset.bell = "clear"; head.append(c); } bellPop.append(head);
     if (!P()?.premium()) { bellPop.append(el("p", "", "Notifications about picks and odds drops are part of the Premium plan.")); const a = el("a", "bell-more", "See Premium"); a.href = "#premium"; bellPop.append(a); return; }
     if (!prefs.on) bellPop.append(el("p", "", "Notifications are off. You can turn them on in Settings.")); else if (!b.items.length) bellPop.append(el("p", "", "Nothing new. Notifications collect here while you have the site open."));
