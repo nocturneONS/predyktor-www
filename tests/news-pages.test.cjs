@@ -15,7 +15,7 @@ test("artykuł: własny adres, hreflang tylko dla gotowych języków, bez obcego
  assert.ok(html.includes('<link rel="canonical" href="https://owltips.app/pl/news/kontuzja-igi">')); assert.deepEqual([...html.matchAll(/hreflang="([\w-]+)" href="https:\/\/owltips\.app(\/[^"]*news\/[^"]*)"/g)].map(m=>m[1]+m[2]),["de/de/news/kontuzja-igi","en/en/news/kontuzja-igi","pl/pl/news/kontuzja-igi","x-default/news/kontuzja-igi"]);
  assert.ok(html.includes("<title>Kontuzja &lt;b&gt;Igi&lt;/b&gt;</title>")); assert.ok(html.includes("<h1>Kontuzja &lt;b&gt;Igi&lt;/b&gt;</h1>")&&!html.includes("<b>Igi</b>")); assert.ok(html.includes('href="/pl/news/inny-wpis"')&&html.includes('href="/pl/news/wpis-1"')&&html.includes('<span>Kontuzje</span></nav>')&&!html.includes('/news/injuries')&&!html.includes('/news/tennis'),"okruszek to kategoria, nie dyscyplina");
  assert.ok(html.includes('id="post-tips" class="post-tips" hidden></div>'),"o typie serwer strony nic nie mówi"); assert.ok(!html.includes("aktualizacja <time"),"zmiana po 5 minutach to nie aktualizacja");
- for(const x of ["x.com/intent","facebook.com/sharer","data-copy="]) assert.ok(html.includes(x),x); assert.ok(!/wa\.me|t\.me\/share/.test(html));
+ for(const x of ["x.com/intent","data-copy="]) assert.ok(html.includes(x),x); assert.ok(!/wa\.me|t\.me\/share|facebook/i.test(html));
  assert.ok(html.includes('<section id="home-view" hidden')&&!/<section id="post-view" hidden/.test(html));
  const de=await get(slug,"/de/news/kontuzja-igi",{lang:"de",slug:"kontuzja-igi"}); assert.ok(de.html.includes('<html lang="de"')&&de.html.includes("<h1>Verletzung</h1>")&&de.html.includes('href="https://owltips.app/de/news/kontuzja-igi"'));
  // Brak tłumaczenia: polska treść, więc wyszukiwarka dostaje polski adres.
