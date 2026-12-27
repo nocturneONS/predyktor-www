@@ -236,9 +236,9 @@
     return (label && shortBet(label)) || t.title;
   }
   const tipHead = (t) => '<h2 class="title">' + esc(tipPick(t)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
-  // Logo NBA, NHL i CS2 (właściciel, 27.12.2026, 14:53): obrazy pokazujemy wprost z serwerów Wikimedia, u nas są tylko adresy (standings/logos.py w repo predyktor).
-  // Brak logo to szara sowa bez oczu (właściciel, 15:04). Nazwa drużyny jest w dymku.
-  const hasLogos = (sport) => /^(nba|nhl|cs2)$/.test(sport), LOGO_ALIAS = { navi: "natusvincere", nip: "ninjasinpyjamas", vp: "virtuspro", laclippers: "losangelesclippers", lalakers: "losangeleslakers", lakings: "losangeleskings" };
+  // Logo NBA i NHL (właściciel, 27.12.2026, 14:53): obrazy pokazujemy wprost z serwerów Wikimedia, u nas są tylko adresy (standings/logos.py w repo predyktor).
+  // Brak logo to szara sowa bez oczu (15:04), w kafelkach z nazwą pod spodem, także w tenisie i piłce. CS2 ma flagę kraju zamiast logo (15:57). Nazwa jest też w dymku.
+  const hasLogos = (sport) => /^(nba|nhl)$/.test(sport), LOGO_ALIAS = { navi: "natusvincere", nip: "ninjasinpyjamas", vp: "virtuspro", laclippers: "losangelesclippers", lalakers: "losangeleslakers", lakings: "losangeleskings" };
   // Ten sam klucz co key() w standings/logos.py.
   const logoKey = (name) => { const n = String(name || "").normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase(), k = (n.match(/[a-z0-9]+/g) || []).filter((w) => !/^(team|esports?|gaming|clan|cs2?)$/.test(w)).join("") || n.replace(/[^a-z0-9]/g, ""); return LOGO_ALIAS[k] || k; };
   const LOGO_URL = /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/(commons|en)\//, deadLogos = new Set();
@@ -247,16 +247,18 @@
     logosAsked = true;
     try { const d = await request("/standings?id=logos"); if (!d?.teams) return; logos = d.teams; try { localStorage.setItem("owltips-logos", JSON.stringify(logos)); } catch {} redrawLogos(); } catch { /* zostają nazwy i sowy */ }
   }
-  /** named: tam, gdzie logo zastępuje nazwę, drużyna bez logo zachowuje nazwę obok sowy; inaczej nie byłoby wiadomo, kto gra. */
+  /** named: tam, gdzie logo zastępuje nazwę, pod sową stoi nazwa; inaczej nie byłoby wiadomo, kto gra. */
   function teamLogo(sport, name, cls = "", named = false) {
-    if (!logosAsked) loadLogos();
+    if (!logosAsked && hasLogos(sport)) loadLogos();
     const hit = logos?.[sport]?.[logoKey(name)], url = hit && LOGO_URL.test(hit[0]) && !deadLogos.has(hit[0]) ? hit[0] : null;
     return '<span class="lg-box" data-logo="' + esc([sport, cls, named ? 1 : "", name].join("|")) + '"><span class="lg ' + cls + (!url ? " lg-none" : hit[5] === 2 ? " lg-gray" : hit[5] ? " lg-dark" : "") + '" role="img" aria-label="' + esc(name) + '" title="' + esc(name) + '">'
-      + (url ? '<img src="' + esc(url) + '" alt="" width="' + (Number(hit[1]) || 120) + '" height="' + (Number(hit[2]) || 120) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "") + '</span>' + (named && !url ? '<span class="lg-name" aria-hidden="true">' + esc(name) + '</span>' : "") + '</span>';
+      + (url ? '<img src="' + esc(url) + '" alt="" width="' + (Number(hit[1]) || 120) + '" height="' + (Number(hit[2]) || 120) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "") + '</span>' + (named && !url ? '<span class="lg-team" aria-hidden="true">' + esc(name) + '</span>' : "") + '</span>';
   }
-  const redrawLogos = () => document.querySelectorAll("[data-logo]").forEach((el) => { const [sport, cls, named, ...name] = el.dataset.logo.split("|"); el.outerHTML = teamLogo(sport, name.join("|"), cls, !!named); });
+  /** CS2: flaga kraju drużyny w kole, jak przy tenisiście. */
+  const teamFlag = (name) => { if (!logosAsked) loadLogos(); const cc = logos?.cs2cc?.[logoKey(name)], f = flag(cc, name); return '<span class="p-ava" data-team-flag="' + esc(name) + '">' + (f.includes("fi-neutral") ? "<span class=\"fi fi-world\" role=\"img\" aria-label=\"Paese sconosciuto\"></span>" : f) + '</span>'; };
+  const redrawLogos = () => { document.querySelectorAll("[data-team-flag]").forEach((el) => { el.outerHTML = teamFlag(el.dataset.teamFlag); }); document.querySelectorAll("[data-logo]").forEach((el) => { const [sport, cls, named, ...name] = el.dataset.logo.split("|"); el.outerHTML = teamLogo(sport, name.join("|"), cls, !!named); }); };
   document.addEventListener("error", (e) => { const img = e.target; if (img instanceof HTMLImageElement && img.closest("[data-logo]")) { deadLogos.add(img.getAttribute("src")); redrawLogos(); } }, true);
-  const matchTeams = (sport, a, b) => (hasLogos(sport) && a && b ? '<span class="lg-match">' + teamLogo(sport, a, "", true) + '<span>vs.</span>' + teamLogo(sport, b, "", true) + '</span>' : esc((a || "") + " vs. " + (b || "")));
+  const matchTeams = (sport, a, b) => (a && b ? '<span class="lg-match">' + teamLogo(sport, a, "", true) + '<span>vs.</span>' + teamLogo(sport, b, "", true) + '</span>' : esc((a || "") + " vs. " + (b || "")));
   /** Typ wygląda jak wydruk kuponu z lokalu: papier z urwanymi ząbkami u góry i na dole (właściciel, 27.12.2026, 10:53). */
   const tipTile = (t) => card(t).replace('class="card slip" tabindex="0"', 'class="card slip slip-in"');
   function card(t) {
@@ -327,7 +329,7 @@
   /** Skrót w kwadracie: początek nazwy klubu piłkarskiego. NBA, NHL i CS2 mają logo (teamLogo). */
   const teamCode = (x) => (x.name.replace(/^Team (?=\S)/, "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase());
   function teamMatch(st) {
-    const col = (x) => '<div class="h2h-col">' + (hasLogos(st.sport) ? teamLogo(st.sport, x.name, "lg-xl") : '<span class="p-ava tm-ava" aria-hidden="true">' + esc(teamCode(x)) + '</span>') + '<b class="h2h-name">' + teamName(x.name) + '</b></div>';
+    const col = (x) => '<div class="h2h-col">' + (hasLogos(st.sport) ? teamLogo(st.sport, x.name, "lg-xl") : st.sport === "cs2" ? teamFlag(x.name) : '<span class="p-ava tm-ava" aria-hidden="true">' + esc(teamCode(x)) + '</span>') + '<b class="h2h-name">' + teamName(x.name) + '</b></div>';
     const h = st.h2h || { a: 0, b: 0, games: [] }, won = (g) => { const [x, y] = g.score.split(":").map(Number); return x === y ? "Pareggio" : (x > y) === g.home ? st.a.name : st.b.name; };
     const head = '<div class="h2h-head">' + col(st.a) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "–") + (h.d ? "<small>Pareggi: " + h.d + '</small>' : "") + '</strong>' + col(st.b) + '</div>'
       + (h.games.length ? '<ul class="h2h-list">' + h.games.slice(0, st.sport === "nba" ? 8 : 4).map((g) => '<li><span>' + esc(fmtDay(g.date)) + '</span><b>' + esc(won(g)) + '</b><span>' + esc(g.score) + '</span></li>').join("") + '</ul>' : '<p class="h2h-note">' + "Nel nostro database non ci sono partite tra queste squadre." + '</p>');
@@ -522,7 +524,7 @@
   // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
   const TB_COLS = {
     tennis: [["Età", "Età in anni", (r) => r.age || "—", "x"], FORM, ["Punti", "Punti ranking", (r) => '<b>' + r.pts.toLocaleString("it-IT") + '</b>']],
-    cs2: [["Paese", "Paese della squadra", (r) => tbCountry(r.cc), "tb-cc"], FORM, ["Punti", "Punti", (r) => '<b>' + r.pts.toLocaleString("it-IT") + '</b>']],
+    cs2: [FORM, ["Punti", "Punti", (r) => '<b>' + r.pts.toLocaleString("it-IT") + '</b>']],
     football: [["G", "Partite", (r) => r.p], ["V", "Vittorie", (r) => r.w], ["N", "Pareggi", (r) => r.d], ["P", "Sconfitte", (r) => r.l], ["Gol", "Gol fatti e subiti", (r) => r.gf + ":" + r.ga, "x"],
       [...FORM_OT, "x"], ["Pt", "Punti", (r) => '<b>' + r.pts + '</b>']],
     nba: [["G", "Partite", (r) => r.p, "x"], ["V", "Vittorie", (r) => '<b>' + r.w + '</b>'], ["P", "Sconfitte", (r) => r.l], ["Dist.", "Distanza dalla prima in partite", (r) => r.gb ? String(r.gb).replace(".", ",") : "—"],
@@ -548,10 +550,10 @@
     return (only ? [only] : d.tables).map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
       if (!rows.length) return "<div class=\"placeholder\">Questa voce non esiste in questa classifica.</div>";
-      return '<table class="tb tb-' + d.kind + "\"><thead><tr><th scope=\"col\"><abbr title=\"Posizione\">#</abbr></th><th scope=\"col\">" + who + '</th>'
+      return '<table class="tb tb-' + d.kind + "\"><thead><tr><th scope=\"col\"><abbr title=\"Posizione\">#</abbr></th>" + (d.kind === "cs2" ? "<th scope=\"col\" class=\"tb-cc\"><abbr title=\"Paese della squadra\">Paese</abbr></th>" : "") + '<th scope="col" class="tb-name">' + who + '</th>'
         + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
-        + rows.map((r) => { const hit = !!q && !!r.roster && !q.split(/\s+/).every((w) => fold(r.team).includes(w)), on = !!r.roster && (hit || tb.open.has(r.team)); return '<tr' + (r.roster ? ' class="tb-team' + (on ? " on" : "") + '" data-tb-team="' + esc(r.team) + '"' : "") + '><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : hasLogos(d.kind) ? teamLogo(d.kind, r.team, "lg-m") : tbBadge(r.k)) + '<span class="nick">' + (r.roster ? '<button type="button" aria-expanded="' + on + '">' + esc(r.team) + '</button>' : esc(r.name || r.team)) + '</span>'
-          + (r.adj ? "<span class=\"tb-adj\" title=\"Punti tolti o aggiunti per decisione della lega\">" + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>' + (r.roster ? '<tr class="tb-roster"' + (on ? "" : " hidden") + '><td></td><td colspan="' + (cols.length + 1) + '">' + esc(r.roster) + '</td></tr>' : ""); }).join("")
+        + rows.map((r) => { const hit = !!q && !!r.roster && !q.split(/\s+/).every((w) => fold(r.team).includes(w)), on = !!r.roster && (hit || tb.open.has(r.team)); return '<tr' + (r.roster ? ' class="tb-team' + (on ? " on" : "") + '" data-tb-team="' + esc(r.team) + '"' : "") + '><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td>' + (d.kind === "cs2" ? '<td class="tb-cc">' + tbCountry(r.cc) + '</td>' : "") + '<th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : hasLogos(d.kind) ? teamLogo(d.kind, r.team, "lg-m") : d.kind === "cs2" ? "" : tbBadge(r.k)) + '<span class="nick">' + (r.roster ? '<button type="button" aria-expanded="' + on + '">' + esc(r.team) + '</button>' : esc(r.name || r.team)) + '</span>'
+          + (r.adj ? "<span class=\"tb-adj\" title=\"Punti tolti o aggiunti per decisione della lega\">" + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>' + (r.roster ? '<tr class="tb-roster"' + (on ? "" : " hidden") + '><td colspan="2"></td><td colspan="' + (cols.length + 1) + '">' + esc(r.roster) + '</td></tr>' : ""); }).join("")
         + '</tbody></table>' + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Mostra tutto (" + found.length + ')</button>' : "");
     }).join("");
   }
@@ -643,7 +645,7 @@
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (wide ? "" : " d-row-solo") + '">'
       + (tennis ? "<article class=\"panel h2h-section\" aria-label=\"H2H e statistiche\">" + h2hHtml(t) + '</article>'
         : ns ? "<article class=\"panel h2h-section\" aria-label=\"Statistiche\">" + (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) + '</article>'
-        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + tipHead(t) + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span></div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
+        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + tipHead(t) + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
       + (wide ? '<div class="d-col">' + tipTile(t) + (tennis ? tennisForm(t) : ns.kind === "player" ? coverTile(ns) : formTile([teamGames(ns.a), teamGames(ns.b)])) + '</div>' : "")
       + '</div>'
       + '</div><aside class="d-side">'

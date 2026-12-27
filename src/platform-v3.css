@@ -1043,7 +1043,7 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-pan
 .tb thead th{font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px;text-align:center;white-space:nowrap}
 .tb td{padding:9px 8px;border-top:1px solid var(--line2);text-align:center;white-space:nowrap}
 .tb tbody th{padding:9px 8px;border-top:1px solid var(--line2);text-align:left;font-weight:600;width:100%;max-width:0}
-.tb td:first-child,.tb thead th:first-child{color:var(--muted);width:78px}.tb thead th:first-child{padding-left:46px}.tb thead th:nth-child(2){text-align:left}
+.tb td:first-child,.tb thead th:first-child{color:var(--muted);width:78px}.tb thead th:first-child{padding-left:46px}.tb thead .tb-name{text-align:left}
 .tb tbody tr:hover>*{background:var(--hover)}
 .tb-who{display:flex;align-items:center;gap:9px}.tb-who .nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb-who .fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}
 .tb-who small{display:block;font-weight:400;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
@@ -1107,8 +1107,7 @@ html:not(.premium,.guest) .nav a[data-nav=vip]::after{width:3px;height:5px;borde
 /* Counter-Strike: wiersz drużyny rozwija skład (24.12.2026) */
 .tb-team{cursor:pointer}.tb-team .nick button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;max-width:100%}.tb-team .nick button::after{content:"";flex:none;width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .18s ease}.tb-team.on .nick button::after{transform:translateY(1px) rotate(225deg)}
 .tb-team .nick button:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
-.tb .tb-roster td{border-top:0;padding-top:0;text-align:left;white-space:normal;font-size:13px;line-height:1.4;color:var(--muted)}.tb .tb-roster td:last-child{padding-left:37px}.tb tbody .tb-roster:hover>*{background:none}
-@media (max-width:700px){.tb .tb-roster td:last-child{padding-left:30px}}
+.tb .tb-roster td{border-top:0;padding-top:0;text-align:left;white-space:normal;font-size:13px;line-height:1.4;color:var(--muted)}.tb .tb-roster td:last-child{padding-left:8px}.tb tbody .tb-roster:hover>*{background:none}
 @media (prefers-reduced-motion:reduce){.tb-team .nick button::after{transition:none}}
 
 /* Awatary (25.12.2026): obraz przykrywa literę; okienko dopasowania pokazuje w kole to, co się zapisze */
@@ -1342,7 +1341,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Rankingi: wiersze są równe także przy nazwie w dwóch liniach. */
 .lg-m{--ls:28px}.tb tbody tr:not(.tb-roster)>*{height:46px;padding-top:4px;padding-bottom:4px}
 .lg-none::before{content:"";width:100%;height:100%;background:color-mix(in srgb,var(--muted) 34%,transparent);-webkit-mask:url(/assets/logo-empty.svg) center/92% no-repeat;mask:url(/assets/logo-empty.svg) center/92% no-repeat}
-.lg-match{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin:2px 0}.lg-match .lg-box{flex:0 1 auto}.lg-name{min-width:0;overflow-wrap:anywhere}
+.lg-match{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin:2px 0}.lg-match .lg-box{flex:0 1 auto}
 .slip .lg-match{justify-content:center}.tb-cc .fi{width:20px;height:15px;line-height:15px;border-radius:2px;vertical-align:middle}
 @media (max-width:700px){.tb-cs2 .tb-cc{padding-left:2px;padding-right:2px}}
 /* Na telefonie forma pokazuje 3 ostatnie mecze, żeby obok kraju zmieściła się nazwa drużyny. */
@@ -1370,3 +1369,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .tb-list .fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}
 @media (max-width:700px){.tb-menu{gap:8px;margin-bottom:14px}.tb-item{position:static}.tb-btn{padding:0 12px;gap:7px;font-size:13px}}
 .me-lg time{flex:none;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+/* Sowa z nazwą pod spodem (15:57): dwie równe kolumny, nazwa najwyżej w dwóch liniach. */
+.lg-match:has(.lg-team){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:4px 8px}.lg-match:has(.lg-team)>span:not(.lg-box){line-height:var(--row,32px)}
+.lg-match:has(.lg-team) .lg-box{flex-direction:column;justify-self:center;gap:3px;max-width:100%}.lg-team{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;font-size:12px;line-height:1.25;text-align:center;overflow-wrap:break-word}
+.me-match .lg-match:has(.lg-team){max-width:210px}.slip .lg-match:has(.lg-team){--row:26px;width:100%}.slip .lg-match:has(.lg-team) .lg{--ls:26px}.slip .lg-team{font-size:12.5px}.slip .match-players{width:100%}
