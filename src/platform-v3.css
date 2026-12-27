@@ -777,7 +777,6 @@ a.tile-row:hover{background:var(--hover)}
 .post-side{position:sticky;top:64px}.post-side h2{font-size:18px;margin:0 0 6px}.post-side ul{list-style:none;margin:0;padding:0}.post-side li+li{border-top:1px solid var(--line2)}.post-side a{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:13px 0;color:var(--text);text-decoration:none}.post-side img{width:96px;height:64px;object-fit:cover;border-radius:10px}.post-side b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35;font-weight:600}.post-side a:hover b{text-decoration:underline;text-underline-offset:3px}.post-side time{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
 .post-more{margin-top:44px}
 @media (max-width:1000px){.post-page{grid-template-columns:minmax(0,1fr);gap:36px}.post-side{position:static}.post-share{margin-left:-10px}}
-.post-source{font-size:13px;color:var(--muted);border-top:1px solid var(--line2);padding-top:12px;margin-top:18px}
 .post-tags{display:flex;flex-wrap:wrap;gap:6px}.post-tags span{font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px}
 
 /* 22.12.2026: Value Bets */

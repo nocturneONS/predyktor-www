@@ -34,10 +34,9 @@ async function article(env, request, lang, slug) {
   const view = '<div class="post-page"><article class="post-article"' + (done ? "" : ' lang="pl"') + ">"
     + '<nav class="post-crumbs" aria-label="' + T.path + '"><a href="' + newsUrl(lang) + '">' + T.news + "</a>" + '<span>' + esc(topicName) + "</span></nav>"
     + "<h1>" + esc(post.title) + "</h1>" + (post.lead ? '<p class="post-lead">' + esc(post.lead) + "</p>" : "")
-    + '<div class="post-bar"><p class="post-meta"><span>' + day(published) + "</span>" + (edited ? "<span>" + T.updated + " " + day(post.updated_at) + "</span>" : "") + (post.read_min ? "<span>" + T.min.replace("{n}", Number(post.read_min)) + "</span>" : "") + "</p>" + share(url, post.title, T) + "</div>"
+    + '<div class="post-bar"><p class="post-meta"><span>' + day(published) + "</span>" + (edited ? "<span>" + T.updated + " " + day(post.updated_at) + "</span>" : "") + ((post.source_items || []).length ? '<span class="post-source">' + T.source + post.source_items.map((s) => '<a href="' + esc(s.url) + '" rel="nofollow noopener" target="_blank">' + esc(s.source) + "</a>").join(", ") + "</span>" : "") + "</p>" + share(url, post.title, T) + "</div>"
     + (img ? '<img class="post-cover" src="' + esc(img) + '" width="1200" height="630" fetchpriority="high" alt="' + esc(post.cover_alt || "") + '">' + photoCredit(post.cover_credit, T) : "")
     + '<div class="post-body">' + md(post.body_md).replace(/href="(?:https:\/\/owltips\.app)?\/news\//g, 'href="' + newsUrl(lang) + '/') + '</div><div id="post-tips" class="post-tips" hidden></div>'
-    + ((post.source_items || []).length ? '<p class="post-source">' + T.source + post.source_items.map((s) => '<a href="' + esc(s.url) + '" rel="nofollow noopener" target="_blank">' + esc(s.source) + "</a>").join(", ") + "</p>" : "")
     + ((post.tags || []).length ? '<p class="post-tags">' + post.tags.map((t) => "<span>" + esc(t) + "</span>").join("") + "</p>" : "") + "</article>"
     + ((r.data.latest || []).length ? '<aside class="post-side" aria-labelledby="post-latest"><h2 id="post-latest">' + T.latest + "</h2>" + rows(r.data.latest, lang, T) + "</aside>" : "") + "</div>"
     + ((r.data.related || []).length ? '<section class="post-more" aria-labelledby="post-more"><h2 class="nw-h" id="post-more">' + T.related + "</h2>" + grid(r.data.related, lang, T) + "</section>" : "");

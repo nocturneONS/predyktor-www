@@ -763,12 +763,12 @@
     if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
     return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + (NEWS_TONE[n.type] || NEWS_TONE.other) + '"><span class="news-type">' + esc(srv(n.type_label) || "Información") + '</span><svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
   }
-  // Wpis prowadzi do /news/<slug>; dawne streszczenie (bez własnej strony) do źródła. Źródło wpisu jest na jego stronie.
+  // Wpis prowadzi do /news/<slug>; dawne streszczenie (bez własnej strony) do źródła. Zamiast czasu czytania stoi źródło (właściciel, 27.12.2026, 19:47).
   function newsParts(n) {
     const post = n.kind === "post", url = post ? NEWS_ROOT + "/" + n.slug : /^https:\/\//.test(n.url || "") ? n.url : "", when = n.reviewed_at || n.published_at, t = Date.parse(when || "");
     return { title: (post ? n.title : n.summary || n.title) || "", lead: post ? n.lead || "" : "", open: url ? '<a class="nw-link" href="' + esc(url) + '"' + (post ? "" : ' target="_blank" rel="noopener nofollow"') + '>' : '<div class="nw-link">', close: url ? "</a>" : "</div>",
       date: Number.isFinite(t) ? '<time datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "",
-      meta: '<span class="nw-meta">' + '<b>' + esc(NEWS_TOPIC[n.topic] || NEWS_TOPIC.general) + '</b>' + (n.read_min ? '<span>' + "{n} min de lectura".replace("{n}", Number(n.read_min)) + '</span>' : "") + '</span>' };
+      meta: '<span class="nw-meta">' + '<b>' + esc(NEWS_TOPIC[n.topic] || NEWS_TOPIC.general) + '</b>' + (n.source ? '<span>' + "Fuente: {s}".replace("{s}", () => esc(n.source)) + '</span>' : "") + '</span>' };
   }
   const newsCard = (n, big) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + (big === true && p.lead ? '<p class="nw-intro">' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
   // Ten sam układ co na serwerze: layout i pager w functions/_post.js. Linki to prawdziwe adresy, a klik podmienia kafelki na miejscu.

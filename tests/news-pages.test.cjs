@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict"),fs=require(
 const root=path.join(__dirname,".."),mod=(f)=>import(pathToFileURL(path.join(root,f)).href);
 const env={ASSETS:{fetch:async(u)=>new Response(fs.readFileSync(path.join(root,new URL(u).pathname,"index.html")))}},real=globalThis.fetch;
 const post={id:"1",slug:"kontuzja-igi",title:"Kontuzja <b>Igi</b>",lead:"Wstęp.",body_md:"Tekst z [linkiem](/news/inny-wpis).",tags:["Iga"],category:"tennis",topic:"injury",source_items:[{source:"BBC",url:"https://bbc.com/a"}],cover_key:"news/covers/a-1734800000000.webp",publish_at:"2026-12-20T10:00:00Z",updated_at:"2026-12-20T10:05:00Z",read_min:2};
-const item=(i)=>({kind:"post",slug:"wpis-"+i,title:"Wpis "+i,category:"football",topic:"interview",cover_key:"news/covers/b-1734800000000.webp",published_at:"2026-12-19T10:00:00Z",read_min:1});
+const item=(i)=>({kind:"post",slug:"wpis-"+i,title:"Wpis "+i,category:"football",topic:"interview",cover_key:"news/covers/b-1734800000000.webp",published_at:"2026-12-19T10:00:00Z",read_min:1,source:"Sky <Sports>"});
 function api(fn){globalThis.fetch=async(u)=>{const r=fn(new URL(u));return r instanceof Response?r:Response.json(r)}}
 const get=async(file,url,params,cf)=>{const {onRequestGet}=await mod(file),request=new Request("https://owltips.app"+url);if(cf)Object.defineProperty(request,"cf",{value:cf});const res=await onRequestGet({params,env,request,next:()=>new Response("dalej",{status:299})});return {res,html:await res.text()}};
 const slug="functions/[lang]/news/[slug].js";
@@ -44,4 +44,11 @@ test("RSS i mapa strony we wszystkich gotowych językach",async()=>{
  api(()=>({posts:[{slug:"a-b",category:"tennis",topic:"injury",langs:["pl","en"],published_at:"2026-12-20T10:00:00Z"}]})); const {onRequestGet}=await mod("functions/sitemap.xml.js"),xml=await (await onRequestGet({env:{SITE_OPEN_AT:"2020-01-01T00:00:00Z"}})).text();
  for(const x of ["<loc>https://owltips.app/pl/news/a-b</loc>","<loc>https://owltips.app/en/news/a-b</loc>"]) assert.ok(xml.includes(x),x); for(const x of ["/news/injuries</loc>","/de/news/a-b</loc>","/news/tennis</loc>","/news/transfers</loc>"]) assert.ok(!xml.includes(x),x);
  const closed=await (await onRequestGet({env:{SITE_OPEN_AT:"2099-01-01T00:00:00Z"}})).text(); assert.equal((closed.match(/<loc>/g)||[]).length,1);
+});
+
+test("zamiast czasu czytania stoi źródło: kafelek, artykuł i strona w przeglądarce (właściciel, 27.12.2026, 19:47)",async()=>{
+ const {card}=await mod("functions/_post.js"),{TEXT}=await mod("functions/_text.js"); assert.ok(card(item(1),"pl",TEXT.pl).includes("<span>Źródło: Sky &lt;Sports&gt;</span>")); assert.ok(card(item(1),"de",TEXT.de).includes("Quelle: Sky"));
+ api(()=>({post,latest:[],related:[],langs:["pl"]})); const {html}=await get(slug,"/pl/news/kontuzja-igi",{lang:"pl",slug:"kontuzja-igi"});
+ assert.equal(html.split('class="post-source"').length,2); assert.ok(html.indexOf('class="post-source"')<html.indexOf('class="post-body"')); assert.ok(!/min czytania/.test(html));
+ const fs=require("node:fs"),js=fs.readFileSync(require("node:path").join(__dirname,"../src/platform-v3.js"),"utf8"); assert.ok(js.includes('"Źródło: {s}"')&&!js.includes("min czytania"));
 });
