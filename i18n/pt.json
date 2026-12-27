@@ -95,6 +95,11 @@
   ],
   [
    "src/platform-v3.js",
+   "[\"Z\", \"Zwycięstwa bez dogrywki",
+   "[\"V\", \"Zwycięstwa bez dogrywki"
+  ],
+  [
+   "src/platform-v3.js",
    "{ w: [\"Z\",",
    "{ w: [\"V\","
   ],
@@ -137,6 +142,11 @@
    "src/platform-v3.js",
    "[\"P\", \"Porażki w 60",
    "[\"D\", \"Porażki w 60"
+  ],
+  [
+   "src/platform-v3.js",
+   "[\"P\", \"Porażki bez dogrywki",
+   "[\"D\", \"Porażki bez dogrywki"
   ],
   [
    "src/platform-v3.js",
@@ -568,6 +578,10 @@
   "Suma punktów": "Total de pontos",
   "Zwycięzca i suma punktów": "Vencedor e total de pontos",
   "Zwycięzca (z dogrywką)": "Vencedor (c/ prolongamento)",
+  "Zwycięstwa bez dogrywki": "Vitórias sem prolongamento",
+  "Zwycięstwa po dogrywce": "Vitórias no prolongamento",
+  "Porażki bez dogrywki": "Derrotas sem prolongamento",
+  "Porażki po dogrywce": "Derrotas no prolongamento",
   "Kciuk w górę": "Polegar para cima",
   "Kciuk w dół": "Polegar para baixo",
   "Cofnij:": "Anular:",
@@ -614,9 +628,6 @@
   "Bramki": "Golos",
   "Bramki zdobyte i stracone": "Golos marcados e sofridos",
   "Pkt": "Pts",
-  "Procent zwycięstw": "Percentagem de vitórias",
-  "Strata": "Dif.",
-  "Strata do lidera w meczach": "Jogos de atraso para o líder",
   "Dom": "Casa",
   "Bilans u siebie": "Registo em casa",
   "Wyjazd": "Fora",

@@ -79,6 +79,11 @@
   ],
   [
    "src/platform-v3.js",
+   "[\"Z\", \"Zwycięstwa bez dogrywki",
+   "[\"В\", \"Zwycięstwa bez dogrywki"
+  ],
+  [
+   "src/platform-v3.js",
    "{ w: [\"Z\",",
    "{ w: [\"В\","
   ],
@@ -121,6 +126,11 @@
    "src/platform-v3.js",
    "[\"P\", \"Porażki w 60",
    "[\"П\", \"Porażki w 60"
+  ],
+  [
+   "src/platform-v3.js",
+   "[\"P\", \"Porażki bez dogrywki",
+   "[\"П\", \"Porażki bez dogrywki"
   ],
   [
    "src/platform-v3.js",
@@ -554,6 +564,10 @@
   "Suma punktów": "Загальна сума очок",
   "Zwycięzca i suma punktów": "Переможець і сума очок",
   "Zwycięzca (z dogrywką)": "Переможець (з овертаймом)",
+  "Zwycięstwa bez dogrywki": "Перемоги без овертайму",
+  "Zwycięstwa po dogrywce": "Перемоги після овертайму",
+  "Porażki bez dogrywki": "Поразки без овертайму",
+  "Porażki po dogrywce": "Поразки після овертайму",
   "Kciuk w górę": "Палець угору",
   "Kciuk w dół": "Палець униз",
   "Cofnij:": "Скасувати:",
@@ -600,9 +614,6 @@
   "Bramki": "Голи",
   "Bramki zdobyte i stracone": "Забиті та пропущені голи",
   "Pkt": "Очки",
-  "Procent zwycięstw": "Відсоток перемог",
-  "Strata": "Відставання",
-  "Strata do lidera w meczach": "Відставання від лідера в матчах",
   "Dom": "Удома",
   "Bilans u siebie": "Баланс удома",
   "Wyjazd": "Виїзд",

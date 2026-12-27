@@ -93,6 +93,11 @@
   ],
   [
    "src/platform-v3.js",
+   "[\"Z\", \"Zwycięstwa bez dogrywki",
+   "[\"V\", \"Zwycięstwa bez dogrywki"
+  ],
+  [
+   "src/platform-v3.js",
    "{ w: [\"Z\",",
    "{ w: [\"V\","
   ],
@@ -135,6 +140,11 @@
    "src/platform-v3.js",
    "[\"P\", \"Porażki w 60",
    "[\"P\", \"Porażki w 60"
+  ],
+  [
+   "src/platform-v3.js",
+   "[\"P\", \"Porażki bez dogrywki",
+   "[\"P\", \"Porażki bez dogrywki"
   ],
   [
    "src/platform-v3.js",
@@ -568,6 +578,10 @@
   "Suma punktów": "Totale punti",
   "Zwycięzca i suma punktów": "Vincente e totale punti",
   "Zwycięzca (z dogrywką)": "Vincente (con overtime)",
+  "Zwycięstwa bez dogrywki": "Vittorie senza overtime",
+  "Zwycięstwa po dogrywce": "Vittorie dopo overtime",
+  "Porażki bez dogrywki": "Sconfitte senza overtime",
+  "Porażki po dogrywce": "Sconfitte dopo overtime",
   "Kciuk w górę": "Pollice su",
   "Kciuk w dół": "Pollice giù",
   "Cofnij:": "Annulla:",
@@ -614,9 +628,6 @@
   "Bramki": "Gol",
   "Bramki zdobyte i stracone": "Gol fatti e subiti",
   "Pkt": "Pt",
-  "Procent zwycięstw": "Percentuale di vittorie",
-  "Strata": "Dist.",
-  "Strata do lidera w meczach": "Distanza dalla prima in partite",
   "Dom": "Casa",
   "Bilans u siebie": "Bilancio in casa",
   "Wyjazd": "Trasf.",

@@ -96,6 +96,11 @@
   ],
   [
    "src/platform-v3.js",
+   "[\"Z\", \"Zwycięstwa bez dogrywki",
+   "[\"S\", \"Zwycięstwa bez dogrywki"
+  ],
+  [
+   "src/platform-v3.js",
    "{ w: [\"Z\",",
    "{ w: [\"S\","
   ],
@@ -138,6 +143,11 @@
    "src/platform-v3.js",
    "[\"P\", \"Porażki w 60",
    "[\"N\", \"Porażki w 60"
+  ],
+  [
+   "src/platform-v3.js",
+   "[\"P\", \"Porażki bez dogrywki",
+   "[\"N\", \"Porażki bez dogrywki"
   ],
   [
    "src/platform-v3.js",
@@ -568,6 +578,10 @@
   "Suma punktów": "Gesamtpunkte",
   "Zwycięzca i suma punktów": "Sieger und Gesamtpunkte",
   "Zwycięzca (z dogrywką)": "Sieger (inkl. Verlängerung)",
+  "Zwycięstwa bez dogrywki": "Siege in der regulären Spielzeit",
+  "Zwycięstwa po dogrywce": "Siege nach Verlängerung",
+  "Porażki bez dogrywki": "Niederlagen in der regulären Spielzeit",
+  "Porażki po dogrywce": "Niederlagen nach Verlängerung",
   "Kciuk w górę": "Daumen hoch",
   "Kciuk w dół": "Daumen runter",
   "Cofnij:": "Zurücknehmen:",
@@ -614,9 +628,6 @@
   "Bramki": "Tore",
   "Bramki zdobyte i stracone": "Tore und Gegentore",
   "Pkt": "Pkt",
-  "Procent zwycięstw": "Siegquote in Prozent",
-  "Strata": "Rückst.",
-  "Strata do lidera w meczach": "Rückstand auf den Ersten in Spielen",
   "Dom": "Heim",
   "Bilans u siebie": "Heimbilanz",
   "Wyjazd": "Ausw.",
