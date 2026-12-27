@@ -66,7 +66,7 @@
     if (patch && window.PredyktorAuth) return window.PredyktorAuth.getSession?.().then((s) => s && fetch(USER_API + "/settings", { method: "PATCH", cache: "no-store",
       headers: { accept: "application/json", "content-type": "application/json", authorization: "Bearer " + s.access_token }, body: JSON.stringify(patch) })).catch(() => {});
   };
-  const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
+  const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
   const fmtFull = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
   // Ułamki, jakich używają bukmacherzy; najbliższy, gdy różni się najwyżej o 0,5% kursu. Inaczej najprostszy ułamek o tej dokładności.
   const FRACTIONS = "1/100 1/50 1/33 1/25 1/20 1/16 1/14 1/12 1/11 1/10 1/9 1/8 2/15 1/7 2/13 1/6 2/11 1/5 2/9 1/4 2/7 3/10 1/3 4/11 2/5 4/9 1/2 8/15 4/7 8/13 4/6 8/11 10/13 4/5 5/6 17/20 9/10 10/11 1/1 21/20 11/10 6/5 5/4 11/8 7/5 6/4 8/5 13/8 7/4 9/5 15/8 2/1 21/10 11/5 9/4 12/5 5/2 13/5 11/4 14/5 3/1 10/3 7/2 4/1 9/2 5/1 11/2 6/1 13/2 7/1 15/2 8/1 17/2 9/1 10/1 11/1 12/1 14/1 16/1 18/1 20/1 22/1 25/1 28/1 33/1 40/1 50/1 66/1 80/1 100/1"
@@ -824,7 +824,10 @@
   const pctText = (v, sign) => sign + num1(Number(v).toFixed(1)) + "%";
   const COMPARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>';
   const bookLogo = (p, n) => { const nm = BOOK[p] || p; return BOOK[p] ? '<img width="' + n + '" height="' + n + '" src="' + LOGO(p) + '" alt="' + esc(nm) + '" title="' + esc(nm) + '">' : "<i>" + esc(nm.slice(0, 2)) + "</i>"; };
-  const bookItems = (t) => t.list.map((q, i) => '<li style="--i:' + i + '"' + (q.best ? ' class="best"' : "") + '>' + bookLogo(String(q.provider || "").toLowerCase(), 24) + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b></li>').join("");
+  // Lista: gruba strzałka mówi, czy kurs wzrósł, czy spadł od otwarcia; dymek pokazuje oba kursy. Bez kursu otwarcia (albo bez zmiany) strzałki nie ma.
+  const moveMark = (q) => { const a = Number(q.open), b = Number(q.odds); if (!(a > 1) || Math.abs(a - b) < 0.005) return ""; const up = b > a;
+    return '<span class="ml-move ' + (up ? "up" : "down") + '" role="img" title="' + esc(odd(a) + " → " + odd(b)) + '" aria-label="' + (up ? "Kurs wzrósł" : "Kurs spadł") + ": " + esc(odd(a) + " → " + odd(b)) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + (up ? "M12 3l8.5 9H15.5v9h-7v-9H3.5z" : "M12 21l8.5-9H15.5V3h-7v9H3.5z") + '"/></svg></span>'; };
+  const bookItems = (t, moves) => t.list.map((q, i) => '<li style="--i:' + i + '"' + (q.best ? ' class="best"' : "") + '>' + bookLogo(String(q.provider || "").toLowerCase(), 24) + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b>' + (moves ? moveMark(q) : "") + '</li>').join("");
   const bestOdds = (t) => bookLogo(String(t.provider || "").toLowerCase(), 26) + '<b>' + odd(t.odds) + '</b>' + (t.was ? '<s><span class="sr-only">wcześniej </span>' + odd(t.was) + '</s>' : "");
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookItems(t);
@@ -833,11 +836,20 @@
       + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p><p class="me-best">' + bestOdds(t) + '</p></div></div>'
       + (list ? '<div class="me-r"><ul aria-label="Kursy bukmacherów"' + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Ukryj kursy" : "Porównaj kursy") + '"><span class="me-curtain">' + COMPARE + '<b>Porównaj kursy</b></span></button></div>' : "") + '</article>';
   }
+  // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Zwykła kolejność to największa różnica na górze; kafelki idą w tej samej kolejności.
+  const sortOf = { vb: { by: "diff", up: false }, lb: { by: "diff", up: false }, do: { by: "diff", up: false } };
+  const SORT = '<svg viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><path class="u" d="M6 1l5 6H1z"/><path class="d" d="M6 17l5-6H1z"/></svg>';
+  function inOrder(k, rows) {
+    const { by, up } = sortOf[k];
+    if (by === "date") return [...rows].sort((a, b) => (Date.parse(a.start) - Date.parse(b.start)) * (up ? 1 : -1));
+    return up ? [...rows].reverse() : rows;
+  }
   /** Widok listy (właściciel, 27.12.2026, 12:13): te same dane w wierszach i kolumnach; kursy bukmacherów rozwijają się pod wierszem. Role są wpisane wprost, bo na telefonie wiersz układa się w siatkę. */
   function oddsTable(k, rows) {
     const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>";
-    return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + ["Data", "Liga", "Mecz", "Typ", "Rynek", k === "do" ? "Spadek" : "Różnica", "Kurs"].map((h) => '<th role="columnheader" scope="col">' + h + "</th>").join("") + '<th role="columnheader" scope="col"><span class="sr-only">Porównaj kursy</span></th></tr></thead>'
-      + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t);
+    return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + [["Data", "date"], ["Liga"], ["Mecz"], ["Typ"], ["Rynek"], [k === "do" ? "Spadek" : "Różnica", "diff"], ["Kurs"]].map(([h, by]) => !by ? '<th role="columnheader" scope="col">' + h + "</th>"
+        : '<th role="columnheader" scope="col" class="ml-s"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>").join("") + '<th role="columnheader" scope="col"><span class="sr-only">Porównaj kursy</span></th></tr></thead>'
+      + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t, true);
         return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", esc((t.home || "") + " vs. " + (t.away || ""))) + cell("name", esc(t.name)) + cell("kind", esc(t.kind || ""))
           + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>") + cell("odds", '<span class="me-best">' + bestOdds(t) + "</span>")
           + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '">' + COMPARE + "<span>" + (on ? "Ukryj kursy" : "Porównaj kursy") + "</span></button>" : "") + "</tr>"
@@ -856,18 +868,18 @@
     return (at - 1) * perPage;
   }
   function putCards(k, host, rows, empty) {
-    const from = drawPager(k, rows.length); rows = rows.slice(from, from + perPage);
+    const from = drawPager(k, rows.length); rows = inOrder(k, rows).slice(from, from + perPage);
     pick(k, "pager").querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look))); host.classList.toggle("as-list", look === "list");
     const html = rows.length ? (look === "list" ? oddsTable(k, rows) : rows.map(oddsCard).join("")) : '<div class="placeholder">' + empty + "</div>";
     if (host._html !== html || !host.querySelector(".me,.ml,.placeholder")) { host._html = html; host.innerHTML = html; }
   }
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + '<br><button type="button" class="sx-btn" data-retry>Spróbuj ponownie</button></div>'; };
-  /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry” (sortowanie zostaje). */
-  const FILTERS = { vb: { q: "", sport: "", diff: "5", sort: "ev" }, lb: { q: "", sport: "", market: "", sort: "gap" }, do: { q: "", sport: "", market: "", min: "5", sort: "drop" } };
+  /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry”. */
+  const FILTERS = { vb: { q: "", sport: "", diff: "5" }, lb: { q: "", sport: "", market: "" }, do: { q: "", sport: "", market: "", min: "5" } };
   const pick = (k, name) => $("#" + k + "-" + name);
   function markFilters(k, n) {
     let any = false;
-    Object.entries(FILTERS[k]).forEach(([name, v]) => { const set = pick(k, name).value.trim() !== v; pick(k, name).classList.toggle("is-set", set); if (set && name !== "sort") any = true; });
+    Object.entries(FILTERS[k]).forEach(([name, v]) => { const set = pick(k, name).value.trim() !== v; pick(k, name).classList.toggle("is-set", set); if (set) any = true; });
     pick(k, "clear").hidden = !any; pick(k, "count").textContent = n == null ? "" : "Wyniki: {n}".replace("{n}", n); if (n == null) pick(k, "pager").hidden = true;
   }
   function fillPick(el, first, list) {
@@ -881,9 +893,10 @@
     pick(k, "pager")?.addEventListener("click", (e) => { const v = e.target.closest("[data-look]"); if (v) { look = v.dataset.look; try { localStorage.setItem("owltips-look", look); } catch {} draw(); return; }
       const b = e.target.closest("[data-page]"); if (!b || b.getAttribute("aria-disabled") === "true") return; pageOf[k] += Number(b.dataset.page); draw(); });
     Object.keys(FILTERS[k]).forEach((name) => pick(k, name)?.addEventListener(name === "q" ? "input" : "change", first));
-    pick(k, "clear")?.addEventListener("click", () => { Object.entries(FILTERS[k]).forEach(([name, v]) => { if (name !== "sort") pick(k, name).value = v; }); first(); pick(k, "sport").focus({ preventScroll: true }); });
+    pick(k, "clear")?.addEventListener("click", () => { Object.entries(FILTERS[k]).forEach(([name, v]) => { pick(k, name).value = v; }); first(); pick(k, "sport").focus({ preventScroll: true }); });
     pick(k, "list")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-retry]")) { load(true); return; }
+      const h = e.target.closest("[data-sort]"); if (h) { const by = h.dataset.sort, s = sortOf[k]; sortOf[k] = s.by === by ? { by, up: !s.up } : { by, up: by === "date" }; first(); pick(k, "list").querySelector('[data-sort="' + by + '"]')?.focus({ preventScroll: true }); return; }
       const b = e.target.closest("[data-edge]"); if (!b) return; const id = b.dataset.edge, on = !opened.has(id); opened[on ? "add" : "delete"](id);
       const group = b.closest(".ml tbody"); if (group) { group.classList.toggle("on", on); group.querySelector(".ml-books").hidden = !on; b.setAttribute("aria-expanded", String(on)); b.querySelector("span").textContent = on ? "Ukryj kursy" : "Porównaj kursy"; return; }
       b.closest(".me").classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "Ukryj kursy" : "Porównaj kursy"); b.previousElementSibling.inert = !on;
@@ -901,12 +914,12 @@
     const market = fillPick($("#do-market"), "Wszystkie", [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(DO_PREFIX[sport] + "_")).map(([, n]) => n))].map((n) => [n, n]));
     const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market) && found(x.e.home_player, x.e.away_player, x.e.tournament_name))
       .map((x) => ({ ...x, b: [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
-    rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
+    rows.sort((a, b) => b.b.drop_pct - a.b.drop_pct);
     markFilters("do", rows.length);
     putCards("do", host, rows.map(({ e, d, b }) => {
       const all = [...(d.bookmakers || []), ...(d.others || [])].sort((p, q) => q.current_odds - p.current_odds), top = Number(all[0]?.current_odds);
       return { id: dropId(e, d), league: leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")), name: dropName(e, d), kind: DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "",
-        home: e.home_player, away: e.away_player, start: e.event_start, big: pctText(b.drop_pct, "−"), tone: "drop", provider: b.provider, odds: b.current_odds, was: b.opening_odds, list: all.map((q) => ({ provider: q.provider, odds: q.current_odds, best: Number(q.current_odds) === top })) };
+        home: e.home_player, away: e.away_player, start: e.event_start, big: pctText(b.drop_pct, "−"), tone: "drop", provider: b.provider, odds: b.current_odds, was: b.opening_odds, list: all.map((q) => ({ provider: q.provider, odds: q.current_odds, open: q.opening_odds, best: Number(q.current_odds) === top })) };
     }), lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.");
   }
   wireCards("do", drawDropping, loadDropping);
@@ -935,11 +948,10 @@
   function drawDifferences(host) {
     const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now()), sport = $("#vb-sport").value, min = Number($("#vb-diff").value) || 5, found = cardSearch("vb");
     const rows = all.filter((d) => (!sport || d.sport === sport) && Math.abs(d.diff_pp) >= min && found(d.home, d.away, d.competition, d.tournament?.tournament_name));
-    if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("vb", rows.length);
     putCards("vb", host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
       name: d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection, kind: VB_KIND[d.market],
-      home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, best: q.provider === d.provider })) })),
+      home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) })),
       all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między Owl a bukmacherami w tej chwili.");
   }
   const signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
@@ -948,14 +960,13 @@
     const sport = $("#lb-sport").value, found = cardSearch("lb");
     const market = fillPick($("#lb-market"), "Wszystkie", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => marketName(i.market_name)))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, n]));
     const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || marketName(i.market_name) === market) && found(i.home, i.away, i.competition, i.tournament?.tournament_name));
-    if ($("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("lb", rows.length);
     putCards("lb", host, rows.map((i) => {
       // Kursy na różne linie nie są porównywalne, dlatego wtedy (i tylko wtedy) pod kursem jest linia.
       const lines = new Set(i.books.map((b) => b.line)).size > 1;
       return { id: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: shortBet(i.label), kind: marketName(i.market_name), home: i.home, away: i.away, start: i.event_start,
         big: i.kind === "line" ? "linia " + signedLine(i, i.line) : pctText(i.gap_pct, "+"), provider: i.provider, odds: i.odds,
-        list: i.books.map((b) => ({ provider: b.provider, odds: b.odds, best: b.provider === i.provider && b.line === i.line, line: lines && b.line != null ? signedLine(i, b.line) : "" })) };
+        list: i.books.map((b) => ({ provider: b.provider, odds: b.odds, open: b.open_line === b.line ? b.open : null, best: b.provider === i.provider && b.line === i.line, line: lines && b.line != null ? signedLine(i, b.line) : "" })) };
     }), all.length ? "Żaden kurs nie spełnia filtrów." : !late.generated_at ? "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny." : "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.");
   }
   function drawValue() {
