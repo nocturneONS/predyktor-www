@@ -1082,7 +1082,7 @@ html:not(.premium,.guest) .nav a[data-nav=vip]::after{width:3px;height:5px;borde
 .st-acc .set-danger{flex-wrap:wrap}.st-acc .set-danger .del-body{flex:1 1 200px}
 .st-acc .set>button{flex:none}
 .tb-form .d,.tb-st.d,.tb-st.o{background:#fef3c7;color:#854d0e}:root[data-theme=dark] .tb-form .d,:root[data-theme=dark] .tb-st.d,:root[data-theme=dark] .tb-st.o{background:#3b2f0a;color:#facc15}
-.tb-k{flex:none;width:18px;height:22px}.tb-defs{position:absolute}
+
 .vb-filters[hidden],.vb-filters label[hidden]{display:none}
 .tb-date{margin:14px 0 0;text-align:right;font-size:13px;color:var(--muted)}
 .tb-form [data-tip]{cursor:default}.tb-form [data-tip]:hover{outline:1.5px solid currentColor}
@@ -1313,7 +1313,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .fm ol,.cover-panel ol{margin:0;padding:0;list-style:none}.fm li{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line2)}.fm li i{width:18px;height:18px;border-radius:5px;font:800 12px/18px Inter,sans-serif;text-align:center;color:#fff;background:#15803d}.fm li.l i{background:#c62828}.fm li.d i{background:#6b6256}.fm p{display:grid;min-width:0;margin:0;line-height:1.3}.fm p b{overflow:hidden;font-size:12.5px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}.fm small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 @media (max-width:360px){.h2h-col .h2h-name{font-size:14px}.h2h-head{gap:6px}}
 .h2h-res small{display:block;margin-top:2px;font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted);text-align:center}
-.tm-ava{display:grid;place-items:center;font-size:14px;font-weight:800;letter-spacing:.02em;color:var(--text)}.pl-head{display:grid;justify-items:center;gap:6px;padding:4px 0 14px;text-align:center}.pl-head>span{font-size:13px;color:var(--muted)}.duel-title small{font-weight:500;color:var(--muted)}.duel-row.solo{grid-template-columns:minmax(0,1fr) 16px 52px}.duel-row.solo .duel-bars{grid-template-columns:minmax(0,1fr)}.duel-row.solo .duel-v{justify-content:flex-end}.duel-row.solo .duel-l{grid-column:1;text-align:left}
+.pl-head{display:grid;justify-items:center;gap:6px;padding:4px 0 14px;text-align:center}.pl-head>span{font-size:13px;color:var(--muted)}.duel-title small{font-weight:500;color:var(--muted)}.duel-row.solo{grid-template-columns:minmax(0,1fr) 16px 52px}.duel-row.solo .duel-bars{grid-template-columns:minmax(0,1fr)}.duel-row.solo .duel-v{justify-content:flex-end}.duel-row.solo .duel-l{grid-column:1;text-align:left}
 .cover-panel{padding:16px}.cover-panel header{display:flex;align-items:center;gap:12px}.cover-panel header>b{font-size:34px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.cover-panel header p{display:grid;gap:2px;margin:0;font-size:13px;line-height:1.3;color:var(--muted)}.cover-panel header strong{font-size:15px;color:var(--text)}
 .cv{position:relative;height:150px;margin-top:22px;border-bottom:1px solid var(--line)}.cv ol,.cv-x{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}.cv ol{grid-template-columns:none;height:100%;align-items:end}.cover-panel .cv-x{grid-template-columns:none;margin-top:6px;font-size:11px;font-weight:600;text-align:center;color:var(--muted)}.cv li{display:flex;align-items:flex-end;height:100%;min-width:0}.cv-bar{position:relative;width:100%;min-height:3px;border-radius:5px 5px 0 0;background:#22a052}.cv .l .cv-bar{background:#d64545}.cv-bar b{position:absolute;right:0;bottom:calc(100% + 3px);left:0;z-index:2;font-size:12.5px;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums;background:var(--card)}.cv-line{position:absolute;z-index:1;right:-4px;left:-4px;border-top:2px dashed var(--text);opacity:.75;pointer-events:none}
 @media (max-width:760px){.d-row:not(.d-row-solo) .d-col{display:contents}.d-row .slip-in{order:-1}}
@@ -1336,7 +1336,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Logo w jednym ciemnym kolorze ginęłoby na ciemnym tle, więc tam jest białe. */
 :root[data-theme=dark] .lg-dark img{filter:brightness(0) invert(1)}
 /* Czarno-szare (np. Spurs): odwrócone, szczegóły zostają. */
-:root[data-theme=dark] .lg-gray img{filter:invert(1)}
+:root[data-theme=dark] .lg-gray img{filter:invert(1) hue-rotate(180deg)}
 .lg-xl{--ls:56px}
 /* Rankingi: wiersze są równe także przy nazwie w dwóch liniach. */
 .lg-m{--ls:28px}.tb tbody tr:not(.tb-roster)>*{height:46px;padding-top:4px;padding-bottom:4px}

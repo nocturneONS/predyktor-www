@@ -240,11 +240,15 @@
   const oneLine = (v, player) => { const m = /^(.+?)( (?:\p{Ll}+ ){0,2}[+−-]?\d+(?:[.,]\d+)?)$/u.exec(v) || (player && /^(.+?)(: .+)$/.exec(v)) || [, v, ""]; if (player && m[2]) m[1] = m[1].replace(/^\S+\s+(?=\S)/, ""); return '<span class="cut" title="' + esc(v) + '"><span>' + esc(m[1]) + '</span>' + (m[2] ? '<span>' + esc(m[2]) + '</span>' : "") + '</span>'; };
   const PLAYER_BET = /^NBA_PLAYER_/i;
   const tipHead = (t) => '<h2 class="title">' + oneLine(tipPick(t), PLAYER_BET.test(t.raw.market_key)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
-  // Logo NBA i NHL (właściciel, 27.12.2026, 14:53): obrazy pokazujemy wprost z serwerów Wikimedia, u nas są tylko adresy (standings/logos.py w repo predyktor).
-  // Brak logo to szara sowa bez oczu (15:04), w kafelkach z nazwą pod spodem, także w tenisie i piłce. CS2 ma flagę kraju zamiast logo (15:57). Nazwa jest też w dymku.
-  const hasLogos = (sport) => /^(nba|nhl)$/.test(sport), LOGO_ALIAS = { navi: "natusvincere", nip: "ninjasinpyjamas", vp: "virtuspro", laclippers: "losangelesclippers", lalakers: "losangeleslakers", lakings: "losangeleskings" };
+  // Logo NBA i NHL (właściciel, 27.12.2026, 14:53) i herby klubów piłkarskich (17:25): obrazy pokazujemy wprost z serwerów Wikimedia, u nas są tylko adresy (standings/logos.py w repo predyktor).
+  // Brak logo to szara sowa bez oczu (15:04), w kafelkach z nazwą pod spodem, także w tenisie. CS2 ma flagę kraju zamiast logo (15:57). Nazwa jest też w dymku.
+  const hasLogos = (sport) => /^(nba|nhl|football)$/.test(sport), LOGO_ALIAS = { navi: "natusvincere", nip: "ninjasinpyjamas", vp: "virtuspro", laclippers: "losangelesclippers", lalakers: "losangeleslakers", lakings: "losangeleskings" };
   // Ten sam klucz co key() w standings/logos.py.
-  const logoKey = (name) => { const n = String(name || "").normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase(), k = (n.match(/[a-z0-9]+/g) || []).filter((w) => !/^(team|esports?|gaming|clan|cs2?)$/.test(w)).join("") || n.replace(/[^a-z0-9]/g, ""); return LOGO_ALIAS[k] || k; };
+  const LOGO_ABC = { "ł": "l", "ø": "o", "ı": "i", "ß": "ss", "æ": "ae" };
+  const logoKey = (name) => { const n = String(name || "").toLowerCase().replace(/[łøıßæ]/g, (c) => LOGO_ABC[c]).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase(), k = (n.match(/[a-z0-9]+/g) || []).filter((w) => !/^(team|esports?|gaming|clan|cs2?)$/.test(w)).join("") || n.replace(/[^a-z0-9]/g, ""); return LOGO_ALIAS[k] || k; };
+  /** Piłka: każdy zapis klubu u bukmacherów prowadzi do jednego herbu; bez znanego zapisu próbujemy nazwy bez FC, AC itp. */
+  const logoOf = (sport, name) => { const set = logos?.[sport]; if (sport !== "football") return set?.[logoKey(name)];
+    const keys = logos?.footballkeys || {}; return set?.[keys[logoKey(name)] || keys[logoKey(String(name || "").replace(/(^|[\s.])(?:fc|cf|afc|sc|ac)(?=$|[\s.])/gi, "$1"))]]; };
   const LOGO_URL = /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/(commons|en)\//, deadLogos = new Set();
   let logos = null, logosAsked = false; try { logos = JSON.parse(localStorage.getItem("owltips-logos")); } catch {}
   async function loadLogos() {
@@ -257,7 +261,7 @@
   /** named: tam, gdzie logo zastępuje nazwę, pod sową stoi nazwa; inaczej nie byłoby wiadomo, kto gra. */
   function teamLogo(sport, name, cls = "", named = false) {
     if (!logosAsked && hasLogos(sport)) loadLogos();
-    const hit = logos?.[sport]?.[logoKey(name)], url = hit && LOGO_URL.test(hit[0]) && !deadLogos.has(hit[0]) ? hit[0] : null;
+    const hit = logoOf(sport, name), url = hit && LOGO_URL.test(hit[0]) && !deadLogos.has(hit[0]) ? hit[0] : null;
     return '<span class="lg-box" data-logo="' + esc([sport, cls, named ? 1 : "", name].join("|")) + '"><span class="lg ' + cls + (!url ? " lg-none" : hit[5] === 2 ? " lg-gray" : hit[5] ? " lg-dark" : "") + '" role="img" aria-label="' + esc(name) + '" title="' + esc(name) + '">'
       + (url ? '<img src="' + esc(url) + '" alt="" width="' + (Number(hit[1]) || 120) + '" height="' + (Number(hit[2]) || 120) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "") + '</span>' + (named && !url ? lgName(sport, name) : "") + '</span>';
   }
@@ -334,15 +338,13 @@
   const teamName = (name) => { const m = nameParts(name); return (m[1] ? '<small class="h2h-first">' + esc(m[1]) + '</small>' : "") + '<span class="h2h-last">' + esc(m[2]) + '</span>'; };
   const SEASON_ROWS = [["Saisondurchschnitt", 0], ["Durchschnitt der letzten 5 Spiele", 1]];
   const SPAN_ROWS = [["Letzte 6 Monate", 0], ["Letzte 5 Spiele", 1]];
-  /** Skrót w kwadracie: początek nazwy klubu piłkarskiego. NBA, NHL i CS2 mają logo (teamLogo). */
-  const teamCode = (x) => (x.name.replace(/^Team (?=\S)/, "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase());
   /** Wiersz H2H: data, gospodarz, wynik, gość; wygrany pogrubiony (właściciel, 27.12.2026, 16:20). split: na wąskim ekranie zostaje nazwa bez miasta albo imienia. */
   function h2hRow(date, home, score, away, won, split, extra = "") {
     const side = (name, k) => { const tag = won === k ? "b" : "span", m = split ? nameParts(name) : [, "", name]; return '<' + tag + ' class="h2h-' + k + '" title="' + esc(name) + '">' + (m[1] ? '<span class="h2h-pre">' + esc(m[1]) + ' </span>' : "") + esc(m[2]) + '</' + tag + '>'; };
     return '<li><span>' + esc(fmtDay(date)) + '</span>' + side(home, "home") + '<span class="h2h-sc">' + esc(score) + '</span>' + side(away, "away") + extra + '</li>';
   }
   function teamMatch(st) {
-    const col = (x) => '<div class="h2h-col">' + (hasLogos(st.sport) ? teamLogo(st.sport, x.name, "lg-xl") : st.sport === "cs2" ? teamFlag(x.name) : '<span class="p-ava tm-ava" aria-hidden="true">' + esc(teamCode(x)) + '</span>') + '<b class="h2h-name">' + teamName(x.name) + '</b></div>';
+    const col = (x) => '<div class="h2h-col">' + (hasLogos(st.sport) ? teamLogo(st.sport, x.name, "lg-xl") : teamFlag(x.name)) + '<b class="h2h-name">' + teamName(x.name) + '</b></div>';
     const h = st.h2h || { a: 0, b: 0, games: [] }, game = (g) => { const [x, y] = g.score.split(":").map(Number), [home, away] = g.home ? [st.a.name, st.b.name] : [st.b.name, st.a.name]; return h2hRow(g.date, home, g.score, away, x === y ? "" : x > y ? "home" : "away", /^(nba|nhl)$/.test(st.sport)); };
     const head = '<div class="h2h-head">' + col(st.a) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "–") + (h.d ? "<small>Unentschieden: " + h.d + '</small>' : "") + '</strong>' + col(st.b) + '</div>'
       + (h.games.length ? '<ul class="h2h-list">' + h.games.slice(0, st.sport === "nba" ? 8 : 4).map(game).join("") + '</ul>' : '<p class="h2h-note">' + "In unserer Datenbank gibt es keine direkten Duelle dieser Teams." + '</p>');
@@ -537,8 +539,6 @@
   };
   // Tarcza w barwach drużyny: nasz prosty znak, nie herb klubu. Kolory: standings/colors.py w repo predyktor.
   const TB_ART = { s: '<path d="M4.4 0h3.2v24H4.4zM12.4 0h3.2v24h-3.2z"/>', h: '<path d="M0 4.6h20v3.6H0zM0 12h20v3.6H0z"/>', v: '<path d="M10 0h10v24H10z"/>', d: '<path d="M0 15L20 1v6L0 21z"/>', p: '<path d="M0 0h20v6.4H0z"/>' };
-  const TB_DEFS = '<svg width="0" height="0" class="tb-defs" aria-hidden="true"><clipPath id="tb-shield"><path d="M2 2h16v10c0 5-4 8-8 10-4-2-8-5-8-10z"/></clipPath></svg>';
-  const tbBadge = (k) => !k ? "" : '<svg class="tb-k" viewBox="0 0 20 24" aria-hidden="true"><g clip-path="url(#tb-shield)"><path fill="#' + esc(k[0]) + '" d="M0 0h20v24H0z"/><g fill="#' + esc(k[1]) + '">' + (TB_ART[k[2]] || "") + '</g></g><path d="M2 2h16v10c0 5-4 8-8 10-4-2-8-5-8-10z" fill="none" stroke="currentColor" stroke-opacity=".35"/></svg>';
   // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
   const TB_COLS = {
     tennis: [["Alter", "Alter in Jahren", (r) => r.age || "—", "x"], FORM, ["Punkte", "Ranglistenpunkte", (r) => '<b>' + r.pts.toLocaleString("de-DE") + '</b>']],
@@ -570,7 +570,7 @@
       if (!rows.length) return "<div class=\"placeholder\">Diesen Eintrag gibt es in der Rangliste nicht.</div>";
       return '<table class="tb tb-' + d.kind + "\"><thead><tr><th scope=\"col\"><abbr title=\"Platz\">#</abbr></th>" + (d.kind === "cs2" ? "<th scope=\"col\" class=\"tb-cc\"><abbr title=\"Land des Teams\">Land</abbr></th>" : "") + '<th scope="col" class="tb-name">' + who + '</th>'
         + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
-        + rows.map((r) => { const hit = !!q && !!r.roster && !q.split(/\s+/).every((w) => fold(r.team).includes(w)), on = !!r.roster && (hit || tb.open.has(r.team)); return '<tr' + (r.roster ? ' class="tb-team' + (on ? " on" : "") + '" data-tb-team="' + esc(r.team) + '"' : "") + '><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td>' + (d.kind === "cs2" ? '<td class="tb-cc">' + tbCountry(r.cc) + '</td>' : "") + '<th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : hasLogos(d.kind) ? teamLogo(d.kind, r.team, "lg-m") : d.kind === "cs2" ? "" : tbBadge(r.k)) + '<span class="nick">' + (r.roster ? '<button type="button" aria-expanded="' + on + '">' + esc(r.team) + '</button>' : esc(r.name || r.team)) + '</span>'
+        + rows.map((r) => { const hit = !!q && !!r.roster && !q.split(/\s+/).every((w) => fold(r.team).includes(w)), on = !!r.roster && (hit || tb.open.has(r.team)); return '<tr' + (r.roster ? ' class="tb-team' + (on ? " on" : "") + '" data-tb-team="' + esc(r.team) + '"' : "") + '><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td>' + (d.kind === "cs2" ? '<td class="tb-cc">' + tbCountry(r.cc) + '</td>' : "") + '<th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : hasLogos(d.kind) ? teamLogo(d.kind, r.team, "lg-m") : "") + '<span class="nick">' + (r.roster ? '<button type="button" aria-expanded="' + on + '">' + esc(r.team) + '</button>' : esc(r.name || r.team)) + '</span>'
           + (r.adj ? "<span class=\"tb-adj\" title=\"Von der Liga abgezogene oder gutgeschriebene Punkte\">" + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>' + (r.roster ? '<tr class="tb-roster"' + (on ? "" : " hidden") + '><td colspan="2"></td><td colspan="' + (cols.length + 1) + '">' + esc(r.roster) + '</td></tr>' : ""); }).join("")
         + '</tbody></table>' + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Alle anzeigen (" + found.length + ')</button>' : "");
     }).join("");
@@ -583,8 +583,8 @@
     const date = "<p class=\"tb-date\">Stand: " + esc(day) + '</p>', season = d.season ? ' <span>' + esc(d.season) + '</span>' : "", entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
     const two = d.tables.length === 2 && d.tables.every((t) => t.title);
     box.classList.toggle("tb-one", !two && d.kind !== "tennis");
-    if (two) { box.innerHTML = TB_DEFS + [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)) + season, tbRows(t) + date)).join(""); return; }
-    box.innerHTML = TB_DEFS + tbPanel(icon + esc(entry[3] || entry[1]) + season, '<div id="tb-body">' + tbRows() + '</div>' + date, !long ? "" : '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Spieler suchen" : "Team oder Spieler suchen") + "\" aria-label=\"In der Rangliste suchen\"></label>")
+    if (two) { box.innerHTML = [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)) + season, tbRows(t) + date)).join(""); return; }
+    box.innerHTML = tbPanel(icon + esc(entry[3] || entry[1]) + season, '<div id="tb-body">' + tbRows() + '</div>' + date, !long ? "" : '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Spieler suchen" : "Team oder Spieler suchen") + "\" aria-label=\"In der Rangliste suchen\"></label>")
       + (d.kind === "tennis" ? tbPanel(d.id.toUpperCase() + " Race", "<div class=\"tb-empty\">In Vorbereitung</div>") : "");
   }
   async function loadTable(id) {
