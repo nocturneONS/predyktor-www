@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261227-20"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261227-21"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Vai al contenuto</a>
 <header class="site-top">
@@ -101,7 +101,7 @@
    <h1 class="me-h">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filtri">
     <label class="vb-q">Partita<input id="vb-q" type="search" placeholder="Cerca partita o torneo" autocomplete="off" enterkeyhint="search"></label>
-    <label>Sport<select id="vb-sport" class="select"><option value="">Tutti</option><option value="football">Calcio</option><option value="tennis">Tennis</option></select></label>
+    <label>Sport<select id="vb-sport" class="select"><option value="">Tutti</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select></label>
     <label>Differenza min.<select id="vb-diff" class="select"><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
     <button type="button" class="me-clear" id="vb-clear" hidden>Azzera filtri</button><span class="sr-only" id="vb-count" role="status"></span>
     <div class="me-pager" id="vb-pager" hidden><div class="me-look" role="group" aria-label="Vista"><button type="button" data-look="tiles" aria-pressed="true" aria-label="Riquadri" title="Riquadri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></button><button type="button" data-look="list" aria-pressed="false" aria-label="Lista" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><label>Per pagina<select id="vb-per"><option value="12">12</option><option value="24">24</option><option value="48">48</option><option value="96">96</option></select></label><button type="button" data-page="-1" aria-label="Pagina precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="vb-page" role="status"></span><button type="button" data-page="1" aria-label="Pagina successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -147,6 +147,7 @@
    <article id="help-market-edge">
     <h3>Market Edge</h3>
     <p>Owl è il nostro modello statistico. Confrontiamo la sua probabilità con la mediana delle probabilità ricavate dalle quote dei bookmaker, tolto il margine. <b>+pp</b>: Owl dà al pronostico più probabilità dei bookmaker. <b>−pp</b>: i bookmaker gliene danno più di Owl. Mostriamo le differenze da 5 punti percentuali in su, perché quelle minori possono dipendere dall'errore statistico. La differenza non dice chi ha ragione: nel nostro test su 23 673 partite di calcio (2019–2025), con differenze da 10 pp in su i bookmaker erano più vicini al risultato.</p>
+    <p>In NBA e NHL Owl ignora volutamente infortuni, formazioni e portieri. Una grande differenza spesso significa che i bookmaker hanno reagito a una notizia di questo tipo, quindi controlla le notizie. Nel test sulle partite NBA passate, in 783 partite con una differenza da 10 pp, anche lì i bookmaker erano più vicini al risultato.</p>
     <p>Cliccando sull'icona con le due frecce si scopre la quota di ogni bookmaker.</p>
     <p>Aggiorniamo le quote circa ogni 2 ore. La quota del bookmaker potrebbe essere cambiata nel frattempo: controllala prima di scommettere. Gioca responsabilmente, 18+.</p>
    </article>
@@ -331,10 +332,10 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/it/src/checkout.js?v=9e81695e"></script>
   <script src="/it/src/server-text.js?v=75eaad5e"></script>
- <script src="/it/src/platform-v3.js?v=55f52fcc"></script>
+ <script src="/it/src/platform-v3.js?v=848d29a7"></script>
  <script src="/it/src/select.js?v=b2c6c05c"></script>
  <script src="/it/src/notify.js?v=c9c9b296"></script>
  <script src="/it/src/account.js?v=064785aa"></script>
  <script src="/src/stats.js?v=20261227-1" defer></script>
- <script src="/src/admin-console.js?v=20261227-20"></script>
+ <script src="/src/admin-console.js?v=20261227-21"></script>
 </body></html>

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=20261227-20"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=20261227-21"><link rel="stylesheet" href="/src/page-transition.css?v=20261222-01"><script src="/src/page-transition.js?v=20261222-01"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Zum Inhalt springen</a>
 <header class="site-top">
@@ -101,7 +101,7 @@
    <h1 class="me-h">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filter">
     <label class="vb-q">Spiel<input id="vb-q" type="search" placeholder="Spiel oder Turnier suchen" autocomplete="off" enterkeyhint="search"></label>
-    <label>Sportart<select id="vb-sport" class="select"><option value="">Alle</option><option value="football">Fußball</option><option value="tennis">Tennis</option></select></label>
+    <label>Sportart<select id="vb-sport" class="select"><option value="">Alle</option><option value="football">Fußball</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select></label>
     <label>Min. Differenz<select id="vb-diff" class="select"><option value="5">5 pp</option><option value="10">10 pp</option><option value="15">15 pp</option></select></label>
     <button type="button" class="me-clear" id="vb-clear" hidden>Filter zurücksetzen</button><span class="sr-only" id="vb-count" role="status"></span>
     <div class="me-pager" id="vb-pager" hidden><div class="me-look" role="group" aria-label="Ansicht"><button type="button" data-look="tiles" aria-pressed="true" aria-label="Kacheln" title="Kacheln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></button><button type="button" data-look="list" aria-pressed="false" aria-label="Liste" title="Liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><label>Pro Seite<select id="vb-per"><option value="12">12</option><option value="24">24</option><option value="48">48</option><option value="96">96</option></select></label><button type="button" data-page="-1" aria-label="Vorherige Seite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="vb-page" role="status"></span><button type="button" data-page="1" aria-label="Nächste Seite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -147,6 +147,7 @@
    <article id="help-market-edge">
     <h3>Market Edge</h3>
     <p>Owl ist unser statistisches Modell. Wir vergleichen seine Wahrscheinlichkeit mit dem Median der Wahrscheinlichkeiten aus den Buchmacherquoten nach Abzug der Marge. <b>+pp</b>: Owl schätzt den Tipp höher ein als die Buchmacher. <b>−pp</b>: Die Buchmacher schätzen ihn höher ein als Owl. Wir zeigen Differenzen ab 5 Prozentpunkten, weil kleinere auf statistischen Fehlern beruhen können. Eine Differenz sagt nicht, wer recht hat: In unserem Test mit 23 673 Fußballspielen (2019–2025) lagen bei Differenzen ab 10 pp die Buchmacher näher am Ergebnis.</p>
+    <p>In NBA und NHL kennt Owl bewusst weder Verletzungen noch Aufstellung noch Torhüter. Ein großer Unterschied heißt oft, dass die Buchmacher auf eine solche Nachricht reagiert haben, also sieh in die News. Im Test mit früheren NBA-Spielen, bei 783 Spielen mit einem Unterschied ab 10 pp, lagen die Buchmacher ebenfalls näher am Ergebnis.</p>
     <p>Ein Klick auf das Symbol mit den zwei Pfeilen zeigt die Quote jedes Buchmachers.</p>
     <p>Wir aktualisieren die Quoten etwa alle 2 Stunden. Die Quote beim Buchmacher kann sich inzwischen geändert haben. Prüfe sie, bevor du wettest. Spiele verantwortungsvoll, 18+.</p>
    </article>
@@ -331,10 +332,10 @@
  <script src="/src/promotions-library.js?v=20261221-02"></script>
    <script src="/de/src/checkout.js?v=8609efbc"></script>
   <script src="/de/src/server-text.js?v=77307fbf"></script>
- <script src="/de/src/platform-v3.js?v=716cef53"></script>
+ <script src="/de/src/platform-v3.js?v=0f12f9f3"></script>
  <script src="/de/src/select.js?v=8361adf0"></script>
  <script src="/de/src/notify.js?v=2124f7c2"></script>
  <script src="/de/src/account.js?v=f5c218e7"></script>
  <script src="/src/stats.js?v=20261227-1" defer></script>
- <script src="/src/admin-console.js?v=20261227-20"></script>
+ <script src="/src/admin-console.js?v=20261227-21"></script>
 </body></html>
