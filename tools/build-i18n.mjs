@@ -15,7 +15,10 @@ const home = (lang) => (lang === "pl" ? "/" : "/" + lang + "/");
 export const PRIVACY_VERSION = "2026-12-27";
 const PRIVACY = { pl: "Polityka prywatności", en: "Privacy and Cookie Policy", us: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies" };
 // Stopka (właściciel, 27.12.2026, 19:39): ten sam tekst i styl co w index.html i sources/index.html.
-const foot = (lang) => { const f = read("index.html").match(/<footer class="foot" id="foot">(.*?<p>)(.*?)<\/p><\/footer>/s); return "<footer>" + f[1] + (lang === "pl" ? f[2] : load(lang).text[f[2]]) + "</p></footer>"; };
+// Stopka stron regulaminu i polityki to ta sama stopka co na platformie. Tłumaczymy teksty i opisy ikon.
+const foot = (lang) => { const f = read("index.html").match(/<footer class="foot" id="foot">(.*?)<\/footer>/s)[1]; if (lang === "pl") return "<footer>" + f + "</footer>";
+  const d = load(lang), tr = (s) => { if (d.text[s] != null) return d.text[s]; if (d.same?.includes(s)) return s; throw Error(lang + ": brak tłumaczenia w stopce: " + s); };
+  return "<footer>" + f.replace(/(<p>)(.*?)(?=<\/p>)|(aria-label=")([^"]+)/g, (_, a, b, c, e) => a ? a + tr(b) : c + tr(e)) + "</footer>"; };
 const footCss = () => read("sources/index.html").match(/footer\{.*?(?=<\/style>)/s)[0];
 function frame(kind, lang, html) {
   const [terms, version, back] = TERMS[lang], title = kind === "terms" ? terms : PRIVACY[lang], other = kind === "terms" ? ["privacy", PRIVACY[lang]] : ["terms", terms];

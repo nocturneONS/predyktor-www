@@ -1328,9 +1328,9 @@
   function closeMenu() { const was = side?.classList.contains("open"); side?.classList.remove("open"); document.querySelector(".scrim")?.remove(); syncSide(); if (was) $("#menu-open")?.focus(); }
   $("#menu-open")?.addEventListener("click", () => { side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); syncSide(); side.querySelector(".nav a:not([aria-disabled])")?.focus(); });
   // Na telefonie górne menu jest w wysuwanym menu; te same elementy, tylko w innym miejscu.
-  const topNav = $("#top-nav"), topRight = document.querySelector(".top-right"), socials = $("#top-socials");
+  const topNav = $("#top-nav"), topRight = document.querySelector(".top-right");
   const placeNav = () => { if (!side || !topNav || !topRight) return; const phone = mobileNav.matches, bell = $("#bell");
-    if (phone) side.prepend(topNav); else topRight.before(topNav); if (socials) { if (phone) side.append(socials); else topRight.before(socials); }
+    if (phone) side.prepend(topNav); else topRight.before(topNav);
     // Dzwonek i awatar stoją w lewym menu na dole (awatar od 27.12.2026); na telefonie to menu jest schowane, więc zostają w górnym pasku.
     const user = $("#userpanel"); if (user) { if (phone) topRight.prepend(user); else side.querySelector(".side-foot").append(user); }
     if (bell) { if (phone) $("#userpanel").after(bell); else side.querySelector(".side-foot").prepend(bell); $("#bell-btn").className = phone ? "top-btn" : "nav-btn"; } };
