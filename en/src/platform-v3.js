@@ -249,12 +249,15 @@
     logosAsked = true;
     try { const d = await request("/standings?id=logos"); if (!d?.teams) return; logos = d.teams; try { localStorage.setItem("owltips-logos", JSON.stringify(logos)); } catch {} redrawLogos(); } catch { /* zostają nazwy i sowy */ }
   }
+  /** Nazwa pod sową: drużyna do dwóch wierszy, tenisista zawsze imię w pierwszym, nazwisko w drugim (właściciel, 27.12.2026, 16:20). */
+  const lgName = (sport, name) => { const m = !/^(football|nba|nhl|cs2)$/.test(sport) && /^(\S+)\s+(.+)$/.exec(String(name).trim());
+    return m ? '<span class="lg-person" aria-hidden="true"><span>' + esc(m[1]) + '</span><span>' + esc(m[2]) + '</span></span>' : '<span class="lg-team" aria-hidden="true">' + esc(name) + '</span>'; };
   /** named: tam, gdzie logo zastępuje nazwę, pod sową stoi nazwa; inaczej nie byłoby wiadomo, kto gra. */
   function teamLogo(sport, name, cls = "", named = false) {
     if (!logosAsked && hasLogos(sport)) loadLogos();
     const hit = logos?.[sport]?.[logoKey(name)], url = hit && LOGO_URL.test(hit[0]) && !deadLogos.has(hit[0]) ? hit[0] : null;
     return '<span class="lg-box" data-logo="' + esc([sport, cls, named ? 1 : "", name].join("|")) + '"><span class="lg ' + cls + (!url ? " lg-none" : hit[5] === 2 ? " lg-gray" : hit[5] ? " lg-dark" : "") + '" role="img" aria-label="' + esc(name) + '" title="' + esc(name) + '">'
-      + (url ? '<img src="' + esc(url) + '" alt="" width="' + (Number(hit[1]) || 120) + '" height="' + (Number(hit[2]) || 120) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "") + '</span>' + (named && !url ? '<span class="lg-team" aria-hidden="true">' + esc(name) + '</span>' : "") + '</span>';
+      + (url ? '<img src="' + esc(url) + '" alt="" width="' + (Number(hit[1]) || 120) + '" height="' + (Number(hit[2]) || 120) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "") + '</span>' + (named && !url ? lgName(sport, name) : "") + '</span>';
   }
   /** CS2: flaga kraju drużyny w kole, jak przy tenisiście. */
   const teamFlag = (name) => { if (!logosAsked) loadLogos(); const cc = logos?.cs2cc?.[logoKey(name)], f = flag(cc, name); return '<span class="p-ava" data-team-flag="' + esc(name) + '">' + (f.includes("fi-neutral") ? "<span class=\"fi fi-world\" role=\"img\" aria-label=\"Unknown country\"></span>" : f) + '</span>'; };
@@ -331,11 +334,16 @@
   const SPAN_ROWS = [["Last 6 months", 0], ["Last 5 matches", 1]];
   /** Skrót w kwadracie: początek nazwy klubu piłkarskiego. NBA, NHL i CS2 mają logo (teamLogo). */
   const teamCode = (x) => (x.name.replace(/^Team (?=\S)/, "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase());
+  /** Wiersz H2H: data, gospodarz, wynik, gość; wygrany pogrubiony (właściciel, 27.12.2026, 16:20). split: na wąskim ekranie zostaje nazwa bez miasta albo imienia. */
+  function h2hRow(date, home, score, away, won, split, extra = "") {
+    const side = (name, k) => { const tag = won === k ? "b" : "span", m = split ? nameParts(name) : [, "", name]; return '<' + tag + ' class="h2h-' + k + '" title="' + esc(name) + '">' + (m[1] ? '<span class="h2h-pre">' + esc(m[1]) + ' </span>' : "") + esc(m[2]) + '</' + tag + '>'; };
+    return '<li><span>' + esc(fmtDay(date)) + '</span>' + side(home, "home") + '<span class="h2h-sc">' + esc(score) + '</span>' + side(away, "away") + extra + '</li>';
+  }
   function teamMatch(st) {
     const col = (x) => '<div class="h2h-col">' + (hasLogos(st.sport) ? teamLogo(st.sport, x.name, "lg-xl") : st.sport === "cs2" ? teamFlag(x.name) : '<span class="p-ava tm-ava" aria-hidden="true">' + esc(teamCode(x)) + '</span>') + '<b class="h2h-name">' + teamName(x.name) + '</b></div>';
-    const h = st.h2h || { a: 0, b: 0, games: [] }, won = (g) => { const [x, y] = g.score.split(":").map(Number); return x === y ? "Draw" : (x > y) === g.home ? st.a.name : st.b.name; };
+    const h = st.h2h || { a: 0, b: 0, games: [] }, game = (g) => { const [x, y] = g.score.split(":").map(Number), [home, away] = g.home ? [st.a.name, st.b.name] : [st.b.name, st.a.name]; return h2hRow(g.date, home, g.score, away, x === y ? "" : x > y ? "home" : "away", /^(nba|nhl)$/.test(st.sport)); };
     const head = '<div class="h2h-head">' + col(st.a) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "–") + (h.d ? "<small>Draws: " + h.d + '</small>' : "") + '</strong>' + col(st.b) + '</div>'
-      + (h.games.length ? '<ul class="h2h-list">' + h.games.slice(0, st.sport === "nba" ? 8 : 4).map((g) => '<li><span>' + esc(fmtDay(g.date)) + '</span><b>' + esc(won(g)) + '</b><span>' + esc(g.score) + '</span></li>').join("") + '</ul>' : '<p class="h2h-note">' + "We have no matches between these teams in our database." + '</p>');
+      + (h.games.length ? '<ul class="h2h-list">' + h.games.slice(0, st.sport === "nba" ? 8 : 4).map(game).join("") + '</ul>' : '<p class="h2h-note">' + "We have no matches between these teams in our database." + '</p>');
     return head + st.rows.filter((x) => TEAM_STAT[x.key]).map((x) => { const d = TEAM_STAT[x.key], w = (v) => (v == null ? 0 : Math.max(2, Math.min(100, (v - d.lo) / ((st.sport === "nhl" && d.nhl || d.hi) - d.lo) * 100)));
       const better = (p) => p[0] != null && p[1] != null && (d.low || x.low ? p[1] < p[0] : p[1] > p[0]);
       const tone = (p, i) => (i && better(p) ? "fav" : p[i] != null && !(i ? better([p[1], p[0]]) || p[0] === p[1] : better(p)) ? "hi" : "lo");
@@ -369,7 +377,12 @@
       if (wa != null && wb != null) {
         head = { wa, wb };
         const ms = Array.isArray(h.matches) ? h.matches.slice(0, 5) : [];
-        if (ms.length) listHtml += '<ul class="h2h-list">' + ms.map((m) => '<li><span>' + esc(fmtDay(m.date)) + '</span><b title="' + esc(m.winner || "") + '">' + esc(m.winner || "") + '</b><span>' + esc(m.score || "") + '</span><span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span></li>').join("") + '</ul>';
+        if (ms.length) listHtml += '<ul class="h2h-list h2h-ten">' + ms.map((m) => {
+          // W tenisie nie ma gospodarza: strony jak w nagłówku. Wynik z archiwum jest od strony wygranego, więc przy wygranej drugiego zawodnika sety odwracamy.
+          const key = (v) => fold(last(v)), b = !!m.winner && key(m.winner) === key(t.b) && key(t.a) !== key(t.b), a = !!m.winner && !b;
+          const score = b ? String(m.score || "").replace(/(\d+)([-:])(\d+)/g, "$3$2$1") : m.score || "";
+          return h2hRow(m.date, t.a, score, t.b, a ? "home" : b ? "away" : "", true, '<span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span>');
+        }).join("") + '</ul>';
       } else out += "<p class=\"h2h-note\">No H2H data: the player is not linked to our archive yet.</p>";
     }
     if (pa || pb) {
