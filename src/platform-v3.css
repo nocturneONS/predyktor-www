@@ -1387,3 +1387,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .lg-match:has(.lg-person) .lg{--ls:32px}.me-match .lg-match:has(.lg-person){max-width:210px}.lg-person{display:grid;max-width:100%;font-size:12px;line-height:1.25;text-align:center}.lg-person>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slip .lg-person{font-size:12.5px}
 /* Tenis na telefonie: długi wynik setów nie mieści się obok daty, więc data stoi w dolnej linii przy turnieju. */
 @container (max-width:430px){.h2h-ten{display:block}.h2h-ten li{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:8px}.h2h-ten li>span:first-child{grid-row:2;color:var(--dim);font-size:11.5px}.h2h-list.h2h-ten li .dim{grid-row:2;grid-column:2/-1;text-align:right}}
+/* 27.12.2026, 16:25: górne menu na komputerze bez tła, wyśrodkowane i przewija się razem ze stroną. Na telefonie pasek zostaje przyklejony, bo jest w nim przycisk menu. */
+@media (min-width:861px){.site-top{position:relative;background:none;padding-left:clamp(14px,2vw,28px)}.site-top .top-nav,html:not(.guest) .site-top .top-nav{margin:0 auto}}
+.nw-cats a:first-child{margin-left:auto}.nw-cats a:last-child{margin-right:auto}
+@media (max-width:860px){:root{--stick:var(--top)}}
