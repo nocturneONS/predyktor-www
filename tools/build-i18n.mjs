@@ -12,7 +12,7 @@ export const TERMS_VERSION = "2026-12-25";
 const TERMS = { pl: ["Regulamin", "Wersja", "Wróć na stronę główną", "Polski"], en: ["Terms of Service", "Version", "Back to the home page", "United Kingdom"], us: ["Terms of Service", "Version", "Back to the home page", "United States"], de: ["Nutzungsbedingungen", "Version", "Zurück zur Startseite", "Deutsch"], es: ["Términos del servicio", "Versión", "Volver a la página principal", "Español"], it: ["Termini di servizio", "Versione", "Torna alla pagina principale", "Italiano"], pt: ["Termos de serviço", "Versão", "Voltar à página inicial", "Português"] };
 const home = (lang) => (lang === "pl" ? "/" : "/" + lang + "/");
 // Polityka prywatności: i18n/privacy/<język>.txt. Bez nazw dostawców i bez nazw ustaw (decyzja właściciela 25.12.2026).
-export const PRIVACY_VERSION = "2026-12-26";
+export const PRIVACY_VERSION = "2026-12-27";
 const PRIVACY = { pl: "Polityka prywatności", en: "Privacy and Cookie Policy", us: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies" };
 function frame(kind, lang, html) {
   const [terms, version, back] = TERMS[lang], title = kind === "terms" ? terms : PRIVACY[lang], other = kind === "terms" ? ["privacy", PRIVACY[lang]] : ["terms", terms];

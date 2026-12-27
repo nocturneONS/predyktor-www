@@ -36,7 +36,7 @@
   // Język ustawia strefę i format kursów (decyzja 24.12.2026). Po angielsku mówi wiele krajów, więc strefa jest z urządzenia, a format z regionu przeglądarki.
   // Ceny Premium są dla wszystkich takie same, w dolarach (decyzja 24.12.2026, 23:15).
   const regionFor = (code) => {
-    if (code === "us") return { zone: "auto", odds: "american" };
+    if (code === "us") return { zone: "auto", odds: document.documentElement.dataset.country === "us" ? "american" : "dec" }; // amerykańskie tylko przy wejściu z USA (właściciel, 27.12.2026, 17:51)
     if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", it: "Europe/Rome", pt: "Europe/Lisbon" }[code] || "auto", odds: "dec" };
     const tag = (navigator.languages || [navigator.language || ""]).find((l) => /^en-/i.test(l)) || "", cc = tag.slice(3, 5).toUpperCase();
     return { zone: "auto", odds: cc === "GB" ? "frac" : "dec" };
@@ -250,6 +250,8 @@
   const logoOf = (sport, name) => { const set = logos?.[sport]; if (sport !== "football") return set?.[logoKey(name)];
     const keys = logos?.footballkeys || {}; return set?.[keys[logoKey(name)] || keys[logoKey(String(name || "").replace(/(^|[\s.])(?:fc|cf|afc|sc|ac)(?=$|[\s.])/gi, "$1"))]]; };
   const LOGO_URL = /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/(commons|en)\//, deadLogos = new Set();
+  // Loga pobierają się raz i zostają w przeglądarce (sw.js).
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   let logos = null, logosAsked = false; try { logos = JSON.parse(localStorage.getItem("owltips-logos")); } catch {}
   async function loadLogos() {
     logosAsked = true;
@@ -263,7 +265,7 @@
     if (!logosAsked && hasLogos(sport)) loadLogos();
     const hit = logoOf(sport, name), url = hit && LOGO_URL.test(hit[0]) && !deadLogos.has(hit[0]) ? hit[0] : null;
     return '<span class="lg-box" data-logo="' + esc([sport, cls, named ? 1 : "", name].join("|")) + '"><span class="lg ' + cls + (!url ? " lg-none" : hit[5] === 2 ? " lg-gray" : hit[5] ? " lg-dark" : "") + '" role="img" aria-label="' + esc(name) + '" title="' + esc(name) + '">'
-      + (url ? '<img src="' + esc(url) + '" alt="" width="' + (Number(hit[1]) || 120) + '" height="' + (Number(hit[2]) || 120) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "") + '</span>' + (named && !url ? lgName(sport, name) : "") + '</span>';
+      + (url ? '<img src="' + esc(url) + '" alt="" width="' + (Number(hit[1]) || 120) + '" height="' + (Number(hit[2]) || 120) + '" loading="lazy" decoding="async" referrerpolicy="origin">' : "") + '</span>' + (named && !url ? lgName(sport, name) : "") + '</span>';
   }
   /** CS2: flaga kraju drużyny w kole, jak przy tenisiście. */
   const teamFlag = (name) => { if (!logosAsked) loadLogos(); const cc = logos?.cs2cc?.[logoKey(name)], f = flag(cc, name); return '<span class="p-ava" data-team-flag="' + esc(name) + '">' + (f.includes("fi-neutral") ? "<span class=\"fi fi-world\" role=\"img\" aria-label=\"Land unbekannt\"></span>" : f) + '</span>'; };

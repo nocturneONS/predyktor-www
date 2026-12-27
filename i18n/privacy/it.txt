@@ -10,6 +10,7 @@ Salviamo nel tuo browser solo ciò che serve al funzionamento del sito e a ricor
 | Impostazioni delle notifiche | Ricordare quali notifiche vuoi vedere e quali hai già visto | Memoria del browser | Finché non le elimini |
 | Elenco delle notifiche | Le notifiche spariscono al termine della sessione | Memoria del browser e cookie | Fino alla disconnessione o alla chiusura del browser |
 | Codice di invito | Attribuire l'invito se arrivi dal link di un amico | Memoria del browser | 30 giorni |
+| Loghi delle squadre | Non vengono scaricati di nuovo a ogni aggiornamento | Memoria del browser | 30 giorni |
 | Pagina di ritorno dopo l'accesso | Tornare alla pagina da cui sei arrivato | Memoria della scheda | Fino alla chiusura della scheda |
 Puoi eliminare questi dati nelle impostazioni del browser. Il sito continuerà a funzionare, ma verrai disconnesso e torneranno le impostazioni predefinite. Se blocchi il salvataggio dei dati, l'accesso potrebbe non funzionare.
 Contiamo le visite da soli, senza cookie e senza salvare nulla nel tuo browser. In queste statistiche non salviamo l’indirizzo IP né il numero dell’account. Se attivi nel browser «Do Not Track» o Global Privacy Control, non ti conteremo affatto.
