@@ -25,7 +25,7 @@ Sollten wir einmal Analyse- oder Werbe-Cookies verwenden wollen, bitten wir dich
 | Wer wen empfohlen hat | Vergabe der Empfehlungsprämie | Für die Erbringung des Dienstes nötig |
 | Kennung deines Messenger-Kontos und gewählte Alarme, falls du sie einschaltest | Versand der von dir gewünschten Alarme | Für die Erbringung des Dienstes nötig |
 | IP-Adresse, Browsertyp, Verbindungszeit | Sicherheit und Behebung von Störungen | Unser berechtigtes Interesse: eine zuverlässige und sichere Website |
-| Land und ungefähre Stadt, die Seite, von der du kommst, besuchte Bereiche, Zeit auf der Seite, Art des Geräts und Browsers, Art des Tarifs | Besuchsstatistik. Die IP-Adresse dient nur dazu, Land und Stadt zu bestimmen und die Besuche eines Tages zu zählen | Unser berechtigtes Interesse: zu wissen, was auf der Seite funktioniert und was wir verbessern sollten |
+| Land und ungefähre Stadt, die Seite, von der du kommst, besuchte Bereiche und Seiten, angesehene Sportart, Zeit auf der Seite, Art des Geräts und Browsers, Art des Tarifs | Besuchsstatistik. Die IP-Adresse dient nur dazu, Land und Stadt zu bestimmen und die Besuche eines Tages zu zählen | Unser berechtigtes Interesse: zu wissen, was auf der Seite funktioniert und was wir verbessern sollten |
 Die Angabe der Daten ist freiwillig, aber ohne E-Mail-Adresse kannst du kein Konto erstellen und ohne Konto kein Premium kaufen. Im Chat sehen andere deinen Nickname, dein Profilbild und deine Nachrichten.
 Wir verkaufen keine Daten. Wir treffen keine ausschließlich automatisierten Entscheidungen über dich, die rechtliche Folgen hätten.
 ## 4. Zahlungen in Kryptowährungen

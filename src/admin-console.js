@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="20261227-55";
+ const VERSION="20261227-56";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null,isAdmin=false;
  const button=document.getElementById("admin-console-button");
@@ -58,13 +58,11 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   {id:"news",area:"editorial",label:"Newsy",views:[["news","Newsy","news-review-count"]]},
   {id:"social",area:"editorial",label:"Social media",views:[["social","Social media","social-count"]]},
   {id:"tips",area:"editorial",label:"Typy",views:[["pick-proposals","Propozycje","pick-proposals-count"],["add-tip","Dodaj typ"],["published-tips","Lista typów"]]},
-  {id:"site-stats",label:"Statystyki strony",views:[["site-stats","Statystyki strony"]]},
+  {id:"site-stats",label:"Statystyki",views:[["site-stats","Statystyki"]]},
   {id:"users",label:"Użytkownicy",views:[["users","Użytkownicy"]]},
-  {id:"players",label:"Zawodnicy",views:[["players","Tożsamość","players-count"],["rankings","Ranking","ranking-review-count",true]]},
-  {id:"matches",label:"Mecze",views:[["fixtures","Nierozpoznane","fixture-review-count"],["events","Duplikaty"]]},
-  {id:"results",label:"Wyniki",views:[["results","Wyniki","result-review-count"]]},
-  {id:"archive",label:"Archiwum",views:[["csv","Archiwum","archive-review-count"]]},
   {id:"billing",label:"Płatności",views:[["billing","Zamówienia","billing-review-count"]]},
+  // Kolejki dopasowań stoją razem od 27.12.2026 (etap 10): menu ma 6 pozycji zamiast 10.
+  {id:"sport-data",label:"Dane sportowe",views:[["players","Zawodnicy","players-count"],["rankings","Ranking","ranking-review-count",true],["fixtures","Nierozpoznane mecze","fixture-review-count"],["events","Duplikaty"],["results","Wyniki","result-review-count"],["csv","Archiwum","archive-review-count"]]},
   // Narzędzia od 26.12.2026 (12:05) w Panelu admina: redaktor ich nie widzi.
   {id:"tools",label:"Narzędzia",views:[["pick-engine","Silnik"],["value-tracking","Skuteczność Value"],["tennis-model","Model tenisa"]]},
   {id:"system",label:"System",views:[["system","Stan systemu"]]},
@@ -116,7 +114,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    // Redaktor ma tylko Redakcję; adres innej zakładki prowadzi go na początek jego panelu.
    const allowed=known.includes(view)&&view!=="overview"&&(isAdmin||areaOf(groupOf(view))==="editorial");
    const name=allowed?view:DEFAULTS[isAdmin?area:"editorial"]||DEFAULTS.admin;
-   current=name;mounted.root.dataset.area=areaOf(groupOf(name));mounted.root.dataset.own=String(!!document.querySelector("#view-"+name+".ed"));
+   current=name;mounted.root.dataset.area=areaOf(groupOf(name));mounted.root.dataset.group=groupOf(name).id;mounted.root.dataset.own=String(!!document.querySelector("#view-"+name+".ed"));
    // Stary adres (np. #admin-news) przechodzi na adres właściwego panelu.
    if(view&&location.hash!==hashOf(name))history.replaceState(history.state,"",location.pathname+location.search+hashOf(name));
    adminButtons().find(b=>b.dataset.view===name)?.click();

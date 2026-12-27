@@ -25,7 +25,7 @@ Se um dia quisermos usar cookies analíticos ou publicitários, pediremos primei
 | Quem recomendou quem | Atribuição da recompensa por recomendação | Necessário para prestar o serviço |
 | Identificador da sua conta de mensagens e alertas escolhidos, se os ativar | Envio dos alertas que pede | Necessário para prestar o serviço |
 | Endereço IP, tipo de navegador, hora da ligação | Segurança e resolução de falhas | O nosso interesse legítimo: um site fiável e seguro |
-| País e cidade aproximada, página de onde veio, secções visitadas, tempo no site, tipo de dispositivo e navegador, tipo de plano | Estatísticas de visitas. O endereço IP serve apenas para determinar o país e a cidade e contar as visitas de um dia | O nosso interesse legítimo: saber o que funciona no site e o que melhorar |
+| País e cidade aproximada, página de onde veio, secções e páginas visitadas, modalidade consultada, tempo no site, tipo de dispositivo e navegador, tipo de plano | Estatísticas de visitas. O endereço IP serve apenas para determinar o país e a cidade e contar as visitas de um dia | O nosso interesse legítimo: saber o que funciona no site e o que melhorar |
 O fornecimento dos dados é voluntário, mas sem endereço de e-mail não pode criar uma conta e sem conta não pode comprar o Premium. No chat, os outros veem a sua alcunha, a foto de perfil e as mensagens.
 Não vendemos dados. Não tomamos sobre si decisões exclusivamente automatizadas que tenham efeitos jurídicos.
 ## 4. Pagamentos em criptomoedas

@@ -25,7 +25,7 @@ Si algún día quisiéramos usar cookies analíticas o publicitarias, antes te p
 | Quién recomendó a quién | Conceder la recompensa por recomendación | Necesario para prestar el servicio |
 | Identificador de tu cuenta de mensajería y alertas elegidas, si las activas | Enviar las alertas que pides | Necesario para prestar el servicio |
 | Dirección IP, tipo de navegador, hora de conexión | Seguridad y solución de fallos | Nuestro interés legítimo: un sitio fiable y seguro |
-| País y ciudad aproximada, página desde la que llegas, secciones visitadas, tiempo en la web, tipo de dispositivo y navegador, tipo de plan | Estadísticas de visitas. La dirección IP solo sirve para determinar el país y la ciudad y contar las visitas de un día | Nuestro interés legítimo: saber qué funciona en la web y qué mejorar |
+| País y ciudad aproximada, página desde la que llegas, secciones y páginas visitadas, deporte consultado, tiempo en la web, tipo de dispositivo y navegador, tipo de plan | Estadísticas de visitas. La dirección IP solo sirve para determinar el país y la ciudad y contar las visitas de un día | Nuestro interés legítimo: saber qué funciona en la web y qué mejorar |
 Facilitar los datos es voluntario, pero sin correo electrónico no puedes crear una cuenta y sin cuenta no puedes comprar Premium. En el chat, los demás ven tu apodo, tu foto de perfil y tus mensajes.
 No vendemos datos. No tomamos sobre ti decisiones exclusivamente automatizadas que tengan efectos legales.
 ## 4. Pagos en criptomonedas

@@ -25,7 +25,7 @@ Gdybyśmy chcieli użyć cookies analitycznych lub reklamowych, najpierw poprosi
 | Kto kogo polecił | Przyznanie nagrody za polecenie | Potrzebne do świadczenia usługi |
 | Identyfikator konta w komunikatorze i wybrane alerty, jeśli je włączysz | Wysyłanie alertów, o które prosisz | Potrzebne do świadczenia usługi |
 | Adres IP, rodzaj przeglądarki, czas połączenia | Bezpieczeństwo i usuwanie awarii | Nasz uzasadniony interes: sprawna i bezpieczna strona |
-| Kraj i przybliżone miasto, strona, z której przyszedłeś, odwiedzone sekcje, czas na stronie, rodzaj urządzenia i przeglądarki, rodzaj planu | Statystyki odwiedzin. Adres IP służy tylko do ustalenia kraju i miasta oraz policzenia odwiedzin w danym dniu | Nasz uzasadniony interes: wiemy, co na stronie działa, a co poprawić |
+| Kraj i przybliżone miasto, strona, z której przyszedłeś, odwiedzone sekcje i podstrony, przeglądana dyscyplina, czas na stronie, rodzaj urządzenia i przeglądarki, rodzaj planu | Statystyki odwiedzin. Adres IP służy tylko do ustalenia kraju i miasta oraz policzenia odwiedzin w danym dniu | Nasz uzasadniony interes: wiemy, co na stronie działa, a co poprawić |
 Podanie danych jest dobrowolne, ale bez adresu e-mail nie założysz konta, a bez konta nie kupisz Premium. Na czacie inni widzą Twój pseudonim, zdjęcie profilowe i wiadomości.
 Nie sprzedajemy danych. Nie podejmujemy wobec Ciebie decyzji wyłącznie automatycznie, które miałyby skutki prawne.
 ## 4. Płatności w kryptowalutach

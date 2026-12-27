@@ -7,7 +7,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
     <div class="sidebar-caption">ZARZĄDZANIE</div>
     <nav id="admin-nav">
       <button class="nav-item active" data-view="overview"><span>◫</span> Przegląd</button>
-      <button class="nav-item" data-view="site-stats"><span>▥</span> Statystyki strony</button>
+      <button class="nav-item" data-view="site-stats"><span>▥</span> Statystyki</button>
       <button class="nav-item" data-view="users"><span>♟</span> Użytkownicy</button>
       <button class="nav-item" data-view="system"><span>◉</span> Stan systemu</button>
       <button class="nav-item" data-view="players"><span>♙</span> Zawodnicy <i id="players-count">—</i></button>
@@ -94,13 +94,15 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div class="panel"><div id="vt-list" class="table-wrap"></div></div>
       </section>
       <section class="view" id="view-site-stats">
-        <div class="section-intro"><div><h2>Ruch na stronie</h2><p>Własny licznik bez cookies. Nie liczy admina, moderatorów, redaktorów ani botów. Odwiedzający to suma osób z każdego dnia, bo tej samej osoby nie łączymy między dniami. Kraj i miasto wynikają z adresu połączenia, więc miasto jest przybliżone.</p></div><div class="news-admin-actions"><select id="ss-days" class="select" aria-label="Okres"><option value="1">Dziś</option><option value="7" selected>7 dni</option><option value="30">30 dni</option><option value="90">90 dni</option><option value="365">Rok</option></select><button id="ss-refresh" class="button secondary" type="button">Odśwież</button></div></div>
+        <div class="ss-top"><nav class="admin-tabs ss-tabs" id="ss-tabs" aria-label="Rodzaj statystyk"><button type="button" data-ss-tab="traffic" aria-pressed="true">Ruch</button><button type="button" data-ss-tab="accounts" aria-pressed="false">Konta</button><button type="button" data-ss-tab="content" aria-pressed="false">Treści</button><button type="button" data-ss-tab="activity" aria-pressed="false">Aktywność</button><button type="button" data-ss-tab="waitlist" aria-pressed="false">Lista oczekujących</button></nav>
+          <div class="ss-range" id="ss-range"><select id="ss-days" class="select" aria-label="Okres"><option value="1">Dziś</option><option value="7" selected>7 dni</option><option value="30">30 dni</option><option value="90">90 dni</option><option value="365">Rok</option><option value="custom">Własny zakres</option></select><span id="ss-custom" hidden><input id="ss-from" type="date" aria-label="Od"><span aria-hidden="true">–</span><input id="ss-to" type="date" aria-label="Do"></span><button id="ss-refresh" class="button secondary" type="button">Odśwież</button></div></div>
+        <div id="ss-filters" class="ss-filters" hidden></div>
         <p id="ss-message" class="review-meta" role="status"></p>
-        <div class="panel" id="wl-admin"><h3>Lista oczekujących</h3></div>
         <div id="ss-body"></div>
+        <p id="ss-note" class="ss-note"></p>
       </section>
       <section class="view" id="view-users">
-        <div class="section-intro"><div><h2>Role i Premium</h2><p>Redaktor obsługuje panel Redakcja. Moderator pilnuje czatu. Jedna osoba może mieć obie role, a każda z nich daje też Premium.</p></div><div class="news-admin-actions"><input id="us-q" type="search" class="bl-q" placeholder="Pseudonim albo e-mail" aria-label="Szukaj użytkownika"></div></div>
+        <div class="section-intro"><div><h2>Role i Premium</h2><p>Redaktor obsługuje panel Redakcja. Moderator pilnuje czatu. Jedna osoba może mieć obie role, a każda z nich daje też Premium.</p></div><div class="news-admin-actions"><input id="us-q" type="search" class="bl-q" placeholder="Pseudonim albo e-mail" aria-label="Szukaj użytkownika"><select id="us-only" class="select" aria-label="Pokaż"><option value="">Wszyscy</option><option value="premium">Premium</option><option value="free">Free</option><option value="staff">Zespół</option><option value="new">Nowi z 7 dni</option><option value="suspended">Zablokowani</option></select><select id="us-sort" class="select" aria-label="Kolejność"><option value="staff">Zespół na górze</option><option value="new">Od najnowszych</option><option value="old">Od najstarszych</option><option value="name">Według pseudonimu</option><option value="expires">Koniec Premium</option></select></div></div>
         <p id="us-message" class="review-meta" role="status"></p>
         <div class="panel"><div id="us-list" class="table-wrap"></div></div>
       </section>
