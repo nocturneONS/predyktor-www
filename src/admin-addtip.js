@@ -2,7 +2,7 @@
 // Redakcja → Typy → Dodaj typ (25.12.2026, etap 1D): mecz, zakład, analiza i podgląd na jednym ekranie. Kurs i dane meczu sprawdza jeszcze raz serwer.
 (() => {
   const { call, esc, $, day, odds, say, plain, SPORT, ICON, BOOK, error, loading } = window.OwlAdmin;
-  let sport = "tennis", matches = [], ev = null, markets = [], picks = [], all = false, ai = null, run = 0, timer = null, busy = false;
+  let sport = "tennis", matches = [], ev = null, markets = [], picks = [], all = false, group = "", ai = null, run = 0, timer = null, busy = false;
   const tennis = () => sport === "tennis", msg = (t, e) => say($("at-message"), t, e);
   const name = (m, s) => s.label || (s.selection_key === "player_a" ? ev.home + " wygra" : s.selection_key === "player_b" ? ev.away + " wygra" : (s.selection_key === "over" ? "Powyżej " : "Poniżej ") + (m.line == null ? "" : String(Number(m.line)).replace(".", ",")) + (m.market_key.includes("SETS") ? " seta" : " gema"));
   function drawSports() { $("at-sports").innerHTML = Object.entries(SPORT).map(([k, n]) => '<button type="button" data-sport="' + k + '" aria-pressed="' + (k === sport) + '"><img src="/assets/sport-' + ICON[k] + '.webp" alt="" width="24" height="24">' + esc(n) + "</button>").join(""); }
@@ -19,8 +19,15 @@
     $("at-matches").innerHTML = rows.length ? rows.slice(0, 40).map((m) => '<button type="button" data-match="' + esc(m.id) + '"><b>' + esc(m.home) + " – " + esc(m.away) + "</b><small>" + esc(m.league) + ", " + esc(day(m.start)) + "</small></button>").join("") + (rows.length > 40 ? '<p class="ed-dim">Pokazujemy 40 z ' + rows.length + " meczów. Wpisz nazwę, żeby zawęzić listę.</p>" : "") : '<div class="empty-state">' + (words.length ? "Nie ma takiego meczu w ofercie." : "Brak nadchodzących meczów w tej dyscyplinie.") + "</div>";
   }
   async function choose(id) {
-    const m = matches.find((x) => String(x.id) === id); if (!m) return; ev = m; markets = []; picks = []; all = false; ai = null; $("at-text").value = ""; say($("at-ai-note"), ""); msg(""); draw(); $("at-engine").textContent = "";
-    if (!tennis()) { markets = m.markets; return draw(); }
+    const m = matches.find((x) => String(x.id) === id); if (!m) return; ev = m; markets = []; picks = []; all = false; group = ""; $("at-bq").value = ""; ai = null; $("at-text").value = ""; say($("at-ai-note"), ""); msg(""); draw(); $("at-engine").textContent = "";
+    if (!tennis()) {
+      markets = m.markets; draw(); if (sport !== "nba") return;
+      // Zakłady na zawodników są tylko w odpowiedzi dla jednego meczu; zakłady na mecz widać od razu.
+      const mine = ++run; $("at-engine").textContent = "Wczytuję zakłady na zawodników…";
+      try { const d = await call("/admin/tips/sport-matches?sport=nba&match_key=" + encodeURIComponent(m.id)); if (mine !== run) return; const more = (d.matches?.[0]?.markets || []).filter((x) => x.market_key.startsWith("NBA_PLAYER_")); markets = m.markets.concat(more); $("at-engine").textContent = more.length ? "Wynik typu na zawodnika wpisujesz ręcznie w Liście typów." : "Bukmacherzy nie mają jeszcze zakładów na zawodników w tym meczu."; draw(); }
+      catch (e) { if (mine === run) $("at-engine").textContent = "Nie udało się wczytać zakładów na zawodników: " + e.message; }
+      return;
+    }
     const mine = ++run; $("at-bets").innerHTML = loading;
     try {
       const d = await call("/admin/tips/event-markets?event_id=" + encodeURIComponent(m.id)); if (mine !== run) return; markets = d.markets || [];
@@ -34,7 +41,10 @@
   function draw() {
     $("at-chosen").hidden = !ev; $("at-find").hidden = !!ev; $("at-bets-box").hidden = !ev; $("at-text-box").hidden = $("at-side").hidden = !picks.length;
     if (!ev) return; $("at-chosen").innerHTML = "<div><b>" + esc(ev.home) + " – " + esc(ev.away) + "</b><small>" + esc(ev.league) + ", " + esc(day(ev.start)) + '</small></div><button class="button secondary" type="button" id="at-change">Zmień mecz</button>';
-    const list = flat(), show = all ? list : list.filter((x, i) => i < 11 || picks.some((p) => p.id === x.id));
+    const every = flat(), names = [...new Set(every.map((x) => x.m.name).filter(Boolean))], words = plain($("at-bq").value).split(/\s+/).filter(Boolean);
+    $("at-bf").hidden = every.length <= 11; $("at-bm").hidden = names.length < 2; $("at-bm").innerHTML = '<option value="">Wszystkie zakłady</option>' + names.map((n) => '<option' + (n === group ? " selected" : "") + ">" + esc(n) + "</option>").join("");
+    const chosen = (x) => picks.some((p) => p.id === x.id), list = every.filter((x) => chosen(x) || ((!group || x.m.name === group) && words.every((w) => plain(name(x.m, x.s) + " " + (x.m.name || "")).includes(w)))), top = words.length || group ? 60 : 11, show = all ? list : list.filter((x, i) => i < top || chosen(x));
+    if (every.length && !list.length) $("at-bets").innerHTML = '<div class="empty-state">Nie ma takiego zakładu w tym meczu.</div>';
     if (list.length) $("at-bets").innerHTML = '<div class="at-bets">' + show.map((x) => { const on = picks.find((p) => p.id === x.id); return '<div class="at-bet' + (on ? " on" : "") + '"><button type="button" data-bet="' + x.id + '" aria-pressed="' + !!on + '" title="' + esc(x.s.books.map((b) => (BOOK[b.provider] || b.provider) + " " + odds(b.current)).join(", ")) + '"><b>' + esc(name(x.m, x.s)) + "</b><small>" + (x.s.best ? odds(x.s.best.odds) + ", " + esc(BOOK[x.s.best.provider] || x.s.best.provider) : "brak kursu w bazie") + "</small></button>"
       + (on && !x.s.best ? '<div class="ed-row"><input inputmode="decimal" data-price="' + x.id + '" value="' + esc(on.price || "") + '" placeholder="Kurs" aria-label="Kurs"><select class="select" data-book="' + x.id + '" aria-label="Bukmacher">' + Object.entries(BOOK).map(([k, n]) => '<option value="' + k + '"' + (k === on.book ? " selected" : "") + ">" + n + "</option>").join("") + "</select></div>" : "") + "</div>"; }).join("") + "</div>" + (show.length < list.length ? '<button class="ed-link" type="button" id="at-all">Pokaż wszystkie zakłady (' + list.length + ")</button>" : "");
     side();
@@ -83,7 +93,7 @@
     if (d.bet) { const i = picks.findIndex((p) => p.id === d.bet), first = !picks.length; if (i >= 0) picks.splice(i, 1); else { const x = flat().find((f) => f.id === d.bet); picks.push({ ...x, book: "sts", price: "" }); } draw(); if (first) $("at-text-box").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); return; }
     if (b.id === "at-ai") return draftText(); if (b.id === "at-publish") return submit(true); if (b.id === "at-draft") return submit(false);
   });
-  document.addEventListener("input", (e) => { const t = e.target; if (t.id === "at-q") { clearTimeout(timer); timer = setTimeout(() => (tennis() ? loadMatches() : drawMatches()), tennis() ? 300 : 0); } if (t.id === "at-text") side(); if (t.dataset?.price) { picks.find((p) => p.id === t.dataset.price).price = t.value; side(); } });
-  document.addEventListener("change", (e) => { const t = e.target; if (t.dataset?.book && t.closest("#view-add-tip")) { picks.find((p) => p.id === t.dataset.book).book = t.value; side(); } });
+  document.addEventListener("input", (e) => { const t = e.target; if (t.id === "at-bq") { all = false; draw(); } if (t.id === "at-q") { clearTimeout(timer); timer = setTimeout(() => (tennis() ? loadMatches() : drawMatches()), tennis() ? 300 : 0); } if (t.id === "at-text") side(); if (t.dataset?.price) { picks.find((p) => p.id === t.dataset.price).price = t.value; side(); } });
+  document.addEventListener("change", (e) => { const t = e.target; if (t.id === "at-bm") { group = t.value; all = false; return draw(); } if (t.dataset?.book && t.closest("#view-add-tip")) { picks.find((p) => p.id === t.dataset.book).book = t.value; side(); } });
   document.querySelector('[data-view="add-tip"]')?.addEventListener("click", () => { drawSports(); if (!ev) { if (!tennis()) matches = []; loadMatches(); } });
 })();

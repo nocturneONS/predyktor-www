@@ -299,7 +299,7 @@ test("Tenis, szczegóły typu (27.12.2026): bez sygnałów, forma i typ osobno, 
  const js=read("src/platform-v3.js"), css=read("src/platform-v3.css");
  assert.doesNotMatch(js,/signalsHtml|WHALE_ICON|LOGO_WIDE/); assert.doesNotMatch(css,/\.signals?-?/);
  assert.doesNotMatch(js,/cmpTile|cmp-grid/);
- for(const t of ["tipTile(t) + (tennis ? tennisForm(t)","coverTile(ns)","nbaMatch(ns)","% wykorzystanych breakpointów","% obronionych breakpointów","Średnia od 2020","Średnia z ostatnich 5 meczów"]) assert.ok(js.includes(t),t);
+ for(const t of ["tipTile(t) + (tennis ? tennisForm(t)","coverTile(ns)","teamMatch(ns)","% wykorzystanych breakpointów","% obronionych breakpointów","Średnia od 2020","Średnia z ostatnich 5 meczów"]) assert.ok(js.includes(t),t);
 });
 test("Tips list separates filter toolbar from results grid",()=>{
  const html=read("index.html");
@@ -401,4 +401,10 @@ test("logo stoi w lewym menu, a nie w górnym pasku komputera (26.12.2026, 16:08
  assert.match(html,/<aside class="side"[^>]*>\s*<a class="side-brand" href="\/" data-nav="home"/); assert.ok(!html.includes("<b>wl"),"samo O");
  assert.match(css,/\.site-top a\.brand\{display:none\}/); assert.doesNotMatch(css,/\.side:hover[^{]*\{width/);
  assert.ok(fs.existsSync("favicon.ico"));
+});
+test("Statystyki poza tenisem i zakłady na zawodników w Dodaj typ (27.12.2026)",()=>{
+ const js=read("src/platform-v3.js"),add=read("src/admin-addtip.js");
+ for(const k of ["xg:","xga:","sot:","conv:","gf:","ga:","sog:","pp:","pk:","won:","maps:"]) assert.ok(js.includes(" "+k+" { t:"),k);
+ for(const t of ["Ostatnie 6 miesięcy","Remisy:","NBA_PLAYER_PRA","NBA_PLAYER_TD"]) assert.ok(js.includes(t),t);
+ assert.ok(add.includes("&match_key=")); assert.ok(read("src/admin-console-markup.js").includes('id="at-bq"'));
 });
