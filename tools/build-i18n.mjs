@@ -1,9 +1,9 @@
 // Buduje wersje językowe do katalogu <język>/ (de/, en/, es/, it/, pt/) i functions/_text.js. Uruchom po każdej zmianie tekstów: node tools/build-i18n.mjs
 // Brak tłumaczenia przerywa budowę: dopisz tekst do i18n/<język>.json ("text") albo do "same", jeśli ma zostać bez zmian.
-import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { fileURLToPath } from "node:url";
+import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"; import { createHash } from "node:crypto"; import { fileURLToPath } from "node:url";
 import { looksHuman, translateHtml, translateJs } from "./i18n-lib.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), read = (f) => fs.readFileSync(path.join(root, f), "utf8");
-export const JS = ["platform-v3", "checkout", "notify", "alerts", "account", "login", "auth", "select", "strategies-library", "calculators", "waitlist"].map((n) => "src/" + n + ".js"), HTML = ["index.html", "login/index.html", "sources/index.html", "start/index.html"];
+export const JS = ["platform-v3", "checkout", "notify", "alerts", "account", "login", "auth", "select", "strategies-library", "strategies", "calculators", "waitlist"].map((n) => "src/" + n + ".js"), HTML = ["index.html", "login/index.html", "sources/index.html", "start/index.html"];
 export const LOCALE = { de: "de-DE", en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", us: "en-US" };
 // Angielski amerykański ma własne tłumaczenie strony, ale ten sam regulamin i politykę co "en" (jeden dokument prawny po angielsku).
 const htmlLang = (l) => (l === "us" ? "en-US" : l), doc = (l) => (l === "us" ? "en" : l);
@@ -55,6 +55,15 @@ export function termsPage(lang) {
 const load = (lang) => JSON.parse(read("i18n/" + lang + ".json"));
 /** Teksty stron wpisów renderowanych na serwerze (functions/news). */
 export const newsText = () => "// Plik budowany przez tools/build-i18n.mjs z sekcji \"news\" w i18n/<język>.json.\nexport const TEXT = " + JSON.stringify({ pl: { news: "Wiadomości", source: "Źródło: ", post: "Wpis", photo: "Fot. ", cropped: "zdjęcie przycięte", ...JSON.parse(read("i18n/news.pl.json")), locale: "pl-PL" }, ...Object.fromEntries(Object.entries(LOCALE).map(([l, locale]) => [l, { ...load(l).news, locale }])) }, null, 1) + ";\n";
+/** Strategie i kalkulatory pod własnym adresem (właściciel, 27.12.2026, 22:29): gotowy HTML, który functions/_learn.js wkłada w powłokę platformy. `js(plik)` daje źródło w danym języku. */
+export function learn(lang, js) {
+  const window = {}, box = { window, document: { addEventListener() {}, getElementById: () => null }, Intl }; vm.createContext(box);
+  for (const f of ["strategies-library", "strategies", "calculators"]) vm.runInContext(js("src/" + f + ".js"), box);
+  const href = (kind, id) => "/" + lang + "/" + (kind.startsWith("strateg") ? "strategies" : "calculators") + (id ? "/" + id : ""), { OwlStrategies: S, OwlCalc: C } = window, out = { strategies: {}, calculators: {} };
+  for (const id of ["", ...S.ids]) out.strategies[id] = { ...S.meta(id), html: id ? S.detail(id, href) : S.catalogue(href) };
+  for (const id of ["", ...C.ids]) out.calculators[id] = { ...C.meta(id), html: C.page(id, href) };
+  return JSON.stringify(out) + "\n";
+}
 export function build(lang) {
   const dict = load(lang), same = new Set(dict.same), missing = new Map(), used = new Set(), out = {};
   const tr = (file) => (u) => { if (Object.hasOwn(dict.text, u)) { used.add(u); return dict.text[u]; } if (!same.has(u) && looksHuman(u)) missing.set(u, file); return u; };
@@ -62,6 +71,7 @@ export function build(lang) {
   // Przecinek dziesiętny zostaje wszędzie poza angielskim.
   for (const f of JS) { const js = translateJs(patch(f, read(f)), tr(f)).replaceAll('"pl-PL"', JSON.stringify(LOCALE[lang])); out[lang + "/" + f] = dict.server.point ? js.replaceAll('.replace(".", ",")', "") : js; }
   out[lang + "/src/server-text.js"] = read("i18n/server-text.js").replace("__DATA__", JSON.stringify(dict.server));
+  out["learn/" + lang + ".json"] = learn(lang, (f) => out[lang + "/" + f]);
   const tag = (f) => createHash("sha256").update(out[lang + "/" + f]).digest("hex").slice(0, 8), names = JS.map((f) => f.slice(4, -3)).join("|");
   for (const f of HTML) out[lang + "/" + f] = translateHtml(patch(f, read(f)), tr(f)).replace('<html lang="pl"', '<html lang="' + htmlLang(lang) + '"' + (lang === "us" ? ' data-lang="us"' : "")).replaceAll("/deed.pl", "/deed." + doc(lang)).replaceAll('href="/pl/news', 'href="/' + lang + '/news').replaceAll('href="/terms/"', 'href="/' + lang + '/terms/"').replaceAll('href="/privacy/"', 'href="/' + lang + '/privacy/"')
     .replace(new RegExp('<script src="/src/(' + names + ')\\.js\\?v=[\\w-]+"></script>', "g"), (_, n) => (n === "platform-v3" ? '<script src="/' + lang + "/src/server-text.js?v=" + tag("src/server-text.js") + '"></script>\n ' : "") + '<script src="/' + lang + "/src/" + n + ".js?v=" + tag("src/" + n + ".js") + '"></script>');
@@ -74,4 +84,4 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) { for (const lang of Obj
   for (const [f, s] of Object.entries(out)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), s); }
   console.log(lang + ": " + Object.keys(out).length + " plików" + (unused.length ? "; nieużywane wpisy: " + unused.join(" | ") : ""));
 }
-fs.writeFileSync(path.join(root, "functions/_text.js"), newsText()); fs.writeFileSync(path.join(root, "terms/index.html"), termsPage("pl")); fs.mkdirSync(path.join(root, "privacy"), { recursive: true }); fs.writeFileSync(path.join(root, "privacy/index.html"), privacyPage("pl")); }
+fs.writeFileSync(path.join(root, "learn/pl.json"), learn("pl", read)); fs.writeFileSync(path.join(root, "functions/_text.js"), newsText()); fs.writeFileSync(path.join(root, "terms/index.html"), termsPage("pl")); fs.mkdirSync(path.join(root, "privacy"), { recursive: true }); fs.writeFileSync(path.join(root, "privacy/index.html"), privacyPage("pl")); }

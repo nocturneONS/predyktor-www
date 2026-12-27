@@ -13,6 +13,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Przykład: mecz tenisowy",paragraphs:["Jeden operator oferuje 2.10 na zawodnika A, drugi 2.10 na zawodnika B. Suma odwrotności kursów to 95,24%. Przy puli 1000 zł stawiasz po 500 zł na każdą stronę.","Wypłata 1050 zł oznacza 50 zł nadwyżki ponad łączną stawkę, czyli 5% przed kosztami i korektami rozliczenia."],table:{headers:["Wynik","Kurs","Stawka","Wypłata brutto"],rows:[["Zawodnik A","2.10","500 zł","1050 zł"],["Zawodnik B","2.10","500 zł","1050 zł"]]}},
         {title:"Co może zepsuć pozornie pewny układ?",bullets:["Kurs może zmienić się przed przyjęciem drugiego zakładu, przez co pierwotny bilans przestaje obowiązywać.","Wszystkie zakłady muszą mieć zgodne zasady rozliczenia. Różnice przy kreczu, walkowerze, dogrywce lub anulowaniu mogą pozostawić wynik bez pełnego pokrycia.","Operator może ograniczyć lub odrzucić stawkę. Podatek, prowizja, przewalutowanie i limity wypłat mogą pochłonąć marżę. Dlatego Q poniżej 1 to sygnał do kontroli, a nie automatyczna gwarancja zysku: sprawdź pełne pokrycie rynku, regulaminy i akceptację wszystkich stawek."]}
       ],
+      steps:["Znajdź ten sam rynek u kilku bukmacherów i wypisz najwyższy kurs na każdy możliwy wynik.","Policz sumę odwrotności kursów i sprawdź, czy wychodzi mniej niż 1.","Porównaj regulaminy: zasady kreczu, dogrywki i anulowania muszą być takie same.","Podziel stawkę, sprawdź kursy jeszcze raz i dopiero wtedy postaw wszystkie zakłady."],
+      pros:["Wynik nie zależy od tego, kto wygra, jeśli pokryte są wszystkie rozstrzygnięcia.","Nie trzeba oceniać szans, wystarczy porównać kursy."],
+      cons:["Okazje są rzadkie, małe i szybko znikają.","Bukmacher może ograniczyć stawki, a podatek często pochłania cały zysk."],
       takeaway:"Arbitraż wymaga pełnego pokrycia wszystkich możliwych rozstrzygnięć. Sam matematyczny warunek Q < 1 nie eliminuje ryzyka zmiany kursu, różnic regulaminowych, limitów ani kosztów."
     },
     {
@@ -25,6 +28,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Dlaczego podwojenie nie zawsze wystarcza?",paragraphs:["Klasyczny wariant działa najprościej przy kursie 2.00. Przy innych kursach stawkę trzeba obliczyć, a nie mechanicznie podwajać. Jeżeli łączna dotychczasowa strata wynosi L, docelowy zysk cyklu to G, a kurs dziesiętny kolejnego zakładu to O, minimalna stawka wynosi:"],formula:"Nowa stawka = (L + G) ÷ (O − 1)",note:"Wzór zakłada pojedynczy zakład i brak dodatkowych kosztów. Przykładowo, po stracie 70 zł, przy kursie 1.80 i celu 10 zł, potrzebna stawka wynosi 100 zł. Samo podwojenie ostatniej stawki nie musi więc odrobić strat."},
         {title:"Największe ograniczenie: skala ryzyka",paragraphs:["Stawka rośnie wykładniczo. Przy podstawie 10 zł kolejne poziomy to 10, 20, 40, 80, 160, 320 i 640 zł. Kilka nieudanych zakładów z rzędu może pochłonąć wielokrotność pierwotnej stawki. Do tego dochodzą limity bukmacherskie i fakt, że kolejny mecz nie ma obowiązku zakończyć się po myśli gracza."]}
       ],
+      steps:["Ustal budżet całego cyklu i najwyższą stawkę, po której kończysz.","Wybierz małą stawkę początkową i policz, ile porażek z rzędu wytrzyma budżet.","Po przegranej oblicz nową stawkę ze wzoru, po wygranej wróć do początkowej."],
+      pros:["Prosta zasada, którą łatwo zrozumieć.","Krótkie serie porażek kończą się małym zyskiem, jeśli starczy budżetu i limitu."],
+      cons:["Jedna dłuższa seria porażek może zabrać cały budżet.","Nie poprawia szans ani kursu, więc marża bukmachera działa tak samo."],
       takeaway:"Martingale nie zwiększa prawdopodobieństwa trafienia ani wartości oczekiwanej zakładu. Zamienia częste, niewielkie dodatnie wyniki sesji na rzadsze, ale potencjalnie bardzo duże straty. Wysoka skuteczność krótkich serii nie jest dowodem przewagi."
     },
     {
@@ -37,6 +43,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Przykład planowania serii",paragraphs:["Rozważmy budżet 600 zł, serię 8 pojedynczych zakładów, założenie 5 trafień i średni kurs 1.85. Te dane są wejściem do konkretnej wersji kalkulatora Masaniello. Narzędzie wyznacza stawki, a po każdym rozliczeniu przelicza pozostałą część cyklu na podstawie aktualnego salda i liczby wymaganych jeszcze trafień."],note:"Ważne: Masaniello ma różne implementacje. Nie istnieje jeden powszechny standard wszystkich kalkulatorów Masaniello. Poszczególne wersje mogą inaczej definiować cel, rezerwę kapitału i sposób przeliczania pozostałych stawek. Nie należy mieszać reguł z różnych kalkulatorów ani zmieniać parametrów w połowie cyklu."},
         {title:"Dyscyplina wykonania",paragraphs:["W klasycznym podejściu zakłady powinny być pojedyncze i rozliczane kolejno. Następny typ stawia się po poznaniu wyniku poprzedniego, ponieważ aktualny plan zależy od stanu serii. Łączenie kilku typów w kupon akumulowany zmienia strukturę prawdopodobieństwa i może nie pasować do obliczeń.","Warto testować wybraną wersję najpierw na danych historycznych lub w arkuszu symulacyjnym. Należy sprawdzić, jak zachowuje się po różnych sekwencjach trafień i porażek, a nie tylko po scenariuszu zgodnym z założeniami."]}
       ],
+      steps:["Wybierz jeden kalkulator Masaniello i nie zmieniaj go w trakcie serii.","Wpisz budżet, liczbę zakładów, oczekiwane trafienia i średni kurs.","Stawiaj zakłady po kolei i po każdym wyniku przelicz następną stawkę.","Zakończ, gdy osiągniesz założoną liczbę trafień albo nie da się jej już osiągnąć."],
+      pros:["Od początku wiadomo, ile najwyżej można stracić w serii.","Dopuszcza kilka przegranych, jeśli zgadza się łączna liczba trafień."],
+      cons:["Zawyżona liczba trafień kończy się utratą całego budżetu serii.","Bez kalkulatora trudno to policzyć, a wersje różnią się zasadami."],
       takeaway:"Masaniello porządkuje rozkład stawek w serii, ale nie sprawia, że typy stają się bardziej prawdopodobne. Wynik zależy od jakości selekcji i od tego, czy założona skuteczność oraz średnie kursy są realistyczne."
     },
     {
@@ -49,6 +58,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Przykład liczbowy",paragraphs:["Załóżmy, że kurs wynosi 2.10, a własny model ocenia szansę wygranej na 55%. Przy tych założeniach pełny Kelly wskazuje około 14,1% bieżącego kapitału. Dla bankrolla 1000 zł byłoby to około 141 zł. Połowa Kelly’ego oznaczałaby około 70 zł, a ćwierć Kelly’ego około 35 zł."],table:{headers:["Wariant","Udział kapitału","Przykład dla 1000 zł"],rows:[["Pełny Kelly","14,1%","141 zł"],["Half Kelly","7,05%","70 zł"],["Quarter Kelly","3,53%","35 zł"]]}},
         {title:"Dlaczego stosuje się ułamkowy Kelly?",paragraphs:["Pełny Kelly jest wrażliwy na błąd w prawdopodobieństwie. Jeśli model zawyża szansę wygranej, obliczona stawka może być zdecydowanie zbyt wysoka. Ułamkowe warianty ograniczają zmienność i wielkość obsunięć kosztem wolniejszego wzrostu w przypadku, gdy przewaga rzeczywiście istnieje."]}
       ],
+      steps:["Oszacuj własną szansę wygranej, zanim spojrzysz na kurs.","Podstaw szansę i kurs do wzoru albo wpisz je w kalkulator.","Jeśli wynik jest ujemny lub równy zero, nie stawiaj.","Postaw połowę albo ćwierć wyliczonej kwoty, bo ocena szansy bywa błędna."],
+      pros:["Stawka rośnie z przewagą i maleje razem z budżetem.","Jasno mówi, kiedy nie stawiać."],
+      cons:["Zawyżona ocena szansy daje zbyt wysoką stawkę.","Pełna stawka powoduje duże wahania budżetu."],
       takeaway:"Kelly nie tworzy przewagi – wykorzystuje przewagę, którą trzeba wcześniej wiarygodnie oszacować. Najtrudniejszą częścią nie jest obliczenie wzoru, lecz sprawdzenie, czy prawdopodobieństwo wejściowe jest dobrze skalibrowane."
     },
     {
@@ -61,6 +73,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Przykład: kurs 1.90",paragraphs:["Kurs 1.90 odpowiada surowemu progowi około 52,63%. Jeżeli własna, rzetelnie skalibrowana ocena wynosi 56%, wartość oczekiwana jednostkowej stawki to 0,56 × 1,90 − 1 = 0,064, czyli 6,4% stawki. To średnia matematyczna w długiej serii podobnych zakładów, a nie przewidywany zysk z pojedynczego meczu."]},
         {title:"Marża rynku i porównanie kursów",paragraphs:["W rynkach z kilkoma wynikami suma odwrotności kursów zwykle przekracza 100%. To marża bukmachera. Dlatego nie należy bezrefleksyjnie porównywać własnego prawdopodobieństwa z surową wartością 1/O i zapominać o pozostałych wynikach. Pomocne jest oszacowanie prawdopodobieństw po odjęciu marży, a także porównywanie cen u różnych operatorów.","Dobry proces value betting wymaga rejestrowania prognoz przed meczem, oceny kalibracji modelu, sprawdzania kursu zamknięcia oraz analizy wyników na dużej próbie. Pojedynczy trafiony zakład nie potwierdza przewagi, a seria porażek sama w sobie nie obala dobrze zbudowanego modelu."]}
       ],
+      steps:["Oceń szansę wyniku na podstawie danych, a nie sympatii.","Pomnóż ją przez kurs i odejmij 1. Wynik powyżej zera oznacza wartość.","Porównaj kursy u kilku bukmacherów i wybierz najwyższy.","Zapisuj każdy zakład razem ze swoją oceną i sprawdzaj ją na wielu meczach."],
+      pros:["Opiera się na cenie zakładu, a nie na przeczuciu.","Własne oceny można sprawdzić i poprawiać."],
+      cons:["Jeśli ocena szansy jest zła, wartość jest tylko pozorna.","Długie serie porażek zdarzają się nawet przy dobrych ocenach."],
       takeaway:"Value to relacja między prawdopodobieństwem a ceną, nie etykieta przypisana do konkretnego typu. Bez wiarygodnego modelu prawdopodobieństwa „value” pozostaje jedynie przypuszczeniem."
     },
     {
@@ -72,6 +87,8 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Podstawowe zasady",bullets:["Oddziel bankroll od pieniędzy na rachunki, czynsz, oszczędności i inne zobowiązania. Nie uzupełniaj go po przegranej.","Ustal maksymalny budżet i limit straty na sesję lub dzień jeszcze przed rozpoczęciem gry.","Zdefiniuj jednostkę (unit), np. 1% przykładowego bankrolla. Dzięki temu łatwiej porównywać stawki i wyniki między okresami.","Nie zwiększaj stawki po to, aby „odrobić” wcześniejszą stratę. Wynik poprzedniego zakładu nie poprawia szans kolejnego.","Prowadź rejestr: data, rynek, kurs, stawka, wynik, źródło prognozy i ewentualna zmiana kursu.","Obserwuj nie tylko zysk, ale też obrót, yield, ROI, maksymalne obsunięcie kapitału i jakość prognoz."]},
         {title:"Przykład jednostki",paragraphs:["Jeżeli przykładowy bankroll wynosi 1000 zł, a przyjęta jednostka to 1%, jedna jednostka ma wartość 10 zł. Zakład o wielkości 2 units oznacza 20 zł. Przy modelu procentowym stawka jest przeliczana po zmianie salda; przy stawce stałej pozostaje taka sama, dopóki gracz nie zmieni planu."],table:{headers:["Miara","Co pokazuje?"],rows:[["Unit","Standardową jednostkę stawki, ułatwiającą porównania."],["ROI / yield","Relację wyniku netto do całkowitej postawionej kwoty."],["Drawdown","Spadek kapitału od wcześniejszego szczytu do późniejszego minimum."],["CLV","Czy kurs uzyskany przy zawarciu zakładu był lepszy od kursu zamknięcia."]]}}
       ],
+      pros:["Jedna przegrana nie kończy gry.","Łatwiej ocenić wyniki, bo stawki są porównywalne."],
+      cons:["Nie zamienia słabych typów w dobre.","Wymaga trzymania się planu także po przegranej."],
       takeaway:"Dobry bankroll management nie gwarantuje zysku, ale pomaga przetrwać zmienność bez chaotycznego zwiększania ryzyka. Jeżeli utrata wydzielonej kwoty byłaby problemem, nie powinna ona być przeznaczana na zakłady."
     },
     {
@@ -84,6 +101,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Przykład: trzy wybrane wyniki",paragraphs:["Na rynku zwycięzcy turnieju wybierasz trzy osoby z kursami 2.50, 3.50 i 4.50. Cała pula wynosi 120 zł. Kalkulator Dutching rozdzieli ją mniej więcej tak:"],table:{headers:["Selekcja","Kurs","Stawka","Wypłata brutto"],rows:[["A","2.50","52,87 zł","132,18 zł"],["B","3.50","37,76 zł","132,16 zł"],["C","4.50","29,37 zł","132,17 zł"],["Razem","—","120,00 zł","około 132,17 zł"]]},note:"Jeżeli wygra jedna z trzech wskazanych osób, wypłata będzie zbliżona niezależnie od tego, która z nich okaże się najlepsza. Jeśli wygra ktoś spoza listy, wszystkie trzy zakłady mogą przegrać."},
         {title:"Dutching a arbitraż",paragraphs:["Dutching nie jest automatycznie surebetem. Wyrównanie wypłat między wybranymi selekcjami nie pokrywa wyników, których nie obstawiono. Dopiero gdy zestaw obejmuje wszystkie możliwe rozstrzygnięcia, a suma odwrotności kursów jest mniejsza od 1, układ może spełniać warunek arbitrażu."]}
       ],
+      steps:["Wybierz rynek i wyniki, które chcesz objąć.","Zsumuj odwrotności ich kursów. Wynik poniżej 1 daje zysk, gdy trafisz jeden z nich.","Podziel pulę według wzoru i postaw wszystkie zakłady jednocześnie."],
+      pros:["Wystarczy, że trafi jeden z wybranych wyników.","Wypłata jest podobna bez względu na to, który z nich trafi."],
+      cons:["Wynik spoza wybranej listy oznacza utratę całej puli.","Każdy dodany wynik zmniejsza zysk."],
       takeaway:"Dutching pomaga rozłożyć budżet na kilka scenariuszy, ale nie zwiększa prawdopodobieństwa, że któryś z nich nastąpi. Najpierw sprawdź, czy pokrywasz cały rynek, czy tylko wybrane wyniki."
     },
     {
@@ -93,9 +113,10 @@ window.OWLTIPS_STRATEGIES = {
       intro:"D’Alembert to progresywny system stawkowania, który w odróżnieniu od Martingale nie podwaja kwoty po każdej porażce. Zmiany są liniowe: przegrana przesuwa stawkę o jedną jednostkę w górę, a wygrana o jedną jednostkę w dół. Zwykle opisuje się go dla rynków o kursach zbliżonych do 2.00.",
       sections:[
         {title:"Reguła działania",bullets:["Ustal wartość jednej jednostki i rozpocznij od jednej jednostki stawki.","Po przegranej zwiększ następną stawkę o jedną jednostkę.","Po wygranej zmniejsz następną stawkę o jedną jednostkę, ale nie schodź poniżej minimum przyjętego w planie.","Przed startem określ limit maksymalnej stawki oraz maksymalną stratę całej sesji."]},
-        {title:"Przykład przy jednostce 5 zł",table:{headers:["Zdarzenie","Postawiona stawka","Następna stawka"],rows:[["Start","5 zł","—"],["Przegrana","5 zł","10 zł"],["Przegrana","10 zł","15 zł"],["Wygrana","15 zł","10 zł"],["Wygrana","10 zł","5 zł"]]},note:"To tylko przykładowy wariant reguły. Różne opisy systemu inaczej traktują remis, osiągnięcie celu sesji i minimalną stawkę. Warto przyjąć jedną wersję i nie zmieniać jej w trakcie."},
-        {title:"Zalety i ograniczenia",paragraphs:["Zaletą jest wolniejszy wzrost stawki niż w Martingale. Wadą pozostaje zwiększanie ekspozycji po serii strat. W długim okresie system nie usuwa marży bukmachera ani ujemnej wartości oczekiwanej zakładu. Mniejsza agresywność nie oznacza, że progresja jest bezpieczna."]}
+        {title:"Przykład przy jednostce 5 zł",table:{headers:["Zdarzenie","Postawiona stawka","Następna stawka"],rows:[["Start","5 zł","—"],["Przegrana","5 zł","10 zł"],["Przegrana","10 zł","15 zł"],["Wygrana","15 zł","10 zł"],["Wygrana","10 zł","5 zł"]]},note:"To tylko przykładowy wariant reguły. Różne opisy systemu inaczej traktują remis, osiągnięcie celu sesji i minimalną stawkę. Warto przyjąć jedną wersję i nie zmieniać jej w trakcie."}
       ],
+      pros:["Stawki rosną wolniej niż w Martingale.","Łatwo policzyć następną stawkę w pamięci."],
+      cons:["Po serii porażek stawiasz coraz więcej, choć szansa się nie zmieniła.","Nie usuwa marży bukmachera, więc nie zmienia wyniku w długim okresie."],
       takeaway:"D’Alembert porządkuje zmianę stawek, ale nie poprawia jakości selekcji. Ostateczny wynik nadal zależy od prawdopodobieństw, kursów i kosztów."
     },
     {
@@ -108,6 +129,8 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Jak przesuwać się po ciągu?",bullets:["Po przegranej przejdź o jedną pozycję w prawo, co zwiększa następną stawkę.","Po wygranej cofnij się o dwie pozycje, co zwykle obniża kolejną stawkę.","Jeżeli jesteś na początku ciągu, przyjmij z góry regułę, która zapobiega zejściu poniżej pierwszej pozycji.","Istnieją odmiany różniące się pozycją startową, liczbą kroków cofania po wygranej i warunkiem zakończenia sesji. Przy porównywaniu wyników trzeba sprawdzić, jaką dokładnie wersję opisuje kalkulator lub autor systemu."]},
         {title:"Co daje, a czego nie daje Fibonacci?",paragraphs:["Wzrost stawek jest wolniejszy niż w klasycznym Martingale, ale przy długiej serii porażek kwoty również stają się wysokie. Sekwencja nie przewiduje wyniku następnego meczu i nie zmienia przewagi bukmachera. Nawet kilka wygranych nie musi natychmiast odrobić wcześniejszych strat."]}
       ],
+      pros:["Kolejne stawki wynikają wprost z ciągu, bez dodatkowych obliczeń.","Wzrost stawek jest wolniejszy niż przy podwajaniu."],
+      cons:["Przy dłuższej serii porażek stawki i tak stają się wysokie.","Jedna wygrana zwykle nie odrabia wcześniejszych strat."],
       takeaway:"Ciąg Fibonacciego jest regułą zmiany stawki, a nie modelem prawdopodobieństwa. Nie należy mylić matematycznej regularności sekwencji z przewidywalnością wyników sportowych."
     },
     {
@@ -120,6 +143,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Wynik w obu scenariuszach",table:{headers:["Scenariusz","Pierwszy zakład","Hedge","Wynik łączny"],rows:[["Wygrywa A","+150 zł","−138,89 zł","+11,11 zł"],["Wygrywa B","−100 zł","+111,11 zł","+11,11 zł"]]}},
         {title:"Kiedy hedge ma sens?",paragraphs:["Zabezpieczenie może być racjonalne, gdy zmieniła się ocena ryzyka, pierwotny zakład stał się zbyt dużą częścią kapitału albo pojawiła się możliwość ograniczenia straty na akceptowalnym poziomie. Nie musi oznaczać całkowitego wyrównania wyników: częściowy hedge może jedynie zmniejszyć skrajne scenariusze.","Trzeba uwzględnić prowizję giełdy, podatek, różnice kursowe, limity, możliwość nieprzyjęcia zakładu oraz specyficzne zasady rozliczania. Cash-out oferowany przez bukmachera nie musi być równoważny samodzielnemu zabezpieczeniu po kursie rynkowym."]}
       ],
+      steps:["Sprawdź, ile możesz zyskać i stracić na pierwszym zakładzie.","Znajdź aktualny kurs na przeciwny wynik i policz stawkę ze wzoru.","Porównaj wynik z ofertą cash-out i zdecyduj, czy zabezpieczasz całość, czy część."],
+      pros:["Pozwala zamknąć zysk albo zmniejszyć stratę przed końcem meczu.","Sam decydujesz, jaką część zabezpieczasz."],
+      cons:["Płacisz marżę drugi raz, więc oddajesz część możliwej wygranej.","Kurs na przeciwny wynik może zniknąć lub spaść, zanim zdążysz postawić."],
       takeaway:"Hedging jest narzędziem zarządzania otwartą pozycją. Nie zawsze zwiększa oczekiwany zysk — często wymienia część potencjalnej wygranej na mniejszą zmienność lub ograniczenie straty."
     },
     {
@@ -132,6 +158,8 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Krótki przykład",paragraphs:["Przy jednostce 10 zł zaczynasz od 10 zł. Jeżeli pierwszy zakład przegrasz, następna stawka nadal wynosi 10 zł. Gdy kolejny zakład wygrasz po kursie 2.00, wynik całego cyklu wraca do zera. W wariancie z celem +10 zł kolejny zakład może zostać ograniczony do 10 zł, aby ewentualna wygrana zamknęła sesję na zakładanym poziomie."]},
         {title:"Kiedy system ma trudności?",paragraphs:["Przy długiej sekwencji porażek kapitał stopniowo maleje, mimo że stawka nie rośnie. Jeżeli pojawia się seria wygranych, progresja może przyspieszać, ale późniejsza przegrana na większej stawce może skasować znaczną część wcześniejszego postępu. Metoda jest również wrażliwa na kursy odbiegające od 2.00."]}
       ],
+      pros:["Po przegranej stawka nie rośnie.","Sesja ma jasny, mały cel i koniec."],
+      cons:["Przegrana na podwyższonej stawce kasuje kilka wcześniejszych wygranych.","Sesja może trwać bardzo długo i nie osiągnąć celu."],
       takeaway:"Oscar’s Grind ogranicza tempo wzrostu stawek po stratach w porównaniu z Martingale, lecz nie gwarantuje sesyjnego zysku. Wynik nadal zależy od prawdopodobieństwa i ceny zakładu."
     },
     {
@@ -144,6 +172,8 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Praktyczny schemat obserwacji",steps:["Przed meczem określ bazowy profil obu zespołów: tempo, gole, jakość ataku i obrony, sposób reagowania na prowadzenie oraz sytuację kadrową.","W trakcie spotkania oceń, czy przebieg meczu potwierdza przedmeczowe założenia. Nie zakładaj, że sama przewaga w posiadaniu piłki oznacza realne zagrożenie.","Porównaj własną ocenę prawdopodobieństwa kolejnego gola z kursem dostępnym w danej chwili, uwzględniając czas pozostały do końca i marżę.","Pomiń zakład, jeżeli nie masz wystarczających danych lub kurs zdążył już uwzględnić obserwowaną przewagę."]},
         {title:"Dlaczego trzeba uważać?",paragraphs:["Badania statystyczne nad meczami piłkarskimi wskazują, że intensywność zdobywania bramek zmienia się w czasie i zależy również od aktualnego wyniku oraz siły zespołów. Drużyna przegrywająca może zwiększać presję w końcówce, ale prowadząca może też skutecznie zamknąć mecz. Kursy live są aktualizowane właśnie po to, aby odzwierciedlać zmieniający się stan gry."]}
       ],
+      pros:["Decyzję opierasz na tym, co dzieje się na boisku.","Można poczekać i nie stawiać, jeśli mecz nie potwierdza założeń."],
+      cons:["Kursy na żywo zmieniają się szybko i mają zwykle wyższą marżę.","Łatwo o pochopny zakład pod wpływem emocji i czasu."],
       takeaway:"Nie obstawiaj „gola, bo jest 80. minuta”. Szukaj konkretnego powodu, dla którego prawdopodobieństwo kolejnej bramki jest wyższe niż wynika z aktualnego kursu. Brak przewagi oznacza brak zakładu."
     },
     {
@@ -156,6 +186,9 @@ window.OWLTIPS_STRATEGIES = {
         {title:"Co sprawdzić przed wyborem underdoga?",bullets:["Dopasowanie stylów: czy outsider ma narzędzia, by neutralizować najmocniejsze strony faworyta?","Sytuacja kadrowa i fizyczna: kontuzje, zawieszenia, zmęczenie, podróże i krótki odpoczynek.","Warunki rozgrywania: nawierzchnia, pogoda, hala lub stadion, wysokość nad poziomem morza oraz specyfika obiektu.","Forma mierzona jakością gry, a nie samym bilansem zwycięstw i porażek.","Kontekst motywacyjny i terminarz: priorytety drużyny, rotacje składu, znaczenie kolejnego spotkania.","Ruch kursu i różnice między operatorami: czy cena jest atrakcyjna na tle rynku, czy tylko wygląda wysoko."]},
         {title:"Pułapka wysokiego kursu",paragraphs:["Wysoki kurs jest kuszący, bo jedna wygrana może przynieść dużą wypłatę. Jednak część outsiderów jest wyceniona prawidłowo, a część może być wręcz zbyt nisko oceniana przez rynek z powodu popularności zakładów na faworytów. W literaturze opisuje się również zjawisko favourite–longshot bias: w niektórych rynkach bardzo długie kursy bywają relatywnie mniej korzystne dla gracza niż krótsze ceny. Nie oznacza to, że każdy underdog jest złą selekcją — wymaga to oceny ceny i prawdopodobieństwa."]}
       ],
+      steps:["Oceń szansę słabszej strony, zanim sprawdzisz kurs.","Porównaj ją z progiem opłacalności, czyli 1 podzielone przez kurs.","Szukaj konkretnego powodu przewagi: styl gry, skład, zmęczenie albo nawierzchnia.","Postaw mniejszą stawkę niż na faworyta, bo przegrane będą częste."],
+      pros:["Jedna wygrana może pokryć kilka przegranych.","Popularność faworyta czasem podnosi kurs na jego rywala."],
+      cons:["Większość takich zakładów przegrywa, więc serie strat są długie.","Bardzo wysokie kursy są często mniej korzystne, niż się wydaje."],
       takeaway:"Nie szukaj niespodzianki. Szukaj sytuacji, w której kurs na outsidera jest wyższy, niż powinien być według niezależnej, dobrze skalibrowanej oceny. To podejście wymaga selektywności i gotowości do pomijania większości meczów."
     }
   ]

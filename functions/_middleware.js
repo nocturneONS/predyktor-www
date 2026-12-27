@@ -3,7 +3,7 @@ import { PUBLIC_WHEN_CLOSED, hasPass, isClosed, openAt } from "./_start.js";
 // 25.12.2026: strona otwarta dla wyszukiwarek. Bez indeksowania zostają: logowanie, dane pomocnicze i kopie pod innym adresem (np. *.pages.dev).
 // 24.12.2026: te same adresy we wszystkich językach; plik strony wybiera pickLang.
 const PAGES = new Set(["/", "/login/", "/sources/"]);
-const hidden = (url) => url.hostname !== "owltips.app" || /^\/(?:[a-z]{2}\/)?(?:login|data)(?:\/|$)/.test(url.pathname);
+const hidden = (url) => url.hostname !== "owltips.app" || /^\/(?:[a-z]{2}\/)?(?:login|data|learn)(?:\/|$)/.test(url.pathname);
 const goTo = (to) => new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
 // Przed otwarciem strony nie zapisujemy w przeglądarce: w chwili startu ma się wczytać nowa wersja.
 async function closedPage(env, request, url, path, lang) {

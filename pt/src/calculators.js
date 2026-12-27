@@ -29,7 +29,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const nf = (v, min = 2, max = min) => new Intl.NumberFormat(LOCALE, { minimumFractionDigits: min, maximumFractionDigits: max }).format(Object.is(v, -0) || Math.abs(v) < 0.5 / 10 ** max ? 0 : v).replace("-", "−");
   const money = (v) => nf(v), pct = (v, d = 1) => nf(v * 100, d) + "%", signed = (v, f) => (v > 0 ? "+" : "") + f(v), tone = (v) => (v > 0.00001 ? "up" : v < -0.00001 ? "down" : "");
-  let H = { fractional: (n) => n.toFixed(2), odd: (n) => n.toFixed(2), format: "dec" }, current = null;
+  let H = { fractional: (n) => n.toFixed(2), odd: (n) => n.toFixed(2), format: "dec", href: (kind, id) => "#" + kind + (id ? "-" + id : "") }, current = null; const hash = H.href;
   const CALC = [
     { id: "odds-converter", name: "Conversor de odds", about: "A mesma odd em três formatos e a probabilidade que resulta dela.", how: "A probabilidade da odd é 1 a dividir pela odd decimal. Inclui a margem da casa, por isso a probabilidade real costuma ser um pouco menor." },
     { id: "margin", name: "Margem da casa", about: "Quanto fica para a casa de apostas e qual seria a odd justa.", how: "Somamos as probabilidades de todas as odds. O que passa dos 100% é a margem. Para as odds justas, dividimo-la em proporção por todos os resultados.", odds: ["Resultado", 2, 6], strategy: "value-betting" },
@@ -87,18 +87,14 @@
   }
   const root = () => document.getElementById("calculators-view");
   const draw = () => { const out = root()?.querySelector("#calc-out"); if (out) out.innerHTML = result(current, S[current.id]); };
-  function panel(focus) {
-    const c = current, s = S[c.id];
-    root().querySelector("#calc-panel").innerHTML = '<h2>' + esc(c.name) + '</h2><p class="calc-about">' + esc(c.about) + '</p><div class="calc-cols"><form class="calc-in" novalidate>' + inputs(c, s) + '</form><div class="calc-out" id="calc-out" role="status" aria-live="polite" aria-label="' + esc("Resultado") + '"></div></div>'
-      + '<div class="calc-how"><h3>' + esc("Como calculamos") + '</h3><p>' + esc(c.how) + '</p>' + (c.strategy ? '<a href="#strategy-' + c.strategy + '">' + esc("Ler sobre esta estratégia") + '</a>' : "") + '</div>';
-    draw(); if (focus) root().querySelector('[data-calc="' + focus + '"]')?.focus();
-  }
-  function show(id, helpers) {
-    Object.assign(H, helpers); current = CALC.find((c) => c.id === id) || CALC[0]; const view = root(); if (!view) return;
-    view.innerHTML = '<h1 class="me-h">' + esc("Calculadoras") + '</h1><div class="calc"><nav class="calc-nav" aria-label="' + esc("Calculadoras") + '">' + CALC.map((c) => '<a href="#calculator-' + c.id + '"' + (c === current ? ' aria-current="page"' : "") + '>' + esc(c.name) + '</a>').join("") + '</nav><div class="calc-panel" id="calc-panel"></div></div>'
-      + '<p class="calc-note">' + esc("A calculadora mostra apenas o resultado das contas. Não prevê o jogo nem garante lucro.") + '</p>';
-    panel();
-  }
+  const body = (c) => '<h2>' + esc(c.name) + '</h2><p class="calc-about">' + esc(c.about) + '</p><div class="calc-cols"><form class="calc-in" novalidate>' + inputs(c, S[c.id]) + '</form><div class="calc-out" id="calc-out" role="status" aria-live="polite" aria-label="' + esc("Resultado") + '">' + result(c, S[c.id]) + '</div></div>'
+    + '<div class="calc-how"><h3>' + esc("Como calculamos") + '</h3><p>' + esc(c.how) + '</p>' + (c.strategy ? '<a href="' + H.href("strategy", c.strategy) + '">' + esc("Ler sobre esta estratégia") + '</a>' : "") + '</div>';
+  const find = (id) => CALC.find((c) => c.id === id) || CALC[0];
+  /** Cała sekcja jako HTML. Ten sam kod buduje strony dla wyszukiwarek (tools/build-i18n.mjs). */
+  const markup = (id) => { const now = find(id); return '<h1 class="me-h">' + esc("Calculadoras") + '</h1><div class="calc"><nav class="calc-nav" aria-label="' + esc("Calculadoras") + '">' + CALC.map((c) => '<a href="' + H.href("calculator", c.id) + '"' + (c === now ? ' aria-current="page"' : "") + '>' + esc(c.name) + '</a>').join("") + '</nav><div class="calc-panel" id="calc-panel">' + body(now) + '</div></div>'
+    + '<p class="calc-note">' + esc("A calculadora mostra apenas o resultado das contas. Não prevê o jogo nem garante lucro.") + '</p>'; };
+  function panel(focus) { root().querySelector("#calc-panel").innerHTML = body(current); if (focus) root().querySelector('[data-calc="' + focus + '"]')?.focus(); }
+  function show(id, helpers) { Object.assign(H, { href: hash }, helpers); current = find(id); const view = root(); if (view) view.innerHTML = markup(id); }
   const LIMIT = { chance: (v) => v > 0 && v < 100, tax: (v) => v >= 0 && v < 100, stake: (v) => v > 0, bank: (v) => v > 0 };
   document.addEventListener("input", (e) => {
     const key = e.target.dataset?.calc; if (!key || !current) return; const s = S[current.id], odds = /^odds(\d+)$/.exec(key); let v;
@@ -113,5 +109,5 @@
     else if (d.calcDel) { s.odds.splice(Number(d.calcDel), 1); panel("odds" + Math.min(Number(d.calcDel), s.odds.length - 1)); }
     else { s.part = Number(d.calcPart); root().querySelectorAll("[data-calc-part]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); draw(); }
   });
-  window.OwlCalc = { show, ids: CALC.map((c) => c.id), math: { parseNum, parseOdds, margin, value, kelly, arbitrage, accumulator } };
+  window.OwlCalc = { show, page: (id, href) => { H.href = href; return markup(id); }, meta: (id) => (id ? { title: find(id).name, desc: find(id).about + " " + find(id).how } : { title: "Calculadoras", desc: "Calculadoras de apostas: conversor de odds, margem, valor esperado, aposta de Kelly, surebet e aposta múltipla." }), ids: CALC.map((c) => c.id), math: { parseNum, parseOdds, margin, value, kelly, arbitrage, accumulator } };
 })();

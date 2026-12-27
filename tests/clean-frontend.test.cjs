@@ -203,18 +203,13 @@ test("Owltips strategy library contains 13 complete articles and navigable detai
  assert.ok(html.includes('href="#strategies" data-nav="strategies"'));
  assert.ok(html.includes('id="strategies-view"'));
  assert.ok(html.includes('src/strategies-library.js'));
- assert.ok(js.includes("window.OWLTIPS_STRATEGIES"));
- assert.ok(js.includes('card.dataset.libraryRoute.startsWith("strategy-")'));
- assert.ok(js.includes('location.hash = card.dataset.libraryRoute'));
- assert.ok(js.includes('class="library-card-title"'));
- assert.doesNotMatch(js,/strategy-number|strategy-card-type|Czytaj poradnik/);
- assert.ok(js.includes("data-strategy-back"));
+ const kod=read("src/strategies.js"); assert.ok(kod.includes("window.OWLTIPS_STRATEGIES")&&js.includes("OwlStrategies")); assert.ok(kod.includes("sg-card")&&!kod.includes("fetch("));
  assert.equal((library.match(/id:"/g)||[]).length,13);
  for(const title of ["Arbitraż bukmacherski","Martingale","System Masaniello","Kryterium Kelly’ego","Value Betting","Zarządzanie bankrollem","Dutching","System D’Alemberta","System Fibonacciego","Hedging","Oscar’s Grind","Gole w końcówkach","Underdogi"]) assert.ok(library.includes(title),"missing strategy "+title);
  assert.ok(library.includes("Stawkaᵢ = S × (1/Oᵢ) ÷ Q"));
  assert.ok(library.includes("Quarter Kelly"));
  assert.ok(library.includes("favourite–longshot bias"));
- assert.ok(css.includes(".strategy-grid{display:grid"));
+ assert.ok(css.includes(".sg-grid{display:grid"));
  assert.ok(css.includes(".strategy-table-wrap"));
 });
 test("Owltips promotions library contains six detailed operator profiles and image cards",()=>{
@@ -370,7 +365,7 @@ test("adresy sekcji po angielsku, dawne polskie prowadzą w to samo miejsce (24.
  const js=read("src/platform-v3.js"),html=read("index.html"),a=js.indexOf("const OLD_ROUTE"),b=js.indexOf("function route()",a);
  const f=new Function(js.slice(a,b)+";return englishHash")();
  for(const [from,to] of [["#typy","#tips"],["#typ-00000000-0000-4000-8000-000000000001","#tip-00000000-0000-4000-8000-000000000001"],["#strategie","#strategies"],["#strategia-kryterium-kellyego","#strategy-kelly-criterion"],["#strategia-hedging","#strategy-hedging"],["#tabele-nba","#rankings-nba"],["#ustawienia-notifications","#settings-notifications"],["#promocje","#promotions"],["#vip","#premium"],["#tips","#tips"],["#admin-add-tip","#admin-add-tip"],["#market-edge","#market-edge"],["",""]]) assert.equal(f(from),to);
- for(const id of [...read("src/strategies-library.js").matchAll(/id:"([a-z0-9-]+)"/g)].map(m=>m[1])) assert.ok(js.includes(id),"brak grafiki lub skrótu: "+id);
+ for(const id of [...read("src/strategies-library.js").matchAll(/id:"([a-z0-9-]+)"/g)].map(m=>m[1])) assert.ok(read("src/strategies.js").includes(id),"brak grafiki lub skrótu: "+id);
  assert.deepEqual([...html.matchAll(/<a href="#([a-z-]*)" data-nav/g)].map(m=>m[1]),["","rankings","strategies","calculators","community","help","","rankings","strategies","calculators","community","help","premium","tips","market-edge","value","dropping","premium"]);
 });
 

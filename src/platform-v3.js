@@ -28,7 +28,7 @@
   // Język strony = język zbudowanego pliku (tools/build-i18n.mjs). Wybór: ciasteczko czytane przez functions/_middleware.js i ustawienia konta.
   const PAGE_LANG = document.documentElement.dataset.lang || document.documentElement.lang || "pl", langQuery = (path) => PAGE_LANG === "pl" ? path : path + (path.includes("?") ? "&" : "?") + "lang=" + PAGE_LANG;
   // Newsy mają adres w każdym języku (/pl/news/…, 26.12.2026): tam o języku decyduje adres, nie konto ani kraj.
-  const NEWS_ROOT = "/" + PAGE_LANG + "/news", ON_NEWS = /^\/[a-z]{2}\/news(\/|$)/.test(location.pathname), PAGE = window.__OWLTIPS_PAGE__ || null;
+  const NEWS_ROOT = "/" + PAGE_LANG + "/news", ON_NEWS = /^\/[a-z]{2}\/(?:news|strategies|calculators)(\/|$)/.test(location.pathname), PAGE = window.__OWLTIPS_PAGE__ || null;
   /** Tekst do wyszukiwania: małe litery, bez znaków diakrytycznych. */
   const fold = (v) => String(v || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
   const srv = (s) => typeof s === "string" && window.OwlServerText ? window.OwlServerText(s) : s;
@@ -43,7 +43,7 @@
   };
   function setLang(code, save = true) {
     document.cookie = "owltips-lang=" + code + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
-    const go = () => { if (code === PAGE_LANG) return; const news = /^\/[a-z]{2}(\/news(?:\/.*)?)$/.exec(location.pathname); if (news) location.assign("/" + code + news[1] + location.search + location.hash); else location.reload(); };
+    const go = () => { if (code === PAGE_LANG) return; const news = /^\/[a-z]{2}(\/(?:news|strategies|calculators)(?:\/.*)?)$/.exec(location.pathname); if (news) location.assign("/" + code + news[1] + location.search + location.hash); else location.reload(); };
     if (!save || code === PAGE_LANG) return go();
     const reg = regionFor(code); preferences.oddsFormat = reg.odds; preferences.timeZone = reg.zone;
     Promise.race([savePreferences({ locale: code, odds_format: reg.odds, timezone: reg.zone }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
@@ -1036,9 +1036,7 @@
 
   function renderHome() { loadNews(false); }
 
-  // ---------- biblioteka strategii bukmacherskich ----------
-  const strategyLibrary = window.OWLTIPS_STRATEGIES || { items: [], disclaimer: "" };
-  const strategyItems = Array.isArray(strategyLibrary.items) ? strategyLibrary.items : [];
+  // ---------- sekcje artykułów promocji (Strategie mają własny plik src/strategies.js) ----------
   function strategyTableHtml(table) {
     if (!table?.headers?.length || !table?.rows?.length) return "";
     return '<div class="strategy-table-wrap"><table class="strategy-table"><thead><tr>'
@@ -1075,51 +1073,14 @@
       + '<g fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".78">'
       + LIBRARY_GLYPHS[index % LIBRARY_GLYPHS.length] + '</g></svg>';
   }
-  // Grafiki kafelków strategii (24.12.2026, od właściciela, przycięte do wnętrza ramki); strategie bez grafiki zostają przy rysowanym tle.
-  const STRATEGY_IMG = { "arbitrage-betting": "arbitraz", masaniello: "system-masaniello", "value-betting": "value-betting", dutching: "dutching",
-    "dalembert-system": "system-dalemberta", hedging: "hedging", "late-goals": "gole-w-koncowce", "underdog-betting": "underdogowie",
-    martingale: "martingale", "kelly-criterion": "kryterium-kellyego", "bankroll-management": "zarzadzanie-bankrollem", "fibonacci-system": "system-fibonacciego", "oscars-grind": "oscars-grind" };
   function libraryCard(item, kind, index) {
     const brand = kind === "promotion" && item.wordmark
       ? '<span class="library-wordmark">' + esc(item.wordmark) + '</span>' : "";
-    const route = kind === "strategy" ? "strategy-" + item.id : "promotion-" + item.id;
+    const route = "promotion-" + item.id;
     return '<button class="library-card ' + kind + '-card ' + kind + '-tone-' + (index % 7) + '" type="button" data-library-route="' + esc(route) + '" aria-label="Otwórz: ' + esc(item.title) + '">'
-      + '<span class="library-art">' + (kind === "strategy" && STRATEGY_IMG[item.id] ? '<img src="/assets/strategies/' + STRATEGY_IMG[item.id] + '.webp?v=20261224" alt="" width="450" height="483" loading="lazy" decoding="async">' : libraryArtSvg(index, item.tone)) + brand + '</span>'
+      + '<span class="library-art">' + (libraryArtSvg(index, item.tone)) + brand + '</span>'
       + '<span class="library-card-title">' + esc(item.title) + '</span></button>';
   }
-  // Układ katalogu (etap 8, 27.12.2026): trzy grupy według tego, do czego strategia służy, z krótkim opisem na kafelku.
-  const STRATEGY_GROUPS = [
-    ["Szukanie wartości", "Kiedy kurs jest wyższy, niż powinien.", ["value-betting", "arbitrage-betting", "underdog-betting", "late-goals"]],
-    ["Stawka i budżet", "Ile postawić i jak chronić budżet.", ["bankroll-management", "kelly-criterion", "dutching", "hedging"]],
-    ["Progresje stawek", "Zmieniają wysokość kolejnych stawek. Żadna nie zwiększa szansy na wygraną.", ["martingale", "dalembert-system", "fibonacci-system", "oscars-grind", "masaniello"]],
-  ];
-  const STRATEGY_CALC = { "value-betting": ["expected-value", "Wartość oczekiwana"], "underdog-betting": ["expected-value", "Wartość oczekiwana"], "arbitrage-betting": ["arbitrage", "Surebet"], "kelly-criterion": ["kelly", "Stawka Kelly’ego"] };
-  const strategyGroup = (id) => STRATEGY_GROUPS.find((g) => g[2].includes(id));
-  const strategyImg = (id) => '<img src="/assets/strategies/' + STRATEGY_IMG[id] + '.webp?v=20261224" alt="" width="450" height="483" loading="lazy" decoding="async">';
-  const strategyCard = (item) => '<a class="sg-card" href="#strategy-' + esc(item.id) + '">' + strategyImg(item.id) + '<span><b>' + esc(item.title) + '</b><small>' + esc(item.summary) + '</small></span></a>';
-  const strategyById = (id) => strategyItems.find((s) => s.id === id);
-  function renderStrategiesList() {
-    const view = $("#strategies-view"); if (!view) return;
-    if (!strategyItems.length) { view.innerHTML = '<div class="empty">Nie udało się załadować biblioteki strategii.</div>'; return; }
-    view.innerHTML = '<h1 class="me-h">Strategie</h1>' + STRATEGY_GROUPS.map(([name, about, ids]) => '<section class="sg"><h2>' + esc(name) + '</h2><p>' + esc(about) + '</p><div class="sg-grid">' + ids.map(strategyById).filter(Boolean).map(strategyCard).join("") + '</div></section>').join("")
-      + '<aside class="strategy-disclaimer"><b>Informacja edukacyjna</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside>';
-  }
-  function renderStrategyDetail(item) {
-    const view = $("#strategies-view"); if (!view) return;
-    const group = strategyGroup(item.id), calc = STRATEGY_CALC[item.id], near = (group ? group[2] : []).filter((id) => id !== item.id).map(strategyById).filter(Boolean);
-    view.innerHTML = '<button type="button" class="strategy-back" data-strategy-back>← Wszystkie strategie</button><div class="sd"><article class="sd-main"><header><p class="sd-group">' + esc(group ? group[0] : "") + '</p><h1>' + esc(item.title) + '</h1><p class="sd-sum">' + esc(item.summary) + '</p></header>'
-      + '<p class="sd-lead">' + esc(item.intro || "") + '</p>' + (item.sections || []).map(strategySectionHtml).join("") + '</article>'
-      + '<aside class="sd-side"><div class="sd-box sd-key">' + strategyImg(item.id) + '<div><h2>Najważniejsze</h2><p>' + esc(item.takeaway || "") + '</p></div></div>'
-      + (calc ? '<a class="sd-box sd-calc" href="#calculator-' + calc[0] + '"><span>Kalkulator</span><b>' + esc(calc[1]) + '</b></a>' : "")
-      + (near.length ? '<nav class="sd-box sd-near" aria-label="Podobne strategie"><h2>Podobne strategie</h2>' + near.map((s) => '<a href="#strategy-' + esc(s.id) + '">' + esc(s.title) + '</a>').join("") + '</nav>' : "") + '</aside></div>'
-      + '<aside class="strategy-disclaimer"><b>Informacja edukacyjna</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside>';
-  }
-  $("#strategies-view")?.addEventListener("click", (e) => {
-    if (e.target.closest("[data-strategy-back]")) { location.hash = "strategies"; return; }
-    const card = e.target.closest("[data-library-route]");
-    if (card && card.dataset.libraryRoute.startsWith("strategy-")) location.hash = card.dataset.libraryRoute;
-  });
-
   // ---------- biblioteka informacji o promocjach ----------
   const promotionLibrary = window.OWLTIPS_PROMOTIONS || { items: [], notices: [], intro: "", generalNote: "" };
   const promotionItems = Array.isArray(promotionLibrary.items) ? promotionLibrary.items : [];
@@ -1242,10 +1203,10 @@
     if (prev && document.startViewTransition && !reducedMotion()) document.startViewTransition(() => showViewNow(name, prev)).ready.catch(() => {}); // przerwana animacja nie jest błędem
     else showViewNow(name, prev);
   }
-  // Karta przeglądarki: zawsze „Owltips”, tytuł ma tylko otwarty artykuł (właściciel, 25.12 i 26.12.2026).
-  const POST_TITLE = window.__OWLTIPS_POST__ ? document.title : null;
+  // Karta przeglądarki: zawsze „Owltips”, tytuł ma tylko otwarty artykuł (właściciel, 25.12 i 26.12.2026) oraz strategia i kalkulator pod własnym adresem.
+  const POST_TITLE = PAGE ? document.title : null;
   function showViewNow(name, prev) {
-    currentView = name; document.title = name === "post" && POST_TITLE || "Owltips";
+    currentView = name; document.title = POST_TITLE && !location.hash && (name === "post" || name === PAGE.section) ? POST_TITLE : "Owltips";
     $("#list-view").hidden = name !== "tips";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
@@ -1286,6 +1247,9 @@
   }
   // Panel admina i Redakcja (25.12.2026): ta sama konsola, dwa zestawy zakładek. Panel admina tylko dla admina, Redakcja także dla Redaktora.
   const canPanel = (area) => !!state.session && (state.profile?.role === "admin" || (area === "editorial" && !!state.profile?.editor));
+  // Strategie i kalkulatory mają też własne adresy dla wyszukiwarek: /<język>/strategies/…, /<język>/calculators/… (właściciel, 27.12.2026, 22:29).
+  const calcHelpers = () => ({ fractional: fractionalOdds, odd, format: preferences.oddsFormat });
+  const learnHref = (kind, id) => "/" + PAGE_LANG + "/" + (kind.startsWith("strateg") ? "strategies" : "calculators") + (id ? "/" + id : "");
   const ADMIN_HASH = /^#(admin|editorial)(?:-([a-z-]+))?$/;
   function route() {
     window.OwlCheckout?.leave(); // odliczanie i odpytywanie zamówienia tylko na jego ekranie
@@ -1295,7 +1259,11 @@
     if (PREMIUM.test(location.hash) && !state.profileLoaded) return; // plan jeszcze nieznany, widok otworzy się po wczytaniu profilu
     if (PREMIUM.test(location.hash) && !isVip()) history.replaceState(history.state, "", location.pathname + location.search + "#premium");
     // Artykuł, kategoria i dział są wyrenderowane na serwerze; bez hasha zostajemy na nich.
-    if (PAGE && !location.hash) { showView("post"); return; }
+    if (PAGE && !location.hash) {
+      if (PAGE.section === "calculators") window.OwlCalc?.show(PAGE.id, { ...calcHelpers(), href: learnHref });
+      if (PAGE.section === "strategies" && currentView) $("#strategies-view").innerHTML = PAGE.id ? window.OwlStrategies.detail(PAGE.id, learnHref) : window.OwlStrategies.catalogue(learnHref);
+      showView(PAGE.section || "post"); return;
+    }
     const promotionMatch = location.hash.match(/^#promotion-([a-z0-9-]+)$/i);
     if (promotionMatch) {
       const item = promotionItems.find((p) => p.id === promotionMatch[1]);
@@ -1305,14 +1273,14 @@
     }
     else if (location.hash === "#promotions") { renderPromotionsList(); showView("promotions"); }
     else {
-      const strategyMatch = location.hash.match(/^#strategy-([a-z0-9-]+)$/i);
+      const strategyMatch = location.hash.match(/^#strategy-([a-z0-9-]+)$/i), learn = window.OwlStrategies;
       if (strategyMatch) {
-        const item = strategyItems.find((s) => s.id === strategyMatch[1]);
-        if (!item) { location.hash = "strategies"; return; }
-        renderStrategyDetail(item);
+        const html = learn?.detail(strategyMatch[1]);
+        if (!html) { location.hash = "strategies"; return; }
+        $("#strategies-view").innerHTML = html;
         showView("strategy");
       }
-      else if (location.hash === "#strategies") { renderStrategiesList(); showView("strategies"); }
+      else if (location.hash === "#strategies") { $("#strategies-view").innerHTML = learn ? learn.catalogue() : '<div class="empty">' + "Nie udało się załadować biblioteki strategii." + '</div>'; showView("strategies"); }
       else {
         const m = location.hash.match(/^#tip-([0-9a-f-]{36})$/i);
         if (m) openDetail(m[1]);
@@ -1326,7 +1294,7 @@
           showView("admin");
           window.PredyktorAdminConsole?.show(view || null, area);
         }
-        else if (/^#calculators?(-[a-z-]+)?$/.test(location.hash)) { window.OwlCalc?.show(location.hash.slice(12), { fractional: fractionalOdds, odd, format: preferences.oddsFormat }); showView("calculators"); }
+        else if (/^#calculators?(-[a-z-]+)?$/.test(location.hash)) { window.OwlCalc?.show(location.hash.replace(/^#calculators?-?/, ""), calcHelpers()); showView("calculators"); }
         else if (location.hash === "#help") showView("help");
         else if (location.hash === "#tips") showView("tips");
         else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
