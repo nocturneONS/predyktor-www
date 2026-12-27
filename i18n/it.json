@@ -661,7 +661,6 @@
   "· minimalna wpłata:": "· deposito minimo:",
   "Premium miesiąc": "Premium mensile",
   "za miesiąc": "al mese",
-  "Promocja na start": "Offerta di lancio",
   "Cena po promocji:": "Prezzo dopo l'offerta:",
   "Premium rok": "Premium annuale",
   "za rok": "all'anno",
@@ -1051,7 +1050,6 @@
   "← Wszystkie strategie": "← Tutte le strategie",
   "← Wszystkie promocje": "← Tutte le promozioni",
   "21 grudnia 2026 r.": "21 dicembre 2026",
-  ", czyli": ", cioè",
   "Zapisywanie…": "Salvataggio…",
   "3–24 znaki, tylko litery A–Z i cyfry.": "3–24 caratteri, solo lettere A–Z e cifre.",
   "godz. (do": "ore (fino al",
@@ -1246,6 +1244,9 @@
   "Nie": "No",
   "Mecz": "Partita",
   "Tak": "Sì",
-  "Zwycięzca meczu (z dogrywką i karnymi)": "Vincente partita (supplementari e rigori inclusi)"
+  "Zwycięzca meczu (z dogrywką i karnymi)": "Vincente partita (supplementari e rigori inclusi)",
+  "Najlepszy wybór": "Scelta migliore",
+  "na zawsze": "per sempre",
+  "Na stronie": "Per pagina"
  }
 }

@@ -818,7 +818,17 @@
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Quoten der Buchmacher\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + "\"><span class=\"me-curtain\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4\"/></svg><b>Quoten vergleichen</b></span></button></div>" : "") + '</article>';
   }
   // Co minutę lista jest liczona od nowa; bez zmian nie przerysowujemy, żeby odsłonięcie nie mrugało.
-  function putCards(host, rows, empty) {
+  // Strony na pasku filtrów, z prawej (właściciel, 27.12.2026, 10:24). Liczba kafelków na stronie jest wspólna dla trzech sekcji i zapamiętana w przeglądarce.
+  const PER = [12, 24, 48, 96], pageOf = { vb: 1, lb: 1, do: 1 };
+  let perPage = (() => { try { const n = Number(localStorage.getItem("owltips-per-page")); return PER.includes(n) ? n : 12; } catch { return 12; } })();
+  function drawPager(k, n) {
+    const pages = Math.max(1, Math.ceil(n / perPage)), at = pageOf[k] = Math.min(pageOf[k], pages);
+    pick(k, "pager").hidden = !n; pick(k, "per").value = String(perPage); pick(k, "page").textContent = at + " / " + pages;
+    pick(k, "pager").querySelectorAll("[data-page]").forEach((b) => b.setAttribute("aria-disabled", String(b.dataset.page === "-1" ? at <= 1 : at >= pages)));
+    return (at - 1) * perPage;
+  }
+  function putCards(k, host, rows, empty) {
+    const from = drawPager(k, rows.length); rows = rows.slice(from, from + perPage);
     const html = rows.length ? rows.map(oddsCard).join("") : '<div class="placeholder">' + empty + "</div>";
     if (host._html !== html || !host.querySelector(".me,.placeholder")) { host._html = html; host.innerHTML = html; }
   }
@@ -829,7 +839,7 @@
   function markFilters(k, n) {
     let any = false;
     Object.entries(FILTERS[k]).forEach(([name, v]) => { const set = pick(k, name).value.trim() !== v; pick(k, name).classList.toggle("is-set", set); if (set && name !== "sort") any = true; });
-    pick(k, "clear").hidden = !any; pick(k, "count").textContent = n == null ? "" : "Ergebnisse: {n}".replace("{n}", n);
+    pick(k, "clear").hidden = !any; pick(k, "count").textContent = n == null ? "" : "Ergebnisse: {n}".replace("{n}", n); if (n == null) pick(k, "pager").hidden = true;
   }
   function fillPick(el, first, list) {
     const cur = el.value, html = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '">' + esc(n) + "</option>").join("");
@@ -837,8 +847,11 @@
     return el.value;
   }
   function wireCards(k, draw, load) {
-    Object.keys(FILTERS[k]).forEach((name) => pick(k, name)?.addEventListener(name === "q" ? "input" : "change", draw));
-    pick(k, "clear")?.addEventListener("click", () => { Object.entries(FILTERS[k]).forEach(([name, v]) => { if (name !== "sort") pick(k, name).value = v; }); draw(); pick(k, "sport").focus({ preventScroll: true }); });
+    const first = () => { pageOf[k] = 1; draw(); };
+    pick(k, "per")?.addEventListener("change", (e) => { const at = (pageOf[k] - 1) * perPage; perPage = Number(e.target.value); pageOf[k] = Math.floor(at / perPage) + 1; try { localStorage.setItem("owltips-per-page", perPage); } catch {} draw(); });
+    pick(k, "pager")?.addEventListener("click", (e) => { const b = e.target.closest("[data-page]"); if (!b || b.getAttribute("aria-disabled") === "true") return; pageOf[k] += Number(b.dataset.page); draw(); });
+    Object.keys(FILTERS[k]).forEach((name) => pick(k, name)?.addEventListener(name === "q" ? "input" : "change", first));
+    pick(k, "clear")?.addEventListener("click", () => { Object.entries(FILTERS[k]).forEach(([name, v]) => { if (name !== "sort") pick(k, name).value = v; }); first(); pick(k, "sport").focus({ preventScroll: true }); });
     pick(k, "list")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-retry]")) { load(true); return; }
       const b = e.target.closest("[data-edge]"); if (!b) return; const id = b.dataset.edge, on = !opened.has(id); opened[on ? "add" : "delete"](id);
@@ -857,7 +870,7 @@
       .map((x) => ({ ...x, b: [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
     rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
     markFilters("do", rows.length);
-    putCards(host, rows.map(({ e, d, b }) => {
+    putCards("do", host, rows.map(({ e, d, b }) => {
       const all = [...(d.bookmakers || []), ...(d.others || [])].sort((p, q) => q.current_odds - p.current_odds), top = Number(all[0]?.current_odds);
       return { id: dropId(e, d), league: leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")), name: dropName(e, d), kind: DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "",
         home: e.home_player, away: e.away_player, start: e.event_start, big: pctText(b.drop_pct, "−"), tone: "drop", provider: b.provider, odds: b.current_odds, was: b.opening_odds, list: all.map((q) => ({ provider: q.provider, odds: q.current_odds, best: Number(q.current_odds) === top })) };
@@ -891,7 +904,7 @@
     const rows = all.filter((d) => (!sport || d.sport === sport) && Math.abs(d.diff_pp) >= min);
     if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("vb", rows.length);
-    putCards(host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
+    putCards("vb", host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
       name: d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection, kind: VB_KIND[d.market],
       home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, best: q.provider === d.provider })) })),
       all.length ? "Keine Differenz entspricht den Filtern." : "Derzeit keine Differenzen zwischen Owl und den Buchmachern.");
@@ -904,7 +917,7 @@
     const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || marketName(i.market_name) === market));
     if ($("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("lb", rows.length);
-    putCards(host, rows.map((i) => {
+    putCards("lb", host, rows.map((i) => {
       // Kursy na różne linie nie są porównywalne, dlatego wtedy (i tylko wtedy) pod kursem jest linia.
       const lines = new Set(i.books.map((b) => b.line)).size > 1;
       return { id: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: shortBet(i.label), kind: marketName(i.market_name), home: i.home, away: i.away, start: i.event_start,
@@ -1032,10 +1045,10 @@
   const PLANS = [
     { id: "month", name: "Premium Monat", price: 20, after: 25, per: "pro Monat" },
     { id: "year", name: "Premium Jahr", price: 100, per: "pro Jahr" },
-    { id: "lifetime", name: "Premium lebenslang", price: 250, per: "einmalig" },
+    { id: "lifetime", name: "Premium lebenslang", price: 250, per: "für immer" },
   ];
-  // Korzyści Premium, takie same w każdym okresie (decyzje właściciela 24 i 25.12.2026).
-  const PLAN_ROWS = ["Tipps und Analysen", "Market Edge", "Dropping odds", "Detaillierte Statistiken", "VIP-Kanal", "Alerts aufs Handy"];
+  // Korzyści Premium, takie same w każdym okresie. Kolejność i brak kanału VIP: właściciel, 27.12.2026, 10:24.
+  const PLAN_ROWS = ["Tipps und Analysen", "Market Edge", "Dropping odds", "Alerts aufs Handy", "Detaillierte Statistiken"];
   const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
   // Osoba z Premium widzi ten sam cennik, a nad przyciskiem termin swojego dostępu (właściciel, 26.12.2026, 22:51).
   function premiumTerm() {
@@ -1048,11 +1061,16 @@
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
     const term = premiumTerm(), month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
-    host.innerHTML = "<h1 class=\"sr-only\">Tarifvergleich</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan' + (p.id === "year" ? " plan-top" : "") + '"><h2>' + p.name + (p.id === "year" && save > 0 ? ' <span class="plan-save">−' + save + '%</span>' : "") + (p.after ? " <span class=\"plan-save\">Startangebot</span>" : "") + '</h2>'
-      + '<p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? ", also " + usd(Math.round(year / 12 * 100) / 100) + " pro Monat" : "") + '</span>' + (p.after ? "<span>Preis nach dem Angebot: " + usd(p.after) + '</span>' : "") + '</p>'
+    // Wygląd według projektu właściciela (27.12.2026, 10:24). Pod przekreślonym 25 $ stoi wprost, że to cena po promocji: nikt jeszcze tyle nie płacił.
+    const off = (v) => '<span class="plan-save">−' + v + '%</span>', note = { month: "Preis nach dem Angebot: " + usd(PLANS[0].after), year: usd(Math.round(year / 12 * 100) / 100) + " pro Monat", lifetime: "einmalig" };
+    const top = { month: "<s><span class=\"sr-only\">Preis nach dem Angebot: </span>" + usd(PLANS[0].after) + '</s>' + off(Math.round((1 - month / PLANS[0].after) * 100)), year: save > 0 ? off(save) : "", lifetime: "" };
+    host.innerHTML = "<h1 class=\"sr-only\">Tarifvergleich</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan' + (p.id === "year" ? " plan-top" : "") + '"><h2 class="sr-only">' + p.name + '</h2>'
+      + (p.id === "year" ? "<p class=\"plan-best\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M3 7.500l4.600 3.600L12 4l4.400 7.100L21 7.500 19.300 17H4.700zM4.700 18.800h14.600V21H4.700z\"/></svg>Beste Wahl</p>" : "")
+      + '<p class="plan-off">' + top[p.id] + '</p><p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + '</span></p><p class="plan-note">' + note[p.id] + '</p>'
       + (term ? '<p class="plan-term">' + (p.id === "lifetime" ? "" : esc(term)) + '</p>' : "")
-      + '<button type="button" class="plan-btn main" data-plan="' + p.id + '" disabled>' + (premiumForever() ? "Du hast Premium" : term && p.id !== "lifetime" ? "Verlängern" : "Demnächst") + '</button>'
-      + '<ul>' + PLAN_ROWS.map((text) => '<li class="yes"><span aria-hidden="true">✓</span>' + text + '</li>').join("") + '</ul></article>').join("") + '</div>'
+      + '<button type="button" class="plan-btn plan-go" data-plan="' + p.id + '" disabled><span>' + (premiumForever() ? "Du hast Premium" : term && p.id !== "lifetime" ? "Verlängern" : "Demnächst") + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
+      + '<ul>' + PLAN_ROWS.map((text) => '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' + text + '</li>').join("") + '</ul>'
+      + '<svg class="plan-wave" viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C70 84 130 56 200 0V26C140 66 80 86 0 90z"/><path d="M40 90C100 82 150 62 200 34V90z"/></svg></article>').join("") + '</div>'
       + "<p class=\"vip-foot\">Tipps sind Analysen, keine Gewinngarantie. Spiele verantwortungsvoll, 18+.</p>";
     window.OwlCheckout?.plans();
   }

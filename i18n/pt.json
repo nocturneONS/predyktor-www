@@ -661,7 +661,6 @@
   "· minimalna wpłata:": "· depósito mínimo:",
   "Premium miesiąc": "Premium mensal",
   "za miesiąc": "por mês",
-  "Promocja na start": "Oferta de lançamento",
   "Cena po promocji:": "Preço após a oferta:",
   "Premium rok": "Premium anual",
   "za rok": "por ano",
@@ -1051,7 +1050,6 @@
   "← Wszystkie strategie": "← Todas as estratégias",
   "← Wszystkie promocje": "← Todas as promoções",
   "21 grudnia 2026 r.": "21 de dezembro de 2026",
-  ", czyli": ", ou seja,",
   "Zapisywanie…": "A guardar…",
   "3–24 znaki, tylko litery A–Z i cyfry.": "3–24 caracteres, só letras A–Z e algarismos.",
   "godz. (do": "h (até",
@@ -1246,6 +1244,9 @@
   "Nie": "Não",
   "Mecz": "Jogo",
   "Tak": "Sim",
-  "Zwycięzca meczu (z dogrywką i karnymi)": "Vencedor do jogo (com prolongamento e penáltis)"
+  "Zwycięzca meczu (z dogrywką i karnymi)": "Vencedor do jogo (com prolongamento e penáltis)",
+  "Najlepszy wybór": "Melhor escolha",
+  "na zawsze": "para sempre",
+  "Na stronie": "Por página"
  }
 }

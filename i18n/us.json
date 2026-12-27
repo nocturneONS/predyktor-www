@@ -665,7 +665,6 @@
   "· minimalna wpłata:": "· minimum deposit:",
   "Premium miesiąc": "Premium monthly",
   "za miesiąc": "per month",
-  "Promocja na start": "Launch offer",
   "Cena po promocji:": "Price after the offer:",
   "Premium rok": "Premium yearly",
   "za rok": "per year",
@@ -1050,7 +1049,6 @@
   "← Wszystkie strategie": "← All strategies",
   "← Wszystkie promocje": "← All promotions",
   "21 grudnia 2026 r.": "December 21, 2026",
-  ", czyli": ", which is",
   "Zapisywanie…": "Saving…",
   "3–24 znaki, tylko litery A–Z i cyfry.": "3–24 characters, only letters A–Z and digits.",
   "godz. (do": "h (until",
@@ -1246,6 +1244,9 @@
   "Mecz": "Match",
   "Tak": "Yes",
   "Zwycięzca meczu (z dogrywką i karnymi)": "Moneyline (incl. overtime and shootout)",
-  "Handicap": "Spread"
+  "Handicap": "Spread",
+  "Najlepszy wybór": "Best choice",
+  "na zawsze": "forever",
+  "Na stronie": "Per page"
  }
 }

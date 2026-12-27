@@ -647,7 +647,6 @@
   "· minimalna wpłata:": "· мінімальний депозит:",
   "Premium miesiąc": "Premium на місяць",
   "za miesiąc": "на місяць",
-  "Promocja na start": "Стартова акція",
   "Cena po promocji:": "Ціна після акції:",
   "Premium rok": "Premium на рік",
   "za rok": "на рік",
@@ -1032,7 +1031,6 @@
   "← Wszystkie strategie": "← Усі стратегії",
   "← Wszystkie promocje": "← Усі акції",
   "21 grudnia 2026 r.": "21 грудня 2026 р.",
-  ", czyli": ", тобто",
   "Zapisywanie…": "Збереження…",
   "3–24 znaki, tylko litery A–Z i cyfry.": "3–24 символи, лише латинські літери A–Z і цифри.",
   "godz. (do": "год (до",
@@ -1245,6 +1243,9 @@
   "Nie": "Ні",
   "Mecz": "Матч",
   "Tak": "Так",
-  "Zwycięzca meczu (z dogrywką i karnymi)": "Переможець матчу (з овертаймом і буллітами)"
+  "Zwycięzca meczu (z dogrywką i karnymi)": "Переможець матчу (з овертаймом і буллітами)",
+  "Najlepszy wybór": "Найкращий вибір",
+  "na zawsze": "назавжди",
+  "Na stronie": "На сторінці"
  }
 }
