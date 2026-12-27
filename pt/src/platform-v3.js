@@ -593,12 +593,16 @@
     const t = state.tips.find((x) => x.id === id);
     if (!t) { if (state.loaded) location.hash = "tips"; else showView("tips"); return; }
     detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
-    const p = modelProbs(t), tennis = t.discipline === "tennis"; // H2H, statystyki i predykcja modelu są na razie tylko w tenisie
+    const p = modelProbs(t), tennis = t.discipline === "tennis";
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
     // Zawodnik w kółku jak avatar: flaga dopasowana do koła, bez flagi — inicjały.
     const ava = (c, name) => { const f = flag(c, name); return '<span class="p-ava">' + (f.includes("fi-neutral") ? "<span class=\"fi fi-world\" role=\"img\" aria-label=\"País desconhecido\"></span>" : f) + '</span>'; };
     // Pomarańczowy = wyższe prawdopodobieństwo (dłuższy pasek), niebieski = niższe.
     const probRow = (name, c, v, hi, color) => '<div class="prob-row' + (hi ? " hi" : "") + '"><b title="' + esc(name) + '">' + esc((() => { const ch = Array.from(String(name || "")); return ch.length > 25 ? ch.slice(0, 25).join("") + "..." : ch.join(""); })()) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%"></i></div></div>';
+    // Piłka (27.12.2026, 14:20): szanse z naszego modelu dla rynku tego typu; serwer daje je razem z typem. Remis tylko dopełnia do 100%, nigdy nie jest typem.
+    const me = !tennis && Array.isArray(t.snap.model_event?.rows) && t.snap.model_event.rows.length ? t.snap.model_event : null, topP = me && Math.max(...me.rows.map((x) => x.p));
+    const outcome = (k) => ({ home: t.a, away: t.b, draw: "Empate", yes: "Sim", no: "Não", over: "Mais de " + fmtLine(me.line), under: "Menos de " + fmtLine(me.line) })[k] || k;
+    const eventPred = me ? '<div class="pred-block"><div class="prob">' + me.rows.map((x) => probRow(outcome(x.key), null, x.p, x.p === topP)).join("") + '</div></div>' : "";
     // Właściciel, 27.12.2026, 13:15: bez kafelka z porównaniem kursów. Koszykówka ma układ z tenisa: statystyki, kupon i forma albo pokrycie linii.
     const ns = /^(match|player)$/.test(t.snap.statistics?.kind || "") && Array.isArray(t.snap.statistics.rows) ? t.snap.statistics : null, wide = tennis || ns;
     const teamGames = (x) => ({ name: /^(nba|nhl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (ns.sport === "nhl" ? nameParts(g.opp)[2] : g.opp) })) });
@@ -613,7 +617,7 @@
       + '</div>'
       + '</div><aside class="d-side">'
       // Jeden kafelek bez nagłówków (21.12.2026, 23:27): najpierw analiza, pod nią predykcja modelu z paskami.
-      + '<article class="panel prediction-section detail-analysis" aria-label="' + (tennis ? "Análise e previsão do modelo" : "Análise") + '"><h3 class="tile-h">' + (tennis ? "Análise e previsão:" : "Análise:") + '</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : "<div class=\"placeholder\">A análise chega em breve.</div>") + (tennis ? '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : "<div class=\"placeholder\">Não há previsão do modelo para este jogo.</div>") + '</div>' : "") + '</article>'
+      + '<article class="panel prediction-section detail-analysis" aria-label="' + (tennis || me ? "Análise e previsão do modelo" : "Análise") + '"><h3 class="tile-h">' + (tennis || me ? "Análise e previsão:" : "Análise:") + '</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : "<div class=\"placeholder\">A análise chega em breve.</div>") + (tennis ? '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : "<div class=\"placeholder\">Não há previsão do modelo para este jogo.</div>") + '</div>' : eventPred) + '</article>'
       + '</aside></div>';
     showView("detail");
     // Wykres kursów usunięty ze szczegółów typu (21.12.2026); drawChart zostaje nieużywany, gdyby wrócił.

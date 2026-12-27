@@ -173,7 +173,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.equal(detailMarkup.split("H2H i statystyki").length - 1,1);
  assert.ok(!detailMarkup.includes('class="panel chart-panel"'), "chart tile removed");
  const side=detailMarkup.slice(detailMarkup.indexOf('<aside class="d-side">'));
- assert.ok(side.includes('tennis ? "Analiza i predykcja modelu" : "Analiza"') && side.indexOf('H2H i statystyki') < 0);
+ assert.ok(side.includes('tennis || me ? "Analiza i predykcja modelu" : "Analiza"') && side.indexOf('H2H i statystyki') < 0);
  assert.ok(side.indexOf('t.raw.analysis') < side.indexOf('<div class="prob">'), "analysis above prediction");
  assert.ok(!js.includes('<div class="d-head">'), "detail header removed");
  assert.ok(detailMarkup.includes('class="panel prediction-section detail-analysis"'));
@@ -413,4 +413,7 @@ test("„Hot” w statystykach: pomarańczowy po obu stronach i ogień między l
  const js=read("src/platform-v3.js"),css=read("src/platform-v3.css");
  assert.ok(!js.includes('"dog"')&&!css.includes(".hot.dog")&&!css.includes("i.dog")); assert.equal(js.split("fire(").length-1,5); assert.ok(js.includes('aria-label="Hot"'));
  for(const k of ["total:","over:","under:","btts:"]) assert.ok(js.includes(" "+k+" { t:"),k); assert.ok(js.includes('st.sport === "nba" ? 8 : 4'));
+});
+test("piłka: predykcja modelu pod analizą, tylko gdy serwer ją dał (27.12.2026, 14:20)",()=>{
+ const js=read("src/platform-v3.js"); assert.ok(js.includes("t.snap.model_event?.rows")&&js.includes(": eventPred)")); assert.ok(js.includes('tennis || me ? "Analiza i predykcja:" : "Analiza:"'));
 });
