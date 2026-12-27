@@ -306,6 +306,11 @@ test("profile and alert scripts pass Node syntax validation",()=>{
   assert.equal(result.status,0,result.stderr);
  }
 });
+test("Tenis, szczegóły typu (27.12.2026): bez sygnałów, forma i typ osobno, breakpointy",()=>{
+ const js=read("src/platform-v3.js"), css=read("src/platform-v3.css");
+ assert.doesNotMatch(js,/signalsHtml|WHALE_ICON|LOGO_WIDE/); assert.doesNotMatch(css,/\.signals?-?/);
+ for(const t of ["tipTile(t) + cmpTile + formTile(t)","% wykorzystanych breakpointów","% obronionych breakpointów","Średnia od 2020","Średnia z ostatnich 5 meczów"]) assert.ok(js.includes(t),t);
+});
 test("Tips list separates filter toolbar from results grid",()=>{
  const html=read("index.html");
  const css=read("src/platform-v3.css");

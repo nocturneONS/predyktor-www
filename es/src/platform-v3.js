@@ -8,7 +8,6 @@
   const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
   const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : p) + ".webp?v=2";
   // Poziome logo (assets/bookmakers-detail) do tabeli porównania kursów.
-  const LOGO_WIDE = (p) => "/assets/bookmakers-detail/" + (p === "efortuna" ? "fortuna" : p) + "-detail.webp";
   const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna" };
   const DISC = [
     { id: "all", name: "Todos" }, { id: "tennis", name: "Tenis" }, { id: "football", name: "Fútbol" },
@@ -110,11 +109,8 @@
   const THUMB = (down) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g' + (down ? ' transform="rotate(180 12 12)"' : "") + '><path class="palm" d="M15 5.880 14 10h5.830a2 2 0 0 1 1.920 2.560l-2.330 8A2 2 0 0 1 17.500 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.760a2 2 0 0 0 1.790-1.110L12 2a3.130 3.130 0 0 1 3 3.880z"/><path d="M7 10v12"/></g></svg>'
   const TENNIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c3.5 3 3.5 10 0 13M18.5 5.5c-3.5 3-3.5 10 0 13"/></svg>';
   const ARROW = { up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>', flat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>' };
-  const WHALE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dbeafe"/><path d="M9 26c0-5 5-9 12-9 8 0 12 4 14 9l4-4v10l-4-3c-2 5-7 8-14 8-7 0-12-5-12-11z" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round"/><circle cx="17" cy="24" r="1.6" fill="#2563eb"/><path d="M21 17c0-3 1-5 3-6M24 17c1-2 3-3 5-3" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  const DROP_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fee2e2"/><path d="M24 12v22M15 26l9 9 9-9" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   const state = { q: "", vip: false, disc: "all", tips: [], session: null, profile: null, loading: false, loaded: false, ranking: null, rankingFor: null };
-  const USERS_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#dcfce7"/><circle cx="19" cy="19" r="5" fill="none" stroke="#16a34a" stroke-width="3"/><path d="M10 35c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><path d="M30 22l3 3 6-7" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // ---------- motyw ----------
   const root = document.documentElement;
@@ -240,6 +236,7 @@
   }
   const tipHead = (t) => '<h2 class="title">' + esc(tipPick(t)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
   /** Typ wygląda jak wydruk kuponu z lokalu: papier z urwanymi ząbkami u góry i na dole (właściciel, 27.12.2026, 10:53). */
+  const tipTile = (t) => card(t).replace('class="card slip" tabindex="0"', 'class="card slip slip-in"');
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
     return '<article class="card slip" tabindex="0" data-id="' + esc(t.id) + '">'
@@ -303,6 +300,13 @@
   const short10 = (v) => { const a = Array.from(String(v || "")); return a.length > 10 ? a.slice(0, 10).join("") + "…" : a.join(""); };
   // fav: faworyt wg Predykcji modelu ("a"/"b") — jego paski są pomarańczowe, rywala niebieskie (21.12.2026).
   const FLAME = '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22.5c-4.3 0-7.5-3-7.5-7.3 0-2.9 1.5-5.2 3.3-7.1.3 1.5 1.1 2.7 2.3 3.4-.3-3.6 1.2-7.1 4.3-10 .4 3.1 1.9 5.3 3.4 7.2 1.2 1.5 1.8 3 1.8 4.9 0 5-3.4 8.9-7.6 8.9zm.2-2.6c1.8 0 3.1-1.4 3.1-3.3 0-1.4-.7-2.4-1.6-3.4-.1 1-.6 1.8-1.4 2.1.2-1.6-.3-3.1-1.2-4.3-1.3 1.4-2.1 3-2.1 4.9 0 2.3 1.4 4 3.2 4z"/></svg>';
+  // Forma: kolorowe kwadraciki (zielony = wygrana, czerwony = porażka), do 10 ostatnich meczów; szczegóły w dymku. Od 27.12.2026 we własnym kafelku.
+  const formDots = (p) => '<span class="form">' + p.form.slice(0, 10).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" role="img" aria-label="' + (m.result === "W" ? "Victoria" : "Derrota") + '" title="' + esc([m.date ? fmtDay(m.date) : "", m.opponent, m.score].filter(Boolean).join("\n")) + '"></i>').join("") + '</span>';
+  function formTile(t) {
+    const ps = t.snap.statistics?.players || {}, row = (p, name, c) => (Array.isArray(p?.form) && p.form.length ? '<div class="form-line">' + h2hFlag(c, name) + '<b title="' + esc(name) + '">' + esc(initName(name)) + '</b>' + formDots(p) + '</div>' : "");
+    const rows = row(ps.a, t.a, t.ca) + row(ps.b, t.b, t.cb);
+    return rows ? '<article class="panel form-panel"><h3 class="tile-h">Forma</h3>' + rows + '</article>' : "";
+  }
   const surfChoice = new Map(); // wybrana nawierzchnia per typ — przetrwa ponowne rysowanie (np. powrót na kartę)
   function h2hHtml(t, fav = "a") {
     const st = t.snap.statistics && typeof t.snap.statistics === "object" ? t.snap.statistics : null;
@@ -311,8 +315,7 @@
     let out = "", head = null, listHtml = "";
     const pa = st?.players?.a, pb = st?.players?.b;
     const rank = (p) => p?.ranking?.rank != null ? "#" + p.ranking.rank : "—";
-    // Forma: same kolorowe kwadraciki (zielony = wygrana, czerwony = porażka), do 10 ostatnich meczów; szczegóły w dymku.
-    const form = (p) => '<span class="form">' + (Array.isArray(p?.form) ? p.form.slice(0, 10) : []).map((m) => '<i class="' + (m.result === "W" ? "w" : "l") + '" role="img" aria-label="' + (m.result === "W" ? "Victoria" : "Derrota") + '" title="' + esc([m.date ? fmtDay(m.date) : "", m.opponent, m.score].filter(Boolean).join("\n")) + '"></i>').join("") + '</span>';
+
     if (h && typeof h === "object") {
       const wa = h.player_a_wins ?? h.a_wins ?? h.wins_a, wb = h.player_b_wins ?? h.b_wins ?? h.wins_b;
       if (wa != null && wb != null) {
@@ -334,25 +337,29 @@
       const rows = [
         // 22.12.2026 (08:38): minuty na korcie przeniesione pod formę (wiersz w nagłówku H2H).
       ];
-      const duel = (label, x, y, hot, ox, oy) => {
+      const duel = (label, x, y, hot, ox, oy, tips = []) => {
         const nx = x == null ? null : Number(x), ny = y == null ? null : Number(y);
         const w = (v) => v == null ? 0 : Math.max(0, Math.min(100, v));
         const cA = fav === "a" ? "fav" : "dog", cB = fav === "b" ? "fav" : "dog";
         // „On fire”: wartość z ostatnich 5 meczów wyższa niż od 2020 — liczba w kolorze zawodnika i płomień.
         // Płomień zawsze między liczbą a paskiem: lewa strona „76,5% 🔥 |pasek|”, prawa „|pasek| 🔥 69,8%”.
         // Liczba ma kolor swojego paska: biała (wyższa), ciemniejsza (niższa) albo kolor zawodnika przy „on fire”.
-        const val = (txt, isHot, cls, left, t) => '<span class="duel-v ' + (isHot ? "hot " + cls : "t-" + t) + '">' + esc(txt) + '</span>';
+        const val = (txt, isHot, cls, left, t, tip) => '<span class="duel-v ' + (isHot ? "hot " + cls : "t-" + t) + '"' + (tip ? ' title="' + esc(tip) + '"' : "") + '>' + esc(txt) + '</span>';
         // Domyślnie neutralnie: wyższa wartość jaśniejsza, niższa ciemniejsza; kolor zawodnika tylko „on fire”.
         const tone = (me, other) => me == null ? "lo" : (other == null || me >= other ? "hi" : "lo");
         const bar = (isHot, cls, me, other) => isHot ? cls : tone(me, other);
         // Ton liczony względem drugiej wartości tego samego zawodnika (od 2020 vs ostatnie 5).
         const cx = ox == null ? null : Number(ox), cy = oy == null ? null : Number(oy);
-        return '<div class="duel-row">' + val(p1(x), hot?.a, cA, true, tone(nx, cx)) + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + bar(hot?.a, cA, nx, cx) + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + bar(hot?.b, cB, ny, cy) + '" style="width:' + w(ny) + '%"></i></span></span>' + val(p1(y), hot?.b, cB, false, tone(ny, cy)) + '<small class="duel-l">' + esc(label) + '</small></div>';
+        return '<div class="duel-row">' + val(p1(x), hot?.a, cA, true, tone(nx, cx), tips[0]) + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + bar(hot?.a, cA, nx, cx) + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + bar(hot?.b, cB, ny, cy) + '" style="width:' + w(ny) + '%"></i></span></span>' + val(p1(y), hot?.b, cB, false, tone(ny, cy), tips[1]) + '<small class="duel-l">' + esc(label) + '</small></div>';
       };
       const better = (s5, sAll) => s5 != null && sAll != null && Number(s5) > Number(sAll);
-      const block = (title, keyAll, key5, A = sa, B = sb) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("desde 2020", A[keyAll], B[keyAll], null, A[key5], B[key5]) + duel("Últimos 5 partidos", A[key5], B[key5], { a: better(A[key5], A[keyAll]), b: better(B[key5], B[keyAll]) }, A[keyAll], B[keyAll]) + '</div>';
+      const block = (title, keyAll, key5, A = sa, B = sb, count) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("Media desde 2020", A[keyAll], B[keyAll], null, A[key5], B[key5], count && [count(A, "lifetime"), count(B, "lifetime")]) + duel("Media de los últimos 5 partidos", A[key5], B[key5], { a: better(A[key5], A[keyAll]), b: better(B[key5], B[keyAll]) }, A[keyAll], B[keyAll], count && [count(A, "last5"), count(B, "last5")]) + '</div>';
+      // Breakpointy (27.12.2026): suma wygranych przez sumę wszystkich, w dymku obie liczby. Starsze typy ich nie mają, wtedy bloku nie ma.
+      const breaks = (title, key, of, A, B) => ["lifetime", "last5"].some((s) => A[key + "_pct_" + s] != null || B[key + "_pct_" + s] != null)
+        ? block(title, key + "_pct_lifetime", key + "_pct_last5", A, B, (p, s) => p[of + "_" + s] ? p[key + "_" + s] + " / " + p[of + "_" + s] : "") : "";
       const gems = (A, B) => block("% de juegos ganados al saque", "service_games_won_pct_lifetime", "service_games_won_pct_last5", A, B)
-        + block("% de juegos ganados al resto", "return_games_won_pct_lifetime", "return_games_won_pct_last5", A, B);
+        + block("% de juegos ganados al resto", "return_games_won_pct_lifetime", "return_games_won_pct_last5", A, B)
+        + breaks("% de puntos de break convertidos", "bp_converted", "bp_chances", A, B) + breaks("% de puntos de break salvados", "bp_saved", "bp_faced", A, B);
       // Przełącznik nawierzchni (21.12.2026): Wszystkie / Hard / Clay / Grass; domyślnie nawierzchnia tego meczu.
       const SURF = [["all", "Todos"], ["Hard", "Hard"], ["Clay", "Clay"], ["Grass", "Grass"]];
       const hasSurf = !!(sa.by_surface || sb.by_surface);
@@ -371,7 +378,6 @@
     const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb;
       return '<div class="h2h-col"><span class="p-ava">' + h2hFlag(c, name) + '</span><b class="h2h-name">' + nameHtml(name) + '</b></div>'; };
     const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "–") + '</strong>' + col("b") + '</div>'
-      + (pa || pb ? '<div class="h2h-formrow"><div class="h2h-fcol">' + (pa ? form(pa) : "") + '</div><span class="h2h-flabel">Forma</span><div class="h2h-fcol">' + (pb ? form(pb) : "") + '</div></div>' : "")
       + (pa?.stats?.minutes_last5 != null || pb?.stats?.minutes_last5 != null ? (() => { const m = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
           return '<div class="h2h-minrow"><b>' + esc(m(pa?.stats?.minutes_last5)) + "</b><span class=\"h2h-flabel\">Minutos en pista<small>Últimos 5 partidos</small></span><b>" + esc(m(pb?.stats?.minutes_last5)) + '</b></div>'; })() : "");
     return header + listHtml + out;
@@ -387,21 +393,6 @@
       return;
     }
   });
-  // Sygnały (22.12.2026): zawsze widoczne we własnym kafelku nad analizą; wyszarzone, kolor gdy reguła spełniona.
-  function signalsHtml(t) {
-    const ma = t.mo?.massive_alert || null, uc = t.uc || null;
-    // 22.12.2026 (08:41): tylko ikona i nazwa (wyśrodkowane w pionie); opis reguły w dymku.
-    const sig = (on, icon, name, onText, offText) => '<div class="signal' + (on ? " on" : "") + '" title="' + esc(on ? onText : offText) + '" tabindex="0" aria-label="' + esc(name + ": " + (on ? onText : offText)) + '">' + icon
-      + '<b>' + esc(name) + '</b></div>';
-    const minPct = ma?.min_pct ?? 5, top = uc?.top ?? 10, minUp = uc?.min_up ?? 3;
-    return "<article class=\"panel signals-panel\" aria-label=\"Señales\"><div class=\"signals\">"
-      // 23.12.2026: Massive = wszyscy bukmacherzy z tym zakładem obniżyli kurs. Zakładka Dropping odds ma starą regułę (min. 3).
-      + sig(!!ma?.active, DROP_ICON, "Massive", "Todas las casas de apuestas (" + (ma?.books ?? 0) + ") han bajado la cuota de este resultado al menos un " + minPct + "%.", "Cuando todas las casas bajan la cuota al menos un " + minPct + "%." + (ma?.dropped ? " Ahora: " + ma.dropped + " z " + ma.books + "." : ""))
-      + sig(!!uc?.active, USERS_ICON, "Users choice", (uc?.top_voters_up ?? 0) + " personas del top " + top + " del ranking han dado pulgar arriba.", "Cuando al menos " + minUp + " personas del top " + top + " del ranking dan pulgar arriba.")
-      // Whale alert: jeszcze nieaktywny (brak źródła danych do pokazywania użytkownikom).
-      + sig(false, WHALE_ICON, "Whale alert", "", "Señal en preparación, aún no activa.")
-      + '</div></article>';
-  }
   // ---------- głosowanie ----------
   // 24.12.2026: logowanie i rejestracja na osobnej stronie /login/; po zalogowaniu powrót w to samo miejsce.
   function openLogin(mode, back = location.pathname + location.hash) {
@@ -628,7 +619,7 @@
     // Kafelki (21.12.2026, 22:51): H2H i statystyki (65%) | Porównanie kursów (35%); po prawej Predykcja modelu, pod nią Analiza.
     const cmpTile = "<article class=\"panel cmp-panel\" aria-label=\"Comparación de cuotas\">"
       + (books.length ? '<table class="cmp cmp-grid"><colgroup><col class="c-logo"><col class="c-odds"><col class="c-chg"></colgroup><tbody>'
-        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td>' + '<img class="logo-wide" width="72" height="31" src="' + LOGO_WIDE(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '">' + '</td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Cuota sin cambios" : (dir === "up" ? "La cuota ha subido" : "La cuota ha bajado")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
+        + books.map((b) => { const dir = b.current > b.open ? "up" : b.current < b.open ? "down" : "flat"; return '<tr><td>' + '<img class="logo" width="30" height="30" src="' + LOGO(b.provider) + '" alt="' + esc(BOOK[b.provider] || b.provider) + '" title="' + esc(BOOK[b.provider] || b.provider) + '">' + '</td><td><span class="cmp-odds"><span class="cmp-open">' + odd(b.open) + '</span><span class="cmp-arrow" aria-hidden="true">→</span><strong>' + odd(b.current) + '</strong></span></td><td><span class="arr ' + dir + '" title="' + (dir === "flat" ? "Cuota sin cambios" : (dir === "up" ? "La cuota ha subido" : "La cuota ha bajado")) + '">' + ARROW[dir] + (dir === "flat" ? "0%" : (b.change_pct > 0 ? "+" : "") + Number(b.change_pct).toFixed(1) + "%") + '</span></td></tr>'; }).join("")
         + '</tbody></table>' : "<div class=\"placeholder\">No hay cuotas para comparar.</div>") + (t.mo?.frozen ? "<p class=\"cmp-note\">Cuotas del momento en que se publicó el pronóstico.</p>" : "") + '</article>';
     const v = $("#detail-view");
     // 22.12.2026 (08:44): bez przycisku Wstecz.
@@ -636,8 +627,8 @@
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (tennis ? "" : " d-row-solo") + '">'
       + (tennis ? "<article class=\"panel h2h-section\" aria-label=\"H2H y estadísticas\">" + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
         : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div>' + tipHead(t) + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + '</div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
-      // 22.12.2026 (08:35): porównanie kursów dopasowane do treści, pod nim kafelek sygnałów.
-      + '<div class="d-col">' + cmpTile + signalsHtml(t) + '</div>'
+      // 27.12.2026 (12:41): obok statystyk typ, w który weszliśmy, kursy i forma; sekcja sygnałów usunięta.
+      + '<div class="d-col">' + (tennis ? tipTile(t) + cmpTile + formTile(t) : cmpTile) + '</div>'
       + '</div>'
       + '</div><aside class="d-side">'
       // Jeden kafelek bez nagłówków (21.12.2026, 23:27): najpierw analiza, pod nią predykcja modelu z paskami.
@@ -824,10 +815,10 @@
   const pctText = (v, sign) => sign + num1(Number(v).toFixed(1)) + "%";
   const COMPARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>';
   const bookLogo = (p, n) => { const nm = BOOK[p] || p; return BOOK[p] ? '<img width="' + n + '" height="' + n + '" src="' + LOGO(p) + '" alt="' + esc(nm) + '" title="' + esc(nm) + '">' : "<i>" + esc(nm.slice(0, 2)) + "</i>"; };
-  // Lista: gruba strzałka mówi, czy kurs wzrósł, czy spadł od otwarcia; dymek pokazuje oba kursy. Bez kursu otwarcia (albo bez zmiany) strzałki nie ma.
+  // Lista: gruba strzałka mówi, czy kurs wzrósł, czy spadł od otwarcia; dymek całego kursu pokazuje zmianę. Bez kursu otwarcia (albo bez zmiany) strzałki nie ma.
   const moveMark = (q) => { const a = Number(q.open), b = Number(q.odds); if (!(a > 1) || Math.abs(a - b) < 0.005) return ""; const up = b > a;
-    return '<span class="ml-move ' + (up ? "up" : "down") + '" role="img" title="' + esc(odd(a) + " → " + odd(b)) + '" aria-label="' + (up ? "La cuota ha subido" : "La cuota ha bajado") + ": " + esc(odd(a) + " → " + odd(b)) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + (up ? "M12 3l8.5 9H15.5v9h-7v-9H3.5z" : "M12 21l8.5-9H15.5V3h-7v9H3.5z") + '"/></svg></span>'; };
-  const bookItems = (t, moves) => t.list.map((q, i) => '<li style="--i:' + i + '"' + (q.best ? ' class="best"' : "") + '>' + bookLogo(String(q.provider || "").toLowerCase(), 24) + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b>' + (moves ? moveMark(q) : "") + '</li>').join("");
+    return '<span class="ml-move ' + (up ? "up" : "down") + '" role="img" aria-label="' + (up ? "La cuota ha subido" : "La cuota ha bajado") + ": " + esc(odd(a) + " → " + odd(b)) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + (up ? "M12 3l8.5 9H15.5v9h-7v-9H3.5z" : "M12 21l8.5-9H15.5V3h-7v9H3.5z") + '"/></svg></span>'; };
+  const bookItems = (t, moves) => t.list.map((q, i) => '<li style="--i:' + i + '"' + (q.best ? ' class="best"' : "") + (moves && q.open > 1 ? ' title="' + esc(odd(q.open) + " → " + odd(q.odds)) + '"' : "") + '>' + (moves ? bookLogo(String(q.provider || "").toLowerCase(), 24).replace(/ title="[^"]*"/, "") : bookLogo(String(q.provider || "").toLowerCase(), 24)) + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b>' + (moves ? moveMark(q) : "") + '</li>').join("");
   const bestOdds = (t) => bookLogo(String(t.provider || "").toLowerCase(), 26) + '<b>' + odd(t.odds) + '</b>' + (t.was ? "<s><span class=\"sr-only\">antes </span>" + odd(t.was) + '</s>' : "");
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookItems(t);
