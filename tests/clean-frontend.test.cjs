@@ -409,3 +409,8 @@ test("Statystyki poza tenisem i zakłady na zawodników w Dodaj typ (27.12.2026)
  for(const t of ["Ostatnie 6 miesięcy","Remisy:","NBA_PLAYER_PRA","NBA_PLAYER_TD"]) assert.ok(js.includes(t),t);
  assert.ok(add.includes("&match_key=")); assert.ok(read("src/admin-console-markup.js").includes('id="at-bq"'));
 });
+test("„Hot” w statystykach: pomarańczowy po obu stronach i ogień między liczbą a paskiem (27.12.2026, 14:07)",()=>{
+ const js=read("src/platform-v3.js"),css=read("src/platform-v3.css");
+ assert.ok(!js.includes('"dog"')&&!css.includes(".hot.dog")&&!css.includes("i.dog")); assert.equal(js.split("fire(").length-1,5); assert.ok(js.includes('aria-label="Hot"'));
+ for(const k of ["total:","over:","under:","btts:"]) assert.ok(js.includes(" "+k+" { t:"),k); assert.ok(js.includes('st.sport === "nba" ? 8 : 4'));
+});
