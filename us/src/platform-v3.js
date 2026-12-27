@@ -259,6 +259,7 @@
   function render() {
     const grid = $("#grid"); if (!grid) return;
     const q = norm(state.q.trim());
+    $("#q")?.classList.toggle("is-set", !!q); $("#tips-sport")?.classList.toggle("is-set", state.disc !== "all"); const clear = $("#tips-clear"); if (clear) clear.hidden = !(q || state.vip || state.disc !== "all");
     const rows = state.tips.filter((t) => notStarted(t) && (state.disc === "all" || t.discipline === state.disc)
       && (!state.vip || t.access_tier === "premium")
       && (!q || matchesQuery(t, q)));
@@ -271,19 +272,14 @@
         : q ? "No picks match your search." : "No picks published. New picks will appear here.") + '</div>';
     const h = $("#heading"); if (h) h.textContent = state.vip ? "Premium picks" : "Picks";
   }
-  $("#disciplines").innerHTML = DISC.map((d) => '<button class="pill' + (d.soon ? " soon" : "") + '" type="button" data-disc="' + d.id + '" aria-pressed="' + (d.id === "all") + '">' + (d.id === "tennis" ? TENNIS : "") + esc(d.name) + "</button>").join("");
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
   ["input", "search", "keyup", "compositionend"].forEach((ev) => $("#q")?.addEventListener(ev, (e) => { if (state.q === e.target.value) return; state.q = e.target.value; render(); }));
   $("#tips-vip")?.addEventListener("click", (e) => { state.vip = !state.vip; e.currentTarget.setAttribute("aria-pressed", String(state.vip)); render(); });
   $("#tips-hot")?.addEventListener("click", (e) => { state.hot = !state.hot; e.currentTarget.setAttribute("aria-pressed", String(state.hot)); render(); });
   // Filtr Premium widzą Premium, moderatorzy i admin (24.12.2026).
   function vipFilter() { const b = $("#tips-vip"); if (!b) return; b.hidden = !(isVip() || !!state.profile?.chat_mod); if (b.hidden && state.vip) { state.vip = false; b.setAttribute("aria-pressed", "false"); render(); } }
-  $("#disciplines")?.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-disc]"); if (!b) return;
-    state.disc = b.dataset.disc;
-    document.querySelectorAll("[data-disc]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    render();
-  });
+  $("#tips-sport")?.addEventListener("change", (e) => { state.disc = e.target.value; render(); });
+  $("#tips-clear")?.addEventListener("click", () => { state.q = ""; state.disc = "all"; state.vip = false; $("#q").value = ""; $("#tips-sport").value = "all"; $("#tips-vip").setAttribute("aria-pressed", "false"); render(); $("#tips-sport").focus({ preventScroll: true }); });
   $("#grid")?.addEventListener("click", (e) => { if (e.target.closest(".vote")) return; const c = e.target.closest(".card"); if (c) location.hash = "tip-" + c.dataset.id; });
   $("#grid")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("card")) location.hash = "tip-" + e.target.dataset.id; });
 
@@ -851,7 +847,7 @@
   }
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + "<br><button type=\"button\" class=\"sx-btn\" data-retry>Try again</button></div>"; };
   /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry” (sortowanie zostaje). */
-  const FILTERS = { vb: { sport: "", diff: "5", sort: "ev" }, lb: { sport: "", market: "", sort: "gap" }, do: { q: "", sport: "", market: "", min: "5", sort: "drop" } };
+  const FILTERS = { vb: { q: "", sport: "", diff: "5", sort: "ev" }, lb: { q: "", sport: "", market: "", sort: "gap" }, do: { q: "", sport: "", market: "", min: "5", sort: "drop" } };
   const pick = (k, name) => $("#" + k + "-" + name);
   function markFilters(k, n) {
     let any = false;
@@ -875,15 +871,17 @@
       b.closest(".me").classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "Hide odds" : "Compare odds"); b.previousElementSibling.inert = !on;
     });
   }
+  // Szukanie w kafelkach kursów: każde słowo musi być w nazwach drużyn albo turnieju.
+  const cardSearch = (k) => { const words = fold(pick(k, "q").value).split(/\s+/).filter(Boolean); return (...texts) => { const hay = fold(texts.filter(Boolean).join(" ")); return words.every((w) => hay.includes(w)); }; };
   const dropId = (e, d) => ["drop", e.event_id, d.market?.canonical_market_id, d.market?.canonical_line, d.selection].join("|");
   function drawDropping() {
     const host = $("#do-list"); if (!host) return;
     if (dp.error && !dp.data) { markFilters("do", null); cardsFailed(host, "Could not load odds drops. Try again in a moment."); return; }
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d, books: Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [] })));
     // Rynki zależą od dyscypliny; ta sama nazwa (Zwycięzca meczu) łączy oba sporty.
-    const sport = $("#do-sport").value, min = Number($("#do-min").value) || 5, words = fold($("#do-q").value).split(/\s+/).filter(Boolean);
+    const sport = $("#do-sport").value, min = Number($("#do-min").value) || 5, found = cardSearch("do");
     const market = fillPick($("#do-market"), "All", [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(DO_PREFIX[sport] + "_")).map(([, n]) => n))].map((n) => [n, n]));
-    const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market) && words.every((w) => fold([x.e.home_player, x.e.away_player, x.e.tournament_name].join(" ")).includes(w)))
+    const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market) && found(x.e.home_player, x.e.away_player, x.e.tournament_name))
       .map((x) => ({ ...x, b: [...x.books].sort((p, q) => q.drop_pct - p.drop_pct)[0] })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
     rows.sort($("#do-sort").value === "time" ? (a, b) => Date.parse(a.e.event_start) - Date.parse(b.e.event_start) : (a, b) => b.b.drop_pct - a.b.drop_pct);
     markFilters("do", rows.length);
@@ -917,8 +915,8 @@
   const VB_KIND = { winner: "Moneyline", goals: "Total goals", btts: "Both teams to score" };
   const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) + " pp";
   function drawDifferences(host) {
-    const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now()), sport = $("#vb-sport").value, min = Number($("#vb-diff").value) || 5;
-    const rows = all.filter((d) => (!sport || d.sport === sport) && Math.abs(d.diff_pp) >= min);
+    const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now()), sport = $("#vb-sport").value, min = Number($("#vb-diff").value) || 5, found = cardSearch("vb");
+    const rows = all.filter((d) => (!sport || d.sport === sport) && Math.abs(d.diff_pp) >= min && found(d.home, d.away, d.competition, d.tournament?.tournament_name));
     if ($("#vb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("vb", rows.length);
     putCards("vb", host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
@@ -929,9 +927,9 @@
   const signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
   function drawLate(host) {
     const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now());
-    const sport = $("#lb-sport").value;
+    const sport = $("#lb-sport").value, found = cardSearch("lb");
     const market = fillPick($("#lb-market"), "All", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => marketName(i.market_name)))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, n]));
-    const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || marketName(i.market_name) === market));
+    const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || marketName(i.market_name) === market) && found(i.home, i.away, i.competition, i.tournament?.tournament_name));
     if ($("#lb-sort").value === "time") rows.sort((a, b) => Date.parse(a.event_start) - Date.parse(b.event_start));
     markFilters("lb", rows.length);
     putCards("lb", host, rows.map((i) => {
