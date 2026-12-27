@@ -20,7 +20,7 @@ Se un giorno volessimo usare cookie analitici o pubblicitari, prima ti chiederem
 | Dati di un account esterno, se lo usi per accedere: indirizzo e-mail, identificativo, nome | Accesso | Necessario per fornire il servizio |
 | Indirizzo e-mail e lingua nella lista d'attesa | Conferma dell'iscrizione, messaggio di apertura e Premium gratis al lancio | Il tuo consenso |
 | Ordini, consensi dati al momento dell'acquisto, indirizzo di pagamento, numero pubblico della transazione e indirizzo del mittente | Vendita di Premium, reclami, contabilità | Necessario per fornire il servizio e adempiere obblighi di legge |
-| Messaggi in chat, reazioni e voti, registri di moderazione | Funzionamento della community e rispetto delle regole | Necessario per fornire il servizio e per la sicurezza degli utenti |
+| Messaggi in chat e il numero dell’ultimo messaggio letto, reazioni e voti, registri di moderazione | Funzionamento della community e rispetto delle regole | Necessario per fornire il servizio e per la sicurezza degli utenti |
 | Chi ha invitato chi | Assegnazione del premio per l'invito | Necessario per fornire il servizio |
 | Identificativo del tuo account di messaggistica e avvisi scelti, se li attivi | Invio degli avvisi che richiedi | Necessario per fornire il servizio |
 | Indirizzo IP, tipo di browser, ora della connessione | Sicurezza e risoluzione dei guasti | Il nostro interesse legittimo: un sito affidabile e sicuro |

@@ -20,7 +20,7 @@ Se um dia quisermos usar cookies analíticos ou publicitários, pediremos primei
 | Dados de uma conta externa, se a usar para iniciar sessão: endereço de e-mail, identificador, nome | Início de sessão | Necessário para prestar o serviço |
 | Endereço de e-mail e idioma na lista de espera | Confirmação do lugar, mensagem de abertura e Premium grátis no lançamento | O seu consentimento |
 | Encomendas, consentimentos dados na compra, endereço de pagamento, número público da transação e endereço do remetente | Venda do Premium, reclamações, contabilidade | Necessário para prestar o serviço e cumprir obrigações legais |
-| Mensagens do chat, reações e votos, registos de moderação | Funcionamento da comunidade e cumprimento das regras | Necessário para prestar o serviço e para a segurança dos utilizadores |
+| Mensagens do chat e o número da última mensagem lida, reações e votos, registos de moderação | Funcionamento da comunidade e cumprimento das regras | Necessário para prestar o serviço e para a segurança dos utilizadores |
 | Quem recomendou quem | Atribuição da recompensa por recomendação | Necessário para prestar o serviço |
 | Identificador da sua conta de mensagens e alertas escolhidos, se os ativar | Envio dos alertas que pede | Necessário para prestar o serviço |
 | Endereço IP, tipo de navegador, hora da ligação | Segurança e resolução de falhas | O nosso interesse legítimo: um site fiável e seguro |

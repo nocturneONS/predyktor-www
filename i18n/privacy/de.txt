@@ -20,7 +20,7 @@ Sollten wir einmal Analyse- oder Werbe-Cookies verwenden wollen, bitten wir dich
 | Daten aus einem externen Konto, wenn du dich damit anmeldest: E-Mail-Adresse, Kennung, Name | Anmeldung | Für die Erbringung des Dienstes nötig |
 | E-Mail-Adresse und Sprache auf der Warteliste | Bestätigung des Eintrags, Nachricht zur Eröffnung und kostenloses Premium zum Start | Deine Einwilligung |
 | Bestellungen, beim Kauf erteilte Zustimmungen, Zahlungsadresse, öffentliche Transaktionsnummer und Absenderadresse | Verkauf von Premium, Reklamationen, Abrechnung | Für die Erbringung des Dienstes und die Erfüllung rechtlicher Pflichten nötig |
-| Chatnachrichten, Reaktionen und Stimmen, Moderationseinträge | Betrieb der Community und Einhaltung der Regeln | Für die Erbringung des Dienstes und die Sicherheit der Nutzer nötig |
+| Chatnachrichten und die Nummer der zuletzt gelesenen Nachricht, Reaktionen und Stimmen, Moderationseinträge | Betrieb der Community und Einhaltung der Regeln | Für die Erbringung des Dienstes und die Sicherheit der Nutzer nötig |
 | Wer wen empfohlen hat | Vergabe der Empfehlungsprämie | Für die Erbringung des Dienstes nötig |
 | Kennung deines Messenger-Kontos und gewählte Alarme, falls du sie einschaltest | Versand der von dir gewünschten Alarme | Für die Erbringung des Dienstes nötig |
 | IP-Adresse, Browsertyp, Verbindungszeit | Sicherheit und Behebung von Störungen | Unser berechtigtes Interesse: eine zuverlässige und sichere Website |
