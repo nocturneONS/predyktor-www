@@ -1349,6 +1349,8 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* 27.12.2026, 14:53: logo NBA, NHL i CS2. Same loga, bez tła (właściciel, 15:19). */
 .lg-box{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:none}
 .lg{flex:none;display:grid;place-items:center;width:30px;height:30px}.lg img{display:block;width:100%;height:100%;object-fit:contain}
+/* Logo w jednym ciemnym kolorze ginęłoby na ciemnym tle, więc tam jest białe. */
+:root[data-theme=dark] .lg-dark img{filter:brightness(0) invert(1)}
 .lg-m{width:26px;height:26px}.lg-xl{width:52px;height:52px}
 .lg-none::before{content:"";width:100%;height:100%;background:color-mix(in srgb,var(--muted) 34%,transparent);-webkit-mask:url(/assets/logo-empty.svg) center/92% no-repeat;mask:url(/assets/logo-empty.svg) center/92% no-repeat}
 .lg-match{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin:2px 0}.lg-match .lg-box{flex:0 1 auto}.lg-name{min-width:0;overflow-wrap:anywhere}
