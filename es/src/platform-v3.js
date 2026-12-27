@@ -65,7 +65,8 @@
     if (patch && window.PredyktorAuth) return window.PredyktorAuth.getSession?.().then((s) => s && fetch(USER_API + "/settings", { method: "PATCH", cache: "no-store",
       headers: { accept: "application/json", "content-type": "application/json", authorization: "Bearer " + s.access_token }, body: JSON.stringify(patch) })).catch(() => {});
   };
-  const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("es-ES", { timeZone: zone(), day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
+  // Data meczu bez godziny (właściciel, 27.12.2026, 15:46).
+  const fmt = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("es-ES", { timeZone: zone(), day: "2-digit", month: "2-digit" }).format(new Date(t)) : ""; };
   const fmtFull = (v) => { const t = Date.parse(v || ""); return Number.isFinite(t) ? new Intl.DateTimeFormat("es-ES", { timeZone: zone(), weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : ""; };
   // Ułamki, jakich używają bukmacherzy; najbliższy, gdy różni się najwyżej o 0,5% kursu. Inaczej najprostszy ułamek o tej dokładności.
   const FRACTIONS = "1/100 1/50 1/33 1/25 1/20 1/16 1/14 1/12 1/11 1/10 1/9 1/8 2/15 1/7 2/13 1/6 2/11 1/5 2/9 1/4 2/7 3/10 1/3 4/11 2/5 4/9 1/2 8/15 4/7 8/13 4/6 8/11 10/13 4/5 5/6 17/20 9/10 10/11 1/1 21/20 11/10 6/5 5/4 11/8 7/5 6/4 8/5 13/8 7/4 9/5 15/8 2/1 21/10 11/5 9/4 12/5 5/2 13/5 11/4 14/5 3/1 10/3 7/2 4/1 9/2 5/1 11/2 6/1 13/2 7/1 15/2 8/1 17/2 9/1 10/1 11/1 12/1 14/1 16/1 18/1 20/1 22/1 25/1 28/1 33/1 40/1 50/1 66/1 80/1 100/1"
@@ -250,7 +251,7 @@
   function teamLogo(sport, name, cls = "", named = false) {
     if (!logosAsked) loadLogos();
     const hit = logos?.[sport]?.[logoKey(name)], url = hit && LOGO_URL.test(hit[0]) && !deadLogos.has(hit[0]) ? hit[0] : null;
-    return '<span class="lg-box" data-logo="' + esc([sport, cls, named ? 1 : "", name].join("|")) + '"><span class="lg ' + cls + (!url ? " lg-none" : hit[5] ? " lg-dark" : "") + '" role="img" aria-label="' + esc(name) + '" title="' + esc(name) + '">'
+    return '<span class="lg-box" data-logo="' + esc([sport, cls, named ? 1 : "", name].join("|")) + '"><span class="lg ' + cls + (!url ? " lg-none" : hit[5] === 2 ? " lg-gray" : hit[5] ? " lg-dark" : "") + '" role="img" aria-label="' + esc(name) + '" title="' + esc(name) + '">'
       + (url ? '<img src="' + esc(url) + '" alt="" width="' + (Number(hit[1]) || 120) + '" height="' + (Number(hit[2]) || 120) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "") + '</span>' + (named && !url ? '<span class="lg-name" aria-hidden="true">' + esc(name) + '</span>' : "") + '</span>';
   }
   const redrawLogos = () => document.querySelectorAll("[data-logo]").forEach((el) => { const [sport, cls, named, ...name] = el.dataset.logo.split("|"); el.outerHTML = teamLogo(sport, name.join("|"), cls, !!named); });
@@ -837,8 +838,8 @@
   const bestOdds = (t) => bookLogo(String(t.provider || "").toLowerCase(), 26) + '<b>' + odd(t.odds) + '</b>' + (t.was ? "<s><span class=\"sr-only\">antes </span>" + odd(t.was) + '</s>' : "");
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookItems(t);
-    return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + '</span>'
-      + '<h2>' + esc(t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b><time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time></p>'
+    return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + t.league + '</span>'
+      + '<h2>' + esc(t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
       + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p><p class="me-best">' + bestOdds(t) + '</p></div></div>'
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Cuotas de las casas de apuestas\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Ocultar cuotas" : "Comparar cuotas") + '"><span class="me-curtain">' + COMPARE + '</span></button></div>' : "") + '</article>';
   }
