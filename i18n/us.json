@@ -1245,6 +1245,20 @@
   "Handicap": "Spread",
   "Najlepszy wybór": "Best choice",
   "na zawsze": "forever",
-  "Na stronie": "Per page"
+  "Na stronie": "Per page",
+  "Zwycięzca meczu (z dogrywką)": "Moneyline (incl. overtime)",
+  "Handicap (z dogrywką)": "Spread (incl. overtime)",
+  "Suma punktów (z dogrywką)": "Total points (incl. overtime)",
+  "Zwycięzca meczu i suma punktów (z dogrywką)": "Moneyline and total points (incl. overtime)",
+  "Zwycięzca 1. kwarty (remis przegrywa)": "1st quarter winner (tie loses)",
+  "Handicap w 1. kwarcie": "1st quarter spread",
+  "Suma punktów w 1. kwarcie": "1st quarter total points",
+  "Punkty zawodnika": "Player points",
+  "Liczba goli (z dogrywką)": "Total goals (incl. overtime)",
+  "Liczba goli w 60 minutach": "Total goals in 60 minutes",
+  "Liczba map": "Total maps",
+  "Handicap map": "Map spread",
+  "Dokładny wynik w setach": "Exact set score",
+  "Handicap setowy": "Set spread"
  }
 }

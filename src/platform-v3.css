@@ -1391,3 +1391,14 @@ html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post
 html[data-theme=light] :is(#edge-view,#value-view,#dropping-view,#help-view){--muted:#586170}
 @media (max-width:1320px){.me-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){.me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){.me-grid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.me-curtain,.me-r li,.me.on li{transition:none}}
+/* Typ jak wydruk kuponu z lokalu (właściciel, 27.12.2026, 10:53): papier jest w ::before, żeby ząbki nie obcinały ramek i podpowiedzi. */
+#list-view .grid{gap:22px 18px}
+.slip{--tooth:7px;--paper:#1a232c;--paper2:#151d25;position:relative;isolation:isolate;gap:0;padding:26px 20px 24px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 0 .6px rgba(255,255,255,.34)) drop-shadow(0 8px 14px rgba(0,0,0,.34));transition:transform .18s ease}
+html[data-theme=light] .slip{--paper:#fff;--paper2:#fbfbf8;filter:drop-shadow(0 0 .7px rgba(17,24,39,.55)) drop-shadow(0 6px 12px rgba(17,24,39,.1))}
+.slip::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(var(--paper),var(--paper2));--zt:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg);--zb:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg);-webkit-mask:var(--zt) top/calc(2*var(--tooth)) 51% round no-repeat,var(--zb) bottom/calc(2*var(--tooth)) 51% round no-repeat;mask:var(--zt) top/calc(2*var(--tooth)) 51% round no-repeat,var(--zb) bottom/calc(2*var(--tooth)) 51% round no-repeat}
+.slip:hover{transform:translateY(-3px)}.slip:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+.slip .card-top{justify-content:center;padding-bottom:13px}.slip-main{display:flex;flex-direction:column;align-items:center;flex:1;padding:16px 0 15px;border-block:1.5px dashed color-mix(in srgb,var(--muted) 46%,transparent);text-align:center}
+.slip .title{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}.tip-line{margin:3px 0 0;font-size:13px;line-height:1.35;color:var(--muted)}.slip .match{align-items:center;gap:4px;margin:13px 0 0;font-size:13px}.slip .match-players{font-weight:600;color:var(--text)}
+.slip .match-date{font:500 12px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:var(--muted)}.slip .card-foot{margin:0;padding-top:13px;border:0}.slip .odds{font-size:22px}
+.match-panel .tip-line{margin:-6px 0 0}.match-panel .tip-line+.match{margin-top:0}
+@media (prefers-reduced-motion:reduce){.slip{transition:none}.slip:hover{transform:none}}

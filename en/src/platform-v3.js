@@ -225,19 +225,34 @@
       return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' title="' + esc(why || label) + '" aria-label="' + esc(label + ", total: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
   }
   const RESULT = { won: "Won", lost: "Lost", void: "Refunded" };
+  // Nazwa linii pod typem i krótka nazwa zakładu, jak na kafelkach kursów (właściciel, 27.12.2026, 10:53): „Chelsea”, a pod spodem „Zwycięzca meczu”.
+  const TIP_MARKET = { FOOTBALL_1X2: "Match winner", FOOTBALL_TOTAL_GOALS: "Total goals", FOOTBALL_BTTS: "Both teams to score",
+    NBA_WINNER: "Match winner (incl. overtime)", NBA_HANDICAP: "Handicap (incl. overtime)", NBA_TOTAL_POINTS: "Total points (incl. overtime)", NBA_WINNER_TOTAL: "Match winner and total points (incl. overtime)", NBA_Q1_WINNER: "1st quarter winner (draw loses)", NBA_Q1_HANDICAP: "1st quarter handicap", NBA_Q1_TOTAL: "1st quarter total points", NBA_PLAYER_POINTS: "Player points",
+    NHL_WINNER: "Match winner (incl. overtime and shootout)", NHL_WINNER_60: "Match winner", NHL_HANDICAP: "Handicap", NHL_TOTAL_GOALS: "Total goals (incl. overtime)", NHL_TOTAL_GOALS_60: "Total goals in 60 minutes",
+    CS2_WINNER: "Match winner", CS2_TOTAL_MAPS: "Total maps", CS2_HANDICAP_MAPS: "Map handicap",
+    TENNIS_MATCH_WINNER: "Match winner", TENNIS_MATCH_TOTAL_GAMES: "Total games", TENNIS_MATCH_TOTAL_SETS: "Total sets", TENNIS_MATCH_SET_SCORE: "Exact set score", TENNIS_MATCH_SET_HANDICAP: "Set handicap" };
+  const tipMarket = (t) => TIP_MARKET[String(t.raw.market_key || "").toUpperCase()] || "";
+  function tipPick(t) {
+    const market = tipMarket(t), sel = String(t.raw.selection_key || "").toLowerCase(), label = t.raw.selection_label || t.snap.selection_label; if (!market) return t.title;
+    if (/_WINNER/.test(String(t.raw.market_key).toUpperCase()) && /^player_[ab]$/.test(sel)) return sel === "player_a" ? t.a : t.b;
+    if (t.discipline === "tennis" && /^(over|under)$/.test(sel) && t.raw.line_value != null) return (sel === "over" ? "Over " : "Under ") + fmtLine(t.raw.line_value);
+    return (label && shortBet(label)) || t.title;
+  }
+  const tipHead = (t) => '<h2 class="title">' + esc(tipPick(t)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
+  /** Typ wygląda jak wydruk kuponu z lokalu: papier z urwanymi ząbkami u góry i na dole (właściciel, 27.12.2026, 10:53). */
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
-    return '<article class="card" tabindex="0" data-id="' + esc(t.id) + '">'
+    return '<article class="card slip" tabindex="0" data-id="' + esc(t.id) + '">'
       + '<div class="card-top"><span class="disc">' + tipLeague(t) + (t.surf ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(t.surf) + '</span>' : '') + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
-      + '<h2 class="title">' + esc(t.title) + '</h2>'
-      + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div>'
+      + '<div class="slip-main">' + tipHead(t)
+      + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div></div>'
       + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
   }
   // Wyszukiwanie (22.12.2026): każde wpisane słowo musi wystąpić w nazwach graczy, tytule typu albo turnieju
   // (kategoria, nazwa, miasto, kraj, nawierzchnia) — np. „wta limoges”, „limo”, „ekaterina”. Bez polskich znaków i wielkości liter.
   function matchesQuery(t, q) {
     const tn = t.raw?.tournament || {};
-    const hay = norm([t.title, t.a, t.b, t.tour, t.surf, t.raw?.tournament_name, t.raw?.competition_label,
+    const hay = norm([t.title, tipMarket(t), t.a, t.b, t.tour, t.surf, t.raw?.tournament_name, t.raw?.competition_label,
       tn.tournament_name, tn.city, tn.country, tn.tour, String(tn.category || "").replace(/_/g, " ")].filter(Boolean).join(" "));
     return q.split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
   }
@@ -622,7 +637,7 @@
     v.innerHTML = ''
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (tennis ? "" : " d-row-solo") + '">'
       + (tennis ? "<article class=\"panel h2h-section\" aria-label=\"H2H and statistics\">" + h2hHtml(t, p ? (p.a >= p.b ? "a" : "b") : "a") + '</article>'
-        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div><h2 class="title">' + esc(t.title) + '</h2><div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + '</div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
+        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div>' + tipHead(t) + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + '</div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
       // 22.12.2026 (08:35): porównanie kursów dopasowane do treści, pod nim kafelek sygnałów.
       + '<div class="d-col">' + cmpTile + signalsHtml(t) + '</div>'
       + '</div>'
@@ -755,7 +770,7 @@
     if (!state.loaded) return;
     try { postTips ||= (await request("/news/tips?slug=" + encodeURIComponent(slug))).tips || []; } catch { return; }
     const list = postTips.map((m) => state.tips.find((t) => t.id === m.id)).filter((t) => t && notStarted(t)); box.hidden = !list.length;
-    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Our tips" : "Our tip") + '</h2>' + list.map((t) => '<a class="post-tip" href="/#tip-' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(t.title) + '</b><span class="post-tip-match">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") : "";
+    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Our tips" : "Our tip") + '</h2>' + list.map((t) => '<a class="post-tip" href="/#tip-' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipPick(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(t.a + " vs. " + t.b) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") : "";
   }
   $("#post-tips")?.addEventListener("click", (e) => { const a = e.target.closest(".post-tip"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); location.hash = a.getAttribute("href").slice(1); });
   window.addEventListener("owltips:tips", drawPostTips);

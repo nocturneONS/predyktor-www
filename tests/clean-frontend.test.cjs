@@ -146,7 +146,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
  for(const nav of [">Wiadomości<",">Market Edge<",">Value Bets<",">Typy<",">Strategie<",">Społeczność<",">Premium<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
- assert.doesNotMatch(html,/<h[12][^>]*>\s*(?:Newsy|Community|Typy)\s*<\/h[12]>/,"section titles are intentionally omitted");
+ assert.match(html,/<section id="list-view" hidden>\s*<h1 class="me-h" id="heading">Typy<\/h1>/,"nagłówek sekcji Typy (27.12.2026)"); assert.match(read("src/platform-v3.js"),/class="card slip"/);
  const js=read("src/platform-v3.js");
  assert.match(js,/request\(langQuery\("\/tips\?limit=100"\)\)/);
  assert.doesNotMatch(js,/request\("\/history\?limit=60"\)/, "no anonymous data loads");

@@ -1241,6 +1241,20 @@
   "Zwycięzca meczu (z dogrywką i karnymi)": "Sieger des Spiels (inkl. Verlängerung und Penaltyschießen)",
   "Najlepszy wybór": "Beste Wahl",
   "na zawsze": "für immer",
-  "Na stronie": "Pro Seite"
+  "Na stronie": "Pro Seite",
+  "Zwycięzca meczu (z dogrywką)": "Sieger des Spiels (inkl. Verlängerung)",
+  "Handicap (z dogrywką)": "Handicap (inkl. Verlängerung)",
+  "Suma punktów (z dogrywką)": "Gesamtpunkte (inkl. Verlängerung)",
+  "Zwycięzca meczu i suma punktów (z dogrywką)": "Sieger und Gesamtpunkte (inkl. Verlängerung)",
+  "Zwycięzca 1. kwarty (remis przegrywa)": "Sieger 1. Viertel (Unentschieden verliert)",
+  "Handicap w 1. kwarcie": "Handicap im 1. Viertel",
+  "Suma punktów w 1. kwarcie": "Gesamtpunkte im 1. Viertel",
+  "Punkty zawodnika": "Punkte des Spielers",
+  "Liczba goli (z dogrywką)": "Anzahl Tore (inkl. Verlängerung)",
+  "Liczba goli w 60 minutach": "Anzahl Tore in 60 Minuten",
+  "Liczba map": "Anzahl Maps",
+  "Handicap map": "Map-Handicap",
+  "Dokładny wynik w setach": "Genaues Satzergebnis",
+  "Handicap setowy": "Satz-Handicap"
  }
 }
