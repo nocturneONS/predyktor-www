@@ -262,6 +262,7 @@
     const rows = state.tips.filter((t) => notStarted(t) && (state.disc === "all" || t.discipline === state.disc)
       && (!state.vip || t.access_tier === "premium")
       && (!q || matchesQuery(t, q)));
+    if (state.hot) rows.sort((x, y) => (Number(y.up) || 0) - (Number(x.up) || 0)); // remis: zostaje zwykła kolejność
     const soon = DISC.find((d) => d.id === state.disc)?.soon;
     if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { grid.innerHTML = loadingBox(SKEL.cards(6), "Завантаження прогнозів…"); return; }
     grid.innerHTML = rows.length ? rows.map(card).join("")
@@ -274,6 +275,7 @@
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
   ["input", "search", "keyup", "compositionend"].forEach((ev) => $("#q")?.addEventListener(ev, (e) => { if (state.q === e.target.value) return; state.q = e.target.value; render(); }));
   $("#tips-vip")?.addEventListener("click", (e) => { state.vip = !state.vip; e.currentTarget.setAttribute("aria-pressed", String(state.vip)); render(); });
+  $("#tips-hot")?.addEventListener("click", (e) => { state.hot = !state.hot; e.currentTarget.setAttribute("aria-pressed", String(state.hot)); render(); });
   // Filtr Premium widzą Premium, moderatorzy i admin (24.12.2026).
   function vipFilter() { const b = $("#tips-vip"); if (!b) return; b.hidden = !(isVip() || !!state.profile?.chat_mod); if (b.hidden && state.vip) { state.vip = false; b.setAttribute("aria-pressed", "false"); render(); } }
   $("#disciplines")?.addEventListener("click", (e) => {
