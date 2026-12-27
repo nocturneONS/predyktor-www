@@ -189,7 +189,7 @@
       ca: t.player_a_country || snap.player_a_country || null, cb: t.player_b_country || snap.player_b_country || null,
       tour: tourLabel(t.tournament, t.tournament_name || t.competition_label || "Tennis"),
       // Nawierzchnia z kalendarza turniejów (np. „Hard Indoor”), inaczej z danych meczu.
-      surf: (() => { const sf = t.tournament?.surface || t.surface || ""; return sf ? sf + (t.tournament?.indoor ? " Indoor" : "") : ""; })(), start: t.scheduled_at || snap.event_start || t.published_at,
+      start: t.scheduled_at || snap.event_start || t.published_at,
       best: mo?.best ? { odds: mo.best.odds, provider: mo.best.provider } : (Number.isFinite(pub) && pub > 1 ? { odds: pub, provider: t.odds_source || t.odds_provider || null } : null),
       up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: t.my_vote === "up" || t.my_vote === "down" ? t.my_vote : null,
       open: typeof t.voting_open === "boolean" ? t.voting_open : Date.parse(t.scheduled_at || "") > Date.now(),
@@ -224,8 +224,8 @@
   const RESULT = { won: "Won", lost: "Lost", void: "Refunded" };
   // Nazwa linii pod typem i krótka nazwa zakładu, jak na kafelkach kursów (właściciel, 27.12.2026, 10:53): „Chelsea”, a pod spodem „Zwycięzca meczu”.
   const TIP_MARKET = { FOOTBALL_1X2: "Match winner", FOOTBALL_TOTAL_GOALS: "Total goals", FOOTBALL_BTTS: "Both teams to score",
-    NBA_WINNER: "Match winner (incl. overtime)", NBA_HANDICAP: "Handicap (incl. overtime)", NBA_TOTAL_POINTS: "Total points (incl. overtime)", NBA_WINNER_TOTAL: "Match winner and total points (incl. overtime)", NBA_Q1_WINNER: "1st quarter winner (draw loses)", NBA_Q1_HANDICAP: "1st quarter handicap", NBA_Q1_TOTAL: "1st quarter total points", NBA_PLAYER_POINTS: "Player points", NBA_PLAYER_REB: "Player rebounds", NBA_PLAYER_AST: "Player assists", NBA_PLAYER_3PT: "Player threes", NBA_PLAYER_BLK: "Player blocks", NBA_PLAYER_STL: "Player steals", NBA_PLAYER_PR: "Player points and rebounds", NBA_PLAYER_PA: "Player points and assists", NBA_PLAYER_RA: "Player rebounds and assists", NBA_PLAYER_PRA: "Player points, rebounds and assists", NBA_PLAYER_DD: "Player statistics", NBA_PLAYER_TD: "Player statistics",
-    NHL_WINNER: "Match winner (incl. overtime and shootout)", NHL_WINNER_60: "Match winner", NHL_HANDICAP: "Handicap", NHL_TOTAL_GOALS: "Total goals (incl. overtime)", NHL_TOTAL_GOALS_60: "Total goals in 60 minutes",
+    NBA_WINNER: "Match winner", NBA_HANDICAP: "Handicap", NBA_TOTAL_POINTS: "Total points", NBA_WINNER_TOTAL: "Winner and total points", NBA_Q1_WINNER: "1st quarter winner (draw loses)", NBA_Q1_HANDICAP: "1st quarter handicap", NBA_Q1_TOTAL: "1st quarter total points", NBA_PLAYER_POINTS: "Points", NBA_PLAYER_REB: "Rebounds", NBA_PLAYER_AST: "Assists", NBA_PLAYER_3PT: "Threes", NBA_PLAYER_BLK: "Blocks", NBA_PLAYER_STL: "Steals", NBA_PLAYER_PR: "Points and rebounds", NBA_PLAYER_PA: "Points and assists", NBA_PLAYER_RA: "Rebounds and assists", NBA_PLAYER_PRA: "Points, rebounds, assists", NBA_PLAYER_DD: "Statistics", NBA_PLAYER_TD: "Statistics",
+    NHL_WINNER: "Winner (incl. overtime)", NHL_WINNER_60: "Match winner", NHL_HANDICAP: "Handicap", NHL_TOTAL_GOALS: "Total goals (incl. overtime)", NHL_TOTAL_GOALS_60: "Total goals in 60 minutes",
     CS2_WINNER: "Match winner", CS2_TOTAL_MAPS: "Total maps", CS2_HANDICAP_MAPS: "Map handicap",
     TENNIS_MATCH_WINNER: "Match winner", TENNIS_MATCH_TOTAL_GAMES: "Total games", TENNIS_MATCH_TOTAL_SETS: "Total sets", TENNIS_MATCH_SET_SCORE: "Exact set score", TENNIS_MATCH_SET_HANDICAP: "Set handicap" };
   const tipMarket = (t) => TIP_MARKET[String(t.raw.market_key || "").toUpperCase()] || "";
@@ -235,7 +235,9 @@
     if (t.discipline === "tennis" && /^(over|under)$/.test(sel) && t.raw.line_value != null) return (sel === "over" ? "Over " : "Under ") + fmtLine(t.raw.line_value);
     return (label && shortBet(label)) || t.title;
   }
-  const tipHead = (t) => '<h2 class="title">' + esc(tipPick(t)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
+  /** Nazwa typu zawsze w jednym wierszu: skraca się nazwa („Day'Ron Sh…”), a „poniżej 11,5” zostaje. Cała jest w dymku. */
+  const oneLine = (v) => { const m = /^(.+?)( (?:\p{Ll}+ ){0,2}[+−-]?\d+(?:[.,]\d+)?)$/u.exec(v) || [, v, ""]; return '<span class="cut" title="' + esc(v) + '"><span>' + esc(m[1]) + '</span>' + (m[2] ? '<span>' + esc(m[2]) + '</span>' : "") + '</span>'; };
+  const tipHead = (t) => '<h2 class="title">' + oneLine(tipPick(t)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
   // Logo NBA i NHL (właściciel, 27.12.2026, 14:53): obrazy pokazujemy wprost z serwerów Wikimedia, u nas są tylko adresy (standings/logos.py w repo predyktor).
   // Brak logo to szara sowa bez oczu (15:04), w kafelkach z nazwą pod spodem, także w tenisie i piłce. CS2 ma flagę kraju zamiast logo (15:57). Nazwa jest też w dymku.
   const hasLogos = (sport) => /^(nba|nhl)$/.test(sport), LOGO_ALIAS = { navi: "natusvincere", nip: "ninjasinpyjamas", vp: "virtuspro", laclippers: "losangelesclippers", lalakers: "losangeleslakers", lakings: "losangeleskings" };
@@ -259,13 +261,14 @@
   const redrawLogos = () => { document.querySelectorAll("[data-team-flag]").forEach((el) => { el.outerHTML = teamFlag(el.dataset.teamFlag); }); document.querySelectorAll("[data-logo]").forEach((el) => { const [sport, cls, named, ...name] = el.dataset.logo.split("|"); el.outerHTML = teamLogo(sport, name.join("|"), cls, !!named); }); };
   document.addEventListener("error", (e) => { const img = e.target; if (img instanceof HTMLImageElement && img.closest("[data-logo]")) { deadLogos.add(img.getAttribute("src")); redrawLogos(); } }, true);
   const matchTeams = (sport, a, b) => (a && b ? '<span class="lg-match">' + teamLogo(sport, a, "", true) + '<span>vs.</span>' + teamLogo(sport, b, "", true) + '</span>' : esc((a || "") + " vs. " + (b || "")));
+  const tipDate = (t) => (fmt(t.start) ? '<time class="disc-date" datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "");
   /** Typ wygląda jak wydruk kuponu z lokalu: papier z urwanymi ząbkami u góry i na dole (właściciel, 27.12.2026, 10:53). */
   const tipTile = (t) => card(t).replace('class="card slip" tabindex="0"', 'class="card slip slip-in"');
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
     return '<article class="card slip" tabindex="0" data-id="' + esc(t.id) + '">'
-      + '<div class="card-top"><span class="disc">' + tipLeague(t) + (t.surf ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(t.surf) + '</span>' : '') + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
-      + '<div class="slip-main">' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + tipHead(t)
+      + '<div class="card-top"><span class="disc">' + tipDate(t) + tipLeague(t) + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
+      + '<div class="slip-main">' + tipHead(t)
       + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span>' + '</div></div>'
       + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
   }
@@ -645,7 +648,7 @@
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (wide ? "" : " d-row-solo") + '">'
       + (tennis ? "<article class=\"panel h2h-section\" aria-label=\"H2H and statistics\">" + h2hHtml(t) + '</article>'
         : ns ? "<article class=\"panel h2h-section\" aria-label=\"Statistics\">" + (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) + '</article>'
-        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + tipHead(t) + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
+        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipDate(t) + tipLeague(t) + '</span></div>' + tipHead(t) + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
       + (wide ? '<div class="d-col">' + tipTile(t) + (tennis ? tennisForm(t) : ns.kind === "player" ? coverTile(ns) : formTile([teamGames(ns.a), teamGames(ns.b)])) + '</div>' : "")
       + '</div>'
       + '</div><aside class="d-side">'
@@ -799,7 +802,8 @@
   const PICK_SHORT = { over25: "Over 2.5", under25: "Under 2.5", btts_yes: "Yes", btts_no: "No" };
   /** Nazwa zakładu z serwera (zawsze po polsku), skrócona i w języku strony. */
   const shortBet = (s) => (/^Nie (strzelą|obie)/.test(s) ? "No" : /^Obie drużyny strzelą$/.test(s) ? "Yes" : srv(String(s || "").replace(/ w (1\. kwarcie|60 minutach)$/, "").replace(/ wygra( 1\. kwartę)?$/, "").replace(/ wygra i (?=powyżej|poniżej)/, ", ").replace(/^Dokładny wynik /, "").replace(/^((?:.* )?(?:powyżej |poniżej |[+−-])\d+(?:,\d+)?) .+$/i, "$1")).replace(",:", ","));
-  const marketName = (s) => (/^Wygrana w 60/.test(s) ? "Match winner" : srv(s));
+  // Nazwy linii bez „zawodnika” i „(z dogrywką)” (właściciel, 27.12.2026, 16:05). W hokeju dopisek zostaje przy zwycięzcy, bo jest też osobny rynek na 60 minut.
+  const marketName = (s) => (/^Wygrana w 60/.test(s) ? "Match winner" : srv(String(s || "").replace(/ zawodnika$/, "").replace(/^Zwycięzca meczu \(z dogrywką i karnymi\)$/, "Winner (incl. overtime)").replace(/^Zwycięzca meczu i suma punktów \(z dogrywką\)$/, "Winner and total points").replace(/^(Zwycięzca meczu|Handicap|Suma punktów) \(z dogrywką\)$/, "$1")));
   function dropName(e, d) {
     const v = d.selection, line = fmtLine(d.market?.canonical_line);
     if (/^hcp_/.test(v)) return dropLabel(e, d);
@@ -810,7 +814,7 @@
   // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; dla każdego konta (27.12.2026) ----------
   const dp = { data: null, at: 0, loading: false, error: null, who: null };
   const viewer = () => state.session ? "user" : state.profileLoaded ? "guest" : null;
-  const DO_MARKET = { TENNIS_MATCH_WINNER: "Match winner", TENNIS_MATCH_TOTAL_GAMES: "Total games", TENNIS_MATCH_TOTAL_SETS: "Total sets", TENNIS_MATCH_SET_SCORE: "Exact score", FOOTBALL_WINNER: "Match winner", FOOTBALL_GOALS: "Total goals", FOOTBALL_BTTS: "Both teams to score", NBA_WINNER: "Match winner", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Total points", NHL_WINNER: "Match winner (incl. overtime and shootout)", NHL_REGULATION: "Match winner", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Total goals", NHL_TOTAL60: "Total goals in 60 minutes" };
+  const DO_MARKET = { TENNIS_MATCH_WINNER: "Match winner", TENNIS_MATCH_TOTAL_GAMES: "Total games", TENNIS_MATCH_TOTAL_SETS: "Total sets", TENNIS_MATCH_SET_SCORE: "Exact score", FOOTBALL_WINNER: "Match winner", FOOTBALL_GOALS: "Total goals", FOOTBALL_BTTS: "Both teams to score", NBA_WINNER: "Match winner", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Total points", NHL_WINNER: "Winner (incl. overtime)", NHL_REGULATION: "Match winner", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Total goals", NHL_TOTAL60: "Total goals in 60 minutes" };
   const footballDrop = (e) => e.sport === "football", dropSport = (e) => e.sport || "tennis";
   const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL" };
   async function loadDropping(force = false) {
@@ -841,7 +845,7 @@
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookItems(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + t.league + '</span>'
-      + '<h2>' + esc(t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
+      + '<h2>' + oneLine(t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
       + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p><p class="me-best">' + bestOdds(t) + '</p></div></div>'
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Bookmakers' odds\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Hide odds" : "Compare odds") + '"><span class="me-curtain">' + COMPARE + '</span></button></div>' : "") + '</article>';
   }

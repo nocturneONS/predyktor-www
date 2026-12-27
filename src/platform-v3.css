@@ -644,8 +644,6 @@ a.tile-row:hover{background:var(--hover)}
 .detail-analysis .ai{margin:0}
 
 /* Kafelek typu: „Tenis | Hard Indoor” */
-.disc-sep{display:inline-block;width:1px;height:12px;background:var(--line);margin:0 2px}
-.disc-surf{font-weight:500;color:var(--muted)}
 
 /* Dymki wielowierszowe (np. forma: data / przeciwnik / wynik) */
 .ot-tip{white-space:pre-line}
@@ -1103,7 +1101,7 @@ html:not(.premium,.guest) .nav a[data-nav=vip]::after{width:3px;height:5px;borde
 .tb-form .ot{background-image:linear-gradient(135deg,transparent 72%,#f5b301 73%)}
 /* Dropping odds: obracane kafelki (24.12.2026) */
 /* Flaga i nazwa ligi na kafelkach */
-.card-top>.disc{min-width:0}.disc>.fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}.lg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.disc-surf,.disc-sep{flex:none;white-space:nowrap}
+.card-top>.disc{min-width:0}.disc>.fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}.lg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Counter-Strike: wiersz drużyny rozwija skład (24.12.2026) */
 .tb-team{cursor:pointer}.tb-team .nick button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;max-width:100%}.tb-team .nick button::after{content:"";flex:none;width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .18s ease}.tb-team.on .nick button::after{transform:translateY(1px) rotate(225deg)}
 .tb-team .nick button:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
@@ -1354,7 +1352,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 @container (max-width:900px){.tb .wide{display:none}}
 @media (min-width:701px){@container (max-width:900px){.tb td,.tb thead th,.tb tbody th{padding-left:6px;padding-right:6px}.tb thead th:first-child{padding-left:44px}}}
 /* Karta typu (15:27): data nad nazwą typu, większe logo w tej samej wysokości kafelka. */
-.slip-main{padding:12px 0}.slip-main>.match-date{margin-bottom:5px}.slip .match{margin-top:8px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg{--ls:44px}.slip .lg-none{--ls:32px}
+.slip-main{padding:12px 0}.slip .match{margin-top:12px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg{--ls:56px}.slip .lg-none{--ls:32px}
 @container (max-width:620px){.tb-who .nick{white-space:normal;overflow-wrap:break-word;line-height:1.25}}
 @media (max-width:700px){.tb-who{gap:7px}.tb-who .nick{font-size:13px}.lg-m{--ls:24px}.tb td,.tb thead th{padding-left:3px;padding-right:3px}.tb-pos{gap:1px}}
 @media (max-width:360px){.tb-nba tr>:nth-child(6),.tb-nba .tb-mv,.tb-nhl .tb-mv{display:none}.tb-nba td:first-child,.tb-nba thead th:first-child,.tb-nhl td:first-child,.tb-nhl thead th:first-child{width:30px;padding-left:0}.tb-who .nick{font-size:12.5px}}
@@ -1372,4 +1370,9 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Sowa z nazwą pod spodem (15:57): dwie równe kolumny, nazwa najwyżej w dwóch liniach. */
 .lg-match:has(.lg-team){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:4px 8px}.lg-match:has(.lg-team)>span:not(.lg-box){line-height:var(--row,32px)}
 .lg-match:has(.lg-team) .lg-box{flex-direction:column;justify-self:center;gap:3px;max-width:100%}.lg-team{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;font-size:12px;line-height:1.25;text-align:center;overflow-wrap:break-word}
-.me-match .lg-match:has(.lg-team){max-width:210px}.slip .lg-match:has(.lg-team){--row:26px;width:100%}.slip .lg-match:has(.lg-team) .lg{--ls:26px}.slip .lg-team{font-size:12.5px}.slip .match-players{width:100%}
+.me-match .lg-match:has(.lg-team){max-width:210px}.slip .lg-match:has(.lg-team){--row:32px;width:100%}.slip .lg-match:has(.lg-team) .lg{--ls:32px}.slip .lg-team{font-size:12.5px}.slip .match-players{width:100%}
+/* Kafelki (27.12.2026, 16:05): większe loga, nazwa typu i linii w jednym wierszu, logo w połowie drogi między nazwą linii a różnicą. */
+.cut{display:flex;min-width:0}.cut>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cut>span+span{flex:none;white-space:pre}
+.me h2{white-space:nowrap}.me-kind{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me-l .me-match{margin:auto 0;padding:10px 0}.me-l .me-foot{margin-top:0;padding-top:0}.me-match .lg-match{margin:0}
+.me-match .lg{--ls:46px}.me-match .lg-match:has(.lg-team) .lg{--ls:32px}
+.slip .title{max-width:100%}.slip .title .cut{justify-content:center}.disc-date{flex:none;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
