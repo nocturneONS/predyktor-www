@@ -168,8 +168,6 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(js,/Users choice/);
  const detailMarkup=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('showView("detail")'));
  // 21.12.2026 22:51: H2H i statystyki (65%) obok Porównania kursów (35%); po prawej Predykcja modelu i pod nią Analiza.
- assert.ok(js.includes('<article class="panel cmp-panel" aria-label="Porównanie kursów">'));
- assert.ok(detailMarkup.indexOf("+ cmpTile") > detailMarkup.indexOf('H2H i statystyki'));
  assert.equal(detailMarkup.split("H2H i statystyki").length - 1,1);
  assert.ok(!detailMarkup.includes('class="panel chart-panel"'), "chart tile removed");
  const side=detailMarkup.slice(detailMarkup.indexOf('<aside class="d-side">'));
@@ -179,9 +177,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.ok(detailMarkup.includes('class="panel prediction-section detail-analysis"'));
 
  const css=read("src/platform-v3.css");
- assert.ok(js.includes("Porównanie kursów"));
  assert.doesNotMatch(js,/teraz vs otwarcie/);
- assert.ok(css.includes(".cmp th{font-size:11px;font-weight:600;color:var(--dim);text-align:center;"));
  assert.doesNotMatch(js,/Głosowanie wkrótce/);
  assert.ok(html.includes('id="ranking"') && !html.includes('id="rank-tabs"'),"missing ranking container");
  assert.doesNotMatch(html,/Ranking ruszy razem/);
@@ -190,18 +186,11 @@ test("match detail: compact odds table (header with title, date and voting remov
  const js=read("src/platform-v3.js");
  const css=read("src/platform-v3.css");
  assert.ok(!js.includes("</svg>Wstecz</button>")); // 22.12.2026: bez przycisku Wstecz
- assert.ok(js.includes('<table class="cmp cmp-grid"><colgroup><col class="c-logo"><col class="c-odds"><col class="c-chg"></colgroup><tbody>'));
  assert.doesNotMatch(js,/<th>Zmiana<|<th>Kurs<|<th>Bukmacher</);
- assert.ok(js.includes('<span class="cmp-open">\' + odd(b.open)'));
- assert.ok(js.includes('<span class="cmp-arrow" aria-hidden="true">→</span>'));
- assert.ok(js.includes('<strong>\' + odd(b.current)'));
  assert.ok(css.includes(".d-head{display:flex;flex-direction:column;align-items:flex-start"));
  assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
  assert.ok(css.includes("#detail-view .d-head-info{width:100%;min-width:0;display:grid"));
- assert.ok(css.includes(".cmp td{vertical-align:middle}"));
- assert.ok(css.includes(".cmp-odds{display:inline-flex;align-items:center"));
  assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
- assert.ok(css.includes("#detail-view .cmp-arrow{display:inline-flex;align-items:center;justify-content:center;height:16px"));
  assert.ok(css.includes("#detail-view>.back{"));
 });
 test("Owltips strategy library contains 13 complete articles and navigable detail routes",()=>{
@@ -309,7 +298,8 @@ test("profile and alert scripts pass Node syntax validation",()=>{
 test("Tenis, szczegóły typu (27.12.2026): bez sygnałów, forma i typ osobno, breakpointy",()=>{
  const js=read("src/platform-v3.js"), css=read("src/platform-v3.css");
  assert.doesNotMatch(js,/signalsHtml|WHALE_ICON|LOGO_WIDE/); assert.doesNotMatch(css,/\.signals?-?/);
- for(const t of ["tipTile(t) + cmpTile + formTile(t)","% wykorzystanych breakpointów","% obronionych breakpointów","Średnia od 2020","Średnia z ostatnich 5 meczów"]) assert.ok(js.includes(t),t);
+ assert.doesNotMatch(js,/cmpTile|cmp-grid/);
+ for(const t of ["tipTile(t) + (tennis ? tennisForm(t)","coverTile(ns)","nbaMatch(ns)","% wykorzystanych breakpointów","% obronionych breakpointów","Średnia od 2020","Średnia z ostatnich 5 meczów"]) assert.ok(js.includes(t),t);
 });
 test("Tips list separates filter toolbar from results grid",()=>{
  const html=read("index.html");
