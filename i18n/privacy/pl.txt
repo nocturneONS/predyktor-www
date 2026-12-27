@@ -10,6 +10,7 @@ Zapisujemy w Twojej przeglądarce tylko to, co jest potrzebne do działania stro
 | Ustawienia powiadomień | Zapamiętanie, jakie powiadomienia chcesz widzieć i które już widać było | Pamięć przeglądarki | Do usunięcia przez Ciebie |
 | Lista powiadomień | Powiadomienia znikają po zakończonej sesji | Pamięć przeglądarki i plik cookie | Do wylogowania lub zamknięcia przeglądarki |
 | Kod polecający | Rozliczenie polecenia, jeśli wejdziesz z linku znajomego | Pamięć przeglądarki | 30 dni |
+| Loga drużyn | Nie pobierają się od nowa przy każdym odświeżeniu | Pamięć przeglądarki | 30 dni |
 | Miejsce powrotu po logowaniu | Powrót na stronę, z której przyszedłeś | Pamięć karty | Do zamknięcia karty |
 Możesz usunąć te dane w ustawieniach przeglądarki. Strona nadal będzie działać, ale wylogujemy Cię i wrócą ustawienia domyślne. Jeśli zablokujesz zapisywanie danych, logowanie może nie działać.
 Statystyki odwiedzin liczymy sami, bez cookies i bez zapisywania czegokolwiek w Twojej przeglądarce. Nie zapisujemy w nich adresu IP ani numeru konta. Jeśli włączysz w przeglądarce sygnał „nie śledź” albo Global Privacy Control, w ogóle Cię nie policzymy.

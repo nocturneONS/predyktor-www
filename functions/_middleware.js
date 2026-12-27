@@ -32,8 +32,10 @@ export async function onRequest({ request, env, next }) {
   }
   const page = PAGES.has(url.pathname), lang = page ? pickLang(request) : "pl";
   const res = page && lang !== "pl" ? await env.ASSETS.fetch(new Request(new URL(pagePath(lang, url.pathname), url), request)) : await next();
-  const out = new Response(res.body, res);
+  const usa = request.cf?.country === "US"; let out = new Response(res.body, res);
+  // Kursy amerykańskie są domyślne tylko przy wejściu z USA (właściciel, 27.12.2026, 17:51). Kraju nie zapisujemy.
+  if (usa && /^text\/html/.test(res.headers.get("content-type") || "")) out = new HTMLRewriter().on("html", { element(el) { el.setAttribute("data-country", "us"); } }).transform(out);
   if (hidden(url)) out.headers.set("X-Robots-Tag", "noindex, nofollow");
-  if (page) { out.headers.set("Cache-Control", "private, no-cache"); out.headers.append("Vary", "Cookie, Accept-Language"); out.headers.set("Content-Language", htmlLang(lang)); out.headers.set("ETag", 'W/"' + lang + "-" + (res.headers.get("etag") || "").replace(/^W\/|"/g, "") + '"'); }
+  if (page) { out.headers.set("Cache-Control", "private, no-cache"); out.headers.append("Vary", "Cookie, Accept-Language"); out.headers.set("Content-Language", htmlLang(lang)); out.headers.set("ETag", 'W/"' + lang + (usa ? "-usa-" : "-") + (res.headers.get("etag") || "").replace(/^W\/|"/g, "") + '"'); }
   return out;
 }
