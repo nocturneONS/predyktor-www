@@ -103,8 +103,13 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden && poll && order) refresh(order.id, token); });
 
   /** Tylko sam adres: rozszerzone kody z kwotą i siecią wiele giełd i portfeli odczytuje błędnie. */
+  // Biblioteka kodów QR wczytuje się dopiero przy zamówieniu, nie na każdej stronie. Zanim dojdzie, jest sam adres do skopiowania.
+  let qrLoading = null;
   function qr(address) {
-    if (typeof window.qrcode !== "function") return "";
+    if (typeof window.qrcode !== "function") {
+      qrLoading ||= new Promise((ok) => { const s = document.createElement("script"); s.src = "/src/vendor/qrcode.min.js"; s.onload = ok; s.onerror = () => { qrLoading = null; }; document.head.append(s); }).then(() => { if (order) renderOrder(); });
+      return "";
+    }
     const q = window.qrcode(0, "M"); q.addData(address); q.make();
     return '<div class="co-qr">' + q.createSvgTag({ cellSize: 6, margin: 3, scalable: true, alt: "QR-Code mit der Zahlungsadresse" }) + '</div>';
   }

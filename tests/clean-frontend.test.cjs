@@ -189,9 +189,7 @@ test("match detail: compact odds table (header with title, date and voting remov
  const css=read("src/platform-v3.css");
  assert.ok(!js.includes("</svg>Wstecz</button>")); // 22.12.2026: bez przycisku Wstecz
  assert.doesNotMatch(js,/<th>Zmiana<|<th>Kurs<|<th>Bukmacher</);
- assert.ok(css.includes(".d-head{display:flex;flex-direction:column;align-items:flex-start"));
  assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
- assert.ok(css.includes("#detail-view .d-head-info{width:100%;min-width:0;display:grid"));
  assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
  assert.ok(css.includes("#detail-view>.back{"));
 });

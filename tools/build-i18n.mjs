@@ -81,7 +81,15 @@ export function build(lang) {
   out[lang + "/terms/index.html"] = termsPage(lang); out[lang + "/privacy/index.html"] = privacyPage(lang);
   return { out, missing, unused: Object.keys(dict.text).filter((k) => !used.has(k)) };
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) { for (const lang of Object.keys(LOCALE)) {
+/** Wersja pliku w adresie (?v=) to skrót jego treści, więc po zmianie przeglądarka zawsze pobiera nowy. Nic nie trzeba podbijać ręcznie. Pliki panelu mają jedną wspólną wersję (VERSION w src/admin-console.js). */
+const short = (s) => createHash("sha256").update(s).digest("hex").slice(0, 10), noVersion = (s) => s.replace(/VERSION="[\w-]+"/, 'VERSION=""');
+export function stamp() {
+  const out = {}, panel = short(["admin.js", "src/admin-console.js", "src/post-md.js", ...fs.readdirSync(path.join(root, "src")).filter((f) => /^admin-(?!console\.js)/.test(f)).sort().map((f) => "src/" + f)].map((f) => noVersion(read(f))).join("\n"));
+  out["src/admin-console.js"] = read("src/admin-console.js").replace(/VERSION="[\w-]+"/, 'VERSION="' + panel + '"');
+  for (const f of HTML) out[f] = read(f).replace(/((?:src|href)="\/(src\/[\w./-]+\.(?:js|css)))\?v=[\w-]+"/g, (_, head, file) => head + "?v=" + (file === "src/admin-console.js" ? panel : short(read(file))) + '"');
+  return out;
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) { for (const [f, s] of Object.entries(stamp())) if (s !== read(f)) fs.writeFileSync(path.join(root, f), s); for (const lang of Object.keys(LOCALE)) {
   const { out, missing, unused } = build(lang);
   if (missing.size) { console.error("Brak tłumaczeń (" + lang + "):\n" + [...missing].map(([u, f]) => "  " + f + ": " + u).join("\n")); process.exit(1); }
   for (const [f, s] of Object.entries(out)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), s); }

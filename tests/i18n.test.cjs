@@ -52,3 +52,7 @@ test("język po kraju wszędzie: licznik, logowanie, platforma przed otwarciem i
   assert.deepEqual(await go("/","FR",closed,pass+"; owltips-lang=it"),["it","/it/"]); // ręczny wybór zostaje po zalogowaniu
  }finally{globalThis.HTMLRewriter=had}
 });
+
+test("wersja każdego pliku w adresie zgadza się z jego treścią",async()=>{
+ const {stamp}=await import("../tools/build-i18n.mjs"); for(const [f,s] of Object.entries(stamp())) assert.equal(read(f),s,f+": uruchom node tools/build-i18n.mjs");
+});
