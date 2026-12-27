@@ -1222,7 +1222,7 @@
   let currentView = null;
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", community: "#community-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view",
+  const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", community: "#community-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view", calculators: "#calculators-view",
     promotions: "#promotions-view", promotion: "#promotions-view", admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", help: "#help-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
@@ -1241,6 +1241,7 @@
     $("#community-view").hidden = name !== "community";
     const tablesView = $("#tables-view"); if (tablesView) tablesView.hidden = name !== "rankings";
     const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategies" && name !== "strategy";
+    const calcView = $("#calculators-view"); if (calcView) calcView.hidden = name !== "calculators";
     const promotionsView = $("#promotions-view"); if (promotionsView) promotionsView.hidden = name !== "promotions" && name !== "promotion";
     const adminView = $("#admin-view"); if (adminView) adminView.hidden = name !== "admin";
     const sub = $("#admin-subnav"); if (sub) sub.hidden = name !== "admin";
@@ -1314,6 +1315,7 @@
           showView("admin");
           window.PredyktorAdminConsole?.show(view || null, area);
         }
+        else if (/^#calculators?(-[a-z-]+)?$/.test(location.hash)) { window.OwlCalc?.show(location.hash.slice(12), { fractional: fractionalOdds, odd, format: preferences.oddsFormat }); showView("calculators"); }
         else if (location.hash === "#help") showView("help");
         else if (location.hash === "#tips") showView("tips");
         else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }

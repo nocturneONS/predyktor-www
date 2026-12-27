@@ -13,8 +13,8 @@
     const h = location.hash.slice(1), slug = window.__OWLTIPS_POST__?.slug;
     if (!h) return slug ? ["post", "/news/" + slug] : ["news", window.__OWLTIPS_NEWS__?.path || "/"];
     if (/^tip-/.test(h)) return ["tips", "#tip"];
-    const m = /^(strateg(?:ies|y)|statistics|rankings|community|market-edge|value|dropping|tips|premium|settings|help)(?:-[a-z0-9-]+)?$/.exec(h); if (!m) return null;
-    return [m[1] === "strategy" ? "strategies" : m[1], "#" + h];
+    const m = /^(strateg(?:ies|y)|calculators?|statistics|rankings|community|market-edge|value|dropping|tips|premium|settings|help)(?:-[a-z0-9-]+)?$/.exec(h); if (!m) return null;
+    return [m[1] === "strategy" ? "strategies" : m[1] === "calculator" ? "calculators" : m[1], "#" + h];
   }
   function flush() { if (!view || ms - sent < 1000) return; sent = ms; post("/stats/time", { view, ms }).catch(() => {}); }
   async function track() {

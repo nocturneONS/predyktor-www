@@ -3,7 +3,7 @@
 import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { fileURLToPath } from "node:url";
 import { looksHuman, translateHtml, translateJs } from "./i18n-lib.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), read = (f) => fs.readFileSync(path.join(root, f), "utf8");
-export const JS = ["platform-v3", "checkout", "notify", "alerts", "account", "login", "auth", "select", "strategies-library", "waitlist"].map((n) => "src/" + n + ".js"), HTML = ["index.html", "login/index.html", "sources/index.html", "start/index.html"];
+export const JS = ["platform-v3", "checkout", "notify", "alerts", "account", "login", "auth", "select", "strategies-library", "calculators", "waitlist"].map((n) => "src/" + n + ".js"), HTML = ["index.html", "login/index.html", "sources/index.html", "start/index.html"];
 export const LOCALE = { de: "de-DE", en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", us: "en-US" };
 // Angielski amerykański ma własne tłumaczenie strony, ale ten sam regulamin i politykę co "en" (jeden dokument prawny po angielsku).
 const htmlLang = (l) => (l === "us" ? "en-US" : l), doc = (l) => (l === "us" ? "en" : l);
