@@ -530,12 +530,16 @@
     nhl: [["M", "Mecze", (r) => r.p, "x"], ["Z", "Zwycięstwa w 60 minutach", (r) => r.w - (r.otw || 0)], ["ZD", "Zwycięstwa po dogrywce lub karnych (2 punkty)", (r) => r.otw ?? "—"], ["P", "Porażki w 60 minutach", (r) => r.l], ["PD", "Porażki po dogrywce lub karnych (1 punkt)", (r) => r.otl], ["Gole", "Gole zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x wide"],
       ["Ost. 10", "Ostatnie 10 meczów: zwycięstwa, porażki, porażki po dogrywce", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Seria", "Trwająca seria", (r) => tbStreak(r.streak), "x wide"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
   };
-  // Dyscyplina i liga jak filtry w Market Edge (właściciel, 27.12.2026, 15:27). Dyscyplina z jedną tabelą nie pokazuje drugiej listy.
+  // Wyśrodkowane przyciski, po jednym na dyscyplinę (właściciel, 27.12.2026, 15:39). Lista rozwija się tam, gdzie jest więcej niż jedna tabela.
+  const TB_CHEV = '<svg class="tb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const tbDisc = (d) => d === "cs2" ? discTag(d).replace("CS2", "Counter-Strike") : discTag(d);
+  const tbClose = (but) => document.querySelectorAll("#tb-menu [data-tb-disc][aria-expanded=true]").forEach((b) => { if (b === but) return; b.setAttribute("aria-expanded", "false"); b.nextElementSibling.hidden = true; });
   function tbMenu() {
-    const disc = $("#tb-disc"), sel = $("#tb-select"), [mine, list] = TB_MENU.find(([, l]) => l.some((x) => x[0] === tb.id));
-    if (!disc.options.length) disc.innerHTML = TB_MENU.map(([d]) => '<option value="' + d + '">' + (d === "cs2" ? "Counter-Strike" : esc(DISC.find((x) => x.id === d).name)) + '</option>').join("");
-    if (disc.value !== mine || !sel.options.length) sel.innerHTML = list.map((x) => '<option value="' + x[0] + '"' + (x[2] ? ' data-flag="' + x[2] + '"' : "") + '>' + esc(x[1]) + '</option>').join("");
-    disc.value = mine; sel.value = tb.id; sel.closest("label").hidden = list.length < 2; $("#tb-league").textContent = mine === "tennis" ? "Ranking" : "Liga";
+    const box = $("#tb-menu"), mine = TB_MENU.find(([, l]) => l.some((x) => x[0] === tb.id))[0];
+    if (!box.innerHTML) box.innerHTML = TB_MENU.map(([d, l]) => '<div class="tb-item">' + (l.length < 2 ? '<a class="tb-btn" href="#rankings-' + l[0][0] + '" data-tb-disc="' + d + '">' + tbDisc(d) + '</a>'
+      : '<button type="button" class="tb-btn" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + TB_CHEV + '</button><ul class="tb-list" id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#rankings-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>') + '</div>').join("");
+    box.querySelectorAll("[data-tb-disc]").forEach((b) => b.classList.toggle("on", b.dataset.tbDisc === mine));
+    box.querySelectorAll("a").forEach((a) => { if (a.getAttribute("href") === "#rankings-" + tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   }
   function tbRows(only) {
     const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Zawodnik" : "Drużyna", step = 100;
@@ -572,8 +576,12 @@
     try { const d = await request("/standings?id=" + next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
     catch { if (tb.id === next && !tb.data[next]) box.innerHTML = '<div class="placeholder">Nie udało się pobrać tabeli. Spróbuj ponownie później.</div>'; }
   }
-  $("#tb-disc")?.addEventListener("change", (e) => { location.hash = "rankings-" + TB_MENU.find(([d]) => d === e.target.value)[1][0][0]; });
-  $("#tb-select")?.addEventListener("change", (e) => { location.hash = "rankings-" + e.target.value; });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("#tb-menu button[data-tb-disc]"); tbClose(b);
+    if (b) { const on = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", String(on)); b.nextElementSibling.hidden = !on; }
+  });
+  $("#tb-menu")?.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const b = $("#tb-menu [aria-expanded=true]"); if (b) { tbClose(); b.focus(); } });
+  $("#tb-menu")?.addEventListener("focusout", (e) => { if (e.relatedTarget && !e.target.closest(".tb-item")?.contains(e.relatedTarget)) tbClose(); });
   $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
   $("#tb-main")?.addEventListener("click", (e) => {
     // Counter-Strike: skład pod nazwą drużyny po kliknięciu wiersza.

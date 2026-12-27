@@ -1355,7 +1355,15 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Karta typu (15:27): data nad nazwą typu, większe logo w tej samej wysokości kafelka. */
 .slip-main{padding:12px 0}.slip-main>.match-date{margin-bottom:5px}.slip .match{margin-top:8px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg:not(.lg-none){--lh:42px;--lw:88px}
 @container (max-width:620px){.tb-who .nick{white-space:normal;overflow-wrap:break-word;line-height:1.25}}
-#tables-view .vb-filters label{color:color-mix(in srgb,var(--muted) 85%,var(--text))}
 @media (max-width:700px){.tb-who{gap:7px}.tb-who .nick{font-size:13px}.lg-m{--lh:20px;--lw:32px}.tb td,.tb thead th{padding-left:3px;padding-right:3px}.tb-pos{gap:1px}}
 @media (max-width:360px){.tb-nba tr>:nth-child(6),.tb-nba .tb-mv,.tb-nhl .tb-mv{display:none}.tb-nba td:first-child,.tb-nba thead th:first-child,.tb-nhl td:first-child,.tb-nhl thead th:first-child{width:30px;padding-left:0}.tb-who .nick{font-size:12.5px}}
 @media (max-width:360px){.tb-tennis tr>:nth-child(4){display:none}.lg-m{--lw:24px}.tb-nhl thead th{font-size:10.5px}.tb-nhl .tb-who{gap:5px}.tb-nhl td,.tb-nhl thead th{padding-left:2px;padding-right:2px}}
+/* Rankingi (15:39): wyśrodkowane przyciski dyscyplin z rozwijaną listą. */
+.tb-menu{position:relative;z-index:6;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 18px}.tb-item{position:relative}
+.tb-btn{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:600 14px/1.2 Inter,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.tb-btn svg{flex:none;width:18px;height:18px}.tb-btn .tb-chev{width:15px;height:15px;color:var(--muted)}.tb-btn[aria-expanded=true] .tb-chev{transform:rotate(180deg)}
+.tb-btn:hover{background:var(--hover)}.tb-btn.on{border-color:var(--text)}.tb-btn:focus-visible,.tb-list a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tb-list{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:max(100%,210px);max-height:min(560px,68vh);overflow-y:auto;scrollbar-width:thin;margin:0;padding:6px;list-style:none;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.24)}
+.tb-list a{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:8px;color:var(--text);font-size:14px;text-decoration:none;white-space:nowrap}.tb-list a:hover{background:var(--hover)}.tb-list a[aria-current]{background:var(--hover);font-weight:700}
+.tb-list .fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}
+@media (max-width:700px){.tb-menu{gap:8px;margin-bottom:14px}.tb-item{position:static}.tb-btn{padding:0 12px;gap:7px;font-size:13px}}
