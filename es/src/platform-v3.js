@@ -235,6 +235,27 @@
     return (label && shortBet(label)) || t.title;
   }
   const tipHead = (t) => '<h2 class="title">' + esc(tipPick(t)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
+  // Logo NBA, NHL i CS2 (właściciel, 27.12.2026, 14:53): obrazy pokazujemy wprost z serwerów Wikimedia, u nas są tylko adresy (standings/logos.py w repo predyktor).
+  // Brak logo to szara sowa bez oczu (właściciel, 15:04). Nazwa drużyny jest w dymku.
+  const hasLogos = (sport) => /^(nba|nhl|cs2)$/.test(sport), LOGO_ALIAS = { navi: "natusvincere", nip: "ninjasinpyjamas", vp: "virtuspro", laclippers: "losangelesclippers", lalakers: "losangeleslakers", lakings: "losangeleskings" };
+  // Ten sam klucz co key() w standings/logos.py.
+  const logoKey = (name) => { const n = String(name || "").normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase(), k = (n.match(/[a-z0-9]+/g) || []).filter((w) => !/^(team|esports?|gaming|clan|cs2?)$/.test(w)).join("") || n.replace(/[^a-z0-9]/g, ""); return LOGO_ALIAS[k] || k; };
+  const LOGO_URL = /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/(commons|en)\//, deadLogos = new Set();
+  let logos = null, logosAsked = false; try { logos = JSON.parse(localStorage.getItem("owltips-logos")); } catch {}
+  async function loadLogos() {
+    logosAsked = true;
+    try { const d = await request("/standings?id=logos"); if (!d?.teams) return; logos = d.teams; try { localStorage.setItem("owltips-logos", JSON.stringify(logos)); } catch {} redrawLogos(); } catch { /* zostają nazwy i sowy */ }
+  }
+  /** named: tam, gdzie logo zastępuje nazwę, drużyna bez logo zachowuje nazwę obok sowy; inaczej nie byłoby wiadomo, kto gra. */
+  function teamLogo(sport, name, cls = "", named = false) {
+    if (!logosAsked) loadLogos();
+    const hit = logos?.[sport]?.[logoKey(name)], url = hit && LOGO_URL.test(hit[0]) && !deadLogos.has(hit[0]) ? hit[0] : null;
+    return '<span class="lg-box" data-logo="' + esc([sport, cls, named ? 1 : "", name].join("|")) + '"><span class="lg ' + cls + (url ? "" : " lg-none") + '" role="img" aria-label="' + esc(name) + '" title="' + esc(name) + '">'
+      + (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "") + '</span>' + (named && !url ? '<span class="lg-name" aria-hidden="true">' + esc(name) + '</span>' : "") + '</span>';
+  }
+  const redrawLogos = () => document.querySelectorAll("[data-logo]").forEach((el) => { const [sport, cls, named, ...name] = el.dataset.logo.split("|"); el.outerHTML = teamLogo(sport, name.join("|"), cls, !!named); });
+  document.addEventListener("error", (e) => { const img = e.target; if (img instanceof HTMLImageElement && img.closest("[data-logo]")) { deadLogos.add(img.getAttribute("src")); redrawLogos(); } }, true);
+  const matchTeams = (sport, a, b) => (hasLogos(sport) && a && b ? '<span class="lg-match">' + teamLogo(sport, a, "", true) + '<span>vs.</span>' + teamLogo(sport, b, "", true) + '</span>' : esc((a || "") + " vs. " + (b || "")));
   /** Typ wygląda jak wydruk kuponu z lokalu: papier z urwanymi ząbkami u góry i na dole (właściciel, 27.12.2026, 10:53). */
   const tipTile = (t) => card(t).replace('class="card slip" tabindex="0"', 'class="card slip slip-in"');
   function card(t) {
@@ -242,7 +263,7 @@
     return '<article class="card slip" tabindex="0" data-id="' + esc(t.id) + '">'
       + '<div class="card-top"><span class="disc">' + tipLeague(t) + (t.surf ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(t.surf) + '</span>' : '') + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
       + '<div class="slip-main">' + tipHead(t)
-      + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div></div>'
+      + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div></div>'
       + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
   }
   function render() {
@@ -302,10 +323,10 @@
   const teamName = (name) => { const m = nameParts(name); return (m[1] ? '<small class="h2h-first">' + esc(m[1]) + '</small>' : "") + '<span class="h2h-last">' + esc(m[2]) + '</span>'; };
   const SEASON_ROWS = [["Media de la temporada", 0], ["Media de los últimos 5 partidos", 1]];
   const SPAN_ROWS = [["Últimos 6 meses", 0], ["Últimos 5 partidos", 1]];
-  /** Skrót w kwadracie: kod drużyny z NBA i NHL, w piłce i CS2 początek nazwy (herbów klubów nie pokazujemy). */
-  const teamCode = (st, x) => (/^(nba|nhl)$/.test(st.sport) ? x.code : x.name.replace(/^Team (?=\S)/, "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase());
+  /** Skrót w kwadracie: początek nazwy klubu piłkarskiego. NBA, NHL i CS2 mają logo (teamLogo). */
+  const teamCode = (x) => (x.name.replace(/^Team (?=\S)/, "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase());
   function teamMatch(st) {
-    const col = (x) => '<div class="h2h-col"><span class="p-ava tm-ava" aria-hidden="true">' + esc(teamCode(st, x)) + '</span><b class="h2h-name">' + teamName(x.name) + '</b></div>';
+    const col = (x) => '<div class="h2h-col">' + (hasLogos(st.sport) ? teamLogo(st.sport, x.name, "lg-xl") : '<span class="p-ava tm-ava" aria-hidden="true">' + esc(teamCode(x)) + '</span>') + '<b class="h2h-name">' + teamName(x.name) + '</b></div>';
     const h = st.h2h || { a: 0, b: 0, games: [] }, won = (g) => { const [x, y] = g.score.split(":").map(Number); return x === y ? "Empate" : (x > y) === g.home ? st.a.name : st.b.name; };
     const head = '<div class="h2h-head">' + col(st.a) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "–") + (h.d ? "<small>Empates: " + h.d + '</small>' : "") + '</strong>' + col(st.b) + '</div>'
       + (h.games.length ? '<ul class="h2h-list">' + h.games.slice(0, st.sport === "nba" ? 8 : 4).map((g) => '<li><span>' + esc(fmtDay(g.date)) + '</span><b>' + esc(won(g)) + '</b><span>' + esc(g.score) + '</span></li>').join("") + '</ul>' : '<p class="h2h-note">' + "No tenemos partidos entre estos equipos en nuestra base de datos." + '</p>');
@@ -500,7 +521,7 @@
   // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
   const TB_COLS = {
     tennis: [["Edad", "Edad en años", (r) => r.age || "—", "x"], FORM, ["Puntos", "Puntos del ranking", (r) => '<b>' + r.pts.toLocaleString("es-ES") + '</b>']],
-    cs2: [FORM, ["Puntos", "Puntos", (r) => '<b>' + r.pts.toLocaleString("es-ES") + '</b>']],
+    cs2: [["País", "País del equipo", (r) => tbCountry(r.cc), "tb-cc"], FORM, ["Puntos", "Puntos", (r) => '<b>' + r.pts.toLocaleString("es-ES") + '</b>']],
     football: [["PJ", "Partidos", (r) => r.p], ["V", "Victorias", (r) => r.w], ["E", "Empates", (r) => r.d], ["D", "Derrotas", (r) => r.l], ["Goles", "Goles a favor y en contra", (r) => r.gf + ":" + r.ga, "x"],
       [...FORM_OT, "x"], ["Pts", "Puntos", (r) => '<b>' + r.pts + '</b>']],
     nba: [["PJ", "Partidos", (r) => r.p, "x"], ["V", "Victorias", (r) => '<b>' + r.w + '</b>'], ["D", "Derrotas", (r) => r.l], ["Dif.", "Partidos de diferencia con el líder", (r) => r.gb ? String(r.gb).replace(".", ",") : "—"],
@@ -531,7 +552,7 @@
       if (!rows.length) return "<div class=\"placeholder\">No existe esa entrada en este ranking.</div>";
       return (t.title ? '<h3 class="tb-sub">' + esc(srv(t.title)) + '</h3>' : "") + '<table class="tb tb-' + d.kind + "\"><thead><tr><th scope=\"col\"><abbr title=\"Posición\">#</abbr></th><th scope=\"col\">" + who + '</th>'
         + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
-        + rows.map((r) => { const hit = !!q && !!r.roster && !q.split(/\s+/).every((w) => fold(r.team).includes(w)), on = !!r.roster && (hit || tb.open.has(r.team)); return '<tr' + (r.roster ? ' class="tb-team' + (on ? " on" : "") + '" data-tb-team="' + esc(r.team) + '"' : "") + '><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : d.kind === "cs2" ? tbCountry(r.cc) : tbBadge(r.k)) + '<span class="nick">' + (r.roster ? '<button type="button" aria-expanded="' + on + '">' + esc(r.team) + '</button>' : esc(r.name || r.team)) + '</span>'
+        + rows.map((r) => { const hit = !!q && !!r.roster && !q.split(/\s+/).every((w) => fold(r.team).includes(w)), on = !!r.roster && (hit || tb.open.has(r.team)); return '<tr' + (r.roster ? ' class="tb-team' + (on ? " on" : "") + '" data-tb-team="' + esc(r.team) + '"' : "") + '><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : hasLogos(d.kind) ? teamLogo(d.kind, r.team, "lg-m") : tbBadge(r.k)) + '<span class="nick">' + (r.roster ? '<button type="button" aria-expanded="' + on + '">' + esc(r.team) + '</button>' : esc(r.name || r.team)) + '</span>'
           + (r.adj ? "<span class=\"tb-adj\" title=\"Puntos restados o sumados por decisión de la liga\">" + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>' + (r.roster ? '<tr class="tb-roster"' + (on ? "" : " hidden") + '><td></td><td colspan="' + (cols.length + 1) + '">' + esc(r.roster) + '</td></tr>' : ""); }).join("")
         + '</tbody></table>' + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Mostrar todo (" + found.length + ')</button>' : "");
     }).join("");
@@ -811,7 +832,7 @@
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookItems(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + '</span>'
-      + '<h2>' + esc(t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + esc((t.home || "") + " vs. " + (t.away || "")) + '</b><time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time></p>'
+      + '<h2>' + esc(t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b><time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time></p>'
       + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p><p class="me-best">' + bestOdds(t) + '</p></div></div>'
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Cuotas de las casas de apuestas\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Ocultar cuotas" : "Comparar cuotas") + '"><span class="me-curtain">' + COMPARE + '</span></button></div>' : "") + '</article>';
   }
@@ -902,7 +923,7 @@
     putCards("do", host, rows.map(({ e, d, b }) => {
       const all = [...(d.bookmakers || []), ...(d.others || [])].sort((p, q) => q.current_odds - p.current_odds), top = Number(all[0]?.current_odds);
       return { id: dropId(e, d), league: leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")), name: dropName(e, d), kind: DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "",
-        home: e.home_player, away: e.away_player, start: e.event_start, big: pctText(b.drop_pct, "−"), tone: "drop", provider: b.provider, odds: b.current_odds, was: b.opening_odds, list: all.map((q) => ({ provider: q.provider, odds: q.current_odds, open: q.opening_odds, best: Number(q.current_odds) === top })) };
+        sport: dropSport(e), home: e.home_player, away: e.away_player, start: e.event_start, big: pctText(b.drop_pct, "−"), tone: "drop", provider: b.provider, odds: b.current_odds, was: b.opening_odds, list: all.map((q) => ({ provider: q.provider, odds: q.current_odds, open: q.opening_odds, best: Number(q.current_odds) === top })) };
     }), lists.length ? "Ninguna bajada cumple los filtros." : "Ahora mismo no hay bajadas de cuotas. Aparecerán cuando al menos 3 casas bajen la cuota un 5% o más.");
   }
   wireCards("do", drawDropping, loadDropping);
@@ -934,7 +955,7 @@
     markFilters("vb", rows.length);
     putCards("vb", host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
       name: d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection, kind: TIP_MARKET[{ nba: "NBA_WINNER", nhl: "NHL_WINNER" }[d.sport]] || VB_KIND[d.market],
-      home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) })),
+      sport: d.sport, home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) })),
       all.length ? "Ninguna diferencia cumple los filtros." : "Ahora mismo no hay diferencias entre Owl y las casas de apuestas.");
   }
   const signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
@@ -947,7 +968,7 @@
     putCards("lb", host, rows.map((i) => {
       // Kursy na różne linie nie są porównywalne, dlatego wtedy (i tylko wtedy) pod kursem jest linia.
       const lines = new Set(i.books.map((b) => b.line)).size > 1;
-      return { id: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: shortBet(i.label), kind: marketName(i.market_name), home: i.home, away: i.away, start: i.event_start,
+      return { id: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: shortBet(i.label), kind: marketName(i.market_name), sport: i.sport, home: i.home, away: i.away, start: i.event_start,
         big: i.kind === "line" ? "línea " + signedLine(i, i.line) : pctText(i.gap_pct, "+"), provider: i.provider, odds: i.odds,
         list: i.books.map((b) => ({ provider: b.provider, odds: b.odds, open: b.open_line === b.line ? b.open : null, best: b.provider === i.provider && b.line === i.line, line: lines && b.line != null ? signedLine(i, b.line) : "" })) };
     }), all.length ? "Ninguna cuota cumple los filtros." : !late.generated_at ? "Las cuotas están pendientes de revisión. Lo hacemos cada 2 horas aproximadamente." : "Ahora mismo ninguna casa va rezagada respecto a las demás. Revisamos las cuotas cada 2 horas aproximadamente.");

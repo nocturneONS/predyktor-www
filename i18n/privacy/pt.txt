@@ -32,7 +32,7 @@ Não pedimos dados do cartão, chaves privadas nem a frase de recuperação da c
 ## 5. A quem transmitimos os dados
 Só podem receber dados:
 - os fornecedores de alojamento, bases de dados, início de sessão e correio eletrónico que atuam por nossa conta,
-- os fornecedores de elementos da página, como tipos de letra, aos quais o navegador transmite o seu endereço IP,
+- os fornecedores de elementos da página, como tipos de letra e logótipos das equipas, aos quais o navegador transmite o seu endereço IP,
 - o fornecedor de uma conta externa ou de uma aplicação de mensagens, se optar por usá-la,
 - os consultores jurídicos e contabilísticos,
 - as autoridades públicas, quando a lei o exigir.

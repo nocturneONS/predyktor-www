@@ -32,7 +32,7 @@ Nie prosimy o dane karty, klucze prywatne ani frazę odzyskiwania portfela. Tran
 ## 5. Komu przekazujemy dane
 Dane mogą otrzymać tylko:
 - dostawcy hostingu, baz danych, logowania i poczty elektronicznej, którzy działają na nasze zlecenie,
-- dostawcy elementów strony, takich jak czcionki, którym przeglądarka przekazuje adres IP,
+- dostawcy elementów strony, takich jak czcionki i logo drużyn, którym przeglądarka przekazuje adres IP,
 - dostawca konta zewnętrznego lub komunikatora, jeśli sam z niego korzystasz,
 - doradcy prawni i księgowi,
 - organy państwa, gdy wymaga tego prawo.

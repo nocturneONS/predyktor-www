@@ -32,7 +32,7 @@ No pedimos datos de tarjeta, claves privadas ni la frase de recuperación de tu 
 ## 5. Con quién compartimos los datos
 Solo pueden recibir datos:
 - los proveedores de alojamiento, bases de datos, inicio de sesión y correo electrónico que actúan por encargo nuestro,
-- los proveedores de elementos de la página, como las fuentes, a los que el navegador envía tu dirección IP,
+- los proveedores de elementos de la página, como las fuentes y los logos de los equipos, a los que el navegador envía tu dirección IP,
 - el proveedor de una cuenta externa o de una aplicación de mensajería, si decides usarla,
 - los asesores legales y contables,
 - las autoridades públicas, cuando la ley lo exija.

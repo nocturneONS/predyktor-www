@@ -32,7 +32,7 @@ We do not ask for card details, private keys or a wallet recovery phrase. Blockc
 ## 5. Who we share data with
 Data may be received only by:
 - hosting, database, login and e-mail providers acting on our instructions,
-- providers of page elements such as fonts, to whom your browser sends your IP address,
+- providers of page elements such as fonts and team logos, to whom your browser sends your IP address,
 - the provider of an external account or messaging app, if you choose to use one,
 - legal and accounting advisers,
 - public authorities, where the law requires it.

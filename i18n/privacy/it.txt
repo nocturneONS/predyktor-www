@@ -32,7 +32,7 @@ Non chiediamo dati della carta, chiavi private o la frase di recupero del wallet
 ## 5. A chi trasmettiamo i dati
 Possono ricevere i dati soltanto:
 - i fornitori di hosting, database, accesso e posta elettronica che agiscono per nostro conto,
-- i fornitori di elementi della pagina, come i font, ai quali il browser trasmette il tuo indirizzo IP,
+- i fornitori di elementi della pagina, come i font e i loghi delle squadre, ai quali il browser trasmette il tuo indirizzo IP,
 - il fornitore di un account esterno o di un'app di messaggistica, se scegli di usarli,
 - i consulenti legali e contabili,
 - le autorità pubbliche, quando la legge lo richiede.

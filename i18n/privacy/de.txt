@@ -32,7 +32,7 @@ Wir fragen nicht nach Kartendaten, privaten Schlüsseln oder der Wiederherstellu
 ## 5. An wen wir Daten weitergeben
 Daten können nur erhalten:
 - Anbieter für Hosting, Datenbanken, Anmeldung und E-Mail, die in unserem Auftrag handeln,
-- Anbieter von Seitenelementen wie Schriftarten, denen der Browser deine IP-Adresse übermittelt,
+- Anbieter von Seitenelementen wie Schriftarten und Teamlogos, denen der Browser deine IP-Adresse übermittelt,
 - der Anbieter eines externen Kontos oder Messengers, wenn du ihn selbst nutzt,
 - Rechts- und Steuerberater,
 - staatliche Stellen, wenn das Gesetz es verlangt.
