@@ -1052,7 +1052,7 @@
   const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
   // Osoba z Premium widzi ten sam cennik, a nad przyciskiem termin swojego dostępu (właściciel, 26.12.2026, 22:51).
   function premiumTerm() {
-    if (!state.session || !isVip()) return ""; const end = Date.parse(state.profile?.premium_until || ""); if (!Number.isFinite(end)) return "Gültig ohne Enddatum";
+    if (!state.session || !isVip()) return ""; const end = Date.parse(state.profile?.premium_until || ""); if (!Number.isFinite(end)) return "";
     const days = Math.max(1, Math.ceil((end - Date.now()) / 864e5)), d = new Date(end).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: zone() });
     return (days === 1 ? "Noch 1 Tag gültig, bis {d}" : "Noch {n} Tage gültig, bis {d}").replace("{n}", days).replace("{d}", d);
   }
@@ -1061,15 +1061,14 @@
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
     const term = premiumTerm(), month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
-    // Wygląd według projektu właściciela (27.12.2026, 10:24). Pod przekreśloną ceną stoi wprost, że to cena po promocji: nikt jeszcze tyle nie płacił.
+    // Wygląd według projektu właściciela (27.12.2026, 10:24). Dopisek „Cena po promocji”, „Ważne bez daty końca” i linia usunięte przez właściciela (10:38).
     const off = (v) => '<span class="plan-save">−' + v + '%</span>';
     const top = (p) => p.after ? "<s><span class=\"sr-only\">Preis nach dem Angebot: </span>" + usd(p.after) + '</s>' + off(Math.round((1 - p.price / p.after) * 100)) : save > 0 ? off(save) : "";
-    const note = (p) => p.after ? "Preis nach dem Angebot: " + usd(p.after) : usd(Math.round(year / 12 * 100) / 100) + " pro Monat";
     host.innerHTML = "<h1 class=\"sr-only\">Tarifvergleich</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan' + (p.id === "year" ? " plan-top" : "") + '"><h2 class="sr-only">' + p.name + '</h2>'
       + (p.id === "year" ? "<p class=\"plan-best\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M3 7.500l4.600 3.600L12 4l4.400 7.100L21 7.500 19.300 17H4.700zM4.700 18.800h14.600V21H4.700z\"/></svg>Beste Wahl</p>" : "")
-      + '<p class="plan-off">' + top(p) + '</p><p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + '</span></p><p class="plan-note">' + note(p) + '</p>'
+      + '<p class="plan-off">' + top(p) + '</p><p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? '<small>' + usd(Math.round(year / 12 * 100) / 100) + " pro Monat</small>" : "") + '</span></p>'
       + (term ? '<p class="plan-term">' + (p.id === "lifetime" ? "" : esc(term)) + '</p>' : "")
-      + '<button type="button" class="plan-btn plan-go" data-plan="' + p.id + '" disabled><span>' + (premiumForever() ? "Du hast Premium" : term && p.id !== "lifetime" ? "Verlängern" : "Demnächst") + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
+      + '<button type="button" class="plan-btn plan-go" data-plan="' + p.id + '" disabled><span>' + (premiumForever() ? "Du hast Premium" : !!state.session && isVip() && p.id !== "lifetime" ? "Verlängern" : "Demnächst") + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
       + '<ul>' + PLAN_ROWS.map((text) => '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' + text + '</li>').join("") + '</ul>'
       + '<svg class="plan-wave" viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C70 84 130 56 200 0V26C140 66 80 86 0 90z"/><path d="M40 90C100 82 150 62 200 34V90z"/></svg></article>').join("") + '</div>'
       + "<p class=\"vip-foot\">Tipps sind Analysen, keine Gewinngarantie. Spiele verantwortungsvoll, 18+.</p>";
