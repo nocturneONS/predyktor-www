@@ -1204,7 +1204,7 @@ html:not(.premium,.guest) .nav a[data-nav=vip]::after{width:3px;height:5px;borde
 @media (max-width:860px){.cfg-row select{font-size:16px}}
 .nick-card .nick-terms{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:500;font-size:14px}.nick-card .nick-terms[hidden]{display:none}.nick-card .nick-terms input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--text)}.nick-terms a{color:inherit;text-underline-offset:3px}
 /* Social media pod „Wyloguj” (właściciel, 26.12.2026, 17:19). Nieaktywne czekają na konta. */
-.top-socials{display:flex;align-items:center}.top-social{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--muted)}.top-social svg{width:18px;height:18px}.top-social:hover{color:var(--text)}.top-social:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.top-socials{display:flex;align-items:center}.top-social{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:#7f8a96}:root[data-theme=dark] .top-social:not(:hover){color:#5f6b76}.top-social svg{width:18px;height:18px}.top-social:hover{color:var(--text)}.top-social:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 /* Ustawienia na jednej stronie (właściciel, 26.12.2026, 18:19): powiadomienia po lewej, profil po prawej. Na telefonie profil jest pierwszy. */
 .sx{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}.sx h2{margin:0 0 14px;font-size:20px;letter-spacing:-.02em;line-height:1.3}
 .sx-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
