@@ -34,7 +34,7 @@ test("strona z licznikiem: zapis na listę, cztery ikony social i nic więcej",(
  const at=["Owltips na YouTube","Owltips na X","Owltips na TikToku","Owltips na Facebooku"].map(x=>main.indexOf(x)); assert.ok(at.every((v,i)=>v>0&&(!i||v>at[i-1]))); assert.ok(main.includes('id="wl-open"'));
  for(const id of new Set([...(read("src/waitlist.js")+read("src/countdown.js")).matchAll(/\$\("([\w-]+)"\)/g)].map(m=>m[1]))) assert.ok(h.includes('id="'+id+'"'),id);
  // 26.12.2026, 18:52: bez okienka i bez zgód; przycisk zamienia się w pole e-mail, języki to flagi.
- assert.ok(!h.includes("<dialog")&&!h.includes("wl-adult")&&!/18 lat/.test(h)); assert.ok(main.indexOf('id="wl-email"')<main.indexOf('id="wl-send"')&&main.indexOf('id="wl-send"')<main.indexOf('class="socials"')&&main.indexOf('class="socials"')<main.indexOf('class="langs"')); assert.equal((h.match(/class="flag f-/g)||[]).length,8);
+ assert.ok(!h.includes("<dialog")&&!h.includes("wl-adult")&&!/18 lat/.test(h)); assert.ok(main.indexOf('id="wl-email"')<main.indexOf('id="wl-send"')&&main.indexOf('id="wl-send"')<main.indexOf('class="socials"')&&main.indexOf('class="socials"')<main.indexOf('class="langs"')); assert.equal((h.match(/class="flag f-/g)||[]).length,7);
 });
 test("link do zmiany hasła prowadzi na stronę logowania przed otwarciem i po nim (etap 2)",async()=>{
  const {onRequest}=await mod("functions/_middleware.js"),go=async(u,env={})=>{const r=await onRequest({request:new Request("https://owltips.app"+u),env,next:async()=>new Response("ok")});return r.headers.get("location")},open={SITE_OPEN_AT:"2026-01-01T00:00:00Z",ASSETS:{fetch:async()=>new Response("ok")}};

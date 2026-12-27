@@ -37,7 +37,7 @@
   // Ceny Premium są dla wszystkich takie same, w dolarach (decyzja 24.12.2026, 23:15).
   const regionFor = (code) => {
     if (code === "us") return { zone: "auto", odds: "american" };
-    if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", it: "Europe/Rome", pt: "Europe/Lisbon", uk: "Europe/Kyiv" }[code] || "auto", odds: "dec" };
+    if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", it: "Europe/Rome", pt: "Europe/Lisbon" }[code] || "auto", odds: "dec" };
     const tag = (navigator.languages || [navigator.language || ""]).find((l) => /^en-/i.test(l)) || "", cc = tag.slice(3, 5).toUpperCase();
     return { zone: "auto", odds: cc === "GB" ? "frac" : "dec" };
   };
@@ -126,7 +126,7 @@
   // Język, motyw, format kursów i strefa czasowa: koło zębate na dole lewego menu (26.12.2026, 16:46); to samo ustawienie jest w Ustawieniach konta.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
   const LANGS = [["de", "DE", "de", "Deutsch", true], ["es", "ES", "es", "Español", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
-    ["pt", "PT", "pt", "Português", true], ["en", "EN", "gb", "United Kingdom", true], ["us", "US", "us", "United States", true], ["uk", "UA", "ua", "Українська", true]];
+    ["pt", "PT", "pt", "Português", true], ["en", "EN", "gb", "United Kingdom", true], ["us", "US", "us", "United States", true]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
   (() => {
@@ -1462,7 +1462,7 @@
   })();
 
   // Lista stref: najpierw automatyczna i częste, potem wszystkie według kontynentów, z aktualnym przesunięciem.
-  const ZONE_NAMES = { "Europe/Warsaw": "Warsaw", "Europe/London": "London", "Europe/Berlin": "Berlin", "Europe/Paris": "Paris", "Europe/Dublin": "Dublin", "Europe/Oslo": "Oslo", "Europe/Kyiv": "Kyiv", "America/New_York": "New York", "America/Chicago": "Chicago", "America/Los_Angeles": "Los Angeles", "UTC": "UTC" };
+  const ZONE_NAMES = { "Europe/Warsaw": "Warsaw", "Europe/London": "London", "Europe/Berlin": "Berlin", "Europe/Paris": "Paris", "Europe/Dublin": "Dublin", "Europe/Oslo": "Oslo", "America/New_York": "New York", "America/Chicago": "Chicago", "America/Los_Angeles": "Los Angeles", "UTC": "UTC" };
   const ZONE_GROUPS = { Europe: "Europe", America: "America", Asia: "Asia", Africa: "Africa", Australia: "Australia", Pacific: "Pacific", Atlantic: "Atlantic", Indian: "Indian Ocean", Antarctica: "Antarctica", Arctic: "Arctic" };
   const zoneOffset = (z) => { try { return new Intl.DateTimeFormat("en", { timeZone: z, timeZoneName: "shortOffset" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName").value.replace("GMT", "UTC").replace("-", "−"); } catch { return ""; } };
   const zoneLabel = (z) => (ZONE_NAMES[z] || z.split("/").slice(1).join(", ").replace(/_/g, " ") || z) + (z === "UTC" ? "" : " (" + (zoneOffset(z) || "UTC") + ")");

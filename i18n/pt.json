@@ -84,8 +84,7 @@
   "Race",
   "Wikipedia",
   "use strict",
-  "x wide",
-  "Українська"
+  "x wide"
  ],
  "patches": [
   [
@@ -728,7 +727,6 @@
   "Londyn": "Londres",
   "Berlin": "Berlim",
   "Paryż": "Paris",
-  "Kijów": "Kiev",
   "Nowy Jork": "Nova Iorque",
   "Europa": "Europa",
   "Ameryka": "América",
