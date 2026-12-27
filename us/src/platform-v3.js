@@ -834,7 +834,7 @@
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + '</span>'
       + '<h2>' + esc(t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + esc((t.home || "") + " vs. " + (t.away || "")) + '</b><time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time></p>'
       + '<div class="me-foot"><p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p><p class="me-best">' + bestOdds(t) + '</p></div></div>'
-      + (list ? "<div class=\"me-r\"><ul aria-label=\"Sportsbooks' odds\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Hide odds" : "Compare odds") + '"><span class="me-curtain">' + COMPARE + "<b>Compare odds</b></span></button></div>" : "") + '</article>';
+      + (list ? "<div class=\"me-r\"><ul aria-label=\"Sportsbooks' odds\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Hide odds" : "Compare odds") + '"><span class="me-curtain">' + COMPARE + '</span></button></div>' : "") + '</article>';
   }
   // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Zwykła kolejność to największa różnica na górze; kafelki idą w tej samej kolejności.
   const sortOf = { vb: { by: "diff", up: false }, lb: { by: "diff", up: false }, do: { by: "diff", up: false } };
@@ -845,14 +845,18 @@
     return up ? [...rows].reverse() : rows;
   }
   /** Widok listy (właściciel, 27.12.2026, 12:13): te same dane w wierszach i kolumnach; kursy bukmacherów rozwijają się pod wierszem. Role są wpisane wprost, bo na telefonie wiersz układa się w siatkę. */
+  // Długie nazwy w kolumnie „Mecz” kończą się na „…”, żeby nie rozciągały tabeli. Pełne są w dymku, dla czytników i na telefonie.
+  const cutName = (v) => { const a = Array.from(v); return a.length > 17 ? a.slice(0, 16).join("").trimEnd() + "…" : v; };
+  const teams = (t) => { const a = t.home || "", b = t.away || "", full = a + " vs. " + b, cut = cutName(a) + " vs. " + cutName(b);
+    return cut === full ? esc(full) : '<span title="' + esc(full) + '"><span class="ml-full">' + esc(full) + '</span><span class="ml-cut" aria-hidden="true">' + esc(cut) + "</span></span>"; };
   function oddsTable(k, rows) {
     const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>";
     return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + [["Date", "date"], ["League"], ["Match"], ["Pick"], ["Market"], [k === "do" ? "Drop" : "Difference", "diff"], ["Odds"]].map(([h, by]) => !by ? '<th role="columnheader" scope="col">' + h + "</th>"
         : '<th role="columnheader" scope="col" class="ml-s"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>").join("") + "<th role=\"columnheader\" scope=\"col\"><span class=\"sr-only\">Compare odds</span></th></tr></thead>"
       + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t, true);
-        return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", esc((t.home || "") + " vs. " + (t.away || ""))) + cell("name", esc(t.name)) + cell("kind", esc(t.kind || ""))
+        return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", esc(t.name)) + cell("kind", esc(t.kind || ""))
           + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>") + cell("odds", '<span class="me-best">' + bestOdds(t) + "</span>")
-          + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '">' + COMPARE + "<span>" + (on ? "Hide odds" : "Compare odds") + "</span></button>" : "") + "</tr>"
+          + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Hide odds" : "Compare odds") + '" title="' + (on ? "Hide odds" : "Compare odds") + '">' + COMPARE + "</button>" : "") + "</tr>"
           + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"8\"><ul aria-label=\"Sportsbooks' odds\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
   }
   // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
@@ -898,7 +902,7 @@
       if (e.target.closest("[data-retry]")) { load(true); return; }
       const h = e.target.closest("[data-sort]"); if (h) { const by = h.dataset.sort, s = sortOf[k]; sortOf[k] = s.by === by ? { by, up: !s.up } : { by, up: by === "date" }; first(); pick(k, "list").querySelector('[data-sort="' + by + '"]')?.focus({ preventScroll: true }); return; }
       const b = e.target.closest("[data-edge]"); if (!b) return; const id = b.dataset.edge, on = !opened.has(id); opened[on ? "add" : "delete"](id);
-      const group = b.closest(".ml tbody"); if (group) { group.classList.toggle("on", on); group.querySelector(".ml-books").hidden = !on; b.setAttribute("aria-expanded", String(on)); b.querySelector("span").textContent = on ? "Hide odds" : "Compare odds"; return; }
+      const group = b.closest(".ml tbody"); if (group) { group.classList.toggle("on", on); group.querySelector(".ml-books").hidden = !on; b.setAttribute("aria-expanded", String(on)); const label = on ? "Hide odds" : "Compare odds"; b.setAttribute("aria-label", label); b.dataset.tip = label; b.removeAttribute("title"); return; }
       b.closest(".me").classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "Hide odds" : "Compare odds"); b.previousElementSibling.inert = !on;
     });
   }
