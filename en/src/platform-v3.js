@@ -262,8 +262,8 @@
     const res = RESULT[String(t.result || "").toLowerCase()];
     return '<article class="card slip" tabindex="0" data-id="' + esc(t.id) + '">'
       + '<div class="card-top"><span class="disc">' + tipLeague(t) + (t.surf ? '<span class="disc-sep" aria-hidden="true"></span><span class="disc-surf">' + esc(t.surf) + '</span>' : '') + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
-      + '<div class="slip-main">' + tipHead(t)
-      + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : '') + '</div></div>'
+      + '<div class="slip-main">' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + tipHead(t)
+      + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span>' + '</div></div>'
       + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
   }
   function render() {
@@ -527,42 +527,40 @@
     nba: [["GP", "Matches", (r) => r.p, "x"], ["W", "Wins", (r) => '<b>' + r.w + '</b>'], ["L", "Losses", (r) => r.l], ["GB", "Games behind the leader", (r) => r.gb ? String(r.gb) : "—"],
       ["Home", "Home record", (r) => r.home, "x wide"], ["Away", "Away record", (r) => r.away, "x wide"], ["+/−", "Average point difference per game", (r) => signed(r.diff), "x"], ["Last 10", "Record in the last 10 games", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["%", "Winning percentage", (r) => (r.pct * 100).toFixed(1)], ["Streak", "Current streak", (r) => tbStreak(r.streak), "x wide"]],
     // NHL: Z i P to mecze rozstrzygnięte w 60 minut, ZD i PD po dogrywce lub karnych; razem dają M.
-    nhl: [["GP", "Matches", (r) => r.p, "x"], ["W", "Wins in 60 minutes", (r) => r.w - (r.otw || 0)], ["OTW", "Wins in overtime or shootout (2 points)", (r) => r.otw ?? "—"], ["L", "Losses in 60 minutes", (r) => r.l], ["OTL", "Losses in overtime or shootout (1 point)", (r) => r.otl], ["Goals", "Goals for and against", (r) => r.gf + ":" + r.ga, "x"],
+    nhl: [["GP", "Matches", (r) => r.p, "x"], ["W", "Wins in 60 minutes", (r) => r.w - (r.otw || 0)], ["OTW", "Wins in overtime or shootout (2 points)", (r) => r.otw ?? "—"], ["L", "Losses in 60 minutes", (r) => r.l], ["OTL", "Losses in overtime or shootout (1 point)", (r) => r.otl], ["Goals", "Goals for and against", (r) => r.gf + ":" + r.ga, "x wide"],
       ["Last 10", "Last 10 games: wins, losses, overtime losses", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Streak", "Current streak", (r) => tbStreak(r.streak), "x wide"], ["Pts", "Points", (r) => '<b>' + r.pts + '</b>']],
   };
-  const tbDisc = (d) => d === "cs2" ? discTag(d).replace("CS2", "Counter-Strike") : discTag(d);
-  const tbOpen = (id, on) => { const b = $("#tb-menu").querySelector('[data-tb-disc="' + id + '"]'); if (!b) return; b.setAttribute("aria-expanded", String(on)); $("#tb-sub-" + id).hidden = !on; };
+  // Dyscyplina i liga jak filtry w Market Edge (właściciel, 27.12.2026, 15:27). Dyscyplina z jedną tabelą nie pokazuje drugiej listy.
   function tbMenu() {
-    const box = $("#tb-menu"), sel = $("#tb-select");
-    if (!box.innerHTML) {
-      box.innerHTML = TB_MENU.map(([d, l]) => d === "cs2" ? '<a class="tb-disc" href="#rankings-cs2" data-tb="cs2">' + tbDisc(d) + '</a>' : '<button type="button" class="tb-disc" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + '<svg class="tb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#rankings-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>').join("");
-      sel.innerHTML = TB_MENU.map(([d, l]) => '<optgroup label="' + (d === "cs2" ? "Counter-Strike" : esc(DISC.find((x) => x.id === d).name)) + '">' + l.map((x) => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join("") + '</optgroup>').join("");
-    }
-    sel.value = tb.id;
-    const mine = TB_MENU.find(([, l]) => l.some((x) => x[0] === tb.id))[0];
-    if (tb.disc !== mine) { tb.disc = mine; TB_MENU.forEach(([d]) => tbOpen(d, d === mine)); }
-    box.querySelectorAll("[data-tb-disc]").forEach((b) => b.classList.toggle("on", b.dataset.tbDisc === mine));
-    box.querySelectorAll("[data-tb]").forEach((a) => { if (a.dataset.tb === tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    const disc = $("#tb-disc"), sel = $("#tb-select"), [mine, list] = TB_MENU.find(([, l]) => l.some((x) => x[0] === tb.id));
+    if (!disc.options.length) disc.innerHTML = TB_MENU.map(([d]) => '<option value="' + d + '">' + (d === "cs2" ? "Counter-Strike" : esc(DISC.find((x) => x.id === d).name)) + '</option>').join("");
+    if (disc.value !== mine || !sel.options.length) sel.innerHTML = list.map((x) => '<option value="' + x[0] + '"' + (x[2] ? ' data-flag="' + x[2] + '"' : "") + '>' + esc(x[1]) + '</option>').join("");
+    disc.value = mine; sel.value = tb.id; sel.closest("label").hidden = list.length < 2; $("#tb-league").textContent = mine === "tennis" ? "Ranking" : "League";
   }
-  function tbRows() {
+  function tbRows(only) {
     const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Player" : "Team", step = 100;
     const q = fold(tb.q).trim();
-    return d.tables.map((t) => {
+    return (only ? [only] : d.tables).map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
       if (!rows.length) return "<div class=\"placeholder\">No such entry in this ranking.</div>";
-      return (t.title ? '<h3 class="tb-sub">' + esc(srv(t.title)) + '</h3>' : "") + '<table class="tb tb-' + d.kind + "\"><thead><tr><th scope=\"col\"><abbr title=\"Position\">#</abbr></th><th scope=\"col\">" + who + '</th>'
+      return '<table class="tb tb-' + d.kind + "\"><thead><tr><th scope=\"col\"><abbr title=\"Position\">#</abbr></th><th scope=\"col\">" + who + '</th>'
         + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
         + rows.map((r) => { const hit = !!q && !!r.roster && !q.split(/\s+/).every((w) => fold(r.team).includes(w)), on = !!r.roster && (hit || tb.open.has(r.team)); return '<tr' + (r.roster ? ' class="tb-team' + (on ? " on" : "") + '" data-tb-team="' + esc(r.team) + '"' : "") + '><td><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td><th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : hasLogos(d.kind) ? teamLogo(d.kind, r.team, "lg-m") : tbBadge(r.k)) + '<span class="nick">' + (r.roster ? '<button type="button" aria-expanded="' + on + '">' + esc(r.team) + '</button>' : esc(r.name || r.team)) + '</span>'
           + (r.adj ? "<span class=\"tb-adj\" title=\"Points deducted or added by the league\">" + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>' + (r.roster ? '<tr class="tb-roster"' + (on ? "" : " hidden") + '><td></td><td colspan="' + (cols.length + 1) + '">' + esc(r.roster) + '</td></tr>' : ""); }).join("")
         + '</tbody></table>' + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Show all (" + found.length + ')</button>' : "");
     }).join("");
   }
+  // Układ (15:27): NBA i NHL to dwie konferencje obok siebie (z lewej Zachodnia), ATP i WTA ranking i Race, CS2 i ligi piłkarskie jedna kolumna tej samej szerokości na środku.
+  const tbPanel = (head, body, extra = "") => '<article class="panel tb-panel"><header class="tb-head"><h2>' + head + '</h2>' + extra + '</header>' + body + '</article>';
   function drawTable() {
     const box = $("#tb-main"), d = tb.data[tb.id]; if (!box || !d) return;
     const long = d.kind === "tennis" || d.kind === "cs2", day = new Date(d.as_of + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    box.innerHTML = TB_DEFS + '<header class="tb-head"><div><h2>' + tbFlag(d.flag || TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === d.id)?.[2]) + esc(d.name.replace(", top 100", "")) + (d.season ? ' <span>' + esc(d.season) + '</span>' : "") + '</h2></div>'
-      + (long ? '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Search for a player" : "Search for a team or player") + "\" aria-label=\"Search the ranking\"></label>" : "") + '</header>'
-      + '<div id="tb-body">' + tbRows() + "</div><p class=\"tb-date\">As of " + esc(day) + '</p>';
+    const date = "<p class=\"tb-date\">As of " + esc(day) + '</p>', season = d.season ? ' <span>' + esc(d.season) + '</span>' : "", entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
+    const two = d.tables.length === 2 && d.tables.every((t) => t.title);
+    box.classList.toggle("tb-one", !two && d.kind !== "tennis");
+    if (two) { box.innerHTML = TB_DEFS + [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)) + season, tbRows(t) + date)).join(""); return; }
+    box.innerHTML = TB_DEFS + tbPanel(icon + esc(entry[1]) + season, '<div id="tb-body">' + tbRows() + '</div>' + date, !long ? "" : '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Search for a player" : "Search for a team or player") + "\" aria-label=\"Search the ranking\"></label>")
+      + (d.kind === "tennis" ? tbPanel(d.id.toUpperCase() + " Race", "<div class=\"tb-empty\">In preparation</div>") : "");
   }
   async function loadTable(id) {
     let last = null; try { last = localStorage.getItem("owltips-table"); } catch {}
@@ -570,11 +568,11 @@
     tb.id = next; try { localStorage.setItem("owltips-table", next); } catch {}
     tbMenu(); const box = $("#tb-main");
     if (tb.data[next]) { if (box.dataset.id !== next) { box.dataset.id = next; drawTable(); } if (Date.now() - tb.at[next] < 600000) return; }
-    else { box.dataset.id = ""; box.innerHTML = loadingBox('<ol class="tile-list">' + SKEL.rows(10) + '</ol>', "Loading table…"); }
+    else { box.dataset.id = ""; box.classList.add("tb-one"); box.innerHTML = '<article class="panel tb-panel">' + loadingBox('<ol class="tile-list">' + SKEL.rows(10) + '</ol>', "Loading table…") + '</article>'; }
     try { const d = await request("/standings?id=" + next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
     catch { if (tb.id === next && !tb.data[next]) box.innerHTML = "<div class=\"placeholder\">Could not load the table. Try again later.</div>"; }
   }
-  $("#tb-menu")?.addEventListener("click", (e) => { const b = e.target.closest("[data-tb-disc]"); if (b) tbOpen(b.dataset.tbDisc, b.getAttribute("aria-expanded") !== "true"); });
+  $("#tb-disc")?.addEventListener("change", (e) => { location.hash = "rankings-" + TB_MENU.find(([d]) => d === e.target.value)[1][0][0]; });
   $("#tb-select")?.addEventListener("change", (e) => { location.hash = "rankings-" + e.target.value; });
   $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
   $("#tb-main")?.addEventListener("click", (e) => {
@@ -636,7 +634,7 @@
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (wide ? "" : " d-row-solo") + '">'
       + (tennis ? "<article class=\"panel h2h-section\" aria-label=\"H2H and statistics\">" + h2hHtml(t) + '</article>'
         : ns ? "<article class=\"panel h2h-section\" aria-label=\"Statistics\">" + (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) + '</article>'
-        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div>' + tipHead(t) + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + '</div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
+        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipLeague(t) + '</span></div>' + (t.start ? '<span class="match-date">' + esc(fmt(t.start)) + '</span>' : "") + tipHead(t) + '<div class="match"><span class="match-players">' + esc(t.a + " vs. " + t.b) + '</span></div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
       + (wide ? '<div class="d-col">' + tipTile(t) + (tennis ? tennisForm(t) : ns.kind === "player" ? coverTile(ns) : formTile([teamGames(ns.a), teamGames(ns.b)])) + '</div>' : "")
       + '</div>'
       + '</div><aside class="d-side">'

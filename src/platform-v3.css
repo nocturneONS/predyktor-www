@@ -1051,22 +1051,8 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-pan
 .tb-adj{flex:none;font-size:11px;font-weight:600;color:var(--down);background:var(--down-bg);border-radius:6px;padding:1px 6px}
 .tb-form{display:inline-flex;gap:3px;vertical-align:middle}.tb-form i,.tb-st{display:inline-grid;place-items:center;height:20px;border-radius:5px;font-style:normal;font-size:11px;font-weight:700;background:var(--hover);color:var(--muted)}
 .tb-form i{width:20px}.tb-st{padding:0 6px}.tb-form .w,.tb-st.w{background:var(--up-bg);color:var(--up)}.tb-form .l,.tb-st.l{background:var(--down-bg);color:var(--down)}
-.tb-sub{margin:18px 0 4px;font-size:15px}.tb-sub:first-child{margin-top:4px}
 .tb-more{margin:14px auto 0;display:flex}
-.tb-nav{position:sticky;top:calc(var(--top) + 20px);max-height:calc(100vh - var(--top) - 40px);overflow-y:auto;scrollbar-width:thin;padding:12px}
-.tb-disc{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}.tb-disc svg{width:20px;height:20px;flex:none}
-.tb-disc:hover{background:var(--hover)}.tb-disc .tb-chev{width:16px;height:16px;margin-left:auto;color:var(--muted);transition:transform .18s ease}.tb-disc[aria-expanded=true] .tb-chev{transform:rotate(180deg)}
-@media (prefers-reduced-motion:reduce){.tb-disc .tb-chev{transition:none}}
-.tb-nav ul{list-style:none;margin:0;padding:0}.tb-nav #tb-menu ul:not([hidden]){display:grid;gap:1px;padding:2px 0 8px 30px}
-.tb-nav li a{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 8px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
-.tb-nav li a:hover{background:var(--hover)}.tb-nav li a[aria-current]{background:var(--hover);font-weight:700}
-.tb-nav .fi{width:20px;height:15px;line-height:15px;border-radius:2px;flex:none}
-.tb-pick{display:none;font-size:13px;color:var(--muted)}.tb-pick select{width:100%;margin-top:4px}
-@media (max-width:1100px){.tb-nav{position:static;max-height:none}.tb-nav #tb-menu{display:none}.tb-pick{display:grid}}
-@media (min-width:1101px) and (max-width:1500px){.tb td,.tb thead th,.tb tbody th{padding-left:6px;padding-right:6px}.tb thead th:first-child{padding-left:44px}}
 @media (max-width:700px){.tb .x{display:none}.tb td,.tb thead th,.tb tbody th{padding-left:5px;padding-right:5px}.tb-search{flex:1 1 100%}.tb td:first-child,.tb thead th:first-child{width:62px}.tb-pos{gap:3px}.tb-mv{width:29px}.tb td:first-child{padding-left:0}.tb thead th:first-child{padding-left:32px}.tb-panel{padding:14px 10px}.tb-head{padding:0 4px}}
-.tb-panel .tb-sub{margin:26px 0 4px}.tb-panel .tb-sub:first-child{margin-top:6px}
-.tb-pick select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:16px}
 /* Limonkowe konfetti przy tańczącej ikonie VIP (24.12.2026): co drugi taniec, czyli co 30 sekund (taniec co 15) */
 .nav a[data-nav=vip]{position:relative}
 html:not(.premium,.guest) .nav a[data-nav=vip]::before,html:not(.premium,.guest) .nav a[data-nav=vip]::after{content:"";position:absolute;left:18px;top:50%;width:4px;height:4px;margin-top:-4px;border-radius:1px;pointer-events:none;opacity:0;animation:vip-confetti 30s linear infinite}
@@ -1098,16 +1084,14 @@ html:not(.premium,.guest) .nav a[data-nav=vip]::after{width:3px;height:5px;borde
 .tb-form .d,.tb-st.d,.tb-st.o{background:#fef3c7;color:#854d0e}:root[data-theme=dark] .tb-form .d,:root[data-theme=dark] .tb-st.d,:root[data-theme=dark] .tb-st.o{background:#3b2f0a;color:#facc15}
 .tb-k{flex:none;width:18px;height:22px}.tb-defs{position:absolute}
 .vb-filters[hidden],.vb-filters label[hidden]{display:none}
-.tb-nav a.tb-disc{text-decoration:none}.tb-nav a.tb-disc[aria-current]{background:var(--hover)}
 .tb-date{margin:14px 0 0;text-align:right;font-size:13px;color:var(--muted)}
 .tb-form [data-tip]{cursor:default}.tb-form [data-tip]:hover{outline:1.5px solid currentColor}
-@media (min-width:1101px) and (max-width:1500px){.tb .wide{display:none}}
 @media (max-width:700px){.tb-tennis .tb-form,.tb-cs2 .tb-form{gap:2px}.tb-tennis .tb-form i,.tb-cs2 .tb-form i{width:16px;height:22px;font-size:10px}.tb-tennis .nick,.tb-cs2 .nick{white-space:normal;overflow-wrap:break-word;font-size:13px;line-height:1.25}.tb-cs2 .nick small{white-space:nowrap}.tb-tennis .tb-who,.tb-cs2 .tb-who{gap:7px}.tb-tennis td,.tb-cs2 td{padding-left:3px;padding-right:3px}.tb-tennis .tb-pos,.tb-cs2 .tb-pos{gap:1px}}
 .strategy-grid .library-card:focus,.strategy-grid .library-card:focus-visible{outline:2px solid var(--nav-lime);outline-offset:0;border-color:var(--nav-lime)}
 .strategy-grid .library-card:hover{border-color:var(--nav-lime)}
 /* Rozwijane listy (24.12.2026): jeden wygląd pola i listy na całej stronie, src/select.js */
 :root{--sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}:root[data-theme=dark]{--sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3adb7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
-.app select:not([multiple]):not([size]),.app .vb-filters select,.app .tb-pick select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:10px;background:var(--card) var(--sel-arrow) no-repeat right 10px center/16px;color:var(--text);font-family:inherit;font-weight:500;padding:0 34px 0 12px;text-overflow:ellipsis;cursor:pointer;transition:border-color .15s ease}
+.app select:not([multiple]):not([size]),.app .vb-filters select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:10px;background:var(--card) var(--sel-arrow) no-repeat right 10px center/16px;color:var(--text);font-family:inherit;font-weight:500;padding:0 34px 0 12px;text-overflow:ellipsis;cursor:pointer;transition:border-color .15s ease}
 .app select:not([multiple]):not([size]):hover:not(:disabled),.app select.sel-open:not([multiple]){border-color:var(--dim)}
 .app select:not([multiple]):not([size]):focus-visible{outline:2px solid var(--text);outline-offset:1px}.app select.sel-mouse:not([multiple]):not([size]):focus-visible{outline:0}
 .app select:disabled{opacity:.55;cursor:not-allowed}
@@ -1359,6 +1343,15 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Na telefonie forma pokazuje 3 ostatnie mecze, żeby obok kraju zmieściła się nazwa drużyny. */
 @media (max-width:480px){.tb-cs2 .tb-form i:nth-child(-n+2){display:none}.tb-cs2 thead .tb-cc abbr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media (max-width:360px){.tb-cs2 tr>:nth-child(4){display:none}}
-/* Rankingi: tabela 2/3, menu dyscyplin 1/3; przywrócone 27.12.2026 po usunięciu razem ze stylami dawnego czatu. */
-.c-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}.c-side{display:grid;gap:14px}
-@media (max-width:1100px){.c-grid{grid-template-columns:minmax(0,1fr)}.c-side{order:-1}}
+/* Rankingi (27.12.2026, 15:27): dwie równe kolumny; pojedyncza tabela ma szerokość jednej kolumny i stoi na środku. Kolumny tabel chowają się według szerokości kafelka. */
+.tb-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.tb-cols.tb-one{grid-template-columns:minmax(0,calc(50% - 7px));justify-content:center}
+@media (max-width:1100px){.tb-cols,.tb-cols.tb-one{grid-template-columns:minmax(0,1fr)}}
+.tb-panel{container-type:inline-size}.tb-empty{display:grid;place-items:center;min-height:220px;color:var(--muted);font-size:14px}
+@container (max-width:900px){.tb .wide{display:none}}
+@media (min-width:701px){@container (max-width:900px){.tb td,.tb thead th,.tb tbody th{padding-left:6px;padding-right:6px}.tb thead th:first-child{padding-left:44px}}}
+/* Karta typu (15:27): data nad nazwą typu, większe logo w tej samej wysokości kafelka. */
+.slip-main{padding:12px 0}.slip-main>.match-date{margin-bottom:5px}.slip .match{margin-top:8px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg:not(.lg-none){width:44px;height:44px}
+@container (max-width:620px){.tb-who .nick{white-space:normal;overflow-wrap:break-word;line-height:1.25}}
+#tables-view .vb-filters label{color:color-mix(in srgb,var(--muted) 85%,var(--text))}
+@media (max-width:700px){.tb-who{gap:7px}.tb-who .nick{font-size:13px}.tb-who .lg-m{width:22px;height:22px}.tb td,.tb thead th{padding-left:3px;padding-right:3px}.tb-pos{gap:1px}}
+@media (max-width:360px){.tb-nba tr>:nth-child(6),.tb-nba .tb-mv,.tb-nhl .tb-mv{display:none}.tb-nba td:first-child,.tb-nba thead th:first-child,.tb-nhl td:first-child,.tb-nhl thead th:first-child{width:30px;padding-left:0}.tb-who .nick{font-size:12.5px}}
