@@ -37,9 +37,9 @@
     if (btn) btn.disabled = true;
     if (statusEl) statusEl.textContent = "Generuję…";
     try {
-      const r = await call("/admin/ai/tip-analysis", { method: "POST", body: JSON.stringify(payload) });
-      textarea.value = r.text || ""; aiStatus(statusEl, r);
-    } catch (e) { aiStatus(statusEl, { error: e.message }); }
+      const r = await window.OwlAdmin.call("/admin/ai/tip-analysis", { body: payload });
+      textarea.value = r.text || ""; textarea.rows = 8; aiStatus(statusEl, r);
+    } catch (e) { aiStatus(statusEl, { error: e.code === "not_enough_data" && !/^Brak/.test(e.message) ? "Mamy za mało danych o tym meczu. Napisz analizę ręcznie." : e.message }); }
     finally { if (btn) btn.disabled = false; }
   }
   // Automatycznie: puste pola analizy w propozycjach „do decyzji” wypełniamy po kolei (bez równoległych wywołań).
@@ -82,11 +82,10 @@
       + (warn.length ? '<div class="review-meta pick-warn">Do sprawdzenia: ' + warn.map((x) => esc(x.detail)).join(" · ") + "</div>" : "")
       + (c.hybrid ? '<div class="review-meta">Hybryda (eksperyment): ' + Object.entries(c.hybrid).map(([k, v]) => esc(k.replace("w", "w=0.")) + " " + pct(v)).join(" · ") + "</div>" : "")
       + (pending
-        ? '<div class="tip-admin-grid"><label>Powód odrzucenia (wymagany przy odrzuceniu)<input class="pick-note" maxlength="500" placeholder="np. kontuzja, niepewny skład, kurs już nieosiągalny"></label></div>'
-          + '<label>Analiza do typu<textarea class="pick-analysis" rows="5" maxlength="4000"></textarea></label>'
+        ? '<label>Analiza do typu<textarea class="pick-analysis" rows="5" maxlength="4000"></textarea></label>'
           + '<div class="ai-row"><button class="button secondary ai-gen pick-ai" type="button">Generuj ponownie</button><span class="ai-status" role="status"></span></div>'
           + '<div class="review-actions"><button class="button secondary pick-reject" type="button">Odrzuć</button><button class="button primary pick-approve" type="button">Zatwierdź i opublikuj</button></div>'
-        : '<div class="review-meta">' + (p.status === "expired" ? "Wygasła: " + esc(p.expired_reason || "") : p.status === "rejected" ? "Odrzucona " + esc(when(p.reviewed_at)) + ": " + esc(p.review_note || "") : "Zatwierdzona " + esc(when(p.reviewed_at)) + (p.tip_id ? " · typ " + esc(p.tip_id.slice(0, 8)) : "")) + "</div>")
+        : '<div class="review-meta">' + (p.status === "expired" ? "Wygasła: " + esc(p.expired_reason || "") : p.status === "rejected" ? "Odrzucona " + esc(when(p.reviewed_at)) + (p.review_note ? ": " + esc(p.review_note) : "") : "Zatwierdzona " + esc(when(p.reviewed_at)) + (p.tip_id ? " · typ " + esc(p.tip_id.slice(0, 8)) : "")) + "</div>")
       + "</article>";
   }
   const metric = (label, value, sub) => '<div class="pick-metric"><span>' + esc(label) + "</span><b>" + value + "</b><small>" + sub + "</small></div>";
@@ -103,7 +102,7 @@
       : "Zatwierdzona " + when(p.reviewed_at) + (p.lapsed_at ? " · warunki przestały być spełnione, typ zdjęty z listy " + when(p.lapsed_at) : "");
     return '<article class="review-card rule-card" data-rule-id="' + esc(p.id) + '"><div class="review-top"><div><div class="review-title">' + esc(p.label) + '</div><div class="review-meta">' + esc(p.home) + " – " + esc(p.away) + "<br>" + esc(SPORT[p.sport] || p.sport) + (p.league && p.league !== SPORT[p.sport] ? " · " + esc(p.league) : "") + " · " + esc(when(p.start_at)) + "</div></div>"
       + '<div class="rule-odds"><b>' + odds(p.odds).replace(".", ",") + "</b><small>" + esc(BOOKS[p.odds_source] || p.odds_source) + "</small></div></div>" + why
-      + (pending ? '<details class="rule-more"><summary>Dodaj analizę lub powód odrzucenia</summary><label>Analiza do typu<textarea class="rule-analysis" rows="4" maxlength="4000"></textarea></label><label>Powód odrzucenia (niewymagany)<input class="rule-note" maxlength="500"></label></details>'
+      + (pending ? '<div class="rule-text"><div class="ai-row"><b>Analiza do typu</b><button class="button secondary rule-ai" type="button">Napisz z AI</button></div><textarea class="rule-analysis" rows="4" maxlength="4000" aria-label="Analiza do typu"></textarea><span class="ai-status" role="status"></span></div>'
         + '<div class="review-actions"><button class="button secondary rule-reject" type="button">Odrzuć</button><button class="button primary rule-approve" type="button">Zatwierdź i opublikuj</button></div>' : '<div class="review-meta">' + esc(state) + "</div>") + "</article>";
   }
   function drawRules() {
@@ -123,12 +122,12 @@
         say("rule-message", "Liczę…"); const r = await call("/admin/rules/run", { method: "POST" });
         say("rule-message", "Sprawdzone mecze: " + r.matches + ", propozycje: " + r.proposals + ", nowe: " + r.created + ", wygasłe: " + r.expired + "."); return loadRules();
       }
-      if (b.classList.contains("rule-reject")) { await call("/admin/rules/" + id + "/reject", { method: "POST", body: JSON.stringify({ note: card.querySelector(".rule-note").value.trim() || null }) }); say("rule-message", "Propozycja odrzucona."); }
+      if (b.classList.contains("rule-reject")) { await call("/admin/rules/" + id + "/reject", { method: "POST", body: "{}" }); say("rule-message", "Propozycja odrzucona."); }
       else {
         const r = await call("/admin/rules/" + id + "/approve", { method: "POST", body: JSON.stringify({ access_tier: "premium", analysis_text: card.querySelector(".rule-analysis").value.trim() || null }) });
         say("rule-message", "Opublikowano: " + r.label + ", kurs " + odds(r.odds).replace(".", ",") + ".");
       }
-      rules = rules.filter((x) => x.id !== id); drawRules(); count();
+      rules = rules.filter((x) => x.id !== id); if (card.parentElement?.querySelectorAll("[data-rule-id]").length > 1) { card.remove(); $("rule-count").textContent = "(" + $("rule-list").querySelectorAll("[data-rule-id]").length + ")"; } else drawRules(); count(); // reszta kart zostaje, żeby nie zgubić pisanych analiz
     } catch (e) { say("rule-message", e.message, true); card?.querySelectorAll(".review-actions button").forEach((x) => { x.disabled = false; }); }
     finally { if (!card) b.disabled = false; }
   }
@@ -230,6 +229,8 @@
       const card = ai.closest("[data-pick-id]");
       return aiDraft({ proposal_id: card.dataset.pickId }, card.querySelector(".pick-analysis"), card.querySelector(".ai-status"), ai);
     }
+    const draft = e.target.closest(".rule-ai");
+    if (draft) { const card = draft.closest("[data-rule-id]"); return aiDraft({ rule_id: card.dataset.ruleId }, card.querySelector(".rule-analysis"), card.querySelector(".ai-status"), draft); }
     const rule = e.target.closest(".rule-approve, .rule-reject, #rule-run"); if (rule) return ruleAction(rule);
     const b = e.target.closest(".pick-approve, .pick-reject, #pick-run");
     if (!b) return;
@@ -243,9 +244,7 @@
       }
       const card = b.closest("[data-pick-id]"), id = card.dataset.pickId;
       if (b.classList.contains("pick-reject")) {
-        const note = card.querySelector(".pick-note").value.trim();
-        if (!note) { say("pick-message", "Wpisz powód odrzucenia.", true); card.querySelector(".pick-note").focus(); return; }
-        await call("/admin/picks/" + id + "/reject", { method: "POST", body: JSON.stringify({ note }) });
+        await call("/admin/picks/" + id + "/reject", { method: "POST", body: "{}" });
         say("pick-message", "Propozycja odrzucona.");
       } else {
         await call("/admin/picks/" + id + "/approve", { method: "POST", body: JSON.stringify({ access_tier: "premium", analysis_text: card.querySelector(".pick-analysis").value.trim() || null }) });
