@@ -1072,7 +1072,6 @@
   "remis": "draw",
   "wygrana": "win",
   "linia": "line",
-  "jednorazowo": "one-time payment",
   "Stawkaᵢ = S × (1/Oᵢ) ÷ Q": "Stakeᵢ = S × (1/Oᵢ) ÷ Q",
   "Stawkaᵢ = S × (1/Oᵢ) ÷ Σ(1/O)": "Stakeᵢ = S × (1/Oᵢ) ÷ Σ(1/O)",
   "Nowa stawka = (L + G) ÷ (O − 1)": "New stake = (L + G) ÷ (O − 1)",

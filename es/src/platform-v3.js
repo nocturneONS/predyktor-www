@@ -1045,7 +1045,7 @@
   const PLANS = [
     { id: "month", name: "Premium mensual", price: 20, after: 25, per: "al mes" },
     { id: "year", name: "Premium anual", price: 100, per: "al año" },
-    { id: "lifetime", name: "Premium de por vida", price: 250, per: "para siempre" },
+    { id: "lifetime", name: "Premium de por vida", price: 200, after: 250, per: "para siempre" },
   ];
   // Korzyści Premium, takie same w każdym okresie. Kolejność i brak kanału VIP: właściciel, 27.12.2026, 10:24.
   const PLAN_ROWS = ["Pronósticos y análisis", "Market Edge", "Dropping odds", "Alertas en el móvil", "Estadísticas detalladas"];
@@ -1061,12 +1061,13 @@
   function renderVip() {
     const host = $("#vip-view"); if (!host) return;
     const term = premiumTerm(), month = PLANS[0].price, year = PLANS[1].price, save = Math.round((1 - year / (month * 12)) * 100);
-    // Wygląd według projektu właściciela (27.12.2026, 10:24). Pod przekreślonym 25 $ stoi wprost, że to cena po promocji: nikt jeszcze tyle nie płacił.
-    const off = (v) => '<span class="plan-save">−' + v + '%</span>', note = { month: "Precio tras la oferta: " + usd(PLANS[0].after), year: usd(Math.round(year / 12 * 100) / 100) + " al mes", lifetime: "pago único" };
-    const top = { month: "<s><span class=\"sr-only\">Precio tras la oferta: </span>" + usd(PLANS[0].after) + '</s>' + off(Math.round((1 - month / PLANS[0].after) * 100)), year: save > 0 ? off(save) : "", lifetime: "" };
+    // Wygląd według projektu właściciela (27.12.2026, 10:24). Pod przekreśloną ceną stoi wprost, że to cena po promocji: nikt jeszcze tyle nie płacił.
+    const off = (v) => '<span class="plan-save">−' + v + '%</span>';
+    const top = (p) => p.after ? "<s><span class=\"sr-only\">Precio tras la oferta: </span>" + usd(p.after) + '</s>' + off(Math.round((1 - p.price / p.after) * 100)) : save > 0 ? off(save) : "";
+    const note = (p) => p.after ? "Precio tras la oferta: " + usd(p.after) : usd(Math.round(year / 12 * 100) / 100) + " al mes";
     host.innerHTML = "<h1 class=\"sr-only\">Comparación de planes</h1><div class=\"plans\">" + PLANS.map((p) => '<article class="plan' + (p.id === "year" ? " plan-top" : "") + '"><h2 class="sr-only">' + p.name + '</h2>'
       + (p.id === "year" ? "<p class=\"plan-best\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M3 7.500l4.600 3.600L12 4l4.400 7.100L21 7.500 19.300 17H4.700zM4.700 18.800h14.600V21H4.700z\"/></svg>La mejor opción</p>" : "")
-      + '<p class="plan-off">' + top[p.id] + '</p><p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + '</span></p><p class="plan-note">' + note[p.id] + '</p>'
+      + '<p class="plan-off">' + top(p) + '</p><p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + '</span></p><p class="plan-note">' + note(p) + '</p>'
       + (term ? '<p class="plan-term">' + (p.id === "lifetime" ? "" : esc(term)) + '</p>' : "")
       + '<button type="button" class="plan-btn plan-go" data-plan="' + p.id + '" disabled><span>' + (premiumForever() ? "Tienes Premium" : term && p.id !== "lifetime" ? "Ampliar" : "Próximamente") + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
       + '<ul>' + PLAN_ROWS.map((text) => '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' + text + '</li>').join("") + '</ul>'
