@@ -90,6 +90,11 @@
  "patches": [
   [
    "src/platform-v3.js",
+   "[\"+2,5\"",
+   "[\"Ü 2,5\""
+  ],
+  [
+   "src/platform-v3.js",
    "[\"Z\", \"Zwycięstwa w 60",
    "[\"S\", \"Zwycięstwa w 60"
   ],
@@ -583,6 +588,10 @@
   "Porażki po dogrywce": "Niederlagen nach Verlängerung",
   "Tego zakładu nie ma już na liście.": "Diese Wette steht nicht mehr auf der Liste.",
   "Ostatni mecz: {d}": "Letztes Spiel: {d}",
+  "Gole oczekiwane na mecz": "Erwartete Tore pro Spiel",
+  "Gole oczekiwane rywali na mecz": "Erwartete Gegentore pro Spiel",
+  "Mecze powyżej 2,5 gola": "Spiele mit über 2,5 Toren",
+  "Mecze, w których strzeliły obie drużyny": "Spiele, in denen beide Teams trafen",
   "Kciuk w górę": "Daumen hoch",
   "Kciuk w dół": "Daumen runter",
   "Cofnij:": "Zurücknehmen:",
@@ -1257,7 +1266,6 @@
   "Spróbuj ponownie": "Erneut versuchen",
   "Kontuzje": "Verletzungen",
   "Transfery": "Transfers",
-  "Kategorie": "Kategorien",
   "Nasz typ": "Unser Tipp",
   "Nasze typy": "Unsere Tipps",
   "Owltips na Facebooku": "Owltips auf Facebook",

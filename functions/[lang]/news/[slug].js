@@ -1,13 +1,11 @@
-// /<język>/news/<adres>: artykuł albo kategoria (events, transfers, interviews, injuries). Dawne adresy dyscyplin prowadzą do wszystkich newsów.
+// /<język>/news/<adres>: artykuł. Dawne adresy kategorii i dyscyplin prowadzą do wszystkich newsów.
 import { CATEGORIES, SITE, TOPICS, card, coverUrl, esc, grid, md, newsUrl, photoCredit, plDate, rows, share, topicPath } from "../../_post.js";
-import { alternates, ask, crumbs, isLang, ld, newsList, page, redirect, text, withLang } from "../../_news.js";
+import { alternates, ask, crumbs, isLang, ld, page, redirect, text, withLang } from "../../_news.js";
 import { LANGS } from "../../_lang.js";
 
 export async function onRequestGet({ params, env, request, next }) {
   const lang = String(params.lang || ""), slug = String(params.slug || ""); if (!isLang(lang)) return next();
-  if (slug === "general") return redirect(newsUrl(lang, "events"), 301);
-  if (CATEGORIES.includes(slug)) return redirect(newsUrl(lang), 301);
-  if (Object.hasOwn(TOPICS, slug)) return await newsList({ params, env, request, next, key: slug }) || missing(env, request, lang, 503);
+  if (slug === "general" || CATEGORIES.includes(slug) || Object.hasOwn(TOPICS, slug)) return redirect(newsUrl(lang), 301);
   return article(env, request, lang, slug);
 }
 
@@ -25,16 +23,16 @@ async function article(env, request, lang, slug) {
   // Brak tłumaczenia: treść jest po polsku, więc dla wyszukiwarki właściwy adres to polski.
   const done = lang === "pl" || !!post.lang, own = done ? lang : "pl", langs = LANGS.filter((l) => (r.data.langs || ["pl"]).includes(l) || (l === lang && done)), url = SITE + newsUrl(lang, slug), canonical = SITE + newsUrl(own, slug);
   const title = post.seo_title || post.title, desc = post.meta_description || post.lead || "", img = coverUrl(post.cover_key), published = post.publish_at || post.published_at, locale = done ? T.locale : "pl-PL";
-  const edited = Date.parse(post.updated_at) - Date.parse(published) > 36e5, day = (v) => '<time datetime="' + esc(v) + '">' + esc(plDate(v, T.locale)) + "</time>", cat = T.cat[post.category], topic = topicPath(post.topic), topicName = T.topic[TOPICS[topic]];
+  const edited = Date.parse(post.updated_at) - Date.parse(published) > 36e5, day = (v) => '<time datetime="' + esc(v) + '">' + esc(plDate(v, T.locale)) + "</time>", cat = T.cat[post.category], topicName = T.topic[TOPICS[topicPath(post.topic)]];
   const head = ['<link rel="canonical" href="' + esc(canonical) + '">', alternates(langs, slug),
     '<meta property="og:type" content="article"><meta property="og:site_name" content="Owltips"><meta property="og:locale" content="' + locale.replace("-", "_") + '"><meta property="og:title" content="' + esc(post.title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + esc(canonical) + '">',
     img ? '<meta property="og:image" content="' + esc(img) + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="' + esc(post.cover_alt || post.title) + '">' : "",
     '<meta name="twitter:card" content="' + (img ? "summary_large_image" : "summary") + '">', '<meta property="article:published_time" content="' + esc(published) + '"><meta property="article:modified_time" content="' + esc(edited ? post.updated_at : published) + '">' + (cat ? '<meta property="article:section" content="' + esc(cat) + '">' : ""),
     ld({ "@context": "https://schema.org", "@type": "NewsArticle", headline: post.title.slice(0, 110), description: desc, datePublished: published, dateModified: edited ? post.updated_at : published, mainEntityOfPage: canonical, inLanguage: locale, articleSection: cat || undefined,
       image: img ? [img] : undefined, author: { "@type": "Organization", name: "Owltips", url: SITE }, publisher: { "@type": "Organization", name: "Owltips", url: SITE }, keywords: (post.tags || []).join(", ") || undefined, isBasedOn: (post.source_items || []).map((s) => s.url).filter(Boolean) }),
-    crumbs([[T.news, SITE + newsUrl(own)], [topicName, SITE + newsUrl(own, topic)], [post.title, canonical]])];
+    crumbs([[T.news, SITE + newsUrl(own)], [post.title, canonical]])];
   const view = '<div class="post-page"><article class="post-article"' + (done ? "" : ' lang="pl"') + ">"
-    + '<nav class="post-crumbs" aria-label="' + T.path + '"><a href="' + newsUrl(lang) + '">' + T.news + "</a>" + '<a href="' + newsUrl(lang, topic) + '">' + esc(topicName) + "</a></nav>"
+    + '<nav class="post-crumbs" aria-label="' + T.path + '"><a href="' + newsUrl(lang) + '">' + T.news + "</a>" + '<span>' + esc(topicName) + "</span></nav>"
     + "<h1>" + esc(post.title) + "</h1>" + (post.lead ? '<p class="post-lead">' + esc(post.lead) + "</p>" : "")
     + '<div class="post-bar"><p class="post-meta"><span>' + day(published) + "</span>" + (edited ? "<span>" + T.updated + " " + day(post.updated_at) + "</span>" : "") + (post.read_min ? "<span>" + T.min.replace("{n}", Number(post.read_min)) + "</span>" : "") + "</p>" + share(url, post.title, T) + "</div>"
     + (img ? '<img class="post-cover" src="' + esc(img) + '" width="1200" height="630" fetchpriority="high" alt="' + esc(post.cover_alt || "") + '">' + photoCredit(post.cover_credit, T) : "")

@@ -563,10 +563,13 @@
   // Tarcza w barwach drużyny: nasz prosty znak, nie herb klubu. Kolory: standings/colors.py w repo predyktor.
   const TB_ART = { s: '<path d="M4.4 0h3.2v24H4.4zM12.4 0h3.2v24h-3.2z"/>', h: '<path d="M0 4.6h20v3.6H0zM0 12h20v3.6H0z"/>', v: '<path d="M10 0h10v24H10z"/>', d: '<path d="M0 15L20 1v6L0 21z"/>', p: '<path d="M0 0h20v6.4H0z"/>' };
   // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
+  const dec2 = (v) => (v == null ? "—" : Number(v).toFixed(2).replace(".", ",")), share100 = (v) => (v == null ? "—" : Math.round(v) + "%");
   const TB_COLS = {
     tennis: [["Alter", "Alter in Jahren", (r) => r.age || "—", "x"], FORM, ["Punkte", "Ranglistenpunkte", (r) => '<b>' + r.pts.toLocaleString("de-DE") + '</b>']],
     cs2: [FORM, ["Punkte", "Punkte", (r) => '<b>' + r.pts.toLocaleString("de-DE") + '</b>']],
     football: [["Sp", "Spiele", (r) => r.p], ["S", "Siege", (r) => r.w], ["U", "Unentschieden", (r) => r.d], ["N", "Niederlagen", (r) => r.l], ["Tore", "Tore und Gegentore", (r) => r.gf + ":" + r.ga, "x"],
+      // Średnie i odsetki z meczów tego sezonu (właściciel, 27.12.2026, 18:29). Ekstraklasa nie ma xG w źródle, więc tych dwóch kolumn tam nie ma.
+      ["xG", "Erwartete Tore pro Spiel", (r) => dec2(r.xg), "more", "xg"], ["xGA", "Erwartete Gegentore pro Spiel", (r) => dec2(r.xga), "more", "xga"], ["Ü 2,5", "Spiele mit über 2,5 Toren", (r) => share100(r.o25), "more", "o25"], ["BTTS", "Spiele, in denen beide Teams trafen", (r) => share100(r.btts), "more", "btts"],
       [...FORM_OT, "x"], ["Pkt", "Punkte", (r) => '<b>' + r.pts + '</b>']],
     nba: [["Sp", "Spiele", (r) => r.p, "x"], ["S", "Siege in der regulären Spielzeit", (r) => '<b>' + (r.w - (r.otw || 0)) + '</b>'], ["SV", "Siege nach Verlängerung", (r) => r.otw ?? "—"], ["N", "Niederlagen in der regulären Spielzeit", (r) => r.l - (r.otl || 0)], ["NV", "Niederlagen nach Verlängerung", (r) => r.otl ?? "—"],
       ["Heim", "Heimbilanz", (r) => r.home, "x wide"], ["Ausw.", "Auswärtsbilanz", (r) => r.away, "x wide"], ["+/−", "Durchschnittliche Punktedifferenz pro Spiel", (r) => signed(r.diff), "x"], ["Letzte 10", "Bilanz der letzten 10 Spiele", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Serie", "Aktuelle Serie", (r) => tbStreak(r.streak), "x wide"]],
@@ -586,7 +589,7 @@
     box.querySelectorAll("a").forEach((a) => { if (a.getAttribute("href") === "#rankings-" + tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   }
   function tbRows(only) {
-    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Spieler" : "Team", step = 100;
+    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || d.tables.some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Spieler" : "Team", step = 100;
     const q = fold(tb.q).trim();
     return (only ? [only] : d.tables).map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
@@ -606,7 +609,7 @@
     const played = d.last && d.last !== d.as_of ? new Date(d.last + "T12:00:00Z").toLocaleDateString("de-DE", { day: "numeric", month: "long", timeZone: "UTC" }) : "";
     const date = "<p class=\"tb-date\">Stand: " + esc(day) + (played ? '. ' + "Letztes Spiel: {d}".replace("{d}", esc(played)) : "") + '</p>', season = d.season ? ' <span>' + esc(d.season) + '</span>' : "", entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
     const two = d.tables.length === 2 && d.tables.every((t) => t.title);
-    box.classList.toggle("tb-one", !two && d.kind !== "tennis");
+    box.classList.toggle("tb-one", !two && d.kind !== "tennis"); box.classList.toggle("tb-foot", d.kind === "football");
     if (two) { box.innerHTML = [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)) + season, tbRows(t) + date)).join(""); return; }
     box.innerHTML = tbPanel(icon + esc(entry[3] || entry[1]) + season, '<div id="tb-body">' + tbRows() + '</div>' + date, !long ? "" : '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Spieler suchen" : "Team oder Spieler suchen") + "\" aria-label=\"In der Rangliste suchen\"></label>")
       + (d.kind === "tennis" ? tbPanel(d.id.toUpperCase() + " Race", "<div class=\"tb-empty\">In Vorbereitung</div>") : "");
@@ -617,7 +620,7 @@
     tb.id = next; try { localStorage.setItem("owltips-table", next); } catch {}
     tbMenu(); const box = $("#tb-main");
     if (tb.data[next]) { if (box.dataset.id !== next) { box.dataset.id = next; drawTable(); } if (Date.now() - tb.at[next] < 600000) return; }
-    else { box.dataset.id = ""; box.classList.add("tb-one"); box.innerHTML = '<article class="panel tb-panel">' + loadingBox('<ol class="tile-list">' + SKEL.rows(10) + '</ol>', "Tabelle wird geladen…") + '</article>'; }
+    else { box.dataset.id = ""; box.classList.add("tb-one"); box.classList.toggle("tb-foot", TB_MENU.find(([k]) => k === "football")?.[1].some((x) => x[0] === tb.id)); box.innerHTML = '<article class="panel tb-panel">' + loadingBox('<ol class="tile-list">' + SKEL.rows(10) + '</ol>', "Tabelle wird geladen…") + '</article>'; }
     try { const d = await request("/standings?id=" + next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
     catch { if (tb.id === next && !tb.data[next]) box.innerHTML = "<div class=\"placeholder\">Tabelle konnte nicht geladen werden. Versuche es später erneut.</div>"; }
   }
@@ -752,10 +755,9 @@
   const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
   // Kategorie na stronie; dyscypliny newsa czytelnik nie widzi.
   const NEWS_TOPIC = { general: "Ereignisse", transfer: "Transfers", interview: "Interviews", injury: "Verletzungen" };
-  const TOPIC_PATH = { general: "events", transfer: "transfers", interview: "interviews", injury: "injuries" };
-  // Filtr i strona listy; z adresu /news/injuries albo ?page=2 ustawia je serwer strony.
-  const home = { news: null, topic: "", page: 1, run: 0, seen: new Map(), ...(window.__OWLTIPS_NEWS__ && { topic: window.__OWLTIPS_NEWS__.topic, page: window.__OWLTIPS_NEWS__.page }) };
-  const newsHref = (topic, page) => NEWS_ROOT + (topic ? "/" + TOPIC_PATH[topic] : "") + (page > 1 ? "?page=" + page : "");
+  // Strona listy; z adresu ?page=2 ustawia ją serwer strony. Filtrów nie ma (właściciel, 27.12.2026, 18:29).
+  const home = { news: null, page: 1, run: 0, seen: new Map(), ...(window.__OWLTIPS_NEWS__ && { page: window.__OWLTIPS_NEWS__.page }) };
+  const newsHref = (page) => NEWS_ROOT + (page > 1 ? "?page=" + page : "");
   const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? "vor {n} Min.".replace("{n}", m) : m < 1440 ? "vor {n} Std.".replace("{n}", Math.round(m / 60)) : new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long" }); };
   function newsCover(n, big) {
     if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
@@ -772,7 +774,7 @@
   // Ten sam układ co na serwerze: layout i pager w functions/_post.js. Linki to prawdziwe adresy, a klik podmienia kafelki na miejscu.
   function newsHtml({ items, pages }) {
     if (!items.length) return "<div class=\"placeholder\">Keine News. Neue Beiträge erscheinen hier.</div>";
-    const page = home.page, to = (n) => newsHref(home.topic, n), [lead, ...side] = page > 1 ? [] : items.slice(0, 3), rest = page > 1 ? items : items.slice(3), nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+    const page = home.page, to = newsHref, [lead, ...side] = page > 1 ? [] : items.slice(0, 3), rest = page > 1 ? items : items.slice(3), nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
     const step = (n, rel, label, d) => n < 1 || n > pages ? "" : '<a class="nw-step" rel="' + rel + '" href="' + to(n) + '" data-page="' + n + '" aria-label="' + label + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></a>';
     return (lead ? '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n)).join("") + '</div>' : "") + '</div>' : "") + (rest.length ? '<div class="nw-grid">' + rest.map((n) => newsCard(n)).join("") + '</div>' : "")
       + (pages > 1 ? "<nav class=\"nw-pages\" aria-label=\"Seiten der Liste\">" + step(page - 1, "prev", "Vorherige Seite", "M15 5l-7 7 7 7") + nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span>…</span>' : "") + '<a href="' + to(n) + '" data-page="' + n + '"' + (n === page ? ' aria-current="page"' : "") + '>' + n + '</a>').join("") + step(page + 1, "next", "Nächste Seite", "M9 5l7 7-7 7") + '</nav>' : "");
@@ -786,25 +788,22 @@
   }
   /** Newsy dla wybranego filtra i strony. Każdy zestaw pamiętamy przez minutę, więc powrót do filtra jest natychmiastowy. */
   async function loadNews(changed) {
-    const grid = $("#news-grid"), run = ++home.run, key = home.topic + "|" + home.page, hit = home.seen.get(key); if (!grid) return;
+    const grid = $("#news-grid"), run = ++home.run, key = home.page, hit = home.seen.get(key); if (!grid) return;
     if (hit) { home.news = hit; drawNews(changed); if (Date.now() - hit.at < 60000) return grid.removeAttribute("aria-busy"); } else if (changed) grid.setAttribute("aria-busy", "true");
     try {
-      const d = await request(langQuery("/news/list?" + (home.topic ? "topic=" + home.topic + "&" : "") + "page=" + home.page)); if (run !== home.run) return;
+      const d = await request(langQuery("/news/list?page=" + home.page)); if (run !== home.run) return;
       home.news = { items: d.items || [], pages: Number(d.pages) || 1, at: Date.now() }; home.seen.set(key, home.news); drawNews(changed && !hit);
     } catch { if (run === home.run && !hit && (changed || !grid.querySelector(".nw"))) { home.html = null; grid.innerHTML = "<div class=\"placeholder\">Die News konnten nicht geladen werden. Versuche es gleich noch einmal.</div>"; } }
     finally { if (run === home.run) grid.removeAttribute("aria-busy"); }
   }
-  // Filtr działa na miejscu, bez nowej strony (właściciel, 26.12.2026, 22:29). Na adresach /news zmienia się też adres, żeby odświeżenie i zmiana języka nie gubiły filtra.
-  function setNews(topic, page) {
-    if (topic === home.topic && page === home.page) return; const turned = page !== home.page && topic === home.topic; home.topic = topic; home.page = page;
-    document.querySelectorAll("#home-view .nw-cats a").forEach((a) => a.getAttribute("href") === newsHref(topic, 1) ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-    if (ON_NEWS && !PAGE) history.replaceState(history.state, "", newsHref(topic, page) + location.hash);
-    loadNews(true); if (turned) window.scrollTo(0, 0);
+  // Numer strony działa na miejscu, bez nowej strony. Na adresach /news zmienia się też adres, żeby odświeżenie i zmiana języka go nie gubiły.
+  function setNews(page) {
+    if (page === home.page) return; home.page = page;
+    if (ON_NEWS && !PAGE) history.replaceState(history.state, "", newsHref(page) + location.hash);
+    loadNews(true); window.scrollTo(0, 0);
   }
   $("#home-view")?.addEventListener("click", (e) => {
-    const a = e.target.closest(".nw-cats a, .nw-pages a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault();
-    if (a.dataset.page) { setNews(home.topic, Number(a.dataset.page)); return; }
-    setNews(Object.keys(TOPIC_PATH).find((t) => a.getAttribute("href") === newsHref(t, 1)) || "", 1);
+    const a = e.target.closest(".nw-pages a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (a.dataset.page) setNews(Number(a.dataset.page));
   });
   // Odczyt wpisu (najczęściej czytane, do statystyk). Niczego nie zapisujemy w przeglądarce; powtórki odsiewa serwer.
   if (window.__OWLTIPS_POST__?.slug) setTimeout(() => request("/news/read", { method: "POST", body: { slug: window.__OWLTIPS_POST__.slug } }).catch(() => {}), 4000);

@@ -92,6 +92,11 @@
  "patches": [
   [
    "src/platform-v3.js",
+   "[\"+2,5\"",
+   "[\"2.5+\""
+  ],
+  [
+   "src/platform-v3.js",
    "[\"Z\", \"Zwycięstwa w 60",
    "[\"W\", \"Zwycięstwa w 60"
   ],
@@ -588,6 +593,10 @@
   "Porażki po dogrywce": "Overtime losses",
   "Tego zakładu nie ma już na liście.": "This bet is no longer on the list.",
   "Ostatni mecz: {d}": "Last match: {d}",
+  "Gole oczekiwane na mecz": "Expected goals per match",
+  "Gole oczekiwane rywali na mecz": "Expected goals against per match",
+  "Mecze powyżej 2,5 gola": "Matches over 2.5 goals",
+  "Mecze, w których strzeliły obie drużyny": "Matches in which both teams scored",
   "Kciuk w górę": "Thumbs up",
   "Kciuk w dół": "Thumbs down",
   "Cofnij:": "Undo:",
@@ -1261,7 +1270,6 @@
   "Spróbuj ponownie": "Try again",
   "Kontuzje": "Injuries",
   "Transfery": "Transfers",
-  "Kategorie": "Categories",
   "Nasz typ": "Our tip",
   "Nasze typy": "Our tips",
   "Owltips na Facebooku": "Owltips on Facebook",

@@ -164,11 +164,6 @@
    "src/platform-v3.js",
    "[\"ZD\", ",
    "[\"VS\", "
-  ],
-  [
-   "index.html",
-   "aria-current=\"true\">Wszystkie</a>",
-   "aria-current=\"true\">Tutte</a>"
   ]
  ],
  "server": {
@@ -583,6 +578,10 @@
   "Porażki po dogrywce": "Sconfitte dopo overtime",
   "Tego zakładu nie ma już na liście.": "Questa scommessa non è più in elenco.",
   "Ostatni mecz: {d}": "Ultima partita: {d}",
+  "Gole oczekiwane na mecz": "Gol attesi a partita",
+  "Gole oczekiwane rywali na mecz": "Gol attesi subiti a partita",
+  "Mecze powyżej 2,5 gola": "Partite con oltre 2,5 gol",
+  "Mecze, w których strzeliły obie drużyny": "Partite in cui hanno segnato entrambe",
   "Kciuk w górę": "Pollice su",
   "Kciuk w dół": "Pollice giù",
   "Cofnij:": "Annulla:",
@@ -1261,7 +1260,6 @@
   "Spróbuj ponownie": "Riprova",
   "Kontuzje": "Infortuni",
   "Transfery": "Trasferimenti",
-  "Kategorie": "Categorie",
   "Nasz typ": "Il nostro pronostico",
   "Nasze typy": "I nostri pronostici",
   "Owltips na Facebooku": "Owltips su Facebook",

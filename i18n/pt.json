@@ -166,11 +166,6 @@
    "src/platform-v3.js",
    "[\"ZD\", ",
    "[\"VP\", "
-  ],
-  [
-   "index.html",
-   "aria-current=\"true\">Wszystkie</a>",
-   "aria-current=\"true\">Todas</a>"
   ]
  ],
  "server": {
@@ -583,6 +578,10 @@
   "Porażki po dogrywce": "Derrotas no prolongamento",
   "Tego zakładu nie ma już na liście.": "Esta aposta já não está na lista.",
   "Ostatni mecz: {d}": "Último jogo: {d}",
+  "Gole oczekiwane na mecz": "Golos esperados por jogo",
+  "Gole oczekiwane rywali na mecz": "Golos esperados sofridos por jogo",
+  "Mecze powyżej 2,5 gola": "Jogos com mais de 2,5 golos",
+  "Mecze, w których strzeliły obie drużyny": "Jogos em que ambas as equipas marcaram",
   "Kciuk w górę": "Polegar para cima",
   "Kciuk w dół": "Polegar para baixo",
   "Cofnij:": "Anular:",
@@ -1261,7 +1260,6 @@
   "Spróbuj ponownie": "Tentar novamente",
   "Kontuzje": "Lesões",
   "Transfery": "Transferências",
-  "Kategorie": "Categorias",
   "Nasz typ": "O nosso prognóstico",
   "Nasze typy": "Os nossos prognósticos",
   "Owltips na Facebooku": "Owltips no Facebook",
