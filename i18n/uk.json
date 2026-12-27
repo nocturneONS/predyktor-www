@@ -1244,6 +1244,20 @@
   "Zwycięzca meczu (z dogrywką i karnymi)": "Переможець матчу (з овертаймом і буллітами)",
   "Najlepszy wybór": "Найкращий вибір",
   "na zawsze": "назавжди",
-  "Na stronie": "На сторінці"
+  "Na stronie": "На сторінці",
+  "Zwycięzca meczu (z dogrywką)": "Переможець матчу (з овертаймом)",
+  "Handicap (z dogrywką)": "Фора (з овертаймом)",
+  "Suma punktów (z dogrywką)": "Тотал очок (з овертаймом)",
+  "Zwycięzca meczu i suma punktów (z dogrywką)": "Переможець матчу й тотал очок (з овертаймом)",
+  "Zwycięzca 1. kwarty (remis przegrywa)": "Переможець 1-ї чверті (нічия програє)",
+  "Handicap w 1. kwarcie": "Фора в 1-й чверті",
+  "Suma punktów w 1. kwarcie": "Тотал очок у 1-й чверті",
+  "Punkty zawodnika": "Очки гравця",
+  "Liczba goli (z dogrywką)": "Кількість голів (з овертаймом)",
+  "Liczba goli w 60 minutach": "Кількість голів за 60 хвилин",
+  "Liczba map": "Кількість карт",
+  "Handicap map": "Фора за картами",
+  "Dokładny wynik w setach": "Точний рахунок за сетами",
+  "Handicap setowy": "Фора за сетами"
  }
 }

@@ -1245,6 +1245,20 @@
   "Zwycięzca meczu (z dogrywką i karnymi)": "Ganador del partido (con prórroga y penaltis)",
   "Najlepszy wybór": "La mejor opción",
   "na zawsze": "para siempre",
-  "Na stronie": "Por página"
+  "Na stronie": "Por página",
+  "Zwycięzca meczu (z dogrywką)": "Ganador del partido (con prórroga)",
+  "Handicap (z dogrywką)": "Hándicap (con prórroga)",
+  "Suma punktów (z dogrywką)": "Total de puntos (con prórroga)",
+  "Zwycięzca meczu i suma punktów (z dogrywką)": "Ganador y total de puntos (con prórroga)",
+  "Zwycięzca 1. kwarty (remis przegrywa)": "Ganador del 1.er cuarto (el empate pierde)",
+  "Handicap w 1. kwarcie": "Hándicap del 1.er cuarto",
+  "Suma punktów w 1. kwarcie": "Total de puntos del 1.er cuarto",
+  "Punkty zawodnika": "Puntos del jugador",
+  "Liczba goli (z dogrywką)": "Total de goles (con prórroga)",
+  "Liczba goli w 60 minutach": "Total de goles en 60 minutos",
+  "Liczba map": "Total de mapas",
+  "Handicap map": "Hándicap de mapas",
+  "Dokładny wynik w setach": "Resultado exacto en sets",
+  "Handicap setowy": "Hándicap de sets"
  }
 }

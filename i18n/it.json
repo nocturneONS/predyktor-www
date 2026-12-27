@@ -1245,6 +1245,20 @@
   "Zwycięzca meczu (z dogrywką i karnymi)": "Vincente partita (supplementari e rigori inclusi)",
   "Najlepszy wybór": "Scelta migliore",
   "na zawsze": "per sempre",
-  "Na stronie": "Per pagina"
+  "Na stronie": "Per pagina",
+  "Zwycięzca meczu (z dogrywką)": "Vincente partita (supplementari inclusi)",
+  "Handicap (z dogrywką)": "Handicap (supplementari inclusi)",
+  "Suma punktów (z dogrywką)": "Totale punti (supplementari inclusi)",
+  "Zwycięzca meczu i suma punktów (z dogrywką)": "Vincente e totale punti (supplementari inclusi)",
+  "Zwycięzca 1. kwarty (remis przegrywa)": "Vincente 1º quarto (il pareggio perde)",
+  "Handicap w 1. kwarcie": "Handicap 1º quarto",
+  "Suma punktów w 1. kwarcie": "Totale punti 1º quarto",
+  "Punkty zawodnika": "Punti del giocatore",
+  "Liczba goli (z dogrywką)": "Numero di gol (supplementari inclusi)",
+  "Liczba goli w 60 minutach": "Numero di gol in 60 minuti",
+  "Liczba map": "Numero di mappe",
+  "Handicap map": "Handicap mappe",
+  "Dokładny wynik w setach": "Risultato esatto in set",
+  "Handicap setowy": "Handicap set"
  }
 }

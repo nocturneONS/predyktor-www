@@ -1245,6 +1245,20 @@
   "Zwycięzca meczu (z dogrywką i karnymi)": "Match winner (incl. overtime and shootout)",
   "Najlepszy wybór": "Best choice",
   "na zawsze": "forever",
-  "Na stronie": "Per page"
+  "Na stronie": "Per page",
+  "Zwycięzca meczu (z dogrywką)": "Match winner (incl. overtime)",
+  "Handicap (z dogrywką)": "Handicap (incl. overtime)",
+  "Suma punktów (z dogrywką)": "Total points (incl. overtime)",
+  "Zwycięzca meczu i suma punktów (z dogrywką)": "Match winner and total points (incl. overtime)",
+  "Zwycięzca 1. kwarty (remis przegrywa)": "1st quarter winner (draw loses)",
+  "Handicap w 1. kwarcie": "1st quarter handicap",
+  "Suma punktów w 1. kwarcie": "1st quarter total points",
+  "Punkty zawodnika": "Player points",
+  "Liczba goli (z dogrywką)": "Total goals (incl. overtime)",
+  "Liczba goli w 60 minutach": "Total goals in 60 minutes",
+  "Liczba map": "Total maps",
+  "Handicap map": "Map handicap",
+  "Dokładny wynik w setach": "Exact set score",
+  "Handicap setowy": "Set handicap"
  }
 }
