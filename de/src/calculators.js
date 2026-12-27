@@ -18,12 +18,11 @@
     else if (!/^[+-]/.test(s)) n = parseNum(s, point);
     return Number.isFinite(n) && n > 1 && n <= 100000 ? n : null;
   };
-  const net = (odds, tax) => odds * (1 - tax / 100);
   const margin = (odds) => { const sum = odds.reduce((a, o) => a + 1 / o, 0); return { margin: sum - 1, payout: 1 / sum, fair: odds.map((o) => ({ odds: o * sum, chance: 1 / o / sum })) }; };
-  const value = (odds, chance, stake, tax) => { const o = net(odds, tax), ev = chance * o - 1; return { ev, amount: ev * stake, breakEven: 1 / o, minOdds: 1 / chance / (1 - tax / 100) }; };
-  const kelly = (bank, odds, chance, part, tax) => { const o = net(odds, tax), full = o > 1 ? (chance * o - 1) / (o - 1) : -1, share = Math.max(0, full) * part; return { edge: chance * o - 1, full, share, stake: bank * share }; };
-  const arbitrage = (total, odds, tax) => { const o = odds.map((x) => net(x, tax)), sum = o.reduce((a, x) => a + 1 / x, 0); return { sum, stakes: o.map((x) => total / x / sum), payout: total / sum, profit: total / sum - total, roi: 1 / sum - 1 }; };
-  const accumulator = (stake, odds, tax) => { const total = odds.reduce((a, o) => a * o, 1), payout = stake * net(total, tax); return { total, payout, profit: payout - stake, chance: 1 / total }; };
+  const value = (odds, chance, stake) => { const ev = chance * odds - 1; return { ev, amount: ev * stake, breakEven: 1 / odds, minOdds: 1 / chance }; };
+  const kelly = (bank, odds, chance, part) => { const full = (chance * odds - 1) / (odds - 1), share = Math.max(0, full) * part; return { edge: chance * odds - 1, full, share, stake: bank * share }; };
+  const arbitrage = (total, odds) => { const sum = odds.reduce((a, x) => a + 1 / x, 0); return { sum, stakes: odds.map((x) => total / x / sum), payout: total / sum, profit: total / sum - total, roi: 1 / sum - 1 }; };
+  const accumulator = (stake, odds) => { const total = odds.reduce((a, o) => a * o, 1), payout = stake * total; return { total, payout, profit: payout - stake, chance: 1 / total }; };
 
   // ---------- strona ----------
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -39,13 +38,12 @@
     { id: "accumulator", name: "Kombiwette", about: "Gesamtquote und Auszahlung aus mehreren Wetten auf einem Schein.", how: "Wir multiplizieren alle Quoten. Mit jeder weiteren Wette multipliziert sich auch die Marge des Buchmachers, und ein Fehler kostet den ganzen Schein.", odds: ["Wette", 2, 12] },
   ];
   // Wartości na start to przykład. Zostają do zamknięcia karty.
-  const S = { "odds-converter": { odds: [1.85] }, margin: { odds: [1.85, 1.95] }, "expected-value": { odds: [2.1], chance: 52, stake: 100, tax: 0 }, kelly: { odds: [2.1], chance: 52, bank: 1000, part: 0.5, tax: 0 },
-    arbitrage: { odds: [2.1, 2.05], stake: 100, tax: 0 }, accumulator: { odds: [1.5, 1.8, 2], stake: 10, tax: 0 } };
+  const S = { "odds-converter": { odds: [1.85] }, margin: { odds: [1.85, 1.95] }, "expected-value": { odds: [2.1], chance: 52, stake: 100 }, kelly: { odds: [2.1], chance: 52, bank: 1000, part: 0.5 },
+    arbitrage: { odds: [2.1, 2.05], stake: 100 }, accumulator: { odds: [1.5, 1.8, 2], stake: 10 } };
   // Kurs dziesiętny z kropką, jak na całej stronie; trzecie miejsce tylko, gdy jest.
   const dec = (n) => n.toFixed(3).replace(/0$/, ""), shown = (n) => (H.format === "dec" ? dec(n) : H.odd(n));
-  const field = (key, label, value, hint = "") => '<label class="calc-f"><span>' + esc(label) + '</span><input type="text" autocomplete="off" inputmode="' + (/^odds/.test(key) && H.format !== "dec" ? "text" : "decimal") + '" data-calc="' + key + '" value="' + esc(value) + '">' + (hint ? '<small>' + esc(hint) + '</small>' : "") + '</label>';
+  const field = (key, label, value) => '<label class="calc-f"><span>' + esc(label) + '</span><input type="text" autocomplete="off" inputmode="' + (/^odds/.test(key) && H.format !== "dec" ? "text" : "decimal") + '" data-calc="' + key + '" value="' + esc(value) + '">' + '</label>';
   const plain = (v) => nf(v, 0, 2);
-  const taxField = (s) => field("tax", "Steuer auf den Einsatz (%)", plain(s.tax), "Trage 0 ein, wenn dein Buchmacher sie nicht berechnet.");
   function inputs(c, s) {
     const list = c.odds, one = () => field("odds0", "Quote", shown(s.odds[0]));
     const many = !list ? "" : '<div class="calc-odds">' + s.odds.map((o, i) => '<div class="calc-row">' + field("odds" + i, list[0] + " " + (i + 1), o === null ? "" : shown(o))
@@ -53,16 +51,16 @@
       + (s.odds.length < list[2] ? '<button class="calc-add" type="button" data-calc-add>' + esc("+ Hinzufügen") + '</button>' : "");
     if (c.id === "odds-converter") return one();
     if (c.id === "margin") return many;
-    if (c.id === "expected-value") return one() + field("chance", "Deine Einschätzung der Chance (%)", plain(s.chance)) + field("stake", "Einsatz", plain(s.stake)) + taxField(s);
+    if (c.id === "expected-value") return one() + field("chance", "Deine Einschätzung der Chance (%)", plain(s.chance)) + field("stake", "Einsatz", plain(s.stake));
     if (c.id === "kelly") return field("bank", "Wettbudget", plain(s.bank)) + one() + field("chance", "Deine Einschätzung der Chance (%)", plain(s.chance))
-      + '<div class="calc-f"><span id="calc-part">' + esc("Anteil am Kelly-Einsatz") + '</span><div class="calc-seg" role="group" aria-labelledby="calc-part">' + [[1, "Voll"], [0.5, "Hälfte"], [0.25, "Viertel"]].map(([v, t]) => '<button type="button" data-calc-part="' + v + '" aria-pressed="' + (s.part === v) + '">' + esc(t) + '</button>').join("") + '</div></div>' + taxField(s);
-    if (c.id === "arbitrage") return field("stake", "Gesamteinsatz", plain(s.stake)) + many + taxField(s);
-    return field("stake", "Einsatz", plain(s.stake)) + many + taxField(s);
+      + '<div class="calc-f"><span id="calc-part">' + esc("Anteil am Kelly-Einsatz") + '</span><div class="calc-seg" role="group" aria-labelledby="calc-part">' + [[1, "Voll"], [0.5, "Hälfte"], [0.25, "Viertel"]].map(([v, t]) => '<button type="button" data-calc-part="' + v + '" aria-pressed="' + (s.part === v) + '">' + esc(t) + '</button>').join("") + '</div></div>';
+    if (c.id === "arbitrage") return field("stake", "Gesamteinsatz", plain(s.stake)) + many;
+    return field("stake", "Einsatz", plain(s.stake)) + many;
   }
   const big = (label, value, cls = "", note = "") => '<div class="calc-big"><span>' + esc(label) + '</span><b class="' + cls + '">' + esc(value) + '</b>' + (note ? '<p>' + esc(note) + '</p>' : "") + '</div>';
   const rows = (list) => '<dl class="calc-dl">' + list.map(([k, v, cls]) => '<div><dt>' + esc(k) + '</dt><dd class="' + (cls || "") + '">' + esc(v) + '</dd></div>').join("") + '</dl>';
   function result(c, s) {
-    const bad = s.odds.some((o) => o === null) || ["chance", "stake", "tax", "bank"].some((k) => k in s && s[k] === null);
+    const bad = s.odds.some((o) => o === null) || ["chance", "stake", "bank"].some((k) => k in s && s[k] === null);
     if (bad) return '<p class="calc-wait">' + esc("Fülle alle Felder aus. Die Quote muss über 1 liegen und die Chance zwischen 0 und 100%.") + '</p>';
     if (c.id === "odds-converter") { const o = s.odds[0]; return big("Chance aus der Quote", pct(1 / o)) + rows([["Dezimal", dec(o)], ["Bruch", H.fractional(o)], ["Amerikanisch", o >= 2 ? "+" + Math.round((o - 1) * 100) : "−" + Math.round(100 / (o - 1))]]); }
     if (c.id === "margin") {
@@ -70,19 +68,19 @@
       return big("Marge", pct(r.margin, 2), none ? "up" : "", none ? "Die Chancen ergeben zusammen weniger als 100%. Das könnte eine Surebet sein." : "") + rows([["Auszahlungsquote", pct(r.payout, 2)], ...r.fair.map((f, i) => ["Faire Quote" + " " + (i + 1), H.odd(f.odds) + " (" + pct(f.chance) + ")"])]);
     }
     if (c.id === "expected-value") {
-      const r = value(s.odds[0], s.chance / 100, s.stake, s.tax);
+      const r = value(s.odds[0], s.chance / 100, s.stake);
       return big("Erwartungswert", signed(r.ev, (v) => pct(v)), tone(r.ev), r.ev > 0 ? "Lohnt sich, wenn deine Einschätzung der Chance stimmt." : "Lohnt sich bei dieser Einschätzung nicht.")
         + rows([["Durchschnitt pro Wette", signed(r.amount, money), tone(r.amount)], ["Quote lohnt sich ab einer Chance von", pct(r.breakEven)], ["Niedrigste lohnende Quote", H.odd(r.minOdds)]]);
     }
     if (c.id === "kelly") {
-      const r = kelly(s.bank, s.odds[0], s.chance / 100, s.part, s.tax);
+      const r = kelly(s.bank, s.odds[0], s.chance / 100, s.part);
       return big("Einsatz", money(r.stake), "", r.full > 0 ? "" : "Bei dieser Einschätzung hast du keinen Vorteil, daher ergibt sich 0.") + rows([["Anteil am Budget", pct(r.share, 2)], ["Dein Vorteil", signed(r.edge, (v) => pct(v)), tone(r.edge)], ["Voller Kelly-Einsatz", pct(Math.max(0, r.full), 2)]]);
     }
     if (c.id === "arbitrage") {
-      const r = arbitrage(s.stake, s.odds, s.tax), yes = r.profit > 0;
+      const r = arbitrage(s.stake, s.odds), yes = r.profit > 0;
       return big(yes ? "Gewinn bei jedem Ausgang" : "Das ist keine Surebet", signed(r.profit, money), tone(r.profit), yes ? "" : "Bei diesen Quoten bringt jeder Ausgang Verlust.") + rows([...r.stakes.map((v, i) => ["Einsatz auf Ausgang" + " " + (i + 1), money(v)]), ["Auszahlung", money(r.payout)], ["Rendite auf den Einsatz", signed(r.roi, (v) => pct(v, 2)), tone(r.roi)], ["Summe der Chancen", pct(r.sum, 2)]]);
     }
-    const r = accumulator(s.stake, s.odds, s.tax);
+    const r = accumulator(s.stake, s.odds);
     return big("Mögliche Auszahlung", money(r.payout)) + rows([["Gesamtquote", H.odd(r.total)], ["Reingewinn", signed(r.profit, money), tone(r.profit)], ["Chance aus der Quote", pct(r.chance, r.chance < 0.01 ? 2 : 1)]]);
   }
   const root = () => document.getElementById("calculators-view");
@@ -91,11 +89,10 @@
     + '<div class="calc-how"><h3>' + esc("So berechnen wir das") + '</h3><p>' + esc(c.how) + '</p>' + (c.strategy ? '<a href="' + H.href("strategy", c.strategy) + '">' + esc("Mehr über diese Strategie lesen") + '</a>' : "") + '</div>';
   const find = (id) => CALC.find((c) => c.id === id) || CALC[0];
   /** Cała sekcja jako HTML. Ten sam kod buduje strony dla wyszukiwarek (tools/build-i18n.mjs). */
-  const markup = (id) => { const now = find(id); return '<h1 class="me-h">' + esc("Rechner") + '</h1><div class="calc"><nav class="calc-nav" aria-label="' + esc("Rechner") + '">' + CALC.map((c) => '<a href="' + H.href("calculator", c.id) + '"' + (c === now ? ' aria-current="page"' : "") + '>' + esc(c.name) + '</a>').join("") + '</nav><div class="calc-panel" id="calc-panel">' + body(now) + '</div></div>'
-    + '<p class="calc-note">' + esc("Der Rechner zeigt nur das Ergebnis der Berechnung. Er sagt kein Spiel voraus und garantiert keinen Gewinn.") + '</p>'; };
+  const markup = (id) => { const now = find(id); return '<h1 class="me-h">' + esc("Rechner") + '</h1><div class="calc"><nav class="calc-nav" aria-label="' + esc("Rechner") + '">' + CALC.map((c) => '<a href="' + H.href("calculator", c.id) + '"' + (c === now ? ' aria-current="page"' : "") + '>' + esc(c.name) + '</a>').join("") + '</nav><div class="calc-panel" id="calc-panel">' + body(now) + '</div></div>'; };
   function panel(focus) { root().querySelector("#calc-panel").innerHTML = body(current); if (focus) root().querySelector('[data-calc="' + focus + '"]')?.focus(); }
   function show(id, helpers) { Object.assign(H, { href: hash }, helpers); current = find(id); const view = root(); if (view) view.innerHTML = markup(id); }
-  const LIMIT = { chance: (v) => v > 0 && v < 100, tax: (v) => v >= 0 && v < 100, stake: (v) => v > 0, bank: (v) => v > 0 };
+  const LIMIT = { chance: (v) => v > 0 && v < 100, stake: (v) => v > 0, bank: (v) => v > 0 };
   document.addEventListener("input", (e) => {
     const key = e.target.dataset?.calc; if (!key || !current) return; const s = S[current.id], odds = /^odds(\d+)$/.exec(key); let v;
     if (odds) s.odds[Number(odds[1])] = v = parseOdds(e.target.value, H.format);
