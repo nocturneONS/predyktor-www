@@ -1332,14 +1332,17 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 
 /* 27.12.2026, 14:53: logo NBA, NHL i CS2. Same loga, bez tła (właściciel, 15:19). */
 .lg-box{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:none}
-.lg{flex:none;display:grid;place-items:center;width:30px;height:30px}.lg img{display:block;width:100%;height:100%;object-fit:contain}
+/* Stała wysokość logo (właściciel, 27.12.2026, 15:34): --lh to wysokość w danym miejscu, --lw największa szerokość. Tylko bardzo szerokie napisy (NRG, MOUZ, Spurs) są niższe, bo mieszczą się w --lw. */
+.lg{--lh:28px;--lw:56px;flex:none;display:flex;align-items:center;justify-content:center;height:var(--lh)}.lg img{display:block;height:var(--lh);width:auto;max-width:var(--lw);object-fit:contain}.lg-none{width:var(--lh)}
 /* Logo w jednym ciemnym kolorze ginęłoby na ciemnym tle, więc tam jest białe. */
 :root[data-theme=dark] .lg-dark img{filter:brightness(0) invert(1)}
-.lg-m{width:26px;height:26px}.lg-xl{width:52px;height:52px}
+.lg-xl{--lh:52px;--lw:104px}
+/* Rankingi: pole ma też stałą szerokość, żeby nazwy stały w jednej linii, a wiersze są równe także przy nazwie w dwóch liniach. */
+.lg-m{--lh:24px;--lw:40px;width:var(--lw)}.tb tbody tr:not(.tb-roster)>*{height:46px;padding-top:4px;padding-bottom:4px}
 .lg-none::before{content:"";width:100%;height:100%;background:color-mix(in srgb,var(--muted) 34%,transparent);-webkit-mask:url(/assets/logo-empty.svg) center/92% no-repeat;mask:url(/assets/logo-empty.svg) center/92% no-repeat}
 .lg-match{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin:2px 0}.lg-match .lg-box{flex:0 1 auto}.lg-name{min-width:0;overflow-wrap:anywhere}
 .slip .lg-match{justify-content:center}.tb-cc .fi{width:20px;height:15px;line-height:15px;border-radius:2px;vertical-align:middle}
-@media (max-width:700px){.tb-cs2 .tb-who{gap:7px}.tb-cs2 .lg-m{width:22px;height:22px}.tb-cs2 .tb-cc{padding-left:2px;padding-right:2px}}
+@media (max-width:700px){.tb-cs2 .tb-cc{padding-left:2px;padding-right:2px}}
 /* Na telefonie forma pokazuje 3 ostatnie mecze, żeby obok kraju zmieściła się nazwa drużyny. */
 @media (max-width:480px){.tb-cs2 .tb-form i:nth-child(-n+2){display:none}.tb-cs2 thead .tb-cc abbr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media (max-width:360px){.tb-cs2 tr>:nth-child(4){display:none}}
@@ -1350,8 +1353,9 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 @container (max-width:900px){.tb .wide{display:none}}
 @media (min-width:701px){@container (max-width:900px){.tb td,.tb thead th,.tb tbody th{padding-left:6px;padding-right:6px}.tb thead th:first-child{padding-left:44px}}}
 /* Karta typu (15:27): data nad nazwą typu, większe logo w tej samej wysokości kafelka. */
-.slip-main{padding:12px 0}.slip-main>.match-date{margin-bottom:5px}.slip .match{margin-top:8px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg:not(.lg-none){width:44px;height:44px}
+.slip-main{padding:12px 0}.slip-main>.match-date{margin-bottom:5px}.slip .match{margin-top:8px}.slip .lg-match{margin:0;gap:4px 12px}.slip .lg:not(.lg-none){--lh:42px;--lw:88px}
 @container (max-width:620px){.tb-who .nick{white-space:normal;overflow-wrap:break-word;line-height:1.25}}
 #tables-view .vb-filters label{color:color-mix(in srgb,var(--muted) 85%,var(--text))}
-@media (max-width:700px){.tb-who{gap:7px}.tb-who .nick{font-size:13px}.tb-who .lg-m{width:22px;height:22px}.tb td,.tb thead th{padding-left:3px;padding-right:3px}.tb-pos{gap:1px}}
+@media (max-width:700px){.tb-who{gap:7px}.tb-who .nick{font-size:13px}.lg-m{--lh:20px;--lw:32px}.tb td,.tb thead th{padding-left:3px;padding-right:3px}.tb-pos{gap:1px}}
 @media (max-width:360px){.tb-nba tr>:nth-child(6),.tb-nba .tb-mv,.tb-nhl .tb-mv{display:none}.tb-nba td:first-child,.tb-nba thead th:first-child,.tb-nhl td:first-child,.tb-nhl thead th:first-child{width:30px;padding-left:0}.tb-who .nick{font-size:12.5px}}
+@media (max-width:360px){.tb-tennis tr>:nth-child(4){display:none}.lg-m{--lw:24px}.tb-nhl thead th{font-size:10.5px}.tb-nhl .tb-who{gap:5px}.tb-nhl td,.tb-nhl thead th{padding-left:2px;padding-right:2px}}
