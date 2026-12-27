@@ -1204,7 +1204,7 @@ html:not(.premium,.guest) .nav a[data-nav=vip]::after{width:3px;height:5px;borde
 @media (max-width:860px){.cfg-row select{font-size:16px}}
 .nick-card .nick-terms{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:500;font-size:14px}.nick-card .nick-terms[hidden]{display:none}.nick-card .nick-terms input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--text)}.nick-terms a{color:inherit;text-underline-offset:3px}
 /* Social media pod „Wyloguj” (właściciel, 26.12.2026, 17:19). Nieaktywne czekają na konta. */
-.top-socials{display:flex;align-items:center}.top-social{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--muted)}.top-social svg{width:18px;height:18px}.top-social:hover{color:var(--text)}.top-social:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.top-socials{display:flex;align-items:center}.top-social{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:#7f8a96}:root[data-theme=dark] .top-social:not(:hover){color:#5f6b76}.top-social svg{width:18px;height:18px}.top-social:hover{color:var(--text)}.top-social:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 /* Ustawienia na jednej stronie (właściciel, 26.12.2026, 18:19): powiadomienia po lewej, profil po prawej. Na telefonie profil jest pierwszy. */
 .sx{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}.sx h2{margin:0 0 14px;font-size:20px;letter-spacing:-.02em;line-height:1.3}
 .sx-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
@@ -1416,3 +1416,8 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 @media (min-width:1021px){.ml-votes{width:112px}.ml-votes .vote{width:48px;justify-content:flex-start}}
 /* Tabele piłki: xG, xGA, powyżej 2,5 gola i obie strzelą (27.12.2026, 18:29) tylko tam, gdzie się mieszczą. */
 .tb-football th.more,.tb-football td.more{color:var(--muted)}.tb-cols.tb-one.tb-foot{grid-template-columns:minmax(0,840px)}@container (max-width:739px){.tb .more{display:none}}
+/* Stopka na dole każdej sekcji (właściciel, 27.12.2026, 19:39): link po lewej, zastrzeżenie po prawej. Na krótkiej sekcji stoi przy dolnej krawędzi okna. */
+.app{display:flex;flex-direction:column}.app>main{flex:1 0 auto;min-width:0}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:16px 48px;margin:0 clamp(16px,3vw,32px);padding:20px 0 24px;border-top:1px solid var(--line);color:var(--foot);font-size:12px;line-height:1.55;--foot:#6b7280}:root[data-theme=dark] .foot{--foot:#7f8b97}
+.foot p{margin:0;max-width:820px;text-align:right;text-wrap:pretty}.foot a{display:flex;align-items:center;gap:9px;flex:none;color:var(--muted);font-size:14px;font-weight:600;text-decoration:none}.foot a:hover{color:var(--text)}.foot a:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:6px}.foot b{display:grid;place-items:center;width:30px;height:30px;border:2px solid;border-radius:50%;font-size:11px;font-weight:700}
+@media (max-width:860px){.foot{flex-direction:column;align-items:flex-start;padding-bottom:max(24px,calc(12px + env(safe-area-inset-bottom)))}.foot p{text-align:left}}
