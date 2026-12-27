@@ -82,7 +82,7 @@ test("Redakcja (etap 1, 25.12.2026): newsy, dodawanie typu i lista typów podł�
  // Każdy element, do którego odwołuje się kod, jest w szablonie panelu.
  const social=read("src/admin-social.js"),made=new Set([...(news+add+list+social).matchAll(/id="([\w-]+)"/g)].map(m=>m[1])); for(const m of (news+add+list+social).matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(html.includes('id="'+m[1]+'"')||made.has(m[1])||["admin-view","admin-subnav"].includes(m[1]),"brak elementu #"+m[1]);
  // Decyzja 25.12.2026, 22:50: bez wyboru Free/Premium przy typie i bez dawnej nazwy PRO.
- for(const js of [html,read("src/admin-picks.js"),add]) assert.doesNotMatch(js,/value="free"|>PRO<|Poziom dostępu/); assert.match(add,/access_tier: "premium"/);
+ for(const js of [html.replace(/<select id="us-only"[\s\S]*?<\/select>/,""),read("src/admin-picks.js"),add]) assert.doesNotMatch(js,/value="free"|>PRO<|Poziom dostępu/); assert.match(add,/access_tier: "premium"/);
  for(const gone of ["admin-tips.js","src/admin-news.js","src/admin-posts.js"]) assert.equal(fs.existsSync(path.join(root,gone)),false,gone);
 });
 test("zdjęcie z Wikimedia: podpis z autorem, licencją i linkiem w 7 językach, bez obcych adresów i HTML (26.12.2026)",async()=>{

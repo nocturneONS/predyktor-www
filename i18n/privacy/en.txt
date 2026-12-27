@@ -25,7 +25,7 @@ If we ever want to use analytics or advertising cookies, we will ask for your co
 | Who referred whom | Granting the referral reward | Needed to provide the service |
 | Your messaging app account identifier and chosen alerts, if you turn them on | Sending the alerts you ask for | Needed to provide the service |
 | IP address, browser type, connection time | Security and fixing faults | Our legitimate interest: a reliable and secure site |
-| Country and approximate city, the page you came from, sections visited, time on the site, type of device and browser, type of plan | Visit statistics. The IP address is used only to determine the country and city and to count visits on a given day | Our legitimate interest: knowing what works on the site and what to improve |
+| Country and approximate city, the page you came from, sections and pages visited, the sport viewed, time on the site, type of device and browser, type of plan | Visit statistics. The IP address is used only to determine the country and city and to count visits on a given day | Our legitimate interest: knowing what works on the site and what to improve |
 Giving us data is voluntary, but you cannot create an account without an e-mail address or buy Premium without an account. In the chat, others can see your nickname, profile picture and messages.
 We do not sell data. We do not make decisions about you by automated means alone that would have legal effects.
 ## 4. Cryptocurrency payments
