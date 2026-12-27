@@ -1087,21 +1087,32 @@
       + '<span class="library-art">' + (kind === "strategy" && STRATEGY_IMG[item.id] ? '<img src="/assets/strategies/' + STRATEGY_IMG[item.id] + '.webp?v=20261224" alt="" width="450" height="483" loading="lazy" decoding="async">' : libraryArtSvg(index, item.tone)) + brand + '</span>'
       + '<span class="library-card-title">' + esc(item.title) + '</span></button>';
   }
+  // Układ katalogu (etap 8, 27.12.2026): trzy grupy według tego, do czego strategia służy, z krótkim opisem na kafelku.
+  const STRATEGY_GROUPS = [
+    ["Szukanie wartości", "Kiedy kurs jest wyższy, niż powinien.", ["value-betting", "arbitrage-betting", "underdog-betting", "late-goals"]],
+    ["Stawka i budżet", "Ile postawić i jak chronić budżet.", ["bankroll-management", "kelly-criterion", "dutching", "hedging"]],
+    ["Progresje stawek", "Zmieniają wysokość kolejnych stawek. Żadna nie zwiększa szansy na wygraną.", ["martingale", "dalembert-system", "fibonacci-system", "oscars-grind", "masaniello"]],
+  ];
+  const STRATEGY_CALC = { "value-betting": ["expected-value", "Wartość oczekiwana"], "underdog-betting": ["expected-value", "Wartość oczekiwana"], "arbitrage-betting": ["arbitrage", "Surebet"], "kelly-criterion": ["kelly", "Stawka Kelly’ego"] };
+  const strategyGroup = (id) => STRATEGY_GROUPS.find((g) => g[2].includes(id));
+  const strategyImg = (id) => '<img src="/assets/strategies/' + STRATEGY_IMG[id] + '.webp?v=20261224" alt="" width="450" height="483" loading="lazy" decoding="async">';
+  const strategyCard = (item) => '<a class="sg-card" href="#strategy-' + esc(item.id) + '">' + strategyImg(item.id) + '<span><b>' + esc(item.title) + '</b><small>' + esc(item.summary) + '</small></span></a>';
+  const strategyById = (id) => strategyItems.find((s) => s.id === id);
   function renderStrategiesList() {
     const view = $("#strategies-view"); if (!view) return;
-    // 22.12.2026 (09:03): bez nagłówka strony.
-    view.innerHTML = '<h1 class="sr-only">Strategie</h1><div class="library-grid strategy-grid" id="strategy-grid">' + strategyItems.map((item, i) => libraryCard(item, "strategy", i)).join("") + '</div>'
+    if (!strategyItems.length) { view.innerHTML = '<div class="empty">Nie udało się załadować biblioteki strategii.</div>'; return; }
+    view.innerHTML = '<h1 class="me-h">Strategie</h1>' + STRATEGY_GROUPS.map(([name, about, ids]) => '<section class="sg"><h2>' + esc(name) + '</h2><p>' + esc(about) + '</p><div class="sg-grid">' + ids.map(strategyById).filter(Boolean).map(strategyCard).join("") + '</div></section>').join("")
       + '<aside class="strategy-disclaimer"><b>Informacja edukacyjna</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside>';
-    if (!strategyItems.length) view.innerHTML = '<div class="empty">Nie udało się załadować biblioteki strategii.</div>';
   }
   function renderStrategyDetail(item) {
     const view = $("#strategies-view"); if (!view) return;
-    view.innerHTML = '<div class="strategy-detail-wrap"><button type="button" class="strategy-back" data-strategy-back>← Wszystkie strategie</button>'
-      + '<header class="strategy-article-head"><h1>' + esc(item.title) + '</h1><p class="strategy-subtitle">' + esc(item.summary) + '</p></header>'
-      + '<article class="strategy-reading"><p class="strategy-lead">' + esc(item.intro || "") + '</p>'
-      + (item.sections || []).map(strategySectionHtml).join("")
-      + '<aside class="strategy-takeaway"><span>WNIOSEK</span><p>' + esc(item.takeaway || "") + '</p></aside>'
-      + '<aside class="strategy-disclaimer strategy-disclaimer-compact"><b>Informacja edukacyjna</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside></article></div>';
+    const group = strategyGroup(item.id), calc = STRATEGY_CALC[item.id], near = (group ? group[2] : []).filter((id) => id !== item.id).map(strategyById).filter(Boolean);
+    view.innerHTML = '<button type="button" class="strategy-back" data-strategy-back>← Wszystkie strategie</button><div class="sd"><article class="sd-main"><header><p class="sd-group">' + esc(group ? group[0] : "") + '</p><h1>' + esc(item.title) + '</h1><p class="sd-sum">' + esc(item.summary) + '</p></header>'
+      + '<p class="sd-lead">' + esc(item.intro || "") + '</p>' + (item.sections || []).map(strategySectionHtml).join("") + '</article>'
+      + '<aside class="sd-side"><div class="sd-box sd-key">' + strategyImg(item.id) + '<div><h2>Najważniejsze</h2><p>' + esc(item.takeaway || "") + '</p></div></div>'
+      + (calc ? '<a class="sd-box sd-calc" href="#calculator-' + calc[0] + '"><span>Kalkulator</span><b>' + esc(calc[1]) + '</b></a>' : "")
+      + (near.length ? '<nav class="sd-box sd-near" aria-label="Podobne strategie"><h2>Podobne strategie</h2>' + near.map((s) => '<a href="#strategy-' + esc(s.id) + '">' + esc(s.title) + '</a>').join("") + '</nav>' : "") + '</aside></div>'
+      + '<aside class="strategy-disclaimer"><b>Informacja edukacyjna</b><p>' + esc(strategyLibrary.disclaimer) + '</p></aside>';
   }
   $("#strategies-view")?.addEventListener("click", (e) => {
     if (e.target.closest("[data-strategy-back]")) { location.hash = "strategies"; return; }
