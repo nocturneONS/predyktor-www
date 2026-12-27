@@ -310,12 +310,11 @@ test("Tips list separates filter toolbar from results grid",()=>{
  const html=read("index.html");
  const css=read("src/platform-v3.css");
  const list=html.slice(html.indexOf('id="list-view"'),html.indexOf('id="detail-view"'));
- assert.ok(list.indexOf('class="tips-filter-section"') >= 0);
- assert.ok(list.indexOf('class="toolbar"') < list.indexOf('class="tips-section-divider"'));
- assert.ok(list.indexOf('class="tips-section-divider"') < list.indexOf('class="tips-results-section"'));
+ // 27.12.2026 (właściciel): filtry Typów wyglądają jak w Value Bets; szukanie jest też w Value Bets i Market Edge.
+ assert.ok(list.indexOf('class="vb-filters" id="tips-filters"') >= 0 && list.indexOf('class="vb-filters"') < list.indexOf('class="tips-results-section"'));
  assert.ok(list.indexOf('id="grid"') > list.indexOf('class="tips-results-section"'));
- assert.ok(css.includes("#list-view .tips-section-divider{height:1px;width:100%;background:var(--line)"));
- assert.ok(css.includes("#list-view .tips-filter-section{padding:0 0 18px}"));
+ for (const id of ["q", "tips-sport", "tips-clear", "vb-q", "lb-q", "do-q"]) assert.ok(html.includes('id="' + id + '"'), id);
+ assert.match(css, /\.slip-main\{[^}]*justify-content:center/);
 });
 test("platforma v3 JavaScript passes Node syntax validation",()=>{
  const result=spawnSync(process.execPath,["--check",path.join(root,"src/platform-v3.js")],{encoding:"utf8"});
