@@ -1406,3 +1406,11 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Jedna wysokość każdego kafelka kursów, otwartego i zamkniętego (27.12.2026, 16:53): jest w niej miejsce na nazwę w dwóch wierszach, więc rozwinięcie kursów nie rusza rzędu. */
 .me:not(.solo){height:190px;min-height:0}.me.solo{min-height:190px}.me-l .me-match{padding:6px 0}.me-match .lg-match:is(:has(.lg-team),:has(.lg-person)) .lg{--ls:28px}.me-match .lg-match:is(:has(.lg-team),:has(.lg-person))>span:not(.lg-box){line-height:28px}
 .me-match .lg-match:is(:has(.lg-team),:has(.lg-person)) .lg-box{gap:2px}.me-match :is(.lg-team,.lg-person){line-height:14px}
+/* Kciuki przy kursach (27.12.2026, 17:58): na kafelku przed różnicą, w jednym wierszu także po rozwinięciu porównania; na liście w ostatniej kolumnie. */
+.me-foot:has(.me-votes){display:flex;align-items:center;justify-content:space-between;gap:6px}.me-votes{position:relative;gap:0;margin-left:-6px}.me-votes .vote{min-width:40px;min-height:32px;padding:0 5px;gap:4px;font-size:12px}.me-votes .vote svg{width:18px;height:18px}
+.me-l .me-foot:has(.me-votes) .me-diff{font-size:19px;white-space:nowrap}.me-l .me-foot:has(.me-votes) .me-best{margin:0}
+.ml-votes{width:104px;text-align:right}.ml-votes .me-votes{display:inline-flex;margin:0}
+@media (max-width:1020px){.ml .ml-votes{grid-area:5/1/6/4;width:auto;margin-top:4px;text-align:left}.ml-votes .me-votes{margin-left:-6px}.ml-votes .me-votes .vote{min-width:44px;min-height:36px}}
+.me-votes .vote-note{right:auto;left:4px;width:max-content;max-width:170px;white-space:normal;line-height:1.3}.ml-votes .vote-note{right:0;left:auto;text-align:left}
+@media (max-width:360px){.me-l .me-foot:has(.me-votes) .me-diff{font-size:15.5px}}
+@media (min-width:1021px){.ml-votes{width:112px}.ml-votes .vote{width:48px;justify-content:flex-start}}
