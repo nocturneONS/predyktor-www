@@ -32,7 +32,7 @@ export async function onRequest({ request, env, next }) {
     }
   }
   // Sekcje platformy mają własne adresy (/dashboard, /tips/…), a plik jest jeden: strona główna w języku czytelnika.
-  const app = APP_PATH.test(url.pathname), page = app || PAGES.has(url.pathname), lang = page ? pickLang(request) : "pl";
+  const app = APP_PATH.test(url.pathname) && !url.searchParams.has("page"), page = app || PAGES.has(url.pathname), lang = page ? pickLang(request) : "pl";
   const res = page && (app || lang !== "pl") ? await env.ASSETS.fetch(new Request(new URL(pagePath(lang, app ? "/" : url.pathname), url), request)) : await next();
   const usa = request.cf?.country === "US"; let out = new Response(res.body, res);
   // Kursy amerykańskie są domyślne tylko przy wejściu z USA (właściciel, 27.12.2026, 17:51). Kraju nie zapisujemy.

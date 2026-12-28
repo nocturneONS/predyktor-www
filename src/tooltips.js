@@ -16,7 +16,7 @@
   // Lewe menu na komputerze to same ikony: nazwa linku jest w dymku po prawej (26.12.2026). Na telefonie nazwy widać.
   const RAIL = ".side .nav a,.side .nav-btn,.side .up-toggle", inRail = (el) => el.matches(RAIL), wide = matchMedia("(min-width:861px)");
   function adopt(el) {
-    if (inRail(el)) return wide.matches && el.getAttribute("aria-expanded") !== "true" ? el.getAttribute("aria-label") || el.textContent.trim() : "";
+    if (inRail(el)) return wide.matches && el.getAttribute("aria-expanded") !== "true" ? el.getAttribute("aria-label") || [...el.childNodes].filter((n) => !n.classList?.contains("sr-only")).map((n) => n.textContent).join("").trim() : ""; // dopisek „nowe pozycje” jest tylko dla czytników ekranu
     const t = el.getAttribute("title");
     if (t) { el.dataset.tip = t; el.removeAttribute("title"); if (!el.hasAttribute("aria-label") && !el.textContent.trim()) el.setAttribute("aria-label", t); }
     return el.dataset.tip || "";

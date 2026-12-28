@@ -471,10 +471,9 @@
       const load = (tag, set) => new Promise((ok, no) => { const el = Object.assign(document.createElement(tag), set); el.onload = ok; el.onerror = () => no(Error("login_file")); document.head.append(el); });
       await load("link", { rel: "stylesheet", href: css.getAttribute("href") });
       const box = document.createElement("dialog"); box.className = "lg-dialog"; box.id = "login-box"; box.setAttribute("aria-labelledby", "lg-title"); if (page.documentElement.hasAttribute("data-closed")) box.setAttribute("data-closed", "");
-      form.insertAdjacentHTML("afterbegin", "<button type=\"button\" class=\"lg-x\" aria-label=\"Chiudi l’accesso\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>");
       box.append(document.adoptNode(form)); document.body.append(box);
-      // Zamyka „×”, Escape i kliknięcie w przyciemnione tło. Wciśnięcie myszy w polu i puszczenie obok okna go nie zamyka.
-      let outside = false; box.addEventListener("pointerdown", (e) => { outside = e.target === box; }); box.addEventListener("click", (e) => { if (e.target.closest(".lg-x") || (outside && e.target === box)) box.close(); });
+      // Zamyka Escape i kliknięcie w przyciemnione tło, bez „×” (właściciel, 28.12.2026, 11:44). Wciśnięcie myszy w polu i puszczenie obok okna go nie zamyka.
+      let outside = false; box.addEventListener("pointerdown", (e) => { outside = e.target === box; }); box.addEventListener("click", (e) => { if (outside && e.target === box) box.close(); });
       await load("script", { src: js.getAttribute("src") }); if (!window.OwlLogin) throw Error("login_script"); return box;
     })();
   }
@@ -1390,7 +1389,7 @@
     }
   }
   window.addEventListener("owltips:route", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = R.fromPath(a.getAttribute("href")) || ""; if (!h && PAGE) { location.assign(NEWS_ROOT); return; } if (!h) setNews(1); if (R.hash === h) route(); else R.go(h); }));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = R.fromPath(a.getAttribute("href")) || ""; if (!h && PAGE) { if (!langCookie()) document.cookie = "owltips-lang=" + PAGE_LANG + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : ""); /* lista w języku czytanego artykułu */ location.assign("/news"); return; } if (!h) setNews(1); if (R.hash === h) route(); else R.go(h); }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = R.fromPath(a.getAttribute("href")); if (R.hash === h) route(); else R.go(h); });
 
