@@ -223,7 +223,7 @@
   function voteButtons(t) {
     const why = !t.open ? "Votazione chiusa, la partita è iniziata" : !state.session ? "Accedi per votare" : "";
     return ["up", "down"].map((d) => { const on = t.my === d, name = d === "up" ? "Pollice su" : "Pollice giù", label = on ? "Annulla: " + name : name;
-      return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' title="' + esc(why || label) + '" aria-label="' + esc(label + ", totale: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
+      return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' aria-label="' + esc(label + ", totale: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
   }
   const RESULT = { won: "Vinto", lost: "Perso", void: "Rimborsato" };
   // Nazwa linii pod typem i krótka nazwa zakładu, jak na kafelkach kursów (właściciel, 27.12.2026, 10:53): „Chelsea”, a pod spodem „Zwycięzca meczu”.
@@ -529,7 +529,7 @@
       // Aktualizacja w miejscu, żeby nie przerwać tańca kciuka.
       tmp.querySelectorAll(".thumb").forEach((fresh) => {
         const b = box.querySelector('.thumb[data-vote="' + fresh.dataset.vote + '"]'); if (!b) return;
-        ["aria-pressed", "title", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
+        ["aria-pressed", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
         if (fresh.hasAttribute("aria-disabled")) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
         b.querySelector("span").textContent = fresh.querySelector("span").textContent; b.setAttribute("aria-busy", String(pending.has(t.id)));
       });
@@ -1144,7 +1144,7 @@
     const box = $("#db-day"), d = dash.data; if (!box) return;
     if (!d) return setHtml(box, dash.failed.data ? failed("Impossibile caricare i pronostici.", "dash") : loadingBox(SKEL.cards(1), "Caricamento pronostici…"));
     if (!d.premium) return setHtml(box, "<div class=\"db-none\"><p>Il pronostico del giorno lo scelgono i voti degli utenti. Lo vedi con Premium.</p><a class=\"db-btn\" href=\"/premium\">Vedi Premium</a></div>");
-    if (!d.tip) return setHtml(box, "<div class=\"db-none\"><p>Per oggi non c’è ancora un pronostico.</p></div>");
+    if (!d.tip) return setHtml(box, "<div class=\"db-none\"><p>Nessun pronostico pubblicato. I nuovi appariranno qui.</p></div>");
     if (!state.loaded || state.loading) return setHtml(box, loadingBox(SKEL.cards(1), "Caricamento pronostici…"));
     const t = state.tips.find((x) => x.id === d.tip.id);
     if (!t) { if (dash.asked !== d.tip.id && !state.failed) { dash.asked = d.tip.id; load(); return; } return setHtml(box, failed("Impossibile caricare i pronostici.", "tips")); }
@@ -1157,13 +1157,14 @@
     return '<dl class="db-stats">' + stat("ROI", decided ? plusMinus(y.roi * 100, 1, "%") : "—", " db-main") + stat("Percentuale di successo", decided ? Math.round(y.hit_rate * 100) + "%" : "—") + stat("Profitto (puntata 1)", decided ? plusMinus(y.profit_units, 2, "") : "—", tone(y.profit_units)) + stat("Vinti", y.won + " / " + decided) + '</dl>'
       + (extra.length ? '<p class="db-note">' + extra.join(" · ") + '</p>' : "");
   }
-  /** Moja statystyka: trafiony kciuk to w górę przy wygranej albo w dół przy przegranej. Zysk przy stawce 1 na każdy typ z kciukiem w górę. */
+  /** Moje statystyki (właściciel, 28.12.2026, 12:05): wszystkie kciuki, w tym miesiącu i ogółem. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
   function dashMine() {
     const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return;
     if (!d) return setHtml(box, dash.failed.data ? failed("Impossibile caricare le statistiche.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "Caricamento statistiche…"));
-    if (!m) return setHtml(box, "<div class=\"db-none\"><p>Le statistiche nascono dai tuoi pollici sui pronostici, con Premium.</p><a class=\"db-btn\" href=\"/premium\">Vedi Premium</a></div>");
-    if (!m.votes) return setHtml(box, '<div class="db-none"><p>' + (m.waiting ? "In attesa del risultato: {n}".replace("{n}", m.waiting) : "Clicca il pollice su un pronostico. Dopo la partita vedrai qui la tua percentuale.") + '</p></div>');
-    setHtml(box, '<p class="db-big"><b>' + Math.round(m.hits / m.votes * 100) + "%</b><span>Percentuale di successo</span></p><dl class=\"db-lines\"><div><dt>Vinti</dt><dd>" + m.hits + " / " + m.votes + "</dd></div><div><dt>Profitto (puntata 1)</dt><dd class=\"" + (m.profit_units > 0 ? "up" : m.profit_units < 0 ? "down" : "") + '">' + (m.backed ? plusMinus(m.profit_units, 2, "") : "—") + "</dd></div><div><dt>In attesa del risultato</dt><dd>" + m.waiting + '</dd></div></dl>');
+    const wait = m?.waiting ? "In attesa del risultato: {n}".replace("{n}", m.waiting) : "", rest = m?.unsettled ? "Senza esito: {n}".replace("{n}", m.unsettled) : "";
+    if (!m?.votes) return setHtml(box, '<div class="db-none"><p>' + (wait || "Clicca il pollice su un pronostico o su una quota. Dopo la partita vedrai qui la tua percentuale.") + '</p></div>');
+    const part = (name, x) => '<section class="db-tally"><h3>' + name + '</h3><p><b>' + x.hits + '<small> / ' + x.votes + '</small></b><span>' + (x.votes ? Math.round(x.hits / x.votes * 100) + "%" : "—") + '</span></p><i' + (x.votes ? ' class="on" style="--p:' + (x.hits / x.votes * 100).toFixed(1) + '%"' : "") + '></i><p class="db-hm"><span>' + "Corretti" + ": " + x.hits + '</span><span>' + "Sbagliati" + ": " + (x.votes - x.hits) + '</span></p></section>';
+    setHtml(box, part("Questo mese", m.month || { votes: 0, hits: 0 }) + part("Totale", m) + (wait || rest ? '<p class="db-note">' + [wait, rest].filter(Boolean).join(" · ") + '</p>' : ""));
   }
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
   const monthName = (key) => { const t = new Intl.DateTimeFormat("it-IT", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); return t.charAt(0).toUpperCase() + t.slice(1); };

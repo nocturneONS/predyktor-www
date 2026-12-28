@@ -223,7 +223,7 @@
   function voteButtons(t) {
     const why = !t.open ? "Voting closed, the match has started" : !state.session ? "Log in to vote" : "";
     return ["up", "down"].map((d) => { const on = t.my === d, name = d === "up" ? "Thumbs up" : "Thumbs down", label = on ? "Undo: " + name : name;
-      return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' title="' + esc(why || label) + '" aria-label="' + esc(label + ", total: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
+      return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' aria-label="' + esc(label + ", total: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
   }
   const RESULT = { won: "Won", lost: "Lost", void: "Refunded" };
   // Nazwa linii pod typem i krótka nazwa zakładu, jak na kafelkach kursów (właściciel, 27.12.2026, 10:53): „Chelsea”, a pod spodem „Zwycięzca meczu”.
@@ -529,7 +529,7 @@
       // Aktualizacja w miejscu, żeby nie przerwać tańca kciuka.
       tmp.querySelectorAll(".thumb").forEach((fresh) => {
         const b = box.querySelector('.thumb[data-vote="' + fresh.dataset.vote + '"]'); if (!b) return;
-        ["aria-pressed", "title", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
+        ["aria-pressed", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
         if (fresh.hasAttribute("aria-disabled")) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
         b.querySelector("span").textContent = fresh.querySelector("span").textContent; b.setAttribute("aria-busy", String(pending.has(t.id)));
       });
@@ -1144,7 +1144,7 @@
     const box = $("#db-day"), d = dash.data; if (!box) return;
     if (!d) return setHtml(box, dash.failed.data ? failed("The picks could not be loaded.", "dash") : loadingBox(SKEL.cards(1), "Loading picks…"));
     if (!d.premium) return setHtml(box, "<div class=\"db-none\"><p>User votes decide the pick of the day. You can see it with Premium.</p><a class=\"db-btn\" href=\"/premium\">See Premium</a></div>");
-    if (!d.tip) return setHtml(box, "<div class=\"db-none\"><p>There is no pick for today yet.</p></div>");
+    if (!d.tip) return setHtml(box, "<div class=\"db-none\"><p>No picks published. New picks will appear here.</p></div>");
     if (!state.loaded || state.loading) return setHtml(box, loadingBox(SKEL.cards(1), "Loading picks…"));
     const t = state.tips.find((x) => x.id === d.tip.id);
     if (!t) { if (dash.asked !== d.tip.id && !state.failed) { dash.asked = d.tip.id; load(); return; } return setHtml(box, failed("The picks could not be loaded.", "tips")); }
@@ -1157,13 +1157,14 @@
     return '<dl class="db-stats">' + stat("ROI", decided ? plusMinus(y.roi * 100, 1, "%") : "—", " db-main") + stat("Hit rate", decided ? Math.round(y.hit_rate * 100) + "%" : "—") + stat("Profit (stake 1)", decided ? plusMinus(y.profit_units, 2, "") : "—", tone(y.profit_units)) + stat("Won", y.won + " / " + decided) + '</dl>'
       + (extra.length ? '<p class="db-note">' + extra.join(" · ") + '</p>' : "");
   }
-  /** Moja statystyka: trafiony kciuk to w górę przy wygranej albo w dół przy przegranej. Zysk przy stawce 1 na każdy typ z kciukiem w górę. */
+  /** Moje statystyki (właściciel, 28.12.2026, 12:05): wszystkie kciuki, w tym miesiącu i ogółem. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
   function dashMine() {
     const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return;
     if (!d) return setHtml(box, dash.failed.data ? failed("Couldn't load the stats.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "Loading stats…"));
-    if (!m) return setHtml(box, "<div class=\"db-none\"><p>Your stats come from the thumbs you give to picks, with Premium.</p><a class=\"db-btn\" href=\"/premium\">See Premium</a></div>");
-    if (!m.votes) return setHtml(box, '<div class="db-none"><p>' + (m.waiting ? "Awaiting result: {n}".replace("{n}", m.waiting) : "Click a thumb next to a pick. After the game you will see your hit rate here.") + '</p></div>');
-    setHtml(box, '<p class="db-big"><b>' + Math.round(m.hits / m.votes * 100) + "%</b><span>Hit rate</span></p><dl class=\"db-lines\"><div><dt>Won</dt><dd>" + m.hits + " / " + m.votes + "</dd></div><div><dt>Profit (stake 1)</dt><dd class=\"" + (m.profit_units > 0 ? "up" : m.profit_units < 0 ? "down" : "") + '">' + (m.backed ? plusMinus(m.profit_units, 2, "") : "—") + "</dd></div><div><dt>Awaiting result</dt><dd>" + m.waiting + '</dd></div></dl>');
+    const wait = m?.waiting ? "Awaiting result: {n}".replace("{n}", m.waiting) : "", rest = m?.unsettled ? "No result: {n}".replace("{n}", m.unsettled) : "";
+    if (!m?.votes) return setHtml(box, '<div class="db-none"><p>' + (wait || "Click a thumb on a pick or on odds. After the game you will see your hit rate here.") + '</p></div>');
+    const part = (name, x) => '<section class="db-tally"><h3>' + name + '</h3><p><b>' + x.hits + '<small> / ' + x.votes + '</small></b><span>' + (x.votes ? Math.round(x.hits / x.votes * 100) + "%" : "—") + '</span></p><i' + (x.votes ? ' class="on" style="--p:' + (x.hits / x.votes * 100).toFixed(1) + '%"' : "") + '></i><p class="db-hm"><span>' + "Correct" + ": " + x.hits + '</span><span>' + "Incorrect" + ": " + (x.votes - x.hits) + '</span></p></section>';
+    setHtml(box, part("This month", m.month || { votes: 0, hits: 0 }) + part("Overall", m) + (wait || rest ? '<p class="db-note">' + [wait, rest].filter(Boolean).join(" · ") + '</p>' : ""));
   }
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
   const monthName = (key) => { const t = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); return t.charAt(0).toUpperCase() + t.slice(1); };
