@@ -284,7 +284,7 @@
       + '<div class="card-top"><span class="disc">' + tipDate(t) + tipLeague(t) + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
       + '<div class="slip-main">' + tipHead(t)
       + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span>' + '</div></div>'
-      + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
+      + '<div class="card-foot"><div class="votes">' + voteButtons(t) + '</div>' + bestHtml(t) + '</div></article>';
   }
   function render() {
     const grid = $("#grid"); if (!grid) return; const rows = state.tips.filter(notStarted);
@@ -697,7 +697,7 @@
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (wide ? "" : " d-row-solo") + '">'
       + (tennis ? "<article class=\"panel h2h-section\" aria-label=\"H2H and statistics\">" + h2hHtml(t) + '</article>'
         : ns ? "<article class=\"panel h2h-section\" aria-label=\"Statistics\">" + (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) + '</article>'
-        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipDate(t) + tipLeague(t) + '</span></div>' + tipHead(t) + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div><div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>')
+        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipDate(t) + tipLeague(t) + '</span></div>' + tipHead(t) + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div><div class="card-foot"><div class="votes">' + voteButtons(t) + '</div>' + bestHtml(t) + '</div></article>')
       + (wide ? '<div class="d-col">' + tipTile(t) + (tennis ? tennisForm(t) : ns.kind === "player" ? coverTile(ns) : formTile([teamGames(ns.a), teamGames(ns.b)])) + '</div>' : "")
       + '</div>'
       + '</div><aside class="d-side">'
@@ -892,8 +892,9 @@
   // Strzałka między kursami jest rysowana: znak „→” z czcionki zastępczej leży na dolnej linii.
   const TO = '<svg class="ot-arr" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="→"><path d="M1 4.500h11M8.500 1L12 4.500 8.500 8"/></svg>';
   // Porównanie w kafelku (28.12.2026, 13:09): stary kurs → nowy kurs, strzałka, logo. Bez kursu otwarcia albo bez zmiany zostaje sam kurs.
+  const movePct = (q) => { const v = (q.odds - q.open) / q.open * 100, a = Math.abs(v); return (v > 0 ? "+" : "−") + (a < 1 ? num1(a.toFixed(1)) : Math.round(a)) + "%"; };
   const bookRows = (t) => t.list.map((q) => { const mark = moveMark(q);
-    return '<li' + (q.best ? ' class="best"' : "") + '>' + (mark ? '<s>' + odd(q.open) + '</s><span class="to" aria-hidden="true">' + TO + '</span>' : "<span></span><span></span>") + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b>' + (mark || "<span></span>") + '<span class="bk">' + bookLogo(String(q.provider || "").toLowerCase(), 24) + '</span></li>'; }).join("");
+    return '<li' + (q.best ? ' class="best"' : "") + '>' + (mark ? '<s>' + odd(q.open) + '</s><span class="to" aria-hidden="true">' + TO + '</span>' : "<span></span><span></span>") + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b>' + (mark || "<span></span>") + (mark ? '<em class="' + (q.odds > q.open ? "up" : "dn") + '">' + movePct(q) + '</em>' : "<span></span>") + '<span class="bk">' + bookLogo(String(q.provider || "").toLowerCase(), 24) + '</span></li>'; }).join("");
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookRows(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + t.league + '</span>'
