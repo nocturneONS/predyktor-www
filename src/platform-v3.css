@@ -1217,3 +1217,5 @@ html:not(.premium) .db-tile>header a[href="/tips"]{display:none}
 /* Bardzo delikatny cień wewnątrz rurek menu (właściciel, 28.12.2026, 11:18) */
 :root{--tube-in:inset 0 1px 2px rgba(15,23,42,.07)}:root[data-theme=dark]{--tube-in:inset 0 1px 3px rgba(0,0,0,.34)}
 @media (min-width:861px){.site-top .top-nav,.side .side-nav{box-shadow:var(--tube-in)}}
+/* Fokus wrócił na ikonę po Escape, a okienko otwarto myszą: bez ramki */
+.quiet:focus-visible{outline:0!important}
