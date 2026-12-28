@@ -49,10 +49,11 @@
     Promise.race([savePreferences({ locale: code, odds_format: reg.odds, timezone: reg.zone }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
   }
   const preferences = (() => {
-    const defaults = { language: PAGE_LANG, oddsFormat: regionFor(PAGE_LANG).odds, timeZone: regionFor(PAGE_LANG).zone };
+    const defaults = { newsTiles: [], language: PAGE_LANG, oddsFormat: regionFor(PAGE_LANG).odds, timeZone: regionFor(PAGE_LANG).zone };
     try {
       const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
       return {
+        newsTiles: Array.isArray(saved.newsTiles) ? saved.newsTiles.filter((t) => /^[a-z]{3,20}$/.test(t)) : [],
         language: PAGE_LANG,
         oddsFormat: ["dec", "frac", "american"].includes(saved.oddsFormat) ? saved.oddsFormat : defaults.oddsFormat,
         timeZone: validZone(saved.timeZone) ? saved.timeZone : defaults.timeZone,
@@ -1075,7 +1076,7 @@
     drawDifferences($("#vb-list")); drawLate($("#lb-list"));
     if (vb.data) sectionSeen("market-edge", "value");
   }
-  // ---------- obserwowane kursy, „Twoje typy” i nowości w lewym menu (właściciel, 28.12.2026, 10:54) ----------
+  // ---------- obserwowane kursy, „Moje typy” i nowości w lewym menu (właściciel, 28.12.2026, 10:54) ----------
   const oddsRows = () => [...(vb.data?.differences?.items || []).map(edgeRow), ...(vb.data?.late?.items || []).map(lateRow), ...(dp.data?.events || []).flatMap((e) => (e.drops || []).filter(dropBook).map((d) => dropRow(e, d)))].filter((t) => Date.parse(t.start) > Date.now());
   let oddsBusy = null;
   /** Świeże listy kursów i głosy. Wywołuje src/notify.js: raz po wejściu i po każdej nowej partii kursów. Otwartej listy nie przerysowujemy. */
@@ -1121,7 +1122,7 @@
     if (section === "late") return { ...base, name: shortBet(m.label), kind: marketName(m.market_name) };
     const e = { sport: m.sport, home_player: m.home, away_player: m.away }, d = { market: { canonical_market_id: m.market, canonical_line: m.line }, selection: m.selection }; return { ...base, name: dropName(e, d), kind: DO_MARKET[m.market] || "" };
   }
-  /** „Twoje typy”: wszystko z moim kciukiem, w górę albo w dół. Przy kursie, który się zmienił, jest ta zmiana. */
+  /** „Moje typy”: wszystko z moim kciukiem, w górę albo w dół. Przy kursie, który się zmienił, jest ta zmiana. */
   function drawMine() {
     const host = $("#mine-list"); if (!host || !state.session) return; const who = state.session.user.id;
     if (ov.who !== who || (isVip() && !state.loaded)) return setHtml(host, loadingBox('<div class="me-grid">' + SKEL.cards(4) + '</div>', "A carregar prognósticos…"));
@@ -1146,7 +1147,7 @@
 
   // ---------- Dashboard (właściciel, 28.12.2026, 09:32): powitanie, typ dnia, wczorajsze typy, najnowsze kontuzje. Tylko po zalogowaniu ----------
   // Typ dnia i liczby z wczoraj podaje GET /dashboard; konto Free dostaje same liczby, bez typu dnia i bez nazw.
-  const dash = { data: null, news: null, months: {}, month: null, monthFailed: false, at: 0, who: null, busy: false, failed: {}, asked: null };
+  const dash = { data: null, news: {}, newsFailed: {}, adding: false, chart: null, months: {}, month: null, monthFailed: false, at: 0, who: null, busy: false, failed: {}, asked: null };
   const setHtml = (el, html) => { if (el && el._html !== html) { el._html = html; el.innerHTML = html; } };
   const plusMinus = (v, dp, unit) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + num1(Math.abs(v).toFixed(dp)) + unit);
   const zoneDay = (shift, opt) => new Intl.DateTimeFormat("pt-PT", { timeZone: zone(), ...opt }).format(new Date(Date.now() + shift * 864e5));
@@ -1173,15 +1174,27 @@
     return '<dl class="db-stats">' + stat("ROI", decided ? plusMinus(y.roi * 100, 1, "%") : "—", " db-main") + stat("Taxa de acerto", decided ? Math.round(y.hit_rate * 100) + "%" : "—") + stat("Lucro (aposta de 1)", decided ? plusMinus(y.profit_units, 2, "") : "—", tone(y.profit_units)) + stat("Acertados", y.won + " / " + decided) + '</dl>'
       + (extra.length ? '<p class="db-note">' + extra.join(" · ") + '</p>' : "");
   }
-  /** Moje statystyki (właściciel, 28.12.2026, 12:05): wszystkie kciuki, w tym miesiącu i ogółem. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
+  /** Moja skuteczność (właściciel, 28.12.2026, 17:01): wszystkie kciuki razem i pasek, pod spodem miesiąc dzień po dniu. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
   function dashMine() {
-    const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return;
+    const box = $("#db-mine"), chart = $("#db-chart"), d = dash.data, m = d?.mine; if (!box) return; chart.hidden = !m?.votes;
     if (!d) return setHtml(box, dash.failed.data ? failed("Não foi possível carregar as estatísticas.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "A carregar estatísticas…"));
     if (!m?.votes) return setHtml(box, '<div class="db-none"><p>' + (m?.waiting ? "A aguardar resultado: {n}".replace("{n}", m.waiting) : "Clique no polegar num palpite ou numa odd. Depois do jogo verá aqui a sua taxa de acerto.") + '</p></div>');
-    // Nazwa miesiąca i „Ogółem” z prawej, bez opisów i liczby czekających (właściciel, 28.12.2026, 13:42).
-    const month = zoneDay(0, { month: "long" }), part = (name, x) => '<section class="db-tally"><h3>' + esc(name) + '</h3><p><b>' + x.hits + '<small> / ' + x.votes + '</small></b><span>' + (x.votes ? Math.round(x.hits / x.votes * 100) + "%" : "—") + '</span></p><i' + (x.votes ? ' class="on" style="--p:' + (x.hits / x.votes * 100).toFixed(1) + '%"' : "") + '></i></section>';
-    setHtml(box, part(month.charAt(0).toUpperCase() + month.slice(1), m.month || { votes: 0, hits: 0 }) + part("Total", m));
+    setHtml(box, '<div class="db-tally"><p><b>' + m.hits + '<small> / ' + m.votes + '</small></b><span>' + Math.round(m.hits / m.votes * 100) + '%</span></p><i style="--p:' + (m.hits / m.votes * 100).toFixed(1) + '%"></i></div>');
+    dashDays(m.days || {});
   }
+  /** Wykres: słupek dnia to trafione minus nietrafione. W górę limonkowy, w dół szary; dzień z typami i wynikiem 0 ma kreskę na linii. */
+  function dashDays(days) {
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: zone() }).format(new Date()), now = today.slice(0, 7), first = [now, ...Object.keys(days).map((x) => x.slice(0, 7))].sort()[0], keys = [], sel = $("#db-chart-month");
+    for (let [y, n] = now.split("-").map(Number); ; n === 1 ? (y -= 1, n = 12) : n -= 1) { const k = y + "-" + String(n).padStart(2, "0"); keys.push(k); if (k <= first || keys.length > 60) break; }
+    const key = keys.includes(dash.chart) ? dash.chart : now, name = (k) => (k.slice(0, 4) === now.slice(0, 4) ? monthName(k).replace(/ .*/, "") : monthName(k));
+    setHtml(sel, keys.map((k) => '<option value="' + k + '">' + esc(name(k)) + '</option>').join("")); sel.value = key;
+    const [y, mth] = key.split("-").map(Number), size = new Date(Date.UTC(y, mth, 0)).getUTCDate(), list = Array.from({ length: size }, (_, i) => { const at = key + "-" + String(i + 1).padStart(2, "0"), [hit, miss] = days[at] || [0, 0]; return { day: i + 1, at, hit, miss, net: hit - miss }; });
+    const top = Math.max(2, 2 * Math.ceil(Math.max(...list.map((x) => Math.abs(x.net))) / 2)), date = (at) => new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(at + "T12:00:00Z"));
+    const text = (x) => "{d}: certos {h}, errados {m}".replace("{d}", date(x.at)).replace("{h}", x.hit).replace("{m}", x.miss), played = list.filter((x) => x.hit + x.miss);
+    setHtml($("#db-days"), '<div class="dc" role="img" aria-label="' + esc(played.length ? played.map(text).join("; ") : "Este mês ainda não tem palpites resolvidos.") + '"><div class="dc-y">' + [top, top / 2, 0, -top / 2, -top].map((v) => '<span>' + String(v).replace("-", "−") + '</span>').join("") + '</div><div class="dc-x">'
+      + list.map((x) => '<div class="' + (x.net > 0 ? "up" : x.net < 0 ? "dn" : x.hit ? "zero" : "") + (x.day === 1 || x.day % 5 === 0 ? " k" : "") + (x.at === today ? " now" : "") + '"' + (x.hit + x.miss ? ' title="' + esc(text(x)) + '"' : "") + '><i style="--v:' + Math.abs(x.net) / top + '"></i><span>' + x.day + '</span></div>').join("") + '</div></div>');
+  }
+  $("#db-chart-month")?.addEventListener("change", (e) => { dash.chart = e.target.value; dashMine(); });
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
   const monthName = (key) => { const t = new Intl.DateTimeFormat("pt-PT", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); return t.charAt(0).toUpperCase() + t.slice(1); };
   const SPORT_NAME = { football: "Futebol", tennis: "Ténis", nba: "NBA", nhl: "NHL", cs2: "CS2" };
@@ -1204,27 +1217,45 @@
     if (!y.settled && !y.waiting && !y.withdrawn) return setHtml(box, "<div class=\"db-none\"><p>Ontem não houve palpites.</p></div>");
     const rows = y.tips.map((x) => { const t = normalize({ ...x, market_key: x.market }), res = String(x.result || "").toLowerCase();
       return '<li><span class="result ' + esc(res) + '">' + (RESULT[res] || "") + '</span><span class="db-pick"><b>' + esc(tipPick(t)) + '</b><small>' + esc(t.a + " vs. " + t.b) + '</small></span><span class="db-odd">' + (Number(x.publication_odds) > 1 ? odd(Number(x.publication_odds)) : "—") + '</span></li>'; }).join("");
-    setHtml(box, dashStats(y) + (rows ? '<ul class="db-list">' + rows + '</ul>' : ""));
+    setHtml(box, dashStats(y) + (rows ? "<ul class=\"db-list\" tabindex=\"0\" aria-label=\"Palpites de ontem\">" + rows + '</ul>' : ""));
   }
+  /** Wiadomości (właściciel, 28.12.2026, 17:01): zawsze „Wszystkie wiadomości”, pod nimi kategorie dodane przez użytkownika. W każdym kafelku trzy najnowsze. Wybór jest na koncie (news_tiles). */
+  const NEWS_TILE = 3, topicsOf = (v) => (Array.isArray(v) ? [...new Set(v)].filter((t) => Object.hasOwn(NEWS_TOPIC, t)) : []);
   function dashNews() {
-    const put = (id, items) => setHtml($(id), !items ? (dash.failed.news ? failed("Não foi possível carregar as notícias.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(6) + '</ol>', "A carregar notícias…")) : items.length ? items.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>Sem notícias.</p></div>");
-    put("#db-injury", dash.news);
+    const box = $("#db-news"); if (!box) return; const mine = preferences.newsTiles, left = Object.keys(NEWS_TOPIC).filter((t) => !mine.includes(t));
+    const tile = (key, name) => { const items = dash.news[key]; return '<article class="db-tile"><header><h2>' + name + '</h2>' + (key ? '<button type="button" class="db-x" data-news-off="' + key + '" aria-label="' + "Remover categoria: {n}".replace("{n}", name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : "") + '</header><div class="db-rows">'
+      + (!items ? (dash.newsFailed[key] ? failed("Não foi possível carregar as notícias.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(NEWS_TILE) + '</ol>', "A carregar notícias…")) : items.length ? items.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>Sem notícias.</p></div>") + '</div></article>'; };
+    setHtml(box, tile("", "Todas as notícias") + mine.map((t) => tile(t, NEWS_TOPIC[t])).join("") + (left.length ? '<div class="db-add"><button type="button" class="db-plus" aria-expanded="' + !!dash.adding + "\" aria-label=\"Adicionar categoria de notícias\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button>"
+      + (dash.adding ? '<div class="db-topics">' + left.map((t) => '<button type="button" data-news-on="' + t + '">' + NEWS_TOPIC[t] + '</button>').join("") + '</div>' : "") + '</div>' : ""));
   }
+  /** Pobiera brakujące kategorie; przy odświeżeniu wszystkie. */
+  async function loadDashNews(all) {
+    const who = dash.who, keys = ["", ...preferences.newsTiles].filter((k) => all || !dash.news[k]); keys.forEach((k) => { delete dash.newsFailed[k]; }); dashNews();
+    await Promise.all(keys.map(async (k) => { try { const d = await request(langQuery("/news/list" + (k ? "?topic=" + k : ""))); if (dash.who === who) dash.news[k] = (d.items || []).slice(0, NEWS_TILE); } catch { if (dash.who === who) dash.newsFailed[k] = true; } }));
+    if (dash.who === who) dashNews();
+  }
+  function setNewsTiles(next) { preferences.newsTiles = topicsOf(next); savePreferences({ news_tiles: preferences.newsTiles }); loadDashNews(false); }
+  $("#db-news")?.addEventListener("click", (e) => {
+    const box = $("#db-news"), on = e.target.closest("[data-news-on]"), off = e.target.closest("[data-news-off]");
+    if (on) { dash.adding = false; setNewsTiles([...preferences.newsTiles, on.dataset.newsOn]); (box.querySelector(".db-plus") || box.querySelector('[data-news-off="' + on.dataset.newsOn + '"]'))?.focus({ preventScroll: true }); }
+    else if (off) { setNewsTiles(preferences.newsTiles.filter((t) => t !== off.dataset.newsOff)); box.querySelector(".db-plus")?.focus({ preventScroll: true }); }
+    else if (e.target.closest(".db-plus")) { dash.adding = !dash.adding; dashNews(); box.querySelector(dash.adding && !e.detail ? "[data-news-on]" : ".db-plus")?.focus({ preventScroll: true }); }
+  });
   const drawDash = () => { dashHello(); dashMine(); dashDay(); dashPast(); dashMonth(); dashNews(); };
   async function loadDashboard(again) {
-    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: null, months: {}, month: null, monthFailed: false, at: 0, who, failed: {}, asked: null });
+    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: {}, newsFailed: {}, adding: false, chart: null, months: {}, month: null, monthFailed: false, at: 0, who, failed: {}, asked: null });
     if (again) dash.failed = {}; drawDash(); if (dash.busy || (!again && Date.now() - dash.at < 60000)) return; dash.busy = true;
-    const [data, news] = await Promise.allSettled([request("/dashboard?tz=" + encodeURIComponent(zone())), request(langQuery("/news/list?topic=injury"))]);
-    dash.busy = false; if (dash.who !== who) return; dash.at = Date.now(); dash.failed = { data: data.status === "rejected", news: news.status === "rejected" };
+    const [data] = await Promise.allSettled([request("/dashboard?tz=" + encodeURIComponent(zone())), loadDashNews(true)]);
+    dash.busy = false; if (dash.who !== who) return; dash.at = Date.now(); dash.failed = { data: data.status === "rejected" };
     if (data.value) { dash.data = data.value; const m = data.value.month; dash.months = m ? { [m.key]: m } : {}; if (dash.month && !dash.months[dash.month]) loadMonth(); }
-    if (!dash.failed.news) dash.news = (news.value.items || []).slice(0, 6); // same kontuzje, sześć najnowszych (właściciel, 28.12.2026, 09:51)
-    if (dash.failed.data || dash.failed.news) dash.at = 0; drawDash();
+    if (dash.failed.data || Object.keys(dash.newsFailed).length) dash.at = 0; drawDash();
   }
   addEventListener("owltips:tips", () => { if (currentView === "dashboard") dashDay(); });
   $("#dashboard-view")?.addEventListener("click", (e) => {
-    if (e.target.closest("[data-db-news]")) { e.preventDefault(); document.querySelector("#top-nav [data-nav=home]").click(); return; }
     if (e.target.closest(".vote")) return; const c = e.target.closest(".card[data-id]"); if (c) R.go("tip-" + c.dataset.id);
   });
+  // Logo prowadzi na owltips.app, czyli do Wiadomości (właściciel, 28.12.2026, 17:01), bez przeładowania strony.
+  document.querySelectorAll("[data-home]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); document.querySelector("#top-nav [data-nav=home]").click(); }));
   $("#dashboard-view")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card[data-id]")) R.go("tip-" + e.target.dataset.id); });
 
   // ---------- Premium: porównanie planów; zakup w src/checkout.js, gdy serwer ma włączone płatności ----------
@@ -1480,7 +1511,7 @@
     if (sv.dataset.shown !== "1") { sv.dataset.shown = "1"; window.dispatchEvent(new Event("owltips:alerts-open")); loadReferrals(); }
     const target = part && $("#settings-" + part); if (target) setTimeout(() => { if (currentView === "settings") target.scrollIntoView({ block: "start" }); }, 350);
   }
-  // Czerwona kropka przy awatarze: obserwowany kurs zmienił się, a sekcja „Twoje typy” nie była jeszcze otwarta (src/notify.js).
+  // Czerwona kropka przy awatarze: obserwowany kurs zmienił się, a sekcja „Moje typy” nie była jeszcze otwarta (src/notify.js).
   function mineDots() {
     const on = !!state.session && !!window.OwlWatch?.unread(), nick = $("#up-name")?.textContent || "A sua conta"; document.querySelectorAll(".mine-dot").forEach((d) => { d.hidden = !on; });
     upToggle?.setAttribute("aria-label", on ? nick + ": " + "uma odd que segue mudou" : nick);
@@ -1633,6 +1664,7 @@
   // Ustawienia z konta nadpisują lokalne po zalogowaniu (na każdym urządzeniu te same).
   function applyAccountSettings(st) {
     if (!st) return;
+    if (Array.isArray(st.news_tiles) && String(topicsOf(st.news_tiles)) !== String(preferences.newsTiles)) { preferences.newsTiles = topicsOf(st.news_tiles); if (currentView === "dashboard") loadDashNews(false); }
     // Język wybrany na innym urządzeniu; „pl-PL” to wartość domyślna konta, a nie wybór.
     if (!langCookie() && LANGS.some((l) => l[0] === st.locale && l[4])) { if (st.locale !== PAGE_LANG && !ON_NEWS) return setLang(st.locale, false); }
     // Pierwsze logowanie po zmianie: konto nie ma jeszcze zapisanego motywu — przenosimy lokalne preferencje na konto.

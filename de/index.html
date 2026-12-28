@@ -13,12 +13,12 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=6e01dbb9e5"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=88d5800830"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Zum Inhalt springen</a>
 <header class="site-top">
  <button class="icon-btn" id="menu-open" type="button" aria-label="Menü öffnen"><i class="chat-dot" hidden></i><i class="mine-dot" hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m-open" d="M4 7h16M4 12h16M4 17h16"/><path class="m-x" d="M6 6l12 12M18 6L6 18"/></svg></button>
- <span class="brand" translate="no" role="img" aria-label="Owltips"><svg class="o-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></span>
+ <a class="brand" href="/" data-home translate="no" aria-label="Owltips"><svg class="o-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></a>
  <nav class="nav top-nav" id="top-nav" aria-label="Hauptmenü">
    <a href="/dashboard" data-nav="dashboard">Dashboard</a>
    <a href="/news" data-nav="home" aria-current="page">News</a>
@@ -33,7 +33,7 @@
 
 <div class="app">
  <aside class="side" id="side" aria-label="Menü">
-  <span class="side-brand" translate="no" role="img" aria-label="Owltips"><svg class="o-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></span>
+  <a class="side-brand" href="/" data-home translate="no" aria-label="Owltips"><svg class="o-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></a>
   <nav class="nav side-nav user-nav" aria-label="Tipps und Tools">
    <a href="/tips" data-nav="tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 9.2L4 7.5v9M17.3 9.6a2.5 2.5 0 1 1 4.3 1.8L17.3 16.5h5"/><path stroke-width="2.7" d="M8 8l5.5 8.4M13.5 8L8 16.4"/></svg>Tipps</a>
    <a href="/market-edge" data-nav="market-edge"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v17.5M8 21h8M4.5 6h15"/><path d="M.8 13.5L4.5 6.5l3.7 7a3.7 3.7 0 0 1-7.4 0zM15.8 13.5l3.7-7 3.7 7a3.7 3.7 0 0 1-7.4 0z"/></svg>Market Edge</a>
@@ -50,7 +50,7 @@
     <button class="nav-btn up-toggle" type="button" id="up-toggle" popovertarget="up-menu" aria-expanded="false" aria-controls="up-menu"><span class="avatar" id="up-avatar"><span id="up-avatar-initial"></span><img id="up-avatar-img" alt="" width="150" height="150" hidden></span><span id="up-name">Dein Konto</span><i class="mine-dot" hidden></i></button>
    </div>
    <div class="cfg-menu up-menu" id="up-menu" popover role="group" aria-label="Dein Konto">
-   <a class="up-item" id="up-mine" href="/my-tips">Deine Tipps<i class="mine-dot" hidden></i></a>
+   <a class="up-item" id="up-mine" href="/my-tips">Meine Tipps<i class="mine-dot" hidden></i></a>
    <button class="up-item" type="button" id="up-admin" hidden>Admin-Bereich</button>
    <button class="up-item" type="button" id="up-editorial" hidden>Redaktion</button>
    <button class="up-item" type="button" id="up-settings">Einstellungen</button>
@@ -68,19 +68,18 @@
  <main id="main" tabindex="-1">
   <div id="acc-fail" class="acc-fail" role="alert" hidden><p id="acc-fail-text"></p><button type="button" class="sx-btn" id="acc-fail-retry">Erneut versuchen</button></div>
   <section id="dashboard-view" class="db" hidden aria-label="Dashboard">
-   <header class="db-hello"><h1 id="db-hello">Guten Tag</h1><p id="db-date"></p></header>
+   <header class="db-hello"><p id="db-date"></p><h1 id="db-hello">Guten Tag</h1></header>
    <div class="db-grid">
     <div class="db-col">
      <div class="db-two">
-      <article class="db-tile db-sq"><header><h2 class="db-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="4.800" height="9" rx="1.600"/><rect x="9.600" y="3" width="4.800" height="18" rx="1.600"/><rect x="16.200" y="8" width="4.800" height="13" rx="1.600"/></svg>Meine Statistiken</h2></header><div id="db-mine" class="db-fill"></div></article>
+      <article class="db-tile db-sq"><header><h2>Tipps von gestern</h2><span id="db-yday"></span></header><div id="db-past" class="db-fill"></div></article>
       <article class="db-tile db-sq db-slip slip"><header><h2>Tipp des Tages</h2></header><div id="db-day" class="db-fill"></div></article>
      </div>
-     <article class="db-tile"><header><h2>Tipps von gestern</h2><span id="db-yday"></span></header><div id="db-past" class="db-fill"></div></article>
+     <article class="db-tile"><header><h2 class="db-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="4.800" height="9" rx="1.600"/><rect x="9.600" y="3" width="4.800" height="18" rx="1.600"/><rect x="16.200" y="8" width="4.800" height="13" rx="1.600"/></svg>Meine Trefferquote</h2></header><div id="db-mine" class="db-fill"></div>
+      <div id="db-chart" hidden><p class="db-mh"><select id="db-chart-month" aria-label="Monat im Diagramm"></select></p><div id="db-days"></div></div></article>
      <article class="db-tile"><header><h2 class="db-mh"><select id="db-month" aria-label="Monat"></select></h2></header><div id="db-monthly" class="db-fill" aria-live="polite"></div></article>
     </div>
-    <div class="db-col">
-     <article class="db-tile"><header><h2>Verletzungen</h2><a href="/news" data-db-news>Alle News</a></header><div id="db-injury" class="db-rows"></div></article>
-    </div>
+    <div class="db-col" id="db-news"></div>
    </div>
   </section>
   <section id="home-view" aria-label="Neueste News">
@@ -121,7 +120,7 @@
    <div id="do-list" class="me-grid"></div>
   </section>
   <section id="mine-view" hidden aria-labelledby="mine-h">
-   <h1 class="me-h" id="mine-h">Deine Tipps</h1>
+   <h1 class="me-h" id="mine-h">Meine Tipps</h1>
    <div id="mine-list"></div>
   </section>
   <section id="vip-view" hidden aria-label="Premium"></section>
@@ -312,7 +311,7 @@
 <script src="/de/src/calculators.js?v=3be8a1a0"></script>
    <script src="/de/src/checkout.js?v=8356499c"></script>
   <script src="/de/src/server-text.js?v=25cea481"></script>
- <script src="/de/src/platform-v3.js?v=d5197aeb"></script>
+ <script src="/de/src/platform-v3.js?v=69030220"></script>
   <script src="/src/liquid-nav.js?v=1cb369b126"></script>
  <script src="/de/src/select.js?v=b0b27aa1"></script>
  <script src="/de/src/notify.js?v=259adde5"></script>
