@@ -205,6 +205,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <p id="tl-message" class="ed-msg" role="status"></p>
         <div class="ed-tabs" id="tl-tabs" role="group" aria-label="Stan typów"><button type="button" data-tab="all" aria-pressed="true">Wszystkie <span></span></button><button type="button" data-tab="draft">Szkice <span></span></button><button type="button" data-tab="published">Opublikowane <span></span></button><button type="button" data-tab="settled">Rozliczone <span></span></button><button type="button" data-tab="withdrawn">Wycofane <span></span></button></div>
         <div class="ed-filters"><input id="tl-q" type="search" placeholder="Szukaj po meczu, zakładzie lub lidze" aria-label="Szukaj typów"><select id="tl-sport" class="select" aria-label="Dyscyplina"><option value="">Wszystkie dyscypliny</option><option value="tennis">Tenis</option><option value="football">Piłka nożna</option><option value="nba">Koszykówka</option><option value="nhl">Hokej</option><option value="cs2">E-sport</option></select><button id="tl-refresh" class="button secondary" type="button">Odśwież</button></div>
+        <form class="ed-box tl-comm" id="tl-comm"><label class="ed-field" for="tl-min">Typy społeczności: ile więcej kciuków w górę niż w dół<input id="tl-min" type="number" min="1" max="1000" step="1" inputmode="numeric" required></label><button class="button secondary" type="submit">Zapisz próg</button><span id="tl-cs" class="ed-dim"></span></form>
         <div id="tl-list" aria-live="polite"></div>
       </section>
     </div>

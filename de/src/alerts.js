@@ -53,6 +53,7 @@
   }
   function setStatus(html) { const el = $("#alerts-status"); if (el) el.innerHTML = html; }
   function fill(p) {
+    $("#al-community").checked = p.community?.enabled !== false; $("#al-tips").checked = p.tips?.enabled !== false;
     $("#al-value").checked = !!p.value?.enabled;
     $("#al-stale").checked = !!p.value?.stale_only;
     $("#al-ev").value = p.value?.min_ev ?? 3;
@@ -64,6 +65,7 @@
   }
   function read() {
     return {
+      community: { enabled: $("#al-community").checked }, tips: { enabled: $("#al-tips").checked },
       value: { enabled: $("#al-value").checked, stale_only: $("#al-stale").checked, min_ev: Number($("#al-ev").value) },
       dropping: { enabled: $("#al-drop").checked, min_drop: Number($("#al-drop-min").value) },
       quiet: { enabled: $("#al-quiet").checked, from: $("#al-quiet-from").value, to: $("#al-quiet-to").value },
@@ -82,6 +84,8 @@
     }
     if (form) form.hidden = !status.configured;
     fill(status.prefs || {});
+    // Spadki kursów i typy redakcji są w Premium (właściciel, 28.12.2026); zapisane ustawienie zostaje na później.
+    if (typeof status.premium === "boolean") document.querySelectorAll("#alerts-form [data-paid]").forEach((el) => { el.classList.toggle("is-paid", !status.premium); el.querySelectorAll("input").forEach((i) => { i.disabled = !status.premium; }); el.querySelector(".al-lock").hidden = status.premium; });
     const pause = $("#al-pause");
     if (pause) { pause.hidden = !status.linked; pause.textContent = status.active ? "Alerts pausieren" : "Alerts fortsetzen"; }
     for (const id of ["#al-test", "#al-unlink"]) { const b = $(id); if (b) b.hidden = !status.linked; }
@@ -93,7 +97,6 @@
     catch (e) {
       $("#alerts-form").hidden = true;
       if (e.code === "signin") setStatus("<p>Melde dich an, um Telegram-Alerts einzurichten.</p>");
-      else if (e.code === "alerts_vip_only") setStatus("<p><b>Telegram-Alerts gehören zum Premium-Tarif.</b></p>");
       else setStatus("<p>" + esc(e.message) + "</p>");
     } finally { busy = false; }
   }

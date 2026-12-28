@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=15730fde39"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=63f508ad84"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <header class="site-top">
@@ -127,7 +127,7 @@
   <section id="list-view" hidden>
   <h1 class="me-h" id="heading">Typy</h1>
   <div class="tips-results-section">
-   <div class="grid" id="grid" aria-live="polite"></div>
+   <div id="grid" aria-live="polite"></div>
   </div>
   <p class="status-line" id="status" role="status"></p>
   </section>
@@ -137,6 +137,12 @@
   <section id="help-view" class="help" hidden aria-label="Pomoc">
    <h1 class="sr-only">Pomoc</h1>
    <div class="help-text">
+   <article id="help-tips">
+    <h3>Typy</h3>
+    <p><b>Typy społeczności:</b> zakład z Market Edge, Value Bets albo Dropping odds trafia do Typów, gdy zbierze odpowiednią przewagę kciuków w górę nad kciukami w dół. Kurs zapisujemy w chwili dodania i już go nie zmieniamy. Typ zostaje, nawet gdy głosy później spadną. Skuteczność liczymy osobno od typów redakcji. Zakładów na zawodników NBA nie dodajemy, bo nie rozliczamy ich automatycznie.</p>
+    <p><b>Typy redakcji</b> wybiera nasz zespół. Są w planie Premium, tak samo jak szczegóły każdego typu: statystyki, analiza i predykcja modelu.</p>
+    <p>Typy nie są gwarancją wygranej. Pamiętaj i graj odpowiedzialnie, 18+.</p>
+   </article>
    <article id="help-market-edge">
     <h3>Market Edge</h3>
     <p>Owl to nasz model statystyczny. Porównujemy jego szansę z medianą szans z kursów bukmacherów po odjęciu marży. <b>+pp</b>: Owl daje typowi więcej niż bukmacherzy. <b>−pp</b>: bukmacherzy dają mu więcej niż Owl. Pokazujemy różnice od 5 punktów procentowych, bo mniejsze mogą wynikać z błędu statystycznego. Różnica nie mówi, kto ma rację: w naszym teście na 23 673 meczach piłkarskich (2019–2025) przy różnicach od 10 pp bliżej wyniku byli bukmacherzy.</p>
@@ -181,21 +187,25 @@
   <div class="sx">
    <section class="sx-main" id="settings-notifications" aria-labelledby="sx-notifications">
     <h2 id="sx-notifications">Powiadomienia</h2>
-    <article class="panel ntf-free"><p>Powiadomienia na Telegramie są w planie Premium.</p><a class="sx-btn" href="/premium">Zobacz Premium</a></article>
     <div class="sx-cards">
     <article class="panel" id="tg-panel" aria-labelledby="st-tg"><h3 id="st-tg">Powiadomienia na Telegramie</h3>
    <section id="alerts-view" class="alerts-view" aria-live="polite">
     <p class="alerts-intro">Sygnały z Owltips prosto do Telegrama, przez bota <b>@owltipsbot</b>. Wybierz, co chcesz dostawać.</p>
     <div id="alerts-status" class="alerts-card" role="status"><p>Otwórz zakładkę Powiadomienia, aby wczytać ustawienia.</p></div>
     <form id="alerts-form" class="alerts-card" hidden>
+     <fieldset><legend>Nowe typy</legend>
+      <label class="alerts-check"><input type="checkbox" id="al-community"> Typy społeczności</label>
+      <div data-paid><label class="alerts-check"><input type="checkbox" id="al-tips"> Typy redakcji</label><p class="alerts-note al-lock" hidden><a href="/premium">W planie Premium</a></p></div>
+     </fieldset>
      <fieldset><legend>Valuebety</legend>
       <label class="alerts-check"><input type="checkbox" id="al-value" name="value_enabled"> Nowy valuebet</label>
       <label class="alerts-check"><input type="checkbox" id="al-stale" name="stale_only"> Tylko „spóźniony bukmacher”</label>
       <label class="alerts-field">Minimalna przewaga (%)<input type="number" id="al-ev" min="3" max="50" step="0.5" inputmode="decimal"></label>
      </fieldset>
-     <fieldset><legend>Dropping Odds</legend>
+     <fieldset data-paid><legend>Dropping Odds</legend>
       <label class="alerts-check"><input type="checkbox" id="al-drop" name="dropping_enabled"> Kurs spada</label>
       <label class="alerts-field">Minimalny spadek (%)<input type="number" id="al-drop-min" min="5" max="80" step="1" inputmode="numeric"></label>
+      <p class="alerts-note al-lock" hidden><a href="/premium">W planie Premium</a></p>
      </fieldset>
      <fieldset><legend>Ciche godziny</legend>
       <label class="alerts-check"><input type="checkbox" id="al-quiet"> Nie wysyłaj w nocy</label>
@@ -305,16 +315,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="/src/auth.js?v=5a023da921"></script>
 <script src="/src/tooltips.js?v=adc6192d17"></script>
-<script src="/src/alerts.js?v=9d71feb709"></script>
+<script src="/src/alerts.js?v=13e457fe28"></script>
 <script src="/src/strategies-library.js?v=2be3c15261"></script>
 <script src="/src/strategies.js?v=2de7adc13d"></script>
 <script src="/src/calculators.js?v=bf267b4955"></script>
    <script src="/src/checkout.js?v=1195633f6d"></script>
-  <script src="/src/platform-v3.js?v=2bb8adf3e6"></script>
+  <script src="/src/platform-v3.js?v=bae4cf1dca"></script>
   <script src="/src/liquid-nav.js?v=1cb369b126"></script>
  <script src="/src/select.js?v=3753544679"></script>
  <script src="/src/notify.js?v=ef2a82e6e4"></script>
  <script src="/src/account.js?v=49558cc167"></script>
  <script src="/src/stats.js?v=ff6fe79c68" defer></script>
- <script src="/src/admin-console.js?v=b135a2f017"></script>
+ <script src="/src/admin-console.js?v=b74a6745a5"></script>
 </body></html>
