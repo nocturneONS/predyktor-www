@@ -22,7 +22,7 @@
     if (!h) return slug ? ["post", "/news/" + slug] : ["news", window.__OWLTIPS_NEWS__?.path || "/"];
     const tip = /^tip-([0-9a-f-]{36})$/i.exec(h); if (tip) return ["tips", "/tips/" + tip[1].toLowerCase()];
     const learn = /^(strateg(?:ies|y)|calculators?)(?:-([a-z0-9-]+))?$/.exec(h); if (learn) { const s = learn[1][0] === "s" ? "strategies" : "calculators"; return [s, "/" + s + (learn[2] ? "/" + learn[2] : "")]; }
-    const m = /^(statistics|rankings|community|market-edge|value|dropping|tips|premium|settings|help)(?:-[a-z0-9-]+)?$/.exec(h); if (!m) return null;
+    const m = /^(statistics|rankings|community|market-edge|value|dropping|dashboard|tips|premium|settings|help)(?:-[a-z0-9-]+)?$/.exec(h); if (!m) return null;
     return [m[1], "#" + h];
   }
   function flush() { if (!view || ms - sent < 1000) return; sent = ms; post("/stats/time", { view, ms }).catch(() => {}); }

@@ -141,7 +141,7 @@
   // ---------- dane ----------
   // Błąd pobierania wygląda wszędzie tak samo: komunikat i przycisk. what mówi, co wczytać jeszcze raz (RETRY).
   const failed = (text, what) => '<div class="placeholder">' + text + '<br><button type="button" class="sx-btn" data-again="' + what + "\">Erneut versuchen</button></div>";
-  const RETRY = { tips: () => load(), table: () => loadTable(tb.id), news: () => { $("#news-grid").innerHTML = loadingBox(SKEL.cards(4), "News werden geladen…"); loadNews(true); } };
+  const RETRY = { tips: () => load(), dash: () => loadDashboard(true), table: () => loadTable(tb.id), news: () => { $("#news-grid").innerHTML = loadingBox(SKEL.cards(4), "News werden geladen…"); loadNews(true); } };
   document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-again]"); if (b) RETRY[b.dataset.again]?.(); });
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
   async function request(path, opts = {}) {
@@ -1040,6 +1040,61 @@
 
   function renderHome() { loadNews(false); }
 
+  // ---------- Dashboard (właściciel, 28.12.2026, 09:32): powitanie, typ dnia, wczorajsze typy, najnowsze newsy i kontuzje. Tylko po zalogowaniu ----------
+  // Typ dnia i liczby z wczoraj podaje GET /dashboard; konto Free dostaje same liczby, bez typu dnia i bez nazw.
+  const dash = { data: null, news: null, at: 0, who: null, busy: false, failed: {}, asked: null };
+  const setHtml = (el, html) => { if (el && el._html !== html) { el._html = html; el.innerHTML = html; } };
+  const plusMinus = (v, dp, unit) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + num1(Math.abs(v).toFixed(dp)) + unit);
+  const zoneDay = (shift, opt) => new Intl.DateTimeFormat("de-DE", { timeZone: zone(), ...opt }).format(new Date(Date.now() + shift * 864e5));
+  function dashHello() {
+    const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: zone(), hour: "2-digit", hourCycle: "h23" }).format(new Date())), hi = hour >= 18 || hour < 5 ? "Guten Abend" : "Guten Tag", nick = state.profile?.display_name;
+    $("#db-hello").textContent = nick ? hi + ", " + nick : hi;
+    const day = zoneDay(0, { weekday: "long", day: "numeric", month: "long" }); $("#db-date").textContent = day.charAt(0).toUpperCase() + day.slice(1);
+    $("#db-yday").textContent = zoneDay(-1, { day: "numeric", month: "long" });
+  }
+  function dashDay() {
+    const box = $("#db-day"), d = dash.data; if (!box) return;
+    if (!d) return setHtml(box, dash.failed.data ? failed("Die Tipps konnten nicht geladen werden.", "dash") : loadingBox(SKEL.cards(1), "Tipps werden geladen…"));
+    if (!d.premium) return setHtml(box, "<div class=\"db-none\"><p>Den Tipp des Tages bestimmen die Stimmen der Nutzer. Du siehst ihn mit Premium.</p><a class=\"db-btn\" href=\"#premium\">Premium ansehen</a></div>");
+    if (!d.tip) return setHtml(box, "<div class=\"db-none\"><p>Für heute gibt es noch keinen Tipp.</p></div>");
+    if (!state.loaded || state.loading) return setHtml(box, loadingBox(SKEL.cards(1), "Tipps werden geladen…"));
+    const t = state.tips.find((x) => x.id === d.tip.id);
+    if (!t) { if (dash.asked !== d.tip.id && !state.failed) { dash.asked = d.tip.id; load(); return; } return setHtml(box, failed("Die Tipps konnten nicht geladen werden.", "tips")); }
+    setHtml(box, card({ ...t, result: d.tip.result || t.result }) + "<p class=\"db-note\">Die meisten Ja-Stimmen. Jede Nein-Stimme zieht eine Ja-Stimme ab.</p>");
+  }
+  function dashPast() {
+    const box = $("#db-past"), y = dash.data?.yesterday; if (!box) return;
+    if (!y) return setHtml(box, dash.failed.data ? failed("Die Tipps konnten nicht geladen werden.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(4) + '</ol>', "Tipps werden geladen…"));
+    if (!y.settled && !y.waiting && !y.withdrawn) return setHtml(box, "<div class=\"db-none\"><p>Gestern gab es keine Tipps.</p></div>");
+    const decided = y.won + y.lost, tone = (v) => (!decided || !v ? "" : v > 0 ? " up" : " down"), stat = (name, value, cls = "") => '<div class="db-stat' + cls + '"><dt>' + name + '</dt><dd>' + value + '</dd></div>';
+    const extra = [y.void && "Rückerstattet: {n}".replace("{n}", y.void), y.waiting && "Warten auf das Ergebnis: {n}".replace("{n}", y.waiting), y.withdrawn && "Zurückgezogen: {n}".replace("{n}", y.withdrawn)].filter(Boolean);
+    const rows = y.tips.map((x) => { const t = normalize({ ...x, market_key: x.market }), res = String(x.result || "").toLowerCase();
+      return '<li><span class="result ' + esc(res) + '">' + (RESULT[res] || "") + '</span><span class="db-pick"><b>' + esc(tipPick(t)) + '</b><small>' + esc(t.a + " vs. " + t.b) + '</small></span><span class="db-odd">' + (Number(x.publication_odds) > 1 ? odd(Number(x.publication_odds)) : "—") + '</span></li>'; }).join("");
+    setHtml(box, '<dl class="db-stats">' + stat("ROI", decided ? plusMinus(y.roi * 100, 1, "%") : "—", " db-main") + stat("Trefferquote", decided ? Math.round(y.hit_rate * 100) + "%" : "—") + stat("Gewinn (Einsatz 1)", decided ? plusMinus(y.profit_units, 2, "") : "—", tone(y.profit_units)) + stat("Richtig", y.won + " / " + decided) + '</dl>'
+      + (extra.length ? '<p class="db-note">' + extra.join(" · ") + '</p>' : "") + (rows ? '<ul class="db-list">' + rows + '</ul>' : ""));
+  }
+  function dashNews() {
+    const put = (id, items) => setHtml($(id), !items ? (dash.failed.news ? failed("Die News konnten nicht geladen werden.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "News werden geladen…")) : items.length ? items.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>Keine News.</p></div>");
+    put("#db-top", dash.news?.top); put("#db-injury", dash.news?.injury);
+  }
+  const drawDash = () => { dashHello(); dashDay(); dashPast(); dashNews(); };
+  async function loadDashboard(again) {
+    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: null, at: 0, who, failed: {}, asked: null });
+    if (again) dash.failed = {}; drawDash(); if (dash.busy || (!again && Date.now() - dash.at < 60000)) return; dash.busy = true;
+    const [data, news, injury] = await Promise.allSettled([request("/dashboard?tz=" + encodeURIComponent(zone())), request(langQuery("/news/list?page=1")), request(langQuery("/news/list?topic=injury"))]);
+    dash.busy = false; if (dash.who !== who) return; dash.at = Date.now(); dash.failed = { data: data.status === "rejected", news: news.status === "rejected" || injury.status === "rejected" };
+    if (data.value) dash.data = data.value;
+    // „Ważne”: najnowsze newsy poza kontuzjami, żeby ten sam news nie stał w obu kafelkach.
+    if (!dash.failed.news) dash.news = { top: (news.value.items || []).filter((n) => n.topic !== "injury").slice(0, 3), injury: (injury.value.items || []).slice(0, 3) };
+    if (dash.failed.data || dash.failed.news) dash.at = 0; drawDash();
+  }
+  addEventListener("owltips:tips", () => { if (currentView === "dashboard") dashDay(); });
+  $("#dashboard-view")?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-db-news]")) { e.preventDefault(); document.querySelector("#top-nav [data-nav=home]").click(); return; }
+    if (e.target.closest(".vote")) return; const c = e.target.closest(".card[data-id]"); if (c) location.hash = "tip-" + c.dataset.id;
+  });
+  $("#dashboard-view")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card[data-id]")) location.hash = "tip-" + e.target.dataset.id; });
+
   // ---------- Premium: porównanie planów; zakup w src/checkout.js, gdy serwer ma włączone płatności ----------
   // Ceny w USD do porównania planów. Kwotę zamówienia zawsze podaje serwer (billing.plans), więc zmiana ceny = zmiana w obu miejscach.
   // after: cena, która wchodzi po promocji na start (właściciel, 26.12.2026). Nie „stara cena”: nikt jeszcze tyle nie płacił.
@@ -1120,7 +1175,7 @@
   let currentView = null;
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const VIEW_EL = { home: "#home-view", tips: "#list-view", detail: "#detail-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view", calculators: "#calculators-view",
+  const VIEW_EL = { home: "#home-view", dashboard: "#dashboard-view", tips: "#list-view", detail: "#detail-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view", calculators: "#calculators-view",
     admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", help: "#help-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
@@ -1136,6 +1191,7 @@
     $("#list-view").hidden = name !== "tips";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
+    const dashView = $("#dashboard-view"); if (dashView) dashView.hidden = name !== "dashboard";
     const tablesView = $("#tables-view"); if (tablesView) tablesView.hidden = name !== "rankings";
     const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategies" && name !== "strategy";
     const calcView = $("#calculators-view"); if (calcView) calcView.hidden = name !== "calculators";
@@ -1162,7 +1218,7 @@
   }
   // 25.12.2026 (decyzja właściciela): Typy i Market Edge tylko w Premium, Value Bets i Dropping odds (od 27.12.2026) po zalogowaniu; Rankingi dla każdego (22:25).
   // Gość z takim linkiem trafia na logowanie i wraca, konto Free na ekran Premium. To tylko wygoda; danych odmawia serwer (User API, czat).
-  const PREMIUM = /^#(tips$|tip-|market-edge$)/, MEMBERS = /^#(value|dropping)$/;
+  const PREMIUM = /^#(tips$|tip-|market-edge$)/, MEMBERS = /^#(value|dropping|dashboard)$/;
   // Adresy sekcji są po angielsku (24.12.2026). Dawne polskie (zakładki, linki w wiadomościach) prowadzą w to samo miejsce.
   const OLD_ROUTE = { typy: "tips", typ: "tip", strategie: "strategies", strategia: "strategy", tabele: "rankings", statystyki: "statistics", ustawienia: "settings", pomoc: "help", vip: "premium" };
   const OLD_STRATEGY = { "arbitraz-bukmacherski": "arbitrage-betting", "gole-w-koncowce": "late-goals", "kryterium-kellyego": "kelly-criterion", "zaklady-na-underdogow": "underdog-betting", "zarzadzanie-bankrollem": "bankroll-management", "system-dalemberta": "dalembert-system", "system-fibonacciego": "fibonacci-system" };
@@ -1212,6 +1268,7 @@
         window.PredyktorAdminConsole?.show(view || null, area);
       }
       else if (/^#calculators?(-[a-z-]+)?$/.test(location.hash)) { window.OwlCalc?.show(location.hash.replace(/^#calculators?-?/, ""), calcHelpers()); showView("calculators"); }
+      else if (location.hash === "#dashboard") { showView("dashboard"); loadDashboard(); }
       else if (location.hash === "#help") showView("help");
       else if (location.hash === "#tips") showView("tips");
       else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
