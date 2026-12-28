@@ -327,6 +327,6 @@
   document.addEventListener("keydown", (e) => { if (opened && (e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); if (draftNow()) autosave(); } });
   document.querySelector('[data-view="news"]')?.addEventListener("click", () => { if (!opened) load(); });
   // Kliknięcie „Newsy” w menu Redakcji z otwartego edytora wraca do listy.
-  $("admin-subnav")?.addEventListener("click", (e) => { if (opened && e.target.closest('[data-admin-view="news"]') && location.hash === "#editorial-news") { e.preventDefault(); toList(); } });
+  $("admin-subnav")?.addEventListener("click", (e) => { if (opened && e.target.closest('[data-admin-view="news"]') && OwlRoute.hash === "#editorial-news") { e.preventDefault(); toList(); } });
   if (!opened) load();
 })();

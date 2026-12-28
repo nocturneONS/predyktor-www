@@ -17,7 +17,7 @@
   function place() {
     if (/\/login\/?$/.test(location.pathname)) return ["login", "/login"];
     if (document.getElementById("clock")) return ["start", "/start"];
-    const h = location.hash.slice(1), slug = window.__OWLTIPS_POST__?.slug;
+    const h = (window.OwlRoute?.hash || "").slice(1), slug = window.__OWLTIPS_POST__?.slug;
     const own = window.__OWLTIPS_PAGE__; if (!h && own?.section) return [own.section, "/" + own.section + (own.id ? "/" + own.id : "")];
     if (!h) return slug ? ["post", "/news/" + slug] : ["news", window.__OWLTIPS_NEWS__?.path || "/"];
     const tip = /^tip-([0-9a-f-]{36})$/i.exec(h); if (tip) return ["tips", "/tips/" + tip[1].toLowerCase()];
@@ -39,6 +39,6 @@
   document.addEventListener("change", (e) => { if (/^(vb|lb|do)-sport$/.test(e.target?.id)) sport(e.target.value); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); }); addEventListener("pagehide", flush);
   // Po zmianie adresu strona może jeszcze przekierować (np. konto Free z Typów na Premium), stąd krótka zwłoka.
-  let wait = null; const soon = () => { clearTimeout(wait); wait = setTimeout(track, 400); }; addEventListener("hashchange", soon); addEventListener("predyktor:profile", soon);
+  let wait = null; const soon = () => { clearTimeout(wait); wait = setTimeout(track, 400); }; addEventListener("owltips:route", soon); addEventListener("predyktor:profile", soon);
   let tries = 0; const start = setInterval(() => { if (!window.OwlPlatform && document.getElementById("home-view") && tries++ < 20) return; if (window.OwlPlatform?.plan() === null && tries++ < 40) return; clearInterval(start); track(); }, 250);
 })();

@@ -846,7 +846,7 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#tg-panel),html.pr
 :root{--top:58px;--rail:64px}
 .site-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;height:calc(var(--top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) clamp(14px,2vw,28px) 0 12px;background:var(--side);view-transition-name:top-bar}
 ::view-transition-group(top-bar),::view-transition-old(top-bar),::view-transition-new(top-bar){animation:none}
-.site-top .brand{padding:0;flex:none}.site-top .brand b{font-size:19px;letter-spacing:-.03em;line-height:1}.site-top a.brand{min-height:32px;border-radius:8px}.site-top a.brand:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.site-top .brand{padding:0;flex:none}.site-top .brand b{font-size:19px;letter-spacing:-.03em;line-height:1}.site-top .brand{min-height:32px;border-radius:8px}.site-top .brand:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #menu-open{display:none}
 /* Górne menu (28.12.2026, 09:32): szklana rurka, a w niej płynne tło zaznaczonego linku (src/liquid-nav.js). Bez ikon. */
 /* Kolory menu, bez ramek (właściciel, 28.12.2026, 10:41): jasny motyw = białe tło i czarna pastylka, ciemny motyw = ciemne tło i jasna pastylka. */
@@ -867,11 +867,11 @@ html:not(.vt-page)::view-transition-old(top-bar),html:not(.vt-page)::view-transi
 .top-auth{display:flex;gap:8px}.top-login{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
 .top-login:hover{background:var(--hover)}.top-login.main{background:#d2f51d;border-color:#d2f51d;color:#0b0e12}.top-login.main:hover{background:#c3e60f}
 .app{display:block;min-height:calc(100dvh - var(--top))}
-.side-brand,.site-top a.brand{display:flex;align-items:center;gap:1.5px;flex:none;color:var(--text);text-decoration:none}.o-mark{overflow:visible;flex:none;display:block;width:38px;height:38px}.side-brand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
+.side-brand,.site-top .brand{display:flex;align-items:center;gap:1.5px;flex:none;color:var(--text);text-decoration:none}.o-mark{overflow:visible;flex:none;display:block;width:38px;height:38px}.side-brand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
 @media (min-width:861px){
  .app{padding-left:var(--rail)}
  /* 26.12.2026, 16:46: lewe menu to same ikony (nazwy w dymkach, src/tooltips.js), nie rozwija się; bez ramek; samo „O”. */
- .site-top{position:relative;margin-left:var(--rail);padding-inline:clamp(16px,3vw,32px);background:none}.site-top a.brand{display:none}
+ .site-top{position:relative;margin-left:var(--rail);padding-inline:clamp(16px,3vw,32px);background:none}.site-top .brand{display:none}
  /* Górne menu przy prawej krawędzi treści (właściciel, 28.12.2026, 10:54). Wolna lewa strona paska nie zasłania treści, która tam wchodzi. */
  .site-top{pointer-events:none}.site-top>*{pointer-events:auto}
  /* Lewe menu (28.12.2026, 09:55): logo w rogu, linki w pionowej rurce na środku wysokości ekranu, osobna rurka z czatem i konfiguracją na dole. */
@@ -899,8 +899,8 @@ body:has(.side.open) .ntf-box{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.user-nav a.is-new svg.ic{animation:none}.user-nav a.is-new::after{content:"";position:absolute;left:28px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--nav-lime)}}
 /* Treść wchodzi obok górnego menu tam, gdzie zaczyna się od krótkiego nagłówka po lewej. */
 @media (min-width:1080px){
- :is(#dashboard-view,#list-view,#edge-view,#value-view,#dropping-view,#mine-view,#strategies-view,#help-view){margin-top:calc(-6px - var(--top))}
- #mine-view .me-h,#list-view .me-h,#edge-view .me-h,#value-view .me-h,#dropping-view .me-h{margin-bottom:20px}.help h2{margin-bottom:30px}
+ :is(#dashboard-view,#list-view,#edge-view,#value-view,#dropping-view,#mine-view,#strategies-view:has(>.strategy-back)){margin-top:calc(-6px - var(--top))}
+ #mine-view .me-h,#list-view .me-h,#edge-view .me-h,#value-view .me-h,#dropping-view .me-h{margin-bottom:20px}
  :is(#dashboard-view .db-hello,#list-view .me-h,#edge-view .me-h,#value-view .me-h,#dropping-view .me-h,#mine-view .me-h){max-width:calc(100% - 560px)}
 }
 /* „Twoje typy” (28.12.2026, 10:54) */
@@ -934,14 +934,15 @@ body:has(.side.open) .ntf-box{visibility:hidden}
 .post-credit{margin:-8px 0 18px;font-size:13px;line-height:1.4;color:var(--muted)}.post-credit a{color:inherit}
 /* 26.12.2026, 16:46: „Konfiguracja strony” pod kołem zębatym w lewym menu */
 @media (max-width:860px){.side .nav-btn{width:100%}}
-.cfg-menu{position:fixed;inset:auto;margin:0;width:min(280px,calc(100vw - 16px));padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.24)}
-.cfg-menu:popover-open{display:grid;gap:14px}
-.cfg-row{display:grid;gap:6px}.cfg-row>span:first-child{font-size:13px;font-weight:600}
-.cfg-row select{width:100%;min-width:0;min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;font-size:14px}
-.cfg-theme{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.cfg-theme button{min-height:34px;border:0;border-radius:7px;background:transparent;color:var(--text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.cfg-theme button[aria-pressed=true]{background:var(--text);color:var(--bg)}
-@media (max-width:860px){.cfg-row select{font-size:16px}}
+.cfg-menu{position:fixed;inset:auto;margin:0;width:min(212px,calc(100vw - 16px));padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.24)}
+.cfg-menu:popover-open{display:grid;gap:10px}
+.cfg-row{display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center;gap:12px;font-size:13.5px;font-weight:600}
+.cfg-row select{width:100%;min-width:0;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;font-size:14px;font-weight:500}
+.cfg-lang select{color:transparent!important}.cfg-lang option{color:var(--text)}
+.cfg-switch{justify-self:end;position:relative;width:58px;height:32px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer}.cfg-switch i{position:absolute;top:3px;left:3px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--text);color:var(--bg);transition:translate .18s ease-out}.cfg-switch svg{grid-area:1/1;width:15px;height:15px}.cfg-switch .t-moon,.cfg-switch[aria-checked=true] .t-sun{display:none}.cfg-switch[aria-checked=true] .t-moon{display:block}.cfg-switch[aria-checked=true] i{translate:26px 0}.cfg-switch:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cfg-switch i{transition:none}}
+.sel-only{justify-content:center}.sel-only .sel-flag{margin:0}
+@media (max-width:860px){.cfg-row select{min-height:44px;font-size:16px}}
 .nick-card .nick-terms{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:500;font-size:14px}.nick-card .nick-terms[hidden]{display:none}.nick-card .nick-terms input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--text)}.nick-terms a{color:inherit;text-underline-offset:3px}
 /* Social media pod „Wyloguj” (właściciel, 26.12.2026, 17:19). Nieaktywne czekają na konta. */
 /* Ustawienia na jednej stronie (właściciel, 26.12.2026, 18:19): powiadomienia po lewej, profil po prawej. Na telefonie profil jest pierwszy. */
@@ -980,7 +981,11 @@ html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post
 /* Typy: 1X2 z limonkowym X (właściciel, 26.12.2026, 22:07) */
 .ic-lime{stroke:var(--nav-lime)}
 /* Pomoc (26.12.2026, 21:48): opisy przeniesione spod Market Edge, Value Bets i Dropping odds */
-.help{max-width:820px}.help h1{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}.help h2{margin:0 0 16px;font-size:15px;font-weight:500;color:var(--muted)}
+.help{display:grid;grid-template-columns:minmax(0,820px) minmax(300px,400px);gap:24px;align-items:start;justify-content:space-between}.help[hidden]{display:none}
+.help-form{position:sticky;top:16px;display:grid;gap:14px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.help-form h2{margin:0;font-size:18px;letter-spacing:-.015em}.help-form label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.help-form :is(input,textarea){width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:400 15px/1.45 Inter,sans-serif}.help-form textarea{min-height:150px;resize:vertical}.help-form :is(input,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:1px}.help-form [aria-invalid]{border-color:var(--down)}
+.help-form .ct-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ct-send{min-height:46px;border:0;border-radius:999px;background:#d2f51d;color:#0b0e12;font:700 15px Inter,sans-serif;cursor:pointer}.ct-send:hover{background:#c3e60f}.ct-send:disabled{opacity:.6;cursor:wait}.ct-send:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.ct-msg{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}.ct-msg:empty{display:none}.ct-msg.bad{color:var(--down)}
+@media (max-width:1000px){.help{grid-template-columns:minmax(0,1fr)}.help-form{position:static}}@media (max-width:860px){.help-form :is(input,textarea){font-size:16px}}
 .help article{margin-bottom:14px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.help h3{margin:0 0 8px;font-size:18px}.help p{margin:0 0 10px;font-size:14.5px;line-height:1.6}.help p:last-child{margin:0;color:var(--muted)}
 /* Logo limonkowe (właściciel, 26.12.2026, 21:55); na jasnym tle ciemniejszy odcień, żeby było je widać */
 :root{--logo:#b1d600}:root[data-theme=dark]{--logo:#d2f51d}.o-mark{color:var(--logo)}
@@ -1158,7 +1163,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 @media (max-width:1020px){.calc{grid-template-columns:minmax(0,1fr)}.calc-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.calc-nav a{justify-content:center;padding:6px 8px;text-align:center;line-height:1.2;box-shadow:inset 0 0 0 1px var(--line)}.calc-nav a[aria-current]{background:var(--pill-on);color:var(--pill-on-text)}}
 @media (max-width:700px){.calc-cols{grid-template-columns:minmax(0,1fr);gap:18px}.calc-panel{padding:18px 16px}.calc-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.calc-out{padding:16px}.calc-big b{font-size:31px}}
 /* Strategie: katalog w grupach i strona strategii (etap 8, 27.12.2026) */
-.sg{margin:0 0 30px}.sg h2{margin:0;font-size:18px;letter-spacing:-.015em}.sg>p{margin:3px 0 14px;font-size:14px;color:var(--muted)}.sg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.sg-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px;align-items:start;margin-bottom:26px}@media (max-width:1020px){.sg-cols{grid-template-columns:minmax(0,1fr)}}.sg{margin:0}@media (min-width:1021px){.sg-cols{grid-template-rows:auto auto auto}.sg{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0}.sg-grid{align-content:start}}.sg h2{margin:0;font-size:18px;letter-spacing:-.015em}.sg>p{margin:3px 0 14px;font-size:14px;color:var(--muted)}.sg-grid{display:grid;gap:14px}
 .sg-card{display:grid;grid-template-columns:112px minmax(0,1fr);min-height:132px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);text-decoration:none}.sg-card:hover{border-color:var(--muted)}.sg-card:focus-visible,.sd a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.sg-card img{width:100%;height:100%;object-fit:cover}.sg-card span{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px 16px;min-width:0}.sg-card b{font-size:16px;line-height:1.25;letter-spacing:-.01em}.sg-card small{font-size:13px;line-height:1.45;color:var(--muted)}
 .sd{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.sd-main{padding:26px 28px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.sd-main>*{max-width:860px}.sd-group{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--muted)}.sd h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.03em}.sd-sum{margin:8px 0 0;font-size:16px;line-height:1.5;color:var(--muted)}.sd-lead{margin:22px 0 28px;font-size:16px;line-height:1.7}
 .sd .strategy-section{margin:0 0 30px}.sd .strategy-section h2{margin:0 0 9px;font-size:18px;line-height:1.3;letter-spacing:-.015em}.sd .strategy-section :is(p,li){font-size:15px;line-height:1.7}.sd .strategy-note{font-size:14px}.sd .strategy-section:last-child{margin-bottom:0}.strategy-back{text-decoration:none}.sd-pc>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.sd-pc>div>div{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.sd-pc h3{margin:0 0 6px;font-size:15px}.sd-pro h3{color:var(--up)}.sd-con h3{color:var(--down)}.sd .sd-pc ul{margin:0;padding-left:18px}.sd .sd-pc li{font-size:14px;line-height:1.55}
@@ -1184,7 +1189,7 @@ p,li,dd{text-wrap:pretty}
 @media (max-width:680px){.vb-filters>.me-clear{margin-left:-6px}}.alerts-card>p:last-child{margin-bottom:0}
 /* Dashboard (28.12.2026, 09:32) */
 .db-hello{margin:2px 0 20px}.db-hello h1{margin:0;font-size:clamp(25px,2.5vw,34px);font-weight:700;line-height:1.15;letter-spacing:-.03em;overflow-wrap:anywhere}.db-hello p{margin:5px 0 0;color:var(--muted);font-size:15px}
-.db-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}.db-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.db-grid{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.db-col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .db-tile{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
 .db-tile>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}.db-tile h2{margin:0;font-size:18px;font-weight:650;letter-spacing:-.015em}.db-tile>header :is(a,span){flex:none;color:var(--muted);font-size:13.5px}.db-tile>header a{text-underline-offset:3px}.db-tile>header a:hover{color:var(--text)}
 .db-fill{display:flex;flex-direction:column;flex:1}.db-fill>.card{flex:1}.db-fill>.skel-wrap .card{border:0;box-shadow:none}
@@ -1199,4 +1204,15 @@ p,li,dd{text-wrap:pretty}
 .db-rows .nw-body{justify-content:center;gap:5px;padding:12px 16px 12px 0}.db-rows .nw-body h3{font-size:16px;-webkit-line-clamp:2}.db-rows .nw-meta{margin:0;padding:0}.db-rows .nw-meta b{display:none}.db-rows .nw-link:focus-visible{border-radius:14px}
 @media (max-width:1020px){.db-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.db-tile{padding:14px;border-radius:18px}.db-rows .nw .nw-link{gap:12px}.db-rows .nw :is(.news-cover,.news-cover.news-photo){flex-basis:34%;min-height:104px}.db-rows .nw-body{padding:10px 12px 10px 0}.db-rows .nw-body h3{font-size:15px;-webkit-line-clamp:3}.db-stat dd{font-size:22px}}
-html:not(.premium) .db-tile>header a[href="#tips"]{display:none}
+html:not(.premium) .db-tile>header a[href="/tips"]{display:none}
+/* Dashboard (28.12.2026, 11:18): dwa kwadraty obok siebie, pod nimi wczoraj i miesiąc wybierany w nagłówku. */
+.db-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.db-sq{aspect-ratio:1;height:100%;padding:16px}.db-sq>header{margin-bottom:10px}.db-sq h2{font-size:16px}
+#db-day>.card{display:flex;flex-direction:column;padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:none;mask:none;-webkit-mask:none}#db-day>.card::before,#db-day>.card::after{display:none}#db-day .card-top{padding-bottom:10px}#db-day .slip-main{padding:10px 0}#db-day .slip .match,#db-day .match{margin-top:8px}#db-day .card-foot{padding:10px 0 0}
+.db-big{display:grid;margin:auto 0;color:var(--muted);font-size:13px}.db-big b{color:var(--text);font-size:clamp(38px,4.2vw,56px);font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.db-big span{margin-top:6px}
+.db-lines{margin:12px 0 0}.db-lines div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:13.5px}.db-lines div:last-child{padding-bottom:0}.db-lines dt{color:var(--muted)}.db-lines dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}:is(.db-lines,.db-sports) .up{color:var(--up)}:is(.db-lines,.db-sports) .down{color:var(--down)}
+.db-sq .db-none{min-height:0;padding:10px}.db-sq .db-none p{font-size:14px}.db-mh{min-width:0}.app .db-mh select:not([multiple]):not([size]){max-width:100%;min-height:36px;margin:-6px 0 -6px -10px;padding:0 34px 0 10px;border:1px solid transparent;border-radius:10px;background-color:transparent;color:var(--text);font:inherit;letter-spacing:inherit;cursor:pointer}.app .db-mh select:not([multiple]):not([size]):is(:hover,.sel-open):not(:disabled){background-color:var(--hover)}.app .db-mh select:not([multiple]):not([size]):disabled{opacity:1;cursor:default;background-image:none}
+.db-sports li{grid-template-columns:minmax(0,1fr) auto minmax(56px,auto)}.db-sports li b{font-size:14.5px;font-weight:600}.db-sports li span{font-size:13.5px}.db-sports li>span:nth-child(2){color:var(--muted)}.db-sports .db-odd{text-align:right}
+@media (max-width:560px){.db-two{gap:10px}.db-sq{aspect-ratio:auto;padding:14px}}@media (max-width:430px){.db-two{grid-template-columns:minmax(0,1fr)}}
+/* Bardzo delikatny cień wewnątrz rurek menu (właściciel, 28.12.2026, 11:18) */
+:root{--tube-in:inset 0 1px 2px rgba(15,23,42,.07)}:root[data-theme=dark]{--tube-in:inset 0 1px 3px rgba(0,0,0,.34)}
+@media (min-width:861px){.site-top .top-nav,.side .side-nav{box-shadow:var(--tube-in)}}

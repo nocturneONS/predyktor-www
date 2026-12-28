@@ -1,0 +1,2 @@
+// Adresy sekcji platformy (28.12.2026, 11:18). Pod każdym serwer oddaje stronę główną w języku czytelnika, a src/routes.js otwiera sekcję. Zgodności obu list pilnuje test.
+export const APP_PATH = /^\/(?:dashboard|tips(?:\/[0-9a-f-]{36})?|market-edge|value-bets|dropping-odds|my-tips|premium|help|(?:rankings|settings|admin|editorial)(?:\/[a-z0-9-]+)?|checkout\/(?:month|year|lifetime)|order\/[0-9a-f-]{36})\/?$/i;

@@ -35,14 +35,14 @@ test("menu (28.12.2026): Premium u góry, Kalkulatory i Strategie po lewej, bez 
  assert.deepEqual(links('id="top-nav"',"</nav>"),["dashboard","home","rankings","vip","help"]); assert.deepEqual(links("user-nav","</nav>"),["tips","market-edge","value","dropping","calculators","strategies"]); assert.ok(!html.includes("guest-nav"));
  assert.match(css,/\.guest :is\(\[data-nav=value\],\[data-nav=dropping\]/); assert.doesNotMatch(css,/vip-dance|vip-confetti/); { const i=html.indexOf('id="top-nav"'); assert.doesNotMatch(html.slice(i,html.indexOf("</nav>",i)),/<svg/,"górne menu bez ikon (28.12.2026, 09:32)"); }
  for(const f of [html,js,css]) assert.doesNotMatch(f,/community-view|promotions-view|promotion-grid|OWLTIPS_PROMOTIONS/); assert.ok(!html.includes(">Społeczność<")); assert.ok(!fs.existsSync(path.join(root,"src/promotions-library.js")));
- assert.ok(js.includes("community|promotions?|promocj[ea]"),"dawne adresy prowadzą na stronę główną");
+ assert.ok(read("src/routes.js").includes("community|promotions?|promocj[ea]"),"dawne adresy prowadzą na stronę główną");
  assert.ok(html.includes(">Rankingi</a>")&&!html.includes("Rankingi i tabele")); assert.ok(!js.includes("/tip-statistics")&&!html.includes("stats-view")); assert.match(js,/PREMIUM = \/\^#\(tips\$\|tip-\|market-edge\$\)\/, MEMBERS = \/\^#\(value\|dropping\|dashboard\|my-tips\)\$\//);
 });
 test("Dashboard tylko dla zalogowanych, płynne menu (28.12.2026, 09:32)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js"),css=read("src/platform-v3.css"),nav=read("src/liquid-nav.js");
  assert.match(css,/\.guest \[data-nav=dashboard\]\{display:none!important\}/); for(const id of ["db-hello","db-day","db-past","db-injury"]) assert.equal(html.split('id="'+id+'"').length,2,id);
  assert.ok(js.includes("MEMBERS = /^#(value|dropping|dashboard|my-tips)$/")); assert.ok(html.indexOf("/src/liquid-nav.js")>html.indexOf("/src/platform-v3.js"));
- assert.ok(read("src/login.js").includes('let to = "/#dashboard"')&&read("src/auth.js").includes(': "/#dashboard"'),"po zalogowaniu Dashboard"); assert.ok(!html.includes(">Ważne<"));
+ assert.ok(read("src/login.js").includes('let to = "/dashboard"')&&read("src/auth.js").includes(': "/dashboard"'),"po zalogowaniu Dashboard"); assert.ok(!html.includes(">Ważne<"));
  assert.ok(css.includes("(prefers-reduced-motion:reduce){.nav-ink{transition:none}}")); assert.ok(css.includes(".chat-win{")&&css.includes(".ntf{"),"style czatu i powiadomień");
 });
 test("filtry kursów są w adresie (28.12.2026)",()=>{
@@ -210,7 +210,7 @@ test("Owltips strategy library contains 13 complete articles and navigable detai
  const js=read("src/platform-v3.js");
  const library=read("src/strategies-library.js");
  const css=read("src/platform-v3.css");
- assert.ok(html.includes('href="#strategies" data-nav="strategies"'));
+ assert.ok(html.includes('href="/pl/strategies" data-nav="strategies"'));
  assert.ok(html.includes('id="strategies-view"'));
  assert.ok(html.includes('src/strategies-library.js'));
  const kod=read("src/strategies.js"); assert.ok(kod.includes("window.OWLTIPS_STRATEGIES")&&js.includes("OwlStrategies")); assert.ok(kod.includes("sg-card")&&!kod.includes("fetch("));
@@ -244,12 +244,12 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.includes('id="alerts-view"') && html.includes('id="alerts-form"'));
  assert.ok(!html.includes('id="alerts-modal"'));
  assert.ok(!html.includes('id="up-alerts"'));
- const cfg=html.slice(html.indexOf('id="cfg-menu"'),html.indexOf("</aside>")); for(const x of ['data-pref="odds"','data-pref="tz"','data-pref="lang"','data-theme-set="light"','data-theme-set="dark"']) assert.ok(cfg.includes(x),x);
+ const cfg=html.slice(html.indexOf('id="cfg-menu"'),html.indexOf("</aside>")); for(const x of ['data-pref="odds"','data-pref="tz"','data-pref="lang"','id="theme-switch" role="switch"']) assert.ok(cfg.includes(x),x);
  assert.equal((cfg.match(/data-flag="/g)||[]).length,7,"flaga przy każdym języku"); assert.match(read("src/select.js"),/closest\("\[popover\]"\)/,"lista otwiera się w okienku, nie pod nim");
  assert.ok(html.includes('id="set-password-btn"') && html.includes('id="set-plan"') && html.includes('id="set-avatar"'));
  assert.ok(!html.includes("side-social"),"social media tylko na stronie z licznikiem");
  assert.ok(!html.includes('class="socials"'));
- assert.match(html,/<a class="brand" href="\/" data-nav="home"/);
+ assert.match(html,/<span class="brand" translate="no" role="img" aria-label="Owltips"/);
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
  const acc=read("src/account.js"); for(const x of ["changePassword","changeEmail","requestPasswordReset","hasPassword"]) assert.ok(acc.includes(x)&&auth.includes(x+":"),x);
  assert.ok(html.indexOf("src/auth.js")<html.indexOf("src/account.js")); assert.match(auth,/confirmPassword\(current\); const \{ error \} = await client\.auth\.updateUser\(\{ password: next \}\)/);
@@ -335,17 +335,23 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
 
 test("rankingi i tabele: menu, źródło danych i widok (24.12.2026)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js");
- assert.match(html,/href="#rankings" data-nav="rankings"/); assert.ok(html.includes('id="tables-view"')&&html.includes('id="tb-menu"'));
+ assert.match(html,/href="\/rankings" data-nav="rankings"/); assert.ok(html.includes('id="tables-view"')&&html.includes('id="tb-menu"'));
  assert.match(js,/request\("\/standings\?id=" \+ next\)/);
  for(const id of ["atp","wta","ekstraklasa","premier-league","nba","nhl","cs2"]) assert.ok(js.includes('["'+id+'",'),id);
 });
 
 test("adresy sekcji po angielsku, dawne polskie prowadzą w to samo miejsce (24.12.2026)",()=>{
- const js=read("src/platform-v3.js"),html=read("index.html"),a=js.indexOf("const OLD_ROUTE"),b=js.indexOf("function route()",a);
- const f=new Function(js.slice(a,b)+";return englishHash")();
- for(const [from,to] of [["#typy","#tips"],["#typ-00000000-0000-4000-8000-000000000001","#tip-00000000-0000-4000-8000-000000000001"],["#strategie","#strategies"],["#strategia-kryterium-kellyego","#strategy-kelly-criterion"],["#strategia-hedging","#strategy-hedging"],["#tabele-nba","#rankings-nba"],["#ustawienia-notifications","#settings-notifications"],["#vip","#premium"],["#tips","#tips"],["#admin-add-tip","#admin-add-tip"],["#market-edge","#market-edge"],["",""]]) assert.equal(f(from),to);
+ const html=read("index.html"),open=(path,hash="",lang="pl")=>{const w={};const location={pathname:path,search:"",hash,origin:"https://owltips.app"},history={state:null,replaceState:(a,b,u)=>{const x=new URL(u,"https://owltips.app");location.pathname=x.pathname;location.hash=x.hash},pushState:(a,b,u)=>history.replaceState(a,b,u)};
+  new Function("window","location","history","document","addEventListener","Event",read("src/routes.js"))(Object.assign(w,{dispatchEvent(){}}),location,history,{documentElement:{dataset:{lang}},addEventListener(){}},()=>{},class{});return [w.OwlRoute,location];};
+ const f=(h)=>open("/",h)[0].hash;
+ for(const [from,to] of [["#typy","#tips"],["#typ-00000000-0000-4000-8000-000000000001","#tip-00000000-0000-4000-8000-000000000001"],["#strategie","#strategies"],["#strategia-kryterium-kellyego","#strategy-kelly-criterion"],["#strategia-hedging","#strategy-hedging"],["#tabele-nba","#rankings-nba"],["#ustawienia-notifications","#settings-notifications"],["#vip","#premium"],["#tips","#tips"],["#admin-add-tip","#admin-add-tip"],["#statystyki","#premium"],["#order-00000000-0000-4000-8000-000000000001","#order-00000000-0000-4000-8000-000000000001"],["#checkout-year","#checkout-year"],["#calculator-arbitrage","#calculator-arbitrage"],["#market-edge","#market-edge"],["",""]]) assert.equal(f(from),to);
  for(const id of [...read("src/strategies-library.js").matchAll(/id:"([a-z0-9-]+)"/g)].map(m=>m[1])) assert.ok(read("src/strategies.js").includes(id),"brak grafiki lub skrótu: "+id);
- assert.deepEqual([...html.matchAll(/<a href="#([a-z-]*)" data-nav/g)].map(m=>m[1]),["dashboard","","rankings","premium","help","tips","market-edge","value","dropping","calculators","strategies"]);
+ const links=[...html.matchAll(/<a href="([^"]*)" data-nav/g)].map(m=>m[1]); assert.deepEqual(links,["/dashboard","/","/rankings","/premium","/help","/tips","/market-edge","/value-bets","/dropping-odds","/pl/calculators","/pl/strategies"]);
+ const [R,at]=open("/","#tips"); assert.equal(at.pathname+at.hash,"/tips","bez # w pasku"); R.go("tip-00000000-0000-4000-8000-000000000001"); assert.equal(at.pathname,"/tips/00000000-0000-4000-8000-000000000001"); R.go(""); assert.equal(at.pathname,"/"); assert.equal(open("/","#access_token=x")[1].hash,"#access_token=x","powrót z logowania nietknięty"); assert.equal(open("/de/strategies/hedging","","de")[0].hash,"#strategy-hedging");
+ // Serwer zna każdy adres sekcji, który układa strona.
+ const app=new RegExp(/APP_PATH = \/(.*)\/i;/.exec(read("functions/_app.js"))[1],"i"); for(const h of ["dashboard","tips","tip-00000000-0000-4000-8000-000000000001","market-edge","value","dropping","my-tips","premium","help","rankings","rankings-ligue-1","settings-notifications","admin-site-stats","editorial-add-tip","checkout-lifetime","order-00000000-0000-4000-8000-000000000001"]) assert.ok(app.test(R.toPath(h)),h);
+ for(const p of ["/","/login/","/privacy/","/src/routes.js","/pl/news","/tips/x","/start/"]) assert.ok(!app.test(p),p);
+ for(const f of ["platform-v3","checkout","notify","admin-console","admin-newsroom","stats"]) assert.doesNotMatch(read("src/"+f+".js"),/location\.hash|href="\/?#[a-z]/,f);
 });
 
 test("awatar: jeden plik 150×150 z przeglądarki, widoczny w czacie (25.12.2026)",()=>{
@@ -373,8 +379,8 @@ test("strona otwarta dla wyszukiwarek (25.12.2026, 22:50); logowanie, dane i kop
 
 test("logo stoi w lewym menu, a nie w górnym pasku komputera (26.12.2026, 16:08)",()=>{
  const html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("src/platform-v3.css","utf8");
- assert.match(html,/<aside class="side"[^>]*>\s*<a class="side-brand" href="\/" data-nav="home"/); assert.ok(!html.includes("<b>wl"),"samo O");
- assert.match(css,/\.site-top a\.brand\{display:none\}/); assert.doesNotMatch(css,/\.side:hover[^{]*\{width/);
+ assert.match(html,/<aside class="side"[^>]*>\s*<span class="side-brand" translate="no" role="img" aria-label="Owltips"/); assert.ok(!html.includes("<b>wl"),"samo O");
+ assert.match(css,/\.site-top \.brand\{display:none\}/); assert.doesNotMatch(css,/\.side:hover[^{]*\{width/);
  assert.ok(fs.existsSync("favicon.ico"));
 });
 test("Statystyki poza tenisem i zakłady na zawodników w Dodaj typ (27.12.2026)",()=>{

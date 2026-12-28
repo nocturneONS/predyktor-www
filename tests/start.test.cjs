@@ -41,3 +41,7 @@ test("link do zmiany hasła prowadzi na stronę logowania przed otwarciem i po n
  for(const env of [{},open]){ assert.equal(await go("/?auth=reset-password&code=abc",env),"/login/?auth=reset-password&code=abc"); assert.equal(await go("/home/?token_hash=x&type=recovery",env),"/login/?token_hash=x&type=recovery"); }
  assert.equal(await go("/?code=abc",open),null);
 });
+test("adresy sekcji bez #: serwer oddaje platformę w języku czytelnika, a przed otwarciem odsyła na licznik (28.12.2026, 11:18)",async()=>{
+ const {onRequest}=await mod("functions/_middleware.js"),go=async(u,cookie,open)=>{let file=null;const r=await onRequest({request:new Request("https://owltips.app"+u,{headers:{cookie}}),env:{SITE_OPEN_AT:open?"2020-01-01T00:00:00Z":"2099-01-01T00:00:00Z",ASSETS:{fetch:async(q)=>{file=new URL(q.url).pathname;return new Response("x");}}},next:async()=>new Response("nf",{status:404})});return [r.status,file||r.headers.get("location")];};
+ assert.deepEqual(await go("/dashboard","owltips-lang=pl",true),[200,"/"]); assert.deepEqual(await go("/rankings/nba","owltips-lang=de",true),[200,"/de/"]); assert.deepEqual(await go("/dashboard","owltips-lang=pl",false),[302,"/"]); assert.equal((await go("/nie-ma","owltips-lang=pl",true))[0],404);
+});

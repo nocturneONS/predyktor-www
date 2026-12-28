@@ -30,7 +30,7 @@
     catch (e) { if (e.status === 401) enabled = true; else if (e.status === 404) enabled = false; else return false; }
     return enabled;
   }
-  const shell = (inner) => '<div class="co"><a class="co-back" href="#premium"><span aria-hidden="true">←</span> Plany Premium</a>' + inner + '</div>';
+  const shell = (inner) => '<div class="co"><a class="co-back" href="/premium"><span aria-hidden="true">←</span> Plany Premium</a>' + inner + '</div>';
   const message = (title, text, extra = "") => shell('<section class="co-card"><h1>' + esc(title) + '</h1><p>' + esc(text) + '</p>' + extra + '</section>');
 
   // ---------- wybór waluty i sieci ----------
@@ -68,7 +68,7 @@
       e.preventDefault(); const b = form.querySelector("button"), t = token; if (b.disabled) return;
       if (!$("#co-consent").checked) { $("#co-err").textContent = ERRORS.consent_required; $("#co-consent").setAttribute("aria-invalid", "true"); $("#co-consent").focus(); return; }
       b.disabled = true; b.textContent = "Tworzenie zamówienia…"; $("#co-err").textContent = "";
-      try { const r = await ctx.request("/billing/orders", { method: "POST", body: { plan: p.code, asset: pick, consent: true, consent_version: options.consent.version, terms_version: options.terms.version, lang: options.consent.lang } }); if (!active(t)) return; order = r.order; location.hash = "order-" + order.id; }
+      try { const r = await ctx.request("/billing/orders", { method: "POST", body: { plan: p.code, asset: pick, consent: true, consent_version: options.consent.version, terms_version: options.terms.version, lang: options.consent.lang } }); if (!active(t)) return; order = r.order; OwlRoute.go("order-" + order.id); }
       catch (err) {
         if (!active(t)) return;
         if (err.code === "statement_outdated") { options = null; await showCheckout(p.code); if ($("#co-err")) $("#co-err").textContent = ERRORS[err.code]; return; }
@@ -133,7 +133,7 @@
         + (o.status === "pending" ? '<p class="co-time">Pozostały czas: <b id="co-clock"></b></p>' : "") + '</div></div>'
         + '<ul class="co-rules"><li>' + esc(fill("Wyślij tylko {symbol} i tylko w sieci {network}. Innej waluty lub sieci nie rozliczymy automatycznie.", { symbol: o.symbol, network: net })) + '</li>'
         + '<li>Giełda może odjąć swoją opłatę. Na adres musi dotrzeć pełna kwota.</li><li>Adres jest tylko do tego zamówienia. Skopiuj go stąd, a nie z historii portfela.</li></ul>' : "")
-      + (o.status === "paid" ? '<a class="plan-btn main co-go" href="#tips">Zobacz typy</a>' : o.status === "expired" ? '<a class="plan-btn main co-go" href="#checkout-' + esc(o.plan) + '">Utwórz nowe zamówienie</a>' : "")
+      + (o.status === "paid" ? '<a class="plan-btn main co-go" href="/tips">Zobacz typy</a>' : o.status === "expired" ? '<a class="plan-btn main co-go" href="/checkout/' + esc(o.plan) + '">Utwórz nowe zamówienie</a>' : "")
       + '<p class="co-note">Numer zamówienia: <span class="co-id">' + esc(o.id) + '</span></p></section>');
     if (o.status === "pending") { const until = Date.parse(o.expires_at), t = token; const tick = () => {
       const left = Math.max(0, Math.floor((until - Date.now()) / 1000)), el = $("#co-clock"); if (el) el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
@@ -153,10 +153,10 @@
     if (!ctx.signedIn()) return;
     try {
       const rows = (await ctx.request("/billing/orders")).orders.filter((o) => OPEN.has(o.status) || o.status === "manual_review"); if (!active(t) || !rows.length || view.querySelector(".co-open")) return;
-      view.querySelector(".plans")?.insertAdjacentHTML("beforebegin", '<a class="co-open" href="#order-' + esc(rows[0].id) + '"><span><b>Masz otwarte zamówienie</b> ' + esc(PLAN_NAME[rows[0].plan] || "Premium") + '</span><span aria-hidden="true">→</span></a>');
+      view.querySelector(".plans")?.insertAdjacentHTML("beforebegin", '<a class="co-open" href="/order/' + esc(rows[0].id) + '"><span><b>Masz otwarte zamówienie</b> ' + esc(PLAN_NAME[rows[0].plan] || "Premium") + '</span><span aria-hidden="true">→</span></a>');
     } catch { /* lista jest dodatkiem */ }
   }
-  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-plan]"); if (b && !b.disabled && enabled) location.hash = "checkout-" + b.dataset.plan; });
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-plan]"); if (b && !b.disabled && enabled) OwlRoute.go("checkout-" + b.dataset.plan); });
 
   window.OwlCheckout = {
     init(c) { ctx = c; },

@@ -23,6 +23,7 @@ Sollten wir einmal Analyse- oder Werbe-Cookies verwenden wollen, bitten wir dich
 | Chatnachrichten und die Nummer der zuletzt gelesenen Nachricht, Reaktionen und Stimmen, Moderationseinträge | Betrieb der Community und Einhaltung der Regeln | Für die Erbringung des Dienstes und die Sicherheit der Nutzer nötig |
 | Wer wen empfohlen hat | Vergabe der Empfehlungsprämie | Für die Erbringung des Dienstes nötig |
 | Kennung deines Messenger-Kontos und gewählte Alarme, falls du sie einschaltest | Versand der von dir gewünschten Alarme | Für die Erbringung des Dienstes nötig |
+| E-Mail-Adresse und Text der Nachricht aus dem Kontaktformular | Antwort auf deine Nachricht | Unser berechtigtes Interesse: Fragen zu beantworten |
 | IP-Adresse, Browsertyp, Verbindungszeit | Sicherheit und Behebung von Störungen | Unser berechtigtes Interesse: eine zuverlässige und sichere Website |
 | Land und ungefähre Stadt, die Seite, von der du kommst, besuchte Bereiche und Seiten, angesehene Sportart, Zeit auf der Seite, Art des Geräts und Browsers, Art des Tarifs | Besuchsstatistik. Die IP-Adresse dient nur dazu, Land und Stadt zu bestimmen und die Besuche eines Tages zu zählen | Unser berechtigtes Interesse: zu wissen, was auf der Seite funktioniert und was wir verbessern sollten |
 Die Angabe der Daten ist freiwillig, aber ohne E-Mail-Adresse kannst du kein Konto erstellen und ohne Konto kein Premium kaufen. Im Chat sehen andere deinen Nickname, dein Profilbild und deine Nachrichten.
@@ -40,6 +41,7 @@ Die Website wird von Menschen aus verschiedenen Ländern genutzt, daher können 
 ## 6. Wie lange wir Daten aufbewahren
 - **Konto:** bis zu seiner Löschung. Du kannst es in den Einstellungen selbst löschen.
 - **Warteliste:** bis du dich austrägst, spätestens bis zum 14. Februar 2027. Eine nicht bestätigte Adresse löschen wir nach 14 Tagen.
+- **Nachrichten aus dem Kontaktformular:** bis dein Anliegen abgeschlossen ist.
 - **Bestellungen, Zahlungen und Zustimmungen:** so lange, wie Abrechnung, rechtliche Pflichten und der Schutz vor Ansprüchen es erfordern, auch nach Löschung des Kontos. Danach bleibt bei ihnen nur die Kontonummer, ohne E-Mail-Adresse und Nickname.
 - **Chatnachrichten:** Ältere verschwinden, wenn neue hinzukommen. Wenn du dein Konto löschst, löschen wir deine Nachrichten.
 - **Alarme:** bis du sie ausschaltest oder dein Konto löschst.

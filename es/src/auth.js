@@ -88,9 +88,9 @@
     const { data } = await client.auth.getSession();
     if (oauthBack && !data.session) { location.replace("/login/?oauth=error"); return; }
     if (oauthBack) {
-      const to = /^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(after) && after !== "/" ? after : "/#dashboard", [path, view = ""] = to.split("#");
-      if (path !== location.pathname) { location.replace(to); return; } // ta sama strona: zmiana samego # nie przeładowuje, więc sesję ustawiamy niżej
-      location.hash = view;
+      const to = /^\/(?!login)(?:[a-z0-9-]+(?:\/|$))*$/i.test(after) && after !== "/" ? after : "/dashboard";
+      // Ten sam adres po powrocie z logowania: sekcję otwiera platforma, sesję ustawiamy niżej. Inne strony wczytują się od nowa.
+      if (!window.OwlRoute?.fromPath(to)) { location.replace(to); return; } if (to !== location.pathname) { history.replaceState(null, "", to); OwlRoute.changed(); }
     }
     if (!user || user.id !== data.session?.user?.id) { setUser(data.session?.user || null); if (data.session) profile(data.session); }
   })().catch((err) => console.error("Auth initialization failed", err));

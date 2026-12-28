@@ -45,7 +45,7 @@
     current = null;
     if (tip) { tip.classList.remove("on"); tip.hidden = true; }
   }
-  window.addEventListener("hashchange", hide);
+  window.addEventListener("owltips:route", hide);
   const target = (e) => e.target instanceof Element ? e.target.closest("[title],[data-tip]," + RAIL) : null;
   document.addEventListener("pointerover", (e) => {
     if (current && !current.isConnected) hide();   // element zniknął razem z przerysowaną listą

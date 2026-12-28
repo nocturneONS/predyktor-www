@@ -21,7 +21,7 @@
     const host = el.closest("[popover]") || document.body; if (box.parentElement !== host) host.append(box);
     sel = el; rows = []; box.textContent = ""; box.style.left = box.style.top = "0";
     const add = (o, i) => {
-      const d = document.createElement("div"); d.setAttribute("role", "option"); d.id = "sel-opt-" + i; d.className = "sel-opt"; d.textContent = o.textContent;
+      const d = document.createElement("div"); d.setAttribute("role", "option"); d.id = "sel-opt-" + i; d.className = "sel-opt"; if (o.dataset.name) { d.setAttribute("aria-label", o.dataset.name); d.title = o.dataset.name; d.classList.add("sel-only"); } else d.textContent = o.textContent;
       if (o.dataset.flag) { const f = document.createElement("span"); f.className = "sel-flag fi fis fi-" + o.dataset.flag; f.setAttribute("aria-hidden", "true"); d.prepend(f); }
       d.setAttribute("aria-selected", String(o.selected));
       if (o.disabled || o.parentElement.disabled) d.setAttribute("aria-disabled", "true"); else rows.push({ el: d, i });
@@ -63,11 +63,11 @@
     else if (e.key === "Tab") { close(); return; }
     else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
       typed = Date.now() - typedAt > 800 ? e.key : typed + e.key; typedAt = Date.now(); const q = typed.toLocaleLowerCase("pl"), from = typed.length > 1 ? at : at + 1;
-      for (let k = 0; k < n; k++) { const i = (from + k + n) % n; if (rows[i].el.textContent.trim().toLocaleLowerCase("pl").startsWith(q)) { mark(i); break; } }
+      for (let k = 0; k < n; k++) { const i = (from + k + n) % n; if ((rows[i].el.getAttribute("aria-label") || rows[i].el.textContent).trim().toLocaleLowerCase("pl").startsWith(q)) { mark(i); break; } }
     } else return;
     e.preventDefault(); e.stopPropagation();
   });
   box.addEventListener("blur", () => { if (sel) close(false); });
   window.addEventListener("scroll", (e) => { if (sel && e.target !== box) close(false); }, true);
-  window.addEventListener("resize", () => close(false)); window.addEventListener("hashchange", () => close(false));
+  window.addEventListener("resize", () => close(false)); window.addEventListener("owltips:route", () => close(false));
 })();

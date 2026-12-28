@@ -23,6 +23,7 @@ Se um dia quisermos usar cookies analíticos ou publicitários, pediremos primei
 | Mensagens do chat e o número da última mensagem lida, reações e votos, registos de moderação | Funcionamento da comunidade e cumprimento das regras | Necessário para prestar o serviço e para a segurança dos utilizadores |
 | Quem recomendou quem | Atribuição da recompensa por recomendação | Necessário para prestar o serviço |
 | Identificador da sua conta de mensagens e alertas escolhidos, se os ativar | Envio dos alertas que pede | Necessário para prestar o serviço |
+| Endereço de e-mail e texto da mensagem do formulário de contacto | Resposta à sua mensagem | O nosso interesse legítimo: responder a perguntas |
 | Endereço IP, tipo de navegador, hora da ligação | Segurança e resolução de falhas | O nosso interesse legítimo: um site fiável e seguro |
 | País e cidade aproximada, página de onde veio, secções e páginas visitadas, modalidade consultada, tempo no site, tipo de dispositivo e navegador, tipo de plano | Estatísticas de visitas. O endereço IP serve apenas para determinar o país e a cidade e contar as visitas de um dia | O nosso interesse legítimo: saber o que funciona no site e o que melhorar |
 O fornecimento dos dados é voluntário, mas sem endereço de e-mail não pode criar uma conta e sem conta não pode comprar o Premium. No chat, os outros veem a sua alcunha, a foto de perfil e as mensagens.
@@ -40,6 +41,7 @@ O site é usado por pessoas de vários países, pelo que os dados podem ser trat
 ## 6. Durante quanto tempo conservamos os dados
 - **Conta:** até ser eliminada. Pode eliminá-la nas definições.
 - **Lista de espera:** até sair dela e, no máximo, até 14 de fevereiro de 2027. Um endereço não confirmado é apagado ao fim de 14 dias.
+- **Mensagens do formulário de contacto:** até ao encerramento do assunto sobre o qual escreve.
 - **Encomendas, pagamentos e consentimentos:** enquanto a contabilidade, as obrigações legais e a proteção contra reclamações o exigirem, também após a eliminação da conta. Depois disso, fica associado apenas o número da conta, sem endereço de e-mail nem alcunha.
 - **Mensagens do chat:** as mais antigas desaparecem à medida que chegam novas. Quando elimina a conta, eliminamos as suas mensagens.
 - **Alertas:** até os desativar ou eliminar a conta.
