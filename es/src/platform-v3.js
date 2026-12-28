@@ -1621,7 +1621,7 @@
       b.addEventListener("pointerleave", () => clearTimeout(timer));
       b.addEventListener("click", (e) => { const on = b.getAttribute("aria-expanded") === "true"; openSub(on && (inline() || !e.detail) ? null : b); if (!e.detail && !on) (subOf(b).querySelector("[aria-checked=true]") || subOf(b).firstElementChild)?.focus(); });
     });
-    menu.addEventListener("click", (e) => { const o = e.target.closest("[data-v]"); if (!o) return; const k = o.parentElement.previousElementSibling.dataset.cfg; if (o.getAttribute("aria-checked") !== "true") CFG[k].set(o.dataset.v); renderSettingsPreferences(); });
+    menu.addEventListener("click", (e) => { const o = e.target.closest("[data-v]"); if (!o) return; const k = o.parentElement.previousElementSibling.dataset.cfg; if (o.getAttribute("aria-checked") !== "true") CFG[k].set(o.dataset.v); renderSettingsPreferences(); menu.hidePopover(); }); // wybór zamyka całe menu (właściciel, 28.12.2026, 13:26)
     menu.addEventListener("keydown", (e) => {
       const sub = e.target.closest(".cfg-sub"), list = sub ? [...sub.children] : items, at = list.indexOf(e.target), n = list.length;
       const to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
