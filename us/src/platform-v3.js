@@ -187,6 +187,9 @@
     const snap = t.publication_snapshot && typeof t.publication_snapshot === "object" ? t.publication_snapshot : {};
     const mo = t.market_odds || null;
     const pub = Number(t.publication_odds ?? snap.publication_odds);
+    // Typ społeczności dzieli głosy ze swoją pozycją w Market Edge, Value Bets albo Dropping odds: kciuk tu i tam to ten sam głos.
+    const item = t.community && snap.vote_item ? String(snap.vote_item) : null;
+    if (item && !pending.has(item)) ov.data[item] = [Number(t.votes_up) || 0, Number(t.votes_down) || 0, t.my_vote === "up" || t.my_vote === "down" ? t.my_vote : null];
     return {
       id: String(t.id), raw: t, snap, mo, discipline: SPORT_DISC[t.sport] || "tennis",
       title: title(t), a: t.player_a || "Player A", b: t.player_b || "Player B",
@@ -195,20 +198,20 @@
       // Nawierzchnia z kalendarza turniejów (np. „Hard Indoor”), inaczej z danych meczu.
       start: t.scheduled_at || snap.event_start || t.published_at,
       best: mo?.best ? { odds: mo.best.odds, provider: mo.best.provider } : (Number.isFinite(pub) && pub > 1 ? { odds: pub, provider: t.odds_source || t.odds_provider || null } : null),
-      up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: t.my_vote === "up" || t.my_vote === "down" ? t.my_vote : null,
+      up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: !item && (t.my_vote === "up" || t.my_vote === "down") ? t.my_vote : null, item, community: !!t.community, locked: !!t.locked,
       open: typeof t.voting_open === "boolean" ? t.voting_open : Date.parse(t.scheduled_at || "") > Date.now(),
       uc: t.users_choice || null, access_tier: t.access_tier,
       result: t.result || snap.settlement?.result || null, status: t.status,
     };
   }
   async function load() {
-    // 25.12.2026: typy tylko w Premium; innym odmawia serwer.
-    if (!state.session || !isVip()) { state.tips = []; state.loaded = true; render(); route(); return; }
+    // Typy redakcji dostaje tylko Premium, typy społeczności każde konto (28.12.2026, 17:11); dzieli je serwer.
+    if (!state.session) { state.tips = []; state.loaded = true; render(); route(); return; }
     if (state.loading) return; state.loading = true;
     state.failed = null; status(""); render();
     try {
       const d = await request(langQuery("/tips?limit=100"));
-      state.tips = (d.tips || []).map(normalize);
+      state.tips = (d.tips || []).map(normalize); state.community = d.community || null;
       status(state.tips.length ? "" : "");
     } catch (e) { state.tips = []; state.failed = e.status ? "The picks could not be loaded." : e.message; }
     finally { state.loading = false; state.loaded = true; render(); appear($("#grid")); route(); window.dispatchEvent(new Event("owltips:tips")); }
@@ -221,6 +224,7 @@
     return "<div class=\"best\" title=\"Highest sportsbook odds\">" + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';
   }
   function voteButtons(t) {
+    if (t.item) t = { ...oddsVotes(t.item), open: t.open };
     const why = !t.open ? "Voting closed, the match has started" : !state.session ? "Log in to vote" : "";
     return ["up", "down"].map((d) => { const on = t.my === d, name = d === "up" ? "Thumbs up" : "Thumbs down", label = on ? "Undo: " + name : name;
       return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' aria-label="' + esc(label + ", total: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
@@ -281,7 +285,8 @@
   const tipTile = (t) => card(t).replace('class="card slip" tabindex="0"', 'class="card slip slip-in"');
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
-    return '<article class="card slip" tabindex="0" data-id="' + esc(t.id) + '">'
+    // Bez Premium typ społeczności nie ma szczegółów, więc karta nie jest odnośnikiem.
+    return '<article class="card slip' + (t.locked ? ' is-locked"' : '" tabindex="0"') + ' data-id="' + esc(t.id) + '">'
       + '<div class="card-top"><span class="disc">' + tipDate(t) + tipLeague(t) + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
       + '<div class="slip-main">' + tipHead(t)
       + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span>' + '</div></div>'
@@ -289,13 +294,19 @@
   }
   function render() {
     const grid = $("#grid"); if (!grid) return; const rows = state.tips.filter(notStarted);
-    if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { grid.innerHTML = loadingBox(SKEL.cards(6), "Loading picks…"); return; }
+    if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { grid.innerHTML = loadingBox('<div class="grid">' + SKEL.cards(6) + '</div>', "Loading picks…"); return; }
     if (state.failed) { grid.innerHTML = failed(state.failed, "tips"); return; }
-    grid.innerHTML = rows.length ? rows.map(card).join("") : '<div class="empty">' + (state.loading ? "Loading…" : "No picks published. New picks will appear here.") + '</div>'; sectionSeen("tips");
+    // Dwie sekcje (właściciel, 28.12.2026, 17:11). Premium ma na górze typy redakcji, konto Free typy społeczności.
+    const c = state.community, decided = c ? c.won + c.lost : 0, block = (name, list, empty, stats = "") => '<section class="tips-sec"><h2 class="mine-t">' + name + '</h2>' + stats + (list.length ? '<div class="grid">' + list.map(card).join("") + '</div>' : empty) + '</section>', note = (text) => '<div class="db-none"><p>' + text + '</p></div>';
+    const ours = isVip() ? block("Editors’ picks", rows.filter((t) => !t.community), note("No picks published. New picks will appear here."))
+      : block("Editors’ picks", [], "<div class=\"db-none\"><p>Editors’ picks and the details of every pick are part of Premium.</p><a class=\"db-btn\" href=\"/premium\">See Premium</a></div>");
+    const theirs = block("Community picks", rows.filter((t) => t.community), note("There are no community picks yet. A bet from Market Edge, Value Bets or Dropping odds lands here once it has {n} more thumbs up than thumbs down.".replace("{n}", c?.min_votes || 10)),
+      decided ? '<p class="tips-st"><span>' + "Won" + ": <b>" + c.won + " / " + decided + '</b></span><span>' + "Profit (stake 1)" + ': <b class="' + (c.profit_units > 0 ? "up" : c.profit_units < 0 ? "down" : "") + '">' + plusMinus(c.profit_units, 2, "") + '</b></span></p>' : "");
+    grid.innerHTML = isVip() ? ours + theirs : theirs + ours; sectionSeen("tips");
   }
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
-  $("#grid")?.addEventListener("click", (e) => { if (e.target.closest(".vote")) return; const c = e.target.closest(".card"); if (c) R.go("tip-" + c.dataset.id); });
-  $("#grid")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("card")) R.go("tip-" + e.target.dataset.id); });
+  $("#grid")?.addEventListener("click", (e) => { if (e.target.closest(".vote")) return; const c = e.target.closest(".card:not(.is-locked)"); if (c) R.go("tip-" + c.dataset.id); });
+  $("#grid")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card:not(.is-locked)")) R.go("tip-" + e.target.dataset.id); });
 
   // ---------- szczegóły ----------
   let detail = null, chartBook = null, chartObserver = null;
@@ -1096,7 +1107,7 @@
     return { ids, items: oddsRows().filter((t) => ids.includes(t.vote)).map((t) => ({ id: t.vote, title: t.name, text: [t.kind, t.home + " – " + t.away].filter(Boolean).join(", "), provider: t.provider, books: Object.fromEntries(t.books || [[t.provider, t.odds], ...t.list.map((q) => [q.provider, q.odds])]) })) };
   }
   // Nowe pozycje w sekcji: jej ikona w lewym menu podryguje, dopóki ktoś nie otworzy sekcji. Co już widział, pamięta przeglądarka, osobno dla każdego konta. Pierwsze wejście tylko zapamiętuje stan.
-  const NEW_IN = { tips: () => (state.loaded && !state.failed && isVip() ? state.tips.filter(notStarted).map((t) => t.id) : null), "market-edge": () => vb.data?.differences?.items?.map(edgeVote), value: () => vb.data?.late?.items?.map((i) => "late|" + i.id),
+  const NEW_IN = { tips: () => (state.loaded && !state.failed ? state.tips.filter(notStarted).map((t) => t.id) : null), "market-edge": () => vb.data?.differences?.items?.map(edgeVote), value: () => vb.data?.late?.items?.map((i) => "late|" + i.id),
     dropping: () => dp.data?.events?.flatMap((e) => (e.drops || []).map((d) => dropId(e, d))) };
   const seenKey = () => "owltips-seen:" + state.session.user.id, seenList = () => { try { return JSON.parse(localStorage.getItem(seenKey()) || "{}") || {}; } catch { return {}; } };
   const keepSeen = (all) => { try { localStorage.setItem(seenKey(), JSON.stringify(all)); } catch { /* bez pamięci przeglądarki ikony nie podrygują */ } };
@@ -1125,7 +1136,7 @@
   /** „Moje typy”: wszystko z moim kciukiem, w górę albo w dół. Przy kursie, który się zmienił, jest ta zmiana. */
   function drawMine() {
     const host = $("#mine-list"); if (!host || !state.session) return; const who = state.session.user.id;
-    if (ov.who !== who || (isVip() && !state.loaded)) return setHtml(host, loadingBox('<div class="me-grid">' + SKEL.cards(4) + '</div>', "Loading picks…"));
+    if (ov.who !== who || !state.loaded) return setHtml(host, loadingBox('<div class="me-grid">' + SKEL.cards(4) + '</div>', "Loading picks…"));
     const moved = window.OwlWatch?.changes() || {}, mine = (id) => !!ov.data[id]?.[2], rows = oddsRows().filter((t) => mine(t.vote)), listed = new Set(rows.map((t) => t.vote));
     for (const m of ov.mine || []) if (mine(m.id) && !listed.has(m.id) && Date.parse(m.start) > Date.now()) rows.push(goneRow(m));
     const note = (id, gone) => { const c = moved[id]; return (c ? "<p class=\"mine-ch\">Odds: <b>" + esc(odd(c[0])) + TO + esc(odd(c[1])) + '</b> <em class="' + (c[1] > c[0] ? "up" : "dn") + '">' + pctText(Math.abs((c[1] - c[0]) / c[0] * 100), c[1] > c[0] ? "+" : "−") + '</em></p>' : "") + (gone ? "<p class=\"mine-ch\">No longer on the list. Odds from when you gave a thumb.</p>" : ""); };
@@ -1308,8 +1319,8 @@
     chat: (d) => chatNews(d), watched: watchedOdds,
     reload: async () => {
       dp.at = 0; vb.at = 0; if (!state.session) return;
-      window.dispatchEvent(new CustomEvent("owltips:odds", { detail: "fresh" })); if (!isVip()) return;
-      try { state.tips = ((await request(langQuery("/tips?limit=100"))).tips || []).map(normalize); } catch { return; }
+      window.dispatchEvent(new CustomEvent("owltips:odds", { detail: "fresh" }));
+      try { const d = await request(langQuery("/tips?limit=100")); state.tips = (d.tips || []).map(normalize); state.community = d.community || state.community; } catch { return; }
       if (R.hash === "#tips") render();
       window.dispatchEvent(new Event("owltips:tips"));
     },
@@ -1386,9 +1397,9 @@
     const viewEl = $(VIEW_EL[name] || ""); 
     if (prev && viewEl) { if (!viewEl.hasAttribute("tabindex")) viewEl.setAttribute("tabindex", "-1"); viewEl.focus({ preventScroll: true }); }
   }
-  // 25.12.2026 (decyzja właściciela): Typy i Market Edge tylko w Premium, Value Bets i Dropping odds (od 27.12.2026) po zalogowaniu; Rankingi dla każdego (22:25).
+  // 28.12.2026, 17:11 (decyzja właściciela): Typy, Market Edge, Value Bets i Dropping odds dla każdego konta; w Premium typy redakcji i szczegóły typu. Rankingi dla każdego.
   // Gość z takim linkiem trafia na logowanie i wraca, konto Free na ekran Premium. To tylko wygoda; danych odmawia serwer (User API, czat).
-  const PREMIUM = /^#(tips$|tip-|market-edge$)/, MEMBERS = /^#(value|dropping|dashboard|my-tips)$/;
+  const PREMIUM = /^#tip-/, MEMBERS = /^#(tips|market-edge|value|dropping|dashboard|my-tips)$/;
   // Panel admina i Redakcja (25.12.2026): ta sama konsola, dwa zestawy zakładek. Panel admina tylko dla admina, Redakcja także dla Redaktora.
   const canPanel = (area) => !!state.session && (state.profile?.role === "admin" || (area === "editorial" && !!state.profile?.editor));
   // Strategie i kalkulatory mają też własne adresy dla wyszukiwarek: /<język>/strategies/…, /<język>/calculators/… (właściciel, 27.12.2026, 22:29).

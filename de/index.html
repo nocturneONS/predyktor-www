@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=15730fde39"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=63f508ad84"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Zum Inhalt springen</a>
 <header class="site-top">
@@ -127,7 +127,7 @@
   <section id="list-view" hidden>
   <h1 class="me-h" id="heading">Tipps</h1>
   <div class="tips-results-section">
-   <div class="grid" id="grid" aria-live="polite"></div>
+   <div id="grid" aria-live="polite"></div>
   </div>
   <p class="status-line" id="status" role="status"></p>
   </section>
@@ -137,6 +137,12 @@
   <section id="help-view" class="help" hidden aria-label="Hilfe">
    <h1 class="sr-only">Hilfe</h1>
    <div class="help-text">
+   <article id="help-tips">
+    <h3>Tipps</h3>
+    <p><b>Tipps der Community:</b> eine Wette aus Market Edge, Value Bets oder Dropping Odds kommt zu den Tipps, sobald sie genug mehr Daumen hoch als Daumen runter hat. Die Quote speichern wir beim Hinzufügen und ändern sie nicht mehr. Der Tipp bleibt, auch wenn die Stimmen später sinken. Die Trefferquote zählen wir getrennt von den Tipps der Redaktion. Wetten auf NBA-Spieler nehmen wir nicht auf, weil wir sie nicht automatisch auswerten.</p>
+    <p><b>Tipps der Redaktion</b> wählt unser Team aus. Es gibt sie mit Premium, ebenso wie die Details zu jedem Tipp: Statistiken, Analyse und Modellprognose.</p>
+    <p>Tipps sind keine Gewinngarantie. Denk daran und spiele verantwortungsvoll, 18+.</p>
+   </article>
    <article id="help-market-edge">
     <h3>Market Edge</h3>
     <p>Owl ist unser statistisches Modell. Wir vergleichen seine Wahrscheinlichkeit mit dem Median der Wahrscheinlichkeiten aus den Buchmacherquoten nach Abzug der Marge. <b>+pp</b>: Owl schätzt den Tipp höher ein als die Buchmacher. <b>−pp</b>: Die Buchmacher schätzen ihn höher ein als Owl. Wir zeigen Differenzen ab 5 Prozentpunkten, weil kleinere auf statistischen Fehlern beruhen können. Eine Differenz sagt nicht, wer recht hat: In unserem Test mit 23 673 Fußballspielen (2019–2025) lagen bei Differenzen ab 10 pp die Buchmacher näher am Ergebnis.</p>
@@ -181,21 +187,25 @@
   <div class="sx">
    <section class="sx-main" id="settings-notifications" aria-labelledby="sx-notifications">
     <h2 id="sx-notifications">Benachrichtigungen</h2>
-    <article class="panel ntf-free"><p>Telegram-Benachrichtigungen gibt es mit Premium.</p><a class="sx-btn" href="/premium">Premium ansehen</a></article>
     <div class="sx-cards">
     <article class="panel" id="tg-panel" aria-labelledby="st-tg"><h3 id="st-tg">Telegram-Benachrichtigungen</h3>
    <section id="alerts-view" class="alerts-view" aria-live="polite">
     <p class="alerts-intro">Signale von Owltips direkt auf Telegram, über den Bot <b>@owltipsbot</b>. Wähle, was du erhalten möchtest.</p>
     <div id="alerts-status" class="alerts-card" role="status"><p>Öffne den Reiter Benachrichtigungen, um die Einstellungen zu laden.</p></div>
     <form id="alerts-form" class="alerts-card" hidden>
+     <fieldset><legend>Neue Tipps</legend>
+      <label class="alerts-check"><input type="checkbox" id="al-community"> Tipps der Community</label>
+      <div data-paid><label class="alerts-check"><input type="checkbox" id="al-tips"> Tipps der Redaktion</label><p class="alerts-note al-lock" hidden><a href="/premium">Mit Premium</a></p></div>
+     </fieldset>
      <fieldset><legend>Value Bets</legend>
       <label class="alerts-check"><input type="checkbox" id="al-value" name="value_enabled"> Neue Value Bet</label>
       <label class="alerts-check"><input type="checkbox" id="al-stale" name="stale_only"> Nur „verspäteter Buchmacher“</label>
       <label class="alerts-field">Mindestvorteil (%)<input type="number" id="al-ev" min="3" max="50" step="0.5" inputmode="decimal"></label>
      </fieldset>
-     <fieldset><legend>Dropping Odds</legend>
+     <fieldset data-paid><legend>Dropping Odds</legend>
       <label class="alerts-check"><input type="checkbox" id="al-drop" name="dropping_enabled"> Quote fällt</label>
       <label class="alerts-field">Mindestrückgang (%)<input type="number" id="al-drop-min" min="5" max="80" step="1" inputmode="numeric"></label>
+      <p class="alerts-note al-lock" hidden><a href="/premium">Mit Premium</a></p>
      </fieldset>
      <fieldset><legend>Ruhezeiten</legend>
       <label class="alerts-check"><input type="checkbox" id="al-quiet"> Nachts nichts senden</label>
@@ -305,17 +315,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="/de/src/auth.js?v=beabd9ac"></script>
 <script src="/src/tooltips.js?v=adc6192d17"></script>
-<script src="/de/src/alerts.js?v=abbe27a8"></script>
+<script src="/de/src/alerts.js?v=d5e18262"></script>
 <script src="/de/src/strategies-library.js?v=0fc79753"></script>
 <script src="/de/src/strategies.js?v=5991c871"></script>
 <script src="/de/src/calculators.js?v=3be8a1a0"></script>
    <script src="/de/src/checkout.js?v=8356499c"></script>
   <script src="/de/src/server-text.js?v=25cea481"></script>
- <script src="/de/src/platform-v3.js?v=182a88e4"></script>
+ <script src="/de/src/platform-v3.js?v=c60795dd"></script>
   <script src="/src/liquid-nav.js?v=1cb369b126"></script>
  <script src="/de/src/select.js?v=b0b27aa1"></script>
  <script src="/de/src/notify.js?v=259adde5"></script>
  <script src="/de/src/account.js?v=f5c218e7"></script>
  <script src="/src/stats.js?v=ff6fe79c68" defer></script>
- <script src="/src/admin-console.js?v=b135a2f017"></script>
+ <script src="/src/admin-console.js?v=b74a6745a5"></script>
 </body></html>
