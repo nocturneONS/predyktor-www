@@ -7,8 +7,7 @@ Zapisujemy w Twojej przeglądarce tylko to, co jest potrzebne do działania stro
 | Wybrany język | Strona otwiera się w Twoim języku | Plik cookie | 1 rok |
 | Sesja logowania | Nie musisz logować się przy każdej wizycie | Pamięć przeglądarki | Do wylogowania |
 | Motyw i ustawienia widoku | Zapamiętanie wyglądu strony, ostatniej tabeli i otwartego czatu | Pamięć przeglądarki | Do usunięcia przez Ciebie |
-| Ustawienia powiadomień | Zapamiętanie, jakie powiadomienia chcesz widzieć i które już widać było | Pamięć przeglądarki | Do usunięcia przez Ciebie |
-| Lista powiadomień | Powiadomienia znikają po zakończonej sesji | Pamięć przeglądarki i plik cookie | Do wylogowania lub zamknięcia przeglądarki |
+| Obserwowane kursy i nowości | Porównanie kursów przy Twoich kciukach i zapamiętanie, które nowe pozycje już widać było | Pamięć przeglądarki | Do usunięcia przez Ciebie |
 | Kod polecający | Rozliczenie polecenia, jeśli wejdziesz z linku znajomego | Pamięć przeglądarki | 30 dni |
 | Loga drużyn | Nie pobierają się od nowa przy każdym odświeżeniu | Pamięć przeglądarki | 30 dni |
 | Miejsce powrotu po logowaniu | Powrót na stronę, z której przyszedłeś | Pamięć karty | Do zamknięcia karty |

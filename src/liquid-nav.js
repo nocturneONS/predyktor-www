@@ -1,4 +1,4 @@
-// Przesuwane tło zaznaczonej pozycji w górnym menu, w lewym menu, przy czacie i konfiguracji oraz przy dzwonku i awatarze (właściciel, 28.12.2026, 09:55 i 10:02).
+// Przesuwane tło zaznaczonej pozycji w górnym menu, w lewym menu, przy czacie, konfiguracji i awatarze (właściciel, 28.12.2026, 09:55 i 10:54).
 // Kształt się nie wygina: ta sama pastylka jedzie na nowe miejsce. Warstwa .nav-ink to kopia napisów i ikon w kolorze „na tle”,
 // przycięta do pastylki, więc kolor zmienia się dokładnie na jej krawędzi. Zmieniamy tylko clip-path; ruch robi CSS.
 (() => {
@@ -27,5 +27,4 @@
   const link = (box) => () => box.querySelector("a[aria-current=page]");
   const top = document.getElementById("top-nav"), left = document.querySelector(".user-nav"), foot = document.querySelector(".side-foot .nav");
   slide(top, link(top)); slide(left, link(left)); slide(foot, () => foot.querySelector("#cfg-btn[aria-expanded=true]") || foot.querySelector("[aria-expanded=true]"));
-  const user = document.getElementById("top-tube"); slide(user, () => user.querySelector(":is(#bell-btn,#up-toggle)[aria-expanded=true]"), "#bell-btn,#up-toggle");
 })();
