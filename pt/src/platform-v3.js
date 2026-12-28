@@ -1179,7 +1179,7 @@
   }
   /** Moja skuteczność (właściciel, 28.12.2026, 17:01 i 17:36): liczby i wykres z własnych kciuków. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
   function dashMine() {
-    const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return; $("#db-chart").hidden = $("#db-chart-pick").hidden = !m?.votes; if (!m?.votes) setHtml($("#db-mine-t"), "A minha taxa de acerto");
+    const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return; $("#db-chart").hidden = $("#db-chart-pick").hidden = !m?.votes; if (!m?.votes) setHtml($("#db-mine-t"), "Win Rate");
     if (!d) return setHtml(box, dash.failed.data ? failed("Não foi possível carregar as estatísticas.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "A carregar estatísticas…"));
     if (!m?.votes) return setHtml(box, '<div class="db-none"><p>' + (m?.waiting ? "A aguardar resultado: {n}".replace("{n}", m.waiting) : "Clique no polegar num palpite ou numa odd. Depois do jogo verá aqui a sua taxa de acerto.") + '</p></div>');
     dashDays(m);
@@ -1198,7 +1198,7 @@
     let rows = all.filter(([d]) => d.startsWith(key)); const byMonth = !key && rows.length > 16;
     if (byMonth) { const sum = {}; rows.forEach(([d, [hit, miss]]) => { const x = sum[d.slice(0, 7)] ||= [0, 0]; x[0] += hit; x[1] += miss; }); rows = Object.entries(sum).slice(-24); }
     const m = dash.data.mine, some = key || sport, hits = some ? rows.reduce((n, [, x]) => n + x[0], 0) : m.hits, votes = some ? rows.reduce((n, [, x]) => n + x[0] + x[1], 0) : m.votes;
-    setHtml($("#db-mine-t"), "A sua taxa de acerto é {p}%, {h}/{n} certos".replace("{p}", Math.round(hits / votes * 100)).replace("{h}", hits).replace("{n}", votes)); setHtml($("#db-mine"), "");
+    setHtml($("#db-mine-t"), "Win Rate {p}%".replace("{p}", Math.round(hits / votes * 100)) + '<small>' + "Record {w}W – {l}L".replace("{w}", hits).replace("{l}", votes - hits) + '</small>'); setHtml($("#db-mine"), "");
     const list = rows.map(([at, [hit, miss]]) => ({ at, hit, miss })), top = Math.max(2, 2 * Math.ceil(Math.max(0, ...list.map((x) => Math.max(x.hit, x.miss))) / 2)), step = Math.ceil(list.length / 6);
     const label = (at) => (byMonth ? fmtAt(at, { month: "short", ...(at.startsWith(year) ? {} : { year: "2-digit" }) }) : key ? String(Number(at.slice(8))) : fmtAt(at, { day: "2-digit", month: "2-digit" }));
     const text = (x) => "{d}: certos {h}, errados {m}".replace("{d}", fmtAt(x.at, byMonth ? { month: "long", year: "numeric" } : { day: "numeric", month: "long" })).replace("{h}", x.hit).replace("{m}", x.miss);
