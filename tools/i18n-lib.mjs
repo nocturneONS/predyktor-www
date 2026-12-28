@@ -2,7 +2,7 @@
 // Źródłem są polskie pliki; słownik leży w i18n/<język>.json. Jednostka = tekst między znacznikami albo wartość title/aria-label/placeholder/alt.
 import { parse } from "./vendor/acorn.mjs";
 
-const ATTR = /((?:title|aria-label|placeholder|alt|data-tip|data-label|label|content)=")([^"]*)("|$)/g;
+const ATTR = /((?:title|aria-label|placeholder|alt|data-tip|data-label|data-all|label|content)=")([^"]*)("|$)/g;
 const LETTERS = /\p{L}{2,}/u;
 /** Rozcina napis (także z kawałkami HTML) i oddaje każdą jednostkę tekstu funkcji fn; zwraca napis po podmianie. */
 export function mapUnits(value, fn) {

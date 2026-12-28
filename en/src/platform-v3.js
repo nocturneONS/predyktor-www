@@ -967,7 +967,7 @@
     pick(k, "clear").hidden = !any; pick(k, "count").textContent = n == null ? "" : "Results: {n}".replace("{n}", n); if (n == null) pick(k, "pager").hidden = true;
   }
   function fillPick(el, first, list) {
-    const cur = el._want ?? el.value, html = '<option value="" data-all="Wszystkie">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '">' + esc(n) + "</option>").join("");
+    const cur = el._want ?? el.value, html = "<option value=\"\" data-all=\"All\">" + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '">' + esc(n) + "</option>").join("");
     if (el._html !== html) { el._html = html; el.innerHTML = html; el.value = list.some(([v]) => v === cur) ? cur : ""; if (el.value) el._want = null; }
     return el.value;
   }
@@ -1158,7 +1158,7 @@
 
   // ---------- Dashboard (właściciel, 28.12.2026, 09:32): powitanie, typ dnia, wczorajsze typy, najnowsze kontuzje. Tylko po zalogowaniu ----------
   // Typ dnia i liczby z wczoraj podaje GET /dashboard; konto Free dostaje same liczby, bez typu dnia i bez nazw.
-  const dash = { data: null, news: {}, newsFailed: {}, adding: false, chart: null, past: null, months: {}, month: null, monthFailed: false, at: 0, who: null, busy: false, failed: {}, asked: null };
+  const dash = { data: null, news: {}, newsFailed: {}, adding: false, chart: null, sport: null, past: null, months: {}, month: null, monthFailed: false, at: 0, who: null, busy: false, failed: {}, asked: null };
   const setHtml = (el, html) => { if (el && el._html !== html) { el._html = html; el.innerHTML = html; } };
   const plusMinus = (v, dp, unit) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + num1(Math.abs(v).toFixed(dp)) + unit);
   const zoneDay = (shift, opt) => new Intl.DateTimeFormat("en-GB", { timeZone: zone(), ...opt }).format(new Date(Date.now() + shift * 864e5));
@@ -1187,23 +1187,26 @@
   }
   /** Moja skuteczność (właściciel, 28.12.2026, 17:01 i 17:36): liczby i wykres z własnych kciuków. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
   function dashMine() {
-    const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return; $("#db-chart").hidden = $("#db-chart-pick").hidden = !m?.votes;
+    const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return; $("#db-chart").hidden = $("#db-chart-pick").hidden = !m?.votes; if (!m?.votes) setHtml($("#db-mine-t"), "My hit rate");
     if (!d) return setHtml(box, dash.failed.data ? failed("Couldn't load the statistics.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "Loading statistics…"));
     if (!m?.votes) return setHtml(box, '<div class="db-none"><p>' + (m?.waiting ? "Awaiting result: {n}".replace("{n}", m.waiting) : "Click a thumb on a tip or on odds. After the match you will see your hit rate here.") + '</p></div>');
-    dashDays(m.days || {});
+    dashDays(m);
   }
   /**
    * Zakres (właściciel, 28.12.2026, 17:36): „Ogólnie” albo miesiąc, w którym są rozliczone typy. Liczby i wykres dotyczą wybranego zakresu, a na osi są tylko dni z typami.
    * Trafione idą w górę (limonkowe), nietrafione w dół (szare), wspólna skala (wariant B, 17:47). Ogólnie przy ponad 16 dniach słupkiem jest cały miesiąc.
    */
-  function dashDays(days) {
+  function dashDays(mine) {
+    // Sport (17:53): na liście są tylko sporty z rozliczonymi typami; miesiące zależą od wybranego sportu.
+    const bySport = mine.sports || {}, sport = bySport[dash.sport] ? dash.sport : "", days = sport ? bySport[sport] : mine.days || {}, pickSport = $("#db-chart-sport");
+    setHtml(pickSport, "<option value=\"\" data-all=\"All\">Sport</option>" + Object.keys(SPORT_NAME).filter((k) => bySport[k]).map((k) => '<option value="' + k + '">' + esc(SPORT_NAME[k]) + '</option>').join("")); pickSport.value = sport;
     const sel = $("#db-chart-month"), all = Object.entries(days).filter(([, [hit, miss]]) => hit + miss).sort(([a], [b]) => a.localeCompare(b)), months = [...new Set(all.map(([d]) => d.slice(0, 7)))].reverse(), key = months.includes(dash.chart) ? dash.chart : "";
     const year = new Intl.DateTimeFormat("sv-SE", { timeZone: zone() }).format(new Date()).slice(0, 4), fmtAt = (at, opt) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...opt }).format(new Date(at.padEnd(10, "-15") + "T12:00:00Z"));
-    setHtml(sel, "<option value=\"\">All time</option>" + months.map((k) => '<option value="' + k + '">' + esc(k.slice(0, 4) === year ? monthName(k).replace(/ .*/, "") : monthName(k)) + '</option>').join("")); sel.value = key;
+    setHtml(sel, "<option value=\"\" data-all=\"All time\">Month</option>" + months.map((k) => '<option value="' + k + '">' + esc(k.slice(0, 4) === year ? monthName(k).replace(/ .*/, "") : monthName(k)) + '</option>').join("")); sel.value = key;
     let rows = all.filter(([d]) => d.startsWith(key)); const byMonth = !key && rows.length > 16;
     if (byMonth) { const sum = {}; rows.forEach(([d, [hit, miss]]) => { const x = sum[d.slice(0, 7)] ||= [0, 0]; x[0] += hit; x[1] += miss; }); rows = Object.entries(sum).slice(-24); }
-    const m = dash.data.mine, hits = key ? rows.reduce((n, [, x]) => n + x[0], 0) : m.hits, votes = key ? rows.reduce((n, [, x]) => n + x[0] + x[1], 0) : m.votes, net = 2 * hits - votes, stat = (name, value, cls = "") => '<div class="db-stat' + cls + '"><dt>' + name + '</dt><dd>' + value + '</dd></div>';
-    setHtml($("#db-mine"), '<dl class="db-stats db-three">' + stat("Hit rate", Math.round(hits / votes * 100) + "%", " db-main") + stat("Won", hits + " / " + votes) + stat("Balance", plusMinus(net, 0, ""), net > 0 ? " up" : net < 0 ? " down" : "") + '</dl>');
+    const m = dash.data.mine, some = key || sport, hits = some ? rows.reduce((n, [, x]) => n + x[0], 0) : m.hits, votes = some ? rows.reduce((n, [, x]) => n + x[0] + x[1], 0) : m.votes;
+    setHtml($("#db-mine-t"), "Your hit rate is {p}%, {h}/{n} correct".replace("{p}", Math.round(hits / votes * 100)).replace("{h}", hits).replace("{n}", votes)); setHtml($("#db-mine"), "");
     const list = rows.map(([at, [hit, miss]]) => ({ at, hit, miss })), top = Math.max(2, 2 * Math.ceil(Math.max(0, ...list.map((x) => Math.max(x.hit, x.miss))) / 2)), step = Math.ceil(list.length / 6);
     const label = (at) => (byMonth ? fmtAt(at, { month: "short", ...(at.startsWith(year) ? {} : { year: "2-digit" }) }) : key ? String(Number(at.slice(8))) : fmtAt(at, { day: "2-digit", month: "2-digit" }));
     const text = (x) => "{d}: correct {h}, incorrect {m}".replace("{d}", fmtAt(x.at, byMonth ? { month: "long", year: "numeric" } : { day: "numeric", month: "long" })).replace("{h}", x.hit).replace("{m}", x.miss);
@@ -1211,6 +1214,7 @@
       + list.map((x, i) => '<div' + (i % step ? "" : ' class="k"') + ' title="' + esc(text(x)) + '">' + (x.hit ? '<i class="up" style="--v:' + x.hit / top + '"></i>' : "") + (x.miss ? '<i class="dn" style="--v:' + x.miss / top + '"></i>' : "") + '<span>' + esc(label(x.at)) + '</span></div>').join("") + '</div></div>');
   }
   $("#db-chart-month")?.addEventListener("change", (e) => { dash.chart = e.target.value; dashMine(); });
+  $("#db-chart-sport")?.addEventListener("change", (e) => { dash.sport = e.target.value; dashMine(); });
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
   const monthName = (key) => { const t = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); return t.charAt(0).toUpperCase() + t.slice(1); };
   const SPORT_NAME = { football: "Football", tennis: "Tennis", nba: "NBA", nhl: "NHL", cs2: "CS2" };
@@ -1266,7 +1270,7 @@
   });
   const drawDash = () => { dashHello(); dashMine(); dashDay(); dashPast(); dashMonth(); dashNews(); };
   async function loadDashboard(again) {
-    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: {}, newsFailed: {}, adding: false, chart: null, past: null, months: {}, month: null, monthFailed: false, at: 0, who, failed: {}, asked: null });
+    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: {}, newsFailed: {}, adding: false, chart: null, sport: null, past: null, months: {}, month: null, monthFailed: false, at: 0, who, failed: {}, asked: null });
     if (again) dash.failed = {}; drawDash(); if (dash.busy || (!again && Date.now() - dash.at < 60000)) return; dash.busy = true;
     const [data] = await Promise.allSettled([request("/dashboard?tz=" + encodeURIComponent(zone())), loadDashNews(true)]);
     dash.busy = false; if (dash.who !== who) return; dash.at = Date.now(); dash.failed = { data: data.status === "rejected" };
