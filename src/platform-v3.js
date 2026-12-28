@@ -223,7 +223,7 @@
   function voteButtons(t) {
     const why = !t.open ? "Głosowanie zamknięte, mecz się rozpoczął" : !state.session ? "Zaloguj się, aby głosować" : "";
     return ["up", "down"].map((d) => { const on = t.my === d, name = d === "up" ? "Kciuk w górę" : "Kciuk w dół", label = on ? "Cofnij: " + name : name;
-      return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' title="' + esc(why || label) + '" aria-label="' + esc(label + ", razem: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
+      return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' aria-label="' + esc(label + ", razem: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
   }
   const RESULT = { won: "Trafiony", lost: "Nietrafiony", void: "Zwrot" };
   // Nazwa linii pod typem i krótka nazwa zakładu, jak na kafelkach kursów (właściciel, 27.12.2026, 10:53): „Chelsea”, a pod spodem „Zwycięzca meczu”.
@@ -529,7 +529,7 @@
       // Aktualizacja w miejscu, żeby nie przerwać tańca kciuka.
       tmp.querySelectorAll(".thumb").forEach((fresh) => {
         const b = box.querySelector('.thumb[data-vote="' + fresh.dataset.vote + '"]'); if (!b) return;
-        ["aria-pressed", "title", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
+        ["aria-pressed", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
         if (fresh.hasAttribute("aria-disabled")) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
         b.querySelector("span").textContent = fresh.querySelector("span").textContent; b.setAttribute("aria-busy", String(pending.has(t.id)));
       });
@@ -1144,7 +1144,7 @@
     const box = $("#db-day"), d = dash.data; if (!box) return;
     if (!d) return setHtml(box, dash.failed.data ? failed("Nie udało się pobrać typów.", "dash") : loadingBox(SKEL.cards(1), "Ładowanie typów…"));
     if (!d.premium) return setHtml(box, '<div class="db-none"><p>Typ dnia wybierają głosy użytkowników. Zobaczysz go w planie Premium.</p><a class="db-btn" href="/premium">Zobacz Premium</a></div>');
-    if (!d.tip) return setHtml(box, '<div class="db-none"><p>Na dziś nie ma jeszcze typu.</p></div>');
+    if (!d.tip) return setHtml(box, '<div class="db-none"><p>Brak opublikowanych typów. Nowe typy pojawią się tutaj.</p></div>');
     if (!state.loaded || state.loading) return setHtml(box, loadingBox(SKEL.cards(1), "Ładowanie typów…"));
     const t = state.tips.find((x) => x.id === d.tip.id);
     if (!t) { if (dash.asked !== d.tip.id && !state.failed) { dash.asked = d.tip.id; load(); return; } return setHtml(box, failed("Nie udało się pobrać typów.", "tips")); }
@@ -1157,13 +1157,14 @@
     return '<dl class="db-stats">' + stat("ROI", decided ? plusMinus(y.roi * 100, 1, "%") : "—", " db-main") + stat("Skuteczność", decided ? Math.round(y.hit_rate * 100) + "%" : "—") + stat("Zysk (stawka 1)", decided ? plusMinus(y.profit_units, 2, "") : "—", tone(y.profit_units)) + stat("Trafione", y.won + " / " + decided) + '</dl>'
       + (extra.length ? '<p class="db-note">' + extra.join(" · ") + '</p>' : "");
   }
-  /** Moja statystyka: trafiony kciuk to w górę przy wygranej albo w dół przy przegranej. Zysk przy stawce 1 na każdy typ z kciukiem w górę. */
+  /** Moje statystyki (właściciel, 28.12.2026, 12:05): wszystkie kciuki, w tym miesiącu i ogółem. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
   function dashMine() {
     const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return;
     if (!d) return setHtml(box, dash.failed.data ? failed("Nie udało się pobrać statystyk.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "Ładowanie statystyk…"));
-    if (!m) return setHtml(box, '<div class="db-none"><p>Statystyka powstaje z Twoich kciuków przy typach, w planie Premium.</p><a class="db-btn" href="/premium">Zobacz Premium</a></div>');
-    if (!m.votes) return setHtml(box, '<div class="db-none"><p>' + (m.waiting ? "Czekają na wynik: {n}".replace("{n}", m.waiting) : "Kliknij kciuk przy typie. Po meczu zobaczysz tu swoją skuteczność.") + '</p></div>');
-    setHtml(box, '<p class="db-big"><b>' + Math.round(m.hits / m.votes * 100) + '%</b><span>Skuteczność</span></p><dl class="db-lines"><div><dt>Trafione</dt><dd>' + m.hits + " / " + m.votes + '</dd></div><div><dt>Zysk (stawka 1)</dt><dd class="' + (m.profit_units > 0 ? "up" : m.profit_units < 0 ? "down" : "") + '">' + (m.backed ? plusMinus(m.profit_units, 2, "") : "—") + '</dd></div><div><dt>Czekają na wynik</dt><dd>' + m.waiting + '</dd></div></dl>');
+    const wait = m?.waiting ? "Czekają na wynik: {n}".replace("{n}", m.waiting) : "", rest = m?.unsettled ? "Bez rozstrzygnięcia: {n}".replace("{n}", m.unsettled) : "";
+    if (!m?.votes) return setHtml(box, '<div class="db-none"><p>' + (wait || "Kliknij kciuk przy typie albo kursie. Po meczu zobaczysz tu swoją skuteczność.") + '</p></div>');
+    const part = (name, x) => '<section class="db-tally"><h3>' + name + '</h3><p><b>' + x.hits + '<small> / ' + x.votes + '</small></b><span>' + (x.votes ? Math.round(x.hits / x.votes * 100) + "%" : "—") + '</span></p><i' + (x.votes ? ' class="on" style="--p:' + (x.hits / x.votes * 100).toFixed(1) + '%"' : "") + '></i><p class="db-hm"><span>' + "Poprawne" + ": " + x.hits + '</span><span>' + "Błędne" + ": " + (x.votes - x.hits) + '</span></p></section>';
+    setHtml(box, part("W tym miesiącu", m.month || { votes: 0, hits: 0 }) + part("Ogółem", m) + (wait || rest ? '<p class="db-note">' + [wait, rest].filter(Boolean).join(" · ") + '</p>' : ""));
   }
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
   const monthName = (key) => { const t = new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); return t.charAt(0).toUpperCase() + t.slice(1); };
