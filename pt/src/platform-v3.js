@@ -911,10 +911,8 @@
     return up ? [...rows].reverse() : rows;
   }
   /** Widok listy (właściciel, 27.12.2026, 12:13): te same dane w wierszach i kolumnach; kursy bukmacherów rozwijają się pod wierszem. Role są wpisane wprost, bo na telefonie wiersz układa się w siatkę. */
-  // Długie nazwy w kolumnie „Mecz” kończą się na „…”, żeby nie rozciągały tabeli. Pełne są w dymku, dla czytników i na telefonie.
-  const cutName = (v) => { const a = Array.from(v); return a.length > 17 ? a.slice(0, 16).join("").trimEnd() + "…" : v; };
-  const teams = (t) => { const a = t.home || "", b = t.away || "", full = a + " vs. " + b, cut = cutName(a) + " vs. " + cutName(b);
-    return cut === full ? esc(full) : '<span title="' + esc(full) + '"><span class="ml-full">' + esc(full) + '</span><span class="ml-cut" aria-hidden="true">' + esc(cut) + "</span></span>"; };
+  // Nazwy w kolumnie „Mecz” są zawsze całe; gdy brakuje miejsca, przechodzą do drugiego wiersza (właściciel, 28.12.2026, 13:36).
+  const teams = (t) => esc((t.home || "") + " vs. " + (t.away || ""));
   function oddsTable(k, rows, empty) {
     const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>";
     const sorted = (h, by) => '<th role="columnheader" scope="col" class="ml-s"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>", plain = (h, c = "") => '<th role="columnheader" scope="col"' + c + '>' + h + "</th>";
