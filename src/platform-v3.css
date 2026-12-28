@@ -1244,3 +1244,4 @@ header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){
 .cal li{display:grid;place-items:center;aspect-ratio:1;border-radius:22%;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.cal li:is(.plus,.even,.minus){box-shadow:none}.cal .plus{background:#d2f51d;color:#0b0e12}.cal .even{background:#c9d0d8;color:#111827}.cal .minus{background:#111827;color:#fff}html[data-theme=dark] .cal .even{background:#4d5966;color:#fff}html[data-theme=dark] .cal .minus{background:#030507;color:#c3cbd3}
 .cal .now{outline:2px solid var(--text);outline-offset:1px}
 @media (min-width:1401px){#db-cal{container-type:size}.cal{--c:min((100cqw - 6*var(--g))/7,(100cqh - 18px - 5*var(--g))/6)}}
+#db-mine-t small{display:block;margin-top:2px;color:var(--muted);font-size:13.5px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
