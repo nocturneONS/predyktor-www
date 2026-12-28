@@ -775,7 +775,7 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#tg-panel),html.pr
 .chat-win[hidden]{display:none}
 /* Zakładki na całą szerokość i wysokość paska, tyle kolumn, ile widać kanałów, bez linii (właściciel, 28.12.2026, 11:34). Wybrana ma tło rozmowy. */
 .chat-win .chat-head{padding:0;border:0}.chat-win .chat-tabs{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:0;border-radius:0;background:var(--hover)}.chat-win .chat-tabs button{min-height:52px;padding:0 6px;border-radius:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-win .chat-tabs button[aria-selected=true]{background:var(--card);box-shadow:none}.chat-win .chat-tabs button:hover{color:var(--text)}.chat-win .chat-tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:-4px;border-radius:12px}
-.chat-win .chat-form .chat-send{display:grid;place-items:center;flex:none;width:44px;padding:0;border-radius:50%}.chat-send svg{width:20px;height:20px}.msg .ava,.msg .ava img{border:0;outline:0;box-shadow:none}
+.chat-win .chat-form .chat-send{display:grid;place-items:center;flex:none;width:46px;padding:0;border-radius:10px}/* biały w ciemnym motywie, rogi jak w polu (właściciel, 28.12.2026, 11:58) */:root[data-theme=dark] .chat-win .chat-form .chat-send{background:#f3f5f7;color:#0b0e12}.chat-send svg{width:20px;height:20px}.msg .ava,.msg .ava img{border:0;outline:0;box-shadow:none}
 .chat-win .msgs{overscroll-behavior:contain}
 .nav .nav-btn[aria-expanded=true] svg.ic{color:var(--nav-lime)}
 .nick-menu{position:absolute}
