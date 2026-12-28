@@ -13,7 +13,7 @@
     const b = sel.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, below = vh - b.bottom - 14, above = b.top - 14;
     box.style.minWidth = b.width + "px"; box.style.maxHeight = "none";
     const want = Math.min(box.scrollHeight + 2, 340), up = below < want && above > below; box.style.maxHeight = Math.max(120, Math.min(340, up ? above : below)) + "px";
-    const p = box.getBoundingClientRect(); box.style.left = Math.max(8, Math.min(b.left, vw - p.width - 8)) + "px"; box.style.top = (up ? b.top - p.height - 6 : b.bottom + 6) + "px";
+    const p = box.getBoundingClientRect(); box.style.left = Math.max(8, Math.min(sel.closest(".cfg-menu") ? b.left + (b.width - p.width) / 2 : b.left, vw - p.width - 8)) + "px"; box.style.top = (up ? b.top - p.height - 6 : b.bottom + 6) + "px";
   }
   function open(el) {
     if (sel) close(false);
