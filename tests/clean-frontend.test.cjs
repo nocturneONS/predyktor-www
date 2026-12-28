@@ -199,7 +199,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
 test("match detail: compact odds table (header with title, date and voting removed 21.12.2026)",()=>{
  const js=read("src/platform-v3.js");
  const css=read("src/platform-v3.css");
- assert.ok(!js.includes("</svg>Wstecz</button>")); // 22.12.2026: bez przycisku Wstecz
+ assert.match(js,/class="strategy-back" href="\/tips"/); // 28.12.2026, 18:43: przycisk Wstecz wrócił
  assert.doesNotMatch(js,/<th>Zmiana<|<th>Kurs<|<th>Bukmacher</);
  assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
  assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
