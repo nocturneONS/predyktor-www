@@ -467,7 +467,7 @@
     try { sessionStorage.setItem("owltips-after-login", back); } catch {}
     const url = "/login/" + (mode === "signup" ? "?mode=signup" : ""); window.OwlTransition ? window.OwlTransition.open(url) : location.assign(url);
   }
-  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(/signup/.test(a.getAttribute("href")) ? "signup" : null); });
+  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(/signup/.test(a.getAttribute("href")) ? "signup" : null, "/#dashboard"); });
   const pending = new Set();
   async function vote(id, dir) {
     if (!state.session) { openLogin(); return; }
@@ -1040,7 +1040,7 @@
 
   function renderHome() { loadNews(false); }
 
-  // ---------- Dashboard (właściciel, 28.12.2026, 09:32): powitanie, typ dnia, wczorajsze typy, najnowsze newsy i kontuzje. Tylko po zalogowaniu ----------
+  // ---------- Dashboard (właściciel, 28.12.2026, 09:32): powitanie, typ dnia, wczorajsze typy, najnowsze kontuzje. Tylko po zalogowaniu ----------
   // Typ dnia i liczby z wczoraj podaje GET /dashboard; konto Free dostaje same liczby, bez typu dnia i bez nazw.
   const dash = { data: null, news: null, at: 0, who: null, busy: false, failed: {}, asked: null };
   const setHtml = (el, html) => { if (el && el._html !== html) { el._html = html; el.innerHTML = html; } };
@@ -1074,18 +1074,17 @@
       + (extra.length ? '<p class="db-note">' + extra.join(" · ") + '</p>' : "") + (rows ? '<ul class="db-list">' + rows + '</ul>' : ""));
   }
   function dashNews() {
-    const put = (id, items) => setHtml($(id), !items ? (dash.failed.news ? failed("Impossibile caricare le notizie.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "Caricamento notizie…")) : items.length ? items.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>Nessuna notizia.</p></div>");
-    put("#db-top", dash.news?.top); put("#db-injury", dash.news?.injury);
+    const put = (id, items) => setHtml($(id), !items ? (dash.failed.news ? failed("Impossibile caricare le notizie.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(6) + '</ol>', "Caricamento notizie…")) : items.length ? items.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>Nessuna notizia.</p></div>");
+    put("#db-injury", dash.news);
   }
   const drawDash = () => { dashHello(); dashDay(); dashPast(); dashNews(); };
   async function loadDashboard(again) {
     const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: null, at: 0, who, failed: {}, asked: null });
     if (again) dash.failed = {}; drawDash(); if (dash.busy || (!again && Date.now() - dash.at < 60000)) return; dash.busy = true;
-    const [data, news, injury] = await Promise.allSettled([request("/dashboard?tz=" + encodeURIComponent(zone())), request(langQuery("/news/list?page=1")), request(langQuery("/news/list?topic=injury"))]);
-    dash.busy = false; if (dash.who !== who) return; dash.at = Date.now(); dash.failed = { data: data.status === "rejected", news: news.status === "rejected" || injury.status === "rejected" };
+    const [data, news] = await Promise.allSettled([request("/dashboard?tz=" + encodeURIComponent(zone())), request(langQuery("/news/list?topic=injury"))]);
+    dash.busy = false; if (dash.who !== who) return; dash.at = Date.now(); dash.failed = { data: data.status === "rejected", news: news.status === "rejected" };
     if (data.value) dash.data = data.value;
-    // „Ważne”: najnowsze newsy poza kontuzjami, żeby ten sam news nie stał w obu kafelkach.
-    if (!dash.failed.news) dash.news = { top: (news.value.items || []).filter((n) => n.topic !== "injury").slice(0, 3), injury: (injury.value.items || []).slice(0, 3) };
+    if (!dash.failed.news) dash.news = (news.value.items || []).slice(0, 6); // same kontuzje, sześć najnowszych (właściciel, 28.12.2026, 09:51)
     if (dash.failed.data || dash.failed.news) dash.at = 0; drawDash();
   }
   addEventListener("owltips:tips", () => { if (currentView === "dashboard") dashDay(); });
