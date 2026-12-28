@@ -910,15 +910,16 @@
   const cutName = (v) => { const a = Array.from(v); return a.length > 17 ? a.slice(0, 16).join("").trimEnd() + "…" : v; };
   const teams = (t) => { const a = t.home || "", b = t.away || "", full = a + " vs. " + b, cut = cutName(a) + " vs. " + cutName(b);
     return cut === full ? esc(full) : '<span title="' + esc(full) + '"><span class="ml-full">' + esc(full) + '</span><span class="ml-cut" aria-hidden="true">' + esc(cut) + "</span></span>"; };
-  function oddsTable(k, rows) {
+  function oddsTable(k, rows, empty) {
     const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>";
-    return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + [["Data", "date"], ["Liga"], ["Mecz"], ["Typ"], ["Rynek"], [k === "do" ? "Spadek" : "Różnica", "diff"]].map(([h, by]) => !by ? '<th role="columnheader" scope="col">' + h + "</th>"
-        : '<th role="columnheader" scope="col" class="ml-s"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>").join("") + '<th role="columnheader" scope="col"><span class="sr-only">Porównaj kursy</span></th><th role="columnheader" scope="col"><span class="sr-only">Głosy</span></th></tr></thead>'
+    const sorted = (h, by) => '<th role="columnheader" scope="col" class="ml-s"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>", plain = (h, c = "") => '<th role="columnheader" scope="col"' + c + '>' + h + "</th>";
+    return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + sorted("Data", "date") + headPick(k, "sport") + headPick(k, "league") + plain("Mecz") + plain("Typ") + headPick(k, "market") + sorted(k === "do" ? "Spadek" : "Różnica", "diff") + plain("Kursy", ' class="ml-more"') + plain("Głosuj", ' class="ml-votes"') + "</tr></thead>"
+      + (rows.length ? "" : '<tbody role="rowgroup"><tr role="row" class="ml-none"><td role="cell" colspan="9">' + empty + "</td></tr></tbody>")
       + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t, true);
-        return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", esc(t.name)) + cell("kind", esc(t.kind || ""))
+        return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("sport", esc(SPORT_NAME[t.sport] || t.sport)) + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", esc(t.name)) + cell("kind", esc(t.kind || ""))
           + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>")
           + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Ukryj kursy" : "Porównaj kursy") + '" title="' + (on ? "Ukryj kursy" : "Porównaj kursy") + '">' + COMPARE + "</button>" : '<span class="me-best">' + bestOdds(t) + "</span>") + cell("votes", oddsThumbs(t)) + "</tr>"
-          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + '><td role="cell" colspan="8"><ul aria-label="Kursy bukmacherów">' + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
+          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + '><td role="cell" colspan="9"><ul aria-label="Kursy bukmacherów">' + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
   }
   // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
   let look = (() => { try { return localStorage.getItem("owltips-look") === "list" ? "list" : "tiles"; } catch { return "tiles"; } })();
@@ -932,16 +933,18 @@
     pick(k, "pager").querySelectorAll("[data-page]").forEach((b) => b.setAttribute("aria-disabled", String(b.dataset.page === "-1" ? at <= 1 : at >= pages)));
     return (at - 1) * perPage;
   }
-  function putCards(k, host, rows, empty) {
+  const setLook = (k) => { pick(k, "q").closest(".vb-filters").classList.toggle("is-list", look === "list"); pick(k, "pager").querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look))); };
+  function putCards(k, host, rows, empty, any) {
+    if (host.querySelector(".sel-open")) return; // otwarty wybór w nagłówku: lista odświeży się przy następnej okazji
     const from = drawPager(k, rows.length); rows = inOrder(k, rows).slice(from, from + perPage);
-    pick(k, "pager").querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look))); host.classList.toggle("as-list", look === "list");
-    const html = rows.length ? (look === "list" ? oddsTable(k, rows) : rows.map(oddsCard).join("")) : '<div class="placeholder">' + empty + "</div>";
+    host.classList.toggle("as-list", look === "list");
+    setLook(k); const html = rows.length || (any && look === "list") ? (look === "list" ? oddsTable(k, rows, empty) : rows.map(oddsCard).join("")) : '<div class="placeholder">' + empty + "</div>";
     if (host._html !== html || !host.querySelector(".me,.ml,.placeholder")) { host._html = html; host.innerHTML = html; }
     if (CARDS_VIEW[currentView] === k) filtersToUrl(k);
   }
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + '<br><button type="button" class="sx-btn" data-retry>Spróbuj ponownie</button></div>'; };
   /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry”. */
-  const FILTERS = { vb: { q: "", sport: "", diff: "5" }, lb: { q: "", sport: "", market: "" }, do: { q: "", sport: "", market: "", min: "5" } };
+  const FILTERS = Object.fromEntries(["vb", "lb", "do"].map((k) => [k, { q: "", sport: "", league: "", market: "" }]));
   const pick = (k, name) => $("#" + k + "-" + name);
   function markFilters(k, n) {
     let any = false;
@@ -953,8 +956,28 @@
     if (el._html !== html) { el._html = html; el.innerHTML = html; el.value = list.some(([v]) => v === cur) ? cur : ""; if (el.value) el._want = null; }
     return el.value;
   }
+  /**
+   * Filtry trzech sekcji (właściciel, 28.12.2026, 12:56). Kafelki: obok szukania Dyscyplina i Liga. Lista: Dyscyplina, Liga i Rynek są w nagłówkach kolumn.
+   * Wartości trzymają te same trzy pola nad listą; w widoku listy są schowane. Liga działa dopiero po wyborze dyscypliny. Rynku w kafelkach nie ma, więc tam nie filtruje.
+   */
+  const FILTER_HEAD = { sport: "Dyscyplina", league: "Liga", market: "Rynek" }, leagueNames = new Map();
+  const leagueText = (html) => { if (!leagueNames.has(html)) { const t = document.createElement("template"); t.innerHTML = html; leagueNames.set(html, t.content.textContent.trim()); } return leagueNames.get(html); };
+  const options = (rows, of) => [...new Set(rows.map(of).filter(Boolean))].sort((a, b) => a.localeCompare(b, document.documentElement.lang || "pl")).map((n) => [n, n]);
+  function sift(k, rows) {
+    const found = cardSearch(k), sport = pick(k, "sport").value, mine = sport ? rows.filter((t) => t.sport === sport) : rows, lg = pick(k, "league"), mk = pick(k, "market"), of = (t) => leagueText(t.league);
+    if (look !== "list") mk._want = "";
+    const league = fillPick(lg, "Liga", sport ? options(mine, of) : []), inLeague = league ? mine.filter((t) => of(t) === league) : mine; lg.disabled = !sport;
+    const market = fillPick(mk, "Rynek", look === "list" ? options(inLeague, (t) => t.kind) : []);
+    const out = inLeague.filter((t) => (!market || t.kind === market) && found(...t.find)); markFilters(k, out.length); return out;
+  }
+  /** Nagłówek kolumny z listą do wyboru: nazwa kolumny zostaje, na niej leży przezroczyste pole. */
+  function headPick(k, name) {
+    const el = pick(k, name), off = name === "league" && !pick(k, "sport").value;
+    return '<th role="columnheader" scope="col" class="ml-h"><span class="ml-f' + (el.value ? " on" : "") + (off ? " off" : "") + '"' + (off ? ' title="Najpierw wybierz dyscyplinę"' : "") + '><span aria-hidden="true">' + FILTER_HEAD[name] + '</span><svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.500"/></svg><select data-f="' + name + '" aria-label="' + FILTER_HEAD[name] + '"' + (off ? " disabled" : "") + '>'
+      + [...el.options].map((o, i) => '<option value="' + esc(o.value) + '"' + (o.selected ? " selected" : "") + '>' + (i ? esc(o.textContent) : "Wszystkie") + '</option>').join("") + '</select></span></th>';
+  }
   // Filtry, kolejność i strona są w adresie (28.12.2026): odświeżenie i wysłany link pokazują tę samą listę. Tylko dla otwartej sekcji.
-  const CARDS_VIEW = { "market-edge": "vb", value: "lb", dropping: "do" }, URL_KEYS = ["q", "sport", "market", "diff", "min", "sort", "page"];
+  const CARDS_VIEW = { "market-edge": "vb", value: "lb", dropping: "do" }, URL_KEYS = ["q", "sport", "league", "market", "diff", "min", "sort", "page"];
   function filtersToUrl(k) {
     const u = new URL(location.href); URL_KEYS.forEach((x) => u.searchParams.delete(x));
     if (k) { Object.entries(FILTERS[k]).forEach(([name, v]) => { const now = (pick(k, name)._want ?? pick(k, name).value).trim(); if (now !== v) u.searchParams.set(name, now); });
@@ -962,15 +985,17 @@
     if (u.search !== location.search) history.replaceState(history.state, "", u.pathname + u.search + u.hash);
   }
   { const k = CARDS_VIEW[R.hash.slice(1)], q = new URLSearchParams(location.search);
-    if (k) { Object.keys(FILTERS[k]).forEach((name) => { const v = q.get(name), el = pick(k, name); if (v == null || !el) return; if (name === "market") el._want = v.slice(0, 80); else if (name === "q") el.value = v.slice(0, 80); else if ([...el.options].some((o) => o.value === v)) el.value = v; });
+    if (k) { Object.keys(FILTERS[k]).forEach((name) => { const v = q.get(name), el = pick(k, name); if (v == null || !el) return; if (name === "market" || name === "league") el._want = v.slice(0, 80); else if (name === "q") el.value = v.slice(0, 80); else if ([...el.options].some((o) => o.value === v)) el.value = v; });
       const m = /^(diff|date)(-up)?$/.exec(q.get("sort") || ""); if (m) sortOf[k] = { by: m[1], up: !!m[2] }; pageOf[k] = Math.max(1, Math.min(999, parseInt(q.get("page"), 10) || 1)); } }
   function wireCards(k, draw, load) {
-    const first = () => { pageOf[k] = 1; const m = pick(k, "market"); if (m) m._want = null; draw(); };
+    const first = () => { pageOf[k] = 1; ["league", "market"].forEach((n) => { pick(k, n)._want = null; }); draw(); }; if (pick(k, "q")) setLook(k);
     pick(k, "per")?.addEventListener("change", (e) => { const at = (pageOf[k] - 1) * perPage; perPage = Number(e.target.value); pageOf[k] = Math.floor(at / perPage) + 1; try { localStorage.setItem("owltips-per-page", perPage); } catch {} draw(); });
     pick(k, "pager")?.addEventListener("click", (e) => { const v = e.target.closest("[data-look]"); if (v) { look = v.dataset.look; try { localStorage.setItem("owltips-look", look); } catch {} draw(); return; }
       const b = e.target.closest("[data-page]"); if (!b || b.getAttribute("aria-disabled") === "true") return; pageOf[k] += Number(b.dataset.page); draw(); });
     Object.keys(FILTERS[k]).forEach((name) => pick(k, name)?.addEventListener(name === "q" ? "input" : "change", first));
-    pick(k, "clear")?.addEventListener("click", () => { Object.entries(FILTERS[k]).forEach(([name, v]) => { pick(k, name).value = v; }); first(); pick(k, "sport").focus({ preventScroll: true }); });
+    pick(k, "clear")?.addEventListener("click", () => { Object.entries(FILTERS[k]).forEach(([name, v]) => { pick(k, name).value = v; }); first(); pick(k, "q").focus({ preventScroll: true }); });
+    // Wybór w nagłówku listy przechodzi do właściwego pola; po przerysowaniu fokus wraca na ten sam nagłówek.
+    pick(k, "list")?.addEventListener("change", (e) => { const f = e.target.dataset.f; if (!f) return; const quiet = e.target.classList.contains("sel-mouse"); pick(k, f).value = e.target.value; first(); const el = pick(k, "list").querySelector('[data-f="' + f + '"]'); el?.classList.toggle("sel-mouse", quiet); el?.focus({ preventScroll: true }); });
     pick(k, "list")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-retry]")) { load(true); return; }
       const h = e.target.closest("[data-sort]"); if (h) { const by = h.dataset.sort, s = sortOf[k]; sortOf[k] = s.by === by ? { by, up: !s.up } : { by, up: by === "date" }; first(); pick(k, "list").querySelector('[data-sort="' + by + '"]')?.focus({ preventScroll: true }); return; }
@@ -993,14 +1018,9 @@
     const host = $("#do-list"); if (!host) return;
     if (dp.error && !dp.data) { markFilters("do", null); cardsFailed(host, "Nie udało się pobrać spadków kursów. Spróbuj za chwilę."); return; }
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d })));
-    // Rynki zależą od dyscypliny; ta sama nazwa (Zwycięzca meczu) łączy oba sporty.
-    const sport = $("#do-sport").value, min = Number($("#do-min").value) || 5, found = cardSearch("do");
-    const market = fillPick($("#do-market"), "Wszystkie", [...new Set(Object.entries(DO_MARKET).filter(([id]) => !sport || id.startsWith(DO_PREFIX[sport] + "_")).map(([, n]) => n))].map((n) => [n, n]));
-    const rows = lists.filter((x) => (!sport || sport === dropSport(x.e)) && (!market || DO_MARKET[x.d.market?.canonical_market_id] === market) && found(x.e.home_player, x.e.away_player, x.e.tournament_name))
-      .map((x) => ({ ...x, b: dropBook(x.d) })).filter((x) => x.b && Number(x.b.drop_pct) >= min);
-    rows.sort((a, b) => b.b.drop_pct - a.b.drop_pct);
-    markFilters("do", rows.length);
-    putCards("do", host, rows.map(({ e, d }) => dropRow(e, d)), lists.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.");
+    const rows = lists.map((x) => ({ ...x, b: dropBook(x.d) })).filter((x) => x.b && Number(x.b.drop_pct) >= 5).sort((a, b) => b.b.drop_pct - a.b.drop_pct)
+      .map(({ e, d }) => ({ ...dropRow(e, d), find: [e.home_player, e.away_player, e.tournament_name] }));
+    putCards("do", host, sift("do", rows), rows.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.", rows.length > 0);
     if (dp.data) sectionSeen("dropping");
   }
   wireCards("do", drawDropping, loadDropping);
@@ -1032,11 +1052,8 @@
       name: edgeName(d), kind: edgeKind(d),
       sport: d.sport, home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) });
   function drawDifferences(host) {
-    const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now()), sport = $("#vb-sport").value, min = Number($("#vb-diff").value) || 5, found = cardSearch("vb");
-    const rows = all.filter((d) => (!sport || d.sport === sport) && Math.abs(d.diff_pp) >= min && found(d.home, d.away, d.competition, d.tournament?.tournament_name));
-    markFilters("vb", rows.length);
-    putCards("vb", host, rows.map(edgeRow),
-      all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między Owl a bukmacherami w tej chwili.");
+    const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now() && Math.abs(d.diff_pp) >= 5).map((d) => ({ ...edgeRow(d), find: [d.home, d.away, d.competition, d.tournament?.tournament_name] }));
+    putCards("vb", host, sift("vb", all), all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między Owl a bukmacherami w tej chwili.", all.length > 0);
   }
   const signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
   function lateRow(i) {
@@ -1047,12 +1064,8 @@
       list: i.books.map((b) => ({ provider: b.provider, odds: b.odds, open: b.open_line === b.line ? b.open : null, best: b.provider === i.provider && b.line === i.line, line: lines && b.line != null ? signedLine(i, b.line) : "" })) };
   }
   function drawLate(host) {
-    const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now());
-    const sport = $("#lb-sport").value, found = cardSearch("lb");
-    const market = fillPick($("#lb-market"), "Wszystkie", [...new Set(all.filter((i) => !sport || i.sport === sport).map((i) => marketName(i.market_name)))].sort((a, b) => a.localeCompare(b, "pl")).map((n) => [n, n]));
-    const rows = all.filter((i) => (!sport || i.sport === sport) && (!market || marketName(i.market_name) === market) && found(i.home, i.away, i.competition, i.tournament?.tournament_name));
-    markFilters("lb", rows.length);
-    putCards("lb", host, rows.map(lateRow), all.length ? "Żaden kurs nie spełnia filtrów." : !late.generated_at ? "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny." : "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.");
+    const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now()).map((i) => ({ ...lateRow(i), find: [i.home, i.away, i.competition, i.tournament?.tournament_name] }));
+    putCards("lb", host, sift("lb", all), all.length ? "Żaden kurs nie spełnia filtrów." : !late.generated_at ? "Kursy czekają na sprawdzenie. Robimy to co około 2 godziny." : "Teraz żaden bukmacher nie spóźnia się względem reszty. Kursy sprawdzamy co około 2 godziny.", all.length > 0);
   }
   function drawValue() {
     if (vb.error && !vb.data) { markFilters("vb", null); markFilters("lb", null); valueHosts().forEach((h) => cardsFailed(h, "Nie udało się pobrać danych. Spróbuj za chwilę.")); return; }
