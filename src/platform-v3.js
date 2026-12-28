@@ -975,7 +975,7 @@
    * Filtry trzech sekcji (właściciel, 28.12.2026, 12:56). Kafelki: obok szukania Dyscyplina i Liga. Lista: Dyscyplina, Liga i Rynek są w nagłówkach kolumn.
    * Wartości trzymają te same trzy pola nad listą; w widoku listy są schowane. Liga działa dopiero po wyborze dyscypliny. Rynku w kafelkach nie ma, więc tam nie filtruje.
    */
-  const FILTER_HEAD = { sport: "Dyscyplina", league: "Liga", market: "Rynek" }, leagueNames = new Map();
+  const FILTER_HEAD = { sport: "Sport", league: "Liga", market: "Rynek" }, leagueNames = new Map();
   const leagueText = (html) => { if (!leagueNames.has(html)) { const t = document.createElement("template"); t.innerHTML = html; leagueNames.set(html, t.content.textContent.trim()); } return leagueNames.get(html); };
   const options = (rows, of) => [...new Set(rows.map(of).filter(Boolean))].sort((a, b) => a.localeCompare(b, document.documentElement.lang || "pl")).map((n) => [n, n]);
   function sift(k, rows) {
@@ -988,7 +988,7 @@
   /** Nagłówek kolumny z listą do wyboru: nazwa kolumny zostaje, na niej leży przezroczyste pole. */
   function headPick(k, name) {
     const el = pick(k, name), off = name === "league" && !pick(k, "sport").value;
-    return '<th role="columnheader" scope="col" class="ml-h"><span class="ml-f' + (el.value ? " on" : "") + (off ? " off" : "") + '"' + (off ? ' title="Najpierw wybierz dyscyplinę"' : "") + '><span aria-hidden="true">' + FILTER_HEAD[name] + '</span><svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.500"/></svg><select data-f="' + name + '" aria-label="' + FILTER_HEAD[name] + '"' + (off ? " disabled" : "") + '>'
+    return '<th role="columnheader" scope="col" class="ml-h"><span class="ml-f' + (el.value ? " on" : "") + (off ? " off" : "") + '"' + (off ? ' title="Najpierw wybierz sport"' : "") + '><span aria-hidden="true">' + FILTER_HEAD[name] + '</span><svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.500"/></svg><select data-f="' + name + '" aria-label="' + FILTER_HEAD[name] + '"' + (off ? " disabled" : "") + '>'
       + [...el.options].map((o, i) => '<option value="' + esc(o.value) + '"' + (o.selected ? " selected" : "") + '>' + (i ? esc(o.textContent) : "Wszystkie") + '</option>').join("") + '</select></span></th>';
   }
   // Filtry, kolejność i strona są w adresie (28.12.2026): odświeżenie i wysłany link pokazują tę samą listę. Tylko dla otwartej sekcji.
@@ -1158,7 +1158,7 @@
 
   // ---------- Dashboard (właściciel, 28.12.2026, 09:32): powitanie, typ dnia, wczorajsze typy, najnowsze kontuzje. Tylko po zalogowaniu ----------
   // Typ dnia i liczby z wczoraj podaje GET /dashboard; konto Free dostaje same liczby, bez typu dnia i bez nazw.
-  const dash = { data: null, news: {}, newsFailed: {}, adding: false, chart: null, past: null, months: {}, month: null, monthFailed: false, at: 0, who: null, busy: false, failed: {}, asked: null };
+  const dash = { data: null, news: {}, newsFailed: {}, adding: false, chart: null, sport: null, past: null, months: {}, month: null, monthFailed: false, at: 0, who: null, busy: false, failed: {}, asked: null };
   const setHtml = (el, html) => { if (el && el._html !== html) { el._html = html; el.innerHTML = html; } };
   const plusMinus = (v, dp, unit) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + num1(Math.abs(v).toFixed(dp)) + unit);
   const zoneDay = (shift, opt) => new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), ...opt }).format(new Date(Date.now() + shift * 864e5));
@@ -1187,23 +1187,26 @@
   }
   /** Moja skuteczność (właściciel, 28.12.2026, 17:01 i 17:36): liczby i wykres z własnych kciuków. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
   function dashMine() {
-    const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return; $("#db-chart").hidden = $("#db-chart-pick").hidden = !m?.votes;
+    const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return; $("#db-chart").hidden = $("#db-chart-pick").hidden = !m?.votes; if (!m?.votes) setHtml($("#db-mine-t"), "Moja skuteczność");
     if (!d) return setHtml(box, dash.failed.data ? failed("Nie udało się pobrać statystyk.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "Ładowanie statystyk…"));
     if (!m?.votes) return setHtml(box, '<div class="db-none"><p>' + (m?.waiting ? "Czekają na wynik: {n}".replace("{n}", m.waiting) : "Kliknij kciuk przy typie albo kursie. Po meczu zobaczysz tu swoją skuteczność.") + '</p></div>');
-    dashDays(m.days || {});
+    dashDays(m);
   }
   /**
    * Zakres (właściciel, 28.12.2026, 17:36): „Ogólnie” albo miesiąc, w którym są rozliczone typy. Liczby i wykres dotyczą wybranego zakresu, a na osi są tylko dni z typami.
    * Trafione idą w górę (limonkowe), nietrafione w dół (szare), wspólna skala (wariant B, 17:47). Ogólnie przy ponad 16 dniach słupkiem jest cały miesiąc.
    */
-  function dashDays(days) {
+  function dashDays(mine) {
+    // Sport (17:53): na liście są tylko sporty z rozliczonymi typami; miesiące zależą od wybranego sportu.
+    const bySport = mine.sports || {}, sport = bySport[dash.sport] ? dash.sport : "", days = sport ? bySport[sport] : mine.days || {}, pickSport = $("#db-chart-sport");
+    setHtml(pickSport, '<option value="" data-all="Wszystkie">Sport</option>' + Object.keys(SPORT_NAME).filter((k) => bySport[k]).map((k) => '<option value="' + k + '">' + esc(SPORT_NAME[k]) + '</option>').join("")); pickSport.value = sport;
     const sel = $("#db-chart-month"), all = Object.entries(days).filter(([, [hit, miss]]) => hit + miss).sort(([a], [b]) => a.localeCompare(b)), months = [...new Set(all.map(([d]) => d.slice(0, 7)))].reverse(), key = months.includes(dash.chart) ? dash.chart : "";
     const year = new Intl.DateTimeFormat("sv-SE", { timeZone: zone() }).format(new Date()).slice(0, 4), fmtAt = (at, opt) => new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", ...opt }).format(new Date(at.padEnd(10, "-15") + "T12:00:00Z"));
-    setHtml(sel, '<option value="">Ogólnie</option>' + months.map((k) => '<option value="' + k + '">' + esc(k.slice(0, 4) === year ? monthName(k).replace(/ .*/, "") : monthName(k)) + '</option>').join("")); sel.value = key;
+    setHtml(sel, '<option value="" data-all="Ogólnie">Miesiąc</option>' + months.map((k) => '<option value="' + k + '">' + esc(k.slice(0, 4) === year ? monthName(k).replace(/ .*/, "") : monthName(k)) + '</option>').join("")); sel.value = key;
     let rows = all.filter(([d]) => d.startsWith(key)); const byMonth = !key && rows.length > 16;
     if (byMonth) { const sum = {}; rows.forEach(([d, [hit, miss]]) => { const x = sum[d.slice(0, 7)] ||= [0, 0]; x[0] += hit; x[1] += miss; }); rows = Object.entries(sum).slice(-24); }
-    const m = dash.data.mine, hits = key ? rows.reduce((n, [, x]) => n + x[0], 0) : m.hits, votes = key ? rows.reduce((n, [, x]) => n + x[0] + x[1], 0) : m.votes, net = 2 * hits - votes, stat = (name, value, cls = "") => '<div class="db-stat' + cls + '"><dt>' + name + '</dt><dd>' + value + '</dd></div>';
-    setHtml($("#db-mine"), '<dl class="db-stats db-three">' + stat("Skuteczność", Math.round(hits / votes * 100) + "%", " db-main") + stat("Trafione", hits + " / " + votes) + stat("Bilans", plusMinus(net, 0, ""), net > 0 ? " up" : net < 0 ? " down" : "") + '</dl>');
+    const m = dash.data.mine, some = key || sport, hits = some ? rows.reduce((n, [, x]) => n + x[0], 0) : m.hits, votes = some ? rows.reduce((n, [, x]) => n + x[0] + x[1], 0) : m.votes;
+    setHtml($("#db-mine-t"), "Masz skuteczność {p}%, {h}/{n} trafione".replace("{p}", Math.round(hits / votes * 100)).replace("{h}", hits).replace("{n}", votes)); setHtml($("#db-mine"), "");
     const list = rows.map(([at, [hit, miss]]) => ({ at, hit, miss })), top = Math.max(2, 2 * Math.ceil(Math.max(0, ...list.map((x) => Math.max(x.hit, x.miss))) / 2)), step = Math.ceil(list.length / 6);
     const label = (at) => (byMonth ? fmtAt(at, { month: "short", ...(at.startsWith(year) ? {} : { year: "2-digit" }) }) : key ? String(Number(at.slice(8))) : fmtAt(at, { day: "2-digit", month: "2-digit" }));
     const text = (x) => "{d}: trafione {h}, nietrafione {m}".replace("{d}", fmtAt(x.at, byMonth ? { month: "long", year: "numeric" } : { day: "numeric", month: "long" })).replace("{h}", x.hit).replace("{m}", x.miss);
@@ -1211,6 +1214,7 @@
       + list.map((x, i) => '<div' + (i % step ? "" : ' class="k"') + ' title="' + esc(text(x)) + '">' + (x.hit ? '<i class="up" style="--v:' + x.hit / top + '"></i>' : "") + (x.miss ? '<i class="dn" style="--v:' + x.miss / top + '"></i>' : "") + '<span>' + esc(label(x.at)) + '</span></div>').join("") + '</div></div>');
   }
   $("#db-chart-month")?.addEventListener("change", (e) => { dash.chart = e.target.value; dashMine(); });
+  $("#db-chart-sport")?.addEventListener("change", (e) => { dash.sport = e.target.value; dashMine(); });
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
   const monthName = (key) => { const t = new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); return t.charAt(0).toUpperCase() + t.slice(1); };
   const SPORT_NAME = { football: "Piłka nożna", tennis: "Tenis", nba: "NBA", nhl: "NHL", cs2: "CS2" };
@@ -1266,7 +1270,7 @@
   });
   const drawDash = () => { dashHello(); dashMine(); dashDay(); dashPast(); dashMonth(); dashNews(); };
   async function loadDashboard(again) {
-    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: {}, newsFailed: {}, adding: false, chart: null, past: null, months: {}, month: null, monthFailed: false, at: 0, who, failed: {}, asked: null });
+    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: {}, newsFailed: {}, adding: false, chart: null, sport: null, past: null, months: {}, month: null, monthFailed: false, at: 0, who, failed: {}, asked: null });
     if (again) dash.failed = {}; drawDash(); if (dash.busy || (!again && Date.now() - dash.at < 60000)) return; dash.busy = true;
     const [data] = await Promise.allSettled([request("/dashboard?tz=" + encodeURIComponent(zone())), loadDashNews(true)]);
     dash.busy = false; if (dash.who !== who) return; dash.at = Date.now(); dash.failed = { data: data.status === "rejected" };
