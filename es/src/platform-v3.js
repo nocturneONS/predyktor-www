@@ -500,7 +500,7 @@
     const prev = ov.data[id], t = oddsVotes(id), next = t.my === dir ? null : dir;
     if (t.my) t[t.my] -= 1; if (next) t[next] += 1; t.my = next; const put = () => { ov.data[id] = [t.up, t.down, t.my]; };
     pending.add(id); put(); refreshVotes(t);
-    try { const d = await request("/odds-votes", { method: "PUT", body: { item: id, vote: next } }); t.up = Number(d.votes_up ?? t.up); t.down = Number(d.votes_down ?? t.down); t.my = d.my_vote ?? null; put(); }
+    try { const d = await request("/odds-votes", { method: "PUT", body: { item: id, vote: next } }); t.up = Number(d.votes_up ?? t.up); t.down = Number(d.votes_down ?? t.down); t.my = d.my_vote ?? null; put(); window.dispatchEvent(new Event("owltips:odds")); }
     catch (e) {
       if (prev) ov.data[id] = prev; else delete ov.data[id]; Object.assign(t, oddsVotes(id));
       const b = document.querySelector('.thumb[data-vote-id="' + CSS.escape(id) + '"][data-vote="' + dir + '"]');
@@ -1008,12 +1008,14 @@
   const VB_PICK = { over25: "Más de 2,5 goles", under25: "Menos de 2,5 goles", btts_yes: "Ambos equipos marcan", btts_no: "Ambos equipos marcan: no" };
   const VB_KIND = { winner: "Ganador del partido", goals: "Total de goles", btts: "Ambos equipos marcan" };
   const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + " pp";
+  const edgeVote = (d) => ["edge", d.sport, d.event_id, d.market, d.selection].join("|"), edgeKind = (d) => TIP_MARKET[{ nba: "NBA_WINNER", nhl: "NHL_WINNER" }[d.sport]] || VB_KIND[d.market];
+  const edgeName = (d) => d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection;
   function drawDifferences(host) {
     const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now()), sport = $("#vb-sport").value, min = Number($("#vb-diff").value) || 5, found = cardSearch("vb");
     const rows = all.filter((d) => (!sport || d.sport === sport) && Math.abs(d.diff_pp) >= min && found(d.home, d.away, d.competition, d.tournament?.tournament_name));
     markFilters("vb", rows.length);
-    putCards("vb", host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), vote: ["edge", d.sport, d.event_id, d.market, d.selection].join("|"), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
-      name: d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection, kind: TIP_MARKET[{ nba: "NBA_WINNER", nhl: "NHL_WINNER" }[d.sport]] || VB_KIND[d.market],
+    putCards("vb", host, rows.map((d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), vote: edgeVote(d), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
+      name: edgeName(d), kind: edgeKind(d),
       sport: d.sport, home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) })),
       all.length ? "Ninguna diferencia cumple los filtros." : "Ahora mismo no hay diferencias entre Owl y las casas de apuestas.");
   }
@@ -1035,6 +1037,21 @@
   function drawValue() {
     if (vb.error && !vb.data) { markFilters("vb", null); markFilters("lb", null); valueHosts().forEach((h) => cardsFailed(h, "No se han podido cargar los datos. Inténtalo en un momento.")); return; }
     drawDifferences($("#vb-list")); drawLate($("#lb-list"));
+  }
+  /** Kursy z moim kciukiem w Market Edge, Value Bets i Dropping odds, do powiadomień (src/notify.js). ids: wszystkie głosy na mecze przed startem, items: te, które są teraz na listach. */
+  async function watchedOdds(fresh) {
+    const who = state.session?.user?.id; if (!who) return null;
+    try {
+      if (fresh || ov.who !== who) { const d = await request("/odds-votes"); if (!pending.size) { ov.data = d.votes || {}; ov.who = who; ov.at = Date.now(); } }
+      const ids = Object.keys(ov.data).filter((id) => ov.data[id][2]), has = (re) => ids.some((id) => re.test(id));
+      if (has(/^(edge|late)\|/) && (fresh || !vb.data)) { vb.data = await request("/value"); vb.at = Date.now(); vb.who = viewer(); }
+      if (has(/^drop\|/) && (fresh || !dp.data)) { dp.data = await request("/dropping-odds"); dp.at = Date.now(); dp.who = viewer(); }
+      const items = [], add = (id, name, kind, home, away, hash, provider, books) => { if (ids.includes(id)) items.push({ id, title: name, text: [kind, home + " – " + away].filter(Boolean).join(", "), hash, provider, books: Object.fromEntries(books) }); };
+      for (const d of vb.data?.differences?.items || []) add(edgeVote(d), edgeName(d), edgeKind(d), d.home, d.away, "#market-edge", d.provider, [[d.provider, d.odds], ...(d.quotes || []).map((q) => [q.provider, q.odds])]);
+      for (const i of vb.data?.late?.items || []) add("late|" + i.id, shortBet(i.label), marketName(i.market_name), i.home, i.away, "#value", i.provider, (i.books || []).filter((b) => b.line === i.line).map((b) => [b.provider, b.odds]));
+      for (const e of dp.data?.events || []) for (const d of e.drops || []) { const books = [...(d.bookmakers || []), ...(d.others || [])]; add(dropId(e, d), dropName(e, d), DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name), e.home_player, e.away_player, "#dropping", (d.best_drop || books[0])?.provider, [...books, ...(d.best_drop ? [d.best_drop] : [])].map((b) => [b.provider, b.current_odds])); }
+      return { ids, items };
+    } catch { return null; } // następna próba przy kolejnej partii kursów
   }
   wireCards("vb", drawValue, loadValue); wireCards("lb", drawValue, loadValue);
 
@@ -1137,10 +1154,10 @@
     tips: () => state.tips, signedIn: () => !!state.session, premium: () => !!state.session && isVip(),
     // Dla statystyk strony (src/stats.js): kto ogląda; null, dopóki nie wiadomo.
     plan: () => !state.profileLoaded || state.profileError ? null : !state.session ? "guest" : state.profile?.role === "admin" || state.profile?.editor || state.profile?.chat_mod ? "staff" : isVip() ? "premium" : "free", uid: () => state.session?.user?.id || "", me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
-    dropLabel: (d) => dropLabel({ sport: d.sport, home_player: d.home, away_player: d.away }, { market: { canonical_market_id: d.market, canonical_line: d.line }, selection: d.selection }),
-    chat: (d) => chatNews(d), saveShowVotes: (on) => savePreferences({ show_votes: on }),
+    chat: (d) => chatNews(d), watched: watchedOdds,
     reload: async () => {
       dp.at = 0; vb.at = 0; if (!state.session || !isVip()) return;
+      window.dispatchEvent(new CustomEvent("owltips:odds", { detail: "fresh" }));
       try { state.tips = ((await request(langQuery("/tips?limit=100"))).tips || []).map(normalize); } catch { return; }
       if (location.hash === "#tips") render();
       window.dispatchEvent(new Event("owltips:tips"));
