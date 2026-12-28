@@ -1180,7 +1180,7 @@
   /** Moja skuteczność (właściciel, 28.12.2026, 17:01 i 17:36): liczby i wykres z własnych kciuków. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
   const record = (w, l) => "{w}W – {l}L".replace("{w}", w).replace("{l}", l); // dymek na wykresie i w kalendarzu (18:11); czytnik ekranu dostaje pełny opis z datą
   function dashMine() {
-    const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return; $("#db-chart").hidden = $("#db-chart-pick").hidden = !m?.votes; if (!m?.votes) setHtml($("#db-mine-t"), "Win Rate");
+    const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return; $("#db-chart").hidden = $("#db-chart-pick").hidden = !m?.votes; if (!m?.votes) setHtml($("#db-mine-t"), "Percentuale di successo");
     if (!d) return setHtml(box, dash.failed.data ? failed("Impossibile caricare le statistiche.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "Caricamento statistiche…"));
     if (!m?.votes) return setHtml(box, '<div class="db-none"><p>' + (m?.waiting ? "In attesa del risultato: {n}".replace("{n}", m.waiting) : "Clicca il pollice su un pronostico o su una quota. Dopo la partita vedrai qui la tua percentuale.") + '</p></div>');
     dashDays(m);
@@ -1199,7 +1199,7 @@
     let rows = all.filter(([d]) => d.startsWith(key)); const byMonth = !key && rows.length > 16;
     if (byMonth) { const sum = {}; rows.forEach(([d, [hit, miss]]) => { const x = sum[d.slice(0, 7)] ||= [0, 0]; x[0] += hit; x[1] += miss; }); rows = Object.entries(sum).slice(-24); }
     const m = dash.data.mine, some = key || sport, hits = some ? rows.reduce((n, [, x]) => n + x[0], 0) : m.hits, votes = some ? rows.reduce((n, [, x]) => n + x[0] + x[1], 0) : m.votes;
-    setHtml($("#db-mine-t"), "Win Rate {p}%".replace("{p}", Math.round(hits / votes * 100)) + '<small>' + "Record" + " " + record(hits, votes - hits) + '</small>'); setHtml($("#db-mine"), "");
+    setHtml($("#db-mine-t"), "Percentuale di successo {p}%".replace("{p}", Math.round(hits / votes * 100)) + '<small>' + "Bilancio" + " " + record(hits, votes - hits) + '</small>'); setHtml($("#db-mine"), "");
     const list = rows.map(([at, [hit, miss]]) => ({ at, hit, miss })), top = Math.max(2, 2 * Math.ceil(Math.max(0, ...list.map((x) => Math.max(x.hit, x.miss))) / 2)), step = Math.ceil(list.length / 6);
     const label = (at) => (byMonth ? fmtAt(at, { month: "short", ...(at.startsWith(year) ? {} : { year: "2-digit" }) }) : key ? String(Number(at.slice(8))) : fmtAt(at, { day: "2-digit", month: "2-digit" }));
     const text = (x) => "{d}: corretti {h}, sbagliati {m}".replace("{d}", fmtAt(x.at, byMonth ? { month: "long", year: "numeric" } : { day: "numeric", month: "long" })).replace("{h}", x.hit).replace("{m}", x.miss);

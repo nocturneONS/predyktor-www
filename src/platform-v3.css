@@ -1189,7 +1189,7 @@ p,li,dd{text-wrap:pretty}
 .quiet:focus-visible{outline:0!important}
 .up-menu .up-item{width:100%;padding:8px 12px;gap:10px}
 /* Dashboard (właściciel, 28.12.2026, 12:05): Moje statystyki w tym miesiącu i ogółem; Typ dnia na takim samym kuponie jak w Typach. */
-.db-ic{display:flex;align-items:center;gap:8px}.db-ic svg{flex:none;width:18px;height:18px}.db-tile.slip{padding:24px 20px 21px;border:0;border-radius:0;background:none;box-shadow:none}.db-slip>header{justify-content:center;margin-bottom:8px}
+.db-tile.slip{padding:24px 20px 21px;border:0;border-radius:0;background:none;box-shadow:none}.db-slip>header{justify-content:center;margin-bottom:8px}
 @media (min-width:1021px) and (max-width:1400px){.db-sq{aspect-ratio:auto}}
 /* Filtry Market Edge, Value Bets i Dropping odds (właściciel, 28.12.2026, 12:56): kafelki mają Dyscyplinę i Ligę obok szukania, lista ma wybór w nagłówkach kolumn. */
 .vb-filters.is-list>select{display:none}.vb-filters>select{min-width:140px}.vb-filters>select:disabled{opacity:.5;cursor:default}.me-pager select{margin-right:6px}
@@ -1216,7 +1216,7 @@ p,li,dd{text-wrap:pretty}
 .card-foot .votes{margin-left:-6px}.card-foot .votes .vote-note{right:auto;left:6px;width:max-content;max-width:190px;white-space:normal;text-align:left}
 /* Dashboard (właściciel, 28.12.2026, 17:01): wykres miesiąca pod „Moją skutecznością”, wczoraj w małym kafelku, wybierane kategorie wiadomości, bez ramek w ciemnym motywie. */
 html[data-theme=dark] .db-tile{border-color:transparent}
-#db-mine{flex:none}#db-chart{margin-top:16px}
+#db-mine{flex:none}#db-chart{margin-top:20px}
 .dc{--h:190px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;container-type:inline-size;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}.dc-y{display:flex;flex-direction:column;justify-content:space-between;height:var(--h);margin-block:-.6em;text-align:right;line-height:1.2em;height:calc(var(--h) + 1.2em)}
 .dc-x{--l:color-mix(in srgb,var(--text) 9%,transparent);display:flex;height:var(--h);margin-bottom:20px;background:linear-gradient(var(--l) 0 0) 0 0/100% 1px,linear-gradient(var(--l) 0 0) 0 25%/100% 1px,linear-gradient(color-mix(in srgb,var(--text) 38%,transparent) 0 0) 0 50%/100% 1px,linear-gradient(var(--l) 0 0) 0 75%/100% 1px,linear-gradient(var(--l) 0 0) 0 100%/100% 1px;background-repeat:no-repeat}
 .dc-x>div{position:relative;flex:1 1 0;min-width:0}.dc-x i{position:absolute;left:50%;width:min(68%,26px);translate:-50% 0;height:calc(var(--v) * 50%)}.dc-x i.up{bottom:50%;border-radius:4px 4px 0 0;background:#b1d600}html[data-theme=dark] .dc-x i.up{background:#d2f51d}.dc-x i.dn{top:calc(50% + 1px);border-radius:0 0 4px 4px;background:color-mix(in srgb,var(--text) 42%,var(--card))}.dc-x>[title]:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
@@ -1236,8 +1236,8 @@ html,input,textarea,label,abbr,summary{cursor:default}input:is([type=checkbox],[
 html:not(.by-tab) :focus-visible:not(input,textarea){outline:0!important}
 @media (min-width:1021px) and (max-width:1300px){.db-two{grid-template-columns:minmax(0,1fr)}}
 /* Skuteczność w nagłówku i dwa filtry obok (właściciel, 28.12.2026, 17:53) */
-.db-tile>header:has(#db-chart-pick){align-items:center;margin-bottom:0}.db-tile>header:has(#db-chart-pick) h2{flex:1 1 0;min-width:0;font-size:17px;line-height:1.25}.db-tile>header:has(#db-chart-pick) h2 span{flex:0 1 auto;color:inherit;font-size:inherit}#db-mine:not(:empty){margin-top:14px}#db-chart-pick{display:flex;flex:none;gap:8px}.app .db-picks select:not([multiple]):not([size]){width:112px;min-height:38px;padding:0 28px 0 11px;background-position:right 8px center;font-size:13.5px}.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){width:122px}
-@media (max-width:560px),(min-width:1021px) and (max-width:1300px){.db-tile>header:has(#db-chart-pick){flex-wrap:wrap}.db-tile>header:has(#db-chart-pick) h2{flex-basis:100%}#db-chart-pick{width:100%}.app #db-chart-pick select:not([multiple]):not([size]),.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){flex:1;width:0}}
+.db-tile>.db-head{align-items:center;margin:-18px -18px 0;padding:14px 18px;border-radius:19px 19px 0 0;background:color-mix(in srgb,var(--text) 7%,var(--card))}.db-head h2{flex:1 1 0;min-width:0;line-height:1.25}#db-mine:not(:empty){margin-top:14px}#db-chart-pick{display:flex;flex:none;gap:8px}.app .db-picks select:not([multiple]):not([size]){width:112px;min-height:38px;padding:0 28px 0 11px;background-position:right 8px center;font-size:13.5px}.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){width:122px}
+@media (max-width:560px),(min-width:1021px) and (max-width:1300px){.db-head{flex-wrap:wrap}.db-head h2{flex-basis:100%}#db-chart-pick{width:100%}.app #db-chart-pick select:not([multiple]):not([size]),.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){flex:1;width:0}}
 /* Kalendarz wyników (właściciel, 28.12.2026, 18:01) */
 header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){flex:1 1 0;width:0}.app .db-picks select:disabled:not([multiple]):not([size]){opacity:1;background-image:none}
 .cal{--g:5px;--c:calc((100cqw - 6*var(--g))/7);display:grid;gap:4px;justify-content:center;align-content:center;flex:1}#db-cal{container-type:inline-size}.cal ol,.cal-w{display:grid;grid-template-columns:repeat(7,var(--c));gap:var(--g);margin:0;padding:0;list-style:none}.cal-w span{color:var(--muted);font-size:11px;line-height:14px;text-align:center}
@@ -1245,3 +1245,4 @@ header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){
 .cal .now{outline:2px solid var(--text);outline-offset:1px}
 @media (min-width:1401px){#db-cal{container-type:size}.cal{--c:min((100cqw - 6*var(--g))/7,(100cqh - 18px - 5*var(--g))/6)}}
 #db-mine-t small{display:block;margin-top:2px;color:var(--muted);font-size:13.5px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.db-tile>.db-head{margin:-14px -14px 0;padding:12px 14px;border-radius:17px 17px 0 0}}
