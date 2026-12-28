@@ -1177,10 +1177,10 @@
   function dashMine() {
     const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return;
     if (!d) return setHtml(box, dash.failed.data ? failed("Impossibile caricare le statistiche.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "Caricamento statistiche…"));
-    const wait = m?.waiting ? "In attesa del risultato: {n}".replace("{n}", m.waiting) : "", rest = m?.unsettled ? "Senza esito: {n}".replace("{n}", m.unsettled) : "";
-    if (!m?.votes) return setHtml(box, '<div class="db-none"><p>' + (wait || "Clicca il pollice su un pronostico o su una quota. Dopo la partita vedrai qui la tua percentuale.") + '</p></div>');
-    const part = (name, x) => '<section class="db-tally"><h3>' + name + '</h3><p><b>' + x.hits + '<small> / ' + x.votes + '</small></b><span>' + (x.votes ? Math.round(x.hits / x.votes * 100) + "%" : "—") + '</span></p><i' + (x.votes ? ' class="on" style="--p:' + (x.hits / x.votes * 100).toFixed(1) + '%"' : "") + '></i><p class="db-hm"><span>' + "Corretti" + ": " + x.hits + '</span><span>' + "Sbagliati" + ": " + (x.votes - x.hits) + '</span></p></section>';
-    setHtml(box, part("Questo mese", m.month || { votes: 0, hits: 0 }) + part("Totale", m) + (wait || rest ? '<p class="db-note">' + [wait, rest].filter(Boolean).join(" · ") + '</p>' : ""));
+    if (!m?.votes) return setHtml(box, '<div class="db-none"><p>' + (m?.waiting ? "In attesa del risultato: {n}".replace("{n}", m.waiting) : "Clicca il pollice su un pronostico o su una quota. Dopo la partita vedrai qui la tua percentuale.") + '</p></div>');
+    // Nazwa miesiąca i „Ogółem” z prawej, bez opisów i liczby czekających (właściciel, 28.12.2026, 13:42).
+    const month = zoneDay(0, { month: "long" }), part = (name, x) => '<section class="db-tally"><h3>' + esc(name) + '</h3><p><b>' + x.hits + '<small> / ' + x.votes + '</small></b><span>' + (x.votes ? Math.round(x.hits / x.votes * 100) + "%" : "—") + '</span></p><i' + (x.votes ? ' class="on" style="--p:' + (x.hits / x.votes * 100).toFixed(1) + '%"' : "") + '></i></section>';
+    setHtml(box, part(month.charAt(0).toUpperCase() + month.slice(1), m.month || { votes: 0, hits: 0 }) + part("Totale", m));
   }
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
   const monthName = (key) => { const t = new Intl.DateTimeFormat("it-IT", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); return t.charAt(0).toUpperCase() + t.slice(1); };
