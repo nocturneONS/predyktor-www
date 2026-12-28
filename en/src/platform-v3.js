@@ -1262,12 +1262,16 @@
   // Ceny w USD do porównania planów. Kwotę zamówienia zawsze podaje serwer (billing.plans), więc zmiana ceny = zmiana w obu miejscach.
   // after: cena, która wchodzi po promocji na start (właściciel, 26.12.2026). Nie „stara cena”: nikt jeszcze tyle nie płacił.
   const PLANS = [
-    { id: "month", name: "Premium monthly", price: 20, after: 25, per: "per month" },
-    { id: "year", name: "Premium yearly", price: 100, per: "per year" },
-    { id: "lifetime", name: "Premium lifetime", price: 200, after: 250, per: "forever" },
+    { id: "month", name: "Premium monthly", price: 19, after: 29, per: "per month" },
+    { id: "year", name: "Premium yearly", price: 99, per: "per year" },
+    { id: "lifetime", name: "Premium lifetime", price: 199, after: 249, per: "forever" },
   ];
-  // Korzyści Premium, takie same w każdym okresie. Kolejność i brak kanału VIP: właściciel, 27.12.2026, 10:24.
-  const PLAN_ROWS = ["Tips and analysis", "Market Edge", "Phone alerts", "Detailed statistics"];
+  // Korzyści Premium, takie same w każdym okresie, każda z ikoną (właściciel, 28.12.2026, 17:11).
+  const PLAN_ROWS = [
+    ["Editors’ tips", '<path d="M4 6.500A1.500 1.500 0 0 1 5.500 5h13A1.500 1.500 0 0 1 20 6.500V10a2 2 0 0 0 0 4v3.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500V14a2 2 0 0 0 0-4z"/><path d="M9 12.200l2.200 2.200L15.200 10"/>'],
+    ["Telegram alerts", '<path d="M21 4L3 11.200l6 2.300L18 7l-6.800 7.700V20l3-3.600 3.800 2.800z"/>'],
+    ["Premium analysis", '<path d="M4 4v16h16"/><path d="M7.500 15l4-4.500 3 2.500L20 7"/><path d="M15.800 7H20v4.200"/>'],
+  ];
   const usd = (v) => "$" + (v % 1 ? v.toFixed(2) : String(v));
   // Osoba z Premium widzi ten sam cennik, a nad przyciskiem termin swojego dostępu (właściciel, 26.12.2026, 22:51).
   function premiumTerm() {
@@ -1288,9 +1292,9 @@
       + '<p class="plan-off">' + top(p) + '</p><p class="plan-price"><b>' + usd(p.price) + '</b><span>' + p.per + (p.id === "year" ? '<small>' + usd(Math.round(year / 12 * 100) / 100) + " per month</small>" : "") + '</span></p>'
       + (term ? '<p class="plan-term">' + (p.id === "lifetime" ? "" : esc(term)) + '</p>' : "")
       + '<button type="button" class="plan-btn plan-go" data-plan="' + p.id + '" disabled><span>' + (premiumForever() ? "You have Premium" : !!state.session && isVip() && p.id !== "lifetime" ? "Extend" : "Coming soon") + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
-      + '<ul>' + PLAN_ROWS.map((text) => '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' + text + '</li>').join("") + '</ul>'
+      + '<ul>' + PLAN_ROWS.map(([text, icon]) => '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>' + text + '</li>').join("") + '</ul>'
       + '<svg class="plan-wave" viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C70 84 130 56 200 0V26C140 66 80 86 0 90z"/><path d="M40 90C100 82 150 62 200 34V90z"/></svg></article>').join("") + '</div>'
-      + "<p class=\"vip-foot\">Tips are analysis, not a guarantee of winning. Play responsibly, 18+.</p>";
+      + "<p class=\"vip-foot\">Tips are no guarantee of winning. Remember that and play responsibly, 18+.</p>";
     window.OwlCheckout?.plans();
   }
   window.OwlCheckout?.init({ request, signedIn: () => !!state.session, isPremium: () => isVip(), forever: premiumForever, refreshProfile: async () => { await window.PredyktorAuth?.reloadProfile?.(); await refreshSession(); },
