@@ -22,7 +22,7 @@
     const host = el.closest("[popover]") || document.body; if (box.parentElement !== host) host.append(box);
     sel = el; rows = []; box.textContent = ""; box.style.left = box.style.top = "0";
     const add = (o, i) => {
-      const d = document.createElement("div"); d.setAttribute("role", "option"); d.id = "sel-opt-" + i; d.className = "sel-opt"; d.textContent = o.textContent;
+      const d = document.createElement("div"); d.setAttribute("role", "option"); d.id = "sel-opt-" + i; d.className = "sel-opt"; d.textContent = o.dataset.all || o.textContent; // „Dyscyplina” w polu, „Wszystkie” na liście
       d.setAttribute("aria-selected", String(o.selected));
       if (o.disabled || o.parentElement.disabled) d.setAttribute("aria-disabled", "true"); else rows.push({ el: d, i });
       d.dataset.row = String(o.disabled ? -1 : rows.length - 1); box.append(d);
@@ -47,6 +47,11 @@
   box.addEventListener("pointerdown", () => byPointer(sel, true));
   document.addEventListener("keydown", (e) => byPointer(sel || e.target, false), true);
   document.addEventListener("pointerdown", (e) => { byPointer(e.target, true); touch = e.pointerType === "touch"; if (sel && !box.contains(e.target) && e.target !== sel) close(false); }, true);
+  // Lista systemowa (dotyk) czyta nazwy wprost z pola, więc na czas wyboru „Dyscyplina” zmienia się w „Wszystkie”.
+  document.addEventListener("pointerdown", (e) => {
+    const el = e.target, o = touch && usable(el) ? el.options[0] : null; if (!o?.dataset.all) return; const name = o.textContent; o.textContent = o.dataset.all;
+    const back = () => { o.textContent = name; ["change", "blur", "pointercancel"].forEach((t) => el.removeEventListener(t, back)); }; ["change", "blur", "pointercancel"].forEach((t) => el.addEventListener(t, back));
+  }, true);
   document.addEventListener("mousedown", (e) => {
     if (box.contains(e.target)) { e.preventDefault(); return; }
     if (touch || e.button || !usable(e.target)) return;
