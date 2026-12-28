@@ -29,11 +29,13 @@
   }
   // Zmiana kursu obok kursów: spadek na czerwono, wzrost na zielono (właściciel, 26.12.2026, 23:39).
   const change = (n) => { if (!n.pct) return []; const x = document.createElement("em"); x.className = /^\+/.test(n.pct) ? "up" : "dn"; x.textContent = n.pct; return [" ", x]; };
+  // Rysowana strzałka: znak „→” z czcionki zastępczej leży na dolnej linii.
+  const ARR = '<svg class="ot-arr" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="→"><path d="M1 4.500h11M8.500 1L12 4.500 8.500 8"/></svg>';
   const signed = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + "%";
   function draw(n) {
     const el = document.createElement("article"); el.className = "ntf"; el.dataset.kind = n.kind;
     el.innerHTML = '<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n.icon] + "</svg><b></b><button type=\"button\" class=\"ntf-x\" aria-label=\"Cerrar notificación\">×</button></header><a class=\"ntf-body\"><strong></strong><span></span></a>";
-    el.querySelector("b").textContent = n.head; el.querySelector("strong").append(n.title, ...change(n)); el.querySelector("span").textContent = n.text || "";
+    el.querySelector("b").textContent = n.head; const line = el.querySelector("strong"); n.title.split(" → ").forEach((part, i) => { if (i) line.insertAdjacentHTML("beforeend", ARR); line.append(part); }); line.append(...change(n)); el.querySelector("span").textContent = n.text || "";
     const a = el.querySelector("a"); a.href = window.OwlRoute?.toPath(n.hash) || "/";
     let timer = null; const close = () => { clearTimeout(timer); if (el.classList.contains("out")) return; el.classList.add("out"); setTimeout(() => { el.remove(); next(); }, 220); };
     const wait = () => { clearTimeout(timer); timer = setTimeout(close, SHOW_MS); };
