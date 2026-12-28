@@ -1,5 +1,5 @@
 "use strict";
-// Logowanie, rejestracja, reset i nowe hasło Owltips (22.12.2026; przebudowa 26.12.2026, etap 2). Po zalogowaniu → strona główna albo miejsce, z którego ktoś przyszedł.
+// Logowanie, rejestracja, reset i nowe hasło Owltips (22.12.2026; przebudowa 26.12.2026, etap 2). Od 28.12.2026, 11:34 działa też w okienku nad platformą: openLogin w src/platform-v3.js dokleja formularz ze strony /login/ i ten plik. Po zalogowaniu → strona główna albo miejsce, z którego ktoś przyszedł.
 // Linki z e-maili i logowanie społecznościowe wracają na /home/ (adres dozwolony w Supabase): potwierdzenie konta kończy się na platformie, zmiana hasła tutaj.
 (() => {
   const SUPABASE_URL = "https://aruivojpzsotaenoppti.supabase.co", KEY = "sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq";
@@ -10,14 +10,15 @@
   const params = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.replace(/^#/, ""));
   const tokenHash = params.get("type") === "recovery" ? params.get("token_hash") : null;
   const recovery = params.get("auth") === "reset-password" || !!tokenHash || hash.get("type") === "recovery";
-  const client = window.supabase?.createClient?.(SUPABASE_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
+  const box = document.getElementById("login-box"); // okienko nad platformą; na stronie /login/ go nie ma
+  const client = window.OwlAuthClient || window.supabase?.createClient?.(SUPABASE_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
   const HOME = location.origin + "/home/";
   let mode = "login", socialOn = false, busy = false;
   const msg = (t, err = false) => { const m = $("lg-msg"); m.textContent = t; m.dataset.error = String(err); };
   // Błąd z gotowym komunikatem dla użytkownika; wszystkie inne dostają tekst z ERR albo ogólny.
   const fail = (text, field) => Object.assign(Error(text), { own: true, field });
   // Przed otwarciem (26.12.2026) wchodzi tylko admin i redaktor: rolę sprawdza serwer i wydaje przepustkę (functions/gate.js).
-  const closed = document.documentElement.hasAttribute("data-closed");
+  const closed = document.documentElement.hasAttribute("data-closed") || !!box?.hasAttribute("data-closed");
   async function allowed() {
     if (!closed) return true;
     try {
@@ -57,8 +58,6 @@
     if (signup && !$("lg-ref").value) $("lg-ref").value = savedRef();
     resendFor(""); fieldErr(null); msg("");
   }
-  // Flagi: wybrany język zapisuje serwer w ciasteczku; rejestracja i reset zostają otwarte po zmianie języka.
-  document.querySelectorAll("#lg-langs a").forEach((a) => { if (a.lang === (document.documentElement.lang || "pl")) a.setAttribute("aria-current", "true"); a.addEventListener("click", () => { a.search = mode === "signup" || mode === "reset" ? "?mode=" + mode : ""; }); });
   document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
   $("lg-forgot").addEventListener("click", () => { setMode("reset"); $("lg-email").focus(); });
   $("lg-back").addEventListener("click", () => { setMode("login"); $("lg-email").focus(); });
@@ -164,6 +163,7 @@
   // ---------- start: link z e-maila, powrót od dostawcy albo zwykłe wejście ----------
   (async () => {
     const linkError = params.has("error") || params.has("error_description") || hash.has("error_description"), failedOauth = params.get("oauth") === "error";
+    if (box) { window.OwlLogin = { show: (m) => { if (!busy) setMode(m === "signup" ? "signup" : "login"); $(mode === "signup" ? "lg-nick" : "lg-email").focus({ preventScroll: true }); } }; return; }
     setMode(recovery ? "update" : params.get("mode") === "signup" || ref ? "signup" : params.get("mode") === "reset" ? "reset" : "login");
     if (recovery) {
       $("lg-submit").disabled = true; let session = null;

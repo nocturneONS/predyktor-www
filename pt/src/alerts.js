@@ -93,7 +93,7 @@
     catch (e) {
       $("#alerts-form").hidden = true;
       if (e.code === "signin") setStatus("<p>Inicie sessão para definir os alertas do Telegram.</p>");
-      else if (e.code === "alerts_vip_only") setStatus("<p><b>Os alertas do Telegram fazem parte do plano Premium.</b> O Premium também inclui todos os prognósticos e o canal VIP no chat.</p>");
+      else if (e.code === "alerts_vip_only") setStatus("<p><b>Os alertas do Telegram fazem parte do plano Premium.</b></p>");
       else setStatus("<p>" + esc(e.message) + "</p>");
     } finally { busy = false; }
   }

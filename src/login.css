@@ -1,109 +1,35 @@
-/* Ekran logowania i rejestracji Owltips (22.12.2026) */
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:#0b0e12;color:#f3f5f7;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-button,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
-[hidden]{display:none!important}
+/* Okno logowania i rejestracji (właściciel, 28.12.2026, 11:34). Ten sam kod w okienku nad platformą (dialog #login-box) i na stronie /login/. Wszystko pod .signin-box, żeby nie ruszało reszty strony. */
+.signin-box{--c:#fff;--f:#f4f5f7;--l:#d5dae1;--t:#111827;--m:#586170;--on:#111827;--on-t:#fff;--ok:#4d5f00;--bad:#c81e3a;--lime:#5f7300}
+:root[data-theme=dark] .signin-box{--c:#141a21;--f:#0d1217;--l:#2c3641;--t:#f3f5f7;--m:#a3adb7;--on:#eef1f4;--on-t:#0b0e12;--ok:#d2f51d;--bad:#ff9aa9;--lime:#d2f51d}
+.signin-box{position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:min(420px,calc(100vw - 32px));padding:28px 30px 22px;border-radius:22px;background:var(--c);color:var(--t);font:400 15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.34)}
+.signin-box *{box-sizing:border-box;min-width:0}.signin-box [hidden]{display:none!important}.signin-box :is(button,input){font:inherit;color:inherit}.signin-box :is(button,a){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.signin-box :focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.signin-box h1{margin:0;text-align:center;font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}#lg-title span{color:var(--lime)}
+.signin-box .lg-sub{margin:6px 0 18px;text-align:center;color:var(--m);font-size:14px}
+/* Suwak Logowanie / Rejestracja: jedno tło przesuwa się między dwoma napisami. */
+.lg-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;margin-bottom:18px;border-radius:999px;background:var(--f);box-shadow:inset 0 1px 2px rgba(15,23,42,.07)}
+.lg-tabs::before{content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:999px;background:var(--on);transition:translate .28s cubic-bezier(.3,.75,.2,1)}.signin-box[data-screen=signup] .lg-tabs::before{translate:100% 0}
+.signin-box .lg-tabs button{position:relative;min-height:40px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--m);font-size:14.5px;font-weight:600;cursor:pointer;transition:color .2s}.signin-box .lg-tabs button:hover{color:var(--t)}.signin-box .lg-tabs button[aria-selected=true]{color:var(--on-t)}
+#lg-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 12px;align-items:end}#lg-form>*{grid-column:1/-1}#lg-form>#f-nick{grid-column:1}#lg-form>#f-ref{grid-column:2}
+.lg-field{display:grid;gap:6px}.lg-field :is(span,label){font-size:13px;font-weight:600}
+.signin-box .lg-field input{width:100%;min-height:46px;padding:0 14px;border:1px solid var(--l);border-radius:11px;background:var(--f);font-size:16px}.lg-field input::placeholder{color:var(--m)}.signin-box .lg-field input:focus{outline:0;border-color:var(--t)}.signin-box .lg-field input[aria-invalid=true]{border-color:var(--bad)}
+.lg-hint{margin-top:-7px;font-size:12px;line-height:1.35;color:var(--m)}.lg-pass-wrap{position:relative}.signin-box .lg-pass-wrap input{padding-right:48px}
+.lg-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:9px;background:none;cursor:pointer}.signin-box .lg-eye{color:var(--m)}.signin-box .lg-eye:is(:hover,[aria-pressed=true]){color:var(--t)}
+.lg-check{display:flex;align-items:center;gap:10px;min-height:32px;font-size:14px;cursor:pointer}.lg-check input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--on)}.lg-check input[aria-invalid=true]{outline:2px solid var(--bad);outline-offset:2px}.lg-check a{color:inherit;text-underline-offset:3px}
+.signin-box .lg-submit{min-height:48px;border:0;border-radius:999px;background:#d2f51d;color:#0b0e12;font-size:15px;font-weight:700;cursor:pointer}.lg-submit:hover{background:#c3e60f}.lg-submit:disabled{opacity:.6;cursor:progress}
+.lg-msg{margin:0;font-size:13px;line-height:1.45;color:var(--ok)}.lg-msg[data-error=true]{color:var(--bad)}.lg-msg:empty{position:absolute}
+.lg-resend{justify-self:start;min-height:40px;padding:0 14px;border:1px solid var(--l);border-radius:10px;background:none;font-size:14px;font-weight:600;cursor:pointer}.lg-resend:disabled{color:var(--m);cursor:default}
+.lg-social{margin-top:14px}.lg-social p{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:13px;color:var(--m)}.lg-social p::before,.lg-social p::after{content:"";flex:1;height:1px;background:var(--l)}.lg-social div{display:flex;flex-wrap:wrap;gap:10px}
+.lg-social button{flex:1 1 40%;min-height:44px;border:1px solid var(--l);border-radius:999px;background:none;font-size:14px;font-weight:600;cursor:pointer}.lg-social button:hover{background:var(--f)}.lg-social button:disabled{opacity:.6;cursor:progress}
+.lg-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin-top:8px}.signin-box .lg-links :is(button,a){display:inline-flex;align-items:center;min-height:36px;padding:0;border:0;background:none;color:var(--m);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.signin-box .lg-links :is(button,a):hover{color:var(--t)}
+.lg-foot{margin:12px 0 0;text-align:center;font-size:12px;line-height:1.45;color:var(--m)}.lg-foot a{color:inherit;text-underline-offset:3px}.lg-docs{margin-top:8px}
 /* Przed otwarciem: samo logowanie zespołu. */
-[data-closed] .lg-tabs,[data-closed] .lg-home,[data-closed] .lg-art-copy,[data-closed] .lg-src{display:none!important}
-.lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100dvh}
-.lg-form{background:#16191d;display:flex;align-items:center;justify-content:center;padding:var(--pad) max(5vw,20px)}
-.lg-inner{width:100%;max-width:380px;display:flex;flex-direction:column}
-.lg-logo{align-self:center;color:#d2f51d;width:clamp(34px,8.5vh,72px);margin-bottom:clamp(8px,2.4vh,22px)}.lg-logo svg{display:block;width:100%;height:auto}
-.lg h1{margin:0;text-align:center;font-size:32px;line-height:1.1;letter-spacing:-.02em}
-.lg-sub{margin:8px 0 24px;text-align:center;color:#a3adb7;font-size:14px}
-.lg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0f1215;border:1px solid #2a2f36;border-radius:12px;padding:4px;margin-bottom:18px}
-.lg-tabs button{border:0;background:transparent;border-radius:9px;min-height:38px;font-weight:600;font-size:14px;color:#a3adb7;cursor:pointer}
-.lg-tabs button[aria-selected=true]{background:#2a2f36;color:#fff}
-#lg-form{display:grid;gap:14px}
-.lg-field{display:grid;gap:6px}
-.lg-field span{font-size:13px;font-weight:600;color:#cfd5db}
-.lg-field em{font-style:normal;color:#93a0ab;font-weight:500}
-.lg-field small{font-size:12px;color:#93a0ab}
-.lg-field input{min-height:46px;border:1px solid #343a42;background:#1f2327;border-radius:10px;padding:0 14px;font-size:16px;outline:none}
-.lg-field input::placeholder{color:#93a0ab}
-.lg-field input:focus{border-color:#d2f51d}
-.lg-submit{min-height:48px;border:0;border-radius:12px;background:#f3f5f7;color:#0b0e12;font-weight:700;font-size:15px;cursor:pointer;margin-top:4px}
-.lg-submit:hover{background:#fff}
-.lg-submit:disabled{opacity:.6;cursor:progress}
-.lg-msg{margin:0;min-height:20px;font-size:13px;color:#d2f51d}
-.lg-msg[data-error=true]{color:#ff9aa9}
-.lg-social{margin-top:6px}
-.lg-social p{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:13px;color:#a3adb7}
-.lg-social p::before,.lg-social p::after{content:"";flex:1;height:1px;background:#2a2f36}
-.lg-social div{display:flex;flex-wrap:wrap;gap:10px}
-.lg-social button{flex:1 1 40%;min-height:44px;border:1px solid #343a42;border-radius:10px;background:#1f2327;font-weight:600;font-size:14px;cursor:pointer}
-.lg-social button:hover{border-color:#93a0ab}
-.lg-social button:disabled{opacity:.6;cursor:progress}
-.lg-links{display:flex;justify-content:center;gap:16px;margin-top:4px}
-.lg-links button{border:0;background:none;color:#a3adb7;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:36px}
-.lg-links button:hover{color:#fff}
-.lg-foot{margin:28px 0 0;text-align:center;font-size:12px;color:#93a0ab}
-.lg-art{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:clamp(36px,8vh,84px);background:#0b0e12;overflow:hidden}
-/* Stadion zamiast dużego logo (właściciel, 26.12.2026, 23:00). Taśmy świetlne w limonce są w pliku; tu powolne zbliżenie, przyciemnione brzegi i przejście w tło formularza. */
-.lg-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform-origin:50% 48%;animation:lg-zoom 40s ease-in-out infinite alternate}
-@keyframes lg-zoom{from{transform:scale(1.02)}to{transform:scale(1.12)}}
-.lg-art::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#16191d 0,#16191d00 16%),linear-gradient(0deg,#0b0e12e6 0,#0b0e1200 42%),radial-gradient(120% 90% at 50% 46%,#0b0e1200 52%,#0b0e12b3 100%)}
-@media(prefers-reduced-motion:reduce){.lg-photo{animation:none}}
-.lg-art-copy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 24px;text-align:center}
-.lg-art-copy b{max-width:480px;text-wrap:balance;font-size:clamp(24px,2.6vw,34px);line-height:1.1;letter-spacing:-.02em}
-.lg-art-copy span{color:#cfd5db;font-size:14px;max-width:420px}
-@media(max-width:860px){.lg{grid-template-columns:1fr}.lg-art{display:none}.lg-form{padding-inline:20px}}
-.lg-field label{font-size:13px;font-weight:600;color:#cfd5db}
-.lg-pass-wrap{position:relative}
-.lg-pass-wrap input{width:100%;padding-right:48px}
-.lg-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:#a3adb7;display:grid;place-items:center;cursor:pointer}
-.lg-eye:hover,.lg-eye[aria-pressed=true]{color:#fff;background:#2a2f36}
-.lg-field input[aria-invalid=true]{border-color:#ff9aa9}
-.lg-tabs button:hover{color:#fff}
-.lg-form{padding-bottom:max(var(--pad),env(safe-area-inset-bottom))}
-.lg h1{text-wrap:balance}
-button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.lg-foot a{color:inherit;text-underline-offset:3px}
-/* 26.12.2026, etap 2: regulamin, ponowne wysłanie linku */
-.lg-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:#cfd5db;cursor:pointer}
-.lg-check input{width:20px;height:20px;flex:none;margin:0;accent-color:#d2f51d}.lg-check input[aria-invalid=true]{outline:2px solid #ff9aa9;outline-offset:2px}
-.lg-check a{color:#fff;text-underline-offset:3px}
-.lg-msg:empty{min-height:0}
-.lg-resend{justify-self:start;min-height:40px;padding:0 14px;border:1px solid #343a42;border-radius:10px;background:#1f2327;font-size:14px;font-weight:600;cursor:pointer}.lg-resend:hover{border-color:#93a0ab}.lg-resend:disabled{color:#a3adb7;cursor:default}
-#lg-title span{color:#d2f51d}
-.lg-langs{display:flex;justify-content:center;gap:2px;margin-top:18px}.lg-langs a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}.lg-langs a:hover{background:#2a2f36}
-.lg-flag{display:block;width:20px;height:20px;border-radius:50%;overflow:hidden}.lg-flag svg{display:block;width:100%;height:100%}.lg-langs a[aria-current] .lg-flag{box-shadow:0 0 0 2px #16191d,0 0 0 4px #d2f51d}
-.f-us{position:relative;background:repeating-linear-gradient(#b22234 0 14.3%,#fff 0 28.6%)}.f-us::before{content:"";position:absolute;inset:0 48% 43% 0;background:radial-gradient(circle,#fff 32%,transparent 40%) 1px 1px/3.4px 3.4px #3c3b6e}.f-de{background:linear-gradient(#000 33.3%,#d00 0 66.6%,#ffce00 0)}.f-es{background:linear-gradient(#aa151b 25%,#f1bf00 0 75%,#aa151b 0)}.f-it{background:linear-gradient(90deg,#009246 33.3%,#fff 0 66.6%,#ce2b37 0)}.f-pl{background:linear-gradient(#fff 50%,#dc143c 0)}.f-pt{background:radial-gradient(circle at 40% 50%,#ffe000 22%,transparent 23%),linear-gradient(90deg,#046a38 40%,#da291c 0)}
-.lg-docs{margin-top:10px}
-/* 26.12.2026, 17:27: wszystko na ekranie bez przewijania. Odstępy i wysokości zależą od wysokości okna; rejestracja ma pseudonim i kod w jednym wierszu. */
-:root{--pad:clamp(12px,4vh,48px);--gap:clamp(8px,1.6vh,14px);--field:clamp(42px,6vh,46px)}
-.lg h1{font-size:clamp(23px,4.2vh,32px)}.lg-sub{margin:clamp(3px,1vh,8px) 0 clamp(10px,2.6vh,24px)}
-.lg-tabs{margin-bottom:clamp(10px,2vh,18px)}.lg-tabs button{min-height:clamp(34px,4.6vh,38px)}
-#lg-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap) 12px;align-items:end}#lg-form>*{grid-column:1/-1}#lg-form>#f-nick{grid-column:1}#lg-form>#f-ref{grid-column:2}
-.lg-field{gap:clamp(3px,.7vh,6px)}.lg-field input{min-height:var(--field)}.lg-hint{margin-top:calc(4px - var(--gap));font-size:12px;line-height:1.35;color:#93a0ab}
-.lg-check{min-height:clamp(28px,5vh,44px)}.lg-submit{min-height:clamp(42px,6.4vh,48px);margin-top:0}.lg-msg{line-height:1.4}
-.lg-links{flex-wrap:wrap;justify-content:center;gap:0 18px;margin-top:clamp(2px,.9vh,8px)}.lg-links button,.lg-links a{display:inline-flex;align-items:center;min-height:clamp(30px,4.6vh,36px);color:#a3adb7;font-size:13px;text-underline-offset:3px}.lg-links a:hover{color:#fff}
-.lg-foot{margin-top:clamp(5px,2.4vh,24px);line-height:1.4}.lg-langs{margin-top:clamp(3px,1.4vh,14px)}.lg-langs a{height:clamp(30px,4.6vh,36px)}.lg-docs{margin-top:clamp(2px,.8vh,8px)}
-@media (max-height:760px){.lg-inner:has(.lg-msg:not(:empty)) .lg-sub{visibility:hidden;height:0;margin-top:0}}
-.lg-msg:empty{position:absolute}
-[data-closed] .lg-logo{pointer-events:none}
-/* Mniej miejsca: rejestracja bez podtytułu i powrotu (na stronę główną prowadzi też logo). */
-@media (max-height:940px){[data-screen=signup] :is(.lg-sub,.lg-home){display:none}[data-screen=signup] h1{margin-bottom:clamp(8px,2vh,20px)}}
-/* Niski, szeroki ekran: e-mail i hasło przy rejestracji też obok siebie. */
-@media (min-width:861px) and (max-height:780px){.lg-inner{max-width:440px}[data-screen=signup] #f-email{grid-column:1!important}[data-screen=signup] #f-pass{grid-column:2!important}}
-@media (max-height:700px){.lg-logo{width:clamp(30px,6.4vh,44px)}.lg-msg{font-size:12.5px;line-height:1.3}.lg-foot{font-size:11.5px;line-height:1.35}}
-/* Telefon */
-@media (max-width:480px){.lg h1{letter-spacing:-.03em;font-size:clamp(21px,3.7vh,29px)}.lg-links{gap:0 14px}.lg-links button,.lg-links a{font-size:12.5px}}
-@media (max-width:480px){.lg-docs{font-size:11px;letter-spacing:-.01em}}
-@media (max-width:480px) and (max-height:700px){:root{--pad:10px;--gap:7px}[data-screen=login] .lg-home{display:none}.lg-foot{margin-top:5px}}
-@media (max-width:480px) and (max-height:600px){.lg-logo,.lg-sub{display:none}.lg h1{margin-bottom:10px}}
-/* 26.12.2026, 17:39: węższe pola logowania i większe, równe odstępy na dole; ciaśniej tylko w rejestracji. */
-.lg-logo svg{overflow:visible}
-.lg-inner:not([data-screen=signup]){max-width:440px}.lg-inner:not([data-screen=signup]) :is(#lg-form,.lg-tabs){width:100%;max-width:320px;margin-inline:auto}
-.lg-inner:not([data-screen=signup]) #lg-form{row-gap:clamp(10px,2.3vh,18px)}.lg-inner:not([data-screen=signup]) .lg-submit{margin-top:clamp(2px,.9vh,8px)}
-.lg-foot{margin-top:clamp(9px,3.6vh,32px)}.lg-langs,.lg-docs{margin-top:clamp(6px,2.4vh,20px)}
-[data-screen=signup] .lg-foot{margin-top:clamp(7px,2.6vh,28px)}[data-screen=signup] :is(.lg-langs,.lg-docs){margin-top:clamp(3px,1.7vh,18px)}
-@media (max-width:480px){.lg-inner:not([data-screen=signup]) :is(#lg-form,.lg-tabs){max-width:none}}
-@media (max-width:480px) and (max-height:860px){[data-screen=signup] .lg-foot{margin-top:6px}[data-screen=signup] :is(.lg-langs,.lg-docs){margin-top:2px}}
-@media (max-height:760px){.lg-inner:has(.lg-msg:not(:empty)) .lg-foot{margin-top:6px}.lg-inner:has(.lg-msg:not(:empty)) :is(.lg-langs,.lg-docs){margin-top:3px}}
-/* Najmniejsze telefony i długie teksty (np. hiszpański): bez przewijania */
-@media (max-width:480px) and (max-height:860px){.lg-inner:has(.lg-msg:not(:empty)) .lg-foot{margin-top:4px}}
-@media (max-width:480px) and (max-height:700px){[data-screen=signup] .lg-logo{display:none}[data-screen=signup] .lg-foot{font-size:11px;line-height:1.3}}
-@media (max-width:480px) and (max-height:600px){[data-screen=signup] h1{margin-bottom:3px}}
+[data-closed] :is(.lg-tabs,.lg-home){display:none!important}
+/* Strona /login/: to samo okno na pustym tle */
+.lg-page{min-height:100dvh;margin:0;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:#e9ebef}:root[data-theme=dark] .lg-page{background:#07090c}.lg-page .signin-box{box-shadow:0 14px 44px rgba(0,0,0,.14)}
+/* Okienko nad platformą */
+.lg-dialog{width:max-content;max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;border:0;border-radius:22px;background:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}.lg-dialog .lg-home{display:none!important}
+.lg-dialog::backdrop{background:rgba(6,9,13,.66)}.lg-dialog[open]{animation:lg-in .22s cubic-bezier(.2,.8,.3,1)}.lg-dialog[open]::backdrop{animation:lg-dim .22s ease-out}@keyframes lg-in{from{opacity:0;transform:translateY(10px) scale(.985)}}@keyframes lg-dim{from{opacity:0}}
+.lg-x{position:absolute;top:12px;right:12px;z-index:1;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:none;cursor:pointer}.signin-box .lg-x{color:var(--m)}.lg-x:hover{background:var(--f)}.lg-x svg{width:18px;height:18px}
+@media (max-width:480px){.signin-box{padding:24px 18px 18px}}@media (max-height:720px){.signin-box{padding-block:18px 14px}.signin-box .lg-sub{margin-bottom:12px}.lg-tabs{margin-bottom:12px}#lg-form{row-gap:9px}.signin-box .lg-field input{min-height:42px}.lg-foot{margin-top:6px}}
+@media (prefers-reduced-motion:reduce){.lg-tabs::before,.signin-box .lg-tabs button{transition:none}.lg-dialog[open],.lg-dialog[open]::backdrop{animation:none}}
