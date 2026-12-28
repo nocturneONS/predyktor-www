@@ -862,11 +862,12 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-pan
 .site-top .brand{padding:0;flex:none}.site-top .brand b{font-size:19px;letter-spacing:-.03em;line-height:1}.site-top a.brand{min-height:32px;border-radius:8px}.site-top a.brand:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #menu-open{display:none}.top-tube{display:contents}
 /* Górne menu (28.12.2026, 09:32): szklana rurka, a w niej płynne tło zaznaczonego linku (src/liquid-nav.js). Bez ikon. */
-:root{--tube:#fff;--tube-line:#e1e4e9;--mercury:linear-gradient(180deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%);--mercury-ink:#fff}
-:root[data-theme=dark]{--tube:#10161d;--tube-line:#28323d;--mercury:linear-gradient(180deg,#fff 0,#e3e8ed 24%,#b9c2cb 62%,#eef1f4 100%);--mercury-ink:#0b0e12}
-.site-top .top-nav{position:relative;display:flex;gap:2px;padding:4px;border:1px solid var(--tube-line);border-radius:999px;background:var(--tube);box-shadow:inset 0 1px 3px rgba(16,24,40,.09)}
+/* Kolory menu są te same w obu motywach i bez ramki (właściciel, 28.12.2026, 10:37): biała rurka, ciemne napisy, czarna pastylka. Wyjątek: wysuwane menu na telefonie idzie za motywem. */
+:root{--tube:#fff;--tube-ink:#586170;--tube-on:#111827;--mercury:linear-gradient(180deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%);--mercury-ink:#fff}
+@media (max-width:860px){:root[data-theme=dark]{--mercury:linear-gradient(180deg,#fff 0,#e3e8ed 24%,#b9c2cb 62%,#eef1f4 100%);--mercury-ink:#0b0e12}}
+.site-top .top-nav{position:relative;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--tube)}
 .site-top .top-nav a{display:flex;align-items:center;gap:0;min-height:34px;padding:0 17px;border-radius:999px;font-size:14.5px;font-weight:500;white-space:nowrap}
-.site-top .top-nav a{color:var(--muted);background:none}.site-top .top-nav a:hover{color:var(--text)}.site-top .top-nav a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.site-top .top-nav a{color:var(--tube-ink);background:none}.site-top .top-nav a:hover{color:var(--tube-on)}.site-top .top-nav a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .site-top .top-nav:not(.liquid) a[aria-current=page]{background:var(--mercury);color:var(--mercury-ink)}
 .nav-ink{position:absolute;inset:0;display:none;border-radius:999px;background:var(--mercury);color:var(--mercury-ink);pointer-events:none;user-select:none;clip-path:inset(50%);transition:clip-path .36s cubic-bezier(.3,.75,.2,1),opacity .18s ease-out}
 .nav-ink span{position:absolute;display:grid;place-items:center;font-size:14.5px;font-weight:500;white-space:nowrap}.liquid .nav-ink{display:block}@media (prefers-reduced-motion:reduce){.nav-ink{transition:none}}
@@ -900,18 +901,18 @@ html:not(.vt-page)::view-transition-old(top-bar),html:not(.vt-page)::view-transi
  .site-top{position:relative;margin-left:var(--rail);padding-inline:clamp(16px,3vw,32px);background:none}.site-top a.brand{display:none}
  /* Górne menu (28.12.2026): linki od lewej krawędzi treści, dzwonek i awatar do prawej. Wysokość 58 px = linia pod „O” w lewym menu. */
  /* Dzwonek i awatar w takiej samej rurce jak menu (28.12.2026, 10:02); pastylka pokazuje, które okienko jest otwarte. */
- .top-tube{position:relative;display:flex;gap:4px;padding:4px;border:1px solid var(--tube-line);border-radius:999px;background:var(--tube);box-shadow:inset 0 1px 3px rgba(16,24,40,.09)}.top-tube :is(.bell,.up){position:static}
- .site-top :is(#bell-btn,.up-toggle){display:grid;place-items:center;width:34px;height:34px;min-height:0;padding:0;border-radius:50%}.top-tube :is(#bell-btn,.nav-ink) svg{width:20px;height:20px}.site-top .avatar{z-index:1;width:28px;height:28px;font-size:13px}
- .top-tube :is(#bell-btn,.up-toggle):focus-visible{outline:2px solid var(--focus);outline-offset:1px}.top-tube:not(.liquid) :is(#bell-btn,.up-toggle)[aria-expanded=true]{background:var(--mercury);color:var(--mercury-ink)}.site-top .up-menu,.bell-pop{right:-1px}
+ .top-tube{position:relative;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--tube)}.top-tube :is(.bell,.up){position:static}
+ .site-top :is(#bell-btn,.up-toggle){display:grid;place-items:center;width:34px;height:34px;min-height:0;padding:0;border-radius:50%}.top-tube #bell-btn{color:var(--tube-ink)}.top-tube #bell-btn:hover{color:var(--tube-on)}.top-tube :is(#bell-btn,.nav-ink) svg{width:20px;height:20px}.site-top .avatar{z-index:1;width:28px;height:28px;font-size:13px}
+ .top-tube :is(#bell-btn,.up-toggle):focus-visible{outline:2px solid #2563eb;outline-offset:1px}.top-tube:not(.liquid) :is(#bell-btn,.up-toggle)[aria-expanded=true]{background:var(--mercury);color:var(--mercury-ink)}.site-top .up-menu,.bell-pop{right:0}
  /* Lewe menu (28.12.2026, 09:55): logo w rogu, linki w pionowej rurce na środku wysokości ekranu, osobna rurka z czatem i konfiguracją na dole. */
  .side{position:fixed;top:0;left:0;bottom:0;z-index:45;display:grid;grid-template-rows:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:10px;justify-items:center;width:var(--rail);height:auto;padding:0 0 14px;overflow:hidden auto;scrollbar-width:none;background:none}
  .side-brand{align-self:start;padding-top:calc(16px + env(safe-area-inset-top))}.side-foot{align-self:end;margin:0}
- .side .side-nav{position:relative;display:grid;gap:4px;padding:4px;border:1px solid var(--tube-line);border-radius:999px;background:var(--tube);box-shadow:inset 0 1px 3px rgba(16,24,40,.09)}
- .side .side-nav :is(a,.nav-btn){display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;gap:0;border-radius:50%;background:none;color:var(--muted);font-size:0;line-height:0;align-content:center}.side .side-nav :is(a,.nav-btn):hover{color:var(--text)}
- .side .side-nav :is(a,.nav-btn,.nav-ink span) svg.ic{width:21px;height:21px;margin:0;translate:none;color:inherit}.side .side-nav :is(a,.nav-btn):focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
+ .side .side-nav{position:relative;display:grid;gap:4px;padding:5px;border-radius:999px;background:var(--tube)}
+ .side .side-nav :is(a,.nav-btn){display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;gap:0;border-radius:50%;background:none;color:var(--tube-ink);font-size:0;line-height:0;align-content:center}.side .side-nav :is(a,.nav-btn):hover{color:var(--tube-on)}
+ .side .side-nav :is(a,.nav-btn,.nav-ink span) svg.ic{width:21px;height:21px;margin:0;translate:none;color:inherit}.side .side-nav :is(a,.nav-btn):focus-visible{outline:2px solid #2563eb;outline-offset:-1px}
  .side .side-nav:not(.liquid) :is(a[aria-current=page],.nav-btn[aria-expanded=true]){background:var(--mercury);color:var(--mercury-ink)}
- .side .nav-ink{--mercury:linear-gradient(90deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%)}:root[data-theme=dark] .side .nav-ink{--mercury:linear-gradient(90deg,#fff 0,#e3e8ed 24%,#b9c2cb 62%,#eef1f4 100%)}
- .side .nav-ink .ic-lime{stroke:#d2f51d}:root[data-theme=dark] .side .nav-ink .ic-lime{stroke:#5f7300}
+ .side .nav-ink{--mercury:linear-gradient(90deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%)}
+ .side .side-nav .ic-lime{stroke:#94b300}.side .side-nav .nav-ink .ic-lime{stroke:#d2f51d}
 }
 @media (min-width:861px) and (max-height:560px){.side .side-nav{gap:0}.side .side-nav :is(a,.nav-btn){width:36px;height:36px}}
 @media (min-width:861px) and (max-width:1120px){.site-top{gap:10px}.site-top .top-nav a{padding:0 11px}.site-top .top-nav :is(a,.nav-ink span){font-size:14px}}
@@ -1058,7 +1059,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .cv{position:relative;height:150px;margin-top:22px;border-bottom:1px solid var(--line)}.cv ol,.cv-x{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}.cv ol{grid-template-columns:none;height:100%;align-items:end}.cover-panel .cv-x{grid-template-columns:none;margin-top:6px;font-size:11px;font-weight:600;text-align:center;color:var(--muted)}.cv li{display:flex;align-items:flex-end;height:100%;min-width:0}.cv-bar{position:relative;width:100%;min-height:3px;border-radius:5px 5px 0 0;background:#22a052}.cv .l .cv-bar{background:#d64545}.cv-bar b{position:absolute;right:0;bottom:calc(100% + 3px);left:0;z-index:2;font-size:12.5px;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums;background:var(--card)}.cv-line{position:absolute;z-index:1;right:-4px;left:-4px;border-top:2px dashed var(--text);opacity:.75;pointer-events:none}
 @media (max-width:760px){.d-row:not(.d-row-solo) .d-col{display:contents}.d-row .slip-in{order:-1}}
 .match-panel .tip-line{margin:-6px 0 0}.match-panel .tip-line+.match{margin-top:0}
-.chat-dot{position:absolute;right:6px;top:6px;z-index:2;width:10px;height:10px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--tube)}#menu-open,.side .nav-btn{position:relative}@media (min-width:861px){#menu-open .chat-dot{display:none}}
+.chat-dot{position:absolute;right:6px;top:6px;z-index:2;width:10px;height:10px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--tube)}@media (max-width:860px){.chat-dot{box-shadow:0 0 0 2px var(--side)}}#menu-open,.side .nav-btn{position:relative}@media (min-width:861px){#menu-open .chat-dot{display:none}}
 .chat-x{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}.chat-x:hover{background:var(--card);color:var(--text)}
 .chat-tabs button.is-new::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#dc2626;vertical-align:middle}
 .up-menu{min-width:168px;width:max-content}.up-item{white-space:nowrap;min-height:42px;padding:8px 10px;font-size:14px;gap:11px;color:var(--text);width:100%}.up-item svg{flex:none;width:19px;height:19px}
