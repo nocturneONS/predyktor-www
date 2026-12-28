@@ -12,7 +12,7 @@
 #admin-view .button.primary{background:var(--pill-on);color:var(--pill-on-text);border-color:var(--pill-on)}
 #admin-view .button.secondary{background:var(--surface-2);color:var(--text)}
 #admin-view .button.ghost{background:transparent;color:var(--muted)}
-#admin-view .button:disabled{opacity:.5;cursor:not-allowed}
+#admin-view .button:disabled{opacity:.5;cursor:default}
 #admin-view .panel{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:18px}
 #admin-view .section-intro p,#admin-view .panel-head p{color:var(--muted);margin:4px 0 0}
 #admin-view label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:650}
