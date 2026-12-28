@@ -40,7 +40,7 @@ test("menu (28.12.2026): Premium u góry, Kalkulatory i Strategie po lewej, bez 
 });
 test("Dashboard tylko dla zalogowanych, płynne menu (28.12.2026, 09:32)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js"),css=read("src/platform-v3.css"),nav=read("src/liquid-nav.js");
- assert.match(css,/\.guest \[data-nav=dashboard\]\{display:none!important\}/); for(const id of ["db-hello","db-day","db-past","db-injury"]) assert.equal(html.split('id="'+id+'"').length,2,id);
+ assert.match(css,/\.guest \[data-nav=dashboard\]\{display:none!important\}/); for(const id of ["db-hello","db-day","db-past","db-mine","db-news","db-days"]) assert.equal(html.split('id="'+id+'"').length,2,id);
  assert.ok(js.includes("MEMBERS = /^#(value|dropping|dashboard|my-tips)$/")); assert.ok(html.indexOf("/src/liquid-nav.js")>html.indexOf("/src/platform-v3.js"));
  assert.ok(read("src/login.js").includes('let to = "/dashboard"')&&read("src/auth.js").includes(': "/dashboard"'),"po zalogowaniu Dashboard"); assert.ok(!html.includes(">Ważne<"));
  assert.ok(css.includes("(prefers-reduced-motion:reduce){.nav-ink{transition:none}}")); assert.ok(css.includes(".chat-win{")&&css.includes(".ntf{"),"style czatu i powiadomień");
@@ -249,7 +249,7 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.includes('id="set-password-btn"') && html.includes('id="set-plan"') && html.includes('id="set-avatar"'));
  assert.ok(!html.includes("side-social"),"social media tylko na stronie z licznikiem");
  assert.ok(!html.includes('class="socials"'));
- assert.match(html,/<span class="brand" translate="no" role="img" aria-label="Owltips"/);
+ assert.equal((html.match(/<a class="(?:side-)?brand" href="\/" data-home/g)||[]).length,2,"logo prowadzi na owltips.app (28.12.2026, 17:01)");
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
  const acc=read("src/account.js"); for(const x of ["changePassword","changeEmail","requestPasswordReset","hasPassword"]) assert.ok(acc.includes(x)&&auth.includes(x+":"),x);
  assert.ok(html.indexOf("src/auth.js")<html.indexOf("src/account.js")); assert.match(auth,/confirmPassword\(current\); const \{ error \} = await client\.auth\.updateUser\(\{ password: next \}\)/);
@@ -379,7 +379,7 @@ test("strona otwarta dla wyszukiwarek (25.12.2026, 22:50); logowanie, dane i kop
 
 test("logo stoi w lewym menu, a nie w górnym pasku komputera (26.12.2026, 16:08)",()=>{
  const html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("src/platform-v3.css","utf8");
- assert.match(html,/<aside class="side"[^>]*>\s*<span class="side-brand" translate="no" role="img" aria-label="Owltips"/); assert.ok(!html.includes("<b>wl"),"samo O");
+ assert.match(html,/<aside class="side"[^>]*>\s*<a class="side-brand" href="\/" data-home translate="no" aria-label="Owltips"/); assert.ok(!html.includes("<b>wl"),"samo O");
  assert.match(css,/\.site-top \.brand\{display:none\}/); assert.doesNotMatch(css,/\.side:hover[^{]*\{width/);
  assert.ok(fs.existsSync("favicon.ico"));
 });
