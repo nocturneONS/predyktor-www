@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=8b547df11e"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=4769c12e7f"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Vai al contenuto</a>
 <header class="site-top">
@@ -91,8 +91,8 @@
    <h1 class="me-h">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filtri">
     <div class="vb-q"><input id="vb-q" type="search" aria-label="Cerca partita o torneo" placeholder="Cerca partita o torneo…" autocomplete="off" enterkeyhint="search"></div>
-    <select id="vb-sport" class="select" aria-label="Sport"><option value="">Sport</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select>
-    <select id="vb-league" class="select" aria-label="Lega" disabled><option value="">Lega</option></select><select id="vb-market" aria-label="Mercato" hidden><option value="">Mercato</option></select>
+    <select id="vb-sport" class="select" aria-label="Sport"><option value="" data-all="Wszystkie">Sport</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select>
+    <select id="vb-league" class="select" aria-label="Lega" disabled><option value="" data-all="Wszystkie">Lega</option></select><select id="vb-market" aria-label="Mercato" hidden><option value="">Mercato</option></select>
     <button type="button" class="me-clear" id="vb-clear" hidden>Azzera filtri</button><span class="sr-only" id="vb-count" role="status"></span>
     <div class="me-pager" id="vb-pager" hidden><div class="me-look" role="group" aria-label="Vista"><button type="button" data-look="tiles" aria-pressed="true" aria-label="Riquadri" title="Riquadri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></button><button type="button" data-look="list" aria-pressed="false" aria-label="Lista" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><select id="vb-per" aria-label="Elementi per pagina"><option value="12">12</option><option value="24">24</option><option value="48">48</option><option value="96">96</option></select><button type="button" data-page="-1" aria-label="Pagina precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="vb-page" role="status"></span><button type="button" data-page="1" aria-label="Pagina successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
    </div>
@@ -102,8 +102,8 @@
    <h1 class="me-h">Value Bets</h1>
    <div class="vb-filters" role="group" aria-label="Filtri">
     <div class="vb-q"><input id="lb-q" type="search" aria-label="Cerca partita o torneo" placeholder="Cerca partita o torneo…" autocomplete="off" enterkeyhint="search"></div>
-    <select id="lb-sport" class="select" aria-label="Sport"><option value="">Sport</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select>
-    <select id="lb-league" class="select" aria-label="Lega" disabled><option value="">Lega</option></select><select id="lb-market" aria-label="Mercato" hidden><option value="">Mercato</option></select>
+    <select id="lb-sport" class="select" aria-label="Sport"><option value="" data-all="Wszystkie">Sport</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select>
+    <select id="lb-league" class="select" aria-label="Lega" disabled><option value="" data-all="Wszystkie">Lega</option></select><select id="lb-market" aria-label="Mercato" hidden><option value="">Mercato</option></select>
     <button type="button" class="me-clear" id="lb-clear" hidden>Azzera filtri</button><span class="sr-only" id="lb-count" role="status"></span>
     <div class="me-pager" id="lb-pager" hidden><div class="me-look" role="group" aria-label="Vista"><button type="button" data-look="tiles" aria-pressed="true" aria-label="Riquadri" title="Riquadri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></button><button type="button" data-look="list" aria-pressed="false" aria-label="Lista" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><select id="lb-per" aria-label="Elementi per pagina"><option value="12">12</option><option value="24">24</option><option value="48">48</option><option value="96">96</option></select><button type="button" data-page="-1" aria-label="Pagina precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="lb-page" role="status"></span><button type="button" data-page="1" aria-label="Pagina successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
    </div>
@@ -113,8 +113,8 @@
    <h1 class="me-h">Dropping odds</h1>
    <div class="vb-filters" role="group" aria-label="Filtri">
     <div class="vb-q"><input id="do-q" type="search" aria-label="Cerca partita o torneo" placeholder="Cerca partita o torneo…" autocomplete="off" enterkeyhint="search"></div>
-    <select id="do-sport" class="select" aria-label="Sport"><option value="">Sport</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select>
-    <select id="do-league" class="select" aria-label="Lega" disabled><option value="">Lega</option></select><select id="do-market" aria-label="Mercato" hidden><option value="">Mercato</option></select>
+    <select id="do-sport" class="select" aria-label="Sport"><option value="" data-all="Wszystkie">Sport</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select>
+    <select id="do-league" class="select" aria-label="Lega" disabled><option value="" data-all="Wszystkie">Lega</option></select><select id="do-market" aria-label="Mercato" hidden><option value="">Mercato</option></select>
     <button type="button" class="me-clear" id="do-clear" hidden>Azzera filtri</button><span class="sr-only" id="do-count" role="status"></span>
     <div class="me-pager" id="do-pager" hidden><div class="me-look" role="group" aria-label="Vista"><button type="button" data-look="tiles" aria-pressed="true" aria-label="Riquadri" title="Riquadri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></button><button type="button" data-look="list" aria-pressed="false" aria-label="Lista" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><select id="do-per" aria-label="Elementi per pagina"><option value="12">12</option><option value="24">24</option><option value="48">48</option><option value="96">96</option></select><button type="button" data-page="-1" aria-label="Pagina precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="do-page" role="status"></span><button type="button" data-page="1" aria-label="Pagina successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
    </div>
@@ -312,9 +312,9 @@
 <script src="/it/src/calculators.js?v=e9c06910"></script>
    <script src="/it/src/checkout.js?v=7f069bff"></script>
   <script src="/it/src/server-text.js?v=d52c4d0f"></script>
- <script src="/it/src/platform-v3.js?v=1b625022"></script>
+ <script src="/it/src/platform-v3.js?v=a1861b76"></script>
   <script src="/src/liquid-nav.js?v=1cb369b126"></script>
- <script src="/it/src/select.js?v=0c1fa5b3"></script>
+ <script src="/it/src/select.js?v=0cfeda88"></script>
  <script src="/it/src/notify.js?v=be2491d9"></script>
  <script src="/it/src/account.js?v=064785aa"></script>
  <script src="/src/stats.js?v=ff6fe79c68" defer></script>

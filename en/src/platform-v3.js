@@ -956,7 +956,7 @@
     pick(k, "clear").hidden = !any; pick(k, "count").textContent = n == null ? "" : "Results: {n}".replace("{n}", n); if (n == null) pick(k, "pager").hidden = true;
   }
   function fillPick(el, first, list) {
-    const cur = el._want ?? el.value, html = '<option value="">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '">' + esc(n) + "</option>").join("");
+    const cur = el._want ?? el.value, html = '<option value="" data-all="Wszystkie">' + first + "</option>" + list.map(([v, n]) => '<option value="' + esc(v) + '">' + esc(n) + "</option>").join("");
     if (el._html !== html) { el._html = html; el.innerHTML = html; el.value = list.some(([v]) => v === cur) ? cur : ""; if (el.value) el._want = null; }
     return el.value;
   }
