@@ -1219,10 +1219,13 @@ html:not(.premium) .db-tile>header a[href="/tips"]{display:none}
 @media (min-width:861px){.site-top .top-nav,.side .side-nav{box-shadow:var(--tube-in)}}
 /* Fokus wrócił na ikonę po Escape, a okienko otwarto myszą: bez ramki */
 .quiet:focus-visible{outline:0!important}
-/* Konfiguracja (właściciel, 28.12.2026, 11:51): wąskie pola, język to sama okrągła flaga, na listach wybrana pozycja ma tylko lekkie tło, bez znaczka. */
-.app .cfg-row select:not([multiple]):not([size]){width:104px;padding:0 26px 0 11px;background-position:right 8px center}
-.app .cfg-lang select:not([multiple]):not([size]){width:32px;min-height:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;overflow:hidden}.cfg-lang{width:32px;height:32px}.cfg-lang .fi{left:0;width:32px;height:32px;margin-top:-16px;box-shadow:0 0 0 1px var(--line);transition:box-shadow .15s}.cfg-lang:is(:hover,:has(.sel-open)) .fi{box-shadow:0 0 0 3px var(--hover),0 0 0 4px var(--line)}
-.cfg-menu .sel-opt{padding:5px 10px 5px 6px}.cfg-menu .sel-opt[aria-selected=true]{font-weight:600;background:color-mix(in srgb,var(--text) 11%,transparent)}.cfg-menu .sel-opt[aria-selected=true]::after{display:none}
-.cfg-menu .sel-opt.sel-only{justify-content:center;width:44px;height:44px;padding:0;border-radius:50%}.cfg-menu .sel-only .sel-flag.fi{width:30px;height:30px;margin:0;box-shadow:0 0 0 1px var(--line)}
-@media (max-width:860px){.app .cfg-row>select:not([multiple]):not([size]){width:118px}.cfg-lang,.cfg-lang .fi,.app .cfg-lang select:not([multiple]):not([size]){width:40px;height:40px}.cfg-lang .fi{margin-top:-20px}}
+/* Konfiguracja (właściciel, 28.12.2026, 11:51 i 11:56): wąskie pola, język to sama okrągła flaga, na listach wybrana pozycja ma tylko lekkie tło, bez znaczka.
+   Listy, flaga i przełącznik mają jedną wysokość --cfg. Nazwa nad polem to zwykły tekst: kliknięcie w nią nic nie robi. */
+.cfg-menu{--cfg:36px}.cfg-row>span:first-child{user-select:none;cursor:default}
+.app .cfg-row select:not([multiple]):not([size]){box-sizing:border-box;width:104px;height:var(--cfg);min-height:0;padding:0 26px 0 11px;background-position:right 8px center}
+.app .cfg-lang select:not([multiple]):not([size]){width:var(--cfg);padding:0;border:0;border-radius:50%;background:none;overflow:hidden}.cfg-lang{width:var(--cfg);height:var(--cfg)}.cfg-lang .fi{inset:0;width:var(--cfg);height:var(--cfg);margin:0;box-shadow:0 0 0 1px var(--line);transition:box-shadow .15s}.cfg-lang:is(:hover,:has(.sel-open)) .fi{box-shadow:0 0 0 3px var(--hover),0 0 0 4px var(--line)}
+.cfg-switch{box-sizing:border-box;width:calc(var(--cfg)*2 - 8px);height:var(--cfg)}.cfg-switch i{width:calc(var(--cfg) - 8px);height:calc(var(--cfg) - 8px)}.cfg-switch[aria-checked=true] i{translate:calc(var(--cfg) - 8px) 0}
+.cfg-menu .sel-opt{min-height:var(--cfg);padding:5px 10px 5px 6px}.cfg-menu .sel-opt[aria-selected=true]{font-weight:600;background:color-mix(in srgb,var(--text) 11%,transparent)}.cfg-menu .sel-opt[aria-selected=true]::after{display:none}
+.cfg-menu .sel-opt.sel-only{justify-content:center;width:44px;height:44px;padding:0;border-radius:50%}.cfg-menu .sel-only .sel-flag.fi{width:32px;height:32px;margin:0;box-shadow:0 0 0 1px var(--line)}
+@media (max-width:860px){.cfg-menu{--cfg:44px}.app .cfg-row>select:not([multiple]):not([size]){width:118px}}
 .up-menu .up-item{width:100%;padding:8px 12px 8px 10px;gap:10px}
