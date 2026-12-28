@@ -1686,20 +1686,20 @@
     if (atBottom || chat.justLoaded) { box.scrollTop = box.scrollHeight; chat.justLoaded = false; }
   }
   // ---------- czat ----------
-  // Okrągły przycisk w prawym dolnym rogu zamienia się w okno czatu (właściciel, 28.12.2026). Okno wyrasta z miejsca, w którym stoi przycisk.
+  // Ikona czatu stoi w lewym menu nad konfiguracją, a okno otwiera się obok niej (właściciel, 28.12.2026, 09:55).
   const chatBox = $("#chat"), chatBtn = $("#chat-btn");
-  // Koło przycisku jako wycinek okna, w procentach, więc niezależnie od powiększenia strony i położenia okna (na telefonie okno zajmuje ekran).
+  // Okno wyrasta od swojej lewej krawędzi, na wysokości ikony czatu w lewym menu. Wartości w procentach, więc niezależnie od powiększenia strony.
   function chatOrigin() {
-    const b = chatBtn.getBoundingClientRect(), w = chatBox.getBoundingClientRect(); if (!w.width || !b.width) return;
-    const x = (v) => (v / w.width * 100).toFixed(2) + "%", y = (v) => (v / w.height * 100).toFixed(2) + "%";
-    chatBox.style.setProperty("--from", "inset(" + y(b.top - w.top) + " " + x(w.right - b.right) + " " + y(w.bottom - b.bottom) + " " + x(b.left - w.left) + " round " + Math.round(b.width / 2) + "px)");
+    const b = chatBtn.getBoundingClientRect(), w = chatBox.getBoundingClientRect(), r = 20; if (!w.width) return;
+    const y = Math.max(r, Math.min(w.height - r, b.top + b.height / 2 - w.top)), p = (v, all) => (v / all * 100).toFixed(2) + "%";
+    chatBox.style.setProperty("--from", "inset(" + p(y - r, w.height) + " " + p(w.width - 2 * r, w.width) + " " + p(w.height - y - r, w.height) + " 0 round " + r + "px)");
   }
   let chatIsOpen = false;
   function chatShow(on) {
     if (!chatBox || (on && !state.session) || chatIsOpen === on) return;
     chatIsOpen = on; const calm = reducedMotion(), hadFocus = chatBox.contains(document.activeElement) || document.activeElement === document.body;
     chatBox.classList.remove("is-opening", "is-closing"); if (on) chatBox.hidden = false; if (chatBtn && !calm) chatOrigin();
-    const done = () => { chatBox.classList.remove("is-opening", "is-closing"); if (!chatIsOpen) { chatBox.hidden = true; root.classList.remove("chat-on"); if (hadFocus) chatBtn?.focus({ preventScroll: true }); } };
+    const done = () => { chatBox.classList.remove("is-opening", "is-closing"); if (!chatIsOpen) { chatBox.hidden = true; root.classList.remove("chat-on"); if (hadFocus) (mobileNav.matches ? $("#menu-open") : chatBtn)?.focus({ preventScroll: true }); } };
     chatBtn?.setAttribute("aria-expanded", String(on)); if (on) root.classList.add("chat-on"); chatOpen(on); chatDots();
     if (on) { closeMenu(); (mobileNav.matches ? $("#chat-x") : $("#chat-input"))?.focus({ preventScroll: true }); }
     if (calm) return done();
