@@ -89,7 +89,11 @@
   (async () => {
     const { data } = await client.auth.getSession();
     if (oauthBack && !data.session) { location.replace("/login/?oauth=error"); return; }
-    if (oauthBack && /^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(after) && after !== "/") { location.replace(after); return; }
+    if (oauthBack) {
+      const to = /^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(after) && after !== "/" ? after : "/#dashboard", [path, view = ""] = to.split("#");
+      if (path !== location.pathname) { location.replace(to); return; } // ta sama strona: zmiana samego # nie przeładowuje, więc sesję ustawiamy niżej
+      location.hash = view;
+    }
     if (!user || user.id !== data.session?.user?.id) { setUser(data.session?.user || null); if (data.session) profile(data.session); }
   })().catch((err) => console.error("Auth initialization failed", err));
 })();
