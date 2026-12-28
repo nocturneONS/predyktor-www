@@ -1061,7 +1061,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .match-panel .tip-line{margin:-6px 0 0}.match-panel .tip-line+.match{margin-top:0}
 .chat-dot{position:absolute;right:6px;top:6px;z-index:2;width:10px;height:10px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--tube)}@media (max-width:860px){.chat-dot{box-shadow:0 0 0 2px var(--side)}}#menu-open,.side .nav-btn{position:relative}@media (min-width:861px){#menu-open .chat-dot{display:none}}
 .chat-tabs button.is-new::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#dc2626;vertical-align:middle}
-.up-menu{width:max-content;min-width:190px;padding:8px}.up-menu:popover-open{gap:2px}.up-item{text-decoration:none}.up-item[aria-current]{font-weight:700}.up-item{white-space:nowrap;min-height:42px;padding:8px 10px;font-size:14px;gap:11px;color:var(--text);width:100%}.up-item svg{flex:none;width:19px;height:19px}
+.up-menu.cfg-menu{width:max-content;min-width:0;max-width:calc(100vw - 16px);padding:6px}/* szerokość według najdłuższej nazwy (właściciel, 28.12.2026, 11:53) */.up-menu:popover-open{gap:2px}.up-item{text-decoration:none}.up-item[aria-current]{font-weight:700}.up-item{white-space:nowrap;min-height:42px;padding:8px 10px;font-size:14px;gap:11px;color:var(--text);width:100%}.up-item svg{flex:none;width:19px;height:19px}
 .pred-num{display:grid;gap:3px}.pred-num span,.pred-num small{font-size:13px;color:var(--muted)}.pred-num strong{font-size:20px;font-variant-numeric:tabular-nums}.pred-note{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
 /* 27.12.2026, 14:53: logo NBA, NHL i CS2. Same loga, bez tła (właściciel, 15:19). */
 .lg-box{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:none}
@@ -1225,3 +1225,4 @@ html:not(.premium) .db-tile>header a[href="/tips"]{display:none}
 .cfg-menu .sel-opt{padding:5px 10px 5px 6px}.cfg-menu .sel-opt[aria-selected=true]{font-weight:600;background:color-mix(in srgb,var(--text) 11%,transparent)}.cfg-menu .sel-opt[aria-selected=true]::after{display:none}
 .cfg-menu .sel-opt.sel-only{justify-content:center;width:44px;height:44px;padding:0;border-radius:50%}.cfg-menu .sel-only .sel-flag.fi{width:30px;height:30px;margin:0;box-shadow:0 0 0 1px var(--line)}
 @media (max-width:860px){.app .cfg-row>select:not([multiple]):not([size]){width:118px}.cfg-lang,.cfg-lang .fi,.app .cfg-lang select:not([multiple]):not([size]){width:40px;height:40px}.cfg-lang .fi{margin-top:-20px}}
+.up-menu .up-item{width:100%;padding:8px 12px 8px 10px;gap:10px}
