@@ -772,27 +772,14 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @keyframes ntf-in{from{opacity:0;transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){.ntf{animation:none}.ntf.out{transition:none}}
 #ntf-form{margin-top:12px}
-html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-panel),html.premium .ntf-free,.guest :is([data-nav=value],[data-nav=dropping],#userpanel,#bell,.chat-dock),html:not(.guest) .top-auth{display:none!important}
-/* Czat (28.12.2026): okrągły przycisk w prawym dolnym rogu; okno wyrasta z niego i do niego wraca. */
-.chat-dock{--fab:62px;--gap:clamp(16px,3vw,32px)}
-.chat-fab{position:fixed;z-index:41;right:max(var(--gap),env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:grid;place-items:center;width:var(--fab);height:var(--fab);padding:0;border:0;border-radius:50%;background:#d2f51d;color:#0b0e12;box-shadow:0 1px 2px rgba(0,0,0,.16),0 10px 28px rgba(0,0,0,.22);cursor:pointer;view-transition-name:chat-fab;transition:background-color .15s}
-.chat-fab svg{width:32px;height:32px}.chat-fab:hover{background:#c3e60f}.chat-fab:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.chat-on .chat-fab{opacity:0;pointer-events:none}
-.chat-win{position:fixed;z-index:42;right:max(var(--gap),env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 32px));height:min(660px,calc(100dvh - 40px));display:flex;flex-direction:column;padding:0;overflow:clip;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.24);--gap:clamp(16px,3vw,32px);--from:inset(calc(100% - 62px) 0 0 calc(100% - 62px) round 31px);view-transition-name:chat-win}
-/* Zamiana przycisku w okno: kształt rośnie od koła przycisku, a limonka przechodzi w treść. */
-.chat-win::after{content:"";position:absolute;inset:0;z-index:9;background:#d2f51d;opacity:0;pointer-events:none}
-.chat-win.is-opening{animation:chat-grow .34s cubic-bezier(.22,.8,.24,1) both}.chat-win.is-opening::after{animation:chat-lime .26s ease-out both}
-.chat-win.is-closing{animation:chat-shrink .24s cubic-bezier(.5,0,.75,.3) both;pointer-events:none}.chat-win.is-closing::after{animation:chat-lime .2s .04s ease-in reverse both}
-@keyframes chat-grow{from{clip-path:var(--from)}to{clip-path:inset(0 round 20px)}}
-@keyframes chat-shrink{from{clip-path:inset(0 round 20px)}to{clip-path:var(--from)}}
-@keyframes chat-lime{from{opacity:1}to{opacity:0}}
-@media (prefers-reduced-motion:reduce){.chat-win:is(.is-opening,.is-closing),.chat-win:is(.is-opening,.is-closing)::after{animation:none}.chat-fab{transition:none}}
-/* Stopka zostawia miejsce na przycisk czatu, żeby nie zasłaniał tekstu o hazardzie. */
-html:not(.guest) .foot-r{margin-right:88px}@media (max-width:860px){html:not(.guest) .foot-r{margin-right:74px}}
-/* Powiadomienia na stronie stoją nad przyciskiem, a przy otwartym czacie po jego lewej stronie. */
-html:not(.guest) .ntf-box{right:max(clamp(16px,3vw,32px),env(safe-area-inset-right));bottom:calc(max(20px,env(safe-area-inset-bottom)) + 76px)}
-@media (min-width:861px){html.chat-on .ntf-box{right:calc(clamp(16px,3vw,32px) + 414px);bottom:20px}}
-@media (max-width:860px){.chat-win{inset:calc(var(--top) + env(safe-area-inset-top) + 8px) 8px max(8px,env(safe-area-inset-bottom));width:auto;height:auto}.chat-dock{--fab:58px;--gap:16px}.chat-fab{bottom:max(16px,env(safe-area-inset-bottom))}.chat-fab svg{width:30px;height:30px}html.chat-on .ntf-box{bottom:130px}}
+html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-panel),html.premium .ntf-free,.guest :is([data-nav=value],[data-nav=dropping],#userpanel,#bell,#chat-btn),html:not(.guest) .top-auth{display:none!important}
+/* Czat (właściciel, 28.12.2026, 09:55): ikona w lewym menu nad konfiguracją, okno otwiera się obok niej, po lewej. */
+.chat-win{position:fixed;z-index:42;left:calc(var(--rail) + 8px);bottom:14px;width:min(400px,calc(100vw - 32px));height:min(660px,calc(100dvh - 28px));display:flex;flex-direction:column;padding:0;overflow:clip;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.24);--from:inset(calc(100% - 40px) calc(100% - 40px) 0 0 round 20px);view-transition-name:chat-win}
+.chat-win.is-opening{animation:chat-grow .32s cubic-bezier(.22,.8,.24,1) both}.chat-win.is-closing{animation:chat-shrink .22s cubic-bezier(.5,0,.75,.3) both;pointer-events:none}
+@keyframes chat-grow{from{clip-path:var(--from);opacity:.4}to{clip-path:inset(0 round 20px);opacity:1}}
+@keyframes chat-shrink{from{clip-path:inset(0 round 20px);opacity:1}to{clip-path:var(--from);opacity:0}}
+@media (prefers-reduced-motion:reduce){.chat-win:is(.is-opening,.is-closing){animation:none}}
+@media (max-width:860px){.chat-win{inset:calc(var(--top) + env(safe-area-inset-top) + 8px) 8px max(8px,env(safe-area-inset-bottom));width:auto;height:auto}html.chat-on .ntf-box{bottom:130px}}
 .chat-win[hidden]{display:none}
 .chat-bar{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;background:var(--hover);}
 .chat-bar svg{width:18px;height:18px;flex:none;color:var(--nav-lime)}
@@ -869,7 +856,7 @@ html:not(.guest) .ntf-box{right:max(clamp(16px,3vw,32px),env(safe-area-inset-rig
 /* Rewers Market Edge (25.12.2026): Owl w pierwszym wierszu */
 /* Układ z 25.12.2026: górny pasek na całą szerokość, wąskie lewe menu z ikonami, które rozwija się NAD stroną i nie zmienia jej układu */
 /* 26.12.2026: pasek i zwinięte menu mniejsze (68 → 39 px, 72 → 41 px), bez sowy i bez e-maila */
-:root{--top:58px;--rail:52px}
+:root{--top:58px;--rail:64px}
 .site-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;height:calc(var(--top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) clamp(14px,2vw,28px) 0 12px;background:var(--side);view-transition-name:top-bar}
 ::view-transition-group(top-bar),::view-transition-old(top-bar),::view-transition-new(top-bar){animation:none}
 .site-top .brand{padding:0;flex:none}.site-top .brand b{font-size:19px;letter-spacing:-.03em;line-height:1}.site-top a.brand{min-height:32px;border-radius:8px}.site-top a.brand:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -878,11 +865,14 @@ html:not(.guest) .ntf-box{right:max(clamp(16px,3vw,32px),env(safe-area-inset-rig
 :root{--tube:#fff;--tube-line:#e1e4e9;--mercury:linear-gradient(180deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%);--mercury-ink:#fff}
 :root[data-theme=dark]{--tube:#10161d;--tube-line:#28323d;--mercury:linear-gradient(180deg,#fff 0,#e3e8ed 24%,#b9c2cb 62%,#eef1f4 100%);--mercury-ink:#0b0e12}
 .site-top .top-nav{position:relative;display:flex;gap:2px;padding:4px;border:1px solid var(--tube-line);border-radius:999px;background:var(--tube);box-shadow:inset 0 1px 3px rgba(16,24,40,.09)}
-.site-top .top-nav :is(a,.nav-ink span){display:flex;align-items:center;gap:0;min-height:34px;padding:0 17px;border-radius:999px;font-size:14.5px;font-weight:500;white-space:nowrap}
+.site-top .top-nav a{display:flex;align-items:center;gap:0;min-height:34px;padding:0 17px;border-radius:999px;font-size:14.5px;font-weight:500;white-space:nowrap}
 .site-top .top-nav a{color:var(--muted);background:none}.site-top .top-nav a:hover{color:var(--text)}.site-top .top-nav a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .site-top .top-nav:not(.liquid) a[aria-current=page]{background:var(--mercury);color:var(--mercury-ink)}
-.nav-ink{position:absolute;inset:0;display:none;gap:2px;padding:4px;border-radius:999px;background:var(--mercury);color:var(--mercury-ink);pointer-events:none;user-select:none;clip-path:inset(50%)}
-.liquid .nav-ink{display:flex}.guest :is([data-nav=dashboard],[data-copy=dashboard]){display:none!important}
+.nav-ink{position:absolute;inset:0;display:none;border-radius:999px;background:var(--mercury);color:var(--mercury-ink);pointer-events:none;user-select:none;clip-path:inset(50%);transition:clip-path .36s cubic-bezier(.3,.75,.2,1),opacity .18s ease-out}
+.nav-ink span{position:absolute;display:grid;place-items:center;font-size:14.5px;font-weight:500;white-space:nowrap}.liquid .nav-ink{display:block}@media (prefers-reduced-motion:reduce){.nav-ink{transition:none}}
+/* Przy zmianie widoku stary obraz menu nie może prześwitywać pod nowym, bo widać byłoby dwie pastylki. */
+html:not(.vt-page)::view-transition-old(top-bar),html:not(.vt-page)::view-transition-old(side-menu){display:none}
+.guest [data-nav=dashboard]{display:none!important}
 :root{--nav-ink:#5f7300}:root[data-theme=dark]{--nav-ink:#d2f51d}
 .top-right{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
 .top-btn{appearance:none;position:relative;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
@@ -910,14 +900,18 @@ html:not(.guest) .ntf-box{right:max(clamp(16px,3vw,32px),env(safe-area-inset-rig
  .site-top{position:relative;margin-left:var(--rail);padding-inline:clamp(16px,3vw,32px);background:none}.site-top a.brand{display:none}
  /* Górne menu (28.12.2026): linki od lewej krawędzi treści, dzwonek i awatar do prawej. Wysokość 58 px = linia pod „O” w lewym menu. */
  .site-top #bell-btn,.site-top .up-toggle{width:38px;height:38px;min-height:0}.site-top #bell-btn svg{width:22px;height:22px}.site-top .up-toggle{padding:0;justify-content:center;border-radius:50%}.site-top .avatar{width:34px;height:34px;font-size:14px}html:not(.guest) .top-right{margin-right:-2px;gap:10px}.site-top .up-menu,.bell-pop{right:2px}
- .side-brand{margin:0 0 14px;padding:calc(16px + env(safe-area-inset-top)) 0 0 8px}
- .side{position:fixed;top:0;left:0;bottom:0;z-index:45;width:var(--rail);height:auto;padding:0 5px 10px;overflow:hidden auto;scrollbar-width:none}
- .side .nav{gap:4px}
- .side .nav a,.side .nav .nav-btn{min-height:42px;padding:0 11px;gap:15px;border-radius:9px;white-space:nowrap;overflow:hidden;font-size:14.5px}
- .side .nav a[aria-current=page],.side .nav .nav-btn[aria-expanded=true]{background:color-mix(in srgb,var(--nav-lime) 17%,transparent)}
+ /* Lewe menu (28.12.2026, 09:55): logo w rogu, linki w pionowej rurce na środku wysokości ekranu, osobna rurka z czatem i konfiguracją na dole. */
+ .side{position:fixed;top:0;left:0;bottom:0;z-index:45;display:grid;grid-template-rows:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:10px;justify-items:center;width:var(--rail);height:auto;padding:0 0 14px;overflow:hidden auto;scrollbar-width:none;background:none}
+ .side-brand{align-self:start;padding-top:calc(16px + env(safe-area-inset-top))}.side-foot{align-self:end;margin:0}
+ .side .side-nav{position:relative;display:grid;gap:4px;padding:4px;border:1px solid var(--tube-line);border-radius:999px;background:var(--tube);box-shadow:inset 0 1px 3px rgba(16,24,40,.09)}
+ .side .side-nav :is(a,.nav-btn){display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;gap:0;border-radius:50%;background:none;color:var(--muted);font-size:0}.side .side-nav :is(a,.nav-btn):hover{color:var(--text)}
+ .side .side-nav :is(a,.nav-btn) svg.ic{width:21px;height:21px;margin:0;translate:none;color:inherit}.side .side-nav :is(a,.nav-btn):focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
+ .side .side-nav:not(.liquid) :is(a[aria-current=page],.nav-btn[aria-expanded=true]){background:var(--mercury);color:var(--mercury-ink)}
+ .side .nav-ink{--mercury:linear-gradient(90deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%)}:root[data-theme=dark] .side .nav-ink{--mercury:linear-gradient(90deg,#fff 0,#e3e8ed 24%,#b9c2cb 62%,#eef1f4 100%)}
+ .side .nav-ink .ic-lime{stroke:#d2f51d}:root[data-theme=dark] .side .nav-ink .ic-lime{stroke:#5f7300}
 }
-@media (min-width:861px) and (max-height:560px){.side .nav{gap:2px}.side .nav a,.side .nav .nav-btn{min-height:38px}.side-brand{margin-bottom:8px}}
-@media (min-width:861px) and (max-width:1120px){.site-top{gap:10px}.site-top .top-nav :is(a,.nav-ink span){padding:0 11px;font-size:14px}}
+@media (min-width:861px) and (max-height:560px){.side .side-nav{gap:0}.side .side-nav :is(a,.nav-btn){width:36px;height:36px}}
+@media (min-width:861px) and (max-width:1120px){.site-top{gap:10px}.site-top .top-nav a{padding:0 11px}.site-top .top-nav :is(a,.nav-ink span){font-size:14px}}
 @media (max-width:860px){
  :root{--top:44px}
  .site-top{gap:10px;padding-left:10px;padding-right:10px}#menu-open{display:grid;border:0;background:transparent;width:42px;height:42px}
@@ -941,7 +935,7 @@ html:not(.guest) .ntf-box{right:max(clamp(16px,3vw,32px),env(safe-area-inset-rig
 /* Podpis zdjęcia na wolnej licencji (26.12.2026) */
 .post-credit{margin:-8px 0 18px;font-size:13px;line-height:1.4;color:var(--muted)}.post-credit a{color:inherit}
 /* 26.12.2026, 16:46: „Konfiguracja strony” pod kołem zębatym w lewym menu */
-.side .nav-btn{width:100%}
+@media (max-width:860px){.side .nav-btn{width:100%}}
 .cfg-menu{position:fixed;inset:auto;margin:0;width:min(280px,calc(100vw - 16px));padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.24)}
 .cfg-menu:popover-open{display:grid;gap:14px}
 .cfg-row{display:grid;gap:6px}.cfg-row>span:first-child{font-size:13px;font-weight:600}
@@ -1061,7 +1055,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .cv{position:relative;height:150px;margin-top:22px;border-bottom:1px solid var(--line)}.cv ol,.cv-x{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}.cv ol{grid-template-columns:none;height:100%;align-items:end}.cover-panel .cv-x{grid-template-columns:none;margin-top:6px;font-size:11px;font-weight:600;text-align:center;color:var(--muted)}.cv li{display:flex;align-items:flex-end;height:100%;min-width:0}.cv-bar{position:relative;width:100%;min-height:3px;border-radius:5px 5px 0 0;background:#22a052}.cv .l .cv-bar{background:#d64545}.cv-bar b{position:absolute;right:0;bottom:calc(100% + 3px);left:0;z-index:2;font-size:12.5px;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums;background:var(--card)}.cv-line{position:absolute;z-index:1;right:-4px;left:-4px;border-top:2px dashed var(--text);opacity:.75;pointer-events:none}
 @media (max-width:760px){.d-row:not(.d-row-solo) .d-col{display:contents}.d-row .slip-in{order:-1}}
 .match-panel .tip-line{margin:-6px 0 0}.match-panel .tip-line+.match{margin-top:0}
-.chat-dot{position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 3px var(--bg)}
+.chat-dot{position:absolute;right:6px;top:6px;z-index:2;width:10px;height:10px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--tube)}#menu-open,.side .nav-btn{position:relative}@media (min-width:861px){#menu-open .chat-dot{display:none}}
 .chat-x{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}.chat-x:hover{background:var(--card);color:var(--text)}
 .chat-tabs button.is-new::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#dc2626;vertical-align:middle}
 .up-menu{min-width:168px;width:max-content}.up-item{white-space:nowrap;min-height:42px;padding:8px 10px;font-size:14px;gap:11px;color:var(--text);width:100%}.up-item svg{flex:none;width:19px;height:19px}
@@ -1136,7 +1130,6 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .me-r ul{display:grid;grid-auto-rows:minmax(0,32px);align-content:center;padding:8px 12px}.me-r li{min-height:0;grid-template-rows:100%}.me-r li img{width:auto;height:min(24px,100% - 3px);aspect-ratio:1}.me-r li b{line-height:1.05}.me-r li small{padding:1px 0 0;font-size:11px;line-height:1}
 .ml-books .best small{color:var(--text)}
 /* Linia pod logo w lewym menu, taki sam odstęp nad i pod „O” (27.12.2026, 16:51). */
-@media (min-width:861px){.side-brand{margin-bottom:-6px;padding-bottom:16px;border-bottom:1px solid var(--line)}}
 /* Jedna wysokość każdego kafelka kursów, otwartego i zamkniętego (27.12.2026, 16:53): jest w niej miejsce na nazwę w dwóch wierszach, więc rozwinięcie kursów nie rusza rzędu. */
 .me:not(.solo){height:214px;min-height:0}.me.solo{min-height:214px}.me-l .me-match{padding:6px 0 14px}.me-match .lg-match:is(:has(.lg-team),:has(.lg-person)) .lg{--ls:28px}.me-match .lg-match:is(:has(.lg-team),:has(.lg-person))>span:not(.lg-box){line-height:28px}
 .me-match .lg-match:is(:has(.lg-team),:has(.lg-person)) .lg-box{gap:2px}.me-match :is(.lg-team,.lg-person){line-height:14px}

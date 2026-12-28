@@ -21,12 +21,12 @@ test("owltips.app opens the platform, sign-in lives under /login/ (24.12.2026)",
  const v=/TERMS_VERSION = "([\d-]+)"/; assert.equal(read("src/login.js").match(v)[1],read("tools/build-i18n.mjs").match(v)[1]); assert.ok(js.includes('acceptTerms("'+read("tools/build-i18n.mjs").match(v)[1]+'")'));
  assert.match(js,/e\.detail\?\.user \|\| !state\.session\) return/,"guest page must not reload itself");
 });
-test("czat: okrągły przycisk w prawym dolnym rogu zamienia się w okno (28.12.2026)",()=>{
+test("czat: ikona w lewym menu nad konfiguracją, okno po lewej (28.12.2026, 09:55)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js"),css=read("src/platform-v3.css"),feed=read("src/notify.js");
  assert.ok(html.indexOf('id="chat"')>html.indexOf("</main>")); for(const id of ["chat-btn","chat-x","chat-tabs","chat-msgs","chat-form","chat-rules-btn"]) assert.equal(html.split('id="'+id+'"').length,2,id);
- assert.match(html,/<div class="chat-dock"><button class="chat-fab" type="button" id="chat-btn" aria-expanded="false" aria-controls="chat" aria-label="Czat">/); assert.ok(html.indexOf('id="chat-btn"')>html.indexOf("</aside>"));
- assert.match(css,/\.chat-fab\{position:fixed/); assert.match(css,/\.guest :is\([^)]*\.chat-dock\)/,"gość nie ma czatu"); assert.match(css,/prefers-reduced-motion:reduce\)\{\.chat-win:is\(\.is-opening,\.is-closing\)/); assert.ok(js.includes('chatBox.style.setProperty("--from"'));
- assert.match(html,/<section class="panel chat-win" id="chat"[^>]* hidden>/); assert.match(css,/\.chat-win\{position:fixed/); assert.equal(html.split('class="chat-dot" hidden').length,2);
+ const at=(x)=>html.indexOf(x); assert.ok(at('class="side-foot"')<at('id="chat-btn"')&&at('id="chat-btn"')<at('id="cfg-btn"')&&at('id="cfg-btn"')<at("</aside>")); assert.doesNotMatch(html+css,/chat-fab|chat-dock/);
+ assert.match(css,/\.guest :is\([^)]*#chat-btn\)/,"gość nie ma czatu"); assert.match(css,/\.chat-win\{position:fixed;z-index:42;left:/); assert.match(css,/prefers-reduced-motion:reduce\)\{\.chat-win:is/); assert.ok(js.includes('chatBox.style.setProperty("--from"'));
+ assert.match(html,/<section class="panel chat-win" id="chat"[^>]* hidden>/); assert.match(css,/\.chat-win\{position:fixed/); assert.equal(html.split('class="chat-dot" hidden').length,3);
  // Kropka: numery wpisów przychodzą połączeniem powiadomień, także na koncie Free i przy wyłączonych powiadomieniach.
  assert.ok(feed.includes('d.type === "chat"')&&feed.includes("window.OwlFeed")&&feed.includes("if (ws || !P()?.signedIn()) return;")); assert.ok(js.includes('window.OwlFeed?.({ type: "read", channel: c, id })'));
 });
@@ -40,10 +40,10 @@ test("menu (28.12.2026): Premium u góry, Kalkulatory i Strategie po lewej, bez 
 });
 test("Dashboard tylko dla zalogowanych, płynne menu (28.12.2026, 09:32)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js"),css=read("src/platform-v3.css"),nav=read("src/liquid-nav.js");
- assert.match(css,/\.guest :is\(\[data-nav=dashboard\],\[data-copy=dashboard\]\)\{display:none!important\}/); for(const id of ["db-hello","db-day","db-past","db-injury"]) assert.equal(html.split('id="'+id+'"').length,2,id);
+ assert.match(css,/\.guest \[data-nav=dashboard\]\{display:none!important\}/); for(const id of ["db-hello","db-day","db-past","db-injury"]) assert.equal(html.split('id="'+id+'"').length,2,id);
  assert.ok(js.includes("MEMBERS = /^#(value|dropping|dashboard)$/")); assert.ok(html.indexOf("/src/liquid-nav.js")>html.indexOf("/src/platform-v3.js"));
  assert.ok(read("src/login.js").includes('let to = "/#dashboard"')&&read("src/auth.js").includes(': "/#dashboard"'),"po zalogowaniu Dashboard"); assert.ok(!html.includes(">Ważne<"));
- assert.ok(nav.includes("prefers-reduced-motion")); assert.ok(css.includes(".chat-fab{")&&css.includes(".ntf{"),"style czatu i powiadomień");
+ assert.ok(css.includes("(prefers-reduced-motion:reduce){.nav-ink{transition:none}}")); assert.ok(css.includes(".chat-win{")&&css.includes(".ntf{"),"style czatu i powiadomień");
 });
 test("filtry kursów są w adresie (28.12.2026)",()=>{
  const js=read("src/platform-v3.js"); assert.ok(js.includes('CARDS_VIEW = { "market-edge": "vb", value: "lb", dropping: "do" }')); assert.ok(js.includes("if (CARDS_VIEW[currentView] === k) filtersToUrl(k);")); assert.ok(!js.includes('setNews("", 1)'));
