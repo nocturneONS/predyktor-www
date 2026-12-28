@@ -10,10 +10,11 @@
     r.el.classList.add("on"); box.setAttribute("aria-activedescendant", r.el.id); if (scroll) r.el.scrollIntoView({ block: "nearest" });
   };
   function place() {
-    const b = sel.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, below = vh - b.bottom - 14, above = b.top - 14;
-    box.style.minWidth = b.width + "px"; box.style.maxHeight = "none";
+    // Lista ma dokładnie szerokość pola (właściciel, 28.12.2026, 13:15); w nagłówku tabeli szerokość kolumny. Dłuższe pozycje zawijają się.
+    const b = sel.getBoundingClientRect(), th = sel.closest("th"), base = th ? th.getBoundingClientRect() : b, vw = document.documentElement.clientWidth, vh = window.innerHeight, below = vh - b.bottom - 14, above = b.top - 14, w = th ? Math.max(base.width, 130) : base.width;
+    box.style.width = w + "px"; box.style.maxHeight = "none";
     const want = Math.min(box.scrollHeight + 2, 340), up = below < want && above > below; box.style.maxHeight = Math.max(120, Math.min(340, up ? above : below)) + "px";
-    const p = box.getBoundingClientRect(); box.style.left = Math.max(8, Math.min(sel.closest(".cfg-menu") ? b.left + (b.width - p.width) / 2 : b.left, vw - p.width - 8)) + "px"; box.style.top = (up ? b.top - p.height - 6 : b.bottom + 6) + "px";
+    const p = box.getBoundingClientRect(); box.style.left = Math.max(8, Math.min(base.left, vw - p.width - 8)) + "px"; box.style.top = (up ? b.top - p.height - 6 : b.bottom + 6) + "px";
   }
   function open(el) {
     if (sel) close(false);
@@ -21,8 +22,7 @@
     const host = el.closest("[popover]") || document.body; if (box.parentElement !== host) host.append(box);
     sel = el; rows = []; box.textContent = ""; box.style.left = box.style.top = "0";
     const add = (o, i) => {
-      const d = document.createElement("div"); d.setAttribute("role", "option"); d.id = "sel-opt-" + i; d.className = "sel-opt"; if (o.dataset.name) { d.setAttribute("aria-label", o.dataset.name); d.title = o.dataset.name; d.classList.add("sel-only"); } else d.textContent = o.textContent;
-      if (o.dataset.flag) { const f = document.createElement("span"); f.className = "sel-flag fi fis fi-" + o.dataset.flag; f.setAttribute("aria-hidden", "true"); d.prepend(f); }
+      const d = document.createElement("div"); d.setAttribute("role", "option"); d.id = "sel-opt-" + i; d.className = "sel-opt"; d.textContent = o.textContent;
       d.setAttribute("aria-selected", String(o.selected));
       if (o.disabled || o.parentElement.disabled) d.setAttribute("aria-disabled", "true"); else rows.push({ el: d, i });
       d.dataset.row = String(o.disabled ? -1 : rows.length - 1); box.append(d);
@@ -63,7 +63,7 @@
     else if (e.key === "Tab") { close(); return; }
     else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
       typed = Date.now() - typedAt > 800 ? e.key : typed + e.key; typedAt = Date.now(); const q = typed.toLocaleLowerCase("pl"), from = typed.length > 1 ? at : at + 1;
-      for (let k = 0; k < n; k++) { const i = (from + k + n) % n; if ((rows[i].el.getAttribute("aria-label") || rows[i].el.textContent).trim().toLocaleLowerCase("pl").startsWith(q)) { mark(i); break; } }
+      for (let k = 0; k < n; k++) { const i = (from + k + n) % n; if (rows[i].el.textContent.trim().toLocaleLowerCase("pl").startsWith(q)) { mark(i); break; } }
     } else return;
     e.preventDefault(); e.stopPropagation();
   });

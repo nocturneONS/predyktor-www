@@ -117,11 +117,10 @@
   const root = document.documentElement;
   function applyTheme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
-    $("#theme-switch")?.setAttribute("aria-checked", String(dark));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0f141a" : "#ffffff");
   }
   applyTheme(root.dataset.theme === "dark");
-  $("#theme-switch")?.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); });
+  const setTheme = (dark) => { applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); };
 
   // Język, motyw, format kursów i strefa czasowa: koło zębate na dole lewego menu (26.12.2026, 16:46); to samo ustawienie jest w Ustawieniach konta.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
@@ -135,7 +134,7 @@
       menu.style.left = (phone ? Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) : r.right + 12) + "px";
       menu.style.top = Math.max(8, phone ? r.top - menu.offsetHeight - 8 : r.bottom - menu.offsetHeight) + "px"; };
     menu.addEventListener("toggle", (e) => { btn.setAttribute("aria-expanded", String(e.newState === "open")); place(); });
-    window.addEventListener("resize", place);
+    window.addEventListener("resize", place); new ResizeObserver(place).observe(menu);
   }
 
   // ---------- dane ----------
@@ -1591,27 +1590,44 @@
   const ZONES = "Pacific/Honolulu America/Anchorage America/Los_Angeles America/Denver America/Chicago America/New_York America/Halifax America/St_Johns America/Sao_Paulo Atlantic/Azores Europe/London Europe/Warsaw Europe/Athens Europe/Istanbul Asia/Tehran Asia/Dubai Asia/Kabul Asia/Karachi Asia/Kolkata Asia/Kathmandu Asia/Dhaka Asia/Yangon Asia/Bangkok Asia/Shanghai Asia/Tokyo Australia/Adelaide Australia/Sydney Pacific/Noumea Pacific/Auckland".split(" ");
   const zoneMinutes = (z) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: z, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(new Date()).map((x) => [x.type, Number(x.value)])); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Date.now()) / 9e5) * 15; };
   const zoneLabel = (m) => "UTC " + (m < 0 ? "−" : "+") + Math.floor(Math.abs(m) / 60) + (m % 60 ? ":" + String(Math.abs(m) % 60).padStart(2, "0") : "");
-  const prefFields = (k) => [...document.querySelectorAll('[data-pref="' + k + '"]')], onPref = (k, fn) => prefFields(k).forEach((x) => x.addEventListener("change", fn));
-  function fillZones() {
+  function zoneList() {
     // Wybrana strefa ma pierwszeństwo, potem strefa urządzenia, potem lista; każde przesunięcie tylko raz.
     const by = new Map(); for (const z of [preferences.timeZone, "auto", ...ZONES]) try { const m = zoneMinutes(z === "auto" ? deviceZone() : z); if (!by.has(m)) by.set(m, z); } catch { /* strefa nieznana tej przeglądarce */ }
-    const html = [...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => '<option value="' + esc(z) + '">' + zoneLabel(m) + "</option>").join("");
-    prefFields("tz").forEach((x) => { if (x._html !== html) { x._html = html; x.innerHTML = html; } });
+    return [...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m)]);
   }
+  // Konfiguracja (właściciel, 28.12.2026, 13:15): menu z samych napisów, a obok wybranej pozycji lista możliwości.
+  const CFG = {
+    lang: { list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], l[3]]), now: () => siteLang()[0], set: (v) => setLang(v) },
+    theme: { list: () => [["light", "Claro"], ["dark", "Oscuro"]], now: () => root.dataset.theme, set: (v) => setTheme(v === "dark") },
+    tz: { list: zoneList, now: () => preferences.timeZone, set: (v) => { preferences.timeZone = validZone(v) ? v : "Europe/Warsaw"; savePreferences({ timezone: preferences.timeZone }); render(); route(); } },
+    odds: { list: () => [["dec", "1.91"], ["frac", "10/11"], ["american", "−110"]], now: () => preferences.oddsFormat, set: (v) => { preferences.oddsFormat = v; savePreferences({ odds_format: v }); render(); route(); } },
+  };
   function renderSettingsPreferences() {
-    fillZones();
-    for (const [k, v] of [["lang", preferences.language], ["odds", preferences.oddsFormat], ["tz", preferences.timeZone]]) prefFields(k).forEach((x) => { x.value = v; });
-    const f = $("#cfg-flag"); if (f) f.className = "fi fis fi-" + siteLang()[2];
+    for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), now = c.now(); if (!box) continue;
+      const html = c.list().map(([v, name]) => '<button type="button" role="menuitemradio" tabindex="' + (v === now ? 0 : -1) + '" data-v="' + esc(v) + '" aria-checked="' + (v === now) + '">' + esc(name) + '</button>').join("");
+      if (box._html !== html) { const at = box.contains(document.activeElement) ? document.activeElement.dataset.v : null, top = box.scrollTop; box._html = html; box.innerHTML = html; box.scrollTop = top; if (at) [...box.children].find((b) => b.dataset.v === at)?.focus({ preventScroll: true }); } }
   }
-  onPref("lang", (e) => setLang(e.target.value));
-  onPref("odds", (e) => {
-    preferences.oddsFormat = ["dec", "frac", "american"].includes(e.target.value) ? e.target.value : "dec";
-    savePreferences({ odds_format: preferences.oddsFormat }); renderSettingsPreferences(); render(); route();
-  });
-  onPref("tz", (e) => {
-    preferences.timeZone = validZone(e.target.value) ? e.target.value : "Europe/Warsaw";
-    savePreferences({ timezone: preferences.timeZone }); renderSettingsPreferences(); render(); route();
-  });
+  { const menu = $("#cfg-menu"), items = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => b.nextElementSibling, inline = () => innerWidth <= 860; let timer = null;
+    const openSub = (b) => {
+      clearTimeout(timer); items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); if (!b) return;
+      const sub = subOf(b); sub.style.top = ""; sub.scrollTop = Math.max(0, (sub.querySelector("[aria-checked=true]")?.offsetTop || 0) - 90);
+      if (!inline()) { const r = sub.getBoundingClientRect(); if (r.bottom > innerHeight - 8) sub.style.top = innerHeight - 8 - r.bottom + sub.offsetTop + "px"; }
+    };
+    // Myszą lista otwiera się po najechaniu. Krótka zwłoka, żeby droga na ukos do listy nie przełączała na sąsiednią pozycję.
+    items.forEach((b) => {
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || inline() || b.ariaExpanded === "true") return; clearTimeout(timer); timer = setTimeout(openSub, items.some((x) => x.ariaExpanded === "true") ? 110 : 0, b); });
+      b.addEventListener("pointerleave", () => clearTimeout(timer));
+      b.addEventListener("click", (e) => { const on = b.getAttribute("aria-expanded") === "true"; openSub(on && (inline() || !e.detail) ? null : b); if (!e.detail && !on) (subOf(b).querySelector("[aria-checked=true]") || subOf(b).firstElementChild)?.focus(); });
+    });
+    menu.addEventListener("click", (e) => { const o = e.target.closest("[data-v]"); if (!o) return; const k = o.parentElement.previousElementSibling.dataset.cfg; if (o.getAttribute("aria-checked") !== "true") CFG[k].set(o.dataset.v); renderSettingsPreferences(); });
+    menu.addEventListener("keydown", (e) => {
+      const sub = e.target.closest(".cfg-sub"), list = sub ? [...sub.children] : items, at = list.indexOf(e.target), n = list.length;
+      const to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+      if (to !== undefined) list[to].focus(); else if (e.key === "ArrowRight" && !sub) { openSub(e.target); (subOf(e.target).querySelector("[aria-checked=true]") || subOf(e.target).firstElementChild)?.focus(); } else if (e.key === "ArrowLeft" && sub) { const b = sub.previousElementSibling; openSub(null); b.focus(); } else return;
+      e.preventDefault();
+    });
+    menu.addEventListener("toggle", (e) => { if (e.newState === "closed") openSub(null); else renderSettingsPreferences(); });
+  }
   renderSettingsPreferences();
   // Ustawienia z konta nadpisują lokalne po zalogowaniu (na każdym urządzeniu te same).
   function applyAccountSettings(st) {

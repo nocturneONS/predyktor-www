@@ -820,9 +820,9 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#tg-panel),html.pr
 .app select:not([multiple]):not([size]):hover:not(:disabled),.app select.sel-open:not([multiple]){border-color:var(--dim)}
 .app select:not([multiple]):not([size]):focus-visible{outline:2px solid var(--text);outline-offset:1px}.app select.sel-mouse:not([multiple]):not([size]):focus-visible{outline:0}
 .app select:disabled{opacity:.55;cursor:not-allowed}
-.sel-pop{position:fixed;z-index:95;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;max-width:min(420px,calc(100vw - 16px));padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:14px;outline:none}.sel-pop[hidden]{display:none}
-.sel-opt{display:flex;align-items:center;min-height:36px;padding:5px 34px 5px 10px;border-radius:8px;cursor:pointer;position:relative}.sel-opt.on{background:var(--hover)}
-.sel-opt[aria-selected=true]{font-weight:700}.sel-opt[aria-selected=true]::after{content:"";position:absolute;right:13px;top:50%;width:5px;height:10px;margin-top:-7px;border:solid var(--nav-lime);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sel-pop{position:fixed;z-index:95;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;box-sizing:border-box;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:14px;outline:none}.sel-pop[hidden]{display:none}
+.sel-opt{display:flex;align-items:center;min-height:36px;padding:5px 10px;border-radius:8px;line-height:1.3;overflow-wrap:anywhere;cursor:pointer}.sel-opt.on{background:var(--hover)}
+.sel-opt[aria-selected=true]{font-weight:600;background:color-mix(in srgb,var(--text) 11%,transparent)}
 .sel-opt[aria-disabled=true]{color:var(--muted);cursor:not-allowed}.sel-group{padding:10px 10px 4px;font-size:12px;font-weight:600;color:var(--muted)}
 #admin-view select:not([multiple]):not([size]){background-image:var(--sel-arrow)!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px!important;padding-right:34px!important}
 .tb-form .ot{background-image:linear-gradient(135deg,transparent 72%,#f5b301 73%)}
@@ -937,13 +937,6 @@ body:has(.side.open) .ntf-box{visibility:hidden}
 @media (max-width:860px){.side .nav-btn{width:100%}}
 .cfg-menu{position:fixed;inset:auto;margin:0;width:max-content;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.24)}
 .cfg-menu:popover-open{display:grid;gap:14px}
-.cfg-row{display:grid;gap:6px;font-size:13.5px;font-weight:600}
-.cfg-row select{width:100%;min-width:0;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;font-size:14px;font-weight:500}
-.cfg-lang select{color:transparent!important}.cfg-lang option{color:var(--text)}
-.cfg-switch{justify-self:start;position:relative;width:58px;height:32px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer}.cfg-switch i{position:absolute;top:3px;left:3px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--text);color:var(--bg);transition:translate .18s ease-out}.cfg-switch svg{grid-area:1/1;width:15px;height:15px}.cfg-switch .t-moon,.cfg-switch[aria-checked=true] .t-sun{display:none}.cfg-switch[aria-checked=true] .t-moon{display:block}.cfg-switch[aria-checked=true] i{translate:26px 0}.cfg-switch:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.cfg-switch i{transition:none}}
-.sel-only{justify-content:center}.sel-only .sel-flag{margin:0}
-@media (max-width:860px){.cfg-row select{min-height:44px;font-size:16px}}
 .nick-card .nick-terms{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:500;font-size:14px}.nick-card .nick-terms[hidden]{display:none}.nick-card .nick-terms input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--text)}.nick-terms a{color:inherit;text-underline-offset:3px}
 /* Social media pod „Wyloguj” (właściciel, 26.12.2026, 17:19). Nieaktywne czekają na konta. */
 /* Ustawienia na jednej stronie (właściciel, 26.12.2026, 18:19): powiadomienia po lewej, profil po prawej. Na telefonie profil jest pierwszy. */
@@ -977,8 +970,6 @@ body:has(.side.open) .ntf-box{visibility:hidden}
 .post-tips{margin:30px 0 0}.post-tips h2{margin:0 0 10px;font-size:18px}.post-tip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);text-decoration:none}.post-tip+.post-tip{margin-top:10px}.post-tip:hover{border-color:var(--nav-lime)}
 .post-tip-top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;margin-bottom:4px;font-size:13px;color:var(--muted)}.post-tip b{font-size:17px;line-height:1.3}.post-tip-match{grid-column:1;font-size:14px;color:var(--muted)}.post-tip strong{grid-column:2;grid-row:2/4;align-self:center;font-size:24px;font-variant-numeric:tabular-nums}
 html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post-tip-top>span{display:inline-flex;align-items:center;gap:6px}
-.cfg-lang{position:relative;display:block}.app .cfg-lang select:not([multiple]):not([size]){padding-left:42px}
-.cfg-lang .fi,.sel-flag.fi{width:20px;height:20px;border-radius:50%;background-size:cover;flex:none}.cfg-lang .fi{position:absolute;left:12px;top:50%;margin-top:-10px;pointer-events:none}.sel-flag.fi{margin-right:10px}
 /* Typy: 1X2 z limonkowym X (właściciel, 26.12.2026, 22:07) */
 
 /* Pomoc (26.12.2026, 21:48): opisy przeniesione spod Market Edge, Value Bets i Dropping odds */
@@ -1205,19 +1196,7 @@ p,li,dd{text-wrap:pretty}
 @media (min-width:861px){.site-top .top-nav,.side .side-nav{box-shadow:var(--tube-in)}}
 /* Fokus wrócił na ikonę po Escape, a okienko otwarto myszą: bez ramki */
 .quiet:focus-visible{outline:0!important}
-/* Konfiguracja (właściciel, 28.12.2026, 11:51 i 11:56): wąskie pola, język to sama okrągła flaga, na listach wybrana pozycja ma tylko lekkie tło, bez znaczka.
-   Listy, flaga i przełącznik mają jedną wysokość --cfg. Nazwa nad polem to zwykły tekst: kliknięcie w nią nic nie robi. */
-.cfg-menu{--cfg:36px}
-.app .cfg-row select:not([multiple]):not([size]){box-sizing:border-box;width:104px;height:var(--cfg);min-height:0;padding:0 26px 0 11px;background-position:right 8px center}
-.app .cfg-lang select:not([multiple]):not([size]){width:var(--cfg);padding:0;border:0;border-radius:50%;background:none;overflow:hidden}.cfg-lang{width:var(--cfg);height:var(--cfg)}.cfg-lang .fi{inset:0;width:var(--cfg);height:var(--cfg);margin:0;box-shadow:0 0 0 1px var(--line);transition:box-shadow .15s}.cfg-lang:is(:hover,:has(.sel-open)) .fi{box-shadow:0 0 0 3px var(--hover),0 0 0 4px var(--line)}
-.cfg-switch{box-sizing:border-box;width:calc(var(--cfg)*2 - 8px);height:var(--cfg)}.cfg-switch i{width:calc(var(--cfg) - 8px);height:calc(var(--cfg) - 8px)}.cfg-switch[aria-checked=true] i{translate:calc(var(--cfg) - 8px) 0}
-.cfg-menu .sel-opt{min-height:var(--cfg);padding:5px 10px 5px 6px}.cfg-menu .sel-opt[aria-selected=true]{font-weight:600;background:color-mix(in srgb,var(--text) 11%,transparent)}.cfg-menu .sel-opt[aria-selected=true]::after{display:none}
-.cfg-menu .sel-opt.sel-only{justify-content:center;width:44px;height:44px;padding:0;border-radius:50%}.cfg-menu .sel-only .sel-flag.fi{width:32px;height:32px;margin:0;box-shadow:0 0 0 1px var(--line)}
-@media (max-width:860px){.cfg-menu{--cfg:44px}.app .cfg-row>select:not([multiple]):not([size]){width:118px}}
 .up-menu .up-item{width:100%;padding:8px 12px 8px 10px;gap:10px}
-/* Konfiguracja: wszystko na środku (właściciel, 28.12.2026, 12:00). Strzałka stoi przy prawej krawędzi, a napis dokładnie na środku pola. */
-.cfg-row{justify-items:center;text-align:center}.cfg-switch{justify-self:center}.app .cfg-row>select:not([multiple]):not([size]){padding:0 14px;text-align:center;text-align-last:center;background-position:right 4px center;background-size:11px}
-.cfg-menu .sel-opt{justify-content:center;padding:5px 8px;text-align:center}
 /* Dashboard (właściciel, 28.12.2026, 12:05): Moje statystyki w tym miesiącu i ogółem; Typ dnia na takim samym kuponie jak w Typach. */
 #db-mine{justify-content:space-between;gap:12px}.db-tally h3{margin:0;color:var(--muted);font-size:13px;font-weight:500}.db-tally p{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 0;font-variant-numeric:tabular-nums}.db-tally b{font-size:clamp(28px,2.7vw,38px);font-weight:700;line-height:1.1;letter-spacing:-.035em}.db-tally b small{font-size:.62em;font-weight:600;letter-spacing:-.01em;color:var(--muted)}.db-tally p>span{font-size:16px;font-weight:650}
 .db-tally i{display:block;height:6px;margin-top:8px;border-radius:3px;background:var(--hover)}.db-tally i.on{background:linear-gradient(90deg,var(--up) var(--p),var(--down) var(--p))}.db-tally .db-hm{margin-top:6px;color:var(--muted)}.db-tally .db-hm span{font-size:12.5px;font-weight:400}#db-mine>.db-note{margin:0;font-size:12.5px}
@@ -1225,9 +1204,9 @@ p,li,dd{text-wrap:pretty}
 @media (min-width:1021px) and (max-width:1400px){.db-sq{aspect-ratio:auto}}
 /* Filtry Market Edge, Value Bets i Dropping odds (właściciel, 28.12.2026, 12:56): kafelki mają Dyscyplinę i Ligę obok szukania, lista ma wybór w nagłówkach kolumn. */
 .vb-filters.is-list>select{display:none}.vb-filters>select{min-width:140px}.vb-filters>select:disabled{opacity:.5;cursor:default}.me-pager select{margin-right:6px}
-.ml-f{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:28px;margin:-6px 0}.ml-f>svg{flex:none;width:10px;height:7px;opacity:.6}.ml-f:not(.off):hover,.ml-f.on,.ml-f:has(.sel-open){color:var(--text)}.ml-f.on::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--nav-ink)}.ml-f.off{opacity:.5}
+.ml-f{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:28px;margin:-6px 0}.ml-f>svg{flex:none;width:10px;height:7px;opacity:.6}.ml-f:not(.off):hover,.ml-f.on,.ml-f:has(.sel-open){color:var(--text)}.ml-f.off{opacity:.5}
 .app .ml-f select:not([multiple]):not([size]){position:absolute;inset:0 -4px;width:calc(100% + 8px);min-height:0;height:100%;padding:0;border:0;opacity:0;cursor:pointer}.app .ml-f select:disabled:not([multiple]):not([size]){cursor:default;pointer-events:none}.ml-f:has(select:focus-visible:not(.sel-mouse)){outline:2px solid var(--text);outline-offset:3px;border-radius:4px}
-.ml-sport{color:var(--muted);white-space:nowrap}.ml th:is(.ml-more,.ml-votes){color:var(--muted)}.ml th.ml-more{text-align:center}.ml th.ml-votes{text-align:left}.ml .ml-none td{padding:44px 16px;border-top:1px solid var(--line2);text-align:center;color:var(--muted)}
+.ml-sport{color:var(--muted);white-space:nowrap}.ml th:is(.ml-more,.ml-votes){color:var(--muted)}.ml thead th{text-align:center}.ml .ml-none td{padding:44px 16px;border-top:1px solid var(--line2);text-align:center;color:var(--muted)}
 @media (max-width:1020px){.ml thead th.ml-h{display:block;padding:0}.ml thead tr{flex-wrap:wrap;gap:0 12px}.ml .ml-f{min-height:40px;margin:0}.ml td.ml-sport{display:none!important}.ml thead th:is(.ml-more,.ml-votes){display:none}.ml tbody tr.ml-none{display:block}.ml tbody tr.ml-none td{padding:36px 14px}}
 /* Kafelek kursów (właściciel, 28.12.2026, 13:09): zakład do prawej, logo na środku, kciuki z lewej, różnica z prawej. Na dole pasek „Kursy”; porównanie wysuwa się nad nim do góry. */
 .me{--bar:34px}.me-l{flex:1;min-height:0}.me:not(.solo) .me-l{padding-bottom:calc(var(--bar) + 8px)}.me-l>h2,.me-l>.me-kind{text-align:right}.me-l>h2 .cut{justify-content:flex-end}.me-l .me-match{padding:6px 0 10px}
@@ -1238,3 +1217,8 @@ p,li,dd{text-wrap:pretty}
 @media (max-width:860px){.me{--bar:44px;height:262px}}@media (prefers-reduced-motion:reduce){.me-r ul,.me.on .me-r ul{transition:none}}
 /* Nagłówek listy ma własne tło (13:09). */
 .ml thead,.ml thead th{background:color-mix(in srgb,var(--text) 7%,var(--card))}
+/* Konfiguracja jako menu z napisów (właściciel, 28.12.2026, 13:15): lista możliwości otwiera się obok, na telefonie pod pozycją. */
+.cfg-text{padding:6px;overflow:visible}.cfg-text:popover-open{gap:2px}.cfg-i{position:relative}.cfg-text button{display:flex;align-items:center;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:500 14px/1.25 Inter,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}.cfg-b svg{flex:none;width:7px;height:11px;margin-left:auto;translate:4px 0;color:var(--muted)}.cfg-text .cfg-b{gap:22px}
+.cfg-text button:hover,.cfg-b[aria-expanded=true]{background:var(--hover)}.cfg-text button[aria-checked=true]{font-weight:600;background:color-mix(in srgb,var(--text) 11%,transparent)}.cfg-text button:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.cfg-sub{position:absolute;top:-7px;left:calc(100% + 12px);box-sizing:border-box;min-width:112px;max-height:min(340px,calc(100dvh - 16px));padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.24)}.cfg-sub button+button{margin-top:2px}
+@media (max-width:860px){.cfg-text{min-width:210px;max-height:calc(100dvh - 16px);overflow-y:auto}.cfg-text button{min-height:44px;font-size:15px}.cfg-sub{position:static;max-height:326px;margin:2px 0 6px;padding:0 0 0 10px;border:0;border-radius:0;background:none;box-shadow:none}.cfg-b[aria-expanded=true] svg{rotate:90deg}}
