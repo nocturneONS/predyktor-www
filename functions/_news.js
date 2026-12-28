@@ -11,7 +11,7 @@ export async function ask(request, path, ttl = 60) {
   try { const r = await fetch(API + path, { headers: gateHeaders(request), cf: { cacheTtl: ttl } }); return r.ok ? { data: await r.json() } : { down: r.status >= 500 }; } catch { return { down: true }; }
 }
 /** Ta sama strona w innych językach. x-default: adres bez języka, który wybiera język po kraju. */
-export const alternates = (langs, path) => langs.map((l) => '<link rel="alternate" hreflang="' + htmlLang(l) + '" href="' + SITE + newsUrl(l, path) + '">').join("") + '<link rel="alternate" hreflang="x-default" href="' + SITE + "/news" + (path ? "/" + path : "") + '">';
+export const alternates = (langs, path) => langs.map((l) => '<link rel="alternate" hreflang="' + htmlLang(l) + '" href="' + SITE + newsUrl(l, path) + '">').join("") + '<link rel="alternate" hreflang="x-default" href="' + SITE + (path ? "/news/" + path : "/") + '">';
 export const ld = (o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, "\\u003c") + "</script>";
 export const crumbs = (list) => ld({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
 /** Powłoka platformy w danym języku z treścią strony. `view`: gotowy HTML do #post-view; `home`: HTML do listy na stronie Wiadomości. */

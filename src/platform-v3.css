@@ -766,7 +766,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @media (prefers-reduced-motion:reduce){.ntf{animation:none}.ntf.out{transition:none}}
 html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#tg-panel),html.premium .ntf-free,.guest :is([data-nav=value],[data-nav=dropping],#up-toggle,#chat-btn),html:not(.guest) :is(.top-auth,#login-btn){display:none!important}
 /* Czat (właściciel, 28.12.2026, 09:55): ikona w lewym menu nad konfiguracją, okno otwiera się obok niej, po lewej. */
-.chat-win{position:fixed;z-index:42;left:calc(var(--rail) + 8px);bottom:14px;width:min(400px,calc(100vw - 32px));height:min(660px,calc(100dvh - 28px));display:flex;flex-direction:column;padding:0;overflow:clip;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.24);--from:inset(calc(100% - 40px) calc(100% - 40px) 0 0 round 20px);view-transition-name:chat-win}
+.chat-win{position:fixed;z-index:42;left:calc(var(--edge) + 60px);bottom:var(--edge);width:min(400px,calc(100vw - 32px));height:min(660px,calc(100dvh - 2*var(--edge)));display:flex;flex-direction:column;padding:0;overflow:clip;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.24);--from:inset(calc(100% - 40px) calc(100% - 40px) 0 0 round 20px);view-transition-name:chat-win}
 .chat-win.is-opening{animation:chat-grow .32s cubic-bezier(.22,.8,.24,1) both}.chat-win.is-closing{animation:chat-shrink .22s cubic-bezier(.5,0,.75,.3) both;pointer-events:none}
 @keyframes chat-grow{from{clip-path:var(--from);opacity:.4}to{clip-path:inset(0 round 20px);opacity:1}}
 @keyframes chat-shrink{from{clip-path:inset(0 round 20px);opacity:1}to{clip-path:var(--from);opacity:0}}
@@ -845,7 +845,7 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#tg-panel),html.pr
 /* Rewers Market Edge (25.12.2026): Owl w pierwszym wierszu */
 /* Układ z 25.12.2026: górny pasek na całą szerokość, wąskie lewe menu z ikonami, które rozwija się NAD stroną i nie zmienia jej układu */
 /* 26.12.2026: pasek i zwinięte menu mniejsze (68 → 39 px, 72 → 41 px), bez sowy i bez e-maila */
-:root{--top:58px;--rail:64px}
+:root{--top:58px;--rail:64px;--gut:clamp(16px,3vw,32px);--edge:calc((var(--rail) + var(--gut) - 50px)/2)} /* --edge: odstęp lewego menu od krawędzi ekranu, taki sam z lewej, z prawej (do treści), u góry i na dole (właściciel, 28.12.2026, 11:44) */
 .site-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;height:calc(var(--top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) clamp(14px,2vw,28px) 0 12px;background:var(--side);view-transition-name:top-bar}
 ::view-transition-group(top-bar),::view-transition-old(top-bar),::view-transition-new(top-bar){animation:none}
 .site-top .brand{padding:0;flex:none}.site-top .brand b{font-size:19px;letter-spacing:-.03em;line-height:1}.site-top .brand{min-height:32px;border-radius:8px}.site-top .brand:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -877,8 +877,8 @@ html:not(.vt-page)::view-transition-old(top-bar),html:not(.vt-page)::view-transi
  /* Górne menu przy prawej krawędzi treści (właściciel, 28.12.2026, 10:54). Wolna lewa strona paska nie zasłania treści, która tam wchodzi. */
  .site-top{pointer-events:none}.site-top>*{pointer-events:auto}
  /* Lewe menu (28.12.2026, 09:55): logo w rogu, linki w pionowej rurce na środku wysokości ekranu, osobna rurka z czatem i konfiguracją na dole. */
- .side{position:fixed;top:0;left:0;bottom:0;z-index:45;display:grid;grid-template-rows:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:10px;justify-items:center;width:var(--rail);height:auto;padding:0 0 14px;overflow:hidden auto;scrollbar-width:none;background:none}
- .side-brand{align-self:start;padding-top:calc(10px + env(safe-area-inset-top))}.side-foot{align-self:end;margin:0}
+ .side{position:fixed;top:0;left:0;bottom:0;z-index:45;display:grid;grid-template-rows:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:10px;justify-items:center;width:calc(var(--rail) + var(--gut));height:auto;padding:0 0 var(--edge);overflow:hidden auto;scrollbar-width:none;background:none}
+ .side-brand{align-self:start;padding-top:calc(var(--edge) + env(safe-area-inset-top))}.side-foot{align-self:end;margin:0}
  .side .side-nav{position:relative;display:grid;gap:4px;padding:5px;border-radius:999px;background:var(--tube)}
  .side .side-nav :is(a,.nav-btn){display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;gap:0;border-radius:50%;background:none;color:var(--tube-ink);font-size:0;line-height:0;align-content:center}.side .side-nav :is(a,.nav-btn):hover{color:var(--tube-on)}
  .side .side-nav :is(a,.nav-btn,.nav-ink span) svg.ic{width:21px;height:21px;margin:0;translate:none;color:inherit}.side .side-nav :is(a,.nav-btn):focus-visible{outline:2px solid var(--tube-focus);outline-offset:-1px}
@@ -935,12 +935,12 @@ body:has(.side.open) .ntf-box{visibility:hidden}
 .post-credit{margin:-8px 0 18px;font-size:13px;line-height:1.4;color:var(--muted)}.post-credit a{color:inherit}
 /* 26.12.2026, 16:46: „Konfiguracja strony” pod kołem zębatym w lewym menu */
 @media (max-width:860px){.side .nav-btn{width:100%}}
-.cfg-menu{position:fixed;inset:auto;margin:0;width:min(212px,calc(100vw - 16px));padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.24)}
-.cfg-menu:popover-open{display:grid;gap:10px}
-.cfg-row{display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center;gap:12px;font-size:13.5px;font-weight:600}
+.cfg-menu{position:fixed;inset:auto;margin:0;width:min(164px,calc(100vw - 16px));padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.24)}
+.cfg-menu:popover-open{display:grid;gap:14px}
+.cfg-row{display:grid;gap:6px;font-size:13.5px;font-weight:600}
 .cfg-row select{width:100%;min-width:0;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;font-size:14px;font-weight:500}
 .cfg-lang select{color:transparent!important}.cfg-lang option{color:var(--text)}
-.cfg-switch{justify-self:end;position:relative;width:58px;height:32px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer}.cfg-switch i{position:absolute;top:3px;left:3px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--text);color:var(--bg);transition:translate .18s ease-out}.cfg-switch svg{grid-area:1/1;width:15px;height:15px}.cfg-switch .t-moon,.cfg-switch[aria-checked=true] .t-sun{display:none}.cfg-switch[aria-checked=true] .t-moon{display:block}.cfg-switch[aria-checked=true] i{translate:26px 0}.cfg-switch:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cfg-switch{justify-self:start;position:relative;width:58px;height:32px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer}.cfg-switch i{position:absolute;top:3px;left:3px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--text);color:var(--bg);transition:translate .18s ease-out}.cfg-switch svg{grid-area:1/1;width:15px;height:15px}.cfg-switch .t-moon,.cfg-switch[aria-checked=true] .t-sun{display:none}.cfg-switch[aria-checked=true] .t-moon{display:block}.cfg-switch[aria-checked=true] i{translate:26px 0}.cfg-switch:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.cfg-switch i{transition:none}}
 .sel-only{justify-content:center}.sel-only .sel-flag{margin:0}
 @media (max-width:860px){.cfg-row select{min-height:44px;font-size:16px}}

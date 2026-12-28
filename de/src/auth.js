@@ -89,7 +89,7 @@
     const { data } = await client.auth.getSession();
     if (oauthBack && !data.session) { location.replace("/login/?oauth=error"); return; }
     if (oauthBack) {
-      const to = /^\/(?!login)(?:[a-z0-9-]+(?:\/|$))*$/i.test(after) && after !== "/" ? after : "/dashboard";
+      const to = /^\/(?!login)(?:[a-z0-9-]+(?:\/|$))*$/i.test(after) && !/^\/(?:news)?$/.test(after) ? after : "/dashboard";
       // Ten sam adres po powrocie z logowania: sekcję otwiera platforma, sesję ustawiamy niżej. Inne strony wczytują się od nowa.
       if (!window.OwlRoute?.fromPath(to)) { location.replace(to); return; } if (to !== location.pathname) { history.replaceState(null, "", to); OwlRoute.changed(); }
     }
