@@ -3,13 +3,12 @@
 // Zdarzenia przychodzą jednym połączeniem (/feed), więc strona nie odpytuje serwera co chwilę. Typy bierzemy z platformy (window.OwlPlatform).
 (() => {
   const FEED = "wss://predyktor-chat.psz3ola4.workers.dev/feed";
-  const KEY = "owltips-notify", SEEN = "owltips-notify-seen";
+  const SEEN = "owltips-notify-seen";
   const SHOW_MS = 9000, GAP_MS = 1200, ODDS_PCT = 5;
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-  // Jedyne powiadomienie na stronie (właściciel, 28.12.2026, 10:39): obserwowany kurs zmienił się o min. 5%. Obserwowany = kciuk w górę albo w dół, w Typach i przy kursach.
-  // Dawne ustawienie „Włączone” (on) nadal gasi całość.
-  const saved = read(KEY, {}), prefs = { odds: saved.on !== false && saved.odds !== false };
+  // Jedyne powiadomienie na stronie (właściciel, 28.12.2026, 10:39 i 10:54): obserwowany kurs zmienił się o min. 5%. Ma je każdy zalogowany, bez ustawień.
+  // Obserwowany = kciuk w górę albo w dół, w Typach i przy kursach. Ślad zostaje w sekcji „Twoje typy”, a do jej otwarcia przy awatarze jest czerwona kropka.
   const P = () => window.OwlPlatform;
 
   // ---------- okienko ----------
@@ -21,8 +20,6 @@
   const queue = []; let busy = false;
   const room = () => box.childElementCount < (matchMedia("(max-width:600px)").matches ? 1 : 3);
   function push(n) {
-    if (!prefs.odds) return;
-    remember(n);
     queue.push(n); if (queue.length > 5) queue.splice(0, queue.length - 5);
     next();
   }
@@ -48,71 +45,46 @@
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) next(); });
 
-  // ---------- dzwonek w górnym pasku (25.12.2026): 20 ostatnich powiadomień z tej przeglądarki, osobno dla każdego konta ----------
-  const bellBtn = document.getElementById("bell-btn"), bellPop = document.getElementById("bell-pop"), bellCount = document.getElementById("bell-count");
-  // Lista trwa jedną sesję (26.12.2026, 21:37). Koniec sesji to wylogowanie (src/auth.js) albo zamknięcie przeglądarki: znika wtedy plik cookie sesji.
-  // Przeglądarka, która po starcie przywraca karty, zostawia go, dlatego sesję kończy też 30 minut bez otwartej strony.
-  const ALIVE = "owltips-alive", alive = () => write(ALIVE, Date.now());
-  (() => {
-    const last = Number(read(ALIVE, 0)), cookie = !navigator.cookieEnabled || /(?:^|; )owltips-session=1/.test(document.cookie);
-    if (!cookie || (last && Date.now() - last > 30 * 60000)) try { Object.keys(localStorage).filter((k) => k.startsWith("owltips-bell:")).forEach((k) => localStorage.removeItem(k)); } catch {}
-    document.cookie = "owltips-session=1; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; secure" : "");
-    alive(); setInterval(alive, 60000); window.addEventListener("pagehide", alive);
-  })();
-  const bellKey = () => "owltips-bell:" + (P()?.uid() || ""), bell = () => { const b = { items: [], seen: 0, ...read(bellKey(), {}) }; b.items = b.items.filter((i) => i.kind === "odds"); return b; };
-  function remember(n) { if (!P()?.uid()) return; const b = bell(); b.items = [{ kind: n.kind, icon: n.icon, head: n.head, title: n.title, pct: n.pct, text: n.text, hash: n.hash, t: Date.now() }, ...b.items].slice(0, 20); if (!bellPop.hidden) b.seen = Date.now(); write(bellKey(), b); drawBell(); }
-  function drawBell() {
-    if (!bellBtn) return; const b = P()?.uid() ? bell() : { items: [], seen: 0 }, n = b.items.filter((i) => i.t > b.seen).length;
-    bellCount.hidden = !n; bellCount.textContent = n > 9 ? "9+" : n; bellBtn.setAttribute("aria-label", "Notifiche" + (n ? ": " + n : ""));
-    if (bellPop.hidden) return; bellPop.replaceChildren();
-    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }, head = el("div", "bell-head"); head.append(el("b", "", "Notifiche"));
-    if (b.items.length) { const c = el("button", "", "Cancella"); c.type = "button"; c.dataset.bell = "clear"; head.append(c); } bellPop.append(head);
-    if (!P()?.premium()) { bellPop.append(el("p", "", "Le notifiche sulle variazioni delle quote sono in Premium.")); const a = el("a", "bell-more", "Vedi Premium"); a.href = "#premium"; bellPop.append(a); return; }
-    if (!prefs.odds) bellPop.append(el("p", "", "Le notifiche sono disattivate. Puoi attivarle nelle Impostazioni.")); else if (!b.items.length) bellPop.append(el("p", "", "Niente di nuovo. Le notifiche si raccolgono qui mentre il sito è aperto."));
-    const list = el("ul"); for (const i of b.items) { const li = el("li"), a = el("a"); a.href = "/" + String(i.hash || "#"); a.dataset.hash = i.hash || ""; const st = el("strong", "", i.title); st.append(...change(i)); if (i.head) a.append(el("small", "", i.head)); a.append(st, el("span", "", i.text)); const t = el("time", "", new Date(i.t).toLocaleDateString("it-IT", { day: "numeric", month: "long" }) + ", " + new Date(i.t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })); a.append(t); li.append(a); list.append(li); }
-    if (b.items.length) bellPop.append(list); const s = el("a", "bell-more", "Impostazioni notifiche"); s.href = "#settings-notifications"; bellPop.append(s);
-  }
-  function bellOpen(on) { if (!bellPop || bellPop.hidden === !on) return; bellPop.hidden = !on; bellBtn.setAttribute("aria-expanded", String(on)); if (on && P()?.uid()) { const b = bell(); b.seen = Date.now(); write(bellKey(), b); } drawBell(); }
-  bellBtn?.addEventListener("click", () => bellOpen(bellPop.hidden));
-  bellPop?.addEventListener("click", (e) => { if (e.target.closest("[data-bell=clear]")) { write(bellKey(), { items: [], seen: Date.now() }); drawBell(); return; }
-    const a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); bellOpen(false); location.hash = a.dataset.hash ?? a.getAttribute("href"); });
-  // Klik w środku może wcześniej przebudować listę, dlatego sprawdzamy ścieżkę zdarzenia, a nie bieżące drzewo.
-  document.addEventListener("click", (e) => { if (!e.composedPath().includes(document.getElementById("bell"))) bellOpen(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && bellPop && !bellPop.hidden) { bellOpen(false); bellBtn.focus(); } });
-  window.addEventListener("owltips:premium", drawBell);
-  setTimeout(drawBell, 0);
+  // Po dawnym dzwonku i ustawieniach nic nie zostaje w przeglądarce.
+  try { Object.keys(localStorage).filter((k) => k.startsWith("owltips-bell:") || k === "owltips-alive" || k === "owltips-notify").forEach((k) => localStorage.removeItem(k)); document.cookie = "owltips-session=; Path=/; Max-Age=0"; } catch { /* bez pamięci przeglądarki */ }
 
   // ---------- obserwowane kursy ----------
-  const seen = { base: {}, odds: {}, ...read(SEEN, {}) }; delete seen.tips; delete seen.start;
+  // base i odds: kursy odniesienia, moved: ostatnia zmiana { id: [było, jest] }, unread: nieobejrzana zmiana. Osobno dla każdego konta w tej przeglądarce.
+  let seen = null;
+  const mine = () => { const uid = P()?.uid() || ""; if (seen?.uid !== uid) { const all = read(SEEN, {}); seen = { base: {}, odds: {}, moved: {}, unread: false, ...(!all.uid || all.uid === uid ? all : {}), uid }; } return seen; };
+  const save = () => { write(SEEN, seen); window.dispatchEvent(new Event("owltips:watch")); };
+  window.OwlWatch = { changes: () => mine().moved, unread: () => mine().unread, read: () => { queue.length = 0; if (mine().unread) box.replaceChildren(); if (mine().unread) { seen.unread = false; save(); } } };
   const match = (a, b) => a + " – " + b;
   /** Zmiana liczona od kursu z chwili kciuka albo od ostatniego powiadomienia. Zwraca nowy punkt odniesienia. */
-  function compare(was, now, n) {
+  function compare(id, was, now, n) {
     if (!(now > 1)) return was; if (!(was > 1)) return now;
     const pct = (now - was) / was * 100; if (Math.abs(pct) < ODDS_PCT) return was;
-    const odd = P().odd; push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "La quota che segui è salita" : "La quota che segui è scesa", title: n.title + ": " + odd(was) + " → " + odd(now), pct: signed(pct), text: n.text, hash: n.hash });
+    const odd = P().odd; seen.moved[id] = [was, now]; seen.unread = true;
+    push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "La quota che segui è salita" : "La quota che segui è scesa", title: n.title + ": " + odd(was) + " → " + odd(now), pct: signed(pct), text: n.text, hash: "#my-tips" });
     return now;
   }
+  const forget = (kind, ids) => { for (const id of Object.keys(seen.moved)) if (id.includes("|") === kind && !ids.includes(id)) delete seen.moved[id]; };
   function onTips() {
-    const p = P(); if (!p?.premium() || !p.tips().length) return; const base = {};
-    for (const t of p.tips()) if (t.my && Date.parse(t.start) > Date.now()) { const v = compare(seen.base[t.id], Number(t.best?.odds), { title: t.title, text: match(t.a, t.b), hash: "#tip-" + t.id }); if (v) base[t.id] = v; }
-    seen.base = base; write(SEEN, seen);
+    const p = P(); if (!p?.premium() || !p.tips().length) return; mine(); const base = {}, my = p.tips().filter((t) => t.my);
+    for (const t of my) if (Date.parse(t.start) > Date.now()) { const v = compare(t.id, seen.base[t.id], Number(t.best?.odds), { title: t.title, text: match(t.a, t.b) }); if (v) base[t.id] = v; }
+    forget(false, my.map((t) => t.id)); seen.base = base; save();
   }
   // Market Edge, Value Bets i Dropping odds: porównujemy kurs u tego samego bukmachera. Pozycja, która zeszła z listy, czeka z zapamiętanym kursem do startu meczu.
   let last = Promise.resolve(); const onOdds = (fresh) => (last = last.then(() => checkOdds(fresh)).catch(() => {})); // jedno po drugim, żeby zmiana nie przyszła dwa razy
   async function checkOdds(fresh) {
-    const p = P(); if (!p?.premium()) return; const w = await p.watched(fresh); if (!w) return; const odds = {};
+    const p = P(); if (!p?.signedIn()) return; const w = await p.watched(fresh); if (!w) return; mine(); const odds = {};
     for (const id of w.ids) { const i = w.items.find((x) => x.id === id), was = seen.odds[id]; if (!i) { if (was) odds[id] = was; continue; }
-      const by = was && i.books[was[0]] > 1 ? was[0] : i.provider, v = compare(was?.[0] === by ? was[1] : 0, Number(i.books[by]), i); if (v) odds[id] = [by, v]; }
-    seen.odds = odds; write(SEEN, seen);
+      const by = was && i.books[was[0]] > 1 ? was[0] : i.provider, v = compare(id, was?.[0] === by ? was[1] : 0, Number(i.books[by]), i); if (v) odds[id] = [by, v]; }
+    forget(true, w.ids); seen.odds = odds; save();
   }
   window.addEventListener("owltips:odds", (e) => onOdds(e.detail === "fresh"));
   // Pierwsze sprawdzenie po wejściu na stronę: łapie też zmiany z czasu, gdy strona była zamknięta. Plan bywa znany przed wczytaniem tego pliku, stąd kilka okazji.
-  let primed = false; const prime = () => { if (!primed && P()?.premium()) { primed = true; onOdds(true); } };
+  let primed = false; const prime = () => { if (!primed && P()?.signedIn()) { primed = true; onOdds(true); } };
   window.addEventListener("owltips:tips", () => { onTips(); prime(); }); window.addEventListener("owltips:premium", prime); window.addEventListener("predyktor:profile", () => setTimeout(prime, 0)); prime();
 
   // ---------- zdarzenia z serwera ----------
   let reload = null;
-  // To samo połączenie niesie kropkę „nowe wpisy” na czacie, dlatego od 27.12.2026 ma je każdy zalogowany, także z wyłączonymi powiadomieniami.
+  // To samo połączenie niesie kropkę „nowe wpisy” na czacie, dlatego od 27.12.2026 ma je każdy zalogowany, także bez Premium.
   let ws = null, tries = 0, timer = null;
   window.OwlFeed = (m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
   function connect() {
@@ -129,10 +101,4 @@
   }
   setInterval(() => { if (ws?.readyState === 1) ws.send("ping"); }, 240000);
   setTimeout(connect, 3000); window.addEventListener("owltips:premium", () => setTimeout(connect, 0)); window.addEventListener("predyktor:profile", () => setTimeout(connect, 0));
-
-  // ---------- Ustawienia → Powiadomienia ----------
-  const form = document.getElementById("ntf-form"); if (!form) return;
-  form.elements.ntf_odds.checked = prefs.odds;
-  form.addEventListener("submit", (e) => e.preventDefault());
-  form.addEventListener("change", (e) => { prefs.odds = e.target.checked; write(KEY, { odds: prefs.odds }); if (!prefs.odds) { queue.length = 0; box.replaceChildren(); } drawBell(); });
 })();

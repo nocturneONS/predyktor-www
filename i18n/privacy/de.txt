@@ -7,8 +7,7 @@ Wir speichern in deinem Browser nur, was die Website zum Funktionieren und zum M
 | Gewählte Sprache | Die Website öffnet sich in deiner Sprache | Cookie | 1 Jahr |
 | Anmeldesitzung | Du musst dich nicht bei jedem Besuch anmelden | Browserspeicher | Bis zur Abmeldung |
 | Design und Ansichtseinstellungen | Merken des Aussehens, der letzten Tabelle und des geöffneten Chats | Browserspeicher | Bis du sie löschst |
-| Benachrichtigungseinstellungen | Merken, welche Benachrichtigungen du möchtest und welche du schon gesehen hast | Browserspeicher | Bis du sie löschst |
-| Benachrichtigungsliste | Benachrichtigungen verschwinden nach dem Ende der Sitzung | Browserspeicher und Cookie | Bis zur Abmeldung oder bis du den Browser schließt |
+| Beobachtete Quoten und Neuheiten | Quoten bei deinen Daumen vergleichen und merken, welche neuen Einträge du schon gesehen hast | Browserspeicher | Bis du sie löschst |
 | Empfehlungscode | Zuordnung der Empfehlung, wenn du über den Link eines Freundes kommst | Browserspeicher | 30 Tage |
 | Teamlogos | Sie werden nicht bei jedem Neuladen erneut heruntergeladen | Browserspeicher | 30 Tage |
 | Rückkehrort nach der Anmeldung | Rückkehr zur Seite, von der du gekommen bist | Tab-Speicher | Bis du den Tab schließt |

@@ -31,14 +31,9 @@ button,input{font:inherit;color:inherit}
 .account{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:13px}
 .avatar{width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:800;font-size:13px}
 /* panel użytkownika */
-.up{position:relative}
-.up-toggle{width:100%;display:flex;align-items:center;gap:10px;border:1px solid transparent;background:transparent;border-radius:12px;padding:8px;cursor:pointer;text-align:left;min-height:48px}
-.up-toggle:hover,.up-toggle[aria-expanded=true]{background:var(--hover)}
 .badge{font-size:10px;font-weight:700;letter-spacing:.02em;border-radius:6px;padding:2px 6px;background:var(--line2);color:var(--muted);flex:none}
 .badge.admin{background:#111827;color:#fff}.badge.pro{background:var(--brand);color:var(--brand-ink)}
 :root[data-theme=dark] .badge.admin{background:#f3f5f7;color:#0b0e12}
-.up-menu{position:absolute;left:0;right:0;bottom:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 -8px 30px rgba(16,24,40,.12);display:grid;gap:4px;z-index:6}
-.up-menu[hidden]{display:none}
 .up-item{display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:8px;padding:8px;min-height:40px;font-size:13px;cursor:pointer;text-align:left}
 .up-item:hover{background:var(--hover)}
 .up-item svg{width:16px;height:16px;color:var(--muted)}
@@ -223,8 +218,6 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 /* Panel admina jako zakładka platformy */
 .side{overflow-y:auto}
 #admin-view{min-width:0}
-.up-menu .theme{width:100%;border:0;background:transparent;padding:8px 10px;min-height:40px;font-size:14px;color:var(--text)}
-.up-menu .theme:hover{background:var(--hover)}
 /* ---------- Home ---------- */
 .news-cover{--tone:#4b5563;position:relative;height:120px;background:linear-gradient(135deg,var(--tone),color-mix(in srgb,var(--tone) 55%,#0b0e12));color:#fff;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
 .news-cover.big{height:clamp(200px,26vw,300px);padding:18px 20px}
@@ -765,14 +758,13 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 .ntf-body{display:grid;gap:3px;padding:10px 12px 12px;color:inherit;text-decoration:none}
 .ntf-body strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .ntf-body span{font-size:13px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
-:is(.ntf-body,.bell-pop) em{font-style:normal;white-space:nowrap}:is(.ntf-body,.bell-pop) .dn{color:var(--down)}:is(.ntf-body,.bell-pop) .up{color:var(--up)}
+:is(.ntf-body,.mine-ch) em{font-style:normal;white-space:nowrap}:is(.ntf-body,.mine-ch) .dn{color:var(--down)}:is(.ntf-body,.mine-ch) .up{color:var(--up)}
 .ntf-body span:empty{display:none}
 .ntf-body:hover strong{text-decoration:underline;text-underline-offset:3px}
 .ntf.out{opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s}
 @keyframes ntf-in{from{opacity:0;transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){.ntf{animation:none}.ntf.out{transition:none}}
-#ntf-form{margin-top:12px}
-html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-panel),html.premium .ntf-free,.guest :is([data-nav=value],[data-nav=dropping],#top-tube,#chat-btn),html:not(.guest) .top-auth{display:none!important}
+html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#tg-panel),html.premium .ntf-free,.guest :is([data-nav=value],[data-nav=dropping],#up-toggle,#chat-btn),html:not(.guest) .top-auth{display:none!important}
 /* Czat (właściciel, 28.12.2026, 09:55): ikona w lewym menu nad konfiguracją, okno otwiera się obok niej, po lewej. */
 .chat-win{position:fixed;z-index:42;left:calc(var(--rail) + 8px);bottom:14px;width:min(400px,calc(100vw - 32px));height:min(660px,calc(100dvh - 28px));display:flex;flex-direction:column;padding:0;overflow:clip;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.24);--from:inset(calc(100% - 40px) calc(100% - 40px) 0 0 round 20px);view-transition-name:chat-win}
 .chat-win.is-opening{animation:chat-grow .32s cubic-bezier(.22,.8,.24,1) both}.chat-win.is-closing{animation:chat-shrink .22s cubic-bezier(.5,0,.75,.3) both;pointer-events:none}
@@ -781,9 +773,6 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-pan
 @media (prefers-reduced-motion:reduce){.chat-win:is(.is-opening,.is-closing){animation:none}}
 @media (max-width:860px){.chat-win{inset:calc(var(--top) + env(safe-area-inset-top) + 8px) 8px max(8px,env(safe-area-inset-bottom));width:auto;height:auto}html.chat-on .ntf-box{bottom:130px}}
 .chat-win[hidden]{display:none}
-.chat-bar{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;background:var(--hover);}
-.chat-bar svg{width:18px;height:18px;flex:none;color:var(--nav-lime)}
-.chat-bar b{font-size:15px}.chat-bar .online{margin-left:auto}
 .chat-win .chat-head{padding:10px 14px}.chat-win .chat-tabs{flex:1}.chat-win .chat-tabs button{flex:1 1 auto;padding:6px 8px;white-space:nowrap}
 .chat-win .msgs{overscroll-behavior:contain}
 .nav .nav-btn[aria-expanded=true] svg.ic{color:var(--nav-lime)}
@@ -858,7 +847,7 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-pan
 .site-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;height:calc(var(--top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) clamp(14px,2vw,28px) 0 12px;background:var(--side);view-transition-name:top-bar}
 ::view-transition-group(top-bar),::view-transition-old(top-bar),::view-transition-new(top-bar){animation:none}
 .site-top .brand{padding:0;flex:none}.site-top .brand b{font-size:19px;letter-spacing:-.03em;line-height:1}.site-top a.brand{min-height:32px;border-radius:8px}.site-top a.brand:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-#menu-open{display:none}.top-tube{display:contents}
+#menu-open{display:none}
 /* Górne menu (28.12.2026, 09:32): szklana rurka, a w niej płynne tło zaznaczonego linku (src/liquid-nav.js). Bez ikon. */
 /* Kolory menu, bez ramek (właściciel, 28.12.2026, 10:41): jasny motyw = białe tło i czarna pastylka, ciemny motyw = ciemne tło i jasna pastylka. */
 :root{--tube:#fff;--tube-ink:#586170;--tube-on:#111827;--mercury:linear-gradient(180deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%);--mercury-ink:#fff;--tube-x:#94b300;--tube-x-on:#d2f51d;--tube-focus:#2563eb}
@@ -871,40 +860,23 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-pan
 .nav-ink span{position:absolute;display:grid;place-items:center;font-size:14.5px;font-weight:500;white-space:nowrap}.liquid .nav-ink{display:block}@media (prefers-reduced-motion:reduce){.nav-ink{transition:none}}
 /* Przy zmianie widoku stary obraz menu nie może prześwitywać pod nowym, bo widać byłoby dwie pastylki. */
 html:not(.vt-page)::view-transition-old(top-bar),html:not(.vt-page)::view-transition-old(side-menu){display:none}
-.guest [data-nav=dashboard]{display:none!important}
+.guest [data-nav=dashboard]{display:none!important}html:not(.guest) .top-right{display:none}
 :root{--nav-ink:#5f7300}:root[data-theme=dark]{--nav-ink:#d2f51d}
-.top-right{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
-.top-btn{appearance:none;position:relative;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
-.top-btn:hover,.top-btn[aria-expanded=true]{color:var(--text)}.top-btn svg{width:20px;height:20px}
-#bell-count{position:absolute;z-index:2;top:0;right:-1px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#dc2626;color:#fff;font:700 10px/15px Inter,sans-serif;text-align:center}
-.top-pop,.site-top .up-menu{position:absolute;top:calc(100% + 10px);right:0;left:auto;bottom:auto;z-index:41;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.24)}
+.top-right{display:flex;align-items:center;gap:8px;flex:none}.site-top .top-nav{margin-left:auto}
 .top-right{position:relative}.side-foot{gap:4px}
-.bell-pop{width:min(340px,calc(100vw - 24px));max-height:min(480px,calc(100dvh - var(--top) - 24px));overflow-y:auto;padding:6px}
-.bell-head{display:flex;align-items:center;justify-content:space-between;padding:8px 10px}.bell-head button{border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;min-height:32px;text-decoration:underline;text-underline-offset:3px}
-.bell-pop p{margin:0;padding:4px 10px 12px;font-size:14px;color:var(--muted)}.bell-pop ul{list-style:none;margin:0;padding:0}
-.bell-pop li a{display:grid;gap:2px;padding:9px 10px;border-radius:10px;color:var(--text);text-decoration:none;font-size:13px;line-height:1.35}.bell-pop li a:hover,.bell-more:hover{background:var(--hover)}
-.bell-pop small,.bell-pop time,.bell-pop li span{font-size:12px;color:var(--muted)}.bell-pop strong{font-size:14px;font-weight:600}
-.bell-more{display:block;padding:11px 10px;border-radius:10px;font-size:14px;font-weight:600;color:var(--nav-ink);text-decoration:none}
-.site-top .up-toggle{width:auto;padding:2px 6px 2px 4px;min-height:36px;gap:9px;border-radius:9px}
-.site-top .avatar{position:relative;width:29px;height:29px;flex:none;overflow:hidden;font-size:13px}.site-top .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.site-top .up-toggle,.site-top .up-toggle:is(:hover,:active,[aria-expanded=true]){background:transparent}
-.site-top .up-menu{min-width:max(100%,150px)}.site-top .up-item{min-height:42px;padding:8px 10px;font-size:14px;gap:11px;color:var(--text);width:100%}.site-top .up-item svg{flex:none;width:19px;height:19px}
 .top-auth{display:flex;gap:8px}.top-login{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
 .top-login:hover{background:var(--hover)}.top-login.main{background:#d2f51d;border-color:#d2f51d;color:#0b0e12}.top-login.main:hover{background:#c3e60f}
 .app{display:block;min-height:calc(100dvh - var(--top))}
-.side-brand,.site-top a.brand{display:flex;align-items:center;gap:1.5px;flex:none;color:var(--text);text-decoration:none}.o-mark{overflow:visible;flex:none;display:block;width:26px;height:26px}.side-brand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
+.side-brand,.site-top a.brand{display:flex;align-items:center;gap:1.5px;flex:none;color:var(--text);text-decoration:none}.o-mark{overflow:visible;flex:none;display:block;width:38px;height:38px}.side-brand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
 @media (min-width:861px){
  .app{padding-left:var(--rail)}
  /* 26.12.2026, 16:46: lewe menu to same ikony (nazwy w dymkach, src/tooltips.js), nie rozwija się; bez ramek; samo „O”. */
  .site-top{position:relative;margin-left:var(--rail);padding-inline:clamp(16px,3vw,32px);background:none}.site-top a.brand{display:none}
- /* Górne menu (28.12.2026): linki od lewej krawędzi treści, dzwonek i awatar do prawej. Wysokość 58 px = linia pod „O” w lewym menu. */
- /* Dzwonek i awatar w takiej samej rurce jak menu (28.12.2026, 10:02); pastylka pokazuje, które okienko jest otwarte. */
- .top-tube{position:relative;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--tube)}.top-tube :is(.bell,.up){position:static}
- .site-top :is(#bell-btn,.up-toggle){display:grid;place-items:center;width:34px;height:34px;min-height:0;padding:0;border-radius:50%}.top-tube #bell-btn{color:var(--tube-ink)}.top-tube #bell-btn:hover{color:var(--tube-on)}.top-tube :is(#bell-btn,.nav-ink) svg{width:20px;height:20px}.site-top .avatar{z-index:1;width:28px;height:28px;font-size:13px}
- .top-tube :is(#bell-btn,.up-toggle):focus-visible{outline:2px solid var(--tube-focus);outline-offset:1px}.top-tube:not(.liquid) :is(#bell-btn,.up-toggle)[aria-expanded=true]{background:var(--mercury);color:var(--mercury-ink)}.site-top .up-menu,.bell-pop{right:0}
+ /* Górne menu przy prawej krawędzi treści (właściciel, 28.12.2026, 10:54). Wolna lewa strona paska nie zasłania treści, która tam wchodzi. */
+ .site-top{pointer-events:none}.site-top>*{pointer-events:auto}
  /* Lewe menu (28.12.2026, 09:55): logo w rogu, linki w pionowej rurce na środku wysokości ekranu, osobna rurka z czatem i konfiguracją na dole. */
  .side{position:fixed;top:0;left:0;bottom:0;z-index:45;display:grid;grid-template-rows:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:10px;justify-items:center;width:var(--rail);height:auto;padding:0 0 14px;overflow:hidden auto;scrollbar-width:none;background:none}
- .side-brand{align-self:start;padding-top:calc(16px + env(safe-area-inset-top))}.side-foot{align-self:end;margin:0}
+ .side-brand{align-self:start;padding-top:calc(10px + env(safe-area-inset-top))}.side-foot{align-self:end;margin:0}
  .side .side-nav{position:relative;display:grid;gap:4px;padding:5px;border-radius:999px;background:var(--tube)}
  .side .side-nav :is(a,.nav-btn){display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;gap:0;border-radius:50%;background:none;color:var(--tube-ink);font-size:0;line-height:0;align-content:center}.side .side-nav :is(a,.nav-btn):hover{color:var(--tube-on)}
  .side .side-nav :is(a,.nav-btn,.nav-ink span) svg.ic{width:21px;height:21px;margin:0;translate:none;color:inherit}.side .side-nav :is(a,.nav-btn):focus-visible{outline:2px solid var(--tube-focus);outline-offset:-1px}
@@ -914,10 +886,34 @@ html:not(.vt-page)::view-transition-old(top-bar),html:not(.vt-page)::view-transi
 }
 @media (min-width:861px) and (max-height:560px){.side .side-nav{gap:0}.side .side-nav :is(a,.nav-btn){width:36px;height:36px}}
 @media (min-width:861px) and (max-width:1120px){.site-top{gap:10px}.site-top .top-nav a{padding:0 11px}.site-top .top-nav :is(a,.nav-ink span){font-size:14px}}
+/* Awatar pod konfiguracją (28.12.2026, 10:54). Leży nad przesuwanym tłem, więc przy otwartym okienku ma jego obwódkę. */
+@media (min-width:861px){.side .up-toggle .avatar{position:relative;z-index:1;width:32px;height:32px;font-size:14px}}
+.side .up-toggle .avatar{flex:none}#up-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:has(.side.open) .ntf-box{visibility:hidden}
+.mine-dot{position:absolute;right:3px;bottom:3px;z-index:3;width:11px;height:11px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--tube)}.mine-dot[hidden]{display:none}
+.up-item .mine-dot{position:static;width:9px;height:9px;margin-left:auto;box-shadow:none}#menu-open .m-x{display:none}
+@media (min-width:861px){#menu-open .mine-dot{display:none}}
+/* Nowości w sekcji: ikona podryguje co 10 sekund, aż ktoś ją otworzy (właściciel, 28.12.2026, 10:54). Ruch z dawnej korony Premium, bez konfetti. */
+@keyframes nav-dance{0%,83.5%,100%{transform:none}84.8%{transform:translateY(-3px) rotate(-12deg)}86.5%{transform:rotate(10deg)}88.15%{transform:translateY(-3px) rotate(-10deg)}89.8%{transform:rotate(9deg)}91.75%{transform:translateY(-4px) scale(1.08)}93.4%{transform:rotate(-8deg)}95%{transform:translateY(-2px) rotate(7deg)}96.7%{transform:rotate(-4deg)}98.35%{transform:rotate(2deg)}}
+.user-nav a{position:relative}.user-nav a.is-new svg.ic{transform-origin:50% 90%;animation:nav-dance 10s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.user-nav a.is-new svg.ic{animation:none}.user-nav a.is-new::after{content:"";position:absolute;left:28px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--nav-lime)}}
+/* Treść wchodzi obok górnego menu tam, gdzie zaczyna się od krótkiego nagłówka po lewej. */
+@media (min-width:1080px){
+ :is(#dashboard-view,#list-view,#edge-view,#value-view,#dropping-view,#mine-view,#strategies-view,#help-view){margin-top:calc(-6px - var(--top))}
+ #mine-view .me-h,#list-view .me-h,#edge-view .me-h,#value-view .me-h,#dropping-view .me-h{margin-bottom:20px}.help h2{margin-bottom:30px}
+ :is(#dashboard-view .db-hello,#list-view .me-h,#edge-view .me-h,#value-view .me-h,#dropping-view .me-h,#mine-view .me-h){max-width:calc(100% - 560px)}
+}
+/* „Twoje typy” (28.12.2026, 10:54) */
+.mine-t{margin:0 0 12px;font-size:17px;letter-spacing:-.015em}#mine-list>:is(.grid,.me-grid)+.mine-t{margin-top:28px}
+#mine-list .me-grid,#mine-list .grid{align-items:start;margin:0}#mine-list .grid{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:1320px){#mine-list .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){#mine-list .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){#mine-list .grid{grid-template-columns:minmax(0,1fr)}}
+.mine-i{min-width:0}.mine-ch{margin:8px 4px 0;font-size:13px;line-height:1.4;color:var(--muted)}.mine-ch b{color:var(--text);font-weight:600}.mine-ch em{font-weight:600}
 @media (max-width:860px){
  :root{--top:44px}
+ .o-mark{width:32px;height:32px}
+ #menu-open .mine-dot{right:4px;bottom:4px;box-shadow:0 0 0 2px var(--side)}.side .up-toggle .avatar{width:30px;height:30px;margin:0 -5px}.side .up-toggle .mine-dot{left:32px;right:auto;bottom:8px;box-shadow:0 0 0 2px var(--side)}
+ html.chat-on #menu-open .m-open,html.chat-on #menu-open .chat-dot{display:none}html.chat-on #menu-open .m-x{display:block}
  .site-top{gap:10px;padding-left:10px;padding-right:10px}#menu-open{display:grid;border:0;background:transparent;width:42px;height:42px}
- .top-right{margin-left:auto;gap:4px}.top-btn{width:42px;height:42px}.top-btn svg{width:21px;height:21px}.site-top .up-toggle{padding:4px;min-height:42px}.site-top .avatar{width:30px;height:30px;font-size:14px}.top-login{min-height:34px}
+ .top-right{gap:4px}.top-login{min-height:34px}
  .side-brand{display:none}.side .top-nav{padding-bottom:10px;border-bottom:1px solid var(--line2)}.side .top-nav a{padding-inline:14px;border-radius:999px}.side .top-nav a[aria-current=page]{background:var(--mercury);color:var(--mercury-ink)}.side .nav a,.side .nav .nav-btn{min-height:46px;font-size:15px}
 }
 @media (max-width:480px){.top-login{padding:0 12px;font-size:14px}}
@@ -1058,9 +1054,8 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 @media (max-width:760px){.d-row:not(.d-row-solo) .d-col{display:contents}.d-row .slip-in{order:-1}}
 .match-panel .tip-line{margin:-6px 0 0}.match-panel .tip-line+.match{margin-top:0}
 .chat-dot{position:absolute;right:6px;top:6px;z-index:2;width:10px;height:10px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--tube)}@media (max-width:860px){.chat-dot{box-shadow:0 0 0 2px var(--side)}}#menu-open,.side .nav-btn{position:relative}@media (min-width:861px){#menu-open .chat-dot{display:none}}
-.chat-x{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}.chat-x:hover{background:var(--card);color:var(--text)}
 .chat-tabs button.is-new::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#dc2626;vertical-align:middle}
-.up-menu{min-width:168px;width:max-content}.up-item{white-space:nowrap;min-height:42px;padding:8px 10px;font-size:14px;gap:11px;color:var(--text);width:100%}.up-item svg{flex:none;width:19px;height:19px}
+.up-menu{width:max-content;min-width:190px;padding:8px}.up-menu:popover-open{gap:2px}.up-item{text-decoration:none}.up-item[aria-current]{font-weight:700}.up-item{white-space:nowrap;min-height:42px;padding:8px 10px;font-size:14px;gap:11px;color:var(--text);width:100%}.up-item svg{flex:none;width:19px;height:19px}
 .pred-num{display:grid;gap:3px}.pred-num span,.pred-num small{font-size:13px;color:var(--muted)}.pred-num strong{font-size:20px;font-variant-numeric:tabular-nums}.pred-note{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
 /* 27.12.2026, 14:53: logo NBA, NHL i CS2. Same loga, bez tła (właściciel, 15:19). */
 .lg-box{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:none}
@@ -1148,7 +1143,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Stopka na dole każdej sekcji (właściciel, 27.12.2026, 19:39): link po lewej, zastrzeżenie po prawej. Na krótkiej sekcji stoi przy dolnej krawędzi okna. */
 .app{display:flex;flex-direction:column}.app>main{flex:1 0 auto;min-width:0}
 .foot{display:flex;align-items:flex-start;justify-content:space-between;gap:20px 48px;margin:0 clamp(16px,3vw,32px);padding:20px 0 24px;border-top:1px solid var(--line);color:var(--foot);font-size:12px;line-height:1.55;--foot:#586170}:root[data-theme=dark] .foot{--foot:#7f8b97}
-.foot p{margin:0;text-wrap:balance}.foot a{color:var(--muted);text-decoration:none}.foot a:hover{color:var(--text)}.foot a:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}.foot-l{flex:none}.foot-soc{display:flex;gap:4px;margin:0 0 6px -8px}.foot-soc a{display:grid;place-items:center;width:34px;height:34px}.foot-soc svg{width:18px;height:18px}.foot-r{max-width:720px;text-align:right;font-size:11px}.foot-r a{display:inline-flex;align-items:center;gap:9px;min-height:34px;margin-bottom:6px;font-size:14px;font-weight:600}.foot b{display:grid;place-items:center;width:30px;height:30px;border:2px solid;border-radius:50%;font-size:11px;font-weight:700}
+.foot p{margin:0;text-wrap:balance}.foot-link{display:inline-block;padding:4px 0;text-decoration:underline;text-underline-offset:3px}.foot a{color:var(--muted);text-decoration:none}.foot a:hover{color:var(--text)}.foot a:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}.foot-l{flex:none}.foot-soc{display:flex;gap:4px;margin:0 0 6px -8px}.foot-soc a{display:grid;place-items:center;width:34px;height:34px}.foot-soc svg{width:18px;height:18px}.foot-r{max-width:720px;text-align:right;font-size:11px}.foot-r a{display:inline-flex;align-items:center;gap:9px;min-height:34px;margin-bottom:6px;font-size:14px;font-weight:600}.foot b{display:grid;place-items:center;width:30px;height:30px;border:2px solid;border-radius:50%;font-size:11px;font-weight:700}
 @media (max-width:860px){.foot{margin-inline:16px;flex-direction:column;padding-bottom:max(24px,calc(12px + env(safe-area-inset-bottom)))}.foot-r{text-align:left}.foot-soc a{width:44px;height:44px}.foot-soc{margin-left:-13px}}
 /* Kafelki (właściciel, 27.12.2026, 19:51): większy odstęp pod logami i linia nad kciukami i różnicą. */
 .me-l .me-foot{padding-top:9px;border-top:1px solid var(--line)}
@@ -1180,7 +1175,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 #chat-count{color:var(--muted)}
 /* Audyt web-design-guidelines (28.12.2026) */
 @media (pointer:fine){html{overscroll-behavior:none}}
-.side,.bell-pop{overscroll-behavior:contain}
+.side{overscroll-behavior:contain}
 @media (max-width:860px){html{scroll-padding-top:calc(var(--top) + env(safe-area-inset-top) + 8px)}}
 p,li,dd{text-wrap:pretty}
 /* Telefon: filtry w dwóch równych kolumnach, dyscypliny w dwóch rzędach, nagłówek konferencji w jednym wierszu. */

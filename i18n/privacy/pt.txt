@@ -7,8 +7,7 @@ Guardamos no seu navegador apenas o que é necessário para o site funcionar e r
 | Idioma escolhido | O site abre no seu idioma | Cookie | 1 ano |
 | Sessão iniciada | Não precisa de iniciar sessão em cada visita | Armazenamento do navegador | Até terminar a sessão |
 | Tema e definições de visualização | Recordar o aspeto do site, a última tabela e se o chat estava aberto | Armazenamento do navegador | Até os eliminar |
-| Definições de notificações | Recordar as notificações que quer ver e as que já viu | Armazenamento do navegador | Até as eliminar |
-| Lista de notificações | As notificações desaparecem no fim da sessão | Armazenamento do navegador e cookie | Até terminar a sessão ou fechar o navegador |
+| Odds que segue e novidades | Comparar as odds em que votou com o polegar e recordar as novidades que já viu | Armazenamento do navegador | Até as eliminar |
 | Código de recomendação | Registar a recomendação se chegar através do link de um amigo | Armazenamento do navegador | 30 dias |
 | Logótipos das equipas | Não são transferidos de novo a cada atualização | Armazenamento do navegador | 30 dias |
 | Página de regresso após o início de sessão | Voltar à página de onde veio | Armazenamento do separador | Até fechar o separador |
