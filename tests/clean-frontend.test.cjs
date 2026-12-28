@@ -244,8 +244,8 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.includes('id="alerts-view"') && html.includes('id="alerts-form"'));
  assert.ok(!html.includes('id="alerts-modal"'));
  assert.ok(!html.includes('id="up-alerts"'));
- const cfg=html.slice(html.indexOf('id="cfg-menu"'),html.indexOf("</aside>")); for(const x of ['data-pref="odds"','data-pref="tz"','data-pref="lang"','id="theme-switch" role="switch"']) assert.ok(cfg.includes(x),x);
- assert.equal((cfg.match(/data-flag="/g)||[]).length,7,"flaga przy każdym języku"); assert.match(read("src/select.js"),/closest\("\[popover\]"\)/,"lista otwiera się w okienku, nie pod nim");
+ const cfg=html.slice(html.indexOf('id="cfg-menu"'),html.indexOf("</aside>")); assert.deepEqual([...cfg.matchAll(/data-cfg="(\w+)"/g)].map((m)=>m[1]),["lang","theme","tz","odds"],"kolejność (28.12.2026, 13:15)");
+ assert.ok(!/fi-|data-flag/.test(cfg),"języki to same napisy"); assert.match(read("src/select.js"),/closest\("\[popover\]"\)/,"lista otwiera się w okienku, nie pod nim");
  assert.ok(html.includes('id="set-password-btn"') && html.includes('id="set-plan"') && html.includes('id="set-avatar"'));
  assert.ok(!html.includes("side-social"),"social media tylko na stronie z licznikiem");
  assert.ok(!html.includes('class="socials"'));
