@@ -708,8 +708,8 @@
     const ns = /^(match|player)$/.test(t.snap.statistics?.kind || "") && Array.isArray(t.snap.statistics.rows) ? t.snap.statistics : null, wide = tennis || ns;
     const teamGames = (x) => ({ name: /^(nba|nhl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, at: ns.sport !== "cs2", opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (ns.sport === "nhl" ? nameParts(g.opp)[2] : g.opp) })) });
     const v = $("#detail-view");
-    // 22.12.2026 (08:44): bez przycisku Wstecz.
-    v.innerHTML = '<h1 class="sr-only">' + esc(t.a) + ' – ' + esc(t.b) + '</h1>'
+    // Przycisk Wstecz wrócił (właściciel, 28.12.2026, 18:43): poprzednia sekcja, a po wejściu z linku lista typów.
+    v.innerHTML = '<a class="strategy-back" href="/tips"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>' + "Wstecz" + '</a><h1 class="sr-only">' + esc(t.a) + ' – ' + esc(t.b) + '</h1>'
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (wide ? "" : " d-row-solo") + '">'
       + (tennis ? '<article class="panel h2h-section" aria-label="H2H i statystyki">' + h2hHtml(t) + '</article>'
         : ns ? '<article class="panel h2h-section" aria-label="Statystyki">' + (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) + '</article>'
@@ -1361,7 +1361,8 @@
   // ---------- widoki i nawigacja ----------
   // 22.12.2026: płynna zmiana widoku (View Transitions; bez niej — natychmiast), pamięć przewinięcia listy typów,
   // fokus na nowym widoku dla klawiatury i czytników.
-  let currentView = null;
+  let currentView = null, viewPath = null, canBack = false;
+  $("#detail-view")?.addEventListener("click", (e) => { if (!canBack || !e.target.closest(".strategy-back") || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); history.back(); });
   const scrollPos = {};
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const VIEW_EL = { home: "#home-view", dashboard: "#dashboard-view", tips: "#list-view", detail: "#detail-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view", calculators: "#calculators-view",
@@ -1377,6 +1378,7 @@
   const POST_TITLE = PAGE ? document.title : null, PAGE_PATH = PAGE ? location.pathname : null;
   const learnTitle = (name) => { const learn = /^strateg/.test(name) ? window.OwlStrategies : name === "calculators" ? window.OwlCalc : null, id = /^#(?:strategy|calculator)-(.+)$/.exec(R.hash)?.[1]; try { return learn ? learn.meta(id).title + " | " + "Owltips" : "Owltips"; } catch { return "Owltips"; } };
   function showViewNow(name, prev) {
+    if (name === "detail" && prev !== name) canBack = !!prev && viewPath !== location.pathname; viewPath = location.pathname;
     currentView = name; document.title = POST_TITLE && location.pathname === PAGE_PATH && (name === "post" || name === PAGE.section) ? POST_TITLE : learnTitle(name);
     $("#list-view").hidden = name !== "tips";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
