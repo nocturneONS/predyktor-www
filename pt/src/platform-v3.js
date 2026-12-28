@@ -1393,6 +1393,12 @@
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = R.fromPath(a.getAttribute("href")); if (R.hash === h) route(); else R.go(h); });
 
+  // Okienko otwarte myszą i zamknięte klawiszem Escape oddaje fokus ikonie. Przeglądarka rysuje wtedy niebieską ramkę, bo ostatni był klawisz (właściciel, 28.12.2026, 11:48).
+  // Ramka wraca przy pierwszym Tab, czyli dla osób, które poruszają się klawiaturą.
+  const QUIET = ".side .nav-btn,.top-login,#menu-open";
+  document.addEventListener("click", (e) => { if (e.detail) e.target.closest?.(QUIET)?.classList.add("quiet"); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Tab") document.querySelectorAll(".quiet").forEach((b) => b.classList.remove("quiet")); }, true);
+
   // ---------- formularz kontaktowy w Pomocy (28.12.2026, 11:18) ----------
   $("#contact")?.addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target, email = $("#ct-email"), text = $("#ct-text"), msg = $("#ct-msg"), send = f.querySelector(".ct-send"); if (send.disabled) return;

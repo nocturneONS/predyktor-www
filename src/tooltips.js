@@ -59,7 +59,7 @@
     if (e.relatedTarget instanceof Node && el.contains(e.relatedTarget)) return;
     hide();
   });
-  document.addEventListener("focusin", (e) => { const el = target(e); if (el && (!inRail(el) || el.matches(":focus-visible"))) show(el); });
+  document.addEventListener("focusin", (e) => { const el = target(e); if (el && (!inRail(el) || el.matches(":focus-visible:not(.quiet)"))) show(el); });
   document.addEventListener("focusout", hide);
   document.addEventListener("scroll", hide, true);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
