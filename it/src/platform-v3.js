@@ -1178,6 +1178,7 @@
     setHtml(box, card({ ...t, result: d.tip.result || t.result }));
   }
   /** Moja skuteczność (właściciel, 28.12.2026, 17:01 i 17:36): liczby i wykres z własnych kciuków. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
+  const record = (w, l) => "{w}W – {l}L".replace("{w}", w).replace("{l}", l); // dymek na wykresie i w kalendarzu (18:11); czytnik ekranu dostaje pełny opis z datą
   function dashMine() {
     const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return; $("#db-chart").hidden = $("#db-chart-pick").hidden = !m?.votes; if (!m?.votes) setHtml($("#db-mine-t"), "Win Rate");
     if (!d) return setHtml(box, dash.failed.data ? failed("Impossibile caricare le statistiche.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "Caricamento statistiche…"));
@@ -1198,12 +1199,12 @@
     let rows = all.filter(([d]) => d.startsWith(key)); const byMonth = !key && rows.length > 16;
     if (byMonth) { const sum = {}; rows.forEach(([d, [hit, miss]]) => { const x = sum[d.slice(0, 7)] ||= [0, 0]; x[0] += hit; x[1] += miss; }); rows = Object.entries(sum).slice(-24); }
     const m = dash.data.mine, some = key || sport, hits = some ? rows.reduce((n, [, x]) => n + x[0], 0) : m.hits, votes = some ? rows.reduce((n, [, x]) => n + x[0] + x[1], 0) : m.votes;
-    setHtml($("#db-mine-t"), "Win Rate {p}%".replace("{p}", Math.round(hits / votes * 100)) + '<small>' + "Record {w}W – {l}L".replace("{w}", hits).replace("{l}", votes - hits) + '</small>'); setHtml($("#db-mine"), "");
+    setHtml($("#db-mine-t"), "Win Rate {p}%".replace("{p}", Math.round(hits / votes * 100)) + '<small>' + "Record" + " " + record(hits, votes - hits) + '</small>'); setHtml($("#db-mine"), "");
     const list = rows.map(([at, [hit, miss]]) => ({ at, hit, miss })), top = Math.max(2, 2 * Math.ceil(Math.max(0, ...list.map((x) => Math.max(x.hit, x.miss))) / 2)), step = Math.ceil(list.length / 6);
     const label = (at) => (byMonth ? fmtAt(at, { month: "short", ...(at.startsWith(year) ? {} : { year: "2-digit" }) }) : key ? String(Number(at.slice(8))) : fmtAt(at, { day: "2-digit", month: "2-digit" }));
     const text = (x) => "{d}: corretti {h}, sbagliati {m}".replace("{d}", fmtAt(x.at, byMonth ? { month: "long", year: "numeric" } : { day: "numeric", month: "long" })).replace("{h}", x.hit).replace("{m}", x.miss);
     setHtml($("#db-days"), '<div class="dc" role="img" aria-label="' + esc(list.map(text).join("; ")) + '"><div class="dc-y">' + [top, top / 2, 0, -top / 2, -top].map((v) => '<span>' + Math.abs(v) + '</span>').join("") + '</div><div class="dc-x">'
-      + list.map((x, i) => '<div' + (i % step ? "" : ' class="k"') + ' title="' + esc(text(x)) + '">' + (x.hit ? '<i class="up" style="--v:' + x.hit / top + '"></i>' : "") + (x.miss ? '<i class="dn" style="--v:' + x.miss / top + '"></i>' : "") + '<span>' + esc(label(x.at)) + '</span></div>').join("") + '</div></div>');
+      + list.map((x, i) => '<div' + (i % step ? "" : ' class="k"') + ' title="' + record(x.hit, x.miss) + '">' + (x.hit ? '<i class="up" style="--v:' + x.hit / top + '"></i>' : "") + (x.miss ? '<i class="dn" style="--v:' + x.miss / top + '"></i>' : "") + '<span>' + esc(label(x.at)) + '</span></div>').join("") + '</div></div>');
   }
   $("#db-chart-month")?.addEventListener("change", (e) => { dash.chart = e.target.value; dashMine(); });
   $("#db-chart-sport")?.addEventListener("change", (e) => { dash.sport = e.target.value; dashMine(); });
@@ -1223,7 +1224,7 @@
     const lead = (utc(1).getUTCDay() + (siteLang()[0] === "us" ? 0 : 6)) % 7, f = (opt) => new Intl.DateTimeFormat("it-IT", { timeZone: "UTC", ...opt }), week = Array.from({ length: 7 }, (_, i) => f({ weekday: "short" }).format(utc(8 - lead + i)).replace(".", ""));
     setHtml(box, '<div class="cal"><div class="cal-w" aria-hidden="true">' + week.map((x) => '<span>' + esc(x) + '</span>').join("") + '</div><ol>' + Array.from({ length: size }, (_, i) => { const x = days[at(i + 1)], name = f({ day: "numeric", month: "long" }).format(utc(i + 1)), net = x ? x[0] - x[1] : 0;
       const text = x ? "{d}: corretti {h}, sbagliati {m}".replace("{d}", name).replace("{h}", x[0]).replace("{m}", x[1]) + (x[2] ? ", " + "rimborsi {n}".replace("{n}", x[2]) : "") : name;
-      return '<li class="' + (!x ? "" : net > 0 ? "plus" : net < 0 ? "minus" : "even") + (at(i + 1) === today ? " now" : "") + '"' + (i ? "" : ' style="grid-column-start:' + (lead + 1) + '"') + (x ? ' title="' + esc(text) + '"' : "") + '><span aria-hidden="true">' + (i + 1) + '</span><span class="sr-only">' + esc(text) + '</span></li>'; }).join("") + '</ol></div>');
+      return '<li class="' + (!x ? "" : net > 0 ? "plus" : net < 0 ? "minus" : "even") + (at(i + 1) === today ? " now" : "") + '"' + (i ? "" : ' style="grid-column-start:' + (lead + 1) + '"') + (x ? ' title="' + record(x[0], x[1]) + '"' : "") + '><span aria-hidden="true">' + (i + 1) + '</span><span class="sr-only">' + esc(text) + '</span></li>'; }).join("") + '</ol></div>');
   }
   async function loadMonth() {
     const key = dash.month, who = dash.who; dash.monthFailed = false; dashMonth(); if (!key || dash.months[key]) return;
