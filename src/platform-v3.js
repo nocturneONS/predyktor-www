@@ -1156,9 +1156,9 @@
 
   function renderHome() { loadNews(false); }
 
-  // ---------- Dashboard (właściciel, 28.12.2026, 09:32): powitanie, typ dnia, wczorajsze typy, najnowsze kontuzje. Tylko po zalogowaniu ----------
-  // Typ dnia i liczby z wczoraj podaje GET /dashboard; konto Free dostaje same liczby, bez typu dnia i bez nazw.
-  const dash = { data: null, news: {}, newsFailed: {}, adding: false, chart: null, sport: null, past: null, months: {}, month: null, monthFailed: false, at: 0, who: null, busy: false, failed: {}, asked: null };
+  // ---------- Dashboard (właściciel, 28.12.2026, 09:32): powitanie, typ dnia, kalendarz wyników, najnowsze kontuzje. Tylko po zalogowaniu ----------
+  // Typ dnia i liczby do kalendarza podaje GET /dashboard; konto Free dostaje same liczby, bez typu dnia.
+  const dash = { data: null, news: {}, newsFailed: {}, adding: false, chart: null, sport: null, months: {}, month: null, monthFailed: false, at: 0, who: null, busy: false, failed: {}, asked: null };
   const setHtml = (el, html) => { if (el && el._html !== html) { el._html = html; el.innerHTML = html; } };
   const plusMinus = (v, dp, unit) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + num1(Math.abs(v).toFixed(dp)) + unit);
   const zoneDay = (shift, opt) => new Intl.DateTimeFormat("pl-PL", { timeZone: zone(), ...opt }).format(new Date(Date.now() + shift * 864e5));
@@ -1166,7 +1166,6 @@
     const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: zone(), hour: "2-digit", hourCycle: "h23" }).format(new Date())), hi = hour >= 18 || hour < 5 ? "Dobry wieczór" : "Dzień dobry", nick = state.profile?.display_name;
     $("#db-hello").textContent = nick ? hi + ", " + nick : hi;
     const day = zoneDay(0, { weekday: "long", day: "numeric", month: "long" }); $("#db-date").textContent = "Jest {day}".replace("{day}", day);
-    $("#db-yday").textContent = zoneDay(-1, { day: "numeric", month: "long" });
   }
   function dashDay() {
     const box = $("#db-day"), d = dash.data; if (!box) return;
@@ -1177,13 +1176,6 @@
     const t = state.tips.find((x) => x.id === d.tip.id);
     if (!t) { if (dash.asked !== d.tip.id && !state.failed) { dash.asked = d.tip.id; load(); return; } return setHtml(box, failed("Nie udało się pobrać typów.", "tips")); }
     setHtml(box, card({ ...t, result: d.tip.result || t.result }));
-  }
-  /** Cztery liczby i dopisek, wspólne dla wczoraj i miesiąca. */
-  function dashStats(y) {
-    const decided = y.won + y.lost, tone = (v) => (!decided || !v ? "" : v > 0 ? " up" : " down"), stat = (name, value, cls = "") => '<div class="db-stat' + cls + '"><dt>' + name + '</dt><dd>' + value + '</dd></div>';
-    const extra = [y.void && "Zwroty: {n}".replace("{n}", y.void), y.waiting && "Czekają na wynik: {n}".replace("{n}", y.waiting), y.withdrawn && "Wycofane: {n}".replace("{n}", y.withdrawn)].filter(Boolean);
-    return '<dl class="db-stats">' + stat("ROI", decided ? plusMinus(y.roi * 100, 1, "%") : "—", " db-main") + stat("Skuteczność", decided ? Math.round(y.hit_rate * 100) + "%" : "—") + stat("Zysk (stawka 1)", decided ? plusMinus(y.profit_units, 2, "") : "—", tone(y.profit_units)) + stat("Trafione", y.won + " / " + decided) + '</dl>'
-      + (extra.length ? '<p class="db-note">' + extra.join(" · ") + '</p>' : "");
   }
   /** Moja skuteczność (właściciel, 28.12.2026, 17:01 i 17:36): liczby i wykres z własnych kciuków. Trafiony to w górę przy wygranym zakładzie albo w dół przy przegranym. */
   function dashMine() {
@@ -1218,34 +1210,28 @@
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
   const monthName = (key) => { const t = new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); return t.charAt(0).toUpperCase() + t.slice(1); };
   const SPORT_NAME = { football: "Piłka nożna", tennis: "Tenis", nba: "NBA", nhl: "NHL", cs2: "CS2" };
+  /**
+   * Kalendarz wyników (właściciel, 28.12.2026, 18:01, zamiast „Wczorajszych typów” i kafelka miesiąca): kwadrat na każdy dzień wybranego miesiąca, osobno redakcja i społeczność.
+   * Kolor to trafione minus nietrafione: na plus limonkowy, 0 neutralny, na minus ciemny. Dzień bez rozliczonych typów ma tylko obrys.
+   */
   function dashMonth() {
-    const box = $("#db-monthly"), sel = $("#db-month"), d = dash.data; if (!box || !sel) return; const keys = d?.months || [], key = dash.month || d?.month?.key, now = dash.months[key];
-    setHtml(sel, keys.map((k) => '<option value="' + esc(k) + '">' + esc(monthName(k)) + '</option>').join("") || "<option>…</option>"); if (key) sel.value = key; sel.disabled = keys.length < 2;
+    const box = $("#db-cal"), sel = $("#db-month"), d = dash.data; if (!box || !sel) return; const keys = d?.months || [], key = dash.month || d?.calendar?.key, now = dash.months[key], today = new Intl.DateTimeFormat("sv-SE", { timeZone: zone() }).format(new Date());
+    setHtml(sel, keys.map((k) => '<option value="' + esc(k) + '">' + esc(k.slice(0, 4) === today.slice(0, 4) ? monthName(k).replace(/ .*/, "") : monthName(k)) + '</option>').join("") || "<option>…</option>"); if (key) sel.value = key; sel.disabled = keys.length < 2;
     if (!now) return setHtml(box, dash.failed.data || dash.monthFailed ? failed("Nie udało się pobrać statystyk.", dash.monthFailed ? "month" : "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(4) + '</ol>', "Ładowanie statystyk…"));
-    if (!now.settled && !now.withdrawn) return setHtml(box, '<div class="db-none"><p>W tym miesiącu nie ma jeszcze rozliczonych typów.</p></div>');
-    setHtml(box, dashStats(now) + (now.sports.length ? '<ul class="db-list db-sports">' + now.sports.map((x) => '<li><b>' + esc(SPORT_NAME[x.sport] || x.sport) + '</b><span>' + "Trafione" + ": " + x.won + " / " + (x.won + x.lost) + '</span><span class="db-odd ' + (x.profit_units > 0 ? "up" : x.profit_units < 0 ? "down" : "") + '">' + plusMinus(x.profit_units, 2, "") + '</span></li>').join("") + '</ul>' : ""));
+    const days = now[$("#db-side").value] || {}, at = (n) => key + "-" + String(n).padStart(2, "0"), utc = (n) => new Date(at(n) + "T12:00:00Z"), [y, m] = key.split("-").map(Number), size = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    // Tydzień zaczyna się w poniedziałek, w wersji United States w niedzielę.
+    const lead = (utc(1).getUTCDay() + (siteLang()[0] === "us" ? 0 : 6)) % 7, f = (opt) => new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", ...opt }), week = Array.from({ length: 7 }, (_, i) => f({ weekday: "short" }).format(utc(8 - lead + i)).replace(".", ""));
+    setHtml(box, '<div class="cal"><div class="cal-w" aria-hidden="true">' + week.map((x) => '<span>' + esc(x) + '</span>').join("") + '</div><ol>' + Array.from({ length: size }, (_, i) => { const x = days[at(i + 1)], name = f({ day: "numeric", month: "long" }).format(utc(i + 1)), net = x ? x[0] - x[1] : 0;
+      const text = x ? "{d}: trafione {h}, nietrafione {m}".replace("{d}", name).replace("{h}", x[0]).replace("{m}", x[1]) + (x[2] ? ", " + "zwroty {n}".replace("{n}", x[2]) : "") : name;
+      return '<li class="' + (!x ? "" : net > 0 ? "plus" : net < 0 ? "minus" : "even") + (at(i + 1) === today ? " now" : "") + '"' + (i ? "" : ' style="grid-column-start:' + (lead + 1) + '"') + (x ? ' title="' + esc(text) + '"' : "") + '><span aria-hidden="true">' + (i + 1) + '</span><span class="sr-only">' + esc(text) + '</span></li>'; }).join("") + '</ol></div>');
   }
   async function loadMonth() {
     const key = dash.month, who = dash.who; dash.monthFailed = false; dashMonth(); if (!key || dash.months[key]) return;
-    try { const m = (await request("/dashboard?tz=" + encodeURIComponent(zone()) + "&month=" + key)).month; if (dash.who === who) dash.months[key] = m; } catch { if (dash.month === key) dash.monthFailed = true; }
+    try { const m = (await request("/dashboard?tz=" + encodeURIComponent(zone()) + "&month=" + key)).calendar; if (dash.who === who) dash.months[key] = m; } catch { if (dash.month === key) dash.monthFailed = true; }
     dashMonth();
   }
   $("#db-month")?.addEventListener("change", (e) => { dash.month = e.target.value; loadMonth(); });
-  function dashPast() {
-    const box = $("#db-past"), y = dash.data?.yesterday; if (!box) return;
-    if (!y) return setHtml(box, dash.failed.data ? failed("Nie udało się pobrać typów.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(4) + '</ol>', "Ładowanie typów…"));
-    const c = dash.data.community || { won: 0, lost: 0, tips: [] }, any = (x) => x.settled || x.waiting || x.withdrawn; if (!any(y) && !any(c)) return setHtml(box, '<div class="db-none"><p>Wczoraj nie było typów.</p></div>');
-    // Obie grupy obok siebie w jednej tabeli (właściciel, 28.12.2026, 17:36). Nagłówek kolumny wybiera listę pod spodem.
-    const pick = dash.past ||= any(y) && (y.tips.length || !any(c)) ? "ours" : "theirs", sides = [["ours", "Redakcja", y], ["theirs", "Społeczność", c]], now = pick === "ours" ? y : c;
-    const line = (name, f, tone) => '<tr><th scope="row">' + name + '</th>' + sides.map(([k, , x]) => { const n = x.won + x.lost, v = n && tone ? tone(x) : 0; return '<td class="' + (k === pick ? "on" : "") + (v > 0 ? " up" : v < 0 ? " down" : "") + '">' + (n ? f(x, n) : "—") + '</td>'; }).join("") + '</tr>';
-    const rows = now.tips.map((x) => { const t = normalize({ ...x, market_key: x.market }), res = String(x.result || "").toLowerCase();
-      return '<li><span class="result ' + esc(res) + '">' + (RESULT[res] || "") + '</span><span class="db-pick"><b>' + esc(tipPick(t)) + '</b><small>' + esc(t.a + " vs. " + t.b) + '</small></span><span class="db-odd">' + (Number(x.publication_odds) > 1 ? odd(Number(x.publication_odds)) : "—") + '</span></li>'; }).join("");
-    const extra = [now.void && "Zwroty: {n}".replace("{n}", now.void), now.waiting && "Czekają na wynik: {n}".replace("{n}", now.waiting), now.withdrawn && "Wycofane: {n}".replace("{n}", now.withdrawn)].filter(Boolean).join(" · ");
-    setHtml(box, '<table class="db-vs"><thead><tr><td></td>' + sides.map(([k, name]) => '<th scope="col" class="' + (k === pick ? "on" : "") + '"><button type="button" data-past="' + k + '" aria-pressed="' + (k === pick) + '">' + name + '</button></th>').join("") + '</tr></thead><tbody>'
-      + line("Trafione", (x, n) => x.won + " / " + n) + line("Skuteczność", (x) => Math.round(x.hit_rate * 100) + "%") + line("ROI", (x) => plusMinus(x.roi * 100, 1, "%"), (x) => x.roi) + line("Zysk (stawka 1)", (x) => plusMinus(x.profit_units, 2, ""), (x) => x.profit_units) + '</tbody></table>'
-      + (extra ? '<p class="db-note">' + extra + '</p>' : "") + (rows ? '<ul class="db-list" tabindex="0" aria-label="Wczorajsze typy">' + rows + '</ul>' : ""));
-  }
-  $("#db-past")?.addEventListener("click", (e) => { const b = e.target.closest("[data-past]"); if (!b) return; dash.past = b.dataset.past; dashPast(); $('#db-past [data-past="' + dash.past + '"]')?.focus({ preventScroll: true }); });
+  $("#db-side")?.addEventListener("change", dashMonth);
   /** Wiadomości (właściciel, 28.12.2026, 17:01): zawsze „Wszystkie wiadomości”, pod nimi kategorie dodane przez użytkownika. W każdym kafelku trzy najnowsze. Wybór jest na koncie (news_tiles). */
   const NEWS_TILE = 3, topicsOf = (v) => (Array.isArray(v) ? [...new Set(v)].filter((t) => Object.hasOwn(NEWS_TOPIC, t)) : []);
   function dashNews() {
@@ -1268,13 +1254,13 @@
     else if (off) { setNewsTiles(preferences.newsTiles.filter((t) => t !== off.dataset.newsOff)); box.querySelector(".db-plus")?.focus({ preventScroll: true }); }
     else if (e.target.closest(".db-plus")) { dash.adding = !dash.adding; dashNews(); box.querySelector(dash.adding && !e.detail ? "[data-news-on]" : ".db-plus")?.focus({ preventScroll: true }); }
   });
-  const drawDash = () => { dashHello(); dashMine(); dashDay(); dashPast(); dashMonth(); dashNews(); };
+  const drawDash = () => { dashHello(); dashMine(); dashDay(); dashMonth(); dashNews(); };
   async function loadDashboard(again) {
-    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: {}, newsFailed: {}, adding: false, chart: null, sport: null, past: null, months: {}, month: null, monthFailed: false, at: 0, who, failed: {}, asked: null });
+    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: {}, newsFailed: {}, adding: false, chart: null, sport: null, months: {}, month: null, monthFailed: false, at: 0, who, failed: {}, asked: null });
     if (again) dash.failed = {}; drawDash(); if (dash.busy || (!again && Date.now() - dash.at < 60000)) return; dash.busy = true;
     const [data] = await Promise.allSettled([request("/dashboard?tz=" + encodeURIComponent(zone())), loadDashNews(true)]);
     dash.busy = false; if (dash.who !== who) return; dash.at = Date.now(); dash.failed = { data: data.status === "rejected" };
-    if (data.value) { dash.data = data.value; const m = data.value.month; dash.months = m ? { [m.key]: m } : {}; if (dash.month && !dash.months[dash.month]) loadMonth(); }
+    if (data.value) { dash.data = data.value; const m = data.value.calendar; dash.months = m ? { [m.key]: m } : {}; if (dash.month && !dash.months[dash.month]) loadMonth(); }
     if (dash.failed.data || Object.keys(dash.newsFailed).length) dash.at = 0; drawDash();
   }
   addEventListener("owltips:tips", () => { if (currentView === "dashboard") dashDay(); });

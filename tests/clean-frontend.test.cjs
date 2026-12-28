@@ -34,13 +34,13 @@ test("menu (28.12.2026): Premium u góry, Kalkulatory i Strategie po lewej, bez 
  const html=read("index.html"),css=read("src/platform-v3.css"),js=read("src/platform-v3.js"),links=(a,b)=>[...html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a))).matchAll(/data-nav="([a-z-]+)"/g)].map((m)=>m[1]);
  assert.deepEqual(links('id="top-nav"',"</nav>"),["dashboard","home","rankings","vip","help"]); assert.deepEqual(links("user-nav","</nav>"),["tips","market-edge","value","dropping","calculators","strategies"]); assert.ok(!html.includes("guest-nav"));
  assert.match(css,/\.guest :is\(\[data-nav=tips\],\[data-nav=market-edge\],\[data-nav=value\],\[data-nav=dropping\]/); assert.doesNotMatch(css,/vip-dance|vip-confetti/); { const i=html.indexOf('id="top-nav"'); assert.doesNotMatch(html.slice(i,html.indexOf("</nav>",i)),/<svg/,"górne menu bez ikon (28.12.2026, 09:32)"); }
- for(const f of [html,js,css]) assert.doesNotMatch(f,/community-view|promotions-view|promotion-grid|OWLTIPS_PROMOTIONS/); assert.ok(!html.includes(">Społeczność<")); assert.ok(!fs.existsSync(path.join(root,"src/promotions-library.js")));
+ for(const f of [html,js,css]) assert.doesNotMatch(f,/community-view|promotions-view|promotion-grid|OWLTIPS_PROMOTIONS/); assert.doesNotMatch(html,/<a [^>]*>Społeczność</); assert.ok(!fs.existsSync(path.join(root,"src/promotions-library.js")));
  assert.ok(read("src/routes.js").includes("community|promotions?|promocj[ea]"),"dawne adresy prowadzą na stronę główną");
  assert.ok(html.includes(">Rankingi</a>")&&!html.includes("Rankingi i tabele")); assert.ok(!js.includes("/tip-statistics")&&!html.includes("stats-view")); assert.match(js,/PREMIUM = \/\^#tip-\/, MEMBERS = \/\^#\(tips\|market-edge\|value\|dropping\|dashboard\|my-tips\)\$\//);
 });
 test("Dashboard tylko dla zalogowanych, płynne menu (28.12.2026, 09:32)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js"),css=read("src/platform-v3.css"),nav=read("src/liquid-nav.js");
- assert.match(css,/\.guest \[data-nav=dashboard\]\{display:none!important\}/); for(const id of ["db-hello","db-day","db-past","db-mine","db-news","db-days"]) assert.equal(html.split('id="'+id+'"').length,2,id);
+ assert.match(css,/\.guest \[data-nav=dashboard\]\{display:none!important\}/); for(const id of ["db-hello","db-day","db-cal","db-mine","db-news","db-days"]) assert.equal(html.split('id="'+id+'"').length,2,id);
  assert.ok(js.includes("MEMBERS = /^#(tips|market-edge|value|dropping|dashboard|my-tips)$/")); assert.ok(html.indexOf("/src/liquid-nav.js")>html.indexOf("/src/platform-v3.js"));
  assert.ok(read("src/login.js").includes('let to = "/dashboard"')&&read("src/auth.js").includes(': "/dashboard"'),"po zalogowaniu Dashboard"); assert.ok(!html.includes(">Ważne<"));
  assert.ok(css.includes("(prefers-reduced-motion:reduce){.nav-ink{transition:none}}")); assert.ok(css.includes(".chat-win{")&&css.includes(".ntf{"),"style czatu i powiadomień");
