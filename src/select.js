@@ -45,8 +45,8 @@
   // Ramka fokusu tylko przy obsłudze klawiaturą (26.12.2026).
   const byPointer = (el, on) => { if (usable(el)) el.classList.toggle("sel-mouse", on); };
   box.addEventListener("pointerdown", () => byPointer(sel, true));
-  document.addEventListener("keydown", (e) => byPointer(sel || e.target, false), true);
-  document.addEventListener("pointerdown", (e) => { byPointer(e.target, true); touch = e.pointerType === "touch"; if (sel && !box.contains(e.target) && e.target !== sel) close(false); }, true);
+  document.addEventListener("keydown", (e) => { byPointer(sel || e.target, false); if (e.key === "Tab") document.documentElement.classList.add("by-tab"); }, true);
+  document.addEventListener("pointerdown", (e) => { document.documentElement.classList.remove("by-tab"); byPointer(e.target, true); touch = e.pointerType === "touch"; if (sel && !box.contains(e.target) && e.target !== sel) close(false); }, true);
   // Lista systemowa (dotyk) czyta nazwy wprost z pola, więc na czas wyboru „Dyscyplina” zmienia się w „Wszystkie”.
   document.addEventListener("pointerdown", (e) => {
     const el = e.target, o = touch && usable(el) ? el.options[0] : null; if (!o?.dataset.all) return; const name = o.textContent; o.textContent = o.dataset.all;
