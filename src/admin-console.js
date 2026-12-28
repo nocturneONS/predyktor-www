@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="9b2e83a537";
+ const VERSION="b135a2f017";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null,isAdmin=false;
  const button=document.getElementById("admin-console-button");
@@ -81,10 +81,10 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
  function renderTabs(){
   let bar=document.getElementById("admin-tabs");
   if(!bar){const first=mounted?.root?.querySelector(".view");if(!first)return;bar=document.createElement("nav");bar.id="admin-tabs";bar.className="admin-tabs";bar.setAttribute("aria-label","Funkcje w grupie");first.parentElement.insertBefore(bar,first);
-   bar.addEventListener("click",e=>{const a=e.target.closest("[data-admin-view]");if(!a)return;e.preventDefault();const h=hashOf(a.dataset.adminView);if(location.hash===h)show(a.dataset.adminView);else location.hash=h})}
+   bar.addEventListener("click",e=>{const a=e.target.closest("[data-admin-view]");if(!a)return;e.preventDefault();const h=hashOf(a.dataset.adminView);if(OwlRoute.hash===h)show(a.dataset.adminView);else OwlRoute.hash=h})}
   const views=visibleViews(groupOf(current));
   bar.hidden=views.length<2;
-  bar.innerHTML=views.map(([v,l,c])=>'<a href="'+hashOf(v)+'" data-admin-view="'+v+'"'+(v===current?' aria-current="page"':"")+'>'+esc(l)+(c&&num(c)?'<span class="count">'+num(c)+'</span>':"")+"</a>").join("");
+  bar.innerHTML=views.map(([v,l,c])=>'<a href="'+OwlRoute.toPath(hashOf(v))+'" data-admin-view="'+v+'"'+(v===current?' aria-current="page"':"")+'>'+esc(l)+(c&&num(c)?'<span class="count">'+num(c)+'</span>':"")+"</a>").join("");
  }
  // Redakcja (26.12.2026): trzy duże ikony na środku zamiast zakładek. Nazwa jest w dymku i dla czytników ekranu.
  const ED_ICONS={news:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.5 3.5h13A2.5 2.5 0 0 1 21 6v12a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18V6a2.5 2.5 0 0 1 2.5-2.5zM8 7.8a1.2 1.2 0 0 0 0 2.4h8a1.2 1.2 0 0 0 0-2.4zM8 13.8a1.2 1.2 0 0 0 0 2.4h4.5a1.2 1.2 0 0 0 0-2.4z"/></svg>',social:'<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,72H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48,48,0,0,0,200,72ZM179,207.89l0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z"/></svg>',tips:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.500 2h13A1.500 1.500 0 0 1 20 3.500V21.300a.7.7 0 0 1-1.120.560L16.700 20.200l-2.300 1.700a.7.7 0 0 1-.830 0L12 20.700l-1.570 1.200a.7.7 0 0 1-.830 0L7.300 20.200l-2.180 1.660A.7.7 0 0 1 4 21.300V3.500A1.500 1.500 0 0 1 5.500 2zM12 5.600l1.700 3.450 3.800.55-2.750 2.680.65 3.790L12 14.280l-3.400 1.790.65-3.790L6.500 9.600l3.800-.55z"/></svg>'};
@@ -95,8 +95,8 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    const ed=areaOf(g0)==="editorial";nav.classList.toggle("ed-icons",ed);
    nav.setAttribute("aria-label",areaOf(g0)==="editorial"?"Redakcja":"Panel admina");
    nav.innerHTML=GROUPS.filter(g=>areaOf(g)===areaOf(g0)).map(g=>{const total=g.views.reduce((s,v)=>s+num(v[2]),0);
-    if(ed)return '<a href="'+hashOf(g.views[0][0])+'" data-admin-view="'+g.views[0][0]+'" title="'+esc(g.label)+'" aria-label="'+esc(g.label)+(total?", do sprawdzenia: "+total:"")+'"'+(g===g0?' aria-current="page"':"")+">"+ED_ICONS[g.id]+(total?'<span class="count" aria-hidden="true">'+(total>99?"99+":total)+"</span>":"")+"</a>";
-    return '<a href="'+hashOf(g.views[0][0])+'" data-admin-view="'+g.views[0][0]+'"'+(g===g0?' aria-current="page"':"")+'><span class="sub-dot" aria-hidden="true"></span>'+esc(g.label)+(total?'<span class="count">'+total+"</span>":"")+"</a>"}).join("");
+    if(ed)return '<a href="'+OwlRoute.toPath(hashOf(g.views[0][0]))+'" data-admin-view="'+g.views[0][0]+'" title="'+esc(g.label)+'" aria-label="'+esc(g.label)+(total?", do sprawdzenia: "+total:"")+'"'+(g===g0?' aria-current="page"':"")+">"+ED_ICONS[g.id]+(total?'<span class="count" aria-hidden="true">'+(total>99?"99+":total)+"</span>":"")+"</a>";
+    return '<a href="'+OwlRoute.toPath(hashOf(g.views[0][0]))+'" data-admin-view="'+g.views[0][0]+'"'+(g===g0?' aria-current="page"':"")+'><span class="sub-dot" aria-hidden="true"></span>'+esc(g.label)+(total?'<span class="count">'+total+"</span>":"")+"</a>"}).join("");
    renderTabs();
   };
   // liczniki kolejek przeliczane z panelu do menu i zakładek
@@ -116,13 +116,13 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    const name=allowed?view:DEFAULTS[isAdmin?area:"editorial"]||DEFAULTS.admin;
    current=name;mounted.root.dataset.area=areaOf(groupOf(name));mounted.root.dataset.group=groupOf(name).id;mounted.root.dataset.own=String(!!document.querySelector("#view-"+name+".ed"));
    // Stary adres (np. #admin-news) przechodzi na adres właściwego panelu.
-   if(view&&location.hash!==hashOf(name))history.replaceState(history.state,"",location.pathname+location.search+hashOf(name));
+   if(view&&OwlRoute.hash!==hashOf(name))OwlRoute.replace(hashOf(name));
    adminButtons().find(b=>b.dataset.view===name)?.click();
    const nav=document.getElementById("admin-subnav");if(nav&&!nav.children.length)buildSubnav();else redraw?.();
   }catch(error){host.innerHTML='<p class="placeholder">'+String(error.message||"Nie udało się otworzyć panelu administratora.").replace(/[&<>]/g,"")+"</p>"}
  }
  async function open(){
-  if(host){location.hash="admin";return}
+  if(host){OwlRoute.hash="admin";return}
   try{await mount();mounted.root.hidden=false;mounted.close.hidden=false}
   catch(error){alert(error.message||"Nie udało się otworzyć panelu administratora.")}
  }

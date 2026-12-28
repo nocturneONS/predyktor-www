@@ -27,8 +27,8 @@
     msg("Nie udało się sprawdzić dostępu. Spróbuj ponownie za chwilę.", true); return false;
   }
   const go = async () => {
-    if (!(await allowed())) return; let to = "/#dashboard"; // po zalogowaniu Dashboard (właściciel, 28.12.2026, 09:51); link do zamkniętej sekcji wraca do niej
-    try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(news\/[a-z0-9-]+\/?)?(#[\w-]*)?$/.test(a) && a !== "/") to = a; sessionStorage.removeItem("owltips-after-login"); } catch { /* bez pamięci przeglądarki */ }
+    if (!(await allowed())) return; let to = "/dashboard"; // po zalogowaniu Dashboard (właściciel, 28.12.2026, 09:51); link do zamkniętej sekcji wraca do niej
+    try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(?!login)(?:[a-z0-9-]+(?:\/|$))*$/i.test(a) && a !== "/") to = a; sessionStorage.removeItem("owltips-after-login"); } catch { /* bez pamięci przeglądarki */ }
     window.OwlTransition ? window.OwlTransition.go(to) : location.replace(to);
   };
 

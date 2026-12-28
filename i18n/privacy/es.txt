@@ -23,6 +23,7 @@ Si algún día quisiéramos usar cookies analíticas o publicitarias, antes te p
 | Mensajes del chat y el número del último mensaje leído, reacciones y votos, registros de moderación | Funcionamiento de la comunidad y cumplimiento de las normas | Necesario para prestar el servicio y para la seguridad de los usuarios |
 | Quién recomendó a quién | Conceder la recompensa por recomendación | Necesario para prestar el servicio |
 | Identificador de tu cuenta de mensajería y alertas elegidas, si las activas | Enviar las alertas que pides | Necesario para prestar el servicio |
+| Correo electrónico y texto del mensaje del formulario de contacto | Responder a tu mensaje | Nuestro interés legítimo: responder a las preguntas |
 | Dirección IP, tipo de navegador, hora de conexión | Seguridad y solución de fallos | Nuestro interés legítimo: un sitio fiable y seguro |
 | País y ciudad aproximada, página desde la que llegas, secciones y páginas visitadas, deporte consultado, tiempo en la web, tipo de dispositivo y navegador, tipo de plan | Estadísticas de visitas. La dirección IP solo sirve para determinar el país y la ciudad y contar las visitas de un día | Nuestro interés legítimo: saber qué funciona en la web y qué mejorar |
 Facilitar los datos es voluntario, pero sin correo electrónico no puedes crear una cuenta y sin cuenta no puedes comprar Premium. En el chat, los demás ven tu apodo, tu foto de perfil y tus mensajes.
@@ -40,6 +41,7 @@ El sitio lo usan personas de distintos países, por lo que los datos pueden trat
 ## 6. Cuánto tiempo conservamos los datos
 - **Cuenta:** hasta que se elimine. Puedes eliminarla tú mismo en los ajustes.
 - **Lista de espera:** hasta que te des de baja y, como máximo, hasta el 14 de febrero de 2027. Una dirección sin confirmar se borra a los 14 días.
+- **Mensajes del formulario de contacto:** hasta que se cierre el asunto por el que escribes.
 - **Pedidos, pagos y consentimientos:** mientras lo exijan la contabilidad, las obligaciones legales y la defensa ante reclamaciones, también después de eliminar la cuenta. Después solo queda junto a ellos el número de la cuenta, sin correo electrónico ni apodo.
 - **Mensajes del chat:** los antiguos desaparecen a medida que llegan nuevos. Al eliminar la cuenta, borramos tus mensajes.
 - **Alertas:** hasta que las desactives o elimines la cuenta.

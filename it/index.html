@@ -13,18 +13,18 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=ef1334d69d"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=bc6917b628"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Vai al contenuto</a>
 <header class="site-top">
  <button class="icon-btn" id="menu-open" type="button" aria-label="Apri menu"><i class="chat-dot" hidden></i><i class="mine-dot" hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m-open" d="M4 7h16M4 12h16M4 17h16"/><path class="m-x" d="M6 6l12 12M18 6L6 18"/></svg></button>
- <a class="brand" href="/" data-nav="home" translate="no" aria-label="Owltips, pagina iniziale"><svg class="o-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></a>
+ <span class="brand" translate="no" role="img" aria-label="Owltips"><svg class="o-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></span>
  <nav class="nav top-nav" id="top-nav" aria-label="Menu principale">
-   <a href="#dashboard" data-nav="dashboard">Dashboard</a>
-   <a href="#" data-nav="home" aria-current="page">Notizie</a>
-   <a href="#rankings" data-nav="rankings">Classifiche</a>
-   <a href="#premium" data-nav="vip">Premium</a>
-   <a href="#help" data-nav="help">Aiuto</a>
+   <a href="/dashboard" data-nav="dashboard">Dashboard</a>
+   <a href="/" data-nav="home" aria-current="page">Notizie</a>
+   <a href="/rankings" data-nav="rankings">Classifiche</a>
+   <a href="/premium" data-nav="vip">Premium</a>
+   <a href="/help" data-nav="help">Aiuto</a>
  </nav>
  <div class="top-right">
   <div class="top-auth"><a class="top-login" id="top-login" href="/login/">Accedi</a><a class="top-login main" href="/login/?mode=signup">Registrati</a></div>
@@ -33,14 +33,14 @@
 
 <div class="app">
  <aside class="side" id="side" aria-label="Menu">
-  <a class="side-brand" href="/" data-nav="home" translate="no" aria-label="Owltips, pagina iniziale"><svg class="o-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></a>
+  <span class="side-brand" translate="no" role="img" aria-label="Owltips"><svg class="o-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></span>
   <nav class="nav side-nav user-nav" aria-label="Pronostici e strumenti">
-   <a href="#tips" data-nav="tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 9.2L4 7.5v9M17.3 9.6a2.5 2.5 0 1 1 4.3 1.8L17.3 16.5h5"/><path class="ic-lime" stroke-width="2.7" d="M8 8l5.5 8.4M13.5 8L8 16.4"/></svg>Pronostici</a>
-   <a href="#market-edge" data-nav="market-edge"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v17.5M8 21h8M4.5 6h15"/><path d="M.8 13.5L4.5 6.5l3.7 7a3.7 3.7 0 0 1-7.4 0zM15.8 13.5l3.7-7 3.7 7a3.7 3.7 0 0 1-7.4 0z"/></svg>Market Edge</a>
-   <a href="#value" data-nav="value"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" aria-hidden="true"><path d="M18.5 5.5l-13 13"/><circle cx="7" cy="7" r="2.9"/><circle cx="17" cy="17" r="2.9"/></svg>Value Bets</a>
-   <a href="#dropping" data-nav="dropping"><svg class="ic" viewBox="-0.25 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.21 13.27L8.57 13.44L8.97 13.5L9.37 13.45L9.74 13.3L10.06 13.06L12.86 10.26L18.1 17L13 17L12.61 17.05L12.25 17.2L11.94 17.44L11.7 17.75L11.55 18.11L11.5 18.5L11.55 18.89L11.7 19.25L11.94 19.56L12.25 19.8L12.61 19.95L13 20L20.5 20L20.89 19.95L21.25 19.8L21.56 19.56L21.8 19.25L21.95 18.89L22 18.5L22 11L21.95 10.61L21.8 10.25L21.56 9.94L21.25 9.7L20.89 9.55L20.5 9.5L20.11 9.55L19.75 9.7L19.44 9.94L19.2 10.25L19.05 10.61L19 11L19 13.27L14.18 7.08L13.88 6.79L13.51 6.59L13.09 6.5L12.67 6.54L12.28 6.69L11.94 6.94L9.04 9.84L4.1 4.48L3.8 4.23L3.45 4.07L3.06 4L2.67 4.04L2.3 4.17L1.98 4.4L1.73 4.7L1.57 5.05L1.5 5.44L1.54 5.83L1.67 6.2L1.9 6.52L7.9 13.02z"/></svg>Dropping odds</a>
-   <a href="#calculators" data-nav="calculators"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 2.5h10A2.5 2.5 0 0 1 19.5 5v14a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19V5A2.5 2.5 0 0 1 7 2.5zM8.6 5.6a1 1 0 0 0-1 1v1.8a1 1 0 0 0 1 1h6.8a1 1 0 0 0 1-1V6.6a1 1 0 0 0-1-1zM8.8 11.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM15.2 11.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM8.8 16a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM15.2 16a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>Calcolatori</a>
-   <a href="#strategies" data-nav="strategies"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" aria-hidden="true"><circle cx="6" cy="17.5" r="3.2"/><path d="M3 3.5l5 5M8 3.5l-5 5M12 17.5h2.5a4 4 0 0 0 4-4V5M14.8 8.2L18.5 4.5l3.7 3.7"/></svg>Strategie</a>
+   <a href="/tips" data-nav="tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 9.2L4 7.5v9M17.3 9.6a2.5 2.5 0 1 1 4.3 1.8L17.3 16.5h5"/><path class="ic-lime" stroke-width="2.7" d="M8 8l5.5 8.4M13.5 8L8 16.4"/></svg>Pronostici</a>
+   <a href="/market-edge" data-nav="market-edge"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v17.5M8 21h8M4.5 6h15"/><path d="M.8 13.5L4.5 6.5l3.7 7a3.7 3.7 0 0 1-7.4 0zM15.8 13.5l3.7-7 3.7 7a3.7 3.7 0 0 1-7.4 0z"/></svg>Market Edge</a>
+   <a href="/value-bets" data-nav="value"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" aria-hidden="true"><path d="M18.5 5.5l-13 13"/><circle cx="7" cy="7" r="2.9"/><circle cx="17" cy="17" r="2.9"/></svg>Value Bets</a>
+   <a href="/dropping-odds" data-nav="dropping"><svg class="ic" viewBox="-0.25 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.21 13.27L8.57 13.44L8.97 13.5L9.37 13.45L9.74 13.3L10.06 13.06L12.86 10.26L18.1 17L13 17L12.61 17.05L12.25 17.2L11.94 17.44L11.7 17.75L11.55 18.11L11.5 18.5L11.55 18.89L11.7 19.25L11.94 19.56L12.25 19.8L12.61 19.95L13 20L20.5 20L20.89 19.95L21.25 19.8L21.56 19.56L21.8 19.25L21.95 18.89L22 18.5L22 11L21.95 10.61L21.8 10.25L21.56 9.94L21.25 9.7L20.89 9.55L20.5 9.5L20.11 9.55L19.75 9.7L19.44 9.94L19.2 10.25L19.05 10.61L19 11L19 13.27L14.18 7.08L13.88 6.79L13.51 6.59L13.09 6.5L12.67 6.54L12.28 6.69L11.94 6.94L9.04 9.84L4.1 4.48L3.8 4.23L3.45 4.07L3.06 4L2.67 4.04L2.3 4.17L1.98 4.4L1.73 4.7L1.57 5.05L1.5 5.44L1.54 5.83L1.67 6.2L1.9 6.52L7.9 13.02z"/></svg>Dropping odds</a>
+   <a href="/it/calculators" data-nav="calculators"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 2.5h10A2.5 2.5 0 0 1 19.5 5v14a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19V5A2.5 2.5 0 0 1 7 2.5zM8.6 5.6a1 1 0 0 0-1 1v1.8a1 1 0 0 0 1 1h6.8a1 1 0 0 0 1-1V6.6a1 1 0 0 0-1-1zM8.8 11.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM15.2 11.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM8.8 16a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM15.2 16a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>Calcolatori</a>
+   <a href="/it/strategies" data-nav="strategies"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" aria-hidden="true"><circle cx="6" cy="17.5" r="3.2"/><path d="M3 3.5l5 5M8 3.5l-5 5M12 17.5h2.5a4 4 0 0 0 4-4V5M14.8 8.2L18.5 4.5l3.7 3.7"/></svg>Strategie</a>
   </nav>
   <div class="side-foot">
    <div class="nav side-nav">
@@ -49,17 +49,17 @@
     <button class="nav-btn up-toggle" type="button" id="up-toggle" popovertarget="up-menu" aria-expanded="false" aria-controls="up-menu"><span class="avatar" id="up-avatar"><span id="up-avatar-initial"></span><img id="up-avatar-img" alt="" width="150" height="150" hidden></span><span id="up-name">Il tuo account</span><i class="mine-dot" hidden></i></button>
    </div>
    <div class="cfg-menu up-menu" id="up-menu" popover role="group" aria-label="Il tuo account">
-   <a class="up-item" id="up-mine" href="#my-tips"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 10h3A1.500 1.500 0 0 1 7 11.500v8A1.500 1.500 0 0 1 5.500 21h-3A1.500 1.500 0 0 1 1 19.500v-8A1.500 1.500 0 0 1 2.500 10zM9 11.200l3.300-7.700A2 2 0 0 1 14.200 2.300c1.500 0 2.600 1.300 2.300 2.800L15.900 8.500h4.300c1.800 0 3.100 1.600 2.700 3.300l-1.500 6.700A3.200 3.200 0 0 1 18.300 21h-7A2.300 2.300 0 0 1 9 18.700z"/></svg>I tuoi pronostici<i class="mine-dot" hidden></i></a>
+   <a class="up-item" id="up-mine" href="/my-tips"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 10h3A1.500 1.500 0 0 1 7 11.500v8A1.500 1.500 0 0 1 5.500 21h-3A1.500 1.500 0 0 1 1 19.500v-8A1.500 1.500 0 0 1 2.500 10zM9 11.200l3.300-7.700A2 2 0 0 1 14.200 2.300c1.500 0 2.600 1.300 2.300 2.800L15.900 8.500h4.300c1.800 0 3.100 1.600 2.700 3.300l-1.500 6.700A3.200 3.200 0 0 1 18.300 21h-7A2.300 2.300 0 0 1 9 18.700z"/></svg>I tuoi pronostici<i class="mine-dot" hidden></i></a>
    <button class="up-item" type="button" id="up-admin" hidden><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 5L3 11L3.06 12.44L3.25 13.85L3.55 15.21L3.98 16.5L4.52 17.7L5.18 18.78L5.95 19.73L6.83 20.53L7.83 21.16L8.95 21.63L10.23 21.91L12 22L13.77 21.91L15.05 21.63L16.17 21.16L17.17 20.53L18.05 19.73L18.82 18.78L19.48 17.7L20.02 16.5L20.45 15.21L20.75 13.85L20.94 12.44L21 11L21 5L12 2zM12 19.4L12 4.74L18.4 6.87L18.4 10.94L18.35 12.21L18.19 13.39L17.94 14.52L17.6 15.55L17.18 16.48L16.69 17.28L16.16 17.93L15.58 18.45L14.97 18.85L14.27 19.13L13.42 19.32z"/></svg>Pannello di amministrazione</button>
    <button class="up-item" type="button" id="up-editorial" hidden><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.2V21h3.800L17.800 9.900l-3.750-3.750L3 17.200zM20.700 7.050a1 1 0 0 0 0-1.420l-2.330-2.330a1 1 0 0 0-1.420 0l-1.830 1.830 3.750 3.750 1.830-1.830z"/></svg>Redazione</button>
    <button class="up-item" type="button" id="up-settings"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.68 4.53L6.26 2.77L6.14 2.71L6 2.68L5.86 2.69L5.73 2.74L5.62 2.83L2.83 5.62L2.74 5.73L2.69 5.86L2.68 6L2.71 6.14L2.77 6.26L4.53 8.68L4.37 9.06L1.42 9.53L1.29 9.57L1.17 9.65L1.08 9.76L1.02 9.89L1 10.03L1 13.97L1.02 14.11L1.08 14.24L1.17 14.35L1.29 14.43L1.42 14.47L4.37 14.94L4.53 15.32L2.77 17.74L2.71 17.86L2.68 18L2.69 18.14L2.74 18.27L2.83 18.38L5.62 21.17L5.73 21.26L5.86 21.31L6 21.32L6.14 21.29L6.26 21.23L8.68 19.47L9.06 19.63L9.53 22.58L9.57 22.71L9.65 22.83L9.76 22.92L9.89 22.98L10.03 23L13.97 23L14.11 22.98L14.24 22.92L14.35 22.83L14.43 22.71L14.47 22.58L14.94 19.63L15.32 19.47L17.74 21.23L17.86 21.29L18 21.32L18.14 21.31L18.27 21.26L18.38 21.17L21.17 18.38L21.26 18.27L21.31 18.14L21.32 18L21.29 17.86L21.23 17.74L19.47 15.32L19.63 14.94L22.58 14.47L22.71 14.43L22.83 14.35L22.92 14.24L22.98 14.11L23 13.97L23 10.03L22.98 9.89L22.92 9.76L22.83 9.65L22.71 9.57L22.58 9.53L19.63 9.06L19.47 8.68L21.23 6.26L21.29 6.14L21.32 6L21.31 5.86L21.26 5.73L21.17 5.62L18.38 2.83L18.27 2.74L18.14 2.69L18 2.68L17.86 2.71L17.74 2.77L15.32 4.53L14.94 4.37L14.47 1.42L14.43 1.29L14.35 1.17L14.24 1.08L14.11 1.02L13.97 1L10.03 1L9.89 1.02L9.76 1.08L9.65 1.17L9.57 1.29L9.53 1.42L9.06 4.37zM15.46 12.55L15.33 13.08L15.12 13.59L14.83 14.06L14.47 14.47L14.06 14.83L13.59 15.12L13.08 15.33L12.55 15.46L12 15.5L11.45 15.46L10.92 15.33L10.41 15.12L9.94 14.83L9.53 14.47L9.17 14.06L8.88 13.59L8.67 13.08L8.54 12.55L8.5 12L8.54 11.45L8.67 10.92L8.88 10.41L9.17 9.94L9.53 9.53L9.94 9.17L10.41 8.88L10.92 8.67L11.45 8.54L12 8.5L12.55 8.54L13.08 8.67L13.59 8.88L14.06 9.17L14.47 9.53L14.83 9.94L15.12 10.41L15.33 10.92L15.46 11.45L15.5 12z"/></svg>Impostazioni</button>
    <button class="up-item" type="button" id="up-logout"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.11 2.05L2.75 2.2L2.44 2.44L2.2 2.75L2.05 3.11L2 3.5L2 20.5L2.05 20.89L2.2 21.25L2.44 21.56L2.75 21.8L3.11 21.95L3.5 22L9 22L9 19L5 19L5 5L9 5L9 2L3.5 2zM9.11 10.55L8.75 10.7L8.44 10.94L8.2 11.25L8.05 11.61L8 12L8.05 12.39L8.2 12.75L8.44 13.06L8.75 13.3L9.11 13.45L9.5 13.5L16.88 13.5L13.94 16.44L13.7 16.75L13.55 17.11L13.5 17.5L13.55 17.89L13.7 18.25L13.94 18.56L14.25 18.8L14.61 18.95L15 19L15.39 18.95L15.75 18.8L16.06 18.56L21.56 13.06L21.8 12.75L21.95 12.39L22 12L21.95 11.61L21.8 11.25L21.56 10.94L16.06 5.44L15.75 5.2L15.39 5.05L15 5L14.61 5.05L14.25 5.2L13.94 5.44L13.7 5.75L13.55 6.11L13.5 6.5L13.55 6.89L13.7 7.25L13.94 7.56L16.88 10.5L9.5 10.5z"/></svg>Esci</button>
    </div>
    <div class="cfg-menu" id="cfg-menu" popover role="group" aria-label="Impostazioni del sito">
-    <label class="cfg-row"><span>Formato delle quote</span><select data-pref="odds"><option value="dec">Decimale (1.91)</option><option value="frac">Frazionario (10/11)</option><option value="american">Americano (−110)</option></select></label>
-    <label class="cfg-row"><span>Fuso orario</span><select data-pref="tz"><option value="Europe/Warsaw">Varsavia</option></select></label>
-    <label class="cfg-row"><span>Lingua</span><span class="cfg-lang"><span class="fi fis fi-pl" id="cfg-flag" aria-hidden="true"></span><select data-pref="lang"><option value="de" data-flag="de">Deutsch</option><option value="es" data-flag="es">Español</option><option value="it" data-flag="it">Italiano</option><option value="pl" data-flag="pl" selected>Polski</option><option value="pt" data-flag="pt">Português</option><option value="en" data-flag="gb">United Kingdom</option><option value="us" data-flag="us">United States</option></select></span></label>
-    <div class="cfg-row" role="group" aria-labelledby="cfg-theme"><span id="cfg-theme">Tema</span><div class="cfg-theme"><button type="button" data-theme-set="light" aria-pressed="false">Chiaro</button><button type="button" data-theme-set="dark" aria-pressed="false">Scuro</button></div></div>
+    <label class="cfg-row"><span>Quote</span><select data-pref="odds"><option value="dec">1.91</option><option value="frac">10/11</option><option value="american">−110</option></select></label>
+    <label class="cfg-row"><span>Ora</span><select data-pref="tz"><option value="Europe/Warsaw">UTC +1</option></select></label>
+    <label class="cfg-row"><span>Lingua</span><span class="cfg-lang"><span class="fi fis fi-pl" id="cfg-flag" aria-hidden="true"></span><select data-pref="lang"><option value="de" data-flag="de" data-name="Deutsch">🇩🇪</option><option value="es" data-flag="es" data-name="Español">🇪🇸</option><option value="it" data-flag="it" data-name="Italiano">🇮🇹</option><option value="pl" data-flag="pl" data-name="Polski" selected>🇵🇱</option><option value="pt" data-flag="pt" data-name="Português">🇵🇹</option><option value="en" data-flag="gb" data-name="United Kingdom">🇬🇧</option><option value="us" data-flag="us" data-name="United States">🇺🇸</option></select></span></label>
+    <div class="cfg-row"><span id="cfg-theme">Tema</span><button type="button" class="cfg-switch" id="theme-switch" role="switch" aria-checked="false" aria-label="Tema scuro"><i><svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200" fill="currentColor"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></svg><svg class="t-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.500 14.600A8.700 8.700 0 0 1 9.400 3.500a.7.7 0 0 0-.9-.9 9.700 9.700 0 1 0 12.900 12.900.7.7 0 0 0-.9-.9z"/></svg></i></button></div>
    </div>
   </div>
  </aside>
@@ -70,11 +70,15 @@
    <header class="db-hello"><h1 id="db-hello">Buongiorno</h1><p id="db-date"></p></header>
    <div class="db-grid">
     <div class="db-col">
-     <article class="db-tile"><header><h2>Pronostico del giorno</h2><a href="#tips">Tutti i pronostici</a></header><div id="db-day" class="db-fill"></div></article>
+     <div class="db-two">
+      <article class="db-tile db-sq"><header><h2>Le mie statistiche</h2></header><div id="db-mine" class="db-fill"></div></article>
+      <article class="db-tile db-sq"><header><h2>Pronostico del giorno</h2><a href="/tips" aria-label="Tutti i pronostici">Tutti</a></header><div id="db-day" class="db-fill"></div></article>
+     </div>
      <article class="db-tile"><header><h2>Pronostici di ieri</h2><span id="db-yday"></span></header><div id="db-past" class="db-fill"></div></article>
+     <article class="db-tile"><header><h2 class="db-mh"><select id="db-month" aria-label="Mese"></select></h2></header><div id="db-monthly" class="db-fill" aria-live="polite"></div></article>
     </div>
     <div class="db-col">
-     <article class="db-tile"><header><h2>Infortuni</h2><a href="#" data-db-news>Tutte le notizie</a></header><div id="db-injury" class="db-rows"></div></article>
+     <article class="db-tile"><header><h2>Infortuni</h2><a href="/" data-db-news>Tutte le notizie</a></header><div id="db-injury" class="db-rows"></div></article>
     </div>
    </div>
   </section>
@@ -133,7 +137,7 @@
   <section id="calculators-view" hidden aria-label="Calcolatori"></section>
   <section id="help-view" class="help" hidden aria-label="Aiuto">
    <h1 class="sr-only">Aiuto</h1>
-   <h2>Come calcoliamo</h2>
+   <div class="help-text">
    <article id="help-market-edge">
     <h3>Market Edge</h3>
     <p>Owl è il nostro modello statistico. Confrontiamo la sua probabilità con la mediana delle probabilità ricavate dalle quote dei bookmaker, tolto il margine. <b>+pp</b>: Owl dà al pronostico più probabilità dei bookmaker. <b>−pp</b>: i bookmaker gliene danno più di Owl. Mostriamo le differenze da 5 punti percentuali in su, perché quelle minori possono dipendere dall'errore statistico. La differenza non dice chi ha ragione: nel nostro test su 23 673 partite di calcio (2019–2025), con differenze da 10 pp in su i bookmaker erano più vicini al risultato.</p>
@@ -155,6 +159,15 @@
     <p>Sopra la quota c'è l'entità del calo; la quota barrata accanto è la prima che abbiamo registrato. Cliccando sull'icona con le due frecce compare la quota attuale di ogni bookmaker.</p>
     <p>Un calo della quota non garantisce la vincita, e la quota potrebbe essere cambiata nel frattempo. Controllala prima di scommettere. Gioca responsabilmente, 18+.</p>
    </article>
+   </div>
+   <form class="help-form" id="contact" novalidate aria-labelledby="contact-title">
+    <h2 id="contact-title">Scrivici</h2>
+    <label>E-mail<input id="ct-email" name="email" type="email" autocomplete="email" maxlength="200" spellcheck="false" placeholder="jan@example.com…" required></label>
+    <label>Messaggio<textarea id="ct-text" name="message" rows="7" maxlength="3000" placeholder="Come possiamo aiutarti?…" required></textarea></label>
+    <label class="ct-trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></label>
+    <button type="submit" class="ct-send">Invia</button>
+    <p class="ct-msg" id="ct-msg" role="status"></p>
+   </form>
   </section>
   <nav class="admin-groups" id="admin-subnav" hidden aria-label="Funzioni del pannello di amministrazione"></nav>
   <section id="post-view" hidden aria-label="Articolo"></section>
@@ -169,7 +182,7 @@
   <div class="sx">
    <section class="sx-main" id="settings-notifications" aria-labelledby="sx-notifications">
     <h2 id="sx-notifications">Notifiche</h2>
-    <article class="panel ntf-free"><p>Le notifiche su Telegram sono in Premium.</p><a class="sx-btn" href="#premium">Vedi Premium</a></article>
+    <article class="panel ntf-free"><p>Le notifiche su Telegram sono in Premium.</p><a class="sx-btn" href="/premium">Vedi Premium</a></article>
     <div class="sx-cards">
     <article class="panel" id="tg-panel" aria-labelledby="st-tg"><h3 id="st-tg">Notifiche su Telegram</h3>
    <section id="alerts-view" class="alerts-view" aria-live="polite">
@@ -290,20 +303,21 @@
   <p id="nick-msg" role="status"></p>
  </div>
 </div>
+<script src="/src/routes.js?v=2601583afa"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="/it/src/auth.js?v=0f88e763"></script>
-<script src="/src/tooltips.js?v=4c8f7a47b2"></script>
+<script src="/it/src/auth.js?v=94fe6cdb"></script>
+<script src="/src/tooltips.js?v=db2e8a56ce"></script>
 <script src="/it/src/alerts.js?v=b624b0b0"></script>
 <script src="/it/src/strategies-library.js?v=e8a011d9"></script>
-<script src="/it/src/strategies.js?v=f98ddc8d"></script>
+<script src="/it/src/strategies.js?v=db8b04bb"></script>
 <script src="/it/src/calculators.js?v=e9c06910"></script>
-   <script src="/it/src/checkout.js?v=99f82d2d"></script>
+   <script src="/it/src/checkout.js?v=7f069bff"></script>
   <script src="/it/src/server-text.js?v=d52c4d0f"></script>
- <script src="/it/src/platform-v3.js?v=18431172"></script>
+ <script src="/it/src/platform-v3.js?v=ab2346f3"></script>
   <script src="/src/liquid-nav.js?v=b18757ae98"></script>
- <script src="/it/src/select.js?v=b2c6c05c"></script>
- <script src="/it/src/notify.js?v=1ca0d3a6"></script>
+ <script src="/it/src/select.js?v=412e3729"></script>
+ <script src="/it/src/notify.js?v=2eba6177"></script>
  <script src="/it/src/account.js?v=064785aa"></script>
- <script src="/src/stats.js?v=7a6b172fee" defer></script>
- <script src="/src/admin-console.js?v=9b2e83a537"></script>
+ <script src="/src/stats.js?v=ff6fe79c68" defer></script>
+ <script src="/src/admin-console.js?v=b135a2f017"></script>
 </body></html>

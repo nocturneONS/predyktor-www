@@ -23,6 +23,7 @@ Gdybyśmy chcieli użyć cookies analitycznych lub reklamowych, najpierw poprosi
 | Wiadomości na czacie i numer ostatniego przeczytanego wpisu, reakcje i głosy, zapisy moderacji | Działanie społeczności i pilnowanie regulaminu | Potrzebne do świadczenia usługi i bezpieczeństwa użytkowników |
 | Kto kogo polecił | Przyznanie nagrody za polecenie | Potrzebne do świadczenia usługi |
 | Identyfikator konta w komunikatorze i wybrane alerty, jeśli je włączysz | Wysyłanie alertów, o które prosisz | Potrzebne do świadczenia usługi |
+| Adres e-mail i treść wiadomości z formularza kontaktowego | Odpowiedź na Twoją wiadomość | Nasz uzasadniony interes: odpowiadanie na pytania |
 | Adres IP, rodzaj przeglądarki, czas połączenia | Bezpieczeństwo i usuwanie awarii | Nasz uzasadniony interes: sprawna i bezpieczna strona |
 | Kraj i przybliżone miasto, strona, z której przyszedłeś, odwiedzone sekcje i podstrony, przeglądana dyscyplina, czas na stronie, rodzaj urządzenia i przeglądarki, rodzaj planu | Statystyki odwiedzin. Adres IP służy tylko do ustalenia kraju i miasta oraz policzenia odwiedzin w danym dniu | Nasz uzasadniony interes: wiemy, co na stronie działa, a co poprawić |
 Podanie danych jest dobrowolne, ale bez adresu e-mail nie założysz konta, a bez konta nie kupisz Premium. Na czacie inni widzą Twój pseudonim, zdjęcie profilowe i wiadomości.
@@ -40,6 +41,7 @@ Z serwisu korzystają osoby z różnych krajów, dlatego dane mogą być przetwa
 ## 6. Jak długo przechowujemy dane
 - **Konto:** do jego usunięcia. Możesz je usunąć samodzielnie w ustawieniach.
 - **Lista oczekujących:** do wypisania się, a najpóźniej do 14 lutego 2027. Niepotwierdzony adres usuwamy po 14 dniach.
+- **Wiadomości z formularza kontaktowego:** do zakończenia sprawy, w której piszesz.
 - **Zamówienia, wpłaty i zgody:** tak długo, jak wymagają tego rozliczenia, obowiązki prawne i ochrona przed roszczeniami, także po usunięciu konta. Po usunięciu konta zostaje przy nich tylko jego numer, bez adresu e-mail i pseudonimu.
 - **Wiadomości na czacie:** starsze znikają, gdy przybywa nowych. Po usunięciu konta usuwamy Twoje wiadomości.
 - **Alerty:** do ich wyłączenia lub usunięcia konta.

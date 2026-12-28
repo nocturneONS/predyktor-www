@@ -23,6 +23,7 @@ If we ever want to use analytics or advertising cookies, we will ask for your co
 | Chat messages and the number of the last message you read, reactions and votes, moderation records | Running the community and enforcing the rules | Needed to provide the service and keep users safe |
 | Who referred whom | Granting the referral reward | Needed to provide the service |
 | Your messaging app account identifier and chosen alerts, if you turn them on | Sending the alerts you ask for | Needed to provide the service |
+| E-mail address and message from the contact form | Replying to your message | Our legitimate interest: answering questions |
 | IP address, browser type, connection time | Security and fixing faults | Our legitimate interest: a reliable and secure site |
 | Country and approximate city, the page you came from, sections and pages visited, the sport viewed, time on the site, type of device and browser, type of plan | Visit statistics. The IP address is used only to determine the country and city and to count visits on a given day | Our legitimate interest: knowing what works on the site and what to improve |
 Giving us data is voluntary, but you cannot create an account without an e-mail address or buy Premium without an account. In the chat, others can see your nickname, profile picture and messages.
@@ -40,6 +41,7 @@ People from many countries use the site, so data may be processed outside the co
 ## 6. How long we keep data
 - **Account:** until it is deleted. You can delete it yourself in the settings.
 - **Waitlist:** until you leave it, and no later than 14 February 2027. We delete an unconfirmed address after 14 days.
+- **Contact form messages:** until the matter you write about is closed.
 - **Orders, payments and consents:** for as long as accounting, legal obligations and protection against claims require, also after the account is deleted. After that, only the account number stays with them, without the e-mail address or nickname.
 - **Chat messages:** older ones disappear as new ones arrive. When you delete your account, we delete your messages.
 - **Alerts:** until you turn them off or delete your account.

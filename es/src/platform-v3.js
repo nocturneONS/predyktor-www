@@ -28,7 +28,7 @@
   // Język strony = język zbudowanego pliku (tools/build-i18n.mjs). Wybór: ciasteczko czytane przez functions/_middleware.js i ustawienia konta.
   const PAGE_LANG = document.documentElement.dataset.lang || document.documentElement.lang || "pl", langQuery = (path) => PAGE_LANG === "pl" ? path : path + (path.includes("?") ? "&" : "?") + "lang=" + PAGE_LANG;
   // Newsy mają adres w każdym języku (/pl/news/…, 26.12.2026): tam o języku decyduje adres, nie konto ani kraj.
-  const NEWS_ROOT = "/" + PAGE_LANG + "/news", ON_NEWS = /^\/[a-z]{2}\/(?:news|strategies|calculators)(\/|$)/.test(location.pathname), PAGE = window.__OWLTIPS_PAGE__ || null;
+  const R = window.OwlRoute, NEWS_ROOT = "/" + PAGE_LANG + "/news", ON_NEWS = /^\/[a-z]{2}\/(?:news|strategies|calculators)(\/|$)/.test(location.pathname), PAGE = window.__OWLTIPS_PAGE__ || null;
   /** Tekst do wyszukiwania: małe litery, bez znaków diakrytycznych. */
   const fold = (v) => String(v || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
   const srv = (s) => typeof s === "string" && window.OwlServerText ? window.OwlServerText(s) : s;
@@ -43,7 +43,7 @@
   };
   function setLang(code, save = true) {
     document.cookie = "owltips-lang=" + code + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
-    const go = () => { if (code === PAGE_LANG) return; const news = /^\/[a-z]{2}(\/(?:news|strategies|calculators)(?:\/.*)?)$/.exec(location.pathname); if (news) location.assign("/" + code + news[1] + location.search + location.hash); else location.reload(); };
+    const go = () => { if (code === PAGE_LANG) return; const news = /^\/[a-z]{2}(\/(?:news|strategies|calculators)(?:\/.*)?)$/.exec(location.pathname); if (news) location.assign("/" + code + news[1] + location.search); else location.reload(); };
     if (!save || code === PAGE_LANG) return go();
     const reg = regionFor(code); preferences.oddsFormat = reg.odds; preferences.timeZone = reg.zone;
     Promise.race([savePreferences({ locale: code, odds_format: reg.odds, timezone: reg.zone }), new Promise((ok) => setTimeout(ok, 1500))]).then(go, go);
@@ -117,11 +117,11 @@
   const root = document.documentElement;
   function applyTheme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
-    document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.themeSet === "dark") === dark)));
+    $("#theme-switch")?.setAttribute("aria-checked", String(dark));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0f141a" : "#ffffff");
   }
   applyTheme(root.dataset.theme === "dark");
-  document.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => { const dark = b.dataset.themeSet === "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); }));
+  $("#theme-switch")?.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); });
 
   // Język, motyw, format kursów i strefa czasowa: koło zębate na dole lewego menu (26.12.2026, 16:46); to samo ustawienie jest w Ustawieniach konta.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
@@ -141,7 +141,7 @@
   // ---------- dane ----------
   // Błąd pobierania wygląda wszędzie tak samo: komunikat i przycisk. what mówi, co wczytać jeszcze raz (RETRY).
   const failed = (text, what) => '<div class="placeholder">' + text + '<br><button type="button" class="sx-btn" data-again="' + what + "\">Intentar de nuevo</button></div>";
-  const RETRY = { tips: () => load(), dash: () => loadDashboard(true), table: () => loadTable(tb.id), news: () => { $("#news-grid").innerHTML = loadingBox(SKEL.cards(4), "Cargando noticias…"); loadNews(true); } };
+  const RETRY = { tips: () => load(), dash: () => loadDashboard(true), month: () => loadMonth(), table: () => loadTable(tb.id), news: () => { $("#news-grid").innerHTML = loadingBox(SKEL.cards(4), "Cargando noticias…"); loadNews(true); } };
   document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-again]"); if (b) RETRY[b.dataset.again]?.(); });
   const status = (t, err = false) => { const el = $("#status"); if (el) { el.textContent = t || ""; el.dataset.error = String(err); } };
   async function request(path, opts = {}) {
@@ -294,8 +294,8 @@
     grid.innerHTML = rows.length ? rows.map(card).join("") : '<div class="empty">' + (state.loading ? "Cargando…" : "No hay pronósticos publicados. Los nuevos aparecerán aquí.") + '</div>'; sectionSeen("tips");
   }
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
-  $("#grid")?.addEventListener("click", (e) => { if (e.target.closest(".vote")) return; const c = e.target.closest(".card"); if (c) location.hash = "tip-" + c.dataset.id; });
-  $("#grid")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("card")) location.hash = "tip-" + e.target.dataset.id; });
+  $("#grid")?.addEventListener("click", (e) => { if (e.target.closest(".vote")) return; const c = e.target.closest(".card"); if (c) R.go("tip-" + c.dataset.id); });
+  $("#grid")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("card")) R.go("tip-" + e.target.dataset.id); });
 
   // ---------- szczegóły ----------
   let detail = null, chartBook = null, chartObserver = null;
@@ -463,11 +463,11 @@
   });
   // ---------- głosowanie ----------
   // 24.12.2026: logowanie i rejestracja na osobnej stronie /login/; po zalogowaniu powrót w to samo miejsce.
-  function openLogin(mode, back = location.pathname + location.hash) {
+  function openLogin(mode, back = location.pathname) {
     try { sessionStorage.setItem("owltips-after-login", back); } catch {}
     const url = "/login/" + (mode === "signup" ? "?mode=signup" : ""); window.OwlTransition ? window.OwlTransition.open(url) : location.assign(url);
   }
-  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(/signup/.test(a.getAttribute("href")) ? "signup" : null, "/#dashboard"); });
+  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(/signup/.test(a.getAttribute("href")) ? "signup" : null, "/dashboard"); });
   const pending = new Set();
   async function vote(id, dir) {
     if (!state.session) { openLogin(); return; }
@@ -588,10 +588,10 @@
   const tbClose = (but) => document.querySelectorAll("#tb-menu [data-tb-disc][aria-expanded=true]").forEach((b) => { if (b === but) return; b.setAttribute("aria-expanded", "false"); b.nextElementSibling.hidden = true; });
   function tbMenu() {
     const box = $("#tb-menu"), mine = TB_MENU.find(([, l]) => l.some((x) => x[0] === tb.id))[0];
-    if (!box.innerHTML) box.innerHTML = TB_MENU.map(([d, l]) => '<div class="tb-item">' + (l.length < 2 ? '<a class="tb-btn" href="#rankings-' + l[0][0] + '" data-tb-disc="' + d + '">' + tbDisc(d) + '</a>'
-      : '<button type="button" class="tb-btn" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + TB_CHEV + '</button><ul class="tb-list' + (l.length > 7 ? " tb-two" : "") + '" tabindex="-1" id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="#rankings-' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>') + '</div>').join("");
+    if (!box.innerHTML) box.innerHTML = TB_MENU.map(([d, l]) => '<div class="tb-item">' + (l.length < 2 ? '<a class="tb-btn" href="/rankings/' + l[0][0] + '" data-tb-disc="' + d + '">' + tbDisc(d) + '</a>'
+      : '<button type="button" class="tb-btn" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + TB_CHEV + '</button><ul class="tb-list' + (l.length > 7 ? " tb-two" : "") + '" tabindex="-1" id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="/rankings/' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>') + '</div>').join("");
     box.querySelectorAll("[data-tb-disc]").forEach((b) => b.classList.toggle("on", b.dataset.tbDisc === mine));
-    box.querySelectorAll("a").forEach((a) => { if (a.getAttribute("href") === "#rankings-" + tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    box.querySelectorAll("a").forEach((a) => { if (a.getAttribute("href") === "/rankings/" + tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   }
   // Miejsca premiowane (etap 9): r.zone liczy standings/build.py, w piłce z definicji tabel w Wikipedii, w NBA i NHL z zasad ligi. Numery miejsc w legendzie, żeby kolor nie był jedyną informacją.
   const TB_ZONES = { cl: "Champions League", clq: "Clasificación para la Champions League", el: "Europa League", elq: "Clasificación para la Europa League", ecl: "Conference League", eclq: "Clasificación para la Conference League", euro: "Play-off por plaza europea", title: "Grupo por el título", up: "Ascenso", up_po: "Play-off de ascenso",
@@ -660,7 +660,7 @@
 
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
-    if (!t) { if (state.loaded) { location.hash = "tips"; if (!state.failed && isVip()) status("Este pronóstico ya no está en la lista."); } else showView("tips"); return; }
+    if (!t) { if (state.loaded) { R.go("tips"); if (!state.failed && isVip()) status("Este pronóstico ya no está en la lista."); } else showView("tips"); return; }
     detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
     const p = modelProbs(t), tennis = t.discipline === "tennis";
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
@@ -791,7 +791,7 @@
   // Numer strony działa na miejscu, bez nowej strony. Na adresach /news zmienia się też adres, żeby odświeżenie i zmiana języka go nie gubiły.
   function setNews(page) {
     if (page === home.page) return; home.page = page;
-    if (ON_NEWS && !PAGE) history.replaceState(history.state, "", newsHref(page) + location.hash);
+    if (ON_NEWS && !PAGE) history.replaceState(history.state, "", newsHref(page));
     loadNews(true); window.scrollTo(0, 0);
   }
   $("#home-view")?.addEventListener("click", (e) => {
@@ -812,9 +812,9 @@
     if (!state.loaded) return;
     try { postTips ||= (await request("/news/tips?slug=" + encodeURIComponent(slug))).tips || []; } catch { return; }
     const list = postTips.map((m) => state.tips.find((t) => t.id === m.id)).filter((t) => t && notStarted(t)); box.hidden = !list.length;
-    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Nuestros pronósticos" : "Nuestro pronóstico") + '</h2>' + list.map((t) => '<a class="post-tip" href="/#tip-' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipPick(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(t.a + " vs. " + t.b) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") : "";
+    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Nuestros pronósticos" : "Nuestro pronóstico") + '</h2>' + list.map((t) => '<a class="post-tip" data-id="' + esc(t.id) + '" href="/tips/' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipPick(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(t.a + " vs. " + t.b) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") : "";
   }
-  $("#post-tips")?.addEventListener("click", (e) => { const a = e.target.closest(".post-tip"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); location.hash = a.getAttribute("href").slice(1); });
+  $("#post-tips")?.addEventListener("click", (e) => { const a = e.target.closest(".post-tip"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); R.go("tip-" + a.dataset.id); });
   window.addEventListener("owltips:tips", drawPostTips);
   const SEL = { player_a: (e) => e.home_player, player_b: (e) => e.away_player, over: () => "Más de", under: () => "Menos de" };
   function dropLabel(e, d) {
@@ -947,7 +947,7 @@
       const { by, up } = sortOf[k]; if (by !== "diff" || up) u.searchParams.set("sort", by + (up ? "-up" : "")); if (pageOf[k] > 1) u.searchParams.set("page", pageOf[k]); }
     if (u.search !== location.search) history.replaceState(history.state, "", u.pathname + u.search + u.hash);
   }
-  { const k = CARDS_VIEW[location.hash.slice(1)], q = new URLSearchParams(location.search);
+  { const k = CARDS_VIEW[R.hash.slice(1)], q = new URLSearchParams(location.search);
     if (k) { Object.keys(FILTERS[k]).forEach((name) => { const v = q.get(name), el = pick(k, name); if (v == null || !el) return; if (name === "market") el._want = v.slice(0, 80); else if (name === "q") el.value = v.slice(0, 80); else if ([...el.options].some((o) => o.value === v)) el.value = v; });
       const m = /^(diff|date)(-up)?$/.exec(q.get("sort") || ""); if (m) sortOf[k] = { by: m[1], up: !!m[2] }; pageOf[k] = Math.max(1, Math.min(999, parseInt(q.get("page"), 10) || 1)); } }
   function wireCards(k, draw, load) {
@@ -1104,11 +1104,11 @@
     setHtml(host, html || "<div class=\"placeholder\">Aún no tienes pronósticos. Pulsa el pulgar junto a un pronóstico o una cuota y aparecerá aquí.</div>");
   }
   $("#mine-list")?.addEventListener("click", (e) => {
-    if (e.target.closest(".vote,.thumb")) return; const c = e.target.closest(".card[data-id]"); if (c) { location.hash = "tip-" + c.dataset.id; return; }
+    if (e.target.closest(".vote,.thumb")) return; const c = e.target.closest(".card[data-id]"); if (c) { R.go("tip-" + c.dataset.id); return; }
     const b = e.target.closest("[data-edge]") || e.target.closest(".me.on .me-r")?.querySelector("[data-edge]"); if (!b) return; const id = b.dataset.edge, on = !opened.has(id); opened[on ? "add" : "delete"](id);
     b.closest(".me").classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "Ocultar cuotas" : "Comparar cuotas"); b.previousElementSibling.inert = !on;
   });
-  $("#mine-list")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card[data-id]")) location.hash = "tip-" + e.target.dataset.id; });
+  $("#mine-list")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card[data-id]")) R.go("tip-" + e.target.dataset.id); });
   window.addEventListener("owltips:tips", () => { if (currentView === "mine") drawMine(); });
   wireCards("vb", drawValue, loadValue); wireCards("lb", drawValue, loadValue);
 
@@ -1116,7 +1116,7 @@
 
   // ---------- Dashboard (właściciel, 28.12.2026, 09:32): powitanie, typ dnia, wczorajsze typy, najnowsze kontuzje. Tylko po zalogowaniu ----------
   // Typ dnia i liczby z wczoraj podaje GET /dashboard; konto Free dostaje same liczby, bez typu dnia i bez nazw.
-  const dash = { data: null, news: null, at: 0, who: null, busy: false, failed: {}, asked: null };
+  const dash = { data: null, news: null, months: {}, month: null, monthFailed: false, at: 0, who: null, busy: false, failed: {}, asked: null };
   const setHtml = (el, html) => { if (el && el._html !== html) { el._html = html; el.innerHTML = html; } };
   const plusMinus = (v, dp, unit) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + num1(Math.abs(v).toFixed(dp)) + unit);
   const zoneDay = (shift, opt) => new Intl.DateTimeFormat("es-ES", { timeZone: zone(), ...opt }).format(new Date(Date.now() + shift * 864e5));
@@ -1129,44 +1129,72 @@
   function dashDay() {
     const box = $("#db-day"), d = dash.data; if (!box) return;
     if (!d) return setHtml(box, dash.failed.data ? failed("No se han podido cargar los pronósticos.", "dash") : loadingBox(SKEL.cards(1), "Cargando pronósticos…"));
-    if (!d.premium) return setHtml(box, "<div class=\"db-none\"><p>Los votos de los usuarios eligen el pronóstico del día. Lo verás con Premium.</p><a class=\"db-btn\" href=\"#premium\">Ver Premium</a></div>");
+    if (!d.premium) return setHtml(box, "<div class=\"db-none\"><p>Los votos de los usuarios eligen el pronóstico del día. Lo verás con Premium.</p><a class=\"db-btn\" href=\"/premium\">Ver Premium</a></div>");
     if (!d.tip) return setHtml(box, "<div class=\"db-none\"><p>Todavía no hay pronóstico para hoy.</p></div>");
     if (!state.loaded || state.loading) return setHtml(box, loadingBox(SKEL.cards(1), "Cargando pronósticos…"));
     const t = state.tips.find((x) => x.id === d.tip.id);
     if (!t) { if (dash.asked !== d.tip.id && !state.failed) { dash.asked = d.tip.id; load(); return; } return setHtml(box, failed("No se han podido cargar los pronósticos.", "tips")); }
-    setHtml(box, card({ ...t, result: d.tip.result || t.result }) + "<p class=\"db-note\">El que más votos a favor tiene. Cada voto en contra resta uno a favor.</p>");
+    setHtml(box, card({ ...t, result: d.tip.result || t.result }));
   }
+  /** Cztery liczby i dopisek, wspólne dla wczoraj i miesiąca. */
+  function dashStats(y) {
+    const decided = y.won + y.lost, tone = (v) => (!decided || !v ? "" : v > 0 ? " up" : " down"), stat = (name, value, cls = "") => '<div class="db-stat' + cls + '"><dt>' + name + '</dt><dd>' + value + '</dd></div>';
+    const extra = [y.void && "Nulos: {n}".replace("{n}", y.void), y.waiting && "Pendientes de resultado: {n}".replace("{n}", y.waiting), y.withdrawn && "Retirados: {n}".replace("{n}", y.withdrawn)].filter(Boolean);
+    return '<dl class="db-stats">' + stat("ROI", decided ? plusMinus(y.roi * 100, 1, "%") : "—", " db-main") + stat("Acierto", decided ? Math.round(y.hit_rate * 100) + "%" : "—") + stat("Beneficio (apuesta de 1)", decided ? plusMinus(y.profit_units, 2, "") : "—", tone(y.profit_units)) + stat("Acertados", y.won + " / " + decided) + '</dl>'
+      + (extra.length ? '<p class="db-note">' + extra.join(" · ") + '</p>' : "");
+  }
+  /** Moja statystyka: trafiony kciuk to w górę przy wygranej albo w dół przy przegranej. Zysk przy stawce 1 na każdy typ z kciukiem w górę. */
+  function dashMine() {
+    const box = $("#db-mine"), d = dash.data, m = d?.mine; if (!box) return;
+    if (!d) return setHtml(box, dash.failed.data ? failed("No se pudieron cargar las estadísticas.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(3) + '</ol>', "Cargando estadísticas…"));
+    if (!m) return setHtml(box, "<div class=\"db-none\"><p>Las estadísticas salen de tus pulgares en los pronósticos, con Premium.</p><a class=\"db-btn\" href=\"/premium\">Ver Premium</a></div>");
+    if (!m.votes) return setHtml(box, '<div class="db-none"><p>' + (m.waiting ? "Pendientes de resultado: {n}".replace("{n}", m.waiting) : "Pulsa el pulgar en un pronóstico. Tras el partido verás aquí tu acierto.") + '</p></div>');
+    setHtml(box, '<p class="db-big"><b>' + Math.round(m.hits / m.votes * 100) + "%</b><span>Acierto</span></p><dl class=\"db-lines\"><div><dt>Acertados</dt><dd>" + m.hits + " / " + m.votes + "</dd></div><div><dt>Beneficio (apuesta de 1)</dt><dd class=\"" + (m.profit_units > 0 ? "up" : m.profit_units < 0 ? "down" : "") + '">' + (m.backed ? plusMinus(m.profit_units, 2, "") : "—") + "</dd></div><div><dt>Esperan resultado</dt><dd>" + m.waiting + '</dd></div></dl>');
+  }
+  // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
+  const monthName = (key) => { const t = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const SPORT_NAME = { football: "Fútbol", tennis: "Tenis", nba: "NBA", nhl: "NHL", cs2: "CS2" };
+  function dashMonth() {
+    const box = $("#db-monthly"), sel = $("#db-month"), d = dash.data; if (!box || !sel) return; const keys = d?.months || [], key = dash.month || d?.month?.key, now = dash.months[key];
+    setHtml(sel, keys.map((k) => '<option value="' + esc(k) + '">' + esc(monthName(k)) + '</option>').join("") || "<option>…</option>"); if (key) sel.value = key; sel.disabled = keys.length < 2;
+    if (!now) return setHtml(box, dash.failed.data || dash.monthFailed ? failed("No se pudieron cargar las estadísticas.", dash.monthFailed ? "month" : "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(4) + '</ol>', "Cargando estadísticas…"));
+    if (!now.settled && !now.withdrawn) return setHtml(box, "<div class=\"db-none\"><p>Este mes aún no hay pronósticos liquidados.</p></div>");
+    setHtml(box, dashStats(now) + (now.sports.length ? '<ul class="db-list db-sports">' + now.sports.map((x) => '<li><b>' + esc(SPORT_NAME[x.sport] || x.sport) + '</b><span>' + "Acertados" + ": " + x.won + " / " + (x.won + x.lost) + '</span><span class="db-odd ' + (x.profit_units > 0 ? "up" : x.profit_units < 0 ? "down" : "") + '">' + plusMinus(x.profit_units, 2, "") + '</span></li>').join("") + '</ul>' : ""));
+  }
+  async function loadMonth() {
+    const key = dash.month, who = dash.who; dash.monthFailed = false; dashMonth(); if (!key || dash.months[key]) return;
+    try { const m = (await request("/dashboard?tz=" + encodeURIComponent(zone()) + "&month=" + key)).month; if (dash.who === who) dash.months[key] = m; } catch { if (dash.month === key) dash.monthFailed = true; }
+    dashMonth();
+  }
+  $("#db-month")?.addEventListener("change", (e) => { dash.month = e.target.value; loadMonth(); });
   function dashPast() {
     const box = $("#db-past"), y = dash.data?.yesterday; if (!box) return;
     if (!y) return setHtml(box, dash.failed.data ? failed("No se han podido cargar los pronósticos.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(4) + '</ol>', "Cargando pronósticos…"));
     if (!y.settled && !y.waiting && !y.withdrawn) return setHtml(box, "<div class=\"db-none\"><p>Ayer no hubo pronósticos.</p></div>");
-    const decided = y.won + y.lost, tone = (v) => (!decided || !v ? "" : v > 0 ? " up" : " down"), stat = (name, value, cls = "") => '<div class="db-stat' + cls + '"><dt>' + name + '</dt><dd>' + value + '</dd></div>';
-    const extra = [y.void && "Nulos: {n}".replace("{n}", y.void), y.waiting && "Pendientes de resultado: {n}".replace("{n}", y.waiting), y.withdrawn && "Retirados: {n}".replace("{n}", y.withdrawn)].filter(Boolean);
     const rows = y.tips.map((x) => { const t = normalize({ ...x, market_key: x.market }), res = String(x.result || "").toLowerCase();
       return '<li><span class="result ' + esc(res) + '">' + (RESULT[res] || "") + '</span><span class="db-pick"><b>' + esc(tipPick(t)) + '</b><small>' + esc(t.a + " vs. " + t.b) + '</small></span><span class="db-odd">' + (Number(x.publication_odds) > 1 ? odd(Number(x.publication_odds)) : "—") + '</span></li>'; }).join("");
-    setHtml(box, '<dl class="db-stats">' + stat("ROI", decided ? plusMinus(y.roi * 100, 1, "%") : "—", " db-main") + stat("Acierto", decided ? Math.round(y.hit_rate * 100) + "%" : "—") + stat("Beneficio (apuesta de 1)", decided ? plusMinus(y.profit_units, 2, "") : "—", tone(y.profit_units)) + stat("Acertados", y.won + " / " + decided) + '</dl>'
-      + (extra.length ? '<p class="db-note">' + extra.join(" · ") + '</p>' : "") + (rows ? '<ul class="db-list">' + rows + '</ul>' : ""));
+    setHtml(box, dashStats(y) + (rows ? '<ul class="db-list">' + rows + '</ul>' : ""));
   }
   function dashNews() {
     const put = (id, items) => setHtml($(id), !items ? (dash.failed.news ? failed("No se han podido cargar las noticias.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(6) + '</ol>', "Cargando noticias…")) : items.length ? items.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>No hay noticias.</p></div>");
     put("#db-injury", dash.news);
   }
-  const drawDash = () => { dashHello(); dashDay(); dashPast(); dashNews(); };
+  const drawDash = () => { dashHello(); dashMine(); dashDay(); dashPast(); dashMonth(); dashNews(); };
   async function loadDashboard(again) {
-    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: null, at: 0, who, failed: {}, asked: null });
+    const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: null, months: {}, month: null, monthFailed: false, at: 0, who, failed: {}, asked: null });
     if (again) dash.failed = {}; drawDash(); if (dash.busy || (!again && Date.now() - dash.at < 60000)) return; dash.busy = true;
     const [data, news] = await Promise.allSettled([request("/dashboard?tz=" + encodeURIComponent(zone())), request(langQuery("/news/list?topic=injury"))]);
     dash.busy = false; if (dash.who !== who) return; dash.at = Date.now(); dash.failed = { data: data.status === "rejected", news: news.status === "rejected" };
-    if (data.value) dash.data = data.value;
+    if (data.value) { dash.data = data.value; const m = data.value.month; dash.months = m ? { [m.key]: m } : {}; if (dash.month && !dash.months[dash.month]) loadMonth(); }
     if (!dash.failed.news) dash.news = (news.value.items || []).slice(0, 6); // same kontuzje, sześć najnowszych (właściciel, 28.12.2026, 09:51)
     if (dash.failed.data || dash.failed.news) dash.at = 0; drawDash();
   }
   addEventListener("owltips:tips", () => { if (currentView === "dashboard") dashDay(); });
   $("#dashboard-view")?.addEventListener("click", (e) => {
     if (e.target.closest("[data-db-news]")) { e.preventDefault(); document.querySelector("#top-nav [data-nav=home]").click(); return; }
-    if (e.target.closest(".vote")) return; const c = e.target.closest(".card[data-id]"); if (c) location.hash = "tip-" + c.dataset.id;
+    if (e.target.closest(".vote")) return; const c = e.target.closest(".card[data-id]"); if (c) R.go("tip-" + c.dataset.id);
   });
-  $("#dashboard-view")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card[data-id]")) location.hash = "tip-" + e.target.dataset.id; });
+  $("#dashboard-view")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card[data-id]")) R.go("tip-" + e.target.dataset.id); });
 
   // ---------- Premium: porównanie planów; zakup w src/checkout.js, gdy serwer ma włączone płatności ----------
   // Ceny w USD do porównania planów. Kwotę zamówienia zawsze podaje serwer (billing.plans), więc zmiana ceny = zmiana w obu miejscach.
@@ -1204,7 +1232,7 @@
     window.OwlCheckout?.plans();
   }
   window.OwlCheckout?.init({ request, signedIn: () => !!state.session, isPremium: () => isVip(), forever: premiumForever, refreshProfile: async () => { await window.PredyktorAuth?.reloadProfile?.(); await refreshSession(); },
-    login: (hash) => { if (!state.profileLoaded) return; history.replaceState(null, "", location.pathname + "#premium"); openLogin(null, location.pathname + hash); } });
+    login: (hash) => { if (!state.profileLoaded) return; R.replace("premium"); openLogin(null, R.toPath(hash)); } });
 
   // Dla powiadomień na stronie (src/notify.js): typy, opisy zakładów i odświeżenie bez ruszania widoku, który ktoś właśnie czyta.
   window.OwlPlatform = {
@@ -1216,7 +1244,7 @@
       dp.at = 0; vb.at = 0; if (!state.session) return;
       window.dispatchEvent(new CustomEvent("owltips:odds", { detail: "fresh" })); if (!isVip()) return;
       try { state.tips = ((await request(langQuery("/tips?limit=100"))).tips || []).map(normalize); } catch { return; }
-      if (location.hash === "#tips") render();
+      if (R.hash === "#tips") render();
       window.dispatchEvent(new Event("owltips:tips"));
     },
   };
@@ -1258,9 +1286,10 @@
     else showViewNow(name, prev);
   }
   // Karta przeglądarki: zawsze „Owltips”, tytuł ma tylko otwarty artykuł (właściciel, 25.12 i 26.12.2026) oraz strategia i kalkulator pod własnym adresem.
-  const POST_TITLE = PAGE ? document.title : null;
+  const POST_TITLE = PAGE ? document.title : null, PAGE_PATH = PAGE ? location.pathname : null;
+  const learnTitle = (name) => { const learn = /^strateg/.test(name) ? window.OwlStrategies : name === "calculators" ? window.OwlCalc : null, id = /^#(?:strategy|calculator)-(.+)$/.exec(R.hash)?.[1]; try { return learn ? learn.meta(id).title + " | " + "Owltips" : "Owltips"; } catch { return "Owltips"; } };
   function showViewNow(name, prev) {
-    currentView = name; document.title = POST_TITLE && !location.hash && (name === "post" || name === PAGE.section) ? POST_TITLE : "Owltips";
+    currentView = name; document.title = POST_TITLE && location.pathname === PAGE_PATH && (name === "post" || name === PAGE.section) ? POST_TITLE : learnTitle(name);
     $("#list-view").hidden = name !== "tips";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     $("#detail-view").hidden = name !== "detail";
@@ -1294,72 +1323,76 @@
   // 25.12.2026 (decyzja właściciela): Typy i Market Edge tylko w Premium, Value Bets i Dropping odds (od 27.12.2026) po zalogowaniu; Rankingi dla każdego (22:25).
   // Gość z takim linkiem trafia na logowanie i wraca, konto Free na ekran Premium. To tylko wygoda; danych odmawia serwer (User API, czat).
   const PREMIUM = /^#(tips$|tip-|market-edge$)/, MEMBERS = /^#(value|dropping|dashboard|my-tips)$/;
-  // Adresy sekcji są po angielsku (24.12.2026). Dawne polskie (zakładki, linki w wiadomościach) prowadzą w to samo miejsce.
-  const OLD_ROUTE = { typy: "tips", typ: "tip", strategie: "strategies", strategia: "strategy", tabele: "rankings", statystyki: "statistics", ustawienia: "settings", pomoc: "help", vip: "premium" };
-  const OLD_STRATEGY = { "arbitraz-bukmacherski": "arbitrage-betting", "gole-w-koncowce": "late-goals", "kryterium-kellyego": "kelly-criterion", "zaklady-na-underdogow": "underdog-betting", "zarzadzanie-bankrollem": "bankroll-management", "system-dalemberta": "dalembert-system", "system-fibonacciego": "fibonacci-system" };
-  function englishHash(hash) {
-    const m = /^#([a-z]+)(?:-(.+))?$/i.exec(hash), to = m && Object.hasOwn(OLD_ROUTE, m[1]) && OLD_ROUTE[m[1]]; if (!to) return hash;
-    return "#" + to + (m[2] ? "-" + (to === "strategy" && Object.hasOwn(OLD_STRATEGY, m[2]) ? OLD_STRATEGY[m[2]] : m[2]) : "");
-  }
   // Panel admina i Redakcja (25.12.2026): ta sama konsola, dwa zestawy zakładek. Panel admina tylko dla admina, Redakcja także dla Redaktora.
   const canPanel = (area) => !!state.session && (state.profile?.role === "admin" || (area === "editorial" && !!state.profile?.editor));
   // Strategie i kalkulatory mają też własne adresy dla wyszukiwarek: /<język>/strategies/…, /<język>/calculators/… (właściciel, 27.12.2026, 22:29).
-  const calcHelpers = () => ({ fractional: fractionalOdds, odd, format: preferences.oddsFormat });
+  const calcHelpers = () => ({ href: learnHref, fractional: fractionalOdds, odd, format: preferences.oddsFormat });
   const learnHref = (kind, id) => "/" + PAGE_LANG + "/" + (kind.startsWith("strateg") ? "strategies" : "calculators") + (id ? "/" + id : "");
   const ADMIN_HASH = /^#(admin|editorial)(?:-([a-z-]+))?$/;
   function route() {
     window.OwlCheckout?.leave(); // odliczanie i odpytywanie zamówienia tylko na jego ekranie
-    const hash = englishHash(location.hash); if (hash !== location.hash) history.replaceState(history.state, "", location.pathname + location.search + hash);
-    if ((MEMBERS.test(location.hash) || PREMIUM.test(location.hash)) && !state.session) { if (state.profileLoaded) { const back = location.pathname + location.hash; history.replaceState(null, "", location.pathname); openLogin(null, back); } return; }
-    if (PREMIUM.test(location.hash) && state.session && state.profileError) { showView("home"); renderHome(); return; } // plan nieznany przez awarię: adres zostaje, sekcja otworzy się po wczytaniu konta
-    if (PREMIUM.test(location.hash) && !state.profileLoaded) return; // plan jeszcze nieznany, widok otworzy się po wczytaniu profilu
-    if (PREMIUM.test(location.hash) && !isVip()) history.replaceState(history.state, "", location.pathname + location.search + "#premium");
+    // Artykuł, z którego ktoś wrócił strzałką pod inny adres bez sekcji: treść jest po stronie serwera, więc strona wczytuje się od nowa.
+    if (PAGE && !PAGE.section && !R.hash && location.pathname !== PAGE_PATH) { location.reload(); return; }
+    if ((MEMBERS.test(R.hash) || PREMIUM.test(R.hash)) && !state.session) { if (state.profileLoaded) { const back = location.pathname; R.replace(""); openLogin(null, back); } return; }
+    if (PREMIUM.test(R.hash) && state.session && state.profileError) { showView("home"); renderHome(); return; } // plan nieznany przez awarię: adres zostaje, sekcja otworzy się po wczytaniu konta
+    if (PREMIUM.test(R.hash) && !state.profileLoaded) return; // plan jeszcze nieznany, widok otworzy się po wczytaniu profilu
+    if (PREMIUM.test(R.hash) && !isVip()) R.replace("premium");
     // Artykuł, kategoria i dział są wyrenderowane na serwerze; bez hasha zostajemy na nich.
-    if (PAGE && !location.hash) {
-      if (PAGE.section === "calculators") window.OwlCalc?.show(PAGE.id, { ...calcHelpers(), href: learnHref });
+    if (PAGE && location.pathname === PAGE_PATH) {
+      if (PAGE.section === "calculators") window.OwlCalc?.show(PAGE.id, calcHelpers());
       if (PAGE.section === "strategies" && currentView) $("#strategies-view").innerHTML = PAGE.id ? window.OwlStrategies.detail(PAGE.id, learnHref) : window.OwlStrategies.catalogue(learnHref);
       showView(PAGE.section || "post"); return;
     }
-    const strategyMatch = location.hash.match(/^#strategy-([a-z0-9-]+)$/i), learn = window.OwlStrategies;
+    const strategyMatch = R.hash.match(/^#strategy-([a-z0-9-]+)$/i), learn = window.OwlStrategies;
     if (strategyMatch) {
-      const html = learn?.detail(strategyMatch[1]);
-      if (!html) { location.hash = "strategies"; return; }
+      const html = learn?.detail(strategyMatch[1], learnHref);
+      if (!html) { R.go("strategies"); return; }
       $("#strategies-view").innerHTML = html;
       showView("strategy");
     }
-    else if (location.hash === "#strategies") { $("#strategies-view").innerHTML = learn ? learn.catalogue() : '<div class="empty">' + "No se ha podido cargar la biblioteca de estrategias." + '</div>'; showView("strategies"); }
+    else if (R.hash === "#strategies") { $("#strategies-view").innerHTML = learn ? learn.catalogue(learnHref) : '<div class="empty">' + "No se ha podido cargar la biblioteca de estrategias." + '</div>'; showView("strategies"); }
     else {
-      const m = location.hash.match(/^#tip-([0-9a-f-]{36})$/i);
+      const m = R.hash.match(/^#tip-([0-9a-f-]{36})$/i);
       if (m) openDetail(m[1]);
-      else if (/^#rankings(-[a-z0-9-]+)?$/.test(location.hash)) { showView("rankings"); loadTable(location.hash.slice(10)); }
-      // Statystyki naszych typów usunięte (27.12.2026, 13:51); dawny adres prowadzi do Premium.
-      else if (location.hash === "#statistics") { history.replaceState(history.state, "", location.pathname + location.search + "#premium"); route(); }
-      // Społeczność i promocje usunięte (28.12.2026); dawne adresy prowadzą na stronę główną.
-      else if (/^#(?:community|promotions?|promocj[ea])(?:-|$)/.test(location.hash)) { history.replaceState(history.state, "", location.pathname + location.search); route(); }
-      else if (ADMIN_HASH.test(location.hash)) {
-        const [, area, view] = ADMIN_HASH.exec(location.hash);
-        if (!canPanel(area)) { if (state.profileLoaded) location.hash = ""; return; }
+      else if (/^#rankings(-[a-z0-9-]+)?$/.test(R.hash)) { showView("rankings"); loadTable(R.hash.slice(10)); }
+      else if (ADMIN_HASH.test(R.hash)) {
+        const [, area, view] = ADMIN_HASH.exec(R.hash);
+        if (!canPanel(area)) { if (state.profileLoaded) R.go(""); return; }
         showView("admin");
         window.PredyktorAdminConsole?.show(view || null, area);
       }
-      else if (/^#calculators?(-[a-z-]+)?$/.test(location.hash)) { window.OwlCalc?.show(location.hash.replace(/^#calculators?-?/, ""), calcHelpers()); showView("calculators"); }
-      else if (location.hash === "#dashboard") { showView("dashboard"); loadDashboard(); }
-      else if (location.hash === "#help") showView("help");
-      else if (location.hash === "#my-tips") { showView("mine"); window.OwlWatch?.read(); drawMine(); if (state.session && Date.now() - ov.at > 120000) freshOdds(); }
-      else if (location.hash === "#tips") { showView("tips"); sectionSeen("tips"); }
-      else if (location.hash === "#value" || location.hash === "#market-edge") { showView(location.hash.slice(1)); loadValue(); }
-      else if (location.hash === "#dropping") { showView("dropping"); loadDropping(); }
-      else if (location.hash === "#premium") { renderVip(); showView("vip"); }
-      else if (window.OwlCheckout?.match(location.hash)) { showView("vip"); window.OwlCheckout.open(location.hash); }
-      else if (/^#settings(-(profile|notifications|referrals|security|account|config))?$/.test(location.hash)) { if (!state.session) { if (state.profileLoaded) location.hash = ""; return; } const part = location.hash.split("-")[1]; showView("settings"); showSettings(part); }
+      else if (/^#calculators?(-[a-z-]+)?$/.test(R.hash)) { window.OwlCalc?.show(R.hash.replace(/^#calculators?-?/, ""), calcHelpers()); showView("calculators"); }
+      else if (R.hash === "#dashboard") { showView("dashboard"); loadDashboard(); }
+      else if (R.hash === "#help") showView("help");
+      else if (R.hash === "#my-tips") { showView("mine"); window.OwlWatch?.read(); drawMine(); if (state.session && Date.now() - ov.at > 120000) freshOdds(); }
+      else if (R.hash === "#tips") { showView("tips"); sectionSeen("tips"); }
+      else if (R.hash === "#value" || R.hash === "#market-edge") { showView(R.hash.slice(1)); loadValue(); }
+      else if (R.hash === "#dropping") { showView("dropping"); loadDropping(); }
+      else if (R.hash === "#premium") { renderVip(); showView("vip"); }
+      else if (window.OwlCheckout?.match(R.hash)) { showView("vip"); window.OwlCheckout.open(R.hash); }
+      else if (/^#settings(-(profile|notifications|referrals|security|account|config))?$/.test(R.hash)) { if (!state.session) { if (state.profileLoaded) R.go(""); return; } const part = R.hash.split("-")[1]; showView("settings"); showSettings(part); }
       else { showView("home"); renderHome(); }
     }
   }
-  window.addEventListener("hashchange", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = a.getAttribute("href").slice(1); if (!h && PAGE) { location.assign(NEWS_ROOT); return; } if (!h) setNews(1); if (location.hash.replace(/^#/, "") === h) route(); else location.hash = h; }));
+  window.addEventListener("owltips:route", route);
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = R.fromPath(a.getAttribute("href")) || ""; if (!h && PAGE) { location.assign(NEWS_ROOT); return; } if (!h) setNews(1); if (R.hash === h) route(); else R.go(h); }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
-  $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = a.getAttribute("href").slice(1); if (location.hash === "#" + h) route(); else location.hash = h; });
+  $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = R.fromPath(a.getAttribute("href")); if (R.hash === h) route(); else R.go(h); });
 
+  // ---------- formularz kontaktowy w Pomocy (28.12.2026, 11:18) ----------
+  $("#contact")?.addEventListener("submit", async (e) => {
+    e.preventDefault(); const f = e.target, email = $("#ct-email"), text = $("#ct-text"), msg = $("#ct-msg"), send = f.querySelector(".ct-send"); if (send.disabled) return;
+    const say = (t, bad, field) => { msg.textContent = t; msg.classList.toggle("bad", !!bad); for (const x of [email, text]) { x.toggleAttribute("aria-invalid", x === field); if (x === field) x.setAttribute("aria-describedby", "ct-msg"); else x.removeAttribute("aria-describedby"); } field?.focus(); };
+    if (!email.value.trim() || !email.checkValidity()) return say("Escribe un correo electrónico válido.", true, email); if (text.value.trim().length < 10) return say("Escribe al menos 10 caracteres.", true, text);
+    send.disabled = true; say("Enviando…");
+    try {
+      const res = await fetch(USER_API + "/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: email.value.trim(), message: text.value.trim(), website: f.website.value, lang: PAGE_LANG }) }), d = await res.json().catch(() => ({}));
+      if (res.ok) { text.value = ""; say("Enviado. Responderemos al correo que has indicado."); }
+      else if (d.error === "invalid_email") say("Escribe un correo electrónico válido.", true, email);
+      else if (res.status === 429) say("Demasiados mensajes. Inténtalo mañana o escribe a support@owltips.app.", true);
+      else throw Error();
+    } catch { say("No se pudo enviar. Inténtalo de nuevo o escribe a support@owltips.app.", true); } finally { send.disabled = false; }
+  });
   // Rok w stopce zmienia się sam.
   { const p = document.querySelector("#foot p"), y = String(new Date().getFullYear()); if (p && y > "2026") p.firstChild.data = p.firstChild.data.replace("2026", y); }
   // ---------- menu na telefonie ----------
@@ -1419,18 +1452,18 @@
   function openSettings(part) {
     setMenu(false); closeMenu();
     const h = "settings" + (part ? "-" + part : "");
-    if (location.hash === "#" + h) route(); else location.hash = h;
+    if (R.hash === "#" + h) route(); else R.go(h);
   }
   // Zostaje dla zgodności wywołań: opuszczenie widoku obsługuje showView.
   function closeSettings() {}
   function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; }
   // Awatar jest na dole lewego menu, pod konfiguracją (właściciel, 28.12.2026, 10:54). Klik obok i Escape zamykają okienko same (popover).
-  $("#up-mine")?.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); setMenu(false); closeMenu(); if (location.hash === "#my-tips") route(); else location.hash = "my-tips"; });
+  $("#up-mine")?.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); setMenu(false); closeMenu(); if (R.hash === "#my-tips") route(); else R.go("my-tips"); });
   $("#up-settings")?.addEventListener("click", () => openSettings());
 
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSettings(); if (!upMenu?.matches(":popover-open")) closeMenu(); const l = $("#dd-list"); if (l) l.hidden = true; } });
-  $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); location.hash = "admin"; });
-  $("#up-editorial")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); location.hash = "editorial"; });
+  $("#up-admin")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); R.go("admin"); });
+  $("#up-editorial")?.addEventListener("click", () => { setMenu(false); closeSettings(); closeMenu(); R.go("editorial"); });
   // Wyloguj → strona główna w widoku gościa.
   const leaveTo = (url) => window.OwlTransition ? window.OwlTransition.go(url) : location.replace(url);
   // Strona jest „zamrożona” od kliknięcia (bez przerysowania na widok gościa), potem płynne przejście.
@@ -1517,21 +1550,16 @@
     });
   })();
 
-  // Lista stref: najpierw automatyczna i częste, potem wszystkie według kontynentów, z aktualnym przesunięciem.
-  const ZONE_NAMES = { "Europe/Warsaw": "Varsovia", "Europe/London": "Londres", "Europe/Berlin": "Berlin", "Europe/Paris": "París", "Europe/Dublin": "Dublin", "Europe/Oslo": "Oslo", "America/New_York": "Nueva York", "America/Chicago": "Chicago", "America/Los_Angeles": "Los Angeles", "UTC": "UTC" };
-  const ZONE_GROUPS = { Europe: "Europa", America: "América", Asia: "Asia", Africa: "África", Australia: "Australia", Pacific: "Pacífico", Atlantic: "Atlántico", Indian: "Océano Índico", Antarctica: "Antártida", Arctic: "Ártico" };
-  const zoneOffset = (z) => { try { return new Intl.DateTimeFormat("en", { timeZone: z, timeZoneName: "shortOffset" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName").value.replace("GMT", "UTC").replace("-", "−"); } catch { return ""; } };
-  const zoneLabel = (z) => (ZONE_NAMES[z] || z.split("/").slice(1).join(", ").replace(/_/g, " ") || z) + (z === "UTC" ? "" : " (" + (zoneOffset(z) || "UTC") + ")");
+  // Lista czasu to same przesunięcia („UTC +1”, właściciel, 28.12.2026, 11:18). Pod każdym stoi prawdziwa strefa, więc zmiana czasu na letni działa dalej.
+  const ZONES = "Pacific/Honolulu America/Anchorage America/Los_Angeles America/Denver America/Chicago America/New_York America/Halifax America/St_Johns America/Sao_Paulo Atlantic/Azores Europe/London Europe/Warsaw Europe/Athens Europe/Istanbul Asia/Tehran Asia/Dubai Asia/Kabul Asia/Karachi Asia/Kolkata Asia/Kathmandu Asia/Dhaka Asia/Yangon Asia/Bangkok Asia/Shanghai Asia/Tokyo Australia/Adelaide Australia/Sydney Pacific/Noumea Pacific/Auckland".split(" ");
+  const zoneMinutes = (z) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: z, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(new Date()).map((x) => [x.type, Number(x.value)])); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Date.now()) / 9e5) * 15; };
+  const zoneLabel = (m) => "UTC " + (m < 0 ? "−" : "+") + Math.floor(Math.abs(m) / 60) + (m % 60 ? ":" + String(Math.abs(m) % 60).padStart(2, "0") : "");
   const prefFields = (k) => [...document.querySelectorAll('[data-pref="' + k + '"]')], onPref = (k, fn) => prefFields(k).forEach((x) => x.addEventListener("change", fn));
   function fillZones() {
-    const sels = prefFields("tz").filter((x) => !x.dataset.filled); if (!sels.length) return;
-    let all = []; try { all = Intl.supportedValuesOf("timeZone"); } catch { /* starsza przeglądarka: same częste strefy */ }
-    const opt = (z, t) => '<option value="' + esc(z) + '">' + esc(t) + "</option>", common = Object.keys(ZONE_NAMES).filter(validZone);
-    const rest = all.filter((z) => !common.includes(z) && ZONE_GROUPS[z.split("/")[0]]);
-    if (preferences.timeZone !== "auto" && !common.includes(preferences.timeZone) && !rest.includes(preferences.timeZone)) common.push(preferences.timeZone);
-    const html = opt("auto", "Automática: " + zoneLabel(deviceZone())) + "<optgroup label=\"Las más elegidas\">" + common.map((z) => opt(z, zoneLabel(z))).join("") + "</optgroup>"
-      + Object.entries(ZONE_GROUPS).map(([k, t]) => { const x = rest.filter((z) => z.startsWith(k + "/")); return x.length ? '<optgroup label="' + t + '">' + x.map((z) => opt(z, zoneLabel(z))).join("") + "</optgroup>" : ""; }).join("");
-    sels.forEach((x) => { x.innerHTML = html; x.dataset.filled = "1"; });
+    // Wybrana strefa ma pierwszeństwo, potem strefa urządzenia, potem lista; każde przesunięcie tylko raz.
+    const by = new Map(); for (const z of [preferences.timeZone, "auto", ...ZONES]) try { const m = zoneMinutes(z === "auto" ? deviceZone() : z); if (!by.has(m)) by.set(m, z); } catch { /* strefa nieznana tej przeglądarce */ }
+    const html = [...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => '<option value="' + esc(z) + '">' + zoneLabel(m) + "</option>").join("");
+    prefFields("tz").forEach((x) => { if (x._html !== html) { x._html = html; x.innerHTML = html; } });
   }
   function renderSettingsPreferences() {
     fillZones();
@@ -1629,7 +1657,7 @@
     // Tylko awatar z Owltips: zdjęcia z Google czy Discorda nie widzą inni, więc nie pokazujemy go też właścicielowi.
     applyAvatar("set-avatar", "set-avatar-initial", "set-avatar-img", nick, avaUrl(p.avatar));
     
-    const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—";
+    const email = $("#set-email"); if (email) email.textContent = state.session.user?.email || "—"; { const c = $("#ct-email"); if (c && !c.value) c.value = state.session.user?.email || ""; }
     if (known || state.profileError) { applyAvatar("up-avatar", "up-avatar-initial", "up-avatar-img", nick, avaUrl(p.avatar)); $("#up-name").textContent = nick; mineDots(); }
     
     $("#set-plan").textContent = !known ? "—" : plan === "pro" ? "Premium" : plan === "admin" ? "Admin" : "Free"; $("#set-plan-vip").hidden = !known || plan !== "free";
@@ -1638,7 +1666,7 @@
     const delOpen = $("#del-open"), delDesc = $("#del-desc");
     if (delOpen) delOpen.hidden = p.role === "admin";
     if (delDesc && p.role === "admin") delDesc.textContent = "Una cuenta de administrador no se puede eliminar en los ajustes.";
-    if (currentView === "vip" && !window.OwlCheckout?.match(location.hash)) renderVip();
+    if (currentView === "vip" && !window.OwlCheckout?.match(R.hash)) renderVip();
   }
 
   // Konto się nie wczytało (26.12.2026): mówimy o tym wprost zamiast pokazywać plan Free.
@@ -1671,7 +1699,7 @@
       msg.textContent = "Tu cuenta ha sido eliminada.";
       chatDisconnect?.();
       try { localStorage.removeItem("owltips-ref"); } catch {}
-      setTimeout(async () => { closeSettings(); delReset(); await window.PredyktorAuth?.signOutLocal?.(); location.hash = ""; }, 1200);
+      setTimeout(async () => { closeSettings(); delReset(); await window.PredyktorAuth?.signOutLocal?.(); R.go(""); }, 1200);
     } catch (err) {
       msg.dataset.error = "true";
       msg.textContent = err.code === "admin_cannot_delete" ? "Una cuenta de administrador no se puede eliminar en los ajustes."
@@ -1681,7 +1709,7 @@
       btn.disabled = false;
     } finally { $("#del-cancel").disabled = false; }
   });
-  $("#set-plan-vip")?.addEventListener("click", () => { closeSettings(); location.hash = "premium"; });
+  $("#set-plan-vip")?.addEventListener("click", () => { closeSettings(); R.go("premium"); });
 
 
   // ---------- pseudonim ----------
@@ -1965,7 +1993,7 @@
     if (currentView === "dropping") loadDropping(); else if (currentView === "value" || currentView === "market-edge") loadValue();
     if (!state.session) { chat.msgs = []; chat.cache = {}; chatShow(false); return; }
     nicknameCheck();
-    if (ADMIN_HASH.test(location.hash)) route();
+    if (ADMIN_HASH.test(R.hash)) route();
   }
   let reloadTimer = null;
   const reload = () => { if (window.OwlTransition?.leaving) return; clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { await refreshSession(); load(); }, 150); };
@@ -1979,7 +2007,7 @@
     if (!token && !q.has("code") && q.get("auth") !== "reset-password") leaveTo("/");
   });
   window.addEventListener("predyktor:profile", (e) => { const late = !!state.profileError; state.profile = e.detail?.profile || state.profile; state.profileError = null; renderUser(); nicknameCheck();
-    if (late) { load(); } if (late || ADMIN_HASH.test(location.hash)) route(); });
+    if (late) { load(); } if (late || ADMIN_HASH.test(R.hash)) route(); });
   renderUser();
   render();
   (async () => {

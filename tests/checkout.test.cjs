@@ -4,7 +4,7 @@ const read=(f)=>fs.readFileSync(path.join(__dirname,"..",f),"utf8"),js=read("src
 test("zakup: skrypt przed platformą, adresy sekcji i plany zgodne z serwerem",()=>{
  assert.ok(html.indexOf("/src/checkout.js")>html.indexOf("/src/vendor/qrcode.min.js")&&html.indexOf("/src/checkout.js")<html.indexOf("/src/platform-v3.js"));
  assert.deepEqual([...platform.matchAll(/\{ id: "(\w+)", name: "Premium /g)].map((m)=>m[1]),["month","year","lifetime"]);
- assert.match(platform,/OwlCheckout\?\.match\(location\.hash\)\) \{ showView\("vip"\)/);
+ assert.match(platform,/OwlCheckout\?\.match\(R\.hash\)\) \{ showView\("vip"\)/);
 });
 test("zakup: bez włączonych płatności przyciski zostają nieaktywne",()=>{
  assert.match(platform,/data-plan="' \+ p\.id \+ '" disabled>/); assert.match(js,/e\.status === 404\) enabled = false/);

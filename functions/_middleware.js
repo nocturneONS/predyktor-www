@@ -1,4 +1,5 @@
 import { LANGS, htmlLang, pagePath, pickLang } from "./_lang.js";
+import { APP_PATH } from "./_app.js";
 import { PUBLIC_WHEN_CLOSED, hasPass, isClosed, openAt } from "./_start.js";
 // 25.12.2026: strona otwarta dla wyszukiwarek. Bez indeksowania zostają: logowanie, dane pomocnicze i kopie pod innym adresem (np. *.pages.dev).
 // 24.12.2026: te same adresy we wszystkich językach; plik strony wybiera pickLang.
@@ -30,8 +31,9 @@ export async function onRequest({ request, env, next }) {
       if (!PUBLIC_WHEN_CLOSED.test(url.pathname)) return goTo("/");
     }
   }
-  const page = PAGES.has(url.pathname), lang = page ? pickLang(request) : "pl";
-  const res = page && lang !== "pl" ? await env.ASSETS.fetch(new Request(new URL(pagePath(lang, url.pathname), url), request)) : await next();
+  // Sekcje platformy mają własne adresy (/dashboard, /tips/…), a plik jest jeden: strona główna w języku czytelnika.
+  const app = APP_PATH.test(url.pathname), page = app || PAGES.has(url.pathname), lang = page ? pickLang(request) : "pl";
+  const res = page && (app || lang !== "pl") ? await env.ASSETS.fetch(new Request(new URL(pagePath(lang, app ? "/" : url.pathname), url), request)) : await next();
   const usa = request.cf?.country === "US"; let out = new Response(res.body, res);
   // Kursy amerykańskie są domyślne tylko przy wejściu z USA (właściciel, 27.12.2026, 17:51). Kraju nie zapisujemy.
   if (usa && /^text\/html/.test(res.headers.get("content-type") || "")) out = new HTMLRewriter().on("html", { element(el) { el.setAttribute("data-country", "us"); } }).transform(out);
