@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=305c23df8f"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=e6674a1880"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir para o conteúdo</a>
 <header class="site-top">
@@ -57,9 +57,9 @@
    <button class="up-item" type="button" id="up-logout"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.11 2.05L2.75 2.2L2.44 2.44L2.2 2.75L2.05 3.11L2 3.5L2 20.5L2.05 20.89L2.2 21.25L2.44 21.56L2.75 21.8L3.11 21.95L3.5 22L9 22L9 19L5 19L5 5L9 5L9 2L3.5 2zM9.11 10.55L8.75 10.7L8.44 10.94L8.2 11.25L8.05 11.61L8 12L8.05 12.39L8.2 12.75L8.44 13.06L8.75 13.3L9.11 13.45L9.5 13.5L16.88 13.5L13.94 16.44L13.7 16.75L13.55 17.11L13.5 17.5L13.55 17.89L13.7 18.25L13.94 18.56L14.25 18.8L14.61 18.95L15 19L15.39 18.95L15.75 18.8L16.06 18.56L21.56 13.06L21.8 12.75L21.95 12.39L22 12L21.95 11.61L21.8 11.25L21.56 10.94L16.06 5.44L15.75 5.2L15.39 5.05L15 5L14.61 5.05L14.25 5.2L13.94 5.44L13.7 5.75L13.55 6.11L13.5 6.5L13.55 6.89L13.7 7.25L13.94 7.56L16.88 10.5L9.5 10.5z"/></svg>Terminar sessão</button>
    </div>
    <div class="cfg-menu" id="cfg-menu" popover role="group" aria-label="Configurações do site">
-    <label class="cfg-row"><span>Odds</span><select data-pref="odds"><option value="dec">1.91</option><option value="frac">10/11</option><option value="american">−110</option></select></label>
-    <label class="cfg-row"><span>Hora</span><select data-pref="tz"><option value="Europe/Warsaw">UTC +1</option></select></label>
-    <label class="cfg-row"><span>Idioma</span><span class="cfg-lang"><span class="fi fis fi-pl" id="cfg-flag" aria-hidden="true"></span><select data-pref="lang"><option value="de" data-flag="de" data-name="Deutsch">🇩🇪</option><option value="es" data-flag="es" data-name="Español">🇪🇸</option><option value="it" data-flag="it" data-name="Italiano">🇮🇹</option><option value="pl" data-flag="pl" data-name="Polski" selected>🇵🇱</option><option value="pt" data-flag="pt" data-name="Português">🇵🇹</option><option value="en" data-flag="gb" data-name="United Kingdom">🇬🇧</option><option value="us" data-flag="us" data-name="United States">🇺🇸</option></select></span></label>
+    <div class="cfg-row"><span id="cfg-odds">Odds</span><select data-pref="odds" aria-labelledby="cfg-odds"><option value="dec">1.91</option><option value="frac">10/11</option><option value="american">−110</option></select></div>
+    <div class="cfg-row"><span id="cfg-tz">Hora</span><select data-pref="tz" aria-labelledby="cfg-tz"><option value="Europe/Warsaw">UTC +1</option></select></div>
+    <div class="cfg-row"><span id="cfg-lg">Idioma</span><span class="cfg-lang"><span class="fi fis fi-pl" id="cfg-flag" aria-hidden="true"></span><select data-pref="lang" aria-labelledby="cfg-lg"><option value="de" data-flag="de" data-name="Deutsch">🇩🇪</option><option value="es" data-flag="es" data-name="Español">🇪🇸</option><option value="it" data-flag="it" data-name="Italiano">🇮🇹</option><option value="pl" data-flag="pl" data-name="Polski" selected>🇵🇱</option><option value="pt" data-flag="pt" data-name="Português">🇵🇹</option><option value="en" data-flag="gb" data-name="United Kingdom">🇬🇧</option><option value="us" data-flag="us" data-name="United States">🇺🇸</option></select></span></div>
     <div class="cfg-row"><span id="cfg-theme">Tema</span><button type="button" class="cfg-switch" id="theme-switch" role="switch" aria-checked="false" aria-label="Tema escuro"><i><svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200" fill="currentColor"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></svg><svg class="t-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.500 14.600A8.700 8.700 0 0 1 9.400 3.500a.7.7 0 0 0-.9-.9 9.700 9.700 0 1 0 12.900 12.900.7.7 0 0 0-.9-.9z"/></svg></i></button></div>
    </div>
   </div>
@@ -315,7 +315,7 @@
   <script src="/pt/src/server-text.js?v=2a669c8b"></script>
  <script src="/pt/src/platform-v3.js?v=29af2c44"></script>
   <script src="/src/liquid-nav.js?v=1cb369b126"></script>
- <script src="/pt/src/select.js?v=755cd049"></script>
+ <script src="/pt/src/select.js?v=d23e512d"></script>
  <script src="/pt/src/notify.js?v=a8988aed"></script>
  <script src="/pt/src/account.js?v=41f6df24"></script>
  <script src="/src/stats.js?v=ff6fe79c68" defer></script>

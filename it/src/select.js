@@ -34,7 +34,7 @@
       if (g && g !== group) { const h = document.createElement("div"); h.className = "sel-group"; h.textContent = g.label; h.setAttribute("role", "presentation"); box.append(h); }
       group = g; add(o, i);
     });
-    box.setAttribute("aria-label", el.getAttribute("aria-label") || el.labels?.[0]?.firstChild?.textContent?.trim() || "Scegli"); box.hidden = false; el.classList.add("sel-open"); place();
+    box.setAttribute("aria-label", el.getAttribute("aria-label") || document.getElementById(el.getAttribute("aria-labelledby"))?.textContent || el.labels?.[0]?.firstChild?.textContent?.trim() || "Scegli"); box.hidden = false; el.classList.add("sel-open"); place();
     mark(rows.findIndex((r) => r.i === el.selectedIndex)); box.focus({ preventScroll: true });
   }
   function close(back = true) { if (!sel) return; const el = sel; sel = null; box.hidden = true; el.classList.remove("sel-open"); if (back) el.focus({ preventScroll: true }); }
