@@ -275,7 +275,7 @@ test("Tenis, szczegóły typu (27.12.2026): bez sygnałów, forma i typ osobno, 
  const js=read("src/platform-v3.js"), css=read("src/platform-v3.css");
  assert.doesNotMatch(js,/signalsHtml|WHALE_ICON|LOGO_WIDE/); assert.doesNotMatch(css,/\.signals?-?/);
  assert.doesNotMatch(js,/cmpTile|cmp-grid/);
- for(const t of ["tipTile(t) + (tennis ? tennisForm(t)","coverTile(ns)","teamMatch(ns)","% wykorzystanych breakpointów","% obronionych breakpointów","Średnia od 2020","Średnia z ostatnich 5 meczów"]) assert.ok(js.includes(t),t);
+ for(const t of ["tennisForm(t)","coverTile(ns)","teamMatch(ns)","% wykorzystanych breakpointów","% obronionych breakpointów","Średnia od 2020","Średnia z ostatnich 5 meczów"]) assert.ok(js.includes(t),t);
 });
 test("Tips list separates filter toolbar from results grid",()=>{
  const html=read("index.html");
