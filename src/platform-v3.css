@@ -772,7 +772,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @keyframes ntf-in{from{opacity:0;transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){.ntf{animation:none}.ntf.out{transition:none}}
 #ntf-form{margin-top:12px}
-html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-panel),html.premium .ntf-free,.guest :is([data-nav=value],[data-nav=dropping],#userpanel,#bell,#chat-btn),html:not(.guest) .top-auth{display:none!important}
+html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-panel),html.premium .ntf-free,.guest :is([data-nav=value],[data-nav=dropping],#top-tube,#chat-btn),html:not(.guest) .top-auth{display:none!important}
 /* Czat (właściciel, 28.12.2026, 09:55): ikona w lewym menu nad konfiguracją, okno otwiera się obok niej, po lewej. */
 .chat-win{position:fixed;z-index:42;left:calc(var(--rail) + 8px);bottom:14px;width:min(400px,calc(100vw - 32px));height:min(660px,calc(100dvh - 28px));display:flex;flex-direction:column;padding:0;overflow:clip;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.24);--from:inset(calc(100% - 40px) calc(100% - 40px) 0 0 round 20px);view-transition-name:chat-win}
 .chat-win.is-opening{animation:chat-grow .32s cubic-bezier(.22,.8,.24,1) both}.chat-win.is-closing{animation:chat-shrink .22s cubic-bezier(.5,0,.75,.3) both;pointer-events:none}
@@ -860,7 +860,7 @@ html:not(.premium) :is([data-nav=tips],[data-nav=market-edge],#ntf-panel,#tg-pan
 .site-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;height:calc(var(--top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) clamp(14px,2vw,28px) 0 12px;background:var(--side);view-transition-name:top-bar}
 ::view-transition-group(top-bar),::view-transition-old(top-bar),::view-transition-new(top-bar){animation:none}
 .site-top .brand{padding:0;flex:none}.site-top .brand b{font-size:19px;letter-spacing:-.03em;line-height:1}.site-top a.brand{min-height:32px;border-radius:8px}.site-top a.brand:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-#menu-open{display:none}
+#menu-open{display:none}.top-tube{display:contents}
 /* Górne menu (28.12.2026, 09:32): szklana rurka, a w niej płynne tło zaznaczonego linku (src/liquid-nav.js). Bez ikon. */
 :root{--tube:#fff;--tube-line:#e1e4e9;--mercury:linear-gradient(180deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%);--mercury-ink:#fff}
 :root[data-theme=dark]{--tube:#10161d;--tube-line:#28323d;--mercury:linear-gradient(180deg,#fff 0,#e3e8ed 24%,#b9c2cb 62%,#eef1f4 100%);--mercury-ink:#0b0e12}
@@ -877,7 +877,7 @@ html:not(.vt-page)::view-transition-old(top-bar),html:not(.vt-page)::view-transi
 .top-right{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
 .top-btn{appearance:none;position:relative;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
 .top-btn:hover,.top-btn[aria-expanded=true]{color:var(--text)}.top-btn svg{width:20px;height:20px}
-#bell-count{position:absolute;top:0;right:-1px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#dc2626;color:#fff;font:700 10px/15px Inter,sans-serif;text-align:center}
+#bell-count{position:absolute;z-index:2;top:0;right:-1px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#dc2626;color:#fff;font:700 10px/15px Inter,sans-serif;text-align:center}
 .top-pop,.site-top .up-menu{position:absolute;top:calc(100% + 10px);right:0;left:auto;bottom:auto;z-index:41;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.24)}
 .top-right{position:relative}.side-foot{gap:4px}
 .bell-pop{width:min(340px,calc(100vw - 24px));max-height:min(480px,calc(100dvh - var(--top) - 24px));overflow-y:auto;padding:6px}
@@ -899,7 +899,10 @@ html:not(.vt-page)::view-transition-old(top-bar),html:not(.vt-page)::view-transi
  /* 26.12.2026, 16:46: lewe menu to same ikony (nazwy w dymkach, src/tooltips.js), nie rozwija się; bez ramek; samo „O”. */
  .site-top{position:relative;margin-left:var(--rail);padding-inline:clamp(16px,3vw,32px);background:none}.site-top a.brand{display:none}
  /* Górne menu (28.12.2026): linki od lewej krawędzi treści, dzwonek i awatar do prawej. Wysokość 58 px = linia pod „O” w lewym menu. */
- .site-top #bell-btn,.site-top .up-toggle{width:38px;height:38px;min-height:0}.site-top #bell-btn svg{width:22px;height:22px}.site-top .up-toggle{padding:0;justify-content:center;border-radius:50%}.site-top .avatar{width:34px;height:34px;font-size:14px}html:not(.guest) .top-right{margin-right:-2px;gap:10px}.site-top .up-menu,.bell-pop{right:2px}
+ /* Dzwonek i awatar w takiej samej rurce jak menu (28.12.2026, 10:02); pastylka pokazuje, które okienko jest otwarte. */
+ .top-tube{position:relative;display:flex;gap:4px;padding:4px;border:1px solid var(--tube-line);border-radius:999px;background:var(--tube);box-shadow:inset 0 1px 3px rgba(16,24,40,.09)}.top-tube :is(.bell,.up){position:static}
+ .site-top :is(#bell-btn,.up-toggle){display:grid;place-items:center;width:34px;height:34px;min-height:0;padding:0;border-radius:50%}.top-tube :is(#bell-btn,.nav-ink) svg{width:20px;height:20px}.site-top .avatar{z-index:1;width:28px;height:28px;font-size:13px}
+ .top-tube :is(#bell-btn,.up-toggle):focus-visible{outline:2px solid var(--focus);outline-offset:1px}.top-tube:not(.liquid) :is(#bell-btn,.up-toggle)[aria-expanded=true]{background:var(--mercury);color:var(--mercury-ink)}.site-top .up-menu,.bell-pop{right:-1px}
  /* Lewe menu (28.12.2026, 09:55): logo w rogu, linki w pionowej rurce na środku wysokości ekranu, osobna rurka z czatem i konfiguracją na dole. */
  .side{position:fixed;top:0;left:0;bottom:0;z-index:45;display:grid;grid-template-rows:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:10px;justify-items:center;width:var(--rail);height:auto;padding:0 0 14px;overflow:hidden auto;scrollbar-width:none;background:none}
  .side-brand{align-self:start;padding-top:calc(16px + env(safe-area-inset-top))}.side-foot{align-self:end;margin:0}
