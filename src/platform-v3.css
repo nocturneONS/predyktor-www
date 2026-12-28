@@ -904,8 +904,8 @@ html:not(.vt-page)::view-transition-old(top-bar),html:not(.vt-page)::view-transi
  .side{position:fixed;top:0;left:0;bottom:0;z-index:45;display:grid;grid-template-rows:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:10px;justify-items:center;width:var(--rail);height:auto;padding:0 0 14px;overflow:hidden auto;scrollbar-width:none;background:none}
  .side-brand{align-self:start;padding-top:calc(16px + env(safe-area-inset-top))}.side-foot{align-self:end;margin:0}
  .side .side-nav{position:relative;display:grid;gap:4px;padding:4px;border:1px solid var(--tube-line);border-radius:999px;background:var(--tube);box-shadow:inset 0 1px 3px rgba(16,24,40,.09)}
- .side .side-nav :is(a,.nav-btn){display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;gap:0;border-radius:50%;background:none;color:var(--muted);font-size:0}.side .side-nav :is(a,.nav-btn):hover{color:var(--text)}
- .side .side-nav :is(a,.nav-btn) svg.ic{width:21px;height:21px;margin:0;translate:none;color:inherit}.side .side-nav :is(a,.nav-btn):focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
+ .side .side-nav :is(a,.nav-btn){display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;gap:0;border-radius:50%;background:none;color:var(--muted);font-size:0;line-height:0;align-content:center}.side .side-nav :is(a,.nav-btn):hover{color:var(--text)}
+ .side .side-nav :is(a,.nav-btn,.nav-ink span) svg.ic{width:21px;height:21px;margin:0;translate:none;color:inherit}.side .side-nav :is(a,.nav-btn):focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
  .side .side-nav:not(.liquid) :is(a[aria-current=page],.nav-btn[aria-expanded=true]){background:var(--mercury);color:var(--mercury-ink)}
  .side .nav-ink{--mercury:linear-gradient(90deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%)}:root[data-theme=dark] .side .nav-ink{--mercury:linear-gradient(90deg,#fff 0,#e3e8ed 24%,#b9c2cb 62%,#eef1f4 100%)}
  .side .nav-ink .ic-lime{stroke:#d2f51d}:root[data-theme=dark] .side .nav-ink .ic-lime{stroke:#5f7300}
