@@ -17,6 +17,7 @@
   if (recovery || failed) { location.replace("/login/" + location.search + location.hash); return; }
   const client = window.supabase?.createClient?.(SUPABASE_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
   if (!client) { console.error("Supabase Auth initialization failed"); return; }
+  window.OwlAuthClient = client; // to samo połączenie w okienku logowania (src/login.js)
   let user = null, profileData = null, seq = 0, loading = null, loadingFor = null, failure = null, retry = null;
   function setUser(u) { user = u; if (!u) { seq++; profileData = null; loading = null; loadingFor = null; failure = null; clearTimeout(retry); } window.dispatchEvent(new CustomEvent("predyktor:auth", { detail: { user: u } })); }
   const HOME_PATH = "/home/"; // adres powrotu dozwolony w Supabase

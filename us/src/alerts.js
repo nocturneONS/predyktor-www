@@ -93,7 +93,7 @@
     catch (e) {
       $("#alerts-form").hidden = true;
       if (e.code === "signin") setStatus("<p>Log in to set up Telegram alerts.</p>");
-      else if (e.code === "alerts_vip_only") setStatus("<p><b>Telegram alerts are part of the Premium plan.</b> Premium also gives you all picks and the VIP chat channel.</p>");
+      else if (e.code === "alerts_vip_only") setStatus("<p><b>Telegram alerts are part of the Premium plan.</b></p>");
       else setStatus("<p>" + esc(e.message) + "</p>");
     } finally { busy = false; }
   }

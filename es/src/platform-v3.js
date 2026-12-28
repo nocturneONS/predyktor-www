@@ -462,10 +462,25 @@
     }
   });
   // ---------- głosowanie ----------
-  // 24.12.2026: logowanie i rejestracja na osobnej stronie /login/; po zalogowaniu powrót w to samo miejsce.
+  // Logowanie w okienku nad przyciemnioną stroną (właściciel, 28.12.2026, 11:34). Formularz jest jeden: bierzemy go ze strony /login/ przy pierwszym otwarciu.
+  // Strona /login/ zostaje dla linków z e-maili, powrotu od Google i wejścia zespołu przed otwarciem. Gdy okienka nie da się wczytać, otwiera się ona.
+  let loginBox = null;
+  function loginDialog() {
+    return loginBox ||= (async () => {
+      const res = await fetch("/login/", { cache: "no-cache" }); if (!res.ok) throw Error("login_page"); const page = new DOMParser().parseFromString(await res.text(), "text/html"), form = page.querySelector(".signin-box"), css = page.querySelector('link[href*="login.css"]'), js = page.querySelector('script[src*="/login.js"]'); if (!form || !css || !js) throw Error("login_page");
+      const load = (tag, set) => new Promise((ok, no) => { const el = Object.assign(document.createElement(tag), set); el.onload = ok; el.onerror = () => no(Error("login_file")); document.head.append(el); });
+      await load("link", { rel: "stylesheet", href: css.getAttribute("href") });
+      const box = document.createElement("dialog"); box.className = "lg-dialog"; box.id = "login-box"; box.setAttribute("aria-labelledby", "lg-title"); if (page.documentElement.hasAttribute("data-closed")) box.setAttribute("data-closed", "");
+      form.insertAdjacentHTML("afterbegin", "<button type=\"button\" class=\"lg-x\" aria-label=\"Cerrar el acceso\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>");
+      box.append(document.adoptNode(form)); document.body.append(box);
+      // Zamyka „×”, Escape i kliknięcie w przyciemnione tło. Wciśnięcie myszy w polu i puszczenie obok okna go nie zamyka.
+      let outside = false; box.addEventListener("pointerdown", (e) => { outside = e.target === box; }); box.addEventListener("click", (e) => { if (e.target.closest(".lg-x") || (outside && e.target === box)) box.close(); });
+      await load("script", { src: js.getAttribute("src") }); if (!window.OwlLogin) throw Error("login_script"); return box;
+    })();
+  }
   function openLogin(mode, back = location.pathname) {
     try { sessionStorage.setItem("owltips-after-login", back); } catch {}
-    const url = "/login/" + (mode === "signup" ? "?mode=signup" : ""); window.OwlTransition ? window.OwlTransition.open(url) : location.assign(url);
+    closeMenu(); loginDialog().then((box) => { if (state.session) return; if (!box.open) box.showModal(); window.OwlLogin.show(mode); }, () => location.assign("/login/" + (mode === "signup" ? "?mode=signup" : "")));
   }
   document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(/signup/.test(a.getAttribute("href")) ? "signup" : null, "/dashboard"); });
   const pending = new Set();
@@ -1333,7 +1348,7 @@
     window.OwlCheckout?.leave(); // odliczanie i odpytywanie zamówienia tylko na jego ekranie
     // Artykuł, z którego ktoś wrócił strzałką pod inny adres bez sekcji: treść jest po stronie serwera, więc strona wczytuje się od nowa.
     if (PAGE && !PAGE.section && !R.hash && location.pathname !== PAGE_PATH) { location.reload(); return; }
-    if ((MEMBERS.test(R.hash) || PREMIUM.test(R.hash)) && !state.session) { if (state.profileLoaded) { const back = location.pathname; R.replace(""); openLogin(null, back); } return; }
+    if ((MEMBERS.test(R.hash) || PREMIUM.test(R.hash)) && !state.session) { if (state.profileLoaded) { const back = location.pathname; R.replace(""); if (!currentView) route(); openLogin(null, back); } return; }
     if (PREMIUM.test(R.hash) && state.session && state.profileError) { showView("home"); renderHome(); return; } // plan nieznany przez awarię: adres zostaje, sekcja otworzy się po wczytaniu konta
     if (PREMIUM.test(R.hash) && !state.profileLoaded) return; // plan jeszcze nieznany, widok otworzy się po wczytaniu profilu
     if (PREMIUM.test(R.hash) && !isVip()) R.replace("premium");
@@ -1745,12 +1760,12 @@
     } finally { btn.disabled = false; }
   });
 
-  // ---------- czat live (kanały Ogólny i VIP; tylko 20 ostatnich wiadomości, maks. 100 znaków) ----------
+  // ---------- czat live (kanał ogólny, Mod i język strony; tylko 20 ostatnich wiadomości, maks. 100 znaków) ----------
   const CHAT_URL = "wss://predyktor-chat.psz3ola4.workers.dev/ws";
   // 22.12.2026: kanał Mod i rola Moderator; pamięć ostatnich wiadomości per kanał — po powrocie widać je od razu.
   const chat = { chan: "general", ws: null, msgs: [], cache: {}, open: false, retry: 0, timer: null, admin: false, mod: false, me: null, intended: false };
   const isMod = () => state.profile?.role === "admin" || !!state.profile?.chat_mod || chat.mod || chat.admin;
-  const CHAT_ERR = { avatar_failed: "No se ha podido quitar el avatar. Inténtalo de nuevo.", banned: "Tienes bloqueada la escritura en el chat.", admin_only: "Solo un administrador puede hacer esto.", cannot_ban_admin: "No se puede bloquear a un administrador.", invalid_hours: "Indica un número de horas de 1 a 8760.", message_gone: "Ese mensaje ya ha desaparecido.", ban_failed: "No se ha podido aplicar el bloqueo.", too_fast: "Más despacio: un mensaje cada 3 segundos.", duplicate: "Ese mismo mensaje se envió hace un momento.", too_long: "Máximo 100 caracteres.", link_blocked: "Los enlaces y direcciones web están bloqueados en el chat.", code_blocked: "No se permiten fórmulas, código ni los caracteres < > { } ` \\.", empty: "Escribe un mensaje.", need_nickname: "Primero elige un apodo.", vip_only: "El canal VIP está disponible en el plan Premium.", mod_only: "El canal Mod es solo para moderadores.", cannot_ban_mod: "Un moderador no puede bloquear a otro moderador.", cannot_mod_admin: "Un admin no necesita el rol de Moderador.", mod_failed: "No se ha podido cambiar el rol.", unauthorized: "Tu sesión ha caducado. Vuelve a iniciar sesión." };
+  const CHAT_ERR = { avatar_failed: "No se ha podido quitar el avatar. Inténtalo de nuevo.", banned: "Tienes bloqueada la escritura en el chat.", admin_only: "Solo un administrador puede hacer esto.", cannot_ban_admin: "No se puede bloquear a un administrador.", invalid_hours: "Indica un número de horas de 1 a 8760.", message_gone: "Ese mensaje ya ha desaparecido.", ban_failed: "No se ha podido aplicar el bloqueo.", too_fast: "Más despacio: un mensaje cada 3 segundos.", duplicate: "Ese mismo mensaje se envió hace un momento.", too_long: "Máximo 100 caracteres.", link_blocked: "Los enlaces y direcciones web están bloqueados en el chat.", code_blocked: "No se permiten fórmulas, código ni los caracteres < > { } ` \\.", empty: "Escribe un mensaje.", need_nickname: "Primero elige un apodo.", mod_only: "El canal Mod es solo para moderadores.", cannot_ban_mod: "Un moderador no puede bloquear a otro moderador.", cannot_mod_admin: "Un admin no necesita el rol de Moderador.", mod_failed: "No se ha podido cambiar el rol.", unauthorized: "Tu sesión ha caducado. Vuelve a iniciar sesión." };
   const isVip = () => state.profile?.role === "admin" || !!state.profile?.vip || state.profile?.plan === "premium" || state.profile?.role === "premium";
   // Te same reguły co na serwerze (workers/chat/lib.ts) — tu tylko dla szybkiej podpowiedzi; decyduje serwer.
   const CHAT_TLD = "com|pl|net|org|io|app|me|gg|ly|co|info|bet|xyz|ru|ua|eu|uk|de|fr|es|it|nl|cz|sk|tv|link|site|online|club|top|vip|win|biz|us|cc|to|ws|su|live|shop|store|pro|casino|games|news|ai|dev|page|tk|ml|ga|cf|gq|cn|in|br|ca|au|se|no|fi|dk|at|ch|be|lt|lv|ee|ro|hu|bg|gr|tr|il|jp|kr|ir|ph|vn|id|my|sg|hk|tw|mx|ar|cl|za";
@@ -1765,17 +1780,11 @@
     const own = $("#chat-lang"), lang = siteLang(); if (own) { own.dataset.chan = "lang-" + lang[0]; own.textContent = lang[3]; own.lang = lang[0] === "us" ? "en-US" : lang[0]; }
     document.querySelectorAll("#chat-tabs [data-chan]").forEach((b) => {
       b.setAttribute("aria-selected", String(b.dataset.chan === chat.chan));
-      // VIP tylko dla VIP (i admina) — gość i Free nie widzą tej zakładki.
-      if (b.dataset.chan === "vip") b.hidden = !isVip();
       if (b.dataset.chan === "mod") b.hidden = !isMod();
     });
   }
   function chatRender() {
     const box = $("#chat-msgs"); if (!box) return; chatSeen();
-    if (chat.chan === "vip" && !isVip()) {
-      box.innerHTML = "<div class=\"placeholder chat-vip-lock\"><b>Canal VIP</b><br>Disponible en el plan Premium junto con todos los pronósticos y las alertas de Telegram.</div>";
-      return;
-    }
     if (chat.chan === "mod" && !isMod()) { box.innerHTML = "<div class=\"placeholder\">Canal solo para moderadores.</div>"; return; }
     if (!chat.msgs.length) { box.innerHTML = chat.loading ? loadingBox(SKEL.lines(6), "Cargando mensajes…") : "<div class=\"placeholder\">No hay mensajes. Escribe el primero.</div>"; return; }
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
@@ -1819,12 +1828,14 @@
     void chatBox.offsetWidth; chatBox.classList.add(on ? "is-opening" : "is-closing"); chatBox.onanimationend = (e) => { if (e.target === chatBox && !e.pseudoElement) done(); };
   }
   chatBtn?.addEventListener("click", () => chatShow(!chatIsOpen));
+  // Kliknięcie poza oknem zamyka czat (właściciel, 28.12.2026, 11:34). Okienka otwarte z czatu (menu przy nicku, blokada, regulamin) do niego należą.
+  document.addEventListener("pointerdown", (e) => { if (!chatIsOpen || !(e.target instanceof Element) || e.composedPath().some((x) => x === chatBox || x === chatBtn) || e.target.closest("#menu-open,#nick-menu,.modal,.ot-tip,.ntf-box")) return; chatShow(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chatBox && !chatBox.hidden && $("#emoji-pop")?.hidden !== false && $("#nick-menu")?.hidden !== false && !openModals().length && (chatBox.contains(document.activeElement) || document.activeElement === chatBtn || document.activeElement === $("#menu-open"))) chatShow(false); }, true);
   // Czerwona kropka: numer ostatniego wpisu w kanale jest większy od numeru, który ta osoba już widziała. Oba trzyma serwer czatu, przychodzą połączeniem powiadomień (src/notify.js).
   const news = { last: {}, read: {} };
   const chatNew = (c) => (news.last[c] || 0) > (news.read[c] || 0);
   function chatDots() {
-    const mine = state.session ? ["general", isVip() && "vip", isMod() && "mod", "lang-" + siteLang()[0]].filter(Boolean) : [], any = mine.some(chatNew);
+    const mine = state.session ? ["general", isMod() && "mod", "lang-" + siteLang()[0]].filter(Boolean) : [], any = mine.some(chatNew);
     document.querySelectorAll(".chat-dot").forEach((d) => { d.hidden = !any; }); chatBtn?.setAttribute("aria-label", any ? "Chat: mensajes nuevos" : "Chat");
     document.querySelectorAll("#chat-tabs [data-chan]").forEach((b) => b.classList.toggle("is-new", chatNew(b.dataset.chan)));
   }
@@ -1849,11 +1860,10 @@
   }
   function chatConnect() {
     if (!state.session) { chatOpen(false); return; }
-    if (chat.chan === "vip" && !isVip()) chat.chan = "general";
     chatTabs(); chatDots();
     if (chat.ws && chat.ws.readyState <= 1 && chat.ws.channel === chat.chan) return;
     chatDisconnect(); chat.msgs = chat.cache[chat.chan] || []; chat.loading = !chat.msgs.length; chat.justLoaded = true; chatRender();
-    if ((chat.chan === "vip" && !isVip()) || (chat.chan === "mod" && !isMod())) return;
+    if (chat.chan === "mod" && !isMod()) return;
     chat.intended = true; chatNote("Conectando…");
     let ws; try { ws = new WebSocket(CHAT_URL + "?channel=" + chat.chan); } catch { chatNote("El chat no está disponible temporalmente.", true); return; }
     ws.channel = chat.chan; chat.ws = ws;
@@ -1880,7 +1890,7 @@
     ws.onclose = (ev) => {
       if (chat.ws !== ws) return; chat.ws = null;
       if (ev.code === 4001) { chatNote(CHAT_ERR.unauthorized, true); return; }
-      if (ev.code === 4003) { chatNote(chat.chan === "mod" ? CHAT_ERR.mod_only : CHAT_ERR.vip_only, true); return; }
+      if (ev.code === 4003) { chatNote(CHAT_ERR.mod_only, true); return; }
       if (!chat.intended) return;
       const wait = Math.min(30000, 1000 * 2 ** chat.retry++);
       chatNote("Conexión interrumpida, reintentando…");

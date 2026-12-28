@@ -1,19 +1,18 @@
 <!doctype html>
-<html lang="de" style="color-scheme:dark"><head>
+<html lang="de"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Owltips</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b0e12">
 <link rel="icon" href="/assets/favicon.svg?v=6" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=6" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=5">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/src/login.css?v=e4de3face7"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/login.css?v=045436820b"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 <script>try{const k="sb-aruivojpzsotaenoppti-auth-token",s=JSON.parse(localStorage.getItem(k)||"null");if(!document.documentElement.hasAttribute("data-closed")&&s&&(s.refresh_token||s.access_token)&&!/[?&](?:mode=reset|auth=|token_hash=|error=|oauth=)/.test(location.search)&&!/type=recovery|error/.test(location.hash))location.replace("/dashboard")}catch(e){}</script>
-</head><body>
-<main class="lg">
- <section class="lg-form" aria-labelledby="lg-title">
-  <div class="lg-inner">
-   <a class="lg-logo" href="/" aria-label="Owltips, Startseite"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></a>
+</head><body class="lg-page">
+<main>
+  <div class="lg-inner signin-box">
    <h1 id="lg-title">Willkommen bei Owltips</h1>
    <p class="lg-sub" id="lg-sub">Melde dich an oder erstelle ein Konto</p>
    <div class="lg-tabs" role="tablist" aria-label="Anmeldung oder Registrierung">
@@ -38,16 +37,10 @@
    </div>
    <div class="lg-links"><button type="button" id="lg-forgot">Passwort vergessen?</button><button type="button" id="lg-back" hidden>Zurück zur Anmeldung</button><a class="lg-home" href="/">Zurück zur Seite ohne Anmeldung</a></div>
    <p class="lg-foot">Tipps sind Analysen, keine Gewinngarantie.<br>Spiele verantwortungsvoll, 18+.</p>
-   <nav class="lg-langs" id="lg-langs" aria-label="Sprache wählen"><a href="/de/login/" lang="de" hreflang="de" aria-label="Deutsch" title="Deutsch"><i class="lg-flag f-de"></i></a><a href="/es/login/" lang="es" hreflang="es" aria-label="Español" title="Español"><i class="lg-flag f-es"></i></a><a href="/it/login/" lang="it" hreflang="it" aria-label="Italiano" title="Italiano"><i class="lg-flag f-it"></i></a><a href="/pl/login/" lang="pl" hreflang="pl" aria-label="Polski" title="Polski"><i class="lg-flag f-pl"></i></a><a href="/pt/login/" lang="pt" hreflang="pt" aria-label="Português" title="Português"><i class="lg-flag f-pt"></i></a><a href="/en/login/" lang="en" hreflang="en" aria-label="United Kingdom" title="United Kingdom"><i class="lg-flag f-en"><svg viewBox="0 0 60 60" aria-hidden="true"><path fill="#012169" d="M0 0h60v60H0z"/><path stroke="#fff" stroke-width="12" d="M0 0l60 60M60 0L0 60"/><path stroke="#c8102e" stroke-width="5" d="M0 0l60 60M60 0L0 60"/><path stroke="#fff" stroke-width="18" d="M30 0v60M0 30h60"/><path stroke="#c8102e" stroke-width="10" d="M30 0v60M0 30h60"/></svg></i></a><a href="/us/login/" lang="en-US" hreflang="en-US" aria-label="United States" title="United States"><i class="lg-flag f-us"></i></a></nav>
-   <p class="lg-foot lg-docs"><a href="/de/terms/">Nutzungsbedingungen</a> · <a href="/de/privacy/">Datenschutzrichtlinie</a><span class="lg-src"> · <a href="/sources/">Datenquellen</a></span></p>
+   <p class="lg-foot lg-docs"><a href="/de/terms/">Nutzungsbedingungen</a> · <a href="/de/privacy/">Datenschutzrichtlinie</a></p>
   </div>
- </section>
- <aside class="lg-art" aria-hidden="true">
-  <img class="lg-photo" src="/assets/login-stadium.webp?v=1" alt="" width="1500" height="1080" loading="lazy" decoding="async">
-  <div class="lg-art-copy"><b>Tipps, Quoten und Analysen an einem Ort</b><span>Tennis, Fußball, Basketball, Eishockey und E-Sport.</span></div>
- </aside>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="/de/src/login.js?v=82d2a2ea"></script>
+<script src="/de/src/login.js?v=9b7c5872"></script>
 <script src="/src/stats.js?v=ff6fe79c68" defer></script>
 </body></html>

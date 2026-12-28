@@ -93,7 +93,7 @@
     catch (e) {
       $("#alerts-form").hidden = true;
       if (e.code === "signin") setStatus("<p>Accedi per impostare gli avvisi Telegram.</p>");
-      else if (e.code === "alerts_vip_only") setStatus("<p><b>Gli avvisi Telegram fanno parte del piano Premium.</b> Premium offre anche tutti i pronostici e il canale VIP in chat.</p>");
+      else if (e.code === "alerts_vip_only") setStatus("<p><b>Gli avvisi Telegram fanno parte del piano Premium.</b></p>");
       else setStatus("<p>" + esc(e.message) + "</p>");
     } finally { busy = false; }
   }

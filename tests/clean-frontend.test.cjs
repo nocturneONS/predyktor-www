@@ -408,3 +408,11 @@ test("stopka: link BeGambleAware i zastrzeżenie w każdym języku, także na st
  for(const l of ["","de/","en/","es/","it/","pt/","us/"]) for(const f of ["index.html","terms/index.html","privacy/index.html","sources/index.html"]){ const h=read(l+f),t=h.match(/<footer[^>]*>.*?<\/footer>/s)?.[0]??""; assert.ok(t.includes('href="https://www.begambleaware.org/"')&&t.includes("© 2026 Owltips."),l+f); assert.equal(t.includes("Wszelkie prawa"),l==="",l+f); }
  assert.ok(read("us/index.html").includes("Owltips is not a casino, sports book or gambling operator and does not accept or place wagers of any type."));
 });
+
+test("logowanie w okienku nad stroną, czat bez kanału VIP i zamykany kliknięciem obok (28.12.2026, 11:34)",()=>{
+ const html=read("index.html"),js=read("src/platform-v3.js"),css=read("src/platform-v3.css"),login=read("login/index.html"),lcss=read("src/login.css"),lib=read("src/login.js");
+ assert.ok(html.indexOf('id="login-btn"')>html.indexOf('id="cfg-btn"')); assert.match(js,/fetch\("\/login\/"/); assert.ok(login.includes("signin-box")&&!/lg-langs|lg-art|stadium/.test(login+lcss)); assert.match(js,/box\.showModal\(\)/); assert.match(lib,/window\.OwlAuthClient \|\|/);
+ // Arkusz logowania dokłada się do platformy, więc nie może ruszać jej elementów ani używać jej klas.
+ const own=new Set([...css.matchAll(/\.([a-z][\w-]*)/g)].map(m=>m[1])); for(const [,c] of lcss.matchAll(/\.([a-z][\w-]*)/g)) assert.ok(!own.has(c),c); assert.doesNotMatch(lcss.replace(/\/\*[\s\S]*?\*\//g,""),/(?:^|[}\n])\s*(?:\*|html|body|button|input|h1)\s*[,{]/);
+ assert.ok(!/data-chan="vip"|ic-lime/.test(html)); assert.doesNotMatch(js,/chan === "vip"/); assert.match(html,/class="chat-send" aria-label="Wyślij"/); assert.match(css,/grid-auto-flow:column;grid-auto-columns:minmax\(0,1fr\)/); assert.match(js,/addEventListener\("pointerdown", \(e\) => \{ if \(!chatIsOpen/);
+});

@@ -93,7 +93,7 @@
     catch (e) {
       $("#alerts-form").hidden = true;
       if (e.code === "signin") setStatus("<p>Melde dich an, um Telegram-Alerts einzurichten.</p>");
-      else if (e.code === "alerts_vip_only") setStatus("<p><b>Telegram-Alerts gehören zum Premium-Tarif.</b> Premium bietet auch alle Tipps und den VIP-Kanal im Chat.</p>");
+      else if (e.code === "alerts_vip_only") setStatus("<p><b>Telegram-Alerts gehören zum Premium-Tarif.</b></p>");
       else setStatus("<p>" + esc(e.message) + "</p>");
     } finally { busy = false; }
   }

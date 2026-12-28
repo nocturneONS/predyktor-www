@@ -26,5 +26,5 @@
   }
   const link = (box) => () => box.querySelector("a[aria-current=page]");
   const top = document.getElementById("top-nav"), left = document.querySelector(".user-nav"), foot = document.querySelector(".side-foot .nav");
-  slide(top, link(top)); slide(left, link(left)); slide(foot, () => foot.querySelector("#cfg-btn[aria-expanded=true]") || foot.querySelector("[aria-expanded=true]"));
+  slide(top, link(top)); slide(left, link(left)); slide(foot, () => foot.querySelector("#cfg-btn[aria-expanded=true]") || foot.querySelector("[aria-expanded=true]:not(#up-toggle)"));
 })();
