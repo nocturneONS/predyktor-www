@@ -685,7 +685,7 @@
     const long = (v, year) => new Date(v + "T12:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" }), played = d.last && d.last !== d.as_of ? long(d.last) : "";
     const date = (t) => "<p class=\"tb-date\">Datos del " + esc(long(t?.as_of || d.as_of, true)) + (played ? '. ' + "Último partido: {d}".replace("{d}", esc(played)) : "") + '</p>', season = d.season || d.as_of.slice(0, 4), entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
     const two = d.tables.length === 2 && d.tables.every((t) => t.title), at = [...box.querySelectorAll(".tb-x")].map((x) => x.scrollLeft);
-    box.classList.toggle("tb-one", !two); box.classList.toggle("tb-foot", d.kind === "football");
+    box.classList.toggle("tb-one", !two); box.classList.toggle("tb-foot", /^(football|euroleague)$/.test(d.kind));
     box.innerHTML = two ? [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)), tbRows(t) + date(t), season)).join("")
       : tbPanel(icon + esc(entry[3] || entry[1]), tbRows() + date(), season);
     box.querySelectorAll(".tb-x").forEach((x, i) => { x.scrollLeft = at[i] || 0; tbWatch?.observe(x); tbEdges(x); });
