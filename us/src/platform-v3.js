@@ -824,7 +824,9 @@
   const newsBoxes = (all) => '<div class="nw-boxes">' + NEWS_BOX.map(([k, name]) => { const l = (all[k] || []).slice(0, 3); return '<section class="db-tile nw-box"><header><h2>' + name + '</h2></header><div class="db-rows">' + (l.length ? l.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>No news.</p></div>") + '</div></section>'; }).join("") + '</div>';
   // Jedna strona bez numerów stron i filtrów (właściciel, 29.12.2026, 9:57 i 27.12.2026, 18:29).
   const home = { news: null, run: 0 };
-  const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? "{n} min ago".replace("{n}", m) : m < 1440 ? "{n} h ago".replace("{n}", Math.round(m / 60)) : new Date(t).toLocaleDateString("en-US", { day: "numeric", month: "long" }); };
+  // Pełne słowa, bez „min” i „h”: „0 minut temu”, „2 godziny temu” (właściciel, 29.12.2026, 20:01). Odmianę zna przeglądarka.
+  const AGO = new Intl.RelativeTimeFormat("en-US", { numeric: "always" });
+  const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? AGO.format(-Math.max(0, m), "minute") : m < 1440 ? AGO.format(-Math.round(m / 60), "hour") : new Date(t).toLocaleDateString("en-US", { day: "numeric", month: "long" }); };
   function newsCover(n, big) {
     if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
     return '<div class="news-cover' + (big ? " big" : "") + '" style="--tone:' + (NEWS_TONE[n.type] || NEWS_TONE.other) + '"><span class="news-type">' + esc(srv(n.type_label) || "News") + '</span><svg class="news-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".18"/><path d="M8 22c14 4 22 14 24 40M56 42c-14-4-22-14-24-40" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></div>';
@@ -1148,7 +1150,7 @@
   async function watchedOdds(fresh) {
     const who = state.session?.user?.id; if (!who) return null; if (fresh || ov.who !== who) await freshOdds(); if (ov.who !== who) return null;
     const ids = Object.keys(ov.data).filter((id) => ov.data[id][2]);
-    return { ids, items: oddsRows().filter((t) => ids.includes(t.vote)).map((t) => ({ id: t.vote, title: shortPick(t.name, t, t.player), text: [t.kind, t.home + " – " + t.away].filter(Boolean).join(", "), provider: t.provider, books: Object.fromEntries(t.books || [[t.provider, t.odds], ...t.list.map((q) => [q.provider, q.odds])]) })) };
+    return { ids, items: oddsRows().filter((t) => ids.includes(t.vote)).map((t) => ({ id: t.vote, title: shortPick(t.name, t, t.player), market: t.kind, home: t.home, away: t.away, provider: t.provider, books: Object.fromEntries(t.books || [[t.provider, t.odds], ...t.list.map((q) => [q.provider, q.odds])]) })) };
   }
   // Nowe pozycje w sekcji: jej ikona w lewym menu podryguje, dopóki ktoś nie otworzy sekcji. Co już widział, pamięta przeglądarka, osobno dla każdego konta. Pierwsze wejście tylko zapamiętuje stan.
   const NEW_IN = { tips: () => (state.loaded && !state.failed ? state.tips.filter(notStarted).map((t) => t.id) : null), "market-edge": () => vb.data?.differences?.items?.map(edgeVote), value: () => vb.data?.late?.items?.map((i) => "late|" + i.id),
@@ -1371,7 +1373,7 @@
     tips: () => state.tips, signedIn: () => !!state.session, premium: () => !!state.session && isVip(),
     // Dla statystyk strony (src/stats.js): kto ogląda; null, dopóki nie wiadomo.
     plan: () => !state.profileLoaded || state.profileError ? null : !state.session ? "guest" : state.profile?.role === "admin" || state.profile?.editor || state.profile?.chat_mod ? "staff" : isVip() ? "premium" : "free", uid: () => state.session?.user?.id || "", me: () => state.profile?.display_name || "", ago, odd, book: (p) => BOOK[p] || p,
-    chat: (d) => chatNews(d), watched: watchedOdds,
+    chat: (d) => chatNews(d), watched: watchedOdds, bet: (t) => ({ title: tipShort(t).replace(/ wygra$/, ""), market: tipMarket(t), home: t.a, away: t.b }),
     reload: async () => {
       dp.at = 0; vb.at = 0; if (!state.session) return;
       window.dispatchEvent(new CustomEvent("owltips:odds", { detail: "fresh" }));
