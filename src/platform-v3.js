@@ -482,9 +482,9 @@
     const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb;
       return '<div class="h2h-col"><span class="p-ava">' + h2hFlag(c, name) + '</span><b class="h2h-name">' + nameHtml(name) + '</b></div>'; };
     const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "vs.") + '</strong>' + col("b") + '</div>';
-    const minutes = (pa?.stats?.minutes_7d != null || pb?.stats?.minutes_7d != null ? // 7 dni przed meczem (właściciel, 29.12.2026, 14:15)
+    const minutes = (pa?.stats?.minutes_7d != null || pb?.stats?.minutes_7d != null ? // zawsze 7 dni wstecz od dziś, liczy serwer (właściciel, 29.12.2026, 15:18)
           (() => { const m = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
-          return '<div class="h2h-minrow"><b>' + esc(m(pa?.stats?.minutes_7d)) + '</b><span class="h2h-flabel">Minuty na korcie<small>Ostatnie 7 dni</small></span><b>' + esc(m(pb?.stats?.minutes_7d)) + '</b></div>'; })() : "");
+          return '<div class="h2h-minrow"><b>' + esc(m(pa?.stats?.minutes_7d)) + '</b><span class="h2h-flabel">Minuty na korcie<small>Ostatnie 7 dni, bez ITF</small></span><b>' + esc(m(pb?.stats?.minutes_7d)) + '</b></div>'; })() : "");
     return { head: header, games: listHtml, meets: /^<ul/.test(listHtml), stats: out && minutes + out };
   }
   function fmtDay(v) { const d = new Date(String(v || "") + (String(v || "").length === 10 ? "T00:00:00" : "")); return isNaN(d) ? String(v || "") : d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" }); }
