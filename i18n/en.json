@@ -332,19 +332,22 @@
   "downText": "Try again in a few minutes.",
   "back": "All news",
   "desc": "{n}: the latest news, line-ups and changes that matter before the match. Owltips.",
-  "descAll": "The latest sports news: transfers, interviews, injuries and changes that matter before the match.",
+  "descAll": "The latest sports news: players, transfers, coaches, odds movement and changes that matter before the match.",
   "cat": {
    "tennis": "Tennis",
    "football": "Football",
    "basketball": "Basketball",
    "hockey": "Hockey",
+   "f1": "Formula 1",
+   "nfl": "NFL",
    "esport": "Esports"
   },
   "topic": {
    "general": "Events",
    "transfer": "Transfers",
-   "interview": "Interviews",
-   "injury": "Injuries"
+   "coach": "Coaches",
+   "odds": "Odds movement",
+   "injury": "Players"
   },
   "all": "All"
  },
@@ -924,6 +927,9 @@
   "Euroliga": "EuroLeague",
   "Euroliga:": "EuroLeague:",
   "W Eurolidze Owl nie zna kontuzji ani składu. W teście na 922 meczach (10.2024–12.2026) trafił zwycięzcę w 63,4% meczów, a gospodarze wygrali 61,1%. Dawnych kursów Euroligi nie mamy, więc nie wiemy, jak wypada przy bukmacherach.": "In the EuroLeague, Owl does not know injuries or line-ups. In a test on 922 games (10.2024–12.2026) it picked the winner in 63.4% of games, while home teams won 61.1%. We have no past EuroLeague odds, so we do not know how it compares with the bookmakers.",
+  "Zawodnicy": "Players",
+  "Trenerzy": "Coaches",
+  "Ruchy kursów": "Odds movement",
   "Kciuk w górę": "Thumbs up",
   "Kciuk w dół": "Thumbs down",
   "Cofnij:": "Undo:",
@@ -1508,12 +1514,10 @@
   "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "This account is blocked. If this is a mistake, write to support@owltips.app.",
   "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "We couldn’t load your account. We’ll try again in a moment.",
   "Spróbuj ponownie": "Try again",
-  "Kontuzje": "Injuries",
   "Transfery": "Transfers",
   "Nasz typ": "Our tip",
   "Nasze typy": "Our tips",
   "Owltips na YouTube": "Owltips on YouTube",
-  "Wywiady": "Interviews",
   "Następna strona": "Next page",
   "Poprzednia strona": "Previous page",
   "Wydarzenia": "Events",

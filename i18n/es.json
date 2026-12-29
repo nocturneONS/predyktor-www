@@ -320,19 +320,22 @@
   "downText": "Inténtalo de nuevo en unos minutos.",
   "back": "Todas las noticias",
   "desc": "{n}: últimas noticias, alineaciones y cambios importantes antes del partido. Owltips.",
-  "descAll": "Últimas noticias deportivas: fichajes, entrevistas, lesiones y cambios importantes antes del partido.",
+  "descAll": "Últimas noticias deportivas: jugadores, fichajes, entrenadores, movimientos de cuotas y cambios importantes antes del partido.",
   "cat": {
    "tennis": "Tenis",
    "football": "Fútbol",
    "basketball": "Baloncesto",
    "hockey": "Hockey",
+   "f1": "Fórmula 1",
+   "nfl": "NFL",
    "esport": "Esports"
   },
   "topic": {
    "general": "Eventos",
    "transfer": "Fichajes",
-   "interview": "Entrevistas",
-   "injury": "Lesiones"
+   "coach": "Entrenadores",
+   "odds": "Movimientos de cuotas",
+   "injury": "Jugadores"
   },
   "all": "Todas"
  },
@@ -909,6 +912,9 @@
   "Euroliga": "Euroliga",
   "Euroliga:": "Euroliga:",
   "W Eurolidze Owl nie zna kontuzji ani składu. W teście na 922 meczach (10.2024–12.2026) trafił zwycięzcę w 63,4% meczów, a gospodarze wygrali 61,1%. Dawnych kursów Euroligi nie mamy, więc nie wiemy, jak wypada przy bukmacherach.": "En la Euroliga, Owl no conoce las lesiones ni las alineaciones. En una prueba con 922 partidos (10.2024–12.2026) acertó el ganador en el 63,4% de los partidos, mientras que los equipos locales ganaron el 61,1%. No tenemos cuotas antiguas de la Euroliga, así que no sabemos cómo queda frente a las casas de apuestas.",
+  "Zawodnicy": "Jugadores",
+  "Trenerzy": "Entrenadores",
+  "Ruchy kursów": "Movimientos de cuotas",
   "Kciuk w górę": "Pulgar arriba",
   "Kciuk w dół": "Pulgar abajo",
   "Cofnij:": "Deshacer:",
@@ -1496,12 +1502,10 @@
   "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Esta cuenta está bloqueada. Si es un error, escribe a support@owltips.app.",
   "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "No hemos podido cargar tu cuenta. Lo intentaremos de nuevo en un momento.",
   "Spróbuj ponownie": "Intentar de nuevo",
-  "Kontuzje": "Lesiones",
   "Transfery": "Fichajes",
   "Nasz typ": "Nuestro pronóstico",
   "Nasze typy": "Nuestros pronósticos",
   "Owltips na YouTube": "Owltips en YouTube",
-  "Wywiady": "Entrevistas",
   "Następna strona": "Página siguiente",
   "Poprzednia strona": "Página anterior",
   "Wydarzenia": "Eventos",

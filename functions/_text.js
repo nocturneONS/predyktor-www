@@ -22,19 +22,22 @@ export const TEXT = {
   "downText": "Spróbuj ponownie za kilka minut.",
   "back": "Wszystkie wiadomości",
   "desc": "{n}: najnowsze wiadomości, składy i zmiany ważne przed meczem. Owltips.",
-  "descAll": "Najnowsze wiadomości sportowe: transfery, wywiady, kontuzje i zmiany ważne przed meczem.",
+  "descAll": "Najnowsze wiadomości sportowe: zawodnicy, transfery, trenerzy, ruchy kursów i zmiany ważne przed meczem.",
   "cat": {
    "tennis": "Tenis",
    "football": "Piłka nożna",
    "basketball": "Koszykówka",
    "hockey": "Hokej",
+   "f1": "Formuła 1",
+   "nfl": "NFL",
    "esport": "E-sport"
   },
   "topic": {
    "general": "Wydarzenia",
    "transfer": "Transfery",
-   "interview": "Wywiady",
-   "injury": "Kontuzje"
+   "coach": "Trenerzy",
+   "odds": "Ruchy kursów",
+   "injury": "Zawodnicy"
   },
   "all": "Wszystkie",
   "locale": "pl-PL"
@@ -61,19 +64,22 @@ export const TEXT = {
   "downText": "Versuche es in ein paar Minuten noch einmal.",
   "back": "Alle News",
   "desc": "{n}: aktuelle News, Aufstellungen und wichtige Änderungen vor dem Spiel. Owltips.",
-  "descAll": "Aktuelle Sportnews: Transfers, Interviews, Verletzungen und wichtige Änderungen vor dem Spiel.",
+  "descAll": "Aktuelle Sportnews: Spieler, Transfers, Trainer, Quotenbewegungen und wichtige Änderungen vor dem Spiel.",
   "cat": {
    "tennis": "Tennis",
    "football": "Fußball",
    "basketball": "Basketball",
    "hockey": "Eishockey",
+   "f1": "Formel 1",
+   "nfl": "NFL",
    "esport": "E-Sport"
   },
   "topic": {
    "general": "Ereignisse",
    "transfer": "Transfers",
-   "interview": "Interviews",
-   "injury": "Verletzungen"
+   "coach": "Trainer",
+   "odds": "Quotenbewegungen",
+   "injury": "Spieler"
   },
   "all": "Alle",
   "locale": "de-DE"
@@ -100,19 +106,22 @@ export const TEXT = {
   "downText": "Try again in a few minutes.",
   "back": "All news",
   "desc": "{n}: the latest news, line-ups and changes that matter before the match. Owltips.",
-  "descAll": "The latest sports news: transfers, interviews, injuries and changes that matter before the match.",
+  "descAll": "The latest sports news: players, transfers, coaches, odds movement and changes that matter before the match.",
   "cat": {
    "tennis": "Tennis",
    "football": "Football",
    "basketball": "Basketball",
    "hockey": "Hockey",
+   "f1": "Formula 1",
+   "nfl": "NFL",
    "esport": "Esports"
   },
   "topic": {
    "general": "Events",
    "transfer": "Transfers",
-   "interview": "Interviews",
-   "injury": "Injuries"
+   "coach": "Coaches",
+   "odds": "Odds movement",
+   "injury": "Players"
   },
   "all": "All",
   "locale": "en-GB"
@@ -139,19 +148,22 @@ export const TEXT = {
   "downText": "Inténtalo de nuevo en unos minutos.",
   "back": "Todas las noticias",
   "desc": "{n}: últimas noticias, alineaciones y cambios importantes antes del partido. Owltips.",
-  "descAll": "Últimas noticias deportivas: fichajes, entrevistas, lesiones y cambios importantes antes del partido.",
+  "descAll": "Últimas noticias deportivas: jugadores, fichajes, entrenadores, movimientos de cuotas y cambios importantes antes del partido.",
   "cat": {
    "tennis": "Tenis",
    "football": "Fútbol",
    "basketball": "Baloncesto",
    "hockey": "Hockey",
+   "f1": "Fórmula 1",
+   "nfl": "NFL",
    "esport": "Esports"
   },
   "topic": {
    "general": "Eventos",
    "transfer": "Fichajes",
-   "interview": "Entrevistas",
-   "injury": "Lesiones"
+   "coach": "Entrenadores",
+   "odds": "Movimientos de cuotas",
+   "injury": "Jugadores"
   },
   "all": "Todas",
   "locale": "es-ES"
@@ -178,19 +190,22 @@ export const TEXT = {
   "downText": "Riprova tra qualche minuto.",
   "back": "Tutte le notizie",
   "desc": "{n}: ultime notizie, formazioni e cambiamenti importanti prima della partita. Owltips.",
-  "descAll": "Ultime notizie sportive: trasferimenti, interviste, infortuni e cambiamenti importanti prima della partita.",
+  "descAll": "Ultime notizie sportive: giocatori, trasferimenti, allenatori, movimenti delle quote e cambiamenti importanti prima della partita.",
   "cat": {
    "tennis": "Tennis",
    "football": "Calcio",
    "basketball": "Basket",
    "hockey": "Hockey",
+   "f1": "Formula 1",
+   "nfl": "NFL",
    "esport": "Esport"
   },
   "topic": {
    "general": "Eventi",
    "transfer": "Trasferimenti",
-   "interview": "Interviste",
-   "injury": "Infortuni"
+   "coach": "Allenatori",
+   "odds": "Movimenti delle quote",
+   "injury": "Giocatori"
   },
   "all": "Tutte",
   "locale": "it-IT"
@@ -217,19 +232,22 @@ export const TEXT = {
   "downText": "Tenta novamente dentro de alguns minutos.",
   "back": "Todas as notícias",
   "desc": "{n}: últimas notícias, equipas e mudanças importantes antes do jogo. Owltips.",
-  "descAll": "Últimas notícias desportivas: transferências, entrevistas, lesões e mudanças importantes antes do jogo.",
+  "descAll": "Últimas notícias desportivas: jogadores, transferências, treinadores, movimentos das odds e mudanças importantes antes do jogo.",
   "cat": {
    "tennis": "Ténis",
    "football": "Futebol",
    "basketball": "Basquetebol",
    "hockey": "Hóquei",
+   "f1": "Fórmula 1",
+   "nfl": "NFL",
    "esport": "Esports"
   },
   "topic": {
    "general": "Eventos",
    "transfer": "Transferências",
-   "interview": "Entrevistas",
-   "injury": "Lesões"
+   "coach": "Treinadores",
+   "odds": "Movimentos das odds",
+   "injury": "Jogadores"
   },
   "all": "Todas",
   "locale": "pt-PT"
@@ -256,19 +274,22 @@ export const TEXT = {
   "downText": "Try again in a few minutes.",
   "back": "All news",
   "desc": "{n}: the latest news, lineups and changes that matter before the match. Owltips.",
-  "descAll": "The latest sports news: transfers, interviews, injuries and changes that matter before the match.",
+  "descAll": "The latest sports news: players, transfers, coaches, odds movement and changes that matter before the game.",
   "cat": {
    "tennis": "Tennis",
    "football": "Soccer",
    "basketball": "Basketball",
    "hockey": "Hockey",
+   "f1": "Formula 1",
+   "nfl": "NFL",
    "esport": "Esports"
   },
   "topic": {
    "general": "Events",
    "transfer": "Transfers",
-   "interview": "Interviews",
-   "injury": "Injuries"
+   "coach": "Coaches",
+   "odds": "Odds movement",
+   "injury": "Players"
   },
   "all": "All",
   "locale": "en-US"

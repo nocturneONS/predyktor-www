@@ -325,19 +325,22 @@
   "downText": "Versuche es in ein paar Minuten noch einmal.",
   "back": "Alle News",
   "desc": "{n}: aktuelle News, Aufstellungen und wichtige Änderungen vor dem Spiel. Owltips.",
-  "descAll": "Aktuelle Sportnews: Transfers, Interviews, Verletzungen und wichtige Änderungen vor dem Spiel.",
+  "descAll": "Aktuelle Sportnews: Spieler, Transfers, Trainer, Quotenbewegungen und wichtige Änderungen vor dem Spiel.",
   "cat": {
    "tennis": "Tennis",
    "football": "Fußball",
    "basketball": "Basketball",
    "hockey": "Eishockey",
+   "f1": "Formel 1",
+   "nfl": "NFL",
    "esport": "E-Sport"
   },
   "topic": {
    "general": "Ereignisse",
    "transfer": "Transfers",
-   "interview": "Interviews",
-   "injury": "Verletzungen"
+   "coach": "Trainer",
+   "odds": "Quotenbewegungen",
+   "injury": "Spieler"
   },
   "all": "Alle"
  },
@@ -918,6 +921,9 @@
   "Euroliga": "EuroLeague",
   "Euroliga:": "EuroLeague:",
   "W Eurolidze Owl nie zna kontuzji ani składu. W teście na 922 meczach (10.2024–12.2026) trafił zwycięzcę w 63,4% meczów, a gospodarze wygrali 61,1%. Dawnych kursów Euroligi nie mamy, więc nie wiemy, jak wypada przy bukmacherach.": "In der EuroLeague kennt Owl weder Verletzungen noch Aufstellungen. Im Test mit 922 Spielen (10.2024–12.2026) lag er beim Sieger in 63,4 % der Spiele richtig, die Heimteams gewannen 61,1 %. Frühere EuroLeague-Quoten haben wir nicht, daher wissen wir nicht, wie er im Vergleich zu den Buchmachern abschneidet.",
+  "Zawodnicy": "Spieler",
+  "Trenerzy": "Trainer",
+  "Ruchy kursów": "Quotenbewegungen",
   "Kciuk w górę": "Daumen hoch",
   "Kciuk w dół": "Daumen runter",
   "Cofnij:": "Zurücknehmen:",
@@ -1502,12 +1508,10 @@
   "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Dieses Konto ist gesperrt. Falls das ein Irrtum ist, schreib an support@owltips.app.",
   "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "Dein Konto konnte nicht geladen werden. Wir versuchen es gleich noch einmal.",
   "Spróbuj ponownie": "Erneut versuchen",
-  "Kontuzje": "Verletzungen",
   "Transfery": "Transfers",
   "Nasz typ": "Unser Tipp",
   "Nasze typy": "Unsere Tipps",
   "Owltips na YouTube": "Owltips auf YouTube",
-  "Wywiady": "Interviews",
   "Następna strona": "Nächste Seite",
   "Poprzednia strona": "Vorherige Seite",
   "Wydarzenia": "Ereignisse",

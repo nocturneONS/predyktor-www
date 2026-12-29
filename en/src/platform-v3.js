@@ -827,9 +827,9 @@
   const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
   const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
   // Kategorie na stronie; dyscypliny newsa czytelnik nie widzi.
-  const NEWS_TOPIC = { general: "Events", transfer: "Transfers", interview: "Interviews", injury: "Injuries" };
+  const NEWS_TOPIC = { injury: "Players", transfer: "Transfers", coach: "Coaches", odds: "Odds movement", general: "Events" };
   // Kafelki pod trzema najnowszymi newsami (właściciel, 29.12.2026, 9:15): działy i dyscypliny, w każdym do 3 najnowszych. Ta sama kolejność co w functions/_post.js (BOXES).
-  const NEWS_BOX = [["injury", "Injuries"], ["general", "Events"], ["transfer", "Transfers"], ["interview", "Interviews"], ["football", "Football"], ["tennis", "Tennis"], ["basketball", "Basketball"], ["hockey", "Hockey"], ["esport", "E-sport"]];
+  const NEWS_BOX = [["injury", "Players"], ["transfer", "Transfers"], ["coach", "Coaches"], ["odds", "Odds movement"], ["general", "Events"], ["football", "Football"], ["tennis", "Tennis"], ["basketball", "Basketball"], ["hockey", "Hockey"], ["f1", "Formula 1"], ["nfl", "NFL"], ["esport", "E-sport"]];
   const newsBoxes = (all) => '<div class="nw-boxes">' + NEWS_BOX.map(([k, name]) => { const l = (all[k] || []).slice(0, 3); return '<section class="db-tile nw-box"><header><h2>' + name + '</h2></header><div class="db-rows">' + (l.length ? l.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>No news.</p></div>") + '</div></section>'; }).join("") + '</div>';
   // Jedna strona bez numerów stron i filtrów (właściciel, 29.12.2026, 9:57 i 27.12.2026, 18:29).
   const home = { news: null, run: 0 };
