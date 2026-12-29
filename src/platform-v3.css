@@ -741,7 +741,7 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 /* Rankingi i tabele (24.12.2026) */
 .tb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .tb-head h2{margin:0;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tb-season{margin-left:auto;flex:none;font-weight:500;color:var(--muted);font-size:15px;line-height:24px;font-variant-numeric:tabular-nums}.tb-head .fi{width:24px;height:18px;line-height:18px;border-radius:3px}
-.tb-menu .tb-search{flex:0 1 240px;min-height:44px;border-radius:12px}@media (min-width:861px){.tb-menu .tb-search input{font-size:14px}}
+.tb-menu .tb-search{flex:1 1 130px;max-width:240px;min-height:44px;border-radius:12px}@media (min-width:861px){.tb-menu .tb-search input{font-size:14px}}
 .tb{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .tb abbr{text-decoration:none;cursor:default}
 .tb thead th{font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px;text-align:center;white-space:nowrap}
@@ -757,7 +757,7 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 .tb-form{display:inline-flex;gap:3px;vertical-align:middle}.tb-form i,.tb-st{display:inline-grid;place-items:center;height:20px;border-radius:5px;font-style:normal;font-size:11px;font-weight:700;background:var(--hover);color:var(--muted)}
 .tb-form i{width:20px}.tb-st{padding:0 6px}.tb-form .w,.tb-st.w,.result.won{background:var(--win-bg);color:var(--win)}.tb-form .l,.tb-st.l,.result.lost{background:var(--loss-bg);color:var(--loss)}
 .tb-more{margin:14px auto 0;display:flex}
-@media (max-width:700px){.tb .x{display:none}.tb td,.tb thead th,.tb tbody th{padding-left:5px;padding-right:5px}.tb-menu .tb-search{flex:1 1 100%}.tb td:first-child,.tb thead th:first-child{width:62px}.tb-pos{gap:3px}.tb-mv{width:29px}.tb td:first-child{padding-left:0}.tb thead th:first-child{padding-left:32px}.tb-panel{padding:14px 10px}.tb-head{padding:0 4px}}
+@media (max-width:700px){.tb .x{display:none}.tb td,.tb thead th,.tb tbody th{padding-left:5px;padding-right:5px}.tb-menu .tb-search{flex:1 1 100%;max-width:none}.tb td:first-child,.tb thead th:first-child{width:62px}.tb-pos{gap:3px}.tb-mv{width:29px}.tb td:first-child{padding-left:0}.tb thead th:first-child{padding-left:32px}.tb-panel{padding:14px 10px}.tb-head{padding:0 4px}}
 /* Ustawienia: 2/3 powiadomienia, 1/3 konto (24.12.2026) */
 .settings-page .panel>h3{margin:0 0 10px;font-size:17px;letter-spacing:-.01em}
 #alerts-form fieldset{border:0;margin:0;padding:0 0 14px;display:grid;gap:6px;align-content:start}
@@ -1012,7 +1012,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .tb-menu{position:relative;z-index:6;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 18px}.tb-item{position:relative}
 .tb-btn{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:12px;background:var(--fill);color:var(--text);font:600 14px/1.2 Inter,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
 .tb-btn svg{flex:none;width:18px;height:18px}.tb-btn .tb-chev{width:15px;height:15px;color:var(--muted)}.tb-btn[aria-expanded=true] .tb-chev{transform:rotate(180deg)}
-.tb-btn:hover{background:var(--hover)}.tb-btn.on{background:var(--on);color:var(--on-t)}.tb-btn.on .tb-chev{color:inherit}.tb-btn:focus-visible,.tb-list a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tb-btn:not(:disabled):hover{background:var(--hover)}.tb-soon{opacity:.45;cursor:default}@media (min-width:1040px) and (max-width:1500px){.tb-menu{gap:8px}.tb-btn{gap:7px;padding:0 10px;font-size:13.5px}.tb-btn svg{width:17px;height:17px}}@media (min-width:1401px) and (max-width:1500px){.tb-btn{padding:0 14px}}.tb-btn.on:not(:disabled):is(a,button){background:var(--on);color:var(--on-t)}.tb-btn.on .tb-chev{color:inherit}.tb-btn:focus-visible,.tb-list a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .tb-list{position:absolute;z-index:2;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:100%;max-height:min(560px,68vh);overflow-y:auto;scrollbar-width:thin;margin:0;padding:6px;list-style:none;border:1px solid transparent;border-radius:12px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.24)}
 .tb-list a{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:8px;color:var(--text);font-size:14px;text-decoration:none;white-space:nowrap}.tb-list a:hover{background:var(--hover)}.tb-list a[aria-current]{background:var(--hover);font-weight:700}
 .tb-list .fi{flex:none;width:20px;height:15px;line-height:15px;border-radius:2px}
