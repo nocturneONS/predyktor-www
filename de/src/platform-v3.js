@@ -123,7 +123,7 @@
   applyTheme(root.dataset.theme === "dark");
   const setTheme = (dark) => { applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); };
 
-  // Język, motyw, format kursów i strefa czasowa: koło zębate na dole lewego menu (26.12.2026, 16:46); to samo ustawienie jest w Ustawieniach konta.
+  // Język, motyw, format kursów i strefa czasowa: koło zębate w górnym menu; to samo ustawienie jest w Ustawieniach konta.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
   const LANGS = [["de", "DE", "de", "Deutsch", true], ["es", "ES", "es", "Español", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
     ["pt", "PT", "pt", "Português", true], ["en", "EN", "gb", "United Kingdom", true], ["us", "US", "us", "United States", true]];
@@ -132,8 +132,8 @@
   for (const [b, m] of [["#cfg-btn", "#cfg-menu"], ["#up-toggle", "#up-menu"]]) {
     const btn = $(b), menu = $(m); if (!btn || !menu) continue;
     const place = () => { if (!menu.matches(":popover-open")) return; const r = btn.getBoundingClientRect(), phone = innerWidth <= 860;
-      menu.style.left = (phone ? Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) : r.right + 12) + "px";
-      menu.style.top = Math.max(8, phone ? r.top - menu.offsetHeight - 8 : r.bottom - menu.offsetHeight) + "px"; };
+      menu.style.left = Math.max(8, Math.min(phone ? r.left : r.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
+      menu.style.top = Math.max(8, phone ? r.top - menu.offsetHeight - 8 : r.bottom + 8) + "px"; };
     menu.addEventListener("toggle", (e) => { btn.setAttribute("aria-expanded", String(e.newState === "open")); place(); });
     window.addEventListener("resize", place); new ResizeObserver(place).observe(menu);
   }
@@ -1479,7 +1479,7 @@
 
   // Okienko otwarte myszą i zamknięte klawiszem Escape oddaje fokus ikonie. Przeglądarka rysuje wtedy niebieską ramkę, bo ostatni był klawisz (właściciel, 28.12.2026, 11:48).
   // Ramka wraca przy pierwszym Tab, czyli dla osób, które poruszają się klawiaturą.
-  const QUIET = ".side .nav-btn,.top-login,#menu-open,.card[data-id],.post-tip";
+  const QUIET = ".side-foot .nav-btn,.top-login,#menu-open,.card[data-id],.post-tip";
   document.addEventListener("click", (e) => { if (e.detail) e.target.closest?.(QUIET)?.classList.add("quiet"); }, true);
   document.addEventListener("keydown", (e) => { if (e.key === "Tab") document.querySelectorAll(".quiet").forEach((b) => b.classList.remove("quiet")); }, true);
 
@@ -1506,9 +1506,9 @@
   const syncSide = () => { if (!side) return; const open = side.classList.contains("open"); side.inert = mobileNav.matches && !open; $("#menu-open")?.setAttribute("aria-expanded", String(open)); };
   function closeMenu() { const was = side?.classList.contains("open"); side?.classList.remove("open"); document.querySelector(".scrim")?.remove(); syncSide(); if (was) $("#menu-open")?.focus(); }
   $("#menu-open")?.addEventListener("click", () => { if (chatIsOpen) { chatShow(false); return; } side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); syncSide(); side.querySelector(".nav a:not([aria-disabled])")?.focus(); });
-  // Na telefonie górne menu jest w wysuwanym menu; te same elementy, tylko w innym miejscu.
-  const topNav = $("#top-nav"), topRight = document.querySelector(".top-right");
-  const placeNav = () => { if (!side || !topNav || !topRight) return; if (mobileNav.matches) side.prepend(topNav); else topRight.before(topNav); };
+  // Na telefonie oba poziomy menu, konfiguracja i konto są w wysuwanym menu; te same elementy, tylko w innym miejscu.
+  const topNav = $("#top-nav"), topRight = document.querySelector(".top-right"), subRow = document.querySelector(".sub-row"), userNav = document.querySelector(".user-nav"), sideFoot = document.querySelector(".side-foot");
+  const placeNav = () => { if (!side || !topNav || !topRight) return; if (mobileNav.matches) side.append(topNav, userNav, sideFoot); else { topRight.before(topNav); subRow.append(userNav); topRight.prepend(sideFoot); } };
   mobileNav.addEventListener?.("change", () => { closeMenu(); placeNav(); syncSide(); }); placeNav(); syncSide();
 
   // Link „Przejdź do treści”: bez zmiany adresu (hash steruje widokami).
@@ -1691,7 +1691,7 @@
     menu.addEventListener("keydown", (e) => {
       const sub = e.target.closest(".cfg-sub"), list = sub ? [...sub.children] : items, at = list.indexOf(e.target), n = list.length;
       const to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
-      if (to !== undefined) list[to].focus(); else if (e.key === "ArrowRight" && !sub) { openSub(e.target); (subOf(e.target).querySelector("[aria-checked=true]") || subOf(e.target).firstElementChild)?.focus(); } else if (e.key === "ArrowLeft" && sub) { const b = sub.previousElementSibling; openSub(null); b.focus(); } else return;
+      if (to !== undefined) list[to].focus(); else if (/^Arrow(Right|Left)$/.test(e.key) && !sub) { openSub(e.target); (subOf(e.target).querySelector("[aria-checked=true]") || subOf(e.target).firstElementChild)?.focus(); } else if (/^Arrow(Right|Left)$/.test(e.key) && sub) { const b = sub.previousElementSibling; openSub(null); b.focus(); } else return;
       e.preventDefault();
     });
     menu.addEventListener("toggle", (e) => { if (e.newState === "closed") openSub(null); else renderSettingsPreferences(); });
@@ -1912,13 +1912,13 @@
     if (atBottom || chat.justLoaded) { box.scrollTop = box.scrollHeight; chat.justLoaded = false; }
   }
   // ---------- czat ----------
-  // Ikona czatu stoi w lewym menu nad konfiguracją, a okno otwiera się obok niej (właściciel, 28.12.2026, 09:55).
+  // Ikona czatu stoi w górnym menu obok konfiguracji, a okno otwiera się pod nią (właściciel, 29.12.2026, 8:45).
   const chatBox = $("#chat"), chatBtn = $("#chat-btn");
-  // Okno wyrasta od swojej lewej krawędzi, na wysokości ikony czatu w lewym menu. Wartości w procentach, więc niezależnie od powiększenia strony.
+  // Okno wyrasta od swojej górnej krawędzi, pod ikoną czatu. Wartości w procentach, więc niezależnie od powiększenia strony.
   function chatOrigin() {
     const b = chatBtn.getBoundingClientRect(), w = chatBox.getBoundingClientRect(), r = 20; if (!w.width) return;
-    const y = Math.max(r, Math.min(w.height - r, b.top + b.height / 2 - w.top)), p = (v, all) => (v / all * 100).toFixed(2) + "%";
-    chatBox.style.setProperty("--from", "inset(" + p(y - r, w.height) + " " + p(w.width - 2 * r, w.width) + " " + p(w.height - y - r, w.height) + " 0 round " + r + "px)");
+    const x = Math.max(r, Math.min(w.width - r, b.left + b.width / 2 - w.left)), p = (v, all) => (v / all * 100).toFixed(2) + "%";
+    chatBox.style.setProperty("--from", "inset(0 " + p(w.width - x - r, w.width) + " " + p(w.height - 2 * r, w.height) + " " + p(x - r, w.width) + " round " + r + "px)");
   }
   let chatIsOpen = false;
   // Na telefonie, przy otwartym czacie, przycisk menu jest krzyżykiem i zamyka czat.

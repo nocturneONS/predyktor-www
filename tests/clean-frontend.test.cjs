@@ -21,11 +21,11 @@ test("owltips.app opens the platform, sign-in lives under /login/ (24.12.2026)",
  const v=/TERMS_VERSION = "([\d-]+)"/; assert.equal(read("src/login.js").match(v)[1],read("tools/build-i18n.mjs").match(v)[1]); assert.ok(js.includes('acceptTerms("'+read("tools/build-i18n.mjs").match(v)[1]+'")'));
  assert.match(js,/e\.detail\?\.user \|\| !state\.session\) return/,"guest page must not reload itself");
 });
-test("czat: ikona w lewym menu nad konfiguracją, okno po lewej (28.12.2026, 09:55)",()=>{
+test("czat: ikona w górnym menu, okno pod nią (29.12.2026, 8:45)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js"),css=read("src/platform-v3.css"),feed=read("src/notify.js");
  assert.ok(html.indexOf('id="chat"')>html.indexOf("</main>")); for(const id of ["chat-btn","chat-tabs","chat-msgs","chat-form","chat-rules-btn"]) assert.equal(html.split('id="'+id+'"').length,2,id);
- const at=(x)=>html.indexOf(x); assert.ok(at('class="side-foot"')<at('id="chat-btn"')&&at('id="chat-btn"')<at('id="cfg-btn"')&&at('id="cfg-btn"')<at("</aside>")); assert.doesNotMatch(html+css,/chat-fab|chat-dock/);
- assert.match(css,/\.guest :is\([^)]*#chat-btn\)/,"gość nie ma czatu"); assert.match(css,/\.chat-win\{position:fixed;z-index:42;left:/); assert.match(css,/prefers-reduced-motion:reduce\)\{\.chat-win:is/); assert.ok(js.includes('chatBox.style.setProperty("--from"'));
+ const at=(x)=>html.indexOf(x); assert.ok(at('class="side-foot"')<at('id="chat-btn"')&&at('id="chat-btn"')<at('id="cfg-btn"')&&at('id="cfg-btn"')<at('<aside class="side"'),"czat i konfiguracja w górnym menu (29.12.2026, 8:45)"); assert.doesNotMatch(html+css,/chat-fab|chat-dock/);
+ assert.match(css,/\.guest :is\([^)]*#chat-btn\)/,"gość nie ma czatu"); assert.match(css,/\.chat-win\{position:fixed;z-index:42;top:/); assert.match(css,/prefers-reduced-motion:reduce\)\{\.chat-win:is/); assert.ok(js.includes('chatBox.style.setProperty("--from"'));
  assert.match(html,/<section class="panel chat-win" id="chat"[^>]* hidden>/); assert.match(css,/\.chat-win\{position:fixed/); assert.equal(html.split('class="chat-dot" hidden').length,3);
  // Kropka: numery wpisów przychodzą połączeniem powiadomień, także na koncie Free i przy wyłączonych powiadomieniach.
  assert.ok(feed.includes('d.type === "chat"')&&feed.includes("window.OwlFeed")&&feed.includes("if (ws || !P()?.signedIn()) return;")); assert.ok(js.includes('window.OwlFeed?.({ type: "read", channel: c, id })'));
@@ -43,7 +43,7 @@ test("Dashboard tylko dla zalogowanych, płynne menu (28.12.2026, 09:32)",()=>{
  assert.match(css,/\.guest \[data-nav=dashboard\]\{display:none!important\}/); for(const id of ["db-hello","db-day","db-cal","db-mine","db-news","db-days"]) assert.equal(html.split('id="'+id+'"').length,2,id);
  assert.ok(js.includes("MEMBERS = /^#(tips|market-edge|value|dropping|dashboard|my-tips)$/")); assert.ok(html.indexOf("/src/liquid-nav.js")>html.indexOf("/src/platform-v3.js"));
  assert.ok(read("src/login.js").includes('let to = "/dashboard"')&&read("src/auth.js").includes(': "/dashboard"'),"po zalogowaniu Dashboard"); assert.ok(!html.includes(">Ważne<"));
- assert.ok(css.includes("(prefers-reduced-motion:reduce){.nav-ink{transition:none}}")); assert.ok(css.includes(".chat-win{")&&css.includes(".ntf{"),"style czatu i powiadomień");
+ assert.ok(css.includes("(prefers-reduced-motion:reduce){.site-top .nav-ink{transition:none}}")); assert.ok(css.includes(".chat-win{")&&css.includes(".ntf{"),"style czatu i powiadomień");
 });
 test("filtry kursów są w adresie (28.12.2026)",()=>{
  const js=read("src/platform-v3.js"); assert.ok(js.includes('CARDS_VIEW = { "market-edge": "vb", value: "lb", dropping: "do" }')); assert.ok(js.includes("if (CARDS_VIEW[currentView] === k) filtersToUrl(k);")); assert.ok(!js.includes('setNews("", 1)'));
@@ -158,7 +158,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  for(const token of ['src/platform-v3.css','src/platform-v3.js','src/auth.js','src/admin-console.js','id="admin-console-button" type="button" hidden','id="grid"','id="detail-view"','id="up-mine"','id="cfg-btn"','id="admin-view"','id="admin-subnav"','id="up-admin"']) assert.ok(html.includes(token),"missing v3 token "+token);
  // 20.12: panel admina jako zakładka platformy; bez linku do wersji klasycznej; motyw w menu użytkownika
  assert.ok(!html.includes('href="klasyczny/"'),"classic link must be removed");
- const at=(x)=>html.indexOf(x);assert.ok(at('id="top-nav"')<at('class="top-auth"')&&at('id="cfg-btn"')<at('id="up-toggle"')&&at('id="up-toggle"')<at("</aside>"),"awatar pod konfiguracją (28.12.2026, 10:54)");assert.doesNotMatch(html,/id="bell|chat-bar|id="chat-x"|chat-online/);assert.ok(html.indexOf('id="cfg-btn"')>html.indexOf('<aside class="side"'));assert.ok(!html.includes("up-nick"));
+ const at=(x)=>html.indexOf(x);assert.ok(at('id="top-nav"')<at('class="top-auth"')&&at('id="cfg-btn"')<at('id="up-toggle"'),"awatar za konfiguracją");assert.doesNotMatch(html,/id="bell|chat-bar|id="chat-x"|chat-online/);{ const head=html.slice(at('<header class="site-top">'),at('<aside class="side"')); assert.ok(head.indexOf('class="top-row"')<head.indexOf('id="top-nav"')&&head.indexOf('id="cfg-btn"')<head.indexOf('class="sub-row"')&&head.indexOf('class="sub-row"')<head.indexOf('user-nav'),"menu w dwóch poziomach (29.12.2026, 8:45)"); assert.equal(html.split('class="ad-section').length,3); }assert.ok(!html.includes("up-nick"));
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
  for(const nav of [">Wiadomości<",">Market Edge<",">Value Bets<",">Typy<",">Strategie<",">Premium<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
@@ -236,12 +236,12 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.includes('id="alerts-view"') && html.includes('id="alerts-form"'));
  assert.ok(!html.includes('id="alerts-modal"'));
  assert.ok(!html.includes('id="up-alerts"'));
- const cfg=html.slice(html.indexOf('id="cfg-menu"'),html.indexOf("</aside>")); assert.deepEqual([...cfg.matchAll(/data-cfg="(\w+)"/g)].map((m)=>m[1]),["lang","theme","tz","odds"],"kolejność (28.12.2026, 13:15)");
+ const cfg=html.slice(html.indexOf('id="cfg-menu"'),html.indexOf('class="top-auth"')); assert.deepEqual([...cfg.matchAll(/data-cfg="(\w+)"/g)].map((m)=>m[1]),["lang","theme","tz","odds"],"kolejność (28.12.2026, 13:15)");
  assert.ok(!/fi-|data-flag/.test(cfg),"języki to same napisy"); assert.match(read("src/select.js"),/closest\("\[popover\]"\)/,"lista otwiera się w okienku, nie pod nim");
  assert.ok(html.includes('id="set-password-btn"') && html.includes('id="set-plan"') && html.includes('id="set-avatar"'));
  assert.ok(!html.includes("side-social"),"social media tylko na stronie z licznikiem");
  assert.ok(!html.includes('class="socials"'));
- assert.equal((html.match(/<a class="(?:side-)?brand" href="\/" data-home/g)||[]).length,2,"logo prowadzi na owltips.app (28.12.2026, 17:01)");
+ assert.equal((html.match(/<a class="(?:side-)?brand" href="\/" data-home/g)||[]).length,1,"logo prowadzi na owltips.app (28.12.2026, 17:01)");
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
  const acc=read("src/account.js"); for(const x of ["changePassword","changeEmail","requestPasswordReset","hasPassword"]) assert.ok(acc.includes(x)&&auth.includes(x+":"),x);
  assert.ok(html.indexOf("src/auth.js")<html.indexOf("src/account.js")); assert.match(auth,/confirmPassword\(current\); const \{ error \} = await client\.auth\.updateUser\(\{ password: next \}\)/);
@@ -369,10 +369,10 @@ test("strona otwarta dla wyszukiwarek (25.12.2026, 22:50); logowanie, dane i kop
  for(const u of ["https://owltips.app/login/","https://owltips.app/en/login/","https://owltips.app/data/x.json","https://abc.owltips.pages.dev/"]) assert.equal(hidden(new URL(u)),true,u);
 });
 
-test("logo stoi w lewym menu, a nie w górnym pasku komputera (26.12.2026, 16:08)",()=>{
+test("logo stoi w górnym menu (29.12.2026, 8:45)",()=>{
  const html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("src/platform-v3.css","utf8");
- assert.match(html,/<aside class="side"[^>]*>\s*<a class="side-brand" href="\/" data-home translate="no" aria-label="Owltips"/); assert.ok(!html.includes("<b>wl"),"samo O");
- assert.match(css,/\.site-top \.brand\{display:none\}/); assert.doesNotMatch(css,/\.side:hover[^{]*\{width/);
+ assert.match(html,/<div class="top-row">[\s\S]*?<a class="brand" href="\/" data-home translate="no" aria-label="Owltips"/); assert.ok(!html.includes("<b>wl"),"samo O");
+ assert.doesNotMatch(css,/\.side:hover[^{]*\{width/);
  assert.ok(fs.existsSync("favicon.ico"));
 });
 test("Statystyki poza tenisem i zakłady na zawodników w Dodaj typ (27.12.2026)",()=>{

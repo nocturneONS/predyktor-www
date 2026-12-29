@@ -8,9 +8,7 @@ body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100%}
 /* pasek boczny */
-.side{background:var(--side);padding:18px 12px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 6px;text-decoration:none;color:var(--text)}
 .brand svg{width:34px;height:34px;flex:none}
 .brand b{font-size:19px;font-weight:800;letter-spacing:-.02em}
@@ -51,7 +49,7 @@ button,input{font:inherit;color:inherit}
 .set button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .set button:disabled{opacity:.45;cursor:default}
 /* treść */
-main{padding:20px clamp(16px,3vw,32px) 40px}
+main{padding:22px var(--ad) 40px}
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .toolbar::-webkit-scrollbar{display:none}
 .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:40px;flex:0 0 280px}
@@ -100,12 +98,11 @@ h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:22px 0 14px}
 .empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:14px;padding:32px;text-align:center;color:var(--muted)}
 /* telefon */
 @media (max-width:860px){
- .app{grid-template-columns:minmax(0,1fr)}
- .side{position:fixed;inset:0 auto 0 0;width:270px;z-index:45;transform:translateX(-105%);transition:transform .2s;padding-top:max(18px,env(safe-area-inset-top))}
+ .side{position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;gap:18px;overflow-y:auto;overscroll-behavior:contain;padding:18px 12px;background:var(--side);width:270px;z-index:45;transform:translateX(-105%);transition:transform .2s;padding-top:max(18px,env(safe-area-inset-top))}
  .side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.2)}
  .icon-btn{border:1px solid var(--line);background:var(--card);border-radius:10px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
  .icon-btn svg{width:20px;height:20px}
- main{padding:14px 16px 40px}
+ main{padding-top:14px}
  .search{flex:0 0 220px}
  h1{margin-top:16px}
  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:44}
@@ -211,7 +208,6 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .status-line{font-size:13px;color:var(--muted);margin:10px 0 0}
 .status-line[data-error=true]{color:var(--down)}
 /* Panel admina jako zakładka platformy */
-.side{overflow-y:auto}
 #admin-view{min-width:0}
 /* ---------- Home ---------- */
 .news-cover{--tone:#4b5563;position:relative;height:120px;background:linear-gradient(135deg,var(--tone),color-mix(in srgb,var(--tone) 55%,#0b0e12));color:#fff;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
@@ -523,7 +519,7 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .post-share{display:flex;align-items:center;gap:2px;margin-left:-9px}.post-share>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.post-share :is(a,button){display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:10px;background:none;color:var(--muted);cursor:pointer}.post-share :is(a,button):hover{background:var(--hover);color:var(--text)}.post-share svg{width:18px;height:18px}.post-share button svg{width:22px;height:22px}
 .post-cover{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:18px;margin:0 0 24px}
 .post-body{font-size:17px;line-height:1.72;max-width:68ch}.post-body :is(a),.post-source a{color:inherit;text-decoration:underline;text-decoration-color:var(--nav-lime);text-decoration-thickness:2px;text-underline-offset:3px}.post-body h2{font-size:22px;line-height:1.25;letter-spacing:-.015em;margin:30px 0 10px}.post-body p{margin:0 0 14px}.post-body ul{margin:0 0 14px;padding-left:22px}.post-body li{margin:0 0 6px}.post-body blockquote{margin:0 0 16px;padding:2px 0 2px 16px;border-left:3px solid var(--line);color:var(--muted)}.post-body figure{margin:0 0 16px}.post-body img{display:block;max-width:100%;height:auto;border-radius:12px}.post-body a{color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-.post-side{position:sticky;top:64px}.post-side h2{font-size:18px;margin:0 0 6px}.post-side ul{list-style:none;margin:0;padding:0}.post-side li+li{border-top:1px solid var(--line2)}.post-side a{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:13px 0;color:var(--text);text-decoration:none}.post-side img{width:96px;height:64px;object-fit:cover;border-radius:10px}.post-side b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35;font-weight:600}.post-side a:hover b{text-decoration:underline;text-underline-offset:3px}.post-side time{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.post-side{position:sticky;top:calc(var(--stick) + 20px)}.post-side h2{font-size:18px;margin:0 0 6px}.post-side ul{list-style:none;margin:0;padding:0}.post-side li+li{border-top:1px solid var(--line2)}.post-side a{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:13px 0;color:var(--text);text-decoration:none}.post-side img{width:96px;height:64px;object-fit:cover;border-radius:10px}.post-side b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35;font-weight:600}.post-side a:hover b{text-decoration:underline;text-underline-offset:3px}.post-side time{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
 .post-more{margin-top:44px}
 @media (max-width:1000px){.post-page{grid-template-columns:minmax(0,1fr);gap:36px}.post-side{position:static}.post-share{margin-left:-10px}}
 .post-tags{display:flex;flex-wrap:wrap;gap:6px}.post-tags span{font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px}
@@ -682,25 +678,6 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 .nav .nav-btn svg{width:18px;height:18px;flex:none}
 .nav .nav-btn:hover{background:var(--hover);color:var(--text)}
 .nav .nav-btn:disabled{opacity:.5;cursor:default}
-/* 22.12.2026: lewe menu — bez linii nad ikonami social; mieści się bez przewijania także na niskich ekranach */
-.side{scrollbar-width:thin}
-@media (min-width:861px) and (max-height:720px){
- .side{gap:10px;padding-top:12px;padding-bottom:10px}
- .nav{gap:1px}
- .nav a,.nav .nav-btn{min-height:34px;padding-top:6px;padding-bottom:6px}
- 
-}
-@media (min-width:861px) and (max-height:560px){
- .nav a,.nav .nav-btn{min-height:30px;padding-top:4px;padding-bottom:4px;font-size:13.5px}
-}
-/* 22.12.2026: lewe menu nie „podskakuje” przy zmianie widoku — ma własną warstwę przejścia, bez animacji */
-.side{view-transition-name:side-menu}
-::view-transition-group(side-menu),::view-transition-old(side-menu),::view-transition-new(side-menu){animation:none}
-/* przy przejściu logowanie ↔ platforma menu przenika się razem z resztą strony */
-html.vt-page::view-transition-old(side-menu){animation:pt-old .26s cubic-bezier(.4,0,1,1) both}
-html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(0,0,.2,1) both}
-/* tylko logo, wyśrodkowane */
-@media (max-width:860px){.side{view-transition-name:none}}
 /* 22.12.2026: Home — kafelki równo u góry, zdjęcie wpisu wypełnia całą górę karty, czytelniejsza hierarchia */
 .news-cover.news-photo,.news-cover.news-photo.big{padding:0;height:auto;aspect-ratio:1200/630;background:var(--line2)}
 .news-cover.news-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -736,7 +713,7 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @media (prefers-reduced-motion:reduce){.ntf{animation:none}.ntf.out{transition:none}}
 .guest :is([data-nav=tips],[data-nav=market-edge],[data-nav=value],[data-nav=dropping],#up-toggle,#chat-btn),html:not(.guest) :is(.top-auth,#login-btn){display:none!important}
 /* Czat (właściciel, 28.12.2026, 09:55): ikona w lewym menu nad konfiguracją, okno otwiera się obok niej, po lewej. */
-.chat-win{position:fixed;z-index:42;left:calc(var(--edge) + 60px);bottom:var(--edge);width:min(400px,calc(100vw - 32px));height:min(660px,calc(100dvh - 2*var(--edge)));display:flex;flex-direction:column;padding:0;overflow:clip;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.24);--from:inset(calc(100% - 40px) calc(100% - 40px) 0 0 round 20px);view-transition-name:chat-win}
+.chat-win{position:fixed;z-index:42;top:calc(var(--top) + env(safe-area-inset-top) + 10px);right:var(--ad);width:min(400px,calc(100vw - 32px));height:min(660px,calc(100dvh - var(--top) - 28px));display:flex;flex-direction:column;padding:0;overflow:clip;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.24);--from:inset(calc(100% - 40px) calc(100% - 40px) 0 0 round 20px);view-transition-name:chat-win}
 .chat-win.is-opening{animation:chat-grow .32s cubic-bezier(.22,.8,.24,1) both}.chat-win.is-closing{animation:chat-shrink .22s cubic-bezier(.5,0,.75,.3) both;pointer-events:none}
 @keyframes chat-grow{from{clip-path:var(--from);opacity:.4}to{clip-path:inset(0 round 20px);opacity:1}}
 @keyframes chat-shrink{from{clip-path:inset(0 round 20px);opacity:1}to{clip-path:var(--from);opacity:0}}
@@ -813,81 +790,60 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 #ava-msg{min-height:20px;margin:0 0 8px}#ava-other{margin-right:auto}
 #ava-dialog .nick-actions{flex-wrap:wrap}#ava-dialog .nick-actions button{white-space:nowrap}@media (max-width:420px){#ava-dialog .nick-actions button{padding:0 12px;font-size:14px}}
 /* Rewers Market Edge (25.12.2026): Owl w pierwszym wierszu */
-/* Układ z 25.12.2026: górny pasek na całą szerokość, wąskie lewe menu z ikonami, które rozwija się NAD stroną i nie zmienia jej układu */
-/* 26.12.2026: pasek i zwinięte menu mniejsze (68 → 39 px, 72 → 41 px), bez sowy i bez e-maila */
-:root{--top:58px;--rail:64px;--gut:clamp(16px,3vw,32px);--edge:calc((var(--rail) + var(--gut) - 50px)/2)} /* --edge: odstęp lewego menu od krawędzi ekranu, taki sam z lewej, z prawej (do treści), u góry i na dole (właściciel, 28.12.2026, 11:44) */
-.site-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;height:calc(var(--top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) clamp(14px,2vw,28px) 0 12px;background:var(--side);view-transition-name:top-bar}
+/* Menu w dwóch poziomach (właściciel, 29.12.2026, 8:45): na górze logo, główne sekcje, konfiguracja i konto, pod spodem typy i narzędzia. Bez zaokrągleń. Na telefonie wszystko jest w wysuwanym menu.
+   --ad: margines treści z lewej i prawej. Od 1280 px mieści pionowy baner 120 px, od 1760 px baner 160 px (miejsce: .ad-section). */
+:root{--row1:56px;--row2:44px;--top:calc(var(--row1) + var(--row2));--stick:var(--top);--ad:clamp(16px,3vw,32px)}
+@media (min-width:1280px){:root{--ad:9rem}}@media (min-width:1760px){:root{--ad:12rem}}
+html{scroll-padding-top:calc(var(--top) + env(safe-area-inset-top) + 8px)}
+.site-top{position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top);background:var(--side);border-bottom:1px solid var(--line);view-transition-name:top-bar}
 ::view-transition-group(top-bar),::view-transition-old(top-bar),::view-transition-new(top-bar){animation:none}
-.site-top .brand{padding:0;flex:none}.site-top .brand b{font-size:19px;letter-spacing:-.03em;line-height:1}.site-top .brand{min-height:32px;border-radius:8px}.site-top .brand:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top-row,.sub-row{display:flex;align-items:stretch;padding-inline:var(--ad)}.top-row{height:var(--row1)}.sub-row{height:var(--row2);background:color-mix(in srgb,var(--text) 5%,var(--side))}
+.top-row .brand{display:flex;align-items:center;flex:none;margin-right:18px;padding:0;color:var(--text);text-decoration:none}.top-row .brand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}.o-mark{overflow:visible;flex:none;display:block;width:36px;height:36px}
 #menu-open{display:none}
-/* Górne menu (28.12.2026, 09:32): szklana rurka, a w niej płynne tło zaznaczonego linku (src/liquid-nav.js). Bez ikon. */
-/* Kolory menu, bez ramek (właściciel, 28.12.2026, 10:41): jasny motyw = białe tło i czarna pastylka, ciemny motyw = ciemne tło i jasna pastylka. */
-:root{--tube:#fff;--tube-ink:#586170;--tube-on:#111827;--mercury:linear-gradient(180deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%);--mercury-ink:#fff;--tube-focus:#2563eb}
-:root[data-theme=dark]{--tube:#1a222b;--tube-ink:#a3adb7;--tube-on:#f3f5f7;--mercury:linear-gradient(180deg,#fff 0,#eef1f4 45%,#d9dfe5 100%);--mercury-ink:#0b0e12;--tube-focus:#60a5fa}
-.site-top .top-nav{position:relative;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--tube)}
-.site-top .top-nav a{display:flex;align-items:center;gap:0;min-height:34px;padding:0 17px;border-radius:999px;font-size:14.5px;font-weight:500;white-space:nowrap}
-.site-top .top-nav a{color:var(--tube-ink);background:none}.site-top .top-nav a:hover{color:var(--tube-on)}.site-top .top-nav a:focus-visible{outline:2px solid var(--tube-focus);outline-offset:2px}
-.site-top .top-nav:not(.liquid) a[aria-current=page]{background:var(--mercury);color:var(--mercury-ink)}
-.nav-ink{position:absolute;inset:0;display:none;border-radius:999px;background:var(--mercury);color:var(--mercury-ink);pointer-events:none;user-select:none;clip-path:inset(50%);transition:clip-path .36s cubic-bezier(.3,.75,.2,1),opacity .18s ease-out}
-.nav-ink span{position:absolute;display:grid;place-items:center;font-size:14.5px;font-weight:500;white-space:nowrap}.liquid .nav-ink{display:block}@media (prefers-reduced-motion:reduce){.nav-ink{transition:none}}
-/* Przy zmianie widoku stary obraz menu nie może prześwitywać pod nowym, bo widać byłoby dwie pastylki. */
-html:not(.vt-page)::view-transition-old(top-bar),html:not(.vt-page)::view-transition-old(side-menu){display:none}
-.guest [data-nav=dashboard]{display:none!important}html:not(.guest) .top-right{display:none}
-:root{--nav-ink:#5f7300}:root[data-theme=dark]{--nav-ink:#d2f51d}
-.top-right{display:flex;align-items:center;gap:8px;flex:none}.site-top .top-nav{margin-left:auto}
-.top-right{position:relative}.side-foot{gap:4px}
-.top-auth{display:flex;gap:8px}.top-login{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
-.top-login:hover{background:var(--hover)}.top-login.main{background:#d2f51d;border-color:#d2f51d;color:#0b0e12}.top-login.main:hover{background:#c3e60f}
-.app{display:block;min-height:calc(100dvh - var(--top))}
-.side-brand,.site-top .brand{display:flex;align-items:center;gap:1.5px;flex:none;color:var(--text);text-decoration:none}.o-mark{overflow:visible;flex:none;display:block;width:38px;height:38px}.side-brand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
-@media (min-width:861px){
- .app{padding-left:var(--rail)}
- /* 26.12.2026, 16:46: lewe menu to same ikony (nazwy w dymkach, src/tooltips.js), nie rozwija się; bez ramek; samo „O”. */
- .site-top{position:relative;margin-left:var(--rail);padding-inline:clamp(16px,3vw,32px);background:none}.site-top .brand{display:none}
- /* Górne menu przy prawej krawędzi treści (właściciel, 28.12.2026, 10:54). Wolna lewa strona paska nie zasłania treści, która tam wchodzi. */
- .site-top{pointer-events:none}.site-top>*{pointer-events:auto}
- /* Lewe menu (28.12.2026, 09:55): logo w rogu, linki w pionowej rurce na środku wysokości ekranu, osobna rurka z czatem i konfiguracją na dole. */
- .side{position:fixed;top:0;left:0;bottom:0;z-index:45;display:grid;grid-template-rows:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:10px;justify-items:center;width:calc(var(--rail) + var(--gut));height:auto;padding:0 0 var(--edge);overflow:hidden auto;scrollbar-width:none;background:none}
- .side-brand{align-self:start;padding-top:calc(var(--edge) + env(safe-area-inset-top))}.side-foot{align-self:end;margin:0}
- .side .side-nav{position:relative;display:grid;gap:4px;padding:5px;border-radius:999px;background:var(--tube)}
- .side .side-nav :is(a,.nav-btn){display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;gap:0;border-radius:50%;background:none;color:var(--tube-ink);font-size:0;line-height:0;align-content:center}.side .side-nav :is(a,.nav-btn):hover{color:var(--tube-on)}
- .side .side-nav :is(a,.nav-btn,.nav-ink span) svg.ic{width:21px;height:21px;margin:0;translate:none;color:inherit}.side .side-nav :is(a,.nav-btn):focus-visible{outline:2px solid var(--tube-focus);outline-offset:-1px}
- .side .side-nav:not(.liquid) :is(a[aria-current=page],.nav-btn[aria-expanded=true]){background:var(--mercury);color:var(--mercury-ink)}
- .side .nav-ink{--mercury:linear-gradient(90deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%)}:root[data-theme=dark] .side .nav-ink{--mercury:linear-gradient(90deg,#fff 0,#eef1f4 45%,#d9dfe5 100%)}
-}
-@media (min-width:861px) and (max-height:560px){.side .side-nav{gap:0}.side .side-nav :is(a,.nav-btn){width:36px;height:36px}}
-@media (min-width:861px) and (max-width:1120px){.site-top{gap:10px}.site-top .top-nav a{padding:0 11px}.site-top .top-nav :is(a,.nav-ink span){font-size:14px}}
-/* Awatar pod konfiguracją (28.12.2026, 10:54) */
-@media (min-width:861px){.side .up-toggle .avatar{position:relative;z-index:1;width:32px;height:32px;font-size:14px}}
-.side .up-toggle .avatar{flex:none}/* Awatar bez żadnej ramki, także otwarty i z fokusem (właściciel, 28.12.2026, 11:34); fokus z klawiatury widać po przygaszeniu. */.side .side-nav .up-toggle:is(:focus-visible,[aria-expanded=true]){outline:0;box-shadow:none;background:none}.side .up-toggle:focus-visible .avatar{opacity:.72}#up-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Tło zaznaczonego linku jedzie na nowe miejsce (src/liquid-nav.js): pełna wysokość wiersza, proste rogi. */
+:root{--tube-ink:#586170;--tube-on:#111827;--mercury:linear-gradient(180deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%);--mercury-ink:#fff;--tube-focus:#2563eb;--nav-ink:#5f7300}
+:root[data-theme=dark]{--tube-ink:#a3adb7;--tube-on:#f3f5f7;--mercury:linear-gradient(180deg,#fff 0,#eef1f4 45%,#d9dfe5 100%);--mercury-ink:#0b0e12;--tube-focus:#60a5fa;--nav-ink:#d2f51d}
+.site-top .nav{position:relative;display:flex;align-items:stretch;gap:0}
+.site-top .nav a,.site-top .nav .nav-ink span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:0;padding:0 16px;border-radius:0;font-size:14.5px;font-weight:500;white-space:nowrap}
+.site-top .nav a{background:none;color:var(--tube-ink)}.site-top .nav a:hover{color:var(--tube-on)}.site-top .nav a:focus-visible,.site-top .nav .nav-btn:focus-visible{outline:2px solid var(--tube-focus);outline-offset:-3px}
+.site-top .nav:not(.liquid) :is(a[aria-current=page],.nav-btn[aria-expanded=true]:not(#up-toggle)){background:var(--mercury);color:var(--mercury-ink)}
+.site-top .user-nav :is(a,.nav-ink span){font-size:14px;padding-inline:14px}.site-top .nav svg.ic{flex:none;width:18px;height:18px;margin:0;translate:none;color:inherit}
+.site-top .nav-ink{position:absolute;inset:0;display:none;background:var(--mercury);color:var(--mercury-ink);pointer-events:none;user-select:none;clip-path:inset(50%);transition:clip-path .36s cubic-bezier(.3,.75,.2,1),opacity .18s ease-out}
+.nav-ink{display:none}.nav-ink span{position:absolute}.site-top .liquid .nav-ink{display:block}@media (prefers-reduced-motion:reduce){.site-top .nav-ink{transition:none}}
+/* Przy zmianie widoku stary obraz menu nie może prześwitywać pod nowym, bo widać byłoby dwa zaznaczenia. */
+html:not(.vt-page)::view-transition-old(top-bar){display:none}
+.guest [data-nav=dashboard]{display:none!important}
+.top-right{display:flex;align-items:stretch;flex:none;margin-left:auto}.site-top .side-foot{display:flex;gap:0;margin:0}
+.site-top .side-foot .nav-btn{display:grid;place-items:center;align-content:center;position:relative;width:46px;min-height:0;padding:0;gap:0;border-radius:0;background:none;color:var(--tube-ink);font-size:0;line-height:0}.site-top .side-foot .nav-btn:hover{color:var(--tube-on)}.site-top .side-foot svg.ic{width:21px;height:21px}
+.site-top .up-toggle .avatar{position:relative;z-index:1;flex:none;width:32px;height:32px;font-size:14px}.site-top #up-toggle{margin-right:-7px}.site-top .side-foot #up-toggle:is(:focus-visible,[aria-expanded=true]){outline:0;background:none}.site-top .up-toggle:focus-visible .avatar{opacity:.72}#up-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-auth{display:flex;align-items:stretch}.top-login{display:inline-flex;align-items:center;justify-content:center;padding:0 16px;color:var(--text);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.top-login:hover{background:var(--hover)}.top-login.main{background:#d2f51d;color:#0b0e12}.top-login.main:hover{background:#c3e60f}.top-login:focus-visible{outline:2px solid var(--text);outline-offset:-3px}
+.app{position:relative;display:flex;flex-direction:column;min-height:calc(100dvh - var(--top) - env(safe-area-inset-top) - 1px)}.app>main{flex:1 0 auto;min-width:0}
+.ad-section{position:absolute;top:24px;bottom:24px;width:calc(var(--ad) - 24px)}.ad-section.is-left{left:12px}.ad-section.is-right{right:12px}@media (max-width:1279px){.ad-section{display:none}}
+/* Panel admina i Redakcja: całe okno, bez miejsca na baner. */
+main:has(>#admin-view:not([hidden])){padding-inline:clamp(16px,3vw,32px)}
 body:has(.side.open) .ntf-box{visibility:hidden}
-.mine-dot{position:absolute;right:3px;bottom:3px;z-index:3;width:11px;height:11px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--tube)}.mine-dot[hidden]{display:none}
+.mine-dot{position:absolute;right:6px;bottom:9px;z-index:3;width:11px;height:11px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--side)}.mine-dot[hidden]{display:none}
 .up-item .mine-dot{position:static;width:9px;height:9px;margin-left:auto;box-shadow:none}#menu-open .m-x{display:none}
-@media (min-width:861px){#menu-open .mine-dot{display:none}}
+@media (min-width:861px){.side,#menu-open .mine-dot,.site-top #login-btn{display:none}}
+@media (min-width:861px) and (max-width:1080px){.site-top .nav :is(a,.nav-ink span){padding-inline:11px}.site-top .user-nav :is(a,.nav-ink span){padding-inline:10px;font-size:13.5px;gap:6px}.site-top .side-foot .nav-btn{width:42px}}
+@media (min-width:861px) and (max-height:560px){.site-top{position:relative}:root{--stick:0px}}
 /* Nowości w sekcji: ikona podryguje co 10 sekund, aż ktoś ją otworzy (właściciel, 28.12.2026, 10:54). Ruch z dawnej korony Premium, bez konfetti. */
 @keyframes nav-dance{0%,83.5%,100%{transform:none}84.8%{transform:translateY(-3px) rotate(-12deg)}86.5%{transform:rotate(10deg)}88.15%{transform:translateY(-3px) rotate(-10deg)}89.8%{transform:rotate(9deg)}91.75%{transform:translateY(-4px) scale(1.08)}93.4%{transform:rotate(-8deg)}95%{transform:translateY(-2px) rotate(7deg)}96.7%{transform:rotate(-4deg)}98.35%{transform:rotate(2deg)}}
 .user-nav a{position:relative}.user-nav a.is-new svg.ic{transform-origin:50% 90%;animation:nav-dance 10s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.user-nav a.is-new svg.ic{animation:none}.user-nav a.is-new::after{content:"";position:absolute;left:28px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--nav-lime)}}
-/* Treść wchodzi obok górnego menu tam, gdzie zaczyna się od krótkiego nagłówka po lewej. */
-@media (min-width:1080px){
- :is(#dashboard-view,#list-view,#edge-view,#value-view,#dropping-view,#mine-view,#strategies-view:has(>.strategy-back)){margin-top:calc(-6px - var(--top))}
- #mine-view .me-h,#list-view .me-h,#edge-view .me-h,#value-view .me-h,#dropping-view .me-h{margin-bottom:20px}
- :is(#dashboard-view .db-hello,#list-view .me-h,#edge-view .me-h,#value-view .me-h,#dropping-view .me-h,#mine-view .me-h){max-width:calc(100% - 560px)}
-}
+@media (prefers-reduced-motion:reduce){.user-nav a.is-new svg.ic{animation:none}.user-nav a.is-new::after{content:"";position:absolute;left:32px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--nav-lime)}}
 /* „Twoje typy” (28.12.2026, 10:54) */
 .mine-t{margin:0 0 12px;font-size:17px;letter-spacing:-.015em}#mine-list>:is(.grid,.me-grid)+.mine-t{margin-top:28px}
-#mine-list .me-grid,#mine-list .grid{align-items:start;margin:0}#mine-list .grid{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:1320px){#mine-list .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){#mine-list .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){#mine-list .grid{grid-template-columns:minmax(0,1fr)}}
+#mine-list .me-grid,#mine-list .grid{align-items:start;margin:0}#mine-list .grid{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:1480px){#mine-list .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){#mine-list .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){#mine-list .grid{grid-template-columns:minmax(0,1fr)}}
 .mine-i{min-width:0}.mine-ch{margin:8px 4px 0;font-size:13px;line-height:1.4;color:var(--muted)}.mine-ch b{color:var(--text);font-weight:600}.mine-ch em{font-weight:600}
 @media (max-width:860px){
- :root{--top:44px}
- .o-mark{width:32px;height:32px}
- #menu-open .mine-dot{right:4px;bottom:4px;box-shadow:0 0 0 2px var(--side)}.side .up-toggle .avatar{width:30px;height:30px;margin:0 -5px}.side .up-toggle .mine-dot{left:32px;right:auto;bottom:8px;box-shadow:0 0 0 2px var(--side)}
+ :root{--top:44px;--ad:16px}
+ .site-top :is(.nav,.side-foot),.sub-row{display:none}.o-mark{width:32px;height:32px}
+ .top-row{height:var(--top);align-items:center;gap:10px;padding-inline:10px}.top-row .brand{margin:0}#menu-open{display:grid;position:relative;border:0;background:transparent;width:42px;height:42px}
+ #menu-open .mine-dot{right:4px;bottom:4px}.side .up-toggle .avatar{flex:none;width:30px;height:30px;margin:0 -5px}.side .up-toggle .mine-dot{left:32px;right:auto;bottom:8px}
  html.chat-on #menu-open .m-open,html.chat-on #menu-open .chat-dot{display:none}html.chat-on #menu-open .m-x{display:block}
- .site-top{gap:10px;padding-left:10px;padding-right:10px}#menu-open{display:grid;border:0;background:transparent;width:42px;height:42px}
- .top-right{gap:4px;margin-left:auto}.top-login{min-height:34px}
- .side-brand{display:none}.side .top-nav{padding-bottom:10px;border-bottom:1px solid var(--line2)}.side .top-nav a{padding-inline:14px;border-radius:999px}.side .top-nav a[aria-current=page]{background:var(--mercury);color:var(--mercury-ink)}.side .nav a,.side .nav .nav-btn{min-height:46px;font-size:15px}
+ .top-auth{gap:4px}.top-login{min-height:34px;padding:0 12px}
+ .side :is(.nav a,.nav .nav-btn){position:relative;min-height:46px;padding-inline:14px;border-radius:0;font-size:15px}.side .top-nav{padding-bottom:10px;border-bottom:1px solid var(--line2)}.side .nav a[aria-current=page]{background:var(--mercury);color:var(--mercury-ink)}.side .nav a[aria-current=page] svg.ic{color:inherit}.side .side-foot{gap:4px}
 }
-@media (max-width:480px){.top-login{padding:0 12px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
 /* Newsy (26.12.2026): trzy działy, wiersz najczęściej czytanych, reszta z „Zobacz starsze” */
 .nw-h{margin:0 0 14px;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
@@ -904,7 +860,6 @@ body:has(.side.open) .ntf-box{visibility:hidden}
 /* Podpis zdjęcia na wolnej licencji (26.12.2026) */
 .post-credit{margin:-8px 0 18px;font-size:13px;line-height:1.4;color:var(--muted)}.post-credit a{color:inherit}
 /* 26.12.2026, 16:46: „Konfiguracja strony” pod kołem zębatym w lewym menu */
-@media (max-width:860px){.side .nav-btn{width:100%}}
 .cfg-menu{position:fixed;inset:auto;margin:0;width:max-content;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.24)}
 .cfg-menu:popover-open{display:grid;gap:14px}
 .nick-card .nick-terms{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:500;font-size:14px}.nick-card .nick-terms[hidden]{display:none}.nick-card .nick-terms input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--text)}.nick-terms a{color:inherit;text-underline-offset:3px}
@@ -943,7 +898,7 @@ html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post
 
 /* Pomoc (26.12.2026, 21:48): opisy przeniesione spod Market Edge, Value Bets i Dropping odds */
 .help{display:grid;grid-template-columns:minmax(0,820px) minmax(300px,400px);gap:24px;align-items:start;justify-content:space-between}.help[hidden]{display:none}
-.help-form{position:sticky;top:16px;display:grid;gap:14px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.help-form h2{margin:0;font-size:18px;letter-spacing:-.015em}.help-form label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.help-form{position:sticky;top:calc(var(--stick) + 16px);display:grid;gap:14px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.help-form h2{margin:0;font-size:18px;letter-spacing:-.015em}.help-form label{display:grid;gap:6px;font-size:13px;font-weight:600}
 .help-form :is(input,textarea){width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:400 15px/1.45 Inter,sans-serif}.help-form textarea{min-height:150px;resize:vertical}.help-form :is(input,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:1px}.help-form [aria-invalid]{border-color:var(--down)}
 .help-form .ct-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ct-send{min-height:46px;border:0;border-radius:999px;background:#d2f51d;color:#0b0e12;font:700 15px Inter,sans-serif;cursor:pointer}.ct-send:hover{background:#c3e60f}.ct-send:disabled{opacity:.6;cursor:default}.ct-send:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.ct-msg{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}.ct-msg:empty{display:none}.ct-msg.bad{color:var(--down)}
 @media (max-width:1000px){.help{grid-template-columns:minmax(0,1fr)}.help-form{position:static}}@media (max-width:860px){.help-form :is(input,textarea){font-size:16px}}
@@ -957,7 +912,7 @@ html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post
 .nw-skel .nw{display:grid;gap:12px;align-content:start;padding:14px}.nw-skel .skel:not(.skel-line){aspect-ratio:1200/630;border-radius:0}
 #news-grid{transition:opacity .15s}#news-grid[aria-busy=true]{opacity:.45;pointer-events:none}a.nw-older{width:max-content;display:flex;align-items:center;text-decoration:none}
 .nw-pages{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:26px}.nw-pages a{display:grid;place-items:center;min-width:42px;height:42px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;text-decoration:none}.nw-pages a:hover{border-color:var(--dim)}.nw-pages a[aria-current]{background:var(--pill-on);border-color:var(--pill-on);color:var(--pill-on-text)}.nw-pages svg{width:17px;height:17px}.nw-pages span{color:var(--muted)}
-@media (max-width:1200px){.nw-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1360px){.nw-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:900px){.nw-top{grid-template-columns:minmax(0,1fr)}.nw-two{grid-template-columns:repeat(2,minmax(0,1fr))}.nw-two>:only-child{grid-column:1/-1}.nw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.nw-two,.nw-grid{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:901px){.nw-two>.nw:not(:only-child) .nw-link{flex-direction:row;gap:16px}.nw-two>.nw:not(:only-child) :is(.news-cover,.news-cover.news-photo){flex:0 0 56%;aspect-ratio:auto;min-height:150px}.nw-two>.nw:not(:only-child) .nw-body{padding-top:2px}.nw-two>.nw:not(:only-child) h3{font-size:17px;-webkit-line-clamp:4}.nw-two>.nw:only-child h3{font-size:clamp(20px,1.7vw,25px);line-height:1.2;letter-spacing:-.02em}}
@@ -984,11 +939,11 @@ html[data-theme=light] :is(#edge-view,#value-view,#dropping-view,#list-view,#hel
 @media (max-width:1020px){.ml,.ml tbody{display:block}.ml thead{display:block;border-bottom:1px solid var(--line2)}.ml thead th:not(.ml-s){display:none}.ml thead th.ml-s{padding:0}.ml thead .ml-s button{min-height:40px;margin:0}.ml tbody+tbody{border-top:1px solid var(--line2)}.ml thead tr{display:flex;justify-content:space-between;padding:0 14px}.ml tbody tr:not(.ml-books){display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:2px 10px;align-items:center;padding:12px 14px}.ml tbody tr:not(.ml-books) td{display:block;padding:0;border:0}
 .ml .ml-league{grid-area:1/1}.ml .ml-date{grid-area:1/2/2/4;font-size:12px;text-align:right}.ml .ml-name{grid-area:2/1;margin-top:5px;font-size:15.5px}.ml .ml-diff{grid-area:2/2/5/3;text-align:right}.ml .ml-kind{grid-area:3/1;font-size:12px}.ml .ml-match{grid-area:4/1;font-size:12px;color:var(--muted)}.ml .ml-more{grid-area:2/3/5/4;width:auto}.ml .ml-books:not([hidden]),.ml .ml-books td{display:block}.ml .ml-books td{padding:0 14px 14px}}
 @media (max-width:480px){.me-pager{width:100%}.me-pager>span{flex:1;min-width:40px}}
-@media (max-width:1320px){.me-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){.me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){.me-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1480px){.me-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){.me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){.me-grid{grid-template-columns:minmax(0,1fr)}}
 /* Typ jak wydruk kuponu z lokalu (właściciel, 27.12.2026, 10:53): papier jest w ::before, żeby ząbki nie obcinały ramek i podpowiedzi. */
 /* 4 kupony w rzędzie, progi jak w Value Bets (właściciel, 27.12.2026, 11:05) */
 #list-view .grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:22px 14px}#list-view .grid>:not(.card){grid-column:1/-1}
-@media (max-width:1320px){#list-view .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){#list-view .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){#list-view .grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1480px){#list-view .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){#list-view .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){#list-view .grid{grid-template-columns:minmax(0,1fr)}}
 .slip{--tooth:7px;--paper:#1a232c;--paper2:#151d25;position:relative;isolation:isolate;gap:0;padding:24px 20px 21px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 0 .6px rgba(255,255,255,.34)) drop-shadow(0 8px 14px rgba(0,0,0,.34));transition:none}
 html[data-theme=light] .slip{--paper:#fff;--paper2:#fbfbf8;filter:drop-shadow(0 0 .7px rgba(17,24,39,.55)) drop-shadow(0 6px 12px rgba(17,24,39,.1))}
 .slip::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(var(--paper),var(--paper2));--zt:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg);--zb:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg);-webkit-mask:var(--zt) top/calc(2*var(--tooth)) 51% round no-repeat,var(--zb) bottom/calc(2*var(--tooth)) 51% round no-repeat;mask:var(--zt) top/calc(2*var(--tooth)) 51% round no-repeat,var(--zb) bottom/calc(2*var(--tooth)) 51% round no-repeat}
@@ -1008,7 +963,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .pl-head{display:grid;justify-items:center;gap:6px;padding:4px 0 14px;text-align:center}.pl-head>span{font-size:13px;color:var(--muted)}.duel-title small{font-weight:500;color:var(--muted)}.duel-row.solo{grid-template-columns:minmax(0,1fr) 16px 52px}.duel-row.solo .duel-bars{grid-template-columns:minmax(0,1fr)}.duel-row.solo .duel-v{justify-content:flex-end}.duel-row.solo .duel-l{grid-column:1;text-align:left}
 .cover-panel{padding:16px}.cover-panel header{display:flex;align-items:center;gap:12px}.cover-panel header>b{font-size:34px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.cover-panel header p{display:grid;gap:2px;margin:0;font-size:13px;line-height:1.3;color:var(--muted)}.cover-panel header strong{font-size:15px;color:var(--text)}
 .cv{position:relative;height:150px;margin-top:22px;border-bottom:1px solid var(--line)}.cv ol,.cv-x{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}.cv ol{grid-template-columns:none;height:100%;align-items:end}.cover-panel .cv-x{grid-template-columns:none;margin-top:6px;font-size:11px;font-weight:600;text-align:center;color:var(--muted)}.cv li{display:flex;align-items:flex-end;height:100%;min-width:0}.cv-bar{position:relative;width:100%;min-height:3px;border-radius:5px 5px 0 0;background:#22a052}.cv .l .cv-bar{background:#d64545}.cv-bar b{position:absolute;right:0;bottom:calc(100% + 3px);left:0;z-index:2;font-size:12.5px;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums;background:var(--card)}.cv-line{position:absolute;z-index:1;right:-4px;left:-4px;border-top:2px dashed var(--text);opacity:.75;pointer-events:none}
-.chat-dot{position:absolute;right:6px;top:6px;z-index:2;width:10px;height:10px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--tube)}@media (max-width:860px){.chat-dot{box-shadow:0 0 0 2px var(--side)}}#menu-open,.side .nav-btn{position:relative}@media (min-width:861px){#menu-open .chat-dot{display:none}}
+.chat-dot{position:absolute;right:8px;top:12px;z-index:2;width:10px;height:10px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--side)}@media (max-width:860px){.chat-dot{right:6px;top:6px}}@media (min-width:861px){#menu-open .chat-dot{display:none}}
 .chat-tabs button.is-new::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#dc2626;vertical-align:middle}
 .up-menu.cfg-menu{width:max-content;min-width:0;max-width:calc(100vw - 16px);padding:6px}/* szerokość według najdłuższej nazwy (właściciel, 28.12.2026, 11:53) */.up-menu:popover-open{gap:2px}.up-item{text-decoration:none}.up-item[aria-current]{font-weight:700}.up-item{white-space:nowrap;min-height:42px;padding:8px 10px;font-size:14px;gap:11px;color:var(--text);width:100%}.up-item svg{flex:none;width:19px;height:19px}
 .pred-num{display:grid;gap:3px}.pred-num span,.pred-num small{font-size:13px;color:var(--muted)}.pred-num strong{font-size:20px;font-variant-numeric:tabular-nums}.pred-note{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
@@ -1069,7 +1024,6 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .lg-match:has(.lg-person) .lg{--ls:32px}.me-match .lg-match:has(.lg-person){max-width:236px}.lg-person{display:grid;max-width:100%;font-size:12px;line-height:1.25;text-align:center}.lg-person>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slip .lg-person{font-size:12.5px}
 /* Tenis na telefonie: długi wynik setów nie mieści się obok daty, więc data stoi w dolnej linii przy turnieju. */
 @container (max-width:430px){.h2h-ten{display:block}.h2h-ten li{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:8px}.h2h-ten li>span:first-child{grid-row:2;color:var(--dim);font-size:11.5px}.h2h-list.h2h-ten li .dim{grid-row:2;grid-column:2/-1;text-align:right}}
-@media (max-width:860px){:root{--stick:var(--top)}}
 /* Kafelek kursów (27.12.2026, 16:35): zasłona ma szerokość ikony z marginesami, a po kliknięciu kolumna rozsuwa się na kursy. */
 /* Strzałka w dymku rysowana, bo znak „→” z czcionki zastępczej siedzi za nisko. */
 .ot-arr{display:inline-block;width:13px;height:9px;margin:0 5px;vertical-align:.02em}
@@ -1092,10 +1046,9 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Tabele piłki: xG, xGA, powyżej 2,5 gola i obie strzelą (27.12.2026, 18:29) tylko tam, gdzie się mieszczą. */
 .tb-football th.more,.tb-football td.more{color:var(--muted)}.tb-cols.tb-one.tb-foot{grid-template-columns:minmax(0,840px)}@container (max-width:739px){.tb .more{display:none}}
 /* Stopka na dole każdej sekcji (właściciel, 27.12.2026, 19:39): link po lewej, zastrzeżenie po prawej. Na krótkiej sekcji stoi przy dolnej krawędzi okna. */
-.app{display:flex;flex-direction:column}.app>main{flex:1 0 auto;min-width:0}
-.foot{display:flex;align-items:flex-start;justify-content:space-between;gap:20px 48px;margin:0 clamp(16px,3vw,32px);padding:20px 0 24px;border-top:1px solid var(--line);color:var(--foot);font-size:12px;line-height:1.55;--foot:#586170}:root[data-theme=dark] .foot{--foot:#7f8b97}
-.foot p{margin:0;text-wrap:balance}.foot-link::first-letter{text-transform:uppercase}.foot-link{display:inline-block;padding:4px 0;text-decoration:underline;text-underline-offset:3px}.foot a{color:var(--muted);text-decoration:none}.foot a:hover{color:var(--text)}.foot a:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}.foot-l{flex:none}.foot-soc{display:flex;gap:4px;margin:0 0 6px -8px}.foot-soc a{display:grid;place-items:center;width:34px;height:34px}.foot-soc svg{width:18px;height:18px}.foot-r{max-width:720px;text-align:right;font-size:11px;opacity:.7}.foot-r:is(:hover,:focus-within){opacity:1}.foot-r a{display:inline-flex;align-items:center;gap:9px;min-height:34px;margin-bottom:6px;font-size:14px;font-weight:600}.foot b{display:grid;place-items:center;width:30px;height:30px;border:2px solid;border-radius:50%;font-size:11px;font-weight:700}
-@media (max-width:860px){.foot{margin-inline:16px;flex-direction:column;padding-bottom:max(24px,calc(12px + env(safe-area-inset-bottom)))}.foot-r{text-align:left}.foot-soc a{width:44px;height:44px}.foot-soc{margin-left:-13px}}
+.foot{display:flex;align-items:flex-start;justify-content:space-between;gap:20px 48px;margin:0 var(--ad);padding:20px 0 24px;border-top:1px solid var(--line);color:var(--foot);font-size:12px;line-height:1.55;--foot:#586170}:root[data-theme=dark] .foot{--foot:#7f8b97}
+.foot p{margin:0;text-wrap:balance}.foot-link::first-letter{text-transform:uppercase}.foot-link{display:inline-block;padding:4px 0;text-decoration:underline;text-underline-offset:3px}.foot a{color:var(--muted);text-decoration:none}.foot a:hover{color:var(--text)}.foot a:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}.foot-l{flex:none}.foot-soc{display:flex;gap:4px;margin:0 0 6px -8px}.foot-soc a{display:grid;place-items:center;width:34px;height:34px}.foot-soc svg{width:18px;height:18px}.foot-r{max-width:720px;text-align:right;font-size:11px}.foot-r>*{opacity:.5}.foot-r>a:is(:hover,:focus-visible){opacity:1}.foot-r a{display:inline-flex;align-items:center;gap:9px;min-height:34px;margin-bottom:6px;font-size:14px;font-weight:600}.foot b{display:grid;place-items:center;width:30px;height:30px;border:2px solid;border-radius:50%;font-size:11px;font-weight:700}
+@media (max-width:860px){.foot{flex-direction:column;padding-bottom:max(24px,calc(12px + env(safe-area-inset-bottom)))}.foot-r{text-align:left}.foot-soc a{width:44px;height:44px}.foot-soc{margin-left:-13px}}
 /* Kafelki (właściciel, 27.12.2026, 19:51): większy odstęp pod logami i linia nad kciukami i różnicą. */
 .me-l .me-foot{padding-top:9px}
 /* Kalkulatory (właściciel, 27.12.2026, 22:16) */
@@ -1113,7 +1066,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .sg-card{display:grid;grid-template-columns:112px minmax(0,1fr);min-height:132px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);text-decoration:none}.sg-card:hover{border-color:var(--muted)}.sg-card:focus-visible,.sd a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.sg-card img{width:100%;height:100%;object-fit:cover}.sg-card span{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px 16px;min-width:0}.sg-card b{font-size:16px;line-height:1.25;letter-spacing:-.01em}.sg-card small{font-size:13px;line-height:1.45;color:var(--muted)}
 .sd{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.sd-main{padding:26px 28px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.sd-main>*{max-width:860px}.sd-group{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--muted)}.sd h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.03em}.sd-sum{margin:8px 0 0;font-size:16px;line-height:1.5;color:var(--muted)}.sd-lead{margin:22px 0 28px;font-size:16px;line-height:1.7}
 .sd .strategy-section{margin:0 0 30px}.sd .strategy-section h2{margin:0 0 9px;font-size:18px;line-height:1.3;letter-spacing:-.015em}.sd .strategy-section :is(p,li){font-size:15px;line-height:1.7}.sd .strategy-note{font-size:14px}.sd .strategy-section:last-child{margin-bottom:0}.strategy-back{text-decoration:none}.sd-pc>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.sd-pc>div>div{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.sd-pc h3{margin:0 0 6px;font-size:15px}.sd-pro h3{color:var(--up)}.sd-con h3{color:var(--down)}.sd .sd-pc ul{margin:0;padding-left:18px}.sd .sd-pc li{font-size:14px;line-height:1.55}
-.sd-side{position:sticky;top:16px;display:grid;gap:14px}.sd-box{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}.sd-key img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 12%}.sd-key>div{padding:16px 18px}.sd-side h2{margin:0 0 6px;font-size:14.5px}.sd-key p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.sd-side{position:sticky;top:calc(var(--stick) + 16px);display:grid;gap:14px}.sd-box{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}.sd-key img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 12%}.sd-key>div{padding:16px 18px}.sd-side h2{margin:0 0 6px;font-size:14.5px}.sd-key p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
 .sd-calc{display:block;padding:14px 18px;background:var(--pill-on);border-color:var(--pill-on);color:var(--pill-on-text);text-decoration:none}.sd-calc span{display:block;font-size:12.5px;font-weight:600}.sd-calc b{font-size:16px}.sd-near{padding:16px 18px 8px}.sd-near a{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--line2);font-size:14px;font-weight:550;color:var(--text);text-decoration:none}.sd-near a:hover{color:var(--muted)}
 @media (max-width:1100px){.sd{grid-template-columns:minmax(0,1fr)}.sd-side{position:static}.sd-key{display:grid;grid-template-columns:120px minmax(0,1fr)}.sd-key img{height:100%;aspect-ratio:auto}}
 @media (max-width:600px){.sd-main{padding:20px 16px}.sd h1{font-size:25px}.sd-pc>div{grid-template-columns:minmax(0,1fr)}.sg-card{grid-template-columns:96px minmax(0,1fr)}}
@@ -1126,8 +1079,6 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 #chat-count{color:var(--muted)}
 /* Audyt web-design-guidelines (28.12.2026) */
 @media (pointer:fine){html{overscroll-behavior:none}}
-.side{overscroll-behavior:contain}
-@media (max-width:860px){html{scroll-padding-top:calc(var(--top) + env(safe-area-inset-top) + 8px)}}
 p,li,dd{text-wrap:pretty}
 /* Telefon: filtry w dwóch równych kolumnach, dyscypliny w dwóch rzędach, nagłówek konferencji w jednym wierszu. */
 @media (max-width:680px){.vb-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.vb-filters>:is(.vb-q,.me-pager,.me-clear){grid-column:1/-1}.vb-filters>.me-clear{justify-self:start}.vb-filters>select{width:100%;max-width:none}}
@@ -1151,14 +1102,12 @@ p,li,dd{text-wrap:pretty}
 .db-sq .db-none{min-height:0;padding:10px}.db-sq .db-none p{font-size:14px}
 @media (max-width:560px){.db-two{gap:10px}.db-sq{aspect-ratio:auto;padding:14px}}@media (max-width:430px){.db-two{grid-template-columns:minmax(0,1fr)}}
 /* Bardzo delikatny cień wewnątrz rurek menu (właściciel, 28.12.2026, 11:18) */
-:root{--tube-in:inset 0 1px 2px rgba(15,23,42,.07)}:root[data-theme=dark]{--tube-in:inset 0 1px 3px rgba(0,0,0,.34)}
-@media (min-width:861px){.site-top .top-nav,.side .side-nav{box-shadow:var(--tube-in)}}
 /* Fokus wrócił na ikonę po Escape, a okienko otwarto myszą: bez ramki */
 .quiet:focus-visible{outline:0!important}
 .up-menu .up-item{width:100%;padding:8px 12px;gap:10px}
 /* Dashboard (właściciel, 28.12.2026, 12:05): Moje statystyki w tym miesiącu i ogółem; Typ dnia na takim samym kuponie jak w Typach. */
 .db-tile.slip{padding:24px 20px 21px;border:0;border-radius:0;background:none;box-shadow:none}.db-slip>header{justify-content:center;margin-bottom:8px}
-@media (min-width:1021px) and (max-width:1400px){.db-sq{aspect-ratio:auto}}
+@media (min-width:1021px) and (max-width:1560px){.db-sq{aspect-ratio:auto}}
 /* Filtry Market Edge, Value Bets i Dropping odds (właściciel, 28.12.2026, 12:56): kafelki mają Dyscyplinę i Ligę obok szukania, lista ma wybór w nagłówkach kolumn. */
 .vb-filters.is-list>select{display:none}.vb-filters>select{min-width:140px}.vb-filters>select:disabled{opacity:.5;cursor:default}.me-pager select{margin-right:6px}
 .ml-f{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:28px;margin:-6px 0}.ml-f>svg{flex:none;width:10px;height:7px;opacity:.6}.ml-f.off>svg{opacity:.25}
@@ -1179,7 +1128,7 @@ p,li,dd{text-wrap:pretty}
 /* Konfiguracja jako menu z napisów (właściciel, 28.12.2026, 13:15): lista możliwości otwiera się obok, na telefonie pod pozycją. */
 .cfg-text{padding:6px;overflow:visible}.cfg-text:popover-open{gap:2px}.cfg-i{position:relative}.cfg-text button{display:flex;align-items:center;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:500 14px/1.25 Inter,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}.cfg-b svg{flex:none;width:7px;height:11px;margin-left:auto;translate:4px 0;color:var(--muted)}.cfg-text .cfg-b{gap:22px}
 .cfg-text button:hover,.cfg-b[aria-expanded=true]{background:var(--hover)}.cfg-text button[aria-checked=true]{font-weight:600;background:color-mix(in srgb,var(--text) 11%,transparent)}.cfg-text button:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
-.cfg-sub{position:absolute;top:-7px;left:calc(100% + 12px);box-sizing:border-box;min-width:112px;max-height:min(340px,calc(100dvh - 16px));padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.24)}.cfg-sub button+button{margin-top:2px}
+.cfg-sub{position:absolute;top:-7px;right:calc(100% + 12px);box-sizing:border-box;min-width:112px;max-height:min(340px,calc(100dvh - 16px));padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.24)}.cfg-sub button+button{margin-top:2px}
 @media (max-width:860px){.cfg-text{min-width:210px;max-height:calc(100dvh - 16px);overflow-y:auto}.cfg-text button{min-height:44px;font-size:15px}.cfg-sub{position:static;max-height:326px;margin:2px 0 6px;padding:0 0 0 10px;border:0;border-radius:0;background:none;box-shadow:none}.cfg-b[aria-expanded=true] svg{rotate:90deg}}
 .me-r .to{display:flex;align-items:center}.me-r .to .ot-arr{margin:0 1px}
 .me-r em{font-style:normal;font-size:13px;font-weight:650;text-align:right}.me-r em.up{color:var(--up)}.me-r em.dn{color:var(--down)}
@@ -1204,16 +1153,16 @@ html[data-theme=dark] .db-tile{border-color:transparent}
 html,input,textarea,label,abbr,summary{cursor:default}input:is([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),summary{cursor:pointer}
 /* Ramka fokusu tylko dla kogoś, kto chodzi po stronie klawiszem Tab; po zamknięciu listy Escape jej nie ma. */
 html:not(.by-tab) :focus-visible:not(input,textarea){outline:0!important}
-@media (min-width:1021px) and (max-width:1300px){.db-two{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:1021px) and (max-width:1460px){.db-two{grid-template-columns:minmax(0,1fr)}}
 /* Skuteczność w nagłówku i dwa filtry obok (właściciel, 28.12.2026, 17:53) */
 .db-tile>.db-head{align-items:center;margin:-18px -18px 0;padding:14px 18px;border-radius:19px 19px 0 0;background:color-mix(in srgb,var(--text) 7%,var(--card))}.db-head h2{flex:1 1 0;min-width:0;line-height:1.25}#db-mine:not(:empty){margin-top:14px}#db-chart-pick{display:flex;flex:none;gap:8px}.app .db-picks select:not([multiple]):not([size]){width:112px;min-height:38px;padding:0 28px 0 11px;background-position:right 8px center;font-size:13.5px}.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){width:122px}
-@media (max-width:560px),(min-width:1021px) and (max-width:1300px){.db-head{flex-wrap:wrap}.db-head h2{flex-basis:100%}#db-chart-pick{width:100%}.app #db-chart-pick select:not([multiple]):not([size]),.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){flex:1;width:0}}
+@media (max-width:560px),(min-width:1021px) and (max-width:1460px){.db-head{flex-wrap:wrap}.db-head h2{flex-basis:100%}#db-chart-pick{width:100%}.app #db-chart-pick select:not([multiple]):not([size]),.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){flex:1;width:0}}
 /* Kalendarz wyników (właściciel, 28.12.2026, 18:01) */
 header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){flex:1 1 0;width:0}.app .db-picks select:disabled:not([multiple]):not([size]){opacity:1;background-image:none}
 .cal{--g:5px;--c:calc((100cqw - 6*var(--g))/7);display:grid;gap:4px;justify-content:center;align-content:center;flex:1}#db-cal{container-type:inline-size}.cal ol,.cal-w{display:grid;grid-template-columns:repeat(7,var(--c));gap:var(--g);margin:0;padding:0;list-style:none}.cal-w span{color:var(--muted);font-size:11px;line-height:14px;text-align:center}
 .cal li{display:grid;place-items:center;aspect-ratio:1;border-radius:22%;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.cal li:is(.plus,.even,.minus){box-shadow:none}.cal .plus{background:#d2f51d;color:#0b0e12}.cal .even{background:#c9d0d8;color:#111827}.cal .minus{background:#111827;color:#fff}html[data-theme=dark] .cal .even{background:#4d5966;color:#fff}html[data-theme=dark] .cal .minus{background:#030507;color:#c3cbd3}
 .cal li.now{box-shadow:inset 0 0 0 1px var(--muted)}
-@media (min-width:1401px){#db-cal{container-type:size}.cal{--c:min((100cqw - 6*var(--g))/7,(100cqh - 18px - 5*var(--g))/6)}}
+@media (min-width:1561px){#db-cal{container-type:size}.cal{--c:min((100cqw - 6*var(--g))/7,(100cqh - 18px - 5*var(--g))/6)}}
 #db-mine-t small{display:block;margin-top:2px;color:var(--muted);font-size:13.5px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
 @media (max-width:560px){.db-tile>.db-head{margin:-14px -14px 0;padding:12px 14px;border-radius:17px 17px 0 0}}
 /* Szczegóły typu: co drugi wiersz i co druga sekcja na ciemniejszym tle zamiast kresek; kartki w meczach (właściciel, 28.12.2026, 18:16) */
@@ -1233,3 +1182,4 @@ header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){
 #tip-box:not([hidden]){animation:tip-dim .2s ease-out}#tip-box:not([hidden])>.tip-win{animation:tip-in .22s cubic-bezier(.2,.8,.3,1)}@keyframes tip-dim{from{opacity:0}}@keyframes tip-in{from{opacity:0;transform:translateY(12px)}}
 @media (max-width:480px){.tip-top{padding-inline:14px}.tip-pane{padding:14px 12px 16px}.tip-tabs{padding:0 6px}.tip-tabs button{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){#tip-box:not([hidden]),#tip-box:not([hidden])>.tip-win{animation:none}}
+@media (min-width:861px){.cfg-text .cfg-b{gap:12px}.cfg-b svg{order:-1;margin:0;rotate:180deg;translate:-2px 0}}

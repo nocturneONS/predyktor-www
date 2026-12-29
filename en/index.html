@@ -13,10 +13,11 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=df7ab2270b"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=7a89181971"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
 <header class="site-top">
+ <div class="top-row">
  <button class="icon-btn" id="menu-open" type="button" aria-label="Open menu"><i class="chat-dot" hidden></i><i class="mine-dot" hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m-open" d="M4 7h16M4 12h16M4 17h16"/><path class="m-x" d="M6 6l12 12M18 6L6 18"/></svg></button>
  <a class="brand" href="/" data-home translate="no" aria-label="Owltips"><svg class="o-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></a>
  <nav class="nav top-nav" id="top-nav" aria-label="Main menu">
@@ -27,21 +28,6 @@
    <a href="/help" data-nav="help">Help</a>
  </nav>
  <div class="top-right">
-  <div class="top-auth"><a class="top-login" id="top-login" href="/login/">Log in</a><a class="top-login main" href="/login/?mode=signup">Sign up</a></div>
- </div>
-</header>
-
-<div class="app">
- <aside class="side" id="side" aria-label="Menu">
-  <a class="side-brand" href="/" data-home translate="no" aria-label="Owltips"><svg class="o-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg></a>
-  <nav class="nav side-nav user-nav" aria-label="Tips and tools">
-   <a href="/tips" data-nav="tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 9.2L4 7.5v9M17.3 9.6a2.5 2.5 0 1 1 4.3 1.8L17.3 16.5h5"/><path stroke-width="2.7" d="M8 8l5.5 8.4M13.5 8L8 16.4"/></svg>Tips</a>
-   <a href="/market-edge" data-nav="market-edge"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v17.5M8 21h8M4.5 6h15"/><path d="M.8 13.5L4.5 6.5l3.7 7a3.7 3.7 0 0 1-7.4 0zM15.8 13.5l3.7-7 3.7 7a3.7 3.7 0 0 1-7.4 0z"/></svg>Market Edge</a>
-   <a href="/value-bets" data-nav="value"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" aria-hidden="true"><path d="M18.5 5.5l-13 13"/><circle cx="7" cy="7" r="2.9"/><circle cx="17" cy="17" r="2.9"/></svg>Value Bets</a>
-   <a href="/dropping-odds" data-nav="dropping"><svg class="ic" viewBox="-0.25 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.21 13.27L8.57 13.44L8.97 13.5L9.37 13.45L9.74 13.3L10.06 13.06L12.86 10.26L18.1 17L13 17L12.61 17.05L12.25 17.2L11.94 17.44L11.7 17.75L11.55 18.11L11.5 18.5L11.55 18.89L11.7 19.25L11.94 19.56L12.25 19.8L12.61 19.95L13 20L20.5 20L20.89 19.95L21.25 19.8L21.56 19.56L21.8 19.25L21.95 18.89L22 18.5L22 11L21.95 10.61L21.8 10.25L21.56 9.94L21.25 9.7L20.89 9.55L20.5 9.5L20.11 9.55L19.75 9.7L19.44 9.94L19.2 10.25L19.05 10.61L19 11L19 13.27L14.18 7.08L13.88 6.79L13.51 6.59L13.09 6.5L12.67 6.54L12.28 6.69L11.94 6.94L9.04 9.84L4.1 4.48L3.8 4.23L3.45 4.07L3.06 4L2.67 4.04L2.3 4.17L1.98 4.4L1.73 4.7L1.57 5.05L1.5 5.44L1.54 5.83L1.67 6.2L1.9 6.52L7.9 13.02z"/></svg>Dropping odds</a>
-   <a href="/en/calculators" data-nav="calculators"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 2.5h10A2.5 2.5 0 0 1 19.5 5v14a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19V5A2.5 2.5 0 0 1 7 2.5zM8.6 5.6a1 1 0 0 0-1 1v1.8a1 1 0 0 0 1 1h6.8a1 1 0 0 0 1-1V6.6a1 1 0 0 0-1-1zM8.8 11.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM15.2 11.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM8.8 16a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM15.2 16a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>Calculators</a>
-   <a href="/en/strategies" data-nav="strategies"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" aria-hidden="true"><circle cx="6" cy="17.5" r="3.2"/><path d="M3 3.5l5 5M8 3.5l-5 5M12 17.5h2.5a4 4 0 0 0 4-4V5M14.8 8.2L18.5 4.5l3.7 3.7"/></svg>Strategies</a>
-  </nav>
   <div class="side-foot">
    <div class="nav side-nav">
     <button class="nav-btn" type="button" id="chat-btn" aria-expanded="false" aria-controls="chat" aria-label="Chat"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 3h13.6A3.2 3.2 0 0122 6.2v8.6a3.2 3.2 0 01-3.2 3.2h-6.2l-4.7 3.7c-.6.5-1.4.1-1.4-.7v-3H5.2A3.2 3.2 0 012 14.8V6.2A3.2 3.2 0 015.2 3z"/></svg>Chat<i class="chat-dot" hidden></i></button>
@@ -63,7 +49,25 @@
     <div class="cfg-i"><button type="button" class="cfg-b" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="cfg-odds" data-cfg="odds">Odds format<svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l-4.500 4.500"/></svg></button><div class="cfg-sub" id="cfg-odds" role="menu" aria-label="Odds format" hidden></div></div>
    </div>
   </div>
- </aside>
+  <div class="top-auth"><a class="top-login" id="top-login" href="/login/">Log in</a><a class="top-login main" href="/login/?mode=signup">Sign up</a></div>
+ </div>
+ </div>
+ <div class="sub-row">
+  <nav class="nav side-nav user-nav" aria-label="Tips and tools">
+   <a href="/tips" data-nav="tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 9.2L4 7.5v9M17.3 9.6a2.5 2.5 0 1 1 4.3 1.8L17.3 16.5h5"/><path stroke-width="2.7" d="M8 8l5.5 8.4M13.5 8L8 16.4"/></svg>Tips</a>
+   <a href="/market-edge" data-nav="market-edge"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v17.5M8 21h8M4.5 6h15"/><path d="M.8 13.5L4.5 6.5l3.7 7a3.7 3.7 0 0 1-7.4 0zM15.8 13.5l3.7-7 3.7 7a3.7 3.7 0 0 1-7.4 0z"/></svg>Market Edge</a>
+   <a href="/value-bets" data-nav="value"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" aria-hidden="true"><path d="M18.5 5.5l-13 13"/><circle cx="7" cy="7" r="2.9"/><circle cx="17" cy="17" r="2.9"/></svg>Value Bets</a>
+   <a href="/dropping-odds" data-nav="dropping"><svg class="ic" viewBox="-0.25 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.21 13.27L8.57 13.44L8.97 13.5L9.37 13.45L9.74 13.3L10.06 13.06L12.86 10.26L18.1 17L13 17L12.61 17.05L12.25 17.2L11.94 17.44L11.7 17.75L11.55 18.11L11.5 18.5L11.55 18.89L11.7 19.25L11.94 19.56L12.25 19.8L12.61 19.95L13 20L20.5 20L20.89 19.95L21.25 19.8L21.56 19.56L21.8 19.25L21.95 18.89L22 18.5L22 11L21.95 10.61L21.8 10.25L21.56 9.94L21.25 9.7L20.89 9.55L20.5 9.5L20.11 9.55L19.75 9.7L19.44 9.94L19.2 10.25L19.05 10.61L19 11L19 13.27L14.18 7.08L13.88 6.79L13.51 6.59L13.09 6.5L12.67 6.54L12.28 6.69L11.94 6.94L9.04 9.84L4.1 4.48L3.8 4.23L3.45 4.07L3.06 4L2.67 4.04L2.3 4.17L1.98 4.4L1.73 4.7L1.57 5.05L1.5 5.44L1.54 5.83L1.67 6.2L1.9 6.52L7.9 13.02z"/></svg>Dropping odds</a>
+   <a href="/en/calculators" data-nav="calculators"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 2.5h10A2.5 2.5 0 0 1 19.5 5v14a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19V5A2.5 2.5 0 0 1 7 2.5zM8.6 5.6a1 1 0 0 0-1 1v1.8a1 1 0 0 0 1 1h6.8a1 1 0 0 0 1-1V6.6a1 1 0 0 0-1-1zM8.8 11.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM15.2 11.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM8.8 16a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM15.2 16a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>Calculators</a>
+   <a href="/en/strategies" data-nav="strategies"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" aria-hidden="true"><circle cx="6" cy="17.5" r="3.2"/><path d="M3 3.5l5 5M8 3.5l-5 5M12 17.5h2.5a4 4 0 0 0 4-4V5M14.8 8.2L18.5 4.5l3.7 3.7"/></svg>Strategies</a>
+  </nav>
+ </div>
+</header>
+
+<div class="app">
+ <aside class="side" id="side" aria-label="Menu"></aside>
+ <!-- Miejsce na przyszły pionowy baner po obu stronach treści. Puste i ukryte; szerokość trzyma --ad w platform-v3.css. -->
+ <aside class="ad-section is-left" hidden></aside><aside class="ad-section is-right" hidden></aside>
 
  <main id="main" tabindex="-1">
   <div id="acc-fail" class="acc-fail" role="alert" hidden><p id="acc-fail-text"></p><button type="button" class="sx-btn" id="acc-fail-retry">Try again</button></div>
@@ -313,15 +317,15 @@
 <script src="/src/routes.js?v=153f00e745"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="/en/src/auth.js?v=d1382208"></script>
-<script src="/src/tooltips.js?v=adc6192d17"></script>
+<script src="/src/tooltips.js?v=ef1f37d053"></script>
 <script src="/en/src/alerts.js?v=fc1e9caf"></script>
 <script src="/en/src/strategies-library.js?v=0db016bd"></script>
 <script src="/en/src/strategies.js?v=dfa171af"></script>
 <script src="/en/src/calculators.js?v=f6cfa340"></script>
    <script src="/en/src/checkout.js?v=7f649b4e"></script>
   <script src="/en/src/server-text.js?v=6451d43b"></script>
- <script src="/en/src/platform-v3.js?v=a87b812e"></script>
-  <script src="/src/liquid-nav.js?v=1cb369b126"></script>
+ <script src="/en/src/platform-v3.js?v=1866faa9"></script>
+  <script src="/src/liquid-nav.js?v=e2e5072ffd"></script>
  <script src="/en/src/select.js?v=4466e524"></script>
  <script src="/en/src/notify.js?v=d3947a3a"></script>
  <script src="/en/src/account.js?v=dfe5a6a7"></script>
