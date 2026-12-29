@@ -294,7 +294,7 @@
   document.addEventListener("error", (e) => { const img = e.target; if (img instanceof HTMLImageElement && img.closest("[data-logo]")) { deadLogos.add(img.getAttribute("src")); redrawLogos(); } }, true);
   const matchTeams = (sport, a, b) => (a && b ? '<span class="lg-match">' + teamLogo(sport, a, "", true) + '<span>vs.</span>' + teamLogo(sport, b, "", true) + '</span>' : esc((a || "") + " vs. " + (b || "")));
   const tipDate = (t) => (fmt(t.start) ? '<time class="disc-date" datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "");
-  /** Typ wygląda jak wydruk kuponu z lokalu: papier z urwanymi ząbkami u góry i na dole (właściciel, 27.12.2026, 10:53). */
+  /** Typ wygląda jak wydruk kuponu z lokalu: papier z urwanymi ząbkami u góry, dół prosty (właściciel, 27.12.2026, 10:53; 29.12, 11:10). */
   function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
     // Bez Premium typ społeczności nie ma szczegółów, więc karta nie jest odnośnikiem.
