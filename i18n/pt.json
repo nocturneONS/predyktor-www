@@ -267,6 +267,7 @@
   "newer": "Página anterior",
   "pages": "Páginas da lista",
   "none": "Sem notícias. Os novos artigos aparecerão aqui.",
+  "empty": "Sem notícias.",
   "missing": "Esta notícia não existe",
   "missingText": "O endereço está errado ou a notícia foi removida.",
   "down": "Não foi possível carregar a notícia",

@@ -241,7 +241,7 @@ test("profile menu: two actions, three settings tabs and social shortcuts under 
  assert.ok(html.includes('id="set-password-btn"') && html.includes('id="set-plan"') && html.includes('id="set-avatar"'));
  assert.ok(!html.includes("side-social"),"social media tylko na stronie z licznikiem");
  assert.ok(!html.includes('class="socials"'));
- assert.equal((html.match(/<a class="(?:side-)?brand" href="\/" data-home/g)||[]).length,1,"logo prowadzi na owltips.app (28.12.2026, 17:01)");
+ assert.doesNotMatch(html,/<a class="brand"|data-home/,"logo nie jest linkiem (29.12.2026, 9:15)");
  assert.ok(js.includes('owltips:alerts-open') && js.includes('owltips:alerts-close'));
  const acc=read("src/account.js"); for(const x of ["changePassword","changeEmail","requestPasswordReset","hasPassword"]) assert.ok(acc.includes(x)&&auth.includes(x+":"),x);
  assert.ok(html.indexOf("src/auth.js")<html.indexOf("src/account.js")); assert.match(auth,/confirmPassword\(current\); const \{ error \} = await client\.auth\.updateUser\(\{ password: next \}\)/);
@@ -310,7 +310,7 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
   assert.ok(!html.includes('id="alerts-modal"') && !html.includes('id="up-alerts"'), "alerts are no longer separate profile-menu items or modal");
   assert.ok(html.includes('id="up-settings"') && html.includes('id="up-logout"'), "profile menu exposes only Settings and Logout");
   assert.match(html, /src\/alerts\.js/);
-  assert.ok(js.includes('langQuery("/news/list?page="')&&js.includes("data-page")&&!js.includes("/news/feed"));
+  assert.ok(js.includes('langQuery("/news/home?page="')&&js.includes("data-page")&&!js.includes("/news/feed"));
   // 26.12.2026, 22:14 (właściciel): duży news, dwa mniejsze, reszta jednakowa; kategorie Ogólne, Transfery, Wywiady, Kontuzje, bez dyscyplin.
   assert.ok(!js.includes("nh-track") && !html.includes("nw-cats") && !html.includes("/pl/news/injuries"), "bez filtrów (27.12.2026, 18:29)");
   for (const id of ["home-trending", "home-dropping", "news-prev", "news-next"]) assert.ok(!html.includes('id="' + id + '"'), id);
@@ -371,7 +371,7 @@ test("strona otwarta dla wyszukiwarek (25.12.2026, 22:50); logowanie, dane i kop
 
 test("logo stoi w górnym menu (29.12.2026, 8:45)",()=>{
  const html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("src/platform-v3.css","utf8");
- assert.match(html,/<div class="top-row">[\s\S]*?<a class="brand" href="\/" data-home translate="no" aria-label="Owltips"/); assert.ok(!html.includes("<b>wl"),"samo O");
+ assert.match(html,/<div class="top-row">[\s\S]*?<span class="brand" role="img" aria-label="Owltips"/); assert.ok(!html.includes("<b>wl"),"samo O");
  assert.doesNotMatch(css,/\.side:hover[^{]*\{width/);
  assert.ok(fs.existsSync("favicon.ico"));
 });
@@ -407,4 +407,8 @@ test("logowanie w okienku nad stroną, czat bez kanału VIP i zamykany kliknięc
  // Arkusz logowania dokłada się do platformy, więc nie może ruszać jej elementów ani używać jej klas.
  const own=new Set([...css.matchAll(/\.([a-z][\w-]*)/g)].map(m=>m[1])); for(const [,c] of lcss.matchAll(/\.([a-z][\w-]*)/g)) assert.ok(!own.has(c),c); assert.doesNotMatch(lcss.replace(/\/\*[\s\S]*?\*\//g,""),/(?:^|[}\n])\s*(?:\*|html|body|button|input|h1)\s*[,{]/);
  assert.ok(!/data-chan="vip"|ic-lime/.test(html)); assert.doesNotMatch(js,/chan === "vip"/); assert.match(html,/class="chat-send" aria-label="Wyślij"/); assert.match(css,/grid-auto-flow:column;grid-auto-columns:minmax\(0,1fr\)/); assert.match(js,/addEventListener\("pointerdown", \(e\) => \{ if \(!chatIsOpen/);
+});
+test("Wiadomości: kafelki działów i dyscyplin te same na serwerze i w przeglądarce, z nazwą w każdym języku (29.12.2026, 9:15)", async () => {
+ const js=read("src/platform-v3.js"),client=[...js.match(/const NEWS_BOX = \[(.*?)\];/)[1].matchAll(/\["(\w+)"/g)].map(m=>m[1]); const { BOXES, boxes }=await import("../functions/_post.js"),{ TEXT }=await import("../functions/_text.js"); assert.deepEqual(client,BOXES);
+ for(const [l,T] of Object.entries(TEXT)){ const h=boxes({},l,T); assert.ok(!h.includes("undefined"),l); assert.equal(h.split("<section").length,8,l); }
 });

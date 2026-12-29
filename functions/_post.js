@@ -39,9 +39,12 @@ export const card = (n, lang, T, big = false) => '<article class="nw' + (big ? "
 export const row = (n, lang, T) => '<li><a href="' + newsUrl(lang, n.slug) + '">' + cover({ ...n, cover_alt: "" }, ' loading="lazy" width="96" height="64"') + "<span><b>" + esc(n.title) + "</b>" + when(n, T) + "</span></a></li>";
 export const grid = (list, lang, T) => '<div class="nw-grid">' + posts(list).map((n) => card(n, lang, T)).join("") + "</div>";
 export const rows = (list, lang, T) => "<ul>" + posts(list).map((n) => row(n, lang, T)).join("") + "</ul>";
-/** Pierwsza strona: duży najnowszy news (1/2), obok dwa mniejsze (1/2), niżej jednakowe. Następne strony: same jednakowe. */
-export const layout = (list, lang, T, page = 1) => { const l = posts(list), top = page > 1 ? [] : l.slice(0, 3), rest = l.slice(top.length);
-  return (top.length ? '<div class="nw-top">' + card(top[0], lang, T, true) + (top.length > 1 ? '<div class="nw-two">' + top.slice(1).map((n) => card(n, lang, T)).join("") + "</div>" : "") + "</div>" : "") + (rest.length ? grid(rest, lang, T) : ""); };
+/** Kafelki pod trzema najnowszymi (właściciel, 29.12.2026, 9:15): dział albo dyscyplina, w każdym do 3 najnowszych, jeden w wierszu. Ta sama kolejność co w src/platform-v3.js (NEWS_BOX). */
+export const BOXES = ["injury", "general", "tennis", "football", "basketball", "hockey", "esport"];
+export const boxes = (all, lang, T) => '<div class="nw-boxes">' + BOXES.map((k) => { const l = posts(all[k]).slice(0, 3); return '<section class="db-tile nw-box"><header><h2>' + esc(T.topic[k] || T.cat[k]) + '</h2></header><div class="db-rows">' + (l.length ? l.map((n) => card(n, lang, T)).join("") : '<div class="db-none"><p>' + T.empty + "</p></div>") + "</div></section>"; }).join("") + "</div>";
+/** Pierwsza strona: duży najnowszy news (1/2), obok dwa mniejsze (1/2), niżej kafelki działów. Następne strony: same jednakowe. */
+export const layout = (list, lang, T, page = 1, box = null) => { const l = posts(list), top = page > 1 ? [] : l.slice(0, 3), rest = l.slice(top.length);
+  return (top.length ? '<div class="nw-top">' + card(top[0], lang, T, true) + (top.length > 1 ? '<div class="nw-two">' + top.slice(1).map((n) => card(n, lang, T)).join("") + "</div>" : "") + "</div>" : "") + (page === 1 && box ? boxes(box, lang, T) : rest.length ? grid(rest, lang, T) : ""); };
 /** Numery stron: pierwsza, ostatnia i sąsiednie. */
 export function pager(page, pages, base, T) {
   if (!(pages > 1)) return ""; const to = (n) => base + (n > 1 ? "?page=" + n : ""), nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);

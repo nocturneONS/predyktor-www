@@ -280,6 +280,7 @@
   "newer": "Previous page",
   "pages": "List pages",
   "none": "No news yet. New articles will appear here.",
+  "empty": "No news.",
   "missing": "This article doesn’t exist",
   "missingText": "The address is wrong or the article has been removed.",
   "down": "We couldn’t load this article",

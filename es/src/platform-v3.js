@@ -765,12 +765,15 @@
     if (list && !list.hidden && !e.target.closest(".dd")) list.hidden = true;
   });
 
-  // ---------- Home: newsy (właściciel, 26.12.2026, 22:14): duży najnowszy, obok dwa mniejsze, niżej jednakowe i numery stron (/news/list) ----------
+  // ---------- Home: newsy (właściciel, 26.12.2026, 22:14): duży najnowszy, obok dwa mniejsze, niżej kafelki działów i numery stron (/news/home) ----------
   // Zdjęcia tylko własne; dawne streszczenia bez zdjęcia dostają okładkę rysowaną lokalnie.
   const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
   const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
   // Kategorie na stronie; dyscypliny newsa czytelnik nie widzi.
   const NEWS_TOPIC = { general: "Eventos", transfer: "Fichajes", interview: "Entrevistas", injury: "Lesiones" };
+  // Kafelki pod trzema najnowszymi newsami (właściciel, 29.12.2026, 9:15): działy i dyscypliny, w każdym do 3 najnowszych. Ta sama kolejność co w functions/_post.js (BOXES).
+  const NEWS_BOX = [["injury", "Lesiones"], ["general", "Eventos"], ["tennis", "Tenis"], ["football", "Fútbol"], ["basketball", "Baloncesto"], ["hockey", "Hockey"], ["esport", "E-sport"]];
+  const newsBoxes = (all) => '<div class="nw-boxes">' + NEWS_BOX.map(([k, name]) => { const l = (all[k] || []).slice(0, 3); return '<section class="db-tile nw-box"><header><h2>' + name + '</h2></header><div class="db-rows">' + (l.length ? l.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>No hay noticias.</p></div>") + '</div></section>'; }).join("") + '</div>';
   // Strona listy; z adresu ?page=2 ustawia ją serwer strony. Filtrów nie ma (właściciel, 27.12.2026, 18:29).
   const home = { news: null, page: 1, run: 0, seen: new Map(), ...(window.__OWLTIPS_NEWS__ && { page: window.__OWLTIPS_NEWS__.page }) };
   const newsHref = (page) => NEWS_ROOT + (page > 1 ? "?page=" + page : "");
@@ -788,11 +791,11 @@
   }
   const newsCard = (n, big) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + (big === true && p.lead ? '<p class="nw-intro">' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
   // Ten sam układ co na serwerze: layout i pager w functions/_post.js. Linki to prawdziwe adresy, a klik podmienia kafelki na miejscu.
-  function newsHtml({ items, pages }) {
+  function newsHtml({ items, pages, boxes }) {
     if (!items.length) return "<div class=\"placeholder\">No hay noticias. Los nuevos artículos aparecerán aquí.</div>";
     const page = home.page, to = newsHref, [lead, ...side] = page > 1 ? [] : items.slice(0, 3), rest = page > 1 ? items : items.slice(3), nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
     const step = (n, rel, label, d) => n < 1 || n > pages ? "" : '<a class="nw-step" rel="' + rel + '" href="' + to(n) + '" data-page="' + n + '" aria-label="' + label + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></a>';
-    return (lead ? '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n)).join("") + '</div>' : "") + '</div>' : "") + (rest.length ? '<div class="nw-grid">' + rest.map((n) => newsCard(n)).join("") + '</div>' : "")
+    return (lead ? '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n)).join("") + '</div>' : "") + '</div>' : "") + (page === 1 ? newsBoxes(boxes || {}) : rest.length ? '<div class="nw-grid">' + rest.map((n) => newsCard(n)).join("") + '</div>' : "")
       + (pages > 1 ? "<nav class=\"nw-pages\" aria-label=\"Páginas de la lista\">" + step(page - 1, "prev", "Página anterior", "M15 5l-7 7 7 7") + nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span>…</span>' : "") + '<a href="' + to(n) + '" data-page="' + n + '"' + (n === page ? ' aria-current="page"' : "") + '>' + n + '</a>').join("") + step(page + 1, "next", "Página siguiente", "M9 5l7 7-7 7") + '</nav>' : "");
   }
   function drawNews(changed) {
@@ -807,8 +810,8 @@
     const grid = $("#news-grid"), run = ++home.run, key = home.page, hit = home.seen.get(key); if (!grid) return;
     if (hit) { home.news = hit; drawNews(changed); if (Date.now() - hit.at < 60000) return grid.removeAttribute("aria-busy"); } else if (changed) grid.setAttribute("aria-busy", "true");
     try {
-      const d = await request(langQuery("/news/list?page=" + home.page)); if (run !== home.run) return;
-      home.news = { items: d.items || [], pages: Number(d.pages) || 1, at: Date.now() }; home.seen.set(key, home.news); drawNews(changed && !hit);
+      const d = await request(langQuery("/news/home?page=" + home.page)); if (run !== home.run) return;
+      home.news = { items: d.items || [], boxes: d.boxes, pages: Number(d.pages) || 1, at: Date.now() }; home.seen.set(key, home.news); drawNews(changed && !hit);
     } catch { if (run === home.run && !hit && (changed || !grid.querySelector(".nw:not(.nw-skel .nw)"))) { home.html = null; grid.innerHTML = failed("No se han podido cargar las noticias.", "news"); } }
     finally { if (run === home.run) grid.removeAttribute("aria-busy"); }
   }
@@ -1268,7 +1271,6 @@
     if (e.target.closest(".vote")) return; const c = e.target.closest(".card[data-id]"); if (c) R.go("tip-" + c.dataset.id);
   });
   // Logo prowadzi na owltips.app, czyli do Wiadomości (właściciel, 28.12.2026, 17:01), bez przeładowania strony.
-  document.querySelectorAll("[data-home]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); document.querySelector("#top-nav [data-nav=home]").click(); }));
   $("#dashboard-view")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card[data-id]")) R.go("tip-" + e.target.dataset.id); });
 
   // ---------- Premium: porównanie planów; zakup w src/checkout.js, gdy serwer ma włączone płatności ----------

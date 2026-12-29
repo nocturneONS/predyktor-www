@@ -798,7 +798,7 @@ html{scroll-padding-top:8px}
 .site-top{position:relative;z-index:40;padding-top:env(safe-area-inset-top);background:var(--side);border-bottom:1px solid var(--line);view-transition-name:top-bar}
 ::view-transition-group(top-bar),::view-transition-old(top-bar),::view-transition-new(top-bar){animation:none}
 .top-row,.sub-row{display:flex;align-items:stretch;padding-inline:var(--ad)}.top-row{height:var(--row1)}.sub-row{height:var(--row2);background:color-mix(in srgb,var(--text) 5%,var(--side))}
-.top-row .brand{display:flex;align-items:center;flex:none;margin-right:18px;padding:0;color:var(--text);text-decoration:none}.top-row .brand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}.o-mark{overflow:visible;flex:none;display:block;width:36px;height:36px}
+.top-row .brand{display:flex;align-items:center;flex:none;margin-right:18px;padding:0;color:var(--text);text-decoration:none}.o-mark{overflow:visible;flex:none;display:block;width:36px;height:36px}
 #menu-open{display:none}
 /* Tło zaznaczonego linku jedzie na nowe miejsce (src/liquid-nav.js): pełna wysokość wiersza, proste rogi. */
 :root{--tube-ink:#586170;--tube-on:#111827;--mercury:linear-gradient(180deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%);--mercury-ink:#fff;--tube-focus:#2563eb;--nav-ink:#5f7300}
@@ -1167,7 +1167,7 @@ header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){
 .h2h-section .h2h-minrow{border:0}.h2h-section .surf-head{border:0}
 .h2h-list.has-cards{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto}.crd{white-space:nowrap}.crd em{display:inline-block;width:8px;height:11px;margin:0 6px 0 3px;border-radius:2px;background:#f5c518;vertical-align:-1px}.crd em.r{background:#d92d20}.crd em:last-child{margin-right:0}.fm small .crd{margin-left:9px}.h2h-cards{min-width:22px;color:var(--muted);text-align:right}
 /* Proste rogi (właściciel, 29.12.2026, 8:26): duże ramki z treścią. Pola, listy wyboru, przyciski, menu i formularz kontaktowy zostają zaokrąglone. Kolejne miejsca dopisywać tutaj. */
-:is(.db-tile:has(>.db-head),.db-tile>.db-head,.db-tile .db-none,#db-news .db-tile),.db-rows .nw,.panel.tb-panel,#help-view article,.ml,.calc-panel,.calc-out{border-radius:0}
+:is(.db-tile:has(>.db-head),.db-tile>.db-head,.db-tile .db-none,#db-news .db-tile,.nw-box),.db-rows .nw,.panel.tb-panel,#help-view article,.ml,.calc-panel,.calc-out{border-radius:0}
 /* Szczegóły typu w małym oknie z kartami (właściciel, 29.12.2026, 8:40). Góra okna stoi w miejscu, więc nic nie skacze przy zmianie karty; przewija się tylko treść karty. */
 #tip-box{z-index:50;--gap:clamp(12px,8vh,88px);place-items:start center;padding:var(--gap) 12px 12px;background:rgba(6,9,13,.66)}.tip-win{position:relative;width:min(560px,100%);max-height:calc(100dvh - var(--gap) - 12px);overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.35)}.tip-win:focus{outline:0}
 #detail-view{display:flex;flex-direction:column;max-height:inherit}#detail-view>.placeholder,#detail-view>.skel-wrap{margin:52px 16px 16px}
@@ -1187,3 +1187,5 @@ header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){
 /* Menu przewija się ze stroną, a do góry wraca przycisk w prawym dolnym rogu (właściciel, 29.12.2026, 9:09) */
 .to-top{position:fixed;z-index:39;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--text);box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;animation:tip-dim .2s ease-out}.to-top svg{width:21px;height:21px}.to-top:hover{background:var(--hover)}.to-top:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 body:has(.to-top:not([hidden])) .ntf-box{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px)}@media (prefers-reduced-motion:reduce){.to-top{animation:none}}
+/* Wiadomości: kafelki działów i dyscyplin, dwa w wierszu (właściciel, 29.12.2026, 9:15) */
+.nw-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.nw-box .db-none{min-height:112px}@media (max-width:900px){.nw-boxes{grid-template-columns:minmax(0,1fr)}}

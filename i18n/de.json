@@ -273,6 +273,7 @@
   "newer": "Vorherige Seite",
   "pages": "Seiten der Liste",
   "none": "Keine News. Neue Beiträge erscheinen hier.",
+  "empty": "Keine News.",
   "missing": "Diese News gibt es nicht",
   "missingText": "Die Adresse ist falsch oder die News wurde entfernt.",
   "down": "Die News konnte nicht geladen werden",
