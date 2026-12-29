@@ -304,21 +304,27 @@
       + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div></div>'
       + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
   }
+  /** Doładowanie podczas przewijania dokłada nowe kupony, a tych na ekranie nie rysuje od nowa. */
+  function growTips(grid, html) {
+    const t = document.createElement("template"); t.innerHTML = html; const old = [...grid.querySelectorAll(".tips-sec>.grid")], now = [...t.content.querySelectorAll(".tips-sec>.grid")], same = (a, b) => a.outerHTML === b?.outerHTML;
+    if (!onPhone.matches || !old.length || old.length !== now.length || !old.every((g, i) => g.children.length <= now[i].children.length && [...g.children].every((c, j) => same(c, now[i].children[j])))) { grid.innerHTML = html; return; }
+    old.forEach((g, i) => { g.toggleAttribute("data-more", now[i].hasAttribute("data-more")); g.append(...[...now[i].children].slice(g.children.length)); });
+  }
   function render() {
     const grid = $("#grid"); if (!grid) return; const rows = state.tips.filter(notStarted);
     if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { markFilters("ts", null); grid.innerHTML = loadingBox('<div class="grid">' + SKEL.cards(6) + '</div>', "Tipps werden geladen…"); return; }
     if (state.failed) { markFilters("ts", null); grid.innerHTML = failed(state.failed, "tips"); return; }
     // Dwie sekcje (właściciel, 28.12.2026, 17:11). Premium ma na górze typy redakcji, konto Free typy społeczności.
     // Ten sam pasek filtrów i widok listy co w Market Edge; w widoku listy każda sekcja ma własną tabelę (29.12.2026, 10:05). Strony liczą się wspólnie, więc na dalszych bywa tylko jedna sekcja.
-    const all = rows.map(tipRow), found = inOrder("ts", sift("ts", all)), mine = (list, theirs) => list.filter((x) => x.t.community === theirs), queue = isVip() ? [...mine(found, false), ...mine(found, true)] : mine(found, true), from = drawPager("ts", queue.length), shown = queue.slice(from, from + perNow()), list = lookNow() === "list"; setLook("ts");
+    const all = rows.map(tipRow), found = inOrder("ts", sift("ts", all)), mine = (list, theirs) => list.filter((x) => x.t.community === theirs), queue = isVip() ? [...mine(found, false), ...mine(found, true)] : mine(found, true), from = drawPager("ts", queue.length), phone = onPhone.matches, shown = phone ? [...queue.filter((x) => !x.t.community).slice(0, perNow("ts")), ...queue.filter((x) => x.t.community).slice(0, perNow("ts"))] : queue.slice(from, from + perPage), list = lookNow() === "list"; setLook("ts");
     const c = state.community, decided = c ? c.won + c.lost : 0, note = (text) => '<div class="db-none"><p>' + text + '</p></div>';
     const block = (name, theirs, empty, stats = "") => { const some = mine(shown, theirs), any = mine(all, theirs).length, hits = mine(queue, theirs).length; if (any && hits && !some.length) return "";
-      return '<section class="tips-sec' + (theirs ? "" : " is-ours") + '"><h2 class="mine-t">' + name + '</h2>' + stats + (some.length ? (list ? tipsTable(some) : '<div class="grid">' + some.map((x) => card(x.t)).join("") + '</div>') : any ? note("Kein Tipp entspricht den Filtern.") : empty) + '</section>'; };
+      return '<section class="tips-sec' + (theirs ? "" : " is-ours") + '"><h2 class="mine-t">' + name + '</h2>' + stats + (some.length ? (list ? tipsTable(some) : '<div class="grid"' + (phone && some.length < hits ? " data-more" : "") + '>' + some.map((x) => card(x.t)).join("") + '</div>') : any ? note("Kein Tipp entspricht den Filtern.") : empty) + '</section>'; };
     const ours = isVip() ? block("Tipps der Redaktion", false, note("Keine veröffentlichten Tipps. Neue Tipps erscheinen hier."))
       : "<section class=\"tips-sec is-ours\"><h2 class=\"mine-t\">Tipps der Redaktion</h2><div class=\"db-none\"><p>Die Tipps der Redaktion und die Details zu jedem Tipp gibt es mit Premium.</p><a class=\"db-btn\" href=\"/premium\">Premium ansehen</a></div></section>";
     const theirs = block("Tipps der Community", true, note("Es gibt noch keine Tipps der Community. Eine Wette aus Market Edge, Value Bets oder Dropping Odds landet hier, sobald sie {n} Daumen hoch mehr hat als Daumen runter.".replace("{n}", c?.min_votes || 10)),
       decided ? '<p class="tips-st"><span>' + "Richtig" + ": <b>" + c.won + " / " + decided + '</b></span><span>' + "Gewinn (Einsatz 1)" + ': <b class="' + (c.profit_units > 0 ? "up" : c.profit_units < 0 ? "down" : "") + '">' + plusMinus(c.profit_units, 2, "") + '</b></span></p>' : "");
-    grid.innerHTML = isVip() ? ours + theirs : theirs + ours; grid.classList.toggle("as-tiles", !list); if (CARDS_VIEW[currentView] === "ts") filtersToUrl("ts"); sectionSeen("tips");
+    growTips(grid, isVip() ? ours + theirs : theirs + ours); grid.classList.toggle("as-tiles", !list); if (CARDS_VIEW[currentView] === "ts") filtersToUrl("ts"); sectionSeen("tips");
   }
   const tipRow = (t) => ({ t, id: t.id, vote: t.item || t.id, sport: t.raw.sport || "tennis", league: tipLeague(t), kind: tipMarket(t), start: t.start, odds: Number(t.best?.odds) || 0, find: [t.a, t.b, t.raw.tournament_name, t.tour] });
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
@@ -930,12 +936,12 @@
       + '<div class="me-foot">' + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p>' + (list ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + oddsThumbs(t) + '</div></div>'
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Quoten der Buchmacher\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + '">' + "Quoten vergleichen" + '</button></div>' : "") + '</article>';
   }
-  // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Zwykła kolejność to największa różnica na górze; kafelki idą w tej samej kolejności.
-  const sortOf = { vb: { by: "diff", up: false }, lb: { by: "diff", up: false }, do: { by: "diff", up: false }, ts: { by: "date", up: true } }, FIRST_SORT = structuredClone(sortOf);
+  // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Domyślnie od najbliższego startu, we wszystkich sekcjach (właściciel, 29.12.2026, 12:54); przy tym samym starcie wyżej jest większa różnica.
+  const sortOf = { vb: { by: "date", up: true }, lb: { by: "date", up: true }, do: { by: "date", up: true }, ts: { by: "date", up: true } }, FIRST_SORT = structuredClone(sortOf);
   const SORT = '<svg viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><path class="u" d="M6 1l5 6H1z"/><path class="d" d="M6 17l5-6H1z"/></svg>';
   function inOrder(k, rows) {
     const { by, up } = sortOf[k];
-    if (by === "date") return [...rows].sort((a, b) => (Date.parse(a.start) - Date.parse(b.start)) * (up ? 1 : -1));
+    if (by === "date") { const at = (x) => Date.parse(x.start) || 9e15; return [...rows].sort((a, b) => (at(a) - at(b)) * (up ? 1 : -1)); } // bez daty na końcu
     // Kciuki (28.12.2026, 18:29): przy tej samej liczbie zostaje zwykła kolejność, od największej różnicy.
     const thumbs = (x) => (x.t && !x.t.item ? x.t : oddsVotes(x.vote))[by];
     if (by === "up" || by === "down") return [...rows].sort((a, b) => (thumbs(a) - thumbs(b)) * (up ? 1 : -1));
@@ -965,24 +971,25 @@
   }
   // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
   let look = (() => { try { return localStorage.getItem("owltips-look") === "list" ? "list" : "tiles"; } catch { return "tiles"; } })();
-  // Na telefonie nie ma paska z widokiem i stronami: zawsze kafelki, wszystkie pozycje jedna pod drugą (właściciel, 29.12.2026, 12:51).
-  const onPhone = matchMedia("(max-width:53.75em)"), lookNow = () => onPhone.matches ? "tiles" : look, perNow = () => onPhone.matches ? Infinity : perPage;
+  // Na telefonie nie ma paska z widokiem i stronami: zawsze kafelki (właściciel, 29.12.2026, 12:51). Kolejne porcje dochodzą podczas przewijania (12:54): pageOf to wtedy liczba pokazanych porcji. Szukanie i filtry działają na całości.
+  const onPhone = matchMedia("(max-width:53.75em)"), lookNow = () => onPhone.matches ? "tiles" : look, PORTION = 24, perNow = (k) => onPhone.matches ? PORTION * pageOf[k] : perPage;
   // Co minutę lista jest liczona od nowa; bez zmian nie przerysowujemy, żeby odsłonięcie nie mrugało.
   // Strony na pasku filtrów, z prawej (właściciel, 27.12.2026, 10:24). Liczba kafelków na stronie jest wspólna dla trzech sekcji i zapamiętana w przeglądarce.
   const PER = [25, 50, 75, 100], pageOf = { vb: 1, lb: 1, do: 1, ts: 1 };
   let perPage = (() => { try { const n = Number(localStorage.getItem("owltips-per-page")); return PER.includes(n) ? n : 25; } catch { return 25; } })();
+  let growing = null; // sekcja, w której właśnie dochodzi kolejna porcja: dokładamy kafelki, a tych na ekranie nie ruszamy
   function drawPager(k, n) {
-    const pages = Math.max(1, Math.ceil(n / perNow())), at = pageOf[k] = Math.min(pageOf[k], pages);
+    const pages = Math.max(1, Math.ceil(n / (onPhone.matches ? PORTION : perPage))), at = pageOf[k] = Math.min(pageOf[k], pages);
     pick(k, "pager").hidden = !n; pick(k, "per").value = String(perPage); pick(k, "page").textContent = at + " / " + pages;
     pick(k, "pager").querySelectorAll("[data-page]").forEach((b) => b.setAttribute("aria-disabled", String(b.dataset.page === "-1" ? at <= 1 : at >= pages)));
-    return at > 1 ? (at - 1) * perPage : 0;
+    return onPhone.matches ? 0 : (at - 1) * perPage;
   }
   const setLook = (k) => { pick(k, "pager").querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === lookNow()))); };
   function putCards(k, host, rows, empty, any) {
-    const from = drawPager(k, rows.length); rows = inOrder(k, rows).slice(from, from + perNow()); const asList = lookNow() === "list";
+    const from = drawPager(k, rows.length); const total = rows.length, asList = lookNow() === "list"; rows = inOrder(k, rows).slice(from, from + perNow(k)); host.toggleAttribute("data-more", onPhone.matches && rows.length < total);
     host.classList.toggle("as-list", asList);
     setLook(k); const html = rows.length || (any && asList) ? (asList ? oddsTable(k, rows, empty) : rows.map(oddsCard).join("")) : '<div class="placeholder">' + empty + "</div>";
-    if (host._html !== html || !host.querySelector(".me,.ml,.placeholder")) { host._html = html; host.innerHTML = html; }
+    if (host._html !== html || !host.querySelector(".me,.ml,.placeholder")) { const had = growing === k && !asList ? host.querySelectorAll(":scope>.me").length : 0; host._html = html; if (had) host.insertAdjacentHTML("beforeend", rows.slice(had).map(oddsCard).join("")); else host.innerHTML = html; }
     if (CARDS_VIEW[currentView] === k) filtersToUrl(k);
   }
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + "<br><button type=\"button\" class=\"sx-btn\" data-retry>Erneut versuchen</button></div>"; };
@@ -1014,14 +1021,17 @@
   function filtersToUrl(k) {
     const u = new URL(location.href); URL_KEYS.forEach((x) => u.searchParams.delete(x));
     if (k) { Object.entries(FILTERS[k]).forEach(([name, v]) => { const now = (pick(k, name)._want ?? pick(k, name).value).trim(); if (now !== v) u.searchParams.set(name, now); });
-      const { by, up } = sortOf[k]; if (by !== FIRST_SORT[k].by || up !== FIRST_SORT[k].up) u.searchParams.set("sort", by + (up ? "-up" : "")); if (pageOf[k] > 1) u.searchParams.set("page", pageOf[k]); }
+      const { by, up } = sortOf[k]; if (by !== FIRST_SORT[k].by || up !== FIRST_SORT[k].up) u.searchParams.set("sort", by + (up ? "-up" : "")); if (pageOf[k] > 1 && !onPhone.matches) u.searchParams.set("page", pageOf[k]); }
     if (u.search !== location.search) history.replaceState(history.state, "", u.pathname + u.search + u.hash);
   }
   { const k = CARDS_VIEW[R.hash.slice(1)], q = new URLSearchParams(location.search);
     if (k) { Object.keys(FILTERS[k]).forEach((name) => { const v = q.get(name), el = pick(k, name); if (v == null || !el) return; if (name === "market" || name === "league") el._want = v.slice(0, 80); else if (name === "q") el.value = v.slice(0, 80); else if ([...el.options].some((o) => o.value === v)) el.value = v; });
-      const m = /^(diff|date|odds|up|down)(-up)?$/.exec(q.get("sort") || ""); if (m && m[1] !== (k === "ts" ? "diff" : "odds")) sortOf[k] = { by: m[1], up: !!m[2] }; pageOf[k] = Math.max(1, Math.min(999, parseInt(q.get("page"), 10) || 1)); } }
+      const m = /^(diff|date|odds|up|down)(-up)?$/.exec(q.get("sort") || ""); if (m && m[1] !== (k === "ts" ? "diff" : "odds")) sortOf[k] = { by: m[1], up: !!m[2] }; pageOf[k] = onPhone.matches ? 1 : Math.max(1, Math.min(999, parseInt(q.get("page"), 10) || 1)); } }
   function wireCards(k, draw, load) {
-    const first = () => { pageOf[k] = 1; ["league", "market"].forEach((n) => { pick(k, n)._want = null; }); draw(); }; if (pick(k, "q")) setLook(k); onPhone.addEventListener?.("change", () => draw());
+    const first = () => { pageOf[k] = 1; ["league", "market"].forEach((n) => { pick(k, n)._want = null; }); draw(); }; if (pick(k, "q")) setLook(k); onPhone.addEventListener?.("change", () => { pageOf[k] = 1; draw(); });
+    const more = () => { if (!onPhone.matches || CARDS_VIEW[currentView] !== k) return; const host = k === "ts" ? $("#grid") : pick(k, "list"), end = host?.matches("[data-more]") ? host : null;
+      if ([end, ...(host?.querySelectorAll("[data-more]") || [])].some((el) => el && el.getBoundingClientRect().bottom < innerHeight * 2)) { pageOf[k] += 1; growing = k; draw(); growing = null; } };
+    addEventListener("scroll", more, { passive: true });
     pick(k, "per")?.addEventListener("change", (e) => { const at = (pageOf[k] - 1) * perPage; perPage = Number(e.target.value); pageOf[k] = Math.floor(at / perPage) + 1; try { localStorage.setItem("owltips-per-page", perPage); } catch {} draw(); });
     pick(k, "pager")?.addEventListener("click", (e) => { const v = e.target.closest("[data-look]"); if (v) { look = v.dataset.look; try { localStorage.setItem("owltips-look", look); } catch {} draw(); return; }
       const b = e.target.closest("[data-page]"); if (!b || b.getAttribute("aria-disabled") === "true") return; pageOf[k] += Number(b.dataset.page); draw(); });
