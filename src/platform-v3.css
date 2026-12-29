@@ -1009,7 +1009,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Rankingi (15:39): wyśrodkowane przyciski dyscyplin z rozwijaną listą. */
 .tb-menu{position:relative;z-index:6;display:flex;flex-wrap:wrap;justify-content:center;gap:.625rem;margin:0 0 1.125rem}.tb-item{position:relative}
 .tb-btn{display:inline-flex;align-items:center;gap:.5625rem;min-height:2.75rem;padding:0 1rem;border:1px solid transparent;border-radius:.75rem;background:var(--fill);color:var(--text);font:600 .875rem/1.2 Inter,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
-.tb-btn:not(:disabled):hover{background:var(--hover)}.tb-soon{opacity:.45;cursor:default}@media (min-width:65em) and (max-width:87.5em){.tb-menu{gap:.5rem}.tb-btn{padding:0 .8125rem}}.tb-btn.on:not(:disabled):is(a,button){background:var(--on);color:var(--on-t)}.tb-btn:focus-visible,.tb-list a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tb-btn:not(:disabled):hover{background:var(--hover)}@media (min-width:65em) and (max-width:87.5em){.tb-menu{gap:.5rem}.tb-btn{padding:0 .8125rem}}.tb-btn.on:not(:disabled):is(a,button){background:var(--on);color:var(--on-t)}.tb-btn:focus-visible,.tb-list a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .tb-list{position:absolute;z-index:2;top:calc(100% + .375rem);left:50%;transform:translateX(-50%);min-width:100%;max-height:min(35rem,68vh);overflow-y:auto;scrollbar-width:thin;margin:0;padding:.375rem;list-style:none;border:1px solid transparent;border-radius:.75rem;background:var(--card);box-shadow:0 .875rem 2.5rem rgba(0,0,0,.24)}
 .tb-list a{display:flex;align-items:center;gap:.625rem;min-height:2.375rem;padding:0 .625rem;border-radius:.5rem;color:var(--text);font-size:.875rem;text-decoration:none;white-space:nowrap}.tb-list a:hover{background:var(--hover)}.tb-list a[aria-current]{background:var(--hover);font-weight:700}
 .tb-list .fi{flex:none;width:1.25rem;height:.9375rem;line-height:.9375rem;border-radius:2px}
@@ -1323,3 +1323,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:42.5em){.post-share{margin-block:-.75rem}}
 /* Wysuwane menu: kreska także nad powiadomieniami, konfiguracją i awatarem; te trzy od lewej, najpierw ikona, potem napis (właściciel, 29.12.2026, 15:40) */
 @media (max-width:53.75em){.side .side-foot{padding-top:.625rem;border-top:1px solid var(--line2)}.side .side-foot .nav .nav-btn{flex-direction:row;text-align:left}.side #bell-btn .mine-dot{right:auto;left:1.875rem}.side :is(.nav a,.nav .nav-btn){min-height:clamp(2.5625rem,5.8svh,3.625rem);padding-block:.25rem}}
+/* NFL i Formuła 1 w Rankingach (właściciel, 29.12.2026, 19:05) */
+.tb-f1 .tb-car{text-align:left;white-space:nowrap}.tb-f1 thead th.tb-car{text-align:left}
+@container (max-width:38.75rem) and (min-width:26.3125rem){.tb-nfl .tb-m{display:none}.tb-nfl :is(td,thead th):nth-child(n){padding-left:.25rem;padding-right:.25rem}}
+@container (max-width:31.25rem) and (min-width:26.3125rem){.tb-nfl .tb-diff{display:none}}
