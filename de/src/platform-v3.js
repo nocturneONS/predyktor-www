@@ -129,7 +129,7 @@
     ["pt", "PT", "pt", "Português", true], ["en", "EN", "gb", "United Kingdom", true], ["us", "US", "us", "United States", true]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
-  for (const [b, m] of [["#cfg-btn", "#cfg-menu"], ["#up-toggle", "#up-menu"]]) {
+  for (const [b, m] of [["#cfg-btn", "#cfg-menu"], ["#up-toggle", "#up-menu"], ["#bell-btn", "#bell-menu"]]) {
     const btn = $(b), menu = $(m); if (!btn || !menu) continue;
     const place = () => { if (!menu.matches(":popover-open")) return; const r = btn.getBoundingClientRect(), phone = innerWidth <= 860;
       menu.style.left = Math.max(8, Math.min(phone ? r.left : r.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
@@ -1324,7 +1324,7 @@
   window.OwlPlatform = {
     tips: () => state.tips, signedIn: () => !!state.session, premium: () => !!state.session && isVip(),
     // Dla statystyk strony (src/stats.js): kto ogląda; null, dopóki nie wiadomo.
-    plan: () => !state.profileLoaded || state.profileError ? null : !state.session ? "guest" : state.profile?.role === "admin" || state.profile?.editor || state.profile?.chat_mod ? "staff" : isVip() ? "premium" : "free", uid: () => state.session?.user?.id || "", me: () => state.profile?.display_name || "", odd, book: (p) => BOOK[p] || p,
+    plan: () => !state.profileLoaded || state.profileError ? null : !state.session ? "guest" : state.profile?.role === "admin" || state.profile?.editor || state.profile?.chat_mod ? "staff" : isVip() ? "premium" : "free", uid: () => state.session?.user?.id || "", me: () => state.profile?.display_name || "", ago, odd, book: (p) => BOOK[p] || p,
     chat: (d) => chatNews(d), watched: watchedOdds,
     reload: async () => {
       dp.at = 0; vb.at = 0; if (!state.session) return;
@@ -1547,10 +1547,10 @@
     if (sv.dataset.shown !== "1") { sv.dataset.shown = "1"; window.dispatchEvent(new Event("owltips:alerts-open")); loadReferrals(); }
     const target = part && $("#settings-" + part); if (target) setTimeout(() => { if (currentView === "settings") target.scrollIntoView({ block: "start" }); }, 350);
   }
-  // Czerwona kropka przy awatarze: obserwowany kurs zmienił się, a sekcja „Moje typy” nie była jeszcze otwarta (src/notify.js).
+  // Czerwona kropka przy dzwonku: obserwowany kurs zmienił się, a dzwonek ani „Moje typy” nie były jeszcze otwarte (src/notify.js).
   function mineDots() {
-    const on = !!state.session && !!window.OwlWatch?.unread(), nick = $("#up-name")?.textContent || "Dein Konto"; document.querySelectorAll(".mine-dot").forEach((d) => { d.hidden = !on; });
-    upToggle?.setAttribute("aria-label", on ? nick + ": " + "eine beobachtete Quote hat sich geändert" : nick);
+    const on = !!state.session && !!window.OwlWatch?.unread(); document.querySelectorAll(".mine-dot").forEach((d) => { d.hidden = !on; });
+    $("#bell-btn")?.setAttribute("aria-label", on ? "Benachrichtigungen: Eine beobachtete Quote hat sich geändert" : "Benachrichtigungen"); upToggle?.setAttribute("aria-label", $("#up-name")?.textContent || "Dein Konto");
   }
   window.addEventListener("owltips:watch", () => { mineDots(); if (currentView === "mine") { window.OwlWatch?.read(); drawMine(); } });
   function openSettings(part) {
@@ -1912,6 +1912,8 @@
     if (atBottom || chat.justLoaded) { box.scrollTop = box.scrollHeight; chat.justLoaded = false; }
   }
   // ---------- czat ----------
+  // Czat jest wyłączony, kod zostaje (właściciel, 29.12.2026, 8:57). Włączenie: true tutaj, reszta działa jak dawniej.
+  const CHAT_ON = false; if (CHAT_ON) $("#chat-btn")?.removeAttribute("hidden");
   // Ikona czatu stoi w górnym menu obok konfiguracji, a okno otwiera się pod nią (właściciel, 29.12.2026, 8:45).
   const chatBox = $("#chat"), chatBtn = $("#chat-btn");
   // Okno wyrasta od swojej górnej krawędzi, pod ikoną czatu. Wartości w procentach, więc niezależnie od powiększenia strony.
@@ -1925,7 +1927,7 @@
   function menuLabel() { $("#menu-open")?.setAttribute("aria-label", chatIsOpen && mobileNav.matches ? "Chat schließen" : "Menü öffnen"); }
   mobileNav.addEventListener?.("change", () => menuLabel());
   function chatShow(on) {
-    if (!chatBox || (on && !state.session) || chatIsOpen === on) return;
+    if (!chatBox || (on && (!CHAT_ON || !state.session)) || chatIsOpen === on) return;
     chatIsOpen = on; const calm = reducedMotion(), hadFocus = chatBox.contains(document.activeElement) || document.activeElement === document.body;
     chatBox.classList.remove("is-opening", "is-closing"); if (on) chatBox.hidden = false; if (chatBtn && !calm) chatOrigin();
     const done = () => { chatBox.classList.remove("is-opening", "is-closing"); if (!chatIsOpen) { chatBox.hidden = true; root.classList.remove("chat-on"); if (hadFocus) (mobileNav.matches ? $("#menu-open") : chatBtn)?.focus({ preventScroll: true }); } };
@@ -1942,7 +1944,7 @@
   const news = { last: {}, read: {} };
   const chatNew = (c) => (news.last[c] || 0) > (news.read[c] || 0);
   function chatDots() {
-    const mine = state.session ? ["general", isMod() && "mod", "lang-" + siteLang()[0]].filter(Boolean) : [], any = mine.some(chatNew);
+    const mine = CHAT_ON && state.session ? ["general", isMod() && "mod", "lang-" + siteLang()[0]].filter(Boolean) : [], any = mine.some(chatNew);
     document.querySelectorAll(".chat-dot").forEach((d) => { d.hidden = !any; }); chatBtn?.setAttribute("aria-label", any ? "Chat: neue Nachrichten" : "Chat");
     document.querySelectorAll("#chat-tabs [data-chan]").forEach((b) => b.classList.toggle("is-new", chatNew(b.dataset.chan)));
   }

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=7a89181971"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=1a3cdf5fd1"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
 <header class="site-top">
@@ -30,18 +30,20 @@
  <div class="top-right">
   <div class="side-foot">
    <div class="nav side-nav">
-    <button class="nav-btn" type="button" id="chat-btn" aria-expanded="false" aria-controls="chat" aria-label="Chat"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 3h13.6A3.2 3.2 0 0122 6.2v8.6a3.2 3.2 0 01-3.2 3.2h-6.2l-4.7 3.7c-.6.5-1.4.1-1.4-.7v-3H5.2A3.2 3.2 0 012 14.8V6.2A3.2 3.2 0 015.2 3z"/></svg>Chat<i class="chat-dot" hidden></i></button>
+    <button class="nav-btn up-toggle" type="button" id="up-toggle" popovertarget="up-menu" aria-expanded="false" aria-controls="up-menu"><span id="up-name">Your account</span><span class="avatar" id="up-avatar"><span id="up-avatar-initial"></span><img id="up-avatar-img" alt="" width="150" height="150" hidden></span></button>
+    <button class="nav-btn" type="button" id="chat-btn" hidden aria-expanded="false" aria-controls="chat" aria-label="Chat"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 3h13.6A3.2 3.2 0 0122 6.2v8.6a3.2 3.2 0 01-3.2 3.2h-6.2l-4.7 3.7c-.6.5-1.4.1-1.4-.7v-3H5.2A3.2 3.2 0 012 14.8V6.2A3.2 3.2 0 015.2 3z"/></svg>Chat<i class="chat-dot" hidden></i></button>
     <button class="nav-btn" type="button" id="cfg-btn" popovertarget="cfg-menu" aria-expanded="false" aria-controls="cfg-menu"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.68 4.53L6.26 2.77L6.14 2.71L6 2.68L5.86 2.69L5.73 2.74L5.62 2.83L2.83 5.62L2.74 5.73L2.69 5.86L2.68 6L2.71 6.14L2.77 6.26L4.53 8.68L4.37 9.06L1.42 9.53L1.29 9.57L1.17 9.65L1.08 9.76L1.02 9.89L1 10.03L1 13.97L1.02 14.11L1.08 14.24L1.17 14.35L1.29 14.43L1.42 14.47L4.37 14.94L4.53 15.32L2.77 17.74L2.71 17.86L2.68 18L2.69 18.14L2.74 18.27L2.83 18.38L5.62 21.17L5.73 21.26L5.86 21.31L6 21.32L6.14 21.29L6.26 21.23L8.68 19.47L9.06 19.63L9.53 22.58L9.57 22.71L9.65 22.83L9.76 22.92L9.89 22.98L10.03 23L13.97 23L14.11 22.98L14.24 22.92L14.35 22.83L14.43 22.71L14.47 22.58L14.94 19.63L15.32 19.47L17.74 21.23L17.86 21.29L18 21.32L18.14 21.31L18.27 21.26L18.38 21.17L21.17 18.38L21.26 18.27L21.31 18.14L21.32 18L21.29 17.86L21.23 17.74L19.47 15.32L19.63 14.94L22.58 14.47L22.71 14.43L22.83 14.35L22.92 14.24L22.98 14.11L23 13.97L23 10.03L22.98 9.89L22.92 9.76L22.83 9.65L22.71 9.57L22.58 9.53L19.63 9.06L19.47 8.68L21.23 6.26L21.29 6.14L21.32 6L21.31 5.86L21.26 5.73L21.17 5.62L18.38 2.83L18.27 2.74L18.14 2.69L18 2.68L17.86 2.71L17.74 2.77L15.32 4.53L14.94 4.37L14.47 1.42L14.43 1.29L14.35 1.17L14.24 1.08L14.11 1.02L13.97 1L10.03 1L9.89 1.02L9.76 1.08L9.65 1.17L9.57 1.29L9.53 1.42L9.06 4.37zM15.46 12.55L15.33 13.08L15.12 13.59L14.83 14.06L14.47 14.47L14.06 14.83L13.59 15.12L13.08 15.33L12.55 15.46L12 15.5L11.45 15.46L10.92 15.33L10.41 15.12L9.94 14.83L9.53 14.47L9.17 14.06L8.88 13.59L8.67 13.08L8.54 12.55L8.5 12L8.54 11.45L8.67 10.92L8.88 10.41L9.17 9.94L9.53 9.53L9.94 9.17L10.41 8.88L10.92 8.67L11.45 8.54L12 8.5L12.55 8.54L13.08 8.67L13.59 8.88L14.06 9.17L14.47 9.53L14.83 9.94L15.12 10.41L15.33 10.92L15.46 11.45L15.5 12z"/></svg>Site settings</button>
+    <button class="nav-btn" type="button" id="bell-btn" popovertarget="bell-menu" aria-expanded="false" aria-controls="bell-menu"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.200a6.700 6.700 0 0 0-6.700 6.700c0 4.500-1.500 6.200-2.600 7.300-.7.700-.2 2 .8 2h17c1 0 1.500-1.300.8-2-1.100-1.100-2.600-2.800-2.600-7.300A6.700 6.700 0 0 0 12 2.200zM8.700 19.500h6.600a3.300 3.300 0 0 1-6.600 0z"/></svg>Notifications<i class="mine-dot" hidden></i></button>
     <a class="nav-btn" id="login-btn" href="/login/"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.500 3.500H18a2.500 2.500 0 0 1 2.500 2.500v12a2.500 2.500 0 0 1-2.500 2.500h-4.500M3.500 12h11M10.500 7.500L15 12l-4.500 4.500"/></svg>Log in</a>
-    <button class="nav-btn up-toggle" type="button" id="up-toggle" popovertarget="up-menu" aria-expanded="false" aria-controls="up-menu"><span class="avatar" id="up-avatar"><span id="up-avatar-initial"></span><img id="up-avatar-img" alt="" width="150" height="150" hidden></span><span id="up-name">Your account</span><i class="mine-dot" hidden></i></button>
    </div>
    <div class="cfg-menu up-menu" id="up-menu" popover role="group" aria-label="Your account">
-   <a class="up-item" id="up-mine" href="/my-tips">My picks<i class="mine-dot" hidden></i></a>
+   <a class="up-item" id="up-mine" href="/my-tips">My picks</a>
    <button class="up-item" type="button" id="up-admin" hidden>Admin panel</button>
    <button class="up-item" type="button" id="up-editorial" hidden>Editorial</button>
    <button class="up-item" type="button" id="up-settings">Settings</button>
    <button class="up-item" type="button" id="up-logout">Log out</button>
    </div>
+   <div class="cfg-menu bell-menu" id="bell-menu" popover role="region" aria-label="Notifications"></div>
    <div class="cfg-menu cfg-text" id="cfg-menu" popover role="menu" aria-label="Site settings">
     <div class="cfg-i"><button type="button" class="cfg-b" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="cfg-lang" data-cfg="lang">Language<svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l-4.500 4.500"/></svg></button><div class="cfg-sub" id="cfg-lang" role="menu" aria-label="Language" hidden></div></div>
     <div class="cfg-i"><button type="button" class="cfg-b" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="cfg-theme" data-cfg="theme">Theme<svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l-4.500 4.500"/></svg></button><div class="cfg-sub" id="cfg-theme" role="menu" aria-label="Theme" hidden></div></div>
@@ -309,7 +311,7 @@
 <div class="modal" id="nick-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="nick-title">
  <div class="dialog nick-card">
   <h2 id="nick-title">Choose a nickname</h2>
-  <p>Other users will see your nickname in the chat and in the ranking. <b>You set it once and cannot change it later.</b> Your email address is never shown.</p>
+  <p>Other users may see your nickname on the site. <b>You set it once and cannot change it later.</b> Your email address is never shown.</p>
   <form id="nick-form" autocomplete="off"><label>Nickname<input id="nick-input" type="text" minlength="3" maxlength="24" required autocomplete="nickname" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]{3,24}" title="3–24 characters: only letters A–Z and digits"></label><p class="nick-hint">3–24 characters: only letters A–Z and digits, with no accented letters, spaces, dots, commas, - or _.</p><label class="nick-terms" id="nick-terms-row" hidden><input id="nick-terms" type="checkbox"><span>I accept the <a href="/us/terms/" target="_blank" rel="noopener">terms of service</a></span></label><div class="nick-actions"><button type="button" id="nick-cancel" class="ghost" hidden>Cancel</button><button type="submit" id="nick-save" class="primary">Save</button></div></form>
   <p id="nick-msg" role="status"></p>
  </div>
@@ -324,10 +326,10 @@
 <script src="/us/src/calculators.js?v=2e945f0e"></script>
    <script src="/us/src/checkout.js?v=3d2daea6"></script>
   <script src="/us/src/server-text.js?v=5d1ac4e7"></script>
- <script src="/us/src/platform-v3.js?v=16177bb1"></script>
+ <script src="/us/src/platform-v3.js?v=3a51b5a9"></script>
   <script src="/src/liquid-nav.js?v=e2e5072ffd"></script>
  <script src="/us/src/select.js?v=4466e524"></script>
- <script src="/us/src/notify.js?v=d3947a3a"></script>
+ <script src="/us/src/notify.js?v=cf9bc67c"></script>
  <script src="/us/src/account.js?v=dfe5a6a7"></script>
  <script src="/src/stats.js?v=ff6fe79c68" defer></script>
  <script src="/src/admin-console.js?v=cdbaed381d"></script>
