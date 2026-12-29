@@ -1166,12 +1166,6 @@
   const dash = { data: null, news: {}, newsFailed: {}, adding: false, chart: null, sport: null, months: {}, month: null, monthFailed: false, at: 0, who: null, busy: false, failed: {}, asked: null };
   const setHtml = (el, html) => { if (el && el._html !== html) { el._html = html; el.innerHTML = html; } };
   const plusMinus = (v, dp, unit) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + num1(Math.abs(v).toFixed(dp)) + unit);
-  const zoneDay = (shift, opt) => new Intl.DateTimeFormat("it-IT", { timeZone: zone(), ...opt }).format(new Date(Date.now() + shift * 864e5));
-  function dashHello() {
-    const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: zone(), hour: "2-digit", hourCycle: "h23" }).format(new Date())), hi = hour >= 18 || hour < 5 ? "Buonasera" : "Buongiorno", nick = state.profile?.display_name;
-    $("#db-hello").textContent = nick ? hi + ", " + nick : hi;
-    const day = zoneDay(0, { weekday: "long", day: "numeric", month: "long" }); $("#db-date").textContent = "Oggi è {day}".replace("{day}", day);
-  }
   function dashDay() {
     const box = $("#db-day"), d = dash.data; if (!box) return;
     if (!d) return setHtml(box, dash.failed.data ? failed("Impossibile caricare i pronostici.", "dash") : loadingBox(SKEL.cards(1), "Caricamento pronostici…"));
@@ -1260,7 +1254,7 @@
     else if (off) { setNewsTiles(preferences.newsTiles.filter((t) => t !== off.dataset.newsOff)); box.querySelector(".db-plus")?.focus({ preventScroll: true }); }
     else if (e.target.closest(".db-plus")) { dash.adding = !dash.adding; dashNews(); box.querySelector(dash.adding && !e.detail ? "[data-news-on]" : ".db-plus")?.focus({ preventScroll: true }); }
   });
-  const drawDash = () => { dashHello(); dashMine(); dashDay(); dashMonth(); dashNews(); };
+  const drawDash = () => { dashMine(); dashDay(); dashMonth(); dashNews(); };
   async function loadDashboard(again) {
     const who = state.session?.user?.id || null; if (!who) return; if (dash.who !== who) Object.assign(dash, { data: null, news: {}, newsFailed: {}, adding: false, chart: null, sport: null, months: {}, month: null, monthFailed: false, at: 0, who, failed: {}, asked: null });
     if (again) dash.failed = {}; drawDash(); if (dash.busy || (!again && Date.now() - dash.at < 60000)) return; dash.busy = true;

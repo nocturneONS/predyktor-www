@@ -1085,7 +1085,6 @@ p,li,dd{text-wrap:pretty}
 @media (max-width:430px){.tb-menu{gap:7px}.tb-btn{padding:0 9px;gap:6px}.tb-head h2{gap:8px;font-size:18px}.tb-head h2 span:not(.fi){font-size:14px}}
 @media (max-width:680px){.vb-filters>.me-clear{margin-left:-6px}}.alerts-card>p:last-child{margin-bottom:0}
 /* Dashboard (28.12.2026, 09:32) */
-.db-hello{margin:0 0 20px}.db-hello h1{margin:0;font-size:clamp(25px,2.5vw,34px);font-weight:700;line-height:1.15;letter-spacing:-.03em;overflow-wrap:anywhere}.db-hello p{margin:0 0 5px;color:var(--muted);font-size:15px}
 .db-grid{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.db-col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .db-tile{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
 .db-tile>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}.db-tile h2{margin:0;font-size:18px;font-weight:650;letter-spacing:-.015em}.db-tile>header :is(a,span){flex:none;color:var(--muted);font-size:13.5px}.db-tile>header a{text-underline-offset:3px}.db-tile>header a:hover{color:var(--text)}
@@ -1097,17 +1096,16 @@ p,li,dd{text-wrap:pretty}
 @media (max-width:1020px){.db-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.db-tile{padding:14px;border-radius:18px}.db-rows .nw .nw-link{gap:12px}.db-rows .nw :is(.news-cover,.news-cover.news-photo){flex-basis:34%;min-height:104px}.db-rows .nw-body{padding:10px 12px 10px 0}.db-rows .nw-body h3{font-size:15px;-webkit-line-clamp:3}}
 /* Dashboard (28.12.2026, 11:18): dwa kwadraty obok siebie, pod nimi wczoraj i miesiąc wybierany w nagłówku. */
-.db-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.db-sq{aspect-ratio:1;height:100%;padding:16px}.db-sq>header{margin-bottom:10px}.db-sq h2{font-size:16px}
+.db-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.db-sq{height:100%;padding:12px}.db-sq>header{margin-bottom:8px}.db-sq h2{font-size:16px}
 #db-day>.card{display:flex;flex-direction:column;padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:none;mask:none;-webkit-mask:none}#db-day>.card::before,#db-day>.card::after{display:none}#db-day .card-top{padding-bottom:10px}#db-day .slip-main{padding:10px 0}#db-day .slip .match,#db-day .match{margin-top:8px}#db-day .card-foot{padding:10px 0 0}
 .db-sq .db-none{min-height:0;padding:10px}.db-sq .db-none p{font-size:14px}
-@media (max-width:560px){.db-two{gap:10px}.db-sq{aspect-ratio:auto;padding:14px}}@media (max-width:430px){.db-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.db-two{gap:10px}}@media (max-width:430px){.db-two{grid-template-columns:minmax(0,1fr)}}
 /* Bardzo delikatny cień wewnątrz rurek menu (właściciel, 28.12.2026, 11:18) */
 /* Fokus wrócił na ikonę po Escape, a okienko otwarto myszą: bez ramki */
 .quiet:focus-visible{outline:0!important}
 .up-menu .up-item{width:100%;padding:8px 12px;gap:10px}
 /* Dashboard (właściciel, 28.12.2026, 12:05): Moje statystyki w tym miesiącu i ogółem; Typ dnia na takim samym kuponie jak w Typach. */
-.db-tile.slip{padding:24px 20px 21px;border:0;border-radius:0;background:none;box-shadow:none}.db-slip>header{justify-content:center;margin-bottom:8px}
-@media (min-width:1021px) and (max-width:1560px){.db-sq{aspect-ratio:auto}}
+.db-tile.slip{padding:19px 14px 17px;border:0;border-radius:0;background:none;box-shadow:none}.db-slip>header{justify-content:center;margin-bottom:8px}
 /* Filtry Market Edge, Value Bets i Dropping odds (właściciel, 28.12.2026, 12:56): kafelki mają Dyscyplinę i Ligę obok szukania, lista ma wybór w nagłówkach kolumn. */
 .vb-filters.is-list>select{display:none}.vb-filters>select{min-width:140px}.vb-filters>select:disabled{opacity:.5;cursor:default}.me-pager select{margin-right:6px}
 .ml-f{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:28px;margin:-6px 0}.ml-f>svg{flex:none;width:10px;height:7px;opacity:.6}.ml-f.off>svg{opacity:.25}
@@ -1135,7 +1133,7 @@ p,li,dd{text-wrap:pretty}
 .card-foot .votes{margin-left:-6px}.card-foot .votes .vote-note{right:auto;left:6px;width:max-content;max-width:190px;white-space:normal;text-align:left}
 /* Dashboard (właściciel, 28.12.2026, 17:01): wykres miesiąca pod „Moją skutecznością”, wczoraj w małym kafelku, wybierane kategorie wiadomości, bez ramek w ciemnym motywie. */
 html[data-theme=dark] .db-tile{border-color:transparent}
-#db-mine{flex:none}#db-chart{margin-top:20px}
+#db-mine{flex:none}
 .dc{--h:190px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;container-type:inline-size;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}.dc-y{display:flex;flex-direction:column;justify-content:space-between;height:var(--h);margin-block:-.6em;text-align:right;line-height:1.2em;height:calc(var(--h) + 1.2em)}
 .dc-x{--l:color-mix(in srgb,var(--text) 9%,transparent);display:flex;height:var(--h);margin-bottom:20px;background:linear-gradient(var(--l) 0 0) 0 0/100% 1px,linear-gradient(var(--l) 0 0) 0 25%/100% 1px,linear-gradient(color-mix(in srgb,var(--text) 38%,transparent) 0 0) 0 50%/100% 1px,linear-gradient(var(--l) 0 0) 0 75%/100% 1px,linear-gradient(var(--l) 0 0) 0 100%/100% 1px;background-repeat:no-repeat}
 .dc-x>div{position:relative;flex:1 1 0;min-width:0}.dc-x i{position:absolute;left:50%;width:min(68%,26px);translate:-50% 0;height:calc(var(--v) * 50%)}.dc-x i.up{bottom:50%;border-radius:4px 4px 0 0;background:#b1d600}html[data-theme=dark] .dc-x i.up{background:#d2f51d}.dc-x i.dn{top:calc(50% + 1px);border-radius:0 0 4px 4px;background:color-mix(in srgb,var(--text) 42%,var(--card))}.dc-x>[title]:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
@@ -1153,18 +1151,16 @@ html[data-theme=dark] .db-tile{border-color:transparent}
 html,input,textarea,label,abbr,summary{cursor:default}input:is([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),summary{cursor:pointer}
 /* Ramka fokusu tylko dla kogoś, kto chodzi po stronie klawiszem Tab; po zamknięciu listy Escape jej nie ma. */
 html:not(.by-tab) :focus-visible:not(input,textarea){outline:0!important}
-@media (min-width:1021px) and (max-width:1460px){.db-two{grid-template-columns:minmax(0,1fr)}}
 /* Skuteczność w nagłówku i dwa filtry obok (właściciel, 28.12.2026, 17:53) */
-.db-tile>.db-head{align-items:center;margin:-18px -18px 0;padding:14px 18px;border-radius:19px 19px 0 0;background:color-mix(in srgb,var(--text) 7%,var(--card))}.db-head h2{flex:1 1 0;min-width:0;line-height:1.25}#db-mine:not(:empty){margin-top:14px}#db-chart-pick{display:flex;flex:none;gap:8px}.app .db-picks select:not([multiple]):not([size]){width:112px;min-height:38px;padding:0 28px 0 11px;background-position:right 8px center;font-size:13.5px}.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){width:122px}
-@media (max-width:560px),(min-width:1021px) and (max-width:1460px){.db-head{flex-wrap:wrap}.db-head h2{flex-basis:100%}#db-chart-pick{width:100%}.app #db-chart-pick select:not([multiple]):not([size]),.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){flex:1;width:0}}
+.db-tile>.db-head{display:flex;gap:12px;align-items:center;margin:18px -18px -18px;padding:14px 18px;background:color-mix(in srgb,var(--text) 7%,var(--card))}.db-head h2{flex:1 1 0;min-width:0;line-height:1.25}#db-chart-pick{display:flex;flex:none;gap:8px}.app .db-picks select:not([multiple]):not([size]){width:112px;min-height:38px;padding:0 28px 0 11px;background-position:right 8px center;font-size:13.5px}.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){width:122px}
+@media (max-width:560px){.db-head{flex-wrap:wrap;gap:10px}.db-head h2{flex-basis:100%}#db-chart-pick{width:100%}.app #db-chart-pick select:not([multiple]):not([size]),.app #db-chart-pick #db-chart-sport:not([multiple]):not([size]){flex:1;width:0}}
 /* Kalendarz wyników (właściciel, 28.12.2026, 18:01) */
 header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){flex:1 1 0;width:0}.app .db-picks select:disabled:not([multiple]):not([size]){opacity:1;background-image:none}
-.cal{--g:5px;--c:calc((100cqw - 6*var(--g))/7);display:grid;gap:4px;justify-content:center;align-content:center;flex:1}#db-cal{container-type:inline-size}.cal ol,.cal-w{display:grid;grid-template-columns:repeat(7,var(--c));gap:var(--g);margin:0;padding:0;list-style:none}.cal-w span{color:var(--muted);font-size:11px;line-height:14px;text-align:center}
+.cal{--g:4px;--c:calc((100cqw - 6*var(--g))/7);display:grid;gap:4px;justify-content:center;align-content:center;flex:1}#db-cal{container-type:inline-size}.cal ol,.cal-w{display:grid;grid-template-columns:repeat(7,var(--c));gap:var(--g);margin:0;padding:0;list-style:none}.cal-w span{overflow:hidden;color:var(--muted);font-size:11px;line-height:14px;text-align:center}
 .cal li{display:grid;place-items:center;aspect-ratio:1;border-radius:22%;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.cal li:is(.plus,.even,.minus){box-shadow:none}.cal .plus{background:#d2f51d;color:#0b0e12}.cal .even{background:#c9d0d8;color:#111827}.cal .minus{background:#111827;color:#fff}html[data-theme=dark] .cal .even{background:#4d5966;color:#fff}html[data-theme=dark] .cal .minus{background:#030507;color:#c3cbd3}
 .cal li.now{box-shadow:inset 0 0 0 1px var(--muted)}
-@media (min-width:1561px){#db-cal{container-type:size}.cal{--c:min((100cqw - 6*var(--g))/7,(100cqh - 18px - 5*var(--g))/6)}}
 #db-mine-t small{display:block;margin-top:2px;color:var(--muted);font-size:13.5px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
-@media (max-width:560px){.db-tile>.db-head{margin:-14px -14px 0;padding:12px 14px;border-radius:17px 17px 0 0}}
+@media (max-width:560px){.db-tile>.db-head{margin:14px -14px -14px;padding:12px 14px}}
 /* Szczegóły typu: co drugi wiersz i co druga sekcja na ciemniejszym tle zamiast kresek; kartki w meczach (właściciel, 28.12.2026, 18:16) */
 :root{--zebra:#f3f5f7}:root[data-theme=dark]{--zebra:color-mix(in srgb,#000 24%,var(--card))}
 .h2h-list li:nth-child(even),.fm li:nth-child(even),.h2h-section .duel:nth-child(even of .duel){background:var(--zebra)}
@@ -1185,3 +1181,6 @@ header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){
 @media (min-width:861px){.cfg-text .cfg-b{gap:12px}.cfg-b svg{order:-1;margin:0;rotate:180deg;translate:-2px 0}}
 /* Dzwonek (właściciel, 29.12.2026, 8:57): lista ostatnich zmian obserwowanych kursów */
 .bell-menu{width:min(330px,calc(100vw - 16px));max-height:min(440px,calc(100dvh - 80px));padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.bell-menu:popover-open{gap:2px}.bell-menu a{display:grid;gap:2px;padding:10px 12px;border-radius:8px;color:var(--text);text-decoration:none}.bell-menu a:hover{background:var(--hover)}.bell-menu b{font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.bell-menu .ot-arr{margin:0 5px}.bell-menu em{margin-left:3px;font-style:normal;white-space:nowrap}.bell-menu .up{color:var(--up)}.bell-menu .dn{color:var(--down)}.bell-menu :is(span,small){font-size:12.5px;color:var(--muted)}.bell-none{margin:0;padding:12px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+/* Kalendarz i Typ dnia obok siebie, mniejsze (właściciel, 29.12.2026, 9:01) */
+.db-sq .title{font-size:16px}.db-sq .tip-line{font-size:12.5px}.db-sq .slip-main{padding:12px 0}.db-sq .card-top{padding-bottom:10px}.db-sq .slip .match,.db-sq .match{margin-top:9px}.db-sq .card-foot{padding-top:10px}.db-sq .odds{font-size:19px}.app header.db-picks select:not([multiple]):not([size]){min-height:34px;padding-left:9px;padding-right:24px;font-size:13px}
+@media (min-width:431px){.cal li{font-size:11px}}
