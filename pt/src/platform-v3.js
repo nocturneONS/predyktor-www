@@ -1476,7 +1476,7 @@
     }
   }
   window.addEventListener("owltips:route", route);
-  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = R.fromPath(a.getAttribute("href")) || ""; if (!h && PAGE) { if (!langCookie()) document.cookie = "owltips-lang=" + PAGE_LANG + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : ""); /* lista w języku czytanego artykułu */ location.assign("/news"); return; } if (!h) setNews(1); if (R.hash === h) route(); else R.go(h); }));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = R.fromPath(a.getAttribute("href")) || ""; if (!h && PAGE) { if (!langCookie()) document.cookie = "owltips-lang=" + PAGE_LANG + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : ""); /* lista w języku czytanego artykułu */ location.assign("/news"); return; } if (R.hash === h) route(); else R.go(h); }));
   // Funkcje panelu admina w lewym menu (budowane przez src/admin-console.js).
   $("#admin-subnav")?.addEventListener("click", (e) => { const a = e.target.closest("[data-admin-view]"); if (!a) return; e.preventDefault(); closeMenu(); const h = R.fromPath(a.getAttribute("href")); if (R.hash === h) route(); else R.go(h); });
 

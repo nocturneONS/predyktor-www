@@ -798,20 +798,21 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 :root{--row1:56px;--row2:44px;--top:calc(var(--row1) + var(--row2));--ad:clamp(16px,3vw,32px)}
 @media (min-width:1280px){:root{--ad:9rem}}@media (min-width:1760px){:root{--ad:12rem}}
 html{scroll-padding-top:8px}
-.site-top{position:relative;z-index:40;padding-top:env(safe-area-inset-top);background:var(--side);border-bottom:1px solid var(--line);view-transition-name:top-bar}
+.site-top{position:relative;z-index:40;padding-top:env(safe-area-inset-top);background:var(--side);view-transition-name:top-bar}
 ::view-transition-group(top-bar),::view-transition-old(top-bar),::view-transition-new(top-bar){animation:none}
-.top-row,.sub-row{display:flex;align-items:stretch;padding-inline:var(--ad)}.top-row{height:var(--row1)}.sub-row{height:var(--row2);background:color-mix(in srgb,var(--text) 5%,var(--side))}
+.top-row,.sub-row{display:flex;align-items:stretch;padding-inline:var(--ad)}.top-row{height:var(--row1)}.sub-row{--row-bg:color-mix(in srgb,var(--text) 5%,var(--side));height:var(--row2);background:var(--row-bg)}
 .top-row .brand{display:flex;align-items:center;flex:none;margin-right:18px;padding:0;color:var(--text);text-decoration:none}.o-mark{overflow:visible;flex:none;display:block;width:36px;height:36px}
 #menu-open{display:none}
 /* Tło zaznaczonego linku jedzie na nowe miejsce (src/liquid-nav.js): pełna wysokość wiersza, proste rogi. */
-:root{--tube-ink:#53616a;--tube-on:#172129;--tab:#eaf3df;--tab-line:#94b300;--mercury:linear-gradient(var(--tab-line),var(--tab-line)) bottom/100% 3px no-repeat var(--tab);--mercury-ink:#172129;--tube-focus:#2563eb;--nav-ink:#5f7300}
-:root[data-theme=dark]{--tube-ink:#a7b6be;--tube-on:#f3f7f8;--tab:#1d2b34;--tab-line:#d2f51d;--mercury:linear-gradient(var(--tab-line),var(--tab-line)) bottom/100% 3px no-repeat var(--tab);--mercury-ink:#f3f7f8;--tube-focus:#60a5fa;--nav-ink:#d2f51d}
+:root{--tube-ink:#53616a;--tube-on:#172129;--tab-line:#94b300;--mercury:linear-gradient(var(--tab-line),var(--tab-line)) bottom/100% 3px no-repeat;--mercury-ink:#172129;--tube-focus:#2563eb;--nav-ink:#5f7300}
+:root[data-theme=dark]{--tube-ink:#a7b6be;--tube-on:#f3f7f8;--tab-line:#d2f51d;--mercury:linear-gradient(var(--tab-line),var(--tab-line)) bottom/100% 3px no-repeat;--mercury-ink:#f3f7f8;--tube-focus:#60a5fa;--nav-ink:#d2f51d}
 .site-top .nav{position:relative;display:flex;align-items:stretch;gap:0}
 .site-top .nav a,.site-top .nav .nav-ink span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:0;padding:0 16px;border-radius:0;font-size:14.5px;font-weight:500;white-space:nowrap}
 .site-top .nav a{background:none;color:var(--tube-ink)}.site-top .nav a:hover{color:var(--tube-on)}.site-top .nav a:focus-visible,.site-top .nav .nav-btn:focus-visible{outline:2px solid var(--tube-focus);outline-offset:-3px}
 .site-top .nav:not(.liquid) a[aria-current=page]{background:var(--mercury);color:var(--mercury-ink)}
 .site-top .user-nav :is(a,.nav-ink span){font-size:14px;padding-inline:14px}.site-top .nav svg.ic{flex:none;width:auto;height:16px;margin:0;translate:none;color:inherit}
-.site-top .nav-ink{position:absolute;inset:0;display:none;background:var(--mercury);color:var(--mercury-ink);pointer-events:none;user-select:none;clip-path:inset(50%);transition:clip-path .36s cubic-bezier(.3,.75,.2,1),opacity .18s ease-out}
+/* Zaznaczony link ma tylko limonkową linię, bez innego tła (właściciel, 29.12.2026, 11:17). Kolor wiersza zakrywa napis pod spodem. */
+.site-top .nav-ink{position:absolute;inset:0;display:none;background:var(--mercury);background-color:var(--row-bg,var(--side));color:var(--mercury-ink);pointer-events:none;user-select:none;clip-path:inset(50%);transition:clip-path .36s cubic-bezier(.3,.75,.2,1),opacity .18s ease-out}
 .nav-ink{display:none}.nav-ink span{position:absolute}.site-top .liquid .nav-ink{display:block}@media (prefers-reduced-motion:reduce){.site-top .nav-ink{transition:none}}
 /* Przy zmianie widoku stary obraz menu nie może prześwitywać pod nowym, bo widać byłoby dwa zaznaczenia. */
 html:not(.vt-page)::view-transition-old(top-bar){display:none}
@@ -820,7 +821,7 @@ html:not(.vt-page)::view-transition-old(top-bar){display:none}
 .site-top .side-foot .nav-btn{display:grid;place-items:center;align-content:center;position:relative;width:46px;min-height:0;padding:0;gap:0;border-radius:0;background:none;color:var(--tube-ink);font-size:0;line-height:0}.site-top .side-foot .nav-btn:hover{color:var(--tube-on)}.site-top .side-foot .nav-btn svg.ic{height:19px}
 .site-top .up-toggle .avatar{position:relative;z-index:1;flex:none;width:32px;height:32px;font-size:14px}.site-top .side-foot .nav-btn[aria-expanded=true],.site-top .side-foot .nav-btn[aria-expanded=true] svg.ic{color:var(--tube-on)}.site-top #up-name{display:none}.site-top .side-foot #up-toggle{margin-right:-7px}.site-top .side-foot #up-toggle:is(:focus-visible,[aria-expanded=true]){outline:0;background:none}.site-top .up-toggle:focus-visible:not(.quiet) .avatar{opacity:.72}#up-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top-auth{display:flex;align-items:stretch}.top-login{display:inline-flex;align-items:center;justify-content:center;padding:0 16px;color:var(--text);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.top-login:hover{background:var(--hover)}.top-login.main{background:#d2f51d;color:#0b0e12}.top-login.main:hover{background:#c3e60f}.top-login:focus-visible{outline:2px solid var(--text);outline-offset:-3px}
-.app{position:relative;display:flex;flex-direction:column;min-height:calc(100dvh - var(--top) - env(safe-area-inset-top) - 1px)}.app>main{flex:1 0 auto;min-width:0}
+.app{position:relative;display:flex;flex-direction:column;min-height:calc(100dvh - var(--top) - env(safe-area-inset-top))}.app>main{flex:1 0 auto;min-width:0}
 .ad-section{position:absolute;top:24px;bottom:24px;width:calc(var(--ad) - 24px)}.ad-section.is-left{left:12px}.ad-section.is-right{right:12px}@media (max-width:1279px){.ad-section{display:none}}
 /* Panel admina i Redakcja: całe okno, bez miejsca na baner. */
 main:has(>#admin-view:not([hidden])){padding-inline:clamp(16px,3vw,32px)}
@@ -845,7 +846,7 @@ body:has(.side.open) .ntf-box{visibility:hidden}
   .side .nav svg.ic{width:22px;height:18px}
  html.chat-on #menu-open .m-open,html.chat-on #menu-open .chat-dot{display:none}html.chat-on #menu-open .m-x{display:block}
  .top-auth{gap:4px}.top-login{min-height:34px;padding:0 12px}
- .side :is(.nav a,.nav .nav-btn){position:relative;min-height:46px;padding-inline:14px;border-radius:0;font-size:15px}.side .top-nav{padding-bottom:10px;border-bottom:1px solid var(--line2)}.side .nav a[aria-current=page]{background:linear-gradient(var(--tab-line),var(--tab-line)) left/3px 100% no-repeat var(--tab);color:var(--mercury-ink)}.side .nav a[aria-current=page] svg.ic{color:inherit}.side .side-foot{gap:4px}
+ .side :is(.nav a,.nav .nav-btn){position:relative;min-height:46px;padding-inline:14px;border-radius:0;font-size:15px}.side .top-nav{padding-bottom:10px;border-bottom:1px solid var(--line2)}.side .nav a[aria-current=page]{background:linear-gradient(var(--tab-line),var(--tab-line)) left/3px 100% no-repeat;color:var(--mercury-ink)}.side .nav a[aria-current=page] svg.ic{color:inherit}.side .side-foot{gap:4px}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
 /* Newsy (26.12.2026): trzy działy, wiersz najczęściej czytanych, reszta z „Zobacz starsze” */
