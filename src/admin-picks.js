@@ -91,7 +91,7 @@
   const metric = (label, value, sub) => '<div class="pick-metric"><span>' + esc(label) + "</span><b>" + value + "</b><small>" + sub + "</small></div>";
 
   // ---------------- Reguły spadków (24.12.2026) ----------------
-  const SPORT = { football: "Piłka nożna", tennis: "Tenis", nba: "NBA", nhl: "NHL", cs2: "CS2" };
+  const SPORT = { football: "Piłka nożna", tennis: "Tenis", nba: "NBA", nhl: "NHL", f1: "Formuła 1", nfl: "NFL", cs2: "CS2" };
   let rules = [], tennisPending = 0;
   const count = () => { const c = $("pick-proposals-count"); if (c) c.textContent = String(tennisPending + rules.filter((r) => r.status === "pending").length); };
   function ruleCard(p) {

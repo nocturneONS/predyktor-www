@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=0f85e2e6a4"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=54141118cf"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
 <header class="site-top">
@@ -108,7 +108,7 @@
    <h1 class="sr-only">Value Bets</h1>
    <div class="vb-filters" role="group" aria-label="Filters">
     <div class="vb-q"><input id="lb-q" type="search" aria-label="Search for a match or tournament" placeholder="Search…" autocomplete="off" enterkeyhint="search"></div>
-    <select id="lb-sport" class="select" aria-label="Sport"><option value="" data-all="All">Sport</option><option value="football">Football</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select>
+    <select id="lb-sport" class="select" aria-label="Sport"><option value="" data-all="All">Sport</option><option value="football">Football</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="f1">Formula 1</option><option value="nfl">NFL</option><option value="cs2">CS2</option></select>
     <select id="lb-league" class="select" aria-label="League" disabled><option value="" data-all="All">League</option></select>
     <select id="lb-market" class="select" aria-label="Market"><option value="" data-all="All">Market</option></select>
     <button type="button" class="me-clear" id="lb-clear" aria-label="Clear filters" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="sr-only" id="lb-count" role="status"></span>
@@ -120,7 +120,7 @@
    <h1 class="sr-only">Dropping odds</h1>
    <div class="vb-filters" role="group" aria-label="Filters">
     <div class="vb-q"><input id="do-q" type="search" aria-label="Search for a match or tournament" placeholder="Search…" autocomplete="off" enterkeyhint="search"></div>
-    <select id="do-sport" class="select" aria-label="Sport"><option value="" data-all="All">Sport</option><option value="football">Football</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select>
+    <select id="do-sport" class="select" aria-label="Sport"><option value="" data-all="All">Sport</option><option value="football">Football</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="f1">Formula 1</option><option value="nfl">NFL</option></select>
     <select id="do-league" class="select" aria-label="League" disabled><option value="" data-all="All">League</option></select>
     <select id="do-market" class="select" aria-label="Market"><option value="" data-all="All">Market</option></select>
     <button type="button" class="me-clear" id="do-clear" aria-label="Clear filters" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="sr-only" id="do-count" role="status"></span>
@@ -137,7 +137,7 @@
   <h1 class="sr-only" id="heading">Tips</h1>
    <div class="vb-filters" role="group" aria-label="Filters">
     <div class="vb-q"><input id="ts-q" type="search" aria-label="Search for a match or tournament" placeholder="Search…" autocomplete="off" enterkeyhint="search"></div>
-    <select id="ts-sport" class="select" aria-label="Sport"><option value="" data-all="All">Sport</option><option value="football">Football</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select>
+    <select id="ts-sport" class="select" aria-label="Sport"><option value="" data-all="All">Sport</option><option value="football">Football</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="f1">Formula 1</option><option value="nfl">NFL</option><option value="cs2">CS2</option></select>
     <select id="ts-league" class="select" aria-label="League" disabled><option value="" data-all="All">League</option></select>
     <select id="ts-market" class="select" aria-label="Market"><option value="" data-all="All">Market</option></select>
     <button type="button" class="me-clear" id="ts-clear" aria-label="Clear filters" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="sr-only" id="ts-count" role="status"></span>
@@ -168,7 +168,7 @@
    </details>
    <details id="help-value">
     <summary><h3><svg class="ic" viewBox="2.7 2.7 18.6 18.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" aria-hidden="true"><path d="M18.5 5.5l-13 13"/><circle cx="7" cy="7" r="2.9"/><circle cx="17" cy="17" r="2.9"/></svg>Value Bets</h3></summary>
-    <p>We look for a bookmaker that has not caught up with the rest. We check all the odds we collect: football, tennis, NBA (including player props), NHL and CS2.</p>
+    <p>We look for a bookmaker that has not caught up with the rest. We check all the odds we collect: football, tennis, NBA (including player props), NHL, Formula 1, NFL and CS2.</p>
     <p><b>Late odds:</b> at least 3 other bookmakers have cut the odds on the same bet by 2% or more, while this one kept its old odds or cut them by less than half as much as the rest. The percentage on the card shows how much higher its odds are than the median of the others. We show differences from 3%.</p>
     <p><b>Late line:</b> at least 3 others have moved the line, for example from 235.5 to 237.5 points, while this one still takes bets at the old line and pays at least as much.</p>
     <p>Click “Compare odds” to reveal each bookmaker's odds and, for a late line, their line as well.</p>
@@ -176,7 +176,7 @@
    </details>
    <details id="help-dropping">
     <summary><h3><svg class="ic" viewBox="1.52 4 20.5 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.21 13.27L8.57 13.44L8.97 13.5L9.37 13.45L9.74 13.3L10.06 13.06L12.86 10.26L18.1 17L13 17L12.61 17.05L12.25 17.2L11.94 17.44L11.7 17.75L11.55 18.11L11.5 18.5L11.55 18.89L11.7 19.25L11.94 19.56L12.25 19.8L12.61 19.95L13 20L20.5 20L20.89 19.95L21.25 19.8L21.56 19.56L21.8 19.25L21.95 18.89L22 18.5L22 11L21.95 10.61L21.8 10.25L21.56 9.94L21.25 9.7L20.89 9.55L20.5 9.5L20.11 9.55L19.75 9.7L19.44 9.94L19.2 10.25L19.05 10.61L19 11L19 13.27L14.18 7.08L13.88 6.79L13.51 6.59L13.09 6.5L12.67 6.54L12.28 6.69L11.94 6.94L9.04 9.84L4.1 4.48L3.8 4.23L3.45 4.07L3.06 4L2.67 4.04L2.3 4.17L1.98 4.4L1.73 4.7L1.57 5.05L1.5 5.44L1.54 5.83L1.67 6.2L1.9 6.52L7.9 13.02z"/></svg>Dropping odds</h3></summary>
-    <p>We show bets on which at least 3 bookmakers have cut the odds by 5% or more from the first odds we recorded for them. The card shows the bookmaker with the biggest drop. We track football (match winner, total goals 2.5, both teams to score, no draws), tennis, NBA and NHL (winner, handicap and total, if the line has not moved). We refresh the odds about every 2 hours.</p>
+    <p>We show bets on which at least 3 bookmakers have cut the odds by 5% or more from the first odds we recorded for them. The card shows the bookmaker with the biggest drop. We track football (match winner, total goals 2.5, both teams to score, no draws), tennis, NBA, NHL and NFL (winner, handicap and total, if the line has not moved) and Formula 1. We refresh the odds about every 2 hours.</p>
     <p>Each bet shows the size of the drop. Click “Compare odds” to see each bookmaker's current odds and how they have changed since the first we recorded.</p>
     <p>A drop in the odds does not guarantee a win, and the odds may have changed since. Check them before you bet. Play responsibly, 18+.</p>
    </details>
@@ -339,12 +339,12 @@
 <script src="/en/src/strategies.js?v=37f2f223"></script>
 <script src="/en/src/calculators.js?v=98c86088"></script>
    <script src="/en/src/checkout.js?v=7f649b4e"></script>
-  <script src="/en/src/server-text.js?v=6dda7b1c"></script>
- <script src="/en/src/platform-v3.js?v=fdd53283"></script>
+  <script src="/en/src/server-text.js?v=cba4f030"></script>
+ <script src="/en/src/platform-v3.js?v=e3bb68a1"></script>
   <script src="/src/liquid-nav.js?v=994f1853b1"></script>
  <script src="/en/src/select.js?v=534c73f9"></script>
  <script src="/en/src/notify.js?v=762a7430"></script>
  <script src="/en/src/account.js?v=dfe5a6a7"></script>
  <script src="/src/stats.js?v=ff6fe79c68" defer></script>
- <script src="/src/admin-console.js?v=a09e40f24e"></script>
+ <script src="/src/admin-console.js?v=2778358eb7"></script>
 </body></html>
