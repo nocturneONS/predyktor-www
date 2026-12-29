@@ -59,7 +59,7 @@
   // Dzwonek: ostatnie 10 zmian obserwowanych kursów z 7 dni, od najnowszej. Otwarcie gasi kropkę.
   const bell = document.getElementById("bell-menu");
   function drawBell() {
-    const list = (mine().log || []).filter((x) => Date.now() - x.at < 7 * 864e5), odd = P().odd; bell.replaceChildren();
+    const list = (mine().log || []).filter((x) => x.key && Date.now() - x.at < 7 * 864e5), odd = P().odd; bell.replaceChildren();
     if (!list.length) { const p = document.createElement("p"); p.className = "bell-none"; p.textContent = "Keine neuen Benachrichtigungen. Vergib Daumen, und wir melden uns, wenn sich die Quoten dieser Ereignisse stark ändern."; bell.append(p); return; }
     for (const x of list) {
       const a = document.createElement("a"), b = document.createElement("b"), s = document.createElement("span"), t = document.createElement("small"); a.href = window.OwlRoute?.toPath("#my-tips") || "/";
@@ -69,19 +69,23 @@
   bell?.addEventListener("beforetoggle", (e) => { if (e.newState === "open" && P()?.signedIn()) drawBell(); });
   bell?.addEventListener("toggle", (e) => { if (e.newState === "open") window.OwlWatch.read(); });
   bell?.addEventListener("click", (e) => { if (e.target.closest("a")) { bell.hidePopover(); document.querySelector("#side.open") && document.querySelector(".scrim")?.click(); } });
-  const match = (a, b) => a + " – " + b;
+  // Pod kursem stoi sam rynek; mecz dopisujemy tylko tam, gdzie nie wynika z nazwy zakładu, np. „Powyżej 2,5” (właściciel, 29.12.2026, 20:01).
+  const line = (n) => [n.market, n.title.includes(n.home) || n.title.includes(n.away) ? "" : n.home + " – " + n.away].filter(Boolean).join(", ");
+  // Ten sam mecz i rynek: gdy kurs jednej strony spada, drugiej rośnie. Kciuki po obu stronach dają jedno powiadomienie na godzinę, nie dwa.
+  const pairKey = (n) => [n.market, ...[n.home, n.away].map((x) => String(x).toLowerCase()).sort()].join("|");
   /** Zmiana liczona od kursu z chwili kciuka albo od ostatniego powiadomienia. Zwraca nowy punkt odniesienia. */
   function compare(id, was, now, n) {
     if (!(now > 1)) return was; if (!(was > 1)) return now;
     const pct = (now - was) / was * 100; if (Math.abs(pct) < ODDS_PCT) return was;
-    const odd = P().odd; seen.moved[id] = [was, now]; seen.unread = true; seen.log = [{ id, was, now, title: n.title, text: n.text, at: Date.now() }, ...(seen.log || [])].slice(0, 10);
-    push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "Beobachtete Quote gestiegen" : "Beobachtete Quote gefallen", title: n.title + ": " + odd(was) + " → " + odd(now), pct: signed(pct), text: n.text, hash: "#my-tips" });
+    const odd = P().odd, key = pairKey(n), text = line(n); seen.moved[id] = [was, now]; if ((seen.log || []).some((x) => x.key === key && x.id !== id && Date.now() - x.at < 36e5)) return now;
+    seen.unread = true; seen.log = [{ id, key, was, now, title: n.title, text, at: Date.now() }, ...(seen.log || [])].slice(0, 10);
+    push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "Beobachtete Quote gestiegen" : "Beobachtete Quote gefallen", title: n.title + ": " + odd(was) + " → " + odd(now), pct: signed(pct), text, hash: "#my-tips" });
     return now;
   }
   const forget = (kind, ids) => { for (const id of Object.keys(seen.moved)) if (id.includes("|") === kind && !ids.includes(id)) delete seen.moved[id]; };
   function onTips() {
     const p = P(); if (!p?.premium() || !p.tips().length) return; mine(); const base = {}, my = p.tips().filter((t) => t.my);
-    for (const t of my) if (Date.parse(t.start) > Date.now()) { const v = compare(t.id, seen.base[t.id], Number(t.best?.odds), { title: t.title, text: match(t.a, t.b) }); if (v) base[t.id] = v; }
+    for (const t of my) if (Date.parse(t.start) > Date.now()) { const v = compare(t.id, seen.base[t.id], Number(t.best?.odds), p.bet(t)); if (v) base[t.id] = v; }
     forget(false, my.map((t) => t.id)); seen.base = base; save();
   }
   // Market Edge, Value Bets i Dropping odds: porównujemy kurs u tego samego bukmachera. Pozycja, która zeszła z listy, czeka z zapamiętanym kursem do startu meczu.
