@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=181251309b"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=d08c728017"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir para o conteúdo</a>
 <header class="site-top">
@@ -44,11 +44,11 @@
    <button class="up-item" type="button" id="up-logout">Terminar sessão</button>
    </div>
    <div class="cfg-menu bell-menu" id="bell-menu" popover role="region" aria-label="Notificações"></div>
-   <div class="cfg-menu cfg-text" id="cfg-menu" popover role="menu" aria-label="Configurações do site">
-    <div class="cfg-i"><button type="button" class="cfg-b" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="cfg-lang" data-cfg="lang">Idioma<svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l-4.500 4.500"/></svg></button><div class="cfg-sub" id="cfg-lang" role="menu" aria-label="Idioma" hidden></div></div>
-    <div class="cfg-i"><button type="button" class="cfg-b" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="cfg-theme" data-cfg="theme">Tema<svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l-4.500 4.500"/></svg></button><div class="cfg-sub" id="cfg-theme" role="menu" aria-label="Tema" hidden></div></div>
-    <div class="cfg-i"><button type="button" class="cfg-b" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="cfg-tz" data-cfg="tz">Fuso horário<svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l-4.500 4.500"/></svg></button><div class="cfg-sub" id="cfg-tz" role="menu" aria-label="Fuso horário" hidden></div></div>
-    <div class="cfg-i"><button type="button" class="cfg-b" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="cfg-odds" data-cfg="odds">Formato das odds<svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l-4.500 4.500"/></svg></button><div class="cfg-sub" id="cfg-odds" role="menu" aria-label="Formato das odds" hidden></div></div>
+   <div class="cfg-menu cfg-text" id="cfg-menu" popover role="group" aria-label="Configurações do site">
+    <button type="button" class="cfg-b" aria-expanded="false" aria-controls="cfg-lang" data-cfg="lang"></button><div class="cfg-sub" id="cfg-lang" role="group" aria-label="Idioma" hidden></div>
+    <button type="button" class="cfg-b" aria-expanded="false" aria-controls="cfg-theme" data-cfg="theme"></button><div class="cfg-sub" id="cfg-theme" role="group" aria-label="Tema" hidden></div>
+    <button type="button" class="cfg-b" aria-expanded="false" aria-controls="cfg-tz" data-cfg="tz"></button><div class="cfg-sub" id="cfg-tz" role="group" aria-label="Fuso horário" hidden></div>
+    <button type="button" class="cfg-b" aria-expanded="false" aria-controls="cfg-odds" data-cfg="odds"></button><div class="cfg-sub" id="cfg-odds" role="group" aria-label="Formato das odds" hidden></div>
    </div>
   </div>
   <div class="top-auth"><a class="top-login" id="top-login" href="/login/">Entrar</a><a class="top-login main" href="/login/?mode=signup">Registar</a></div>
@@ -328,7 +328,7 @@
 <script src="/pt/src/calculators.js?v=9715d82a"></script>
    <script src="/pt/src/checkout.js?v=0b15679b"></script>
   <script src="/pt/src/server-text.js?v=2a669c8b"></script>
- <script src="/pt/src/platform-v3.js?v=3fa14b22"></script>
+ <script src="/pt/src/platform-v3.js?v=bc1f7f21"></script>
   <script src="/src/liquid-nav.js?v=0cd5f6544c"></script>
  <script src="/pt/src/select.js?v=fc2b30ac"></script>
  <script src="/pt/src/notify.js?v=7bcfee72"></script>
