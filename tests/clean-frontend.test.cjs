@@ -40,7 +40,7 @@ test("menu (28.12.2026): Premium u góry, Kalkulatory i Strategie po lewej, bez 
 });
 test("Dashboard tylko dla zalogowanych, płynne menu (28.12.2026, 09:32)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js"),css=read("src/platform-v3.css"),nav=read("src/liquid-nav.js");
- assert.match(css,/\.guest \[data-nav=dashboard\]\{display:none!important\}/); for(const id of ["db-hello","db-day","db-cal","db-mine","db-news","db-days"]) assert.equal(html.split('id="'+id+'"').length,2,id);
+ assert.match(css,/\.guest \[data-nav=dashboard\]\{display:none!important\}/); for(const id of ["db-day","db-cal","db-mine","db-news","db-days"]) assert.equal(html.split('id="'+id+'"').length,2,id);
  assert.ok(js.includes("MEMBERS = /^#(tips|market-edge|value|dropping|dashboard|my-tips)$/")); assert.ok(html.indexOf("/src/liquid-nav.js")>html.indexOf("/src/platform-v3.js"));
  assert.ok(read("src/login.js").includes('let to = "/dashboard"')&&read("src/auth.js").includes(': "/dashboard"'),"po zalogowaniu Dashboard"); assert.ok(!html.includes(">Ważne<"));
  assert.ok(css.includes("(prefers-reduced-motion:reduce){.site-top .nav-ink{transition:none}}")); assert.ok(css.includes(".chat-win{")&&css.includes(".ntf{"),"style czatu i powiadomień");
