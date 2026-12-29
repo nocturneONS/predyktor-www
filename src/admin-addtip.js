@@ -3,9 +3,10 @@
 (() => {
   const { call, esc, $, day, odds, say, plain, SPORT, ICON, BOOK, error, loading } = window.OwlAdmin;
   let sport = "tennis", matches = [], ev = null, markets = [], picks = [], all = false, group = "", ai = null, run = 0, timer = null, busy = false;
+  const pair = (x, sep = " – ") => (x.away ? x.home + sep + x.away : x.home); // Formuła 1 ma samą nazwę wyścigu
   const tennis = () => sport === "tennis", msg = (t, e) => say($("at-message"), t, e);
   const name = (m, s) => s.label || (s.selection_key === "player_a" ? ev.home + " wygra" : s.selection_key === "player_b" ? ev.away + " wygra" : (s.selection_key === "over" ? "Powyżej " : "Poniżej ") + (m.line == null ? "" : String(Number(m.line)).replace(".", ",")) + (m.market_key.includes("SETS") ? " seta" : " gema"));
-  function drawSports() { $("at-sports").innerHTML = Object.entries(SPORT).map(([k, n]) => '<button type="button" data-sport="' + k + '" aria-pressed="' + (k === sport) + '"><img src="/assets/sport-' + ICON[k] + '.webp" alt="" width="24" height="24">' + esc(n) + "</button>").join(""); }
+  function drawSports() { $("at-sports").innerHTML = Object.entries(SPORT).map(([k, n]) => '<button type="button" data-sport="' + k + '" aria-pressed="' + (k === sport) + '">' + (ICON[k] ? '<img src="/assets/sport-' + ICON[k] + '.webp" alt="" width="24" height="24">' : "") + esc(n) + "</button>").join(""); }
   async function loadMatches() {
     const mine = ++run, host = $("at-matches"), q = $("at-q").value.trim(); if (tennis() || !matches.length) host.innerHTML = loading;
     try {
@@ -16,7 +17,7 @@
   }
   function drawMatches() {
     const words = plain($("at-q").value).split(/\s+/).filter(Boolean), rows = matches.filter((m) => Date.parse(m.start) > Date.now() && (tennis() || words.every((w) => plain(m.home + " " + m.away + " " + m.league).includes(w))));
-    $("at-matches").innerHTML = rows.length ? rows.slice(0, 40).map((m) => '<button type="button" data-match="' + esc(m.id) + '"><b>' + esc(m.home) + " – " + esc(m.away) + "</b><small>" + esc(m.league) + ", " + esc(day(m.start)) + "</small></button>").join("") + (rows.length > 40 ? '<p class="ed-dim">Pokazujemy 40 z ' + rows.length + " meczów. Wpisz nazwę, żeby zawęzić listę.</p>" : "") : '<div class="empty-state">' + (words.length ? "Nie ma takiego meczu w ofercie." : "Brak nadchodzących meczów w tej dyscyplinie.") + "</div>";
+    $("at-matches").innerHTML = rows.length ? rows.slice(0, 40).map((m) => '<button type="button" data-match="' + esc(m.id) + '"><b>' + esc(pair(m)) + "</b><small>" + esc(m.league) + ", " + esc(day(m.start)) + "</small></button>").join("") + (rows.length > 40 ? '<p class="ed-dim">Pokazujemy 40 z ' + rows.length + " meczów. Wpisz nazwę, żeby zawęzić listę.</p>" : "") : '<div class="empty-state">' + (words.length ? "Nie ma takiego meczu w ofercie." : "Brak nadchodzących meczów w tej dyscyplinie.") + "</div>";
   }
   async function choose(id) {
     const m = matches.find((x) => String(x.id) === id); if (!m) return; ev = m; markets = []; picks = []; all = false; group = ""; $("at-bq").value = ""; ai = null; $("at-text").value = ""; say($("at-ai-note"), ""); msg(""); draw(); $("at-engine").textContent = "";
@@ -40,7 +41,7 @@
   const ready = (p) => priceOf(p).odds > 1 && priceOf(p).odds <= 1000 && !!priceOf(p).book;
   function draw() {
     $("at-chosen").hidden = !ev; $("at-find").hidden = !!ev; $("at-bets-box").hidden = !ev; $("at-text-box").hidden = $("at-side").hidden = !picks.length;
-    if (!ev) return; $("at-chosen").innerHTML = "<div><b>" + esc(ev.home) + " – " + esc(ev.away) + "</b><small>" + esc(ev.league) + ", " + esc(day(ev.start)) + '</small></div><button class="button secondary" type="button" id="at-change">Zmień mecz</button>';
+    if (!ev) return; $("at-chosen").innerHTML = "<div><b>" + esc(pair(ev)) + "</b><small>" + esc(ev.league) + ", " + esc(day(ev.start)) + '</small></div><button class="button secondary" type="button" id="at-change">Zmień mecz</button>';
     const every = flat(), names = [...new Set(every.map((x) => x.m.name).filter(Boolean))], words = plain($("at-bq").value).split(/\s+/).filter(Boolean);
     $("at-bf").hidden = every.length <= 11; $("at-bm").hidden = names.length < 2; $("at-bm").innerHTML = '<option value="">Wszystkie zakłady</option>' + names.map((n) => '<option' + (n === group ? " selected" : "") + ">" + esc(n) + "</option>").join("");
     const chosen = (x) => picks.some((p) => p.id === x.id), list = every.filter((x) => chosen(x) || ((!group || x.m.name === group) && words.every((w) => plain(name(x.m, x.s) + " " + (x.m.name || "")).includes(w)))), top = words.length || group ? 60 : 11, show = all ? list : list.filter((x, i) => i < top || chosen(x));
@@ -51,7 +52,7 @@
   }
   function side() {
     if (!picks.length) return; const text = $("at-text").value.trim(), started = Date.parse(ev.start) <= Date.now(), bad = picks.some((p) => !ready(p));
-    $("at-cards").innerHTML = picks.map((p) => { const o = priceOf(p); return '<article class="ed-box at-card"><span>' + esc(ev.league) + "</span><h3>" + esc(name(p.m, p.s)) + "</h3><p>" + esc(ev.home) + " vs. " + esc(ev.away) + "<small>" + esc(day(ev.start)) + "</small></p><div><b>" + (o.odds > 1 ? odds(o.odds) : "—") + "</b><span>" + esc(BOOK[o.book] || o.book || "") + "</span></div></article>"; }).join("");
+    $("at-cards").innerHTML = picks.map((p) => { const o = priceOf(p); return '<article class="ed-box at-card"><span>' + esc(ev.league) + "</span><h3>" + esc(name(p.m, p.s)) + "</h3><p>" + esc(pair(ev, " vs. ")) + "<small>" + esc(day(ev.start)) + "</small></p><div><b>" + (o.odds > 1 ? odds(o.odds) : "—") + "</b><span>" + esc(BOOK[o.book] || o.book || "") + "</span></div></article>"; }).join("");
     const books = Math.min(...picks.map((p) => p.s.books.length)), row = (ok, t) => '<li data-ok="' + ok + '">' + t + "</li>";
     $("at-checks").innerHTML = row(!started, started ? "Mecz już się zaczął" : "Mecz jeszcze się nie zaczął") + row(!bad, bad ? "Wpisz kurs i wybierz bukmachera" : books ? "Kurs od " + books + (books === 1 ? " bukmachera" : " bukmacherów") : "Kurs wpisany ręcznie")
       + (!text ? row(false, "Brak analizy. Typ wyjdzie bez uzasadnienia") : ai ? (ai.text === text ? row(!ai.warnings.length, ai.warnings.length ? "Analiza AI wymaga sprawdzenia" : "Liczby w analizie zgadzają się z danymi") : row(false, "Tekst zmieniony po szkicu AI. Sprawdź liczby")) : row(true, "Analiza wpisana ręcznie"));
