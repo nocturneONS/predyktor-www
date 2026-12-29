@@ -39,7 +39,7 @@ export { pickLang } from "./_lang.js";
 /** Lista wszystkich newsów. Filtrów i stron kategorii nie ma (właściciel, 27.12.2026, 18:29). */
 export async function newsList({ params, env, request, next }) {
   const lang = String(params.lang || ""); if (!isLang(lang)) return next();
-  const T = text(lang), n = pageNo(request), d = (await ask(request, withLang("/news/list?page=" + n, lang))).data, items = (d?.items || []).filter((i) => i.kind === "post"); if (n > 1 && !items.length) return redirect(newsUrl(lang));
+  const T = text(lang), n = pageNo(request), d = (await ask(request, withLang("/news/home?page=" + n, lang))).data, items = (d?.items || []).filter((i) => i.kind === "post"); if (n > 1 && !items.length) return redirect(newsUrl(lang));
   return page({ env, request, lang, title: "Owltips", ...list(lang, T, n), heading: T.news,
-    home: d ? (items.length ? layout(items, lang, T, n) : '<div class="placeholder">' + T.none + "</div>") + pager(n, d.pages, newsUrl(lang), T) : null, boot: "window.__OWLTIPS_NEWS__=" + JSON.stringify({ page: n, path: "/news" }) + ";" });
+    home: d ? (items.length ? layout(items, lang, T, n, d.boxes) : '<div class="placeholder">' + T.none + "</div>") + pager(n, d.pages, newsUrl(lang), T) : null, boot: "window.__OWLTIPS_NEWS__=" + JSON.stringify({ page: n, path: "/news" }) + ";" });
 }

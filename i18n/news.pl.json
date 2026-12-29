@@ -11,6 +11,7 @@
  "newer": "Poprzednia strona",
  "pages": "Strony listy",
  "none": "Brak newsów. Nowe wpisy pojawią się tutaj.",
+ "empty": "Brak newsów.",
  "missing": "Nie ma takiego newsa",
  "missingText": "Adres jest nieprawidłowy albo news został usunięty.",
  "down": "Nie udało się wczytać newsa",
