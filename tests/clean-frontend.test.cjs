@@ -310,7 +310,7 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
   assert.ok(!html.includes('id="alerts-modal"') && !html.includes('id="up-alerts"'), "alerts are no longer separate profile-menu items or modal");
   assert.ok(html.includes('id="up-settings"') && html.includes('id="up-logout"'), "profile menu exposes only Settings and Logout");
   assert.match(html, /src\/alerts\.js/);
-  assert.ok(js.includes('langQuery("/news/home?page="')&&js.includes("data-page")&&!js.includes("/news/feed"));
+  assert.ok(js.includes('langQuery("/news/home")')&&!js.includes("nw-pages")&&!js.includes("/news/feed"));
   // 26.12.2026, 22:14 (właściciel): duży news, dwa mniejsze, reszta jednakowa; kategorie Ogólne, Transfery, Wywiady, Kontuzje, bez dyscyplin.
   assert.ok(!js.includes("nh-track") && !html.includes("nw-cats") && !html.includes("/pl/news/injuries"), "bez filtrów (27.12.2026, 18:29)");
   for (const id of ["home-trending", "home-dropping", "news-prev", "news-next"]) assert.ok(!html.includes('id="' + id + '"'), id);

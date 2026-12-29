@@ -774,9 +774,8 @@
   // Kafelki pod trzema najnowszymi newsami (właściciel, 29.12.2026, 9:15): działy i dyscypliny, w każdym do 3 najnowszych. Ta sama kolejność co w functions/_post.js (BOXES).
   const NEWS_BOX = [["injury", "Infortuni"], ["general", "Eventi"], ["tennis", "Tennis"], ["football", "Calcio"], ["basketball", "Basket"], ["hockey", "Hockey"], ["esport", "E-sport"]];
   const newsBoxes = (all) => '<div class="nw-boxes">' + NEWS_BOX.map(([k, name]) => { const l = (all[k] || []).slice(0, 3); return '<section class="db-tile nw-box"><header><h2>' + name + '</h2></header><div class="db-rows">' + (l.length ? l.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>Nessuna notizia.</p></div>") + '</div></section>'; }).join("") + '</div>';
-  // Strona listy; z adresu ?page=2 ustawia ją serwer strony. Filtrów nie ma (właściciel, 27.12.2026, 18:29).
-  const home = { news: null, page: 1, run: 0, seen: new Map(), ...(window.__OWLTIPS_NEWS__ && { page: window.__OWLTIPS_NEWS__.page }) };
-  const newsHref = (page) => NEWS_ROOT + (page > 1 ? "?page=" + page : "");
+  // Jedna strona bez numerów stron i filtrów (właściciel, 29.12.2026, 9:57 i 27.12.2026, 18:29).
+  const home = { news: null, run: 0 };
   const ago = (v) => { const t = Date.parse(v || ""); if (!Number.isFinite(t)) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? "{n} min fa".replace("{n}", m) : m < 1440 ? "{n} h fa".replace("{n}", Math.round(m / 60)) : new Date(t).toLocaleDateString("it-IT", { day: "numeric", month: "long" }); };
   function newsCover(n, big) {
     if (n.kind === "post" && n.cover_key) return '<div class="news-cover news-photo' + (big ? " big" : "") + '"><img src="' + USER_API + '/news/cover/' + esc(String(n.cover_key).split("/").pop()) + '" alt="' + esc(n.cover_alt || "") + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1200" height="630"></div>';
@@ -790,13 +789,11 @@
       meta: '<span class="nw-meta">' + '<b>' + esc(NEWS_TOPIC[n.topic] || NEWS_TOPIC.general) + '</b>' + (n.source ? '<span>' + "Fonte: {s}".replace("{s}", () => esc(n.source)) + '</span>' : "") + '</span>' };
   }
   const newsCard = (n, big) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + (big === true && p.lead ? '<p class="nw-intro">' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
-  // Ten sam układ co na serwerze: layout i pager w functions/_post.js. Linki to prawdziwe adresy, a klik podmienia kafelki na miejscu.
-  function newsHtml({ items, pages, boxes }) {
+  // Ten sam układ co na serwerze: layout w functions/_post.js.
+  function newsHtml({ items, boxes }) {
     if (!items.length) return "<div class=\"placeholder\">Nessuna notizia. I nuovi articoli appariranno qui.</div>";
-    const page = home.page, to = newsHref, [lead, ...side] = page > 1 ? [] : items.slice(0, 3), rest = page > 1 ? items : items.slice(3), nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
-    const step = (n, rel, label, d) => n < 1 || n > pages ? "" : '<a class="nw-step" rel="' + rel + '" href="' + to(n) + '" data-page="' + n + '" aria-label="' + label + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></a>';
-    return (lead ? '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n)).join("") + '</div>' : "") + '</div>' : "") + (page === 1 ? newsBoxes(boxes || {}) : rest.length ? '<div class="nw-grid">' + rest.map((n) => newsCard(n)).join("") + '</div>' : "")
-      + (pages > 1 ? "<nav class=\"nw-pages\" aria-label=\"Pagine dell’elenco\">" + step(page - 1, "prev", "Pagina precedente", "M15 5l-7 7 7 7") + nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span>…</span>' : "") + '<a href="' + to(n) + '" data-page="' + n + '"' + (n === page ? ' aria-current="page"' : "") + '>' + n + '</a>').join("") + step(page + 1, "next", "Pagina successiva", "M9 5l7 7-7 7") + '</nav>' : "");
+    const [lead, ...side] = items.slice(0, 3);
+    return '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n)).join("") + '</div>' : "") + '</div>' + newsBoxes(boxes || {});
   }
   function drawNews(changed) {
     const grid = $("#news-grid"); if (!grid || !home.news) return;
@@ -805,25 +802,16 @@
     const first = home.html === undefined && !grid.querySelector(".nw:not(.nw-skel .nw)"); home.html = html; // treść z serwera podmieniamy bez animacji
     grid.classList.remove("appear"); grid.innerHTML = html; if (first || changed === true) appear(grid);
   }
-  /** Newsy dla wybranego filtra i strony. Każdy zestaw pamiętamy przez minutę, więc powrót do filtra jest natychmiastowy. */
+  /** Newsy pamiętamy przez minutę, więc powrót do sekcji jest natychmiastowy. */
   async function loadNews(changed) {
-    const grid = $("#news-grid"), run = ++home.run, key = home.page, hit = home.seen.get(key); if (!grid) return;
-    if (hit) { home.news = hit; drawNews(changed); if (Date.now() - hit.at < 60000) return grid.removeAttribute("aria-busy"); } else if (changed) grid.setAttribute("aria-busy", "true");
+    const grid = $("#news-grid"), run = ++home.run, hit = home.news; if (!grid) return;
+    if (hit) { drawNews(changed); if (Date.now() - hit.at < 60000) return grid.removeAttribute("aria-busy"); } else if (changed) grid.setAttribute("aria-busy", "true");
     try {
-      const d = await request(langQuery("/news/home?page=" + home.page)); if (run !== home.run) return;
-      home.news = { items: d.items || [], boxes: d.boxes, pages: Number(d.pages) || 1, at: Date.now() }; home.seen.set(key, home.news); drawNews(changed && !hit);
+      const d = await request(langQuery("/news/home")); if (run !== home.run) return;
+      home.news = { items: d.items || [], boxes: d.boxes, at: Date.now() }; drawNews(changed && !hit);
     } catch { if (run === home.run && !hit && (changed || !grid.querySelector(".nw:not(.nw-skel .nw)"))) { home.html = null; grid.innerHTML = failed("Impossibile caricare le notizie.", "news"); } }
     finally { if (run === home.run) grid.removeAttribute("aria-busy"); }
   }
-  // Numer strony działa na miejscu, bez nowej strony. Na adresach /news zmienia się też adres, żeby odświeżenie i zmiana języka go nie gubiły.
-  function setNews(page) {
-    if (page === home.page) return; home.page = page;
-    if (ON_NEWS && !PAGE) history.replaceState(history.state, "", newsHref(page));
-    loadNews(true); window.scrollTo(0, 0);
-  }
-  $("#home-view")?.addEventListener("click", (e) => {
-    const a = e.target.closest(".nw-pages a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (a.dataset.page) setNews(Number(a.dataset.page));
-  });
   // Odczyt wpisu (najczęściej czytane, do statystyk). Niczego nie zapisujemy w przeglądarce; powtórki odsiewa serwer.
   if (window.__OWLTIPS_POST__?.slug) setTimeout(() => request("/news/read", { method: "POST", body: { slug: window.__OWLTIPS_POST__.slug } }).catch(() => {}), 4000);
   document.addEventListener("click", async (e) => {
@@ -913,10 +901,10 @@
     return '<li>' + (mark ? '<s>' + odd(q.open) + '</s><span class="to" aria-hidden="true">' + TO + '</span>' : "<span></span><span></span>") + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b>' + (mark || "<span></span>") + (mark ? '<em class="' + (q.odds > q.open ? "up" : "dn") + '">' + movePct(q) + '</em>' : "<span></span>") + '<span class="bk">' + bookLogo(String(q.provider || "").toLowerCase(), 24) + '</span></li>'; }).join("");
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookRows(t);
-    return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + t.league + '</span>'
+    return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span>'
       + '<h2>' + oneLine(t.name, t.player) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
-      + '<div class="me-foot">' + oddsThumbs(t) + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p>' + (list ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + '</div></div>'
-      + (list ? "<div class=\"me-r\"><ul aria-label=\"Quote dei bookmaker\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Nascondi le quote" : "Confronta le quote") + '">' + "Quote" + '</button></div>' : "") + '</article>';
+      + '<div class="me-foot">' + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p>' + (list ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + oddsThumbs(t) + '</div></div>'
+      + (list ? "<div class=\"me-r\"><ul aria-label=\"Quote dei bookmaker\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Nascondi le quote" : "Confronta le quote") + '">' + "Confronta le quote" + '</button></div>' : "") + '</article>';
   }
   // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Zwykła kolejność to największa różnica na górze; kafelki idą w tej samej kolejności.
   const sortOf = { vb: { by: "diff", up: false }, lb: { by: "diff", up: false }, do: { by: "diff", up: false } };
