@@ -531,7 +531,7 @@ tr.me td:first-child{border-radius:.625rem 0 0 .625rem}tr.me td:last-child{borde
 .post-side{position:sticky;top:1.25rem}.post-side h2{font-size:1.125rem;margin:0 0 .375rem}.post-side ul{list-style:none;margin:0;padding:0}.post-side li+li{border-top:1px solid var(--line2)}.post-side a{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:.875rem;align-items:center;padding:.8125rem 0;color:var(--text);text-decoration:none}.post-side img{width:6rem;height:4rem;object-fit:cover}.post-side b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.875rem;line-height:1.35;font-weight:600}.post-side a:hover b{text-decoration:underline;text-underline-offset:3px}.post-side time{display:block;margin-top:.25rem;font-size:.78125rem;color:var(--muted)}
 .post-more{margin-top:2.75rem}
 @media (max-width:62.5em){.post-page{grid-template-columns:minmax(0,1fr);gap:2.25rem}.post-side{position:static}.post-share{margin-left:-.625rem}}
-.post-tags{display:flex;flex-wrap:wrap;gap:.375rem}.post-tags span{font-size:.78125rem;border:1px solid transparent;background:var(--fill);border-radius:62.4375rem;padding:3px .625rem}
+.post-tags{display:flex;flex-wrap:wrap;gap:.375rem}.post-tags span{font-size:.78125rem;border:1px solid transparent;background:var(--fill);padding:3px .625rem}/* To samo tło pod datą publikacji; oba bez zaokrągleń (właściciel, 29.12.2026, 14:59) */.post-meta{align-items:center}.post-meta>span:first-child{padding:3px .625rem;background:var(--fill)}
 /* 22.12.2026: Value Bets */
 .vb-filters{display:flex;flex-wrap:wrap;gap:.625rem;align-items:flex-end;margin-bottom:.875rem}
 .vb-filters label{display:flex;flex-direction:column;gap:.25rem;font-size:.75rem;font-weight:600;color:var(--muted)}
