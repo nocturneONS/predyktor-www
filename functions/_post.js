@@ -42,15 +42,9 @@ export const rows = (list, lang, T) => "<ul>" + posts(list).map((n) => row(n, la
 /** Kafelki pod trzema najnowszymi (właściciel, 29.12.2026, 9:15): dział albo dyscyplina, w każdym do 3 najnowszych, jeden w wierszu. Ta sama kolejność co w src/platform-v3.js (NEWS_BOX). */
 export const BOXES = ["injury", "general", "tennis", "football", "basketball", "hockey", "esport"];
 export const boxes = (all, lang, T) => '<div class="nw-boxes">' + BOXES.map((k) => { const l = posts(all[k]).slice(0, 3); return '<section class="db-tile nw-box"><header><h2>' + esc(T.topic[k] || T.cat[k]) + '</h2></header><div class="db-rows">' + (l.length ? l.map((n) => card(n, lang, T)).join("") : '<div class="db-none"><p>' + T.empty + "</p></div>") + "</div></section>"; }).join("") + "</div>";
-/** Pierwsza strona: duży najnowszy news (1/2), obok dwa mniejsze (1/2), niżej kafelki działów. Następne strony: same jednakowe. */
-export const layout = (list, lang, T, page = 1, box = null) => { const l = posts(list), top = page > 1 ? [] : l.slice(0, 3), rest = l.slice(top.length);
-  return (top.length ? '<div class="nw-top">' + card(top[0], lang, T, true) + (top.length > 1 ? '<div class="nw-two">' + top.slice(1).map((n) => card(n, lang, T)).join("") + "</div>" : "") + "</div>" : "") + (page === 1 && box ? boxes(box, lang, T) : rest.length ? grid(rest, lang, T) : ""); };
-/** Numery stron: pierwsza, ostatnia i sąsiednie. */
-export function pager(page, pages, base, T) {
-  if (!(pages > 1)) return ""; const to = (n) => base + (n > 1 ? "?page=" + n : ""), nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
-  const step = (n, rel, label, d) => n < 1 || n > pages ? "" : '<a class="nw-step" rel="' + rel + '" href="' + to(n) + '" aria-label="' + label + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></a>';
-  return '<nav class="nw-pages" aria-label="' + T.pages + '">' + step(page - 1, "prev", T.newer, "M15 5l-7 7 7 7") + nums.map((n, i) => (i && n - nums[i - 1] > 1 ? "<span>…</span>" : "") + '<a href="' + to(n) + '"' + (n === page ? ' aria-current="page"' : "") + ">" + n + "</a>").join("") + step(page + 1, "next", T.older, "M9 5l7 7-7 7") + "</nav>";
-}
+/** Duży najnowszy news (1/2), obok dwa mniejsze (1/2), niżej kafelki działów. Bez kafelków (strona „nie ma takiego newsa”): reszta w siatce. */
+export const layout = (list, lang, T, box = null) => { const l = posts(list), top = l.slice(0, 3), rest = l.slice(3);
+  return (top.length ? '<div class="nw-top">' + card(top[0], lang, T, true) + (top.length > 1 ? '<div class="nw-two">' + top.slice(1).map((n) => card(n, lang, T)).join("") + "</div>" : "") + "</div>" : "") + (box ? boxes(box, lang, T) : rest.length ? grid(rest, lang, T) : ""); };
 /** Filtry nad newsami. `on`: końcówka adresu albo "" dla wszystkich. Przeglądarka filtruje na miejscu, linki są dla wyszukiwarek i bez skryptów. */
 const X = "M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z";
 /** Udostępnianie (właściciel, 27.12.2026): X i kopiuj link. Zwykłe linki, bez skryptów i śledzenia portali. */

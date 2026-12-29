@@ -12,7 +12,7 @@
   function place() {
     // Lista ma dokładnie szerokość pola (właściciel, 28.12.2026, 13:15). Dłuższe pozycje zawijają się.
     const b = sel.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, below = vh - b.bottom - 14, above = b.top - 14, w = b.width;
-    box.style.width = w + "px"; box.style.maxHeight = "none";
+    box.style.width = w + "px"; box.classList.toggle("is-narrow", w < 80); box.style.maxHeight = "none";
     const want = Math.min(box.scrollHeight + 2, 340), up = below < want && above > below; box.style.maxHeight = Math.max(120, Math.min(340, up ? above : below)) + "px";
     const p = box.getBoundingClientRect(); box.style.left = Math.max(8, Math.min(b.left, vw - p.width - 8)) + "px"; box.style.top = (up ? b.top - p.height - 6 : b.bottom + 6) + "px";
   }

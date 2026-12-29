@@ -23,8 +23,8 @@ test("artykuł: własny adres, hreflang tylko dla gotowych języków, bez obcego
 });
 test("lista: układ, numery stron; adresy dawnych kategorii i dyscyplin do wszystkich newsów (27.12.2026, 18:29: bez filtrów)",async()=>{
  let asked=[];api((u)=>{asked.push(u.search);return {items:[item(1),item(2),item(3),item(4)],pages:9}}); const index="functions/[lang]/news/index.js";
- const a=await get(index,"/en/news?page=2",{lang:"en"}); assert.equal(asked[0],"?page=2&lang=en"); assert.ok(!a.html.includes('class="nw-top"')&&!a.html.includes("nw-cats"),"duży news tylko na pierwszej stronie, filtrów nie ma"); assert.deepEqual([...a.html.split('class="nw-pages"')[1].split("</nav>")[0].matchAll(/href="[^"]*?(?:page=(\d+))?"/g)].map(m=>m[1]||"1"),["1","1","2","3","9","3"]); assert.ok(a.html.includes("<title>Owltips</title>")&&a.html.includes('__OWLTIPS_NEWS__={"page":2,"path":"/news"}')&&a.html.includes('hreflang="de" href="https://owltips.app/de/news?page=2"'));
- const b=await get(index,"/pl/news",{lang:"pl"}); const top=b.html.split('class="nw-top"')[1].split('class="nw-grid"'); assert.equal((top[0].match(/<article/g)||[]).length,3); assert.ok(top[0].indexOf("wpis-1")<top[0].indexOf("nw-two")&&top[1].includes("wpis-4"));
+ const a=await get(index,"/en/news?page=2",{lang:"en"}); assert.deepEqual([a.res.status,a.res.headers.get("location")],[301,"/en/news"],"numerów stron nie ma (29.12.2026, 9:57)");
+ const b=await get(index,"/pl/news",{lang:"pl"}); assert.equal(asked[0],""); const top=b.html.split('class="nw-top"')[1].split('class="nw-boxes"'); assert.equal((top[0].match(/<article/g)||[]).length,3); assert.ok(top[0].indexOf("wpis-1")<top[0].indexOf("nw-two")&&!b.html.includes("nw-pages"));
  for(const old of ["injuries","events","transfers","interviews","general"]){const x=await get(slug,"/pl/news/"+old,{lang:"pl",slug:old}); assert.deepEqual([x.res.status,x.res.headers.get("location")],[301,"/pl/news"],old);}
  const d=await get(slug,"/pl/news/hockey",{lang:"pl",slug:"hockey"}); assert.deepEqual([d.res.status,d.res.headers.get("location")],[301,"/pl/news"]);
 });
@@ -36,7 +36,7 @@ test("brak artykułu to 404 z komunikatem, awaria to 503, obcy język idzie dale
 test("adres bez języka prowadzi do wersji według kraju; strona Wiadomości ma linki w kodzie",async()=>{
  const r=await get("functions/news/[slug].js","/news/abc?x=1",{slug:"abc"},{country:"DE"}); assert.equal(r.res.status,302); assert.equal(r.res.headers.get("location"),"/de/news/abc?x=1"); assert.equal((await get("functions/news/index.js","/news",{},{country:"US"})).res.headers.get("location"),"/us/news");
  api(()=>({items:[1,2,3,4].map(item),pages:3})); const {html}=await get("functions/[lang]/news/index.js","/pl/news",{lang:"pl"});
- for(const x of ['href="/pl/news/wpis-1"','href="/pl/news/wpis-4"','href="/pl/news?page=2"','rel="canonical" href="https://owltips.app/pl/news"','hreflang="pt" href="https://owltips.app/pt/news"','class="nw-top"',"<title>Owltips</title>"]) assert.ok(html.includes(x),x); assert.ok(!html.includes("nw-skel")&&!html.includes("<!--news-->"));
+ for(const x of ['href="/pl/news/wpis-1"','rel="canonical" href="https://owltips.app/pl/news"','hreflang="pt" href="https://owltips.app/pt/news"','class="nw-top"',"<title>Owltips</title>"]) assert.ok(html.includes(x),x); assert.ok(!html.includes("nw-skel")&&!html.includes("<!--news-->"));
  api(()=>new Response("",{status:500})); assert.ok((await get("functions/[lang]/news/index.js","/pl/news",{lang:"pl"})).html.includes("nw-skel"),"awaria: zostaje szkielet, dane dociągnie przeglądarka");
 });
 test("RSS i mapa strony we wszystkich gotowych językach",async()=>{
