@@ -1322,3 +1322,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .post-crumbs{margin-bottom:.875rem}.post-article h1{margin-bottom:1.0625rem}.post-bar{margin-bottom:1.25rem}.post-share{margin-block:-.4375rem}.post-cover{margin-bottom:1.25rem}.post-lead{margin-bottom:.875rem}
 .post-body{line-height:1.65}.post-body :is(p,ul,blockquote,figure){margin-bottom:.625rem}.post-body h2{margin:1.125rem 0 .5rem}
 @media (max-width:42.5em){.post-share{margin-block:-.75rem}}
+/* Wysuwane menu: kreska także nad powiadomieniami, konfiguracją i awatarem; te trzy od lewej, najpierw ikona, potem napis (właściciel, 29.12.2026, 15:40) */
+@media (max-width:53.75em){.side .side-foot{padding-top:.625rem;border-top:1px solid var(--line2)}.side .side-foot .nav .nav-btn{flex-direction:row;text-align:left}.side #bell-btn .mine-dot{right:auto;left:1.875rem}.side :is(.nav a,.nav .nav-btn){min-height:clamp(2.5625rem,5.8svh,3.625rem);padding-block:.25rem}}
