@@ -1444,12 +1444,17 @@
     if (prev && document.startViewTransition && !reducedMotion()) document.startViewTransition(() => showViewNow(name, prev)).ready.catch(() => {}); // przerwana animacja nie jest błędem
     else showViewNow(name, prev);
   }
-  // Karta przeglądarki: zawsze „Owltips”, tytuł ma tylko otwarty artykuł (właściciel, 25.12 i 26.12.2026) oraz strategia i kalkulator pod własnym adresem.
+  // Karta przeglądarki: „Nazwa sekcji | Owltips” w każdej sekcji (właściciel, 29.12.2026, 20:11; zmienia „zawsze Owltips” z 25.12). Nazwy bierzemy z menu. Otwarty artykuł ma swój tytuł.
   const POST_TITLE = PAGE ? document.title : null, PAGE_PATH = PAGE ? location.pathname : null;
-  const learnTitle = (name) => { const learn = /^strateg/.test(name) ? window.OwlStrategies : name === "calculators" ? window.OwlCalc : null, id = /^#(?:strategy|calculator)-(.+)$/.exec(R.hash)?.[1]; try { return learn ? learn.meta(id).title + " | " + "Owltips" : "Owltips"; } catch { return "Owltips"; } };
+  const TAB_NAME = { mine: "#up-mine", settings: "#up-settings", admin: "#up-admin", editorial: "#up-editorial" };
+  function viewTitle(name) {
+    const learn = /^strateg/.test(name) ? window.OwlStrategies : name === "calculators" ? window.OwlCalc : null, id = /^#(?:strategy|calculator)-(.+)$/.exec(R.hash)?.[1]; let title = "";
+    try { title = learn && id ? learn.meta(id).title : $(TAB_NAME[name === "admin" && /^#editorial/.test(R.hash) ? "editorial" : name] || '[data-nav="' + (name === "strategy" ? "strategies" : name) + '"]')?.textContent.trim(); } catch {}
+    return title ? title + " | " + "Owltips" : "Owltips";
+  }
   function showViewNow(name, prev) {
     viewPath = PREMIUM.test(R.hash) ? null : location.pathname;
-    currentView = name; document.title = POST_TITLE && location.pathname === PAGE_PATH && (name === "post" || name === PAGE.section) ? POST_TITLE : learnTitle(name);
+    currentView = name; document.title = POST_TITLE && location.pathname === PAGE_PATH && (name === "post" || name === PAGE.section) ? POST_TITLE : viewTitle(name);
     $("#list-view").hidden = name !== "tips";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
     const dashView = $("#dashboard-view"); if (dashView) dashView.hidden = name !== "dashboard";
