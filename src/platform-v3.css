@@ -1086,6 +1086,8 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .tb td.tz{box-shadow:inset 3px 0 0 var(--z)}
 .tb-legend{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line2);display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}.tb-legend li{display:inline-flex;align-items:center;gap:6px}.tb-legend i{flex:none;width:4px;height:14px;border-radius:2px;background:var(--z)}.tb-legend b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
 @container (min-width:421px) and (max-width:620px){.tb-nba td:first-child,.tb-nba thead th:first-child{width:62px;padding-left:4px}.tb-nba thead th:first-child{padding-left:34px}.tb-nba .tb-mv{width:26px}.tb-nba td,.tb-nba thead th{padding-left:6px;padding-right:6px}}
+/* NBA i NHL w wąskiej kolumnie: miasto w jednym wierszu, bez M (to suma Z, ZD, P i PD), ciaśniejsze odstępy (właściciel, 29.12.2026, 11:36) */
+:is(.tb-nba,.tb-nhl) .nick{white-space:nowrap}@container (max-width:620px){:is(.tb-nba,.tb-nhl) .tb-who{gap:5px}}@container (min-width:421px) and (max-width:500px){.tb-m{display:none}:is(.tb-nba,.tb-nhl) :is(td,thead th,tbody th):nth-child(n){padding-left:4px;padding-right:4px}:is(.tb-nba,.tb-nhl) tr>:first-child:nth-child(n){width:58px;padding-left:2px}:is(.tb-nba,.tb-nhl) thead th:first-child:nth-child(n){padding-left:32px}:is(.tb-nba,.tb-nhl) .tb-mv{width:26px}:is(.tb-nba,.tb-nhl) .tb-form{gap:2px}:is(.tb-nba,.tb-nhl) .tb-form i{width:18px}:is(.tb-nba,.tb-nhl) .nick{font-size:13.5px}}
 @media (max-width:360px){.tb-nba td:first-child,.tb-nba thead th:first-child,.tb-nhl td:first-child,.tb-nhl thead th:first-child{width:34px;padding-left:6px}}
 #chat-count{color:var(--muted)}
 /* Audyt web-design-guidelines (28.12.2026) */
