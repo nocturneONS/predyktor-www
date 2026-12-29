@@ -845,7 +845,7 @@
     const post = n.kind === "post", url = post ? NEWS_ROOT + "/" + n.slug : /^https:\/\//.test(n.url || "") ? n.url : "", when = n.reviewed_at || n.published_at, t = Date.parse(when || "");
     return { title: (post ? n.title : n.summary || n.title) || "", lead: post ? n.lead || "" : "", open: url ? '<a class="nw-link" href="' + esc(url) + '"' + (post ? "" : ' target="_blank" rel="noopener nofollow"') + '>' : '<div class="nw-link">', close: url ? "</a>" : "</div>",
       date: Number.isFinite(t) ? '<time datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "",
-      meta: '<span class="nw-meta">' + '<b>' + esc(NEWS_TOPIC[n.topic] || NEWS_TOPIC.general) + '</b>' + (n.source ? '<span>' + "Quelle: {s}".replace("{s}", () => esc(n.source)) + '</span>' : "") + '</span>' };
+      meta: '<span class="nw-meta">' + '<b>' + esc(NEWS_TOPIC[n.topic] || NEWS_TOPIC.general) + '</b>' + (n.unconfirmed ? '<em class="nw-unsure">' + "Unbestätigt" + '</em>' : "") + (n.source ? '<span>' + "Quelle: {s}".replace("{s}", () => esc(n.source)) + '</span>' : "") + '</span>' };
   }
   const newsCard = (n, big, lead = big === true) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + (lead && p.lead ? '<p class="nw-intro">' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
   // Ten sam układ co na serwerze: layout w functions/_post.js.

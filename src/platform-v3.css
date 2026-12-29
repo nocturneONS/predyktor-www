@@ -1300,7 +1300,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:43.75em){.calc-nav a{padding:0 .75rem;font-size:.8125rem}}
 .top-row .brand a{display:grid;place-items:center start;min-width:2.75rem;min-height:2.75rem;color:inherit}.top-row .brand a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* Dział na kafelku newsa: odwrócone kolory, ciemne tło w jasnym motywie, jasne w ciemnym, nie zielony (właściciel, 29.12.2026, 15:23) */
-.nw .nw-meta{align-items:center}.nw .nw-meta b{padding:3px .5rem;background:var(--on);color:var(--on-t)}
+/* Doniesienia, których nikt jeszcze nie potwierdził (właściciel, 29.12.2026, 23:40) */.nw-unsure{padding:3px .5rem;background:light-dark(#fef3c7,#3a2a10);color:light-dark(#92400e,#fbbf6b);font-style:normal;font-weight:600}.nw .nw-meta{align-items:center}.nw .nw-meta b{padding:3px .5rem;background:var(--on);color:var(--on-t)}
 /* Telefon: data, flaga i pełna nazwa turnieju z nawierzchnią w jednej linii (właściciel, 29.12.2026, 15:33) */
 @media (max-width:30em){.tip-top>.disc{margin-inline:2rem;gap:.375rem;font-size:.84375rem}.tip-top>.disc>*{font-size:inherit}.tip-top>.disc>.lg-name{letter-spacing:0}}
 /* Otwarty news: źródło bez podkreślenia, między wszystkimi częściami ten sam odstęp, ok. 20 px na oko; tekst ma własną interlinię, więc jego marginesy są mniejsze (właściciel, 29.12.2026, 15:35) */
