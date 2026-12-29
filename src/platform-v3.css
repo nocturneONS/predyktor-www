@@ -1,5 +1,8 @@
-:root{color-scheme:light;--bg:#f4f5f7;--side:#ffffff;--card:#ffffff;--line:#e5e7eb;--line2:#eef0f3;--text:#111827;--muted:#586170;--dim:#9ca3af;--pill:#ffffff;--pill-on:#111827;--pill-on-text:#ffffff;--hover:#f3f4f6;--up:#15803d;--up-bg:#dcfce7;--down:#b91c1c;--down-bg:#fee2e2;--brand:#c6e515;--brand-ink:#1a2e05;--shadow:0 1px 2px rgba(16,24,40,.04);--focus:#2563eb}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0b0e12;--side:#0f141a;--card:#131a22;--line:#26313b;--line2:#1c252e;--text:#f3f5f7;--muted:#a3adb7;--dim:#6f7d89;--pill:#131a22;--pill-on:#d2f51d;--pill-on-text:#0b0e12;--hover:#1a232d;--up:#4ade80;--up-bg:#123321;--down:#f87171;--down-bg:#3a1618;--brand:#d2f51d;--brand-ink:#0b0e12;--shadow:none;--focus:#60a5fa}
+:root{color-scheme:light;--bg:#f3f6f4;--side:#ffffff;--card:#ffffff;--line:#dde5df;--line2:#eaf0ec;--text:#172129;--muted:#53616a;--dim:#6b7880;--pill:#ffffff;--pill-on:#172129;--pill-on-text:#ffffff;--hover:#eff3f0;--up:#15803d;--up-bg:#dcfce7;--down:#b91c1c;--down-bg:#fee2e2;--brand:#c6e515;--brand-ink:#1a2e05;--shadow:0 1px 2px rgba(16,24,40,.04);--focus:#2563eb}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1115;--side:#111b22;--card:#111b22;--line:#2a3a43;--line2:#1d2b34;--text:#f3f7f8;--muted:#a7b6be;--dim:#83939c;--pill:#111b22;--pill-on:#d2f51d;--pill-on-text:#0b0e12;--hover:#17242c;--up:#4ade80;--up-bg:#123321;--down:#f87171;--down-bg:#3a1618;--brand:#d2f51d;--brand-ink:#0b0e12;--shadow:none;--focus:#60a5fa}
+/* Kolory od zespołu (właściciel, 29.12.2026, 11:01). Market Edge: turkus = Owl wyżej, bursztyn = bukmacherzy wyżej; to kierunek różnicy, nie wygrana i przegrana. Wyniki i forma: spokojniejsza zieleń, czerwień i żółć. */
+:root{--owl:#067594;--book:#94600f;--win:#246b41;--win-bg:#e1f1e6;--loss:#9b3a34;--loss-bg:#f8e5e3;--draw:#7a5a10;--draw-bg:#f6eed3}
+:root[data-theme=dark]{--owl:#62c9ea;--book:#f1bd62;--win:#8fd3aa;--win-bg:#1b3a2b;--loss:#e5a3a3;--loss-bg:#3d2528;--draw:#d9c07a;--draw-bg:#353021}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{height:100%}
@@ -30,8 +33,8 @@ button,input{font:inherit;color:inherit}
 .avatar{width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:800;font-size:13px}
 /* panel użytkownika */
 .badge{font-size:10px;font-weight:700;letter-spacing:.02em;border-radius:6px;padding:2px 6px;background:var(--line2);color:var(--muted);flex:none}
-.badge.admin{background:#111827;color:#fff}.badge.pro{background:var(--brand);color:var(--brand-ink)}
-:root[data-theme=dark] .badge.admin{background:#f3f5f7;color:#0b0e12}
+.badge.admin{background:#172129;color:#fff}.badge.pro{background:var(--brand);color:var(--brand-ink)}
+:root[data-theme=dark] .badge.admin{background:#f3f7f8;color:#0b0e12}
 .up-item{display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:8px;padding:8px;min-height:40px;font-size:13px;cursor:pointer;text-align:left}
 .up-item:hover{background:var(--hover)}
 .up-item svg{width:16px;height:16px;color:var(--muted)}
@@ -202,7 +205,7 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .fi{width:22px;height:15px;border-radius:3px;flex:none;display:inline-block;background-size:cover;background-position:center;box-shadow:0 0 0 1px var(--line2)}
 .fi-neutral{background:var(--line2)}
 .result{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px}
-.result.won{background:var(--up-bg);color:var(--up)}.result.lost{background:var(--down-bg);color:var(--down)}.result.void{background:var(--line2);color:var(--muted)}
+.result.void{background:var(--line2);color:var(--muted)}
 .vote[disabled],.vote[aria-disabled=true]{cursor:default;opacity:.7}
 .placeholder{border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted);font-size:13.5px}
 .status-line{font-size:13px;color:var(--muted);margin:10px 0 0}
@@ -388,13 +391,13 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .duel-v.hot.fav{color:#f97316}
 .duel-f{display:grid;place-items:center;height:16px}.duel-f span{display:block;line-height:0}.duel-f .flame{width:15px;height:15px;fill:#f97316;fill-rule:evenodd}
 /* Dymki w stylu strony (src/tooltips.js) */
-.ot-tip{position:fixed;z-index:200;max-width:260px;padding:7px 10px;border-radius:9px;background:var(--pill-on,#111827);color:var(--pill-on-text,#fff);font:600 12px/1.35 Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease;white-space:normal;overflow-wrap:anywhere}
+.ot-tip{position:fixed;z-index:200;max-width:260px;padding:7px 10px;border-radius:9px;background:var(--pill-on,#172129);color:var(--pill-on-text,#fff);font:600 12px/1.35 Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease;white-space:normal;overflow-wrap:anywhere}
 .ot-tip.on{opacity:1;transform:none}
 .ot-tip::after{content:"";position:absolute;left:var(--arrow-x,50%);width:8px;height:8px;background:inherit;transform:translateX(-50%) rotate(45deg)}
 .ot-tip[data-place=top]::after{bottom:-4px}
 .ot-tip[data-place=bottom]::after{top:-4px}
 .ot-tip[data-place=right]::after{left:-4px;top:50%;transform:translateY(-50%) rotate(45deg)}
-:root[data-theme=dark] .ot-tip{background:#f3f5f7;color:#0b0e12}
+:root[data-theme=dark] .ot-tip{background:#f3f7f8;color:#0b0e12}
 @media (prefers-reduced-motion:reduce){.ot-tip{transition:none}}
 /* Forma: równe kwadraty (wymiary dają pełne piksele przy skali 90%), prawdziwa zieleń i czerwień */
 .h2h-section .form{display:inline-grid;grid-auto-flow:column;grid-auto-columns:10px;gap:3.3333px}
@@ -406,14 +409,14 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 /* Paski gemów: neutralne (wyższa wartość jaśniejsza w ciemnym motywie / ciemniejsza w jasnym), kolor tylko „on fire” */
 .duel-side i.hi{background:#374151}
 .duel-side i.lo{background:#b6bcc6}
-:root[data-theme=dark] .duel-side i.hi{background:#f3f5f7}
+:root[data-theme=dark] .duel-side i.hi{background:#f3f7f8}
 :root[data-theme=dark] .duel-side i.lo{background:#7b8794}
 /* Etykiety Ranking / Forma / Minuty na korcie jak tytuły „% wygranych gemów…” (podpis „Ostatnie 5 meczów” bez zmian) */
 .h2h-section .stats td:nth-child(2){font-size:12px;font-weight:600;color:var(--muted)}
 .h2h-section .stats td:nth-child(2) small{font-weight:400}
 /* Liczby w kolorze pasków */
 .duel-v.t-hi{color:#374151}.duel-v.t-lo{color:#9aa1ab}
-:root[data-theme=dark] .duel-v.t-hi{color:#f3f5f7}:root[data-theme=dark] .duel-v.t-lo{color:#7b8794}
+:root[data-theme=dark] .duel-v.t-hi{color:#f3f7f8}:root[data-theme=dark] .duel-v.t-lo{color:#7b8794}
 /* Forma +25%: kwadraty 12,22 px (11 px przy skali 90%) */
 .h2h-section .form{grid-auto-columns:12.2222px;gap:3.3333px}
 .h2h-section .form i{width:12.2222px!important;height:12.2222px!important;border-radius:2.2222px!important}
@@ -584,7 +587,7 @@ html[data-theme=dark] .plan{background:linear-gradient(160deg,#17232d,#0d1319 46
 .plan ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:11px;justify-content:center;text-align:left;font-size:15px;line-height:1.35}.plan li{display:flex;align-items:center;gap:11px}.plan li svg{flex:none;width:20px;height:20px;color:var(--pl)}html[data-theme=light] .plan li svg{color:#5f7a00}
 .plan-wave{position:absolute;right:-1px;bottom:-1px;width:58%;height:74px;border-bottom-right-radius:17px;fill:var(--pl)}.plan-wave path{opacity:.16}.plan-wave path+path{opacity:.1}.plan-top .plan-wave path{opacity:.42}.plan-top .plan-wave path+path{opacity:.2}
 @media (prefers-reduced-motion:reduce){.plan-go{transition:none}}
-.vip-foot{font-size:12.5px;color:var(--muted);margin:20px 2px;line-height:1.5;text-align:center}html[data-theme=light] .vip-foot{color:#586170}
+.vip-foot{font-size:12.5px;color:var(--muted);margin:20px 2px;line-height:1.5;text-align:center}html[data-theme=light] .vip-foot{color:#53616a}
 @container (max-width:640px){.plans{width:auto;grid-template-columns:minmax(0,1fr);max-width:420px;margin:18px auto 0}.plan:not(.plan-top){margin-block:0}}
 /* Zakup Premium (25.12.2026) */
 .co{max-width:720px;margin:0 auto;display:grid;gap:14px}
@@ -722,7 +725,7 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 .chat-win[hidden]{display:none}
 /* Zakładki na całą szerokość i wysokość paska, tyle kolumn, ile widać kanałów, bez linii (właściciel, 28.12.2026, 11:34). Wybrana ma tło rozmowy. */
 .chat-win .chat-head{padding:0;border:0}.chat-win .chat-tabs{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:0;border-radius:0;background:var(--hover)}.chat-win .chat-tabs button{min-height:52px;padding:0 6px;border-radius:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-win .chat-tabs button[aria-selected=true]{background:var(--card);box-shadow:none}.chat-win .chat-tabs button:hover{color:var(--text)}.chat-win .chat-tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:-4px;border-radius:12px}
-.chat-win .chat-form .chat-send{display:grid;place-items:center;flex:none;width:46px;padding:0;border-radius:10px}/* biały w ciemnym motywie, rogi jak w polu (właściciel, 28.12.2026, 11:58) */:root[data-theme=dark] .chat-win .chat-form .chat-send{background:#f3f5f7;color:#0b0e12}.chat-send svg{width:20px;height:20px}.msg .ava,.msg .ava img{border:0;outline:0;box-shadow:none}
+.chat-win .chat-form .chat-send{display:grid;place-items:center;flex:none;width:46px;padding:0;border-radius:10px}/* biały w ciemnym motywie, rogi jak w polu (właściciel, 28.12.2026, 11:58) */:root[data-theme=dark] .chat-win .chat-form .chat-send{background:#f3f7f8;color:#0b0e12}.chat-send svg{width:20px;height:20px}.msg .ava,.msg .ava img{border:0;outline:0;box-shadow:none}
 .chat-win .msgs{overscroll-behavior:contain}
 .nav .nav-btn[aria-expanded=true] svg.ic{color:var(--nav-lime)}
 .nick-menu{position:absolute}
@@ -746,7 +749,7 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 .tb-pos{display:flex;align-items:center;gap:6px}.tb-pos>span:last-child{min-width:1.7em;text-align:center}.tb-mv{flex:none;width:32px;text-align:right;font-size:11px;font-weight:600}.tb-mv.up{color:var(--up)}.tb-mv.down{color:var(--down)}
 .tb-adj{flex:none;font-size:11px;font-weight:600;color:var(--down);background:var(--down-bg);border-radius:6px;padding:1px 6px}
 .tb-form{display:inline-flex;gap:3px;vertical-align:middle}.tb-form i,.tb-st{display:inline-grid;place-items:center;height:20px;border-radius:5px;font-style:normal;font-size:11px;font-weight:700;background:var(--hover);color:var(--muted)}
-.tb-form i{width:20px}.tb-st{padding:0 6px}.tb-form .w,.tb-st.w{background:var(--up-bg);color:var(--up)}.tb-form .l,.tb-st.l{background:var(--down-bg);color:var(--down)}
+.tb-form i{width:20px}.tb-st{padding:0 6px}.tb-form .w,.tb-st.w,.result.won{background:var(--win-bg);color:var(--win)}.tb-form .l,.tb-st.l,.result.lost{background:var(--loss-bg);color:var(--loss)}
 .tb-more{margin:14px auto 0;display:flex}
 @media (max-width:700px){.tb .x{display:none}.tb td,.tb thead th,.tb tbody th{padding-left:5px;padding-right:5px}.tb-search{flex:1 1 100%}.tb td:first-child,.tb thead th:first-child{width:62px}.tb-pos{gap:3px}.tb-mv{width:29px}.tb td:first-child{padding-left:0}.tb thead th:first-child{padding-left:32px}.tb-panel{padding:14px 10px}.tb-head{padding:0 4px}}
 /* Ustawienia: 2/3 powiadomienia, 1/3 konto (24.12.2026) */
@@ -756,7 +759,7 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 #alerts-form{border:0;padding:4px 0 0;background:none}
 @media (min-width:900px){#alerts-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}#alerts-form[hidden]{display:none}#alerts-form .alerts-actions,#alerts-form .alerts-note{grid-column:1/-1}#alerts-form fieldset+fieldset{border-top:0;padding-top:0}#alerts-form fieldset{padding-bottom:20px}}
 .st-text{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--muted)}
-.tb-form .d,.tb-st.d,.tb-st.o{background:#fef3c7;color:#854d0e}:root[data-theme=dark] .tb-form .d,:root[data-theme=dark] .tb-st.d,:root[data-theme=dark] .tb-st.o{background:#3b2f0a;color:#facc15}
+.tb-form .d,.tb-st.d,.tb-st.o{background:var(--draw-bg);color:var(--draw)}
 .vb-filters[hidden],.vb-filters label[hidden]{display:none}
 .tb-date{margin:14px 0 0;text-align:right;font-size:13px;color:var(--muted)}
 .tb-form [data-tip]{cursor:default}.tb-form [data-tip]:hover{outline:1.5px solid currentColor}
@@ -801,8 +804,8 @@ html{scroll-padding-top:8px}
 .top-row .brand{display:flex;align-items:center;flex:none;margin-right:18px;padding:0;color:var(--text);text-decoration:none}.o-mark{overflow:visible;flex:none;display:block;width:36px;height:36px}
 #menu-open{display:none}
 /* Tło zaznaczonego linku jedzie na nowe miejsce (src/liquid-nav.js): pełna wysokość wiersza, proste rogi. */
-:root{--tube-ink:#586170;--tube-on:#111827;--mercury:linear-gradient(180deg,#4b525c 0,#23282f 20%,#0f1216 58%,#2a3038 100%);--mercury-ink:#fff;--tube-focus:#2563eb;--nav-ink:#5f7300}
-:root[data-theme=dark]{--tube-ink:#a3adb7;--tube-on:#f3f5f7;--mercury:linear-gradient(180deg,#fff 0,#eef1f4 45%,#d9dfe5 100%);--mercury-ink:#0b0e12;--tube-focus:#60a5fa;--nav-ink:#d2f51d}
+:root{--tube-ink:#53616a;--tube-on:#172129;--tab:#eaf3df;--tab-line:#94b300;--mercury:linear-gradient(var(--tab-line),var(--tab-line)) bottom/100% 3px no-repeat var(--tab);--mercury-ink:#172129;--tube-focus:#2563eb;--nav-ink:#5f7300}
+:root[data-theme=dark]{--tube-ink:#a7b6be;--tube-on:#f3f7f8;--tab:#1d2b34;--tab-line:#d2f51d;--mercury:linear-gradient(var(--tab-line),var(--tab-line)) bottom/100% 3px no-repeat var(--tab);--mercury-ink:#f3f7f8;--tube-focus:#60a5fa;--nav-ink:#d2f51d}
 .site-top .nav{position:relative;display:flex;align-items:stretch;gap:0}
 .site-top .nav a,.site-top .nav .nav-ink span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:0;padding:0 16px;border-radius:0;font-size:14.5px;font-weight:500;white-space:nowrap}
 .site-top .nav a{background:none;color:var(--tube-ink)}.site-top .nav a:hover{color:var(--tube-on)}.site-top .nav a:focus-visible,.site-top .nav .nav-btn:focus-visible{outline:2px solid var(--tube-focus);outline-offset:-3px}
@@ -842,7 +845,7 @@ body:has(.side.open) .ntf-box{visibility:hidden}
   .side .nav svg.ic{width:22px;height:18px}
  html.chat-on #menu-open .m-open,html.chat-on #menu-open .chat-dot{display:none}html.chat-on #menu-open .m-x{display:block}
  .top-auth{gap:4px}.top-login{min-height:34px;padding:0 12px}
- .side :is(.nav a,.nav .nav-btn){position:relative;min-height:46px;padding-inline:14px;border-radius:0;font-size:15px}.side .top-nav{padding-bottom:10px;border-bottom:1px solid var(--line2)}.side .nav a[aria-current=page]{background:var(--mercury);color:var(--mercury-ink)}.side .nav a[aria-current=page] svg.ic{color:inherit}.side .side-foot{gap:4px}
+ .side :is(.nav a,.nav .nav-btn){position:relative;min-height:46px;padding-inline:14px;border-radius:0;font-size:15px}.side .top-nav{padding-bottom:10px;border-bottom:1px solid var(--line2)}.side .nav a[aria-current=page]{background:linear-gradient(var(--tab-line),var(--tab-line)) left/3px 100% no-repeat var(--tab);color:var(--mercury-ink)}.side .nav a[aria-current=page] svg.ic{color:inherit}.side .side-foot{gap:4px}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
 /* Newsy (26.12.2026): trzy działy, wiersz najczęściej czytanych, reszta z „Zobacz starsze” */
@@ -893,7 +896,7 @@ body:has(.side.open) .ntf-box{visibility:hidden}
 /* Typ dopasowany do newsa: tylko Premium */
 .post-tips{margin:30px 0 0}.post-tips h2{margin:0 0 10px;font-size:18px}.post-tip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);text-decoration:none}.post-tip+.post-tip{margin-top:10px}.post-tip:hover{border-color:var(--nav-lime)}
 .post-tip-top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;margin-bottom:4px;font-size:13px;color:var(--muted)}.post-tip b{font-size:17px;line-height:1.3}.post-tip-match{grid-column:1;font-size:14px;color:var(--muted)}.post-tip strong{grid-column:2;grid-row:2/4;align-self:center;font-size:24px;font-variant-numeric:tabular-nums}
-html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post-tip-top>span{display:inline-flex;align-items:center;gap:6px}
+html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#53616a}.post-tip-top>span{display:inline-flex;align-items:center;gap:6px}
 /* Typy: 1X2 z limonkowym X (właściciel, 26.12.2026, 22:07) */
 
 /* Pomoc (26.12.2026, 21:48): opisy przeniesione spod Market Edge, Value Bets i Dropping odds */
@@ -924,10 +927,10 @@ html[data-theme=light] :is(.post-page,.nw-none,.post-more){--muted:#586170}.post
 .me{position:relative;display:flex;flex-direction:column;height:250px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}.me p{margin:0}
 .me-l{display:flex;flex-direction:column;min-width:0;padding:14px 10px 14px 14px}.me-lg{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;font-weight:600}.me-lg .fi{flex:none;width:20px;height:15px;border-radius:2px}
 .me h2{margin:10px 0 2px;font-size:16.5px;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}.me-kind{font-size:12px;color:var(--muted)}.me-match{display:grid;gap:2px;padding-top:7px;font-size:12px;line-height:1.35;color:var(--muted)}.me-match b{font-weight:550;overflow-wrap:anywhere}
-.me-foot{margin-top:auto;padding-top:12px}.me-best{display:flex;align-items:center;gap:8px}.me-best img{border-radius:6px}.me-best i{width:26px;font:700 10px/26px Inter,sans-serif;text-align:center;border-radius:6px;background:var(--line2)}.me-best s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.me-best b{font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.me-diff{padding-bottom:6px;font-size:15px;letter-spacing:-.01em;font-weight:800;font-variant-numeric:tabular-nums;color:var(--up)}.me-diff.minus{color:#b45309}:root[data-theme=dark] .me-diff.minus{color:#fbbf24}.me-diff.drop{color:var(--down)}
-html[data-theme=light] :is(#edge-view,#value-view,#dropping-view,#list-view,#help-view){--muted:#586170}
+.me-foot{margin-top:auto;padding-top:12px}.me-best{display:flex;align-items:center;gap:8px}.me-best img{border-radius:6px}.me-best i{width:26px;font:700 10px/26px Inter,sans-serif;text-align:center;border-radius:6px;background:var(--line2)}.me-best s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.me-best b{font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.me-diff{padding-bottom:6px;font-size:15px;letter-spacing:-.01em;font-weight:800;font-variant-numeric:tabular-nums;color:var(--up)}:is(.me-diff.owl,.pp-owl){color:var(--owl)}:is(.me-diff.book,.pp-book){color:var(--book)}.me-diff.drop{color:var(--down)}
+html[data-theme=light] :is(#edge-view,#value-view,#dropping-view,#list-view,#help-view){--muted:#53616a}
 /* Kafelki albo lista (właściciel, 27.12.2026, 12:13) */
-.me-look{display:flex;margin-right:10px}.me-look button:first-child{border-radius:10px 0 0 10px}.me-look button:last-child{margin-left:-1px;border-radius:0 10px 10px 0}.me-look button[aria-pressed=true]{position:relative;background:var(--pill-on);border-color:var(--pill-on);color:var(--pill-on-text)}html[data-theme=dark] .me-look button[aria-pressed=true]{background:#f3f5f7;border-color:#f3f5f7;color:#0b0e12}
+.me-look{display:flex;margin-right:10px}.me-look button:first-child{border-radius:10px 0 0 10px}.me-look button:last-child{margin-left:-1px;border-radius:0 10px 10px 0}.me-look button[aria-pressed=true]{position:relative;background:var(--pill-on);border-color:var(--pill-on);color:var(--pill-on-text)}html[data-theme=dark] .me-look button[aria-pressed=true]{background:#f3f7f8;border-color:#f3f7f8;color:#0b0e12}
 .me-grid.as-list:has(.ml){display:block}.ml{width:100%;border:1px solid var(--line);border-radius:14px;border-spacing:0;border-collapse:separate;background:var(--card);box-shadow:var(--shadow);overflow:hidden;font-size:13.5px}
 .ml th{padding:11px 10px;font-size:12px;font-weight:600;text-align:left;color:var(--text);white-space:nowrap}.ml td{padding:9px 10px;border-top:1px solid var(--line2);line-height:1.35;overflow-wrap:break-word}.ml :is(th,td):first-child{padding-left:16px}.ml :is(th,td):last-child{padding-right:12px}
 .ml-s button{display:inline-flex;align-items:center;gap:6px;min-height:28px;margin:-6px 0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.ml-s button:focus{outline:0}.by-tab .ml-s button:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:4px}.ml-s svg{width:9px;height:14px}.ml-s path{opacity:.4}.ml-s[aria-sort=ascending] .u,.ml-s[aria-sort=descending] .d{opacity:1}.ml-s[aria-sort=ascending] .d,.ml-s[aria-sort=descending] .u{opacity:.25}
@@ -943,7 +946,7 @@ html[data-theme=light] :is(#edge-view,#value-view,#dropping-view,#list-view,#hel
 /* 4 kupony w rzędzie, progi jak w Value Bets (właściciel, 27.12.2026, 11:05) */
 #list-view .grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:22px 14px}#list-view .grid>:not(.card){grid-column:1/-1}
 @media (max-width:1180px){#list-view .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:1020px){#list-view .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:680px){#list-view .grid{grid-template-columns:minmax(0,1fr)}}
-.slip{--tooth:7px;--paper:#1a232c;--paper2:#151d25;position:relative;isolation:isolate;gap:0;padding:24px 20px 21px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 0 .6px rgba(255,255,255,.34)) drop-shadow(0 8px 14px rgba(0,0,0,.34));transition:none}
+.slip{--tooth:7px;--paper:#17242c;--paper2:#111b22;position:relative;isolation:isolate;gap:0;padding:24px 20px 21px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 0 .6px rgba(255,255,255,.34)) drop-shadow(0 8px 14px rgba(0,0,0,.34));transition:none}
 html[data-theme=light] .slip{--paper:#fff;--paper2:#fbfbf8;filter:drop-shadow(0 0 .7px rgba(17,24,39,.55)) drop-shadow(0 6px 12px rgba(17,24,39,.1))}
 .slip::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(var(--paper),var(--paper2));--zt:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg);--zb:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg);-webkit-mask:var(--zt) top/calc(2*var(--tooth)) 51% round no-repeat,var(--zb) bottom/calc(2*var(--tooth)) 51% round no-repeat;mask:var(--zt) top/calc(2*var(--tooth)) 51% round no-repeat,var(--zb) bottom/calc(2*var(--tooth)) 51% round no-repeat}
 .slip:is(:hover,:active){transform:none}.slip:focus-visible{outline:2px solid var(--text);outline-offset:4px}
@@ -951,12 +954,12 @@ html[data-theme=light] .slip{--paper:#fff;--paper2:#fbfbf8;filter:drop-shadow(0 
 .slip .title{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}.tip-line{margin:3px 0 0;font-size:13px;line-height:1.35;color:var(--muted)}.slip .match{align-items:center;gap:4px;margin:13px 0 0;font-size:13px}.slip .match-players{font-weight:600;color:var(--text)}
 .slip .card-foot{margin:0;padding-top:14px;border:0}.slip .odds{font-size:22px}
 /* Typ z tenisa (właściciel, 27.12.2026, 12:41): kupon, kursy i forma obok statystyk */
-#detail-view{--muted:#a3adb8}html[data-theme=light] #detail-view{--muted:#586170;--dim:#667080}html[data-theme=dark] #detail-view{--dim:#8f9aa6}#detail-view .duel-l{font-size:12px;color:var(--muted)}#detail-view .duel-title{font-size:13px;color:var(--text)}html[data-theme=light] .duel-v.t-lo{color:#667080}html[data-theme=dark] .duel-v.t-lo{color:#93a0ac}
+#detail-view{--muted:#a3adb8}html[data-theme=light] #detail-view{--muted:#53616a;--dim:#667080}html[data-theme=dark] #detail-view{--dim:#8f9aa6}#detail-view .duel-l{font-size:12px;color:var(--muted)}#detail-view .duel-title{font-size:13px;color:var(--text)}html[data-theme=light] .duel-v.t-lo{color:#667080}html[data-theme=dark] .duel-v.t-lo{color:#93a0ac}
 html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .h2h-section .h2h-minrow{border-top:1px solid var(--line2)}
 .fm,.cv-x{container-type:inline-size}@container (max-width:275px){.cv-x li{justify-self:center;writing-mode:vertical-rl}}
 .form-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;padding:14px}.fm header{display:flex;align-items:center;justify-content:center;gap:7px;padding-bottom:9px;font-size:14px}.fm header b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fm header .fi{flex:none;width:18px;height:13px;border-radius:2px}.fm+.fm{padding-left:14px;border-left:1px solid var(--line2)}
-.fm ol,.cover-panel ol{margin:0;padding:0;list-style:none}.fm li{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;padding:6px 7px;border-radius:8px}.fm li i{width:18px;height:18px;border-radius:5px;font:800 12px/18px Inter,sans-serif;text-align:center;color:#fff;background:#15803d}.fm li.l i{background:#c62828}.fm li.d i{background:#6b6256}.fm p{display:grid;min-width:0;margin:0;line-height:1.3}.fm p b{overflow:hidden;font-size:12.5px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}.fm small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fm ol,.cover-panel ol{margin:0;padding:0;list-style:none}.fm li{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;padding:6px 7px;border-radius:8px}.fm li i{width:18px;height:18px;border-radius:5px;font:800 12px/18px Inter,sans-serif;text-align:center;color:var(--win);background:var(--win-bg)}.fm li.l i{color:var(--loss);background:var(--loss-bg)}.fm li.d i{color:var(--draw);background:var(--draw-bg)}.fm p{display:grid;min-width:0;margin:0;line-height:1.3}.fm p b{overflow:hidden;font-size:12.5px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}.fm small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 @media (max-width:360px){.h2h-col .h2h-name{font-size:14px}.h2h-head{gap:6px}}
 .h2h-res small{display:block;margin-top:2px;font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted);text-align:center}
 .pl-head{display:grid;justify-items:center;gap:6px;padding:4px 0 14px;text-align:center}.pl-head>span{font-size:13px;color:var(--muted)}.duel-title small{font-weight:500;color:var(--muted)}.duel-row.solo{grid-template-columns:minmax(0,1fr) 16px 52px}.duel-row.solo .duel-bars{grid-template-columns:minmax(0,1fr)}.duel-row.solo .duel-v{justify-content:flex-end}.duel-row.solo .duel-l{grid-column:1;text-align:left}
@@ -1045,7 +1048,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* Tabele piłki: xG, xGA, powyżej 2,5 gola i obie strzelą (27.12.2026, 18:29) tylko tam, gdzie się mieszczą. */
 .tb-football th.more,.tb-football td.more{color:var(--muted)}.tb-cols.tb-one.tb-foot{grid-template-columns:minmax(0,840px)}@container (max-width:739px){.tb .more{display:none}}
 /* Stopka na dole każdej sekcji (właściciel, 27.12.2026, 19:39): link po lewej, zastrzeżenie po prawej. Na krótkiej sekcji stoi przy dolnej krawędzi okna. */
-.foot{display:flex;align-items:flex-start;justify-content:space-between;gap:20px 48px;margin:0 var(--ad);padding:20px 0 8px;color:var(--foot);font-size:12px;line-height:18px;--foot:#586170}:root[data-theme=dark] .foot{--foot:#7f8b97}
+.foot{display:flex;align-items:flex-start;justify-content:space-between;gap:20px 48px;margin:0 var(--ad);padding:20px 0 8px;color:var(--foot);font-size:12px;line-height:18px;--foot:#53616a}:root[data-theme=dark] .foot{--foot:#7f8b97}
 .foot p{margin:0;text-wrap:balance}.foot-link::first-letter{text-transform:uppercase}.foot-link{display:inline-block;margin:-4px 0;padding:4px 0;text-decoration:underline;text-underline-offset:3px}.foot a{color:var(--muted);text-decoration:none}.foot a:hover{color:var(--text)}.foot a:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}.foot-l{flex:none}.foot-soc{display:flex;gap:4px;margin:0 0 6px -8px}.foot-soc a{display:grid;place-items:center;width:34px;height:34px}.foot-soc svg{width:auto;height:16px}.foot-r{max-width:720px;text-align:right;font-size:11px}.foot-r>*{opacity:.5}.foot-r>a:is(:hover,:focus-visible){opacity:1}.foot-r a{display:inline-flex;align-items:center;gap:9px;min-height:34px;margin-bottom:6px;font-size:14px;font-weight:600}.foot b{display:grid;place-items:center;width:30px;height:30px;border:2px solid;border-radius:50%;font-size:11px;font-weight:700}
 @media (max-width:860px){.foot{flex-direction:column;padding-bottom:max(8px,env(safe-area-inset-bottom))}.foot-r{text-align:left}.foot-soc a{width:44px;height:44px}.foot-soc{margin-left:-13px}}
 /* Kafelki (właściciel, 27.12.2026, 19:51): większy odstęp pod logami i linia nad kciukami i różnicą. */
@@ -1125,9 +1128,9 @@ p,li,dd{text-wrap:pretty}
 .ml thead,.ml thead th{background:color-mix(in srgb,var(--text) 7%,var(--card))}
 /* Konfiguracja jako menu z napisów (właściciel, 28.12.2026, 13:15): lista możliwości otwiera się obok, na telefonie pod pozycją. */
 /* Konfiguracja: poziom 1 to obecne wybory, kliknięty wiersz otwiera poziom 2, który go przykrywa (właściciel, 29.12.2026, 9:27 i 10:05) */
-.cfg-text{width:max-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 80px);padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.cfg-text:popover-open{gap:2px}.cfg-text button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;white-space:nowrap;cursor:pointer}
+.cfg-text{width:max-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 80px);padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.cfg-text:popover-open{gap:2px}.cfg-text button{display:flex;align-items:center;justify-content:space-between;gap:22px;width:100%;border:0;background:none;text-align:left;white-space:nowrap;cursor:pointer}
 .cfg-text button:hover,.cfg-sub [aria-current]{background:var(--hover)}.cfg-text.is-sub>.cfg-b{display:none}.cfg-text button:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
-.cfg-m{display:flex;flex:none;align-items:center;font-variant-numeric:tabular-nums}.cfg-m .fi{width:24px;height:18px;border-radius:3px}.cfg-m svg{width:20px;height:20px;margin-inline:2px}#cfg-tz .cfg-m{min-width:72px}#cfg-odds .cfg-m{min-width:40px}
+.cfg-m{display:flex;flex:none;align-items:center;font-variant-numeric:tabular-nums}.cfg-m .fi{width:24px;height:18px;border-radius:3px}.cfg-m svg{width:20px;height:20px;margin-inline:2px}
 .cfg-sub{display:grid;gap:2px;max-height:min(306px,100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 /* Powiadomienia, konfiguracja i awatar: ten sam krój, rozmiar, grubość, kolor i wysokość wiersza (właściciel, 29.12.2026, 10:25). Kolejne menu dopisywać tutaj. */
 .cfg-text button,.up-menu .up-item,.bell-menu a,.bell-menu .bell-none{min-height:42px;margin:0;padding:8px 12px;border-radius:8px;color:var(--text);font:500 14px/1.4 Inter,sans-serif;letter-spacing:0}.bell-menu a :is(b,span,small,em){font-size:inherit;font-weight:inherit;line-height:inherit}.up-menu .up-item[aria-current]{background:var(--hover);font-weight:500}
@@ -1161,12 +1164,12 @@ html:not(.by-tab) :focus-visible:not(input,textarea){outline:0!important}
 /* Kalendarz wyników (właściciel, 28.12.2026, 18:01) */
 header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){border-color:transparent;background-color:transparent}.app header.db-picks select:not([multiple]):not([size]){flex:1 1 0;width:0}.app .db-picks select:disabled:not([multiple]):not([size]){opacity:1;background-image:none}
 .cal{--g:4px;--c:calc((100cqw - 6*var(--g))/7);display:grid;gap:4px;justify-content:center;align-content:center;flex:1}#db-cal{container-type:inline-size}.cal ol,.cal-w{display:grid;grid-template-columns:repeat(7,var(--c));gap:var(--g);margin:0;padding:0;list-style:none}.cal-w span{overflow:hidden;color:var(--muted);font-size:11px;line-height:14px;text-align:center}
-.cal li{display:grid;place-items:center;aspect-ratio:1;border-radius:22%;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.cal li:is(.plus,.even,.minus){box-shadow:none}.cal .plus{background:#d2f51d;color:#0b0e12}.cal .even{background:#c9d0d8;color:#111827}.cal .minus{background:#111827;color:#fff}html[data-theme=dark] .cal .even{background:#4d5966;color:#fff}html[data-theme=dark] .cal .minus{background:#030507;color:#c3cbd3}
+.cal li{display:grid;place-items:center;aspect-ratio:1;border-radius:22%;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.cal li:is(.plus,.even,.minus){box-shadow:none}.cal .plus{background:#d2f51d;color:#0b0e12}.cal .even{background:#c9d0d8;color:#172129}.cal .minus{background:#172129;color:#fff}html[data-theme=dark] .cal .even{background:#4d5966;color:#fff}html[data-theme=dark] .cal .minus{background:#030507;color:#c3cbd3}
 .cal li.now{box-shadow:inset 0 0 0 1px var(--muted)}
 #db-mine-t small{display:block;margin-top:2px;color:var(--muted);font-size:13.5px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
 @media (max-width:560px){.db-tile>.db-head{margin:14px -14px -14px;padding:12px 14px}}
 /* Szczegóły typu: co drugi wiersz i co druga sekcja na ciemniejszym tle zamiast kresek; kartki w meczach (właściciel, 28.12.2026, 18:16) */
-:root{--zebra:#f3f5f7}:root[data-theme=dark]{--zebra:color-mix(in srgb,#000 24%,var(--card))}
+:root{--zebra:#f3f6f4}:root[data-theme=dark]{--zebra:color-mix(in srgb,#000 24%,var(--card))}
 .h2h-list li:nth-child(even),.fm li:nth-child(even),.h2h-section .duel:nth-child(even of .duel){background:var(--zebra)}
 .h2h-section .h2h-minrow{border:0}.h2h-section .surf-head{border:0}
 .h2h-list.has-cards{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto}.crd{white-space:nowrap}.crd em{display:inline-block;width:8px;height:11px;margin:0 6px 0 3px;border-radius:2px;background:#f5c518;vertical-align:-1px}.crd em.r{background:#d92d20}.crd em:last-child{margin-right:0}.fm small .crd{margin-left:9px}.h2h-cards{min-width:22px;color:var(--muted);text-align:right}
