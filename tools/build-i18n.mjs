@@ -17,7 +17,7 @@ const PRIVACY = { pl: "Polityka prywatności", en: "Privacy and Cookie Policy", 
 // Stopka (właściciel, 27.12.2026, 19:39): ten sam tekst i styl co w index.html i sources/index.html.
 // Stopka stron regulaminu i polityki to ta sama stopka co na platformie. Tłumaczymy teksty i opisy ikon.
 const foot = (lang) => { const f = read("index.html").match(/<footer class="foot" id="foot">(.*?)<\/footer>/s)[1]; if (lang === "pl") return "<footer>" + f + "</footer>";
-  const d = load(lang), tr = (s) => { if (d.text[s] != null) return d.text[s]; if (d.same?.includes(s)) return s; throw Error(lang + ": brak tłumaczenia w stopce: " + s); };
+  const d = load(lang), tr = (s) => { if (d.text[s] != null) return d.text[s]; if (d.same?.includes(s) || !/\p{L}/u.test(s)) return s; throw Error(lang + ": brak tłumaczenia w stopce: " + s); };
   return "<footer>" + f.replace(/(<p>)(.*?)(?=<\/p>)|(aria-label=")([^"]+)|href="\/(terms|privacy)\/">([^<]+)/g, (_, a, b, c, e, k, p) => a ? a + tr(b) : c ? c + tr(e) : 'href="' + home(lang) + k + '/">' + tr(p).replace(/^./, (x) => x.toUpperCase())) + "</footer>"; };
 const footCss = () => read("sources/index.html").match(/footer\{.*?(?=<\/style>)/s)[0];
 function frame(kind, lang, html) {

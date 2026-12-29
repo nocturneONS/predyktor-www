@@ -1,13 +1,13 @@
-// Przesuwane tło zaznaczonej pozycji w obu poziomach menu, przy czacie i konfiguracji (właściciel, 28.12.2026, 09:55; proste rogi 29.12.2026, 8:45).
+// Przesuwane tło zaznaczonej pozycji w obu poziomach menu; dzwonek, konfiguracja i awatar tła nie mają (29.12.2026, 9:05) (właściciel, 28.12.2026, 09:55; proste rogi 29.12.2026, 8:45).
 // Kształt się nie wygina: ta sama pastylka jedzie na nowe miejsce. Warstwa .nav-ink to kopia napisów i ikon w kolorze „na tle”,
 // przycięta do pastylki, więc kolor zmienia się dokładnie na jej krawędzi. Zmieniamy tylko clip-path; ruch robi CSS.
 (() => {
   "use strict";
   const phone = matchMedia("(max-width:860px)");
-  function slide(box, current, names) {
+  function slide(box, current) {
     if (!box) return;
     const items = [...box.querySelectorAll("a,button")], ink = document.createElement("div"); ink.className = "nav-ink"; ink.setAttribute("aria-hidden", "true");
-    const copies = items.map((el) => { const s = document.createElement("span"), icon = el.querySelector("svg"); if (el.id !== "up-toggle") s.append(...(icon ? names ? [...el.childNodes].map((n) => n.cloneNode(true)) : [icon.cloneNode(true)] : [el.textContent.trim()])); /* awatar nie ma kopii, leży nad pastylką */ ink.append(s); return s; });
+    const copies = items.map((el) => { const s = document.createElement("span"), icon = el.querySelector("svg"); s.append(...(icon ? [...el.childNodes].map((n) => n.cloneNode(true)) : [el.textContent.trim()])); ink.append(s); return s; });
     box.append(ink); let shown = false;
     function place(jump) {
       box.classList.toggle("liquid", !phone.matches); if (phone.matches) { shown = false; return; }
@@ -25,6 +25,6 @@
     phone.addEventListener("change", () => place(true)); place(true);
   }
   const link = (box) => () => box.querySelector("a[aria-current=page]");
-  const top = document.getElementById("top-nav"), left = document.querySelector(".user-nav"), foot = document.querySelector(".side-foot .nav");
-  slide(top, link(top)); slide(left, link(left), true); slide(foot, () => foot.querySelector("#cfg-btn[aria-expanded=true]") || foot.querySelector("[aria-expanded=true]:not(#up-toggle)"));
+  const top = document.getElementById("top-nav"), left = document.querySelector(".user-nav");
+  slide(top, link(top)); slide(left, link(left));
 })();
