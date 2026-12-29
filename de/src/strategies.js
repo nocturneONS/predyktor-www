@@ -13,23 +13,28 @@
   ];
   const CALC = { "value-betting": ["expected-value", "Erwartungswert"], "underdog-betting": ["expected-value", "Erwartungswert"], "arbitrage-betting": ["arbitrage", "Surebet"], "kelly-criterion": ["kelly", "Kelly-Einsatz"] };
   const hash = (kind, id) => "#" + kind + (id ? "-" + id : "");
-  const img = (id, lazy) => '<img src="/assets/strategies/' + IMG[id] + '.webp?v=20261224" alt="" width="450" height="483"' + (lazy ? ' loading="lazy"' : "") + ' decoding="async">';
+  const img = (id) => '<img src="/assets/strategies/' + IMG[id] + '.webp?v=20261224" alt="" width="450" height="483" decoding="async">';
   const note = () => "<aside class=\"strategy-disclaimer\"><b>Nur zur Information</b><p>" + esc(lib.disclaimer) + '</p></aside>';
   const list = (tag, rows) => '<' + tag + '>' + rows.map((r) => '<li>' + esc(r) + '</li>').join("") + '</' + tag + '>';
   const table = (t) => !t?.headers?.length || !t?.rows?.length ? "" : '<div class="strategy-table-wrap" tabindex="0"><table class="strategy-table"><thead><tr>' + t.headers.map((h) => '<th scope="col">' + esc(h) + '</th>').join("") + '</tr></thead><tbody>' + t.rows.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>';
   const section = (s) => '<section class="strategy-section"><h2>' + esc(s.title) + '</h2>' + (s.paragraphs || []).map((p) => '<p>' + esc(p) + '</p>').join("") + (s.bullets?.length ? list("ul", s.bullets) : "") + (s.steps?.length ? list("ol", s.steps) : "")
     + (s.formula ? "<div class=\"strategy-formula\"><span>Formel</span><code>" + esc(s.formula) + '</code></div>' : "") + table(s.table) + (s.note ? '<aside class="strategy-note">' + esc(s.note) + '</aside>' : "") + '</section>';
-  const catalogue = (href = hash) => "<h1 class=\"sr-only\">Strategien</h1><div class=\"sg-cols\">" + GROUPS.map(([name, about, ids]) => '<section class="sg"><h2>' + esc(name) + '</h2><p>' + esc(about) + '</p><div class="sg-grid">'
-    + ids.map(byId).filter(Boolean).map((s) => '<a class="sg-card" href="' + href("strategy", s.id) + '">' + img(s.id, true) + '<span><b>' + esc(s.title) + '</b><small>' + esc(s.summary) + '</small></span></a>').join("") + '</div></section>').join("") + '</div>' + note();
-  function detail(id, href = hash) {
+  // Układ jak w Kalkulatorach (właściciel, 29.12.2026, 19:49): z lewej lista w trzech grupach, na telefonie jeden wiersz przesuwany palcem, obok wybrana strategia.
+  const nav = (id, href) => "<nav class=\"calc-nav sg-nav\" aria-label=\"Strategien\">" + GROUPS.map(([name, , ids]) => '<span class="sg-t">' + esc(name) + '</span>' + ids.map(byId).filter(Boolean).map((s) => '<a href="' + href("strategy", s.id) + '"' + (s.id === id ? ' aria-current="page"' : "") + '>' + esc(s.title) + '</a>').join("")).join("") + '</nav>';
+  /** first: adres samej sekcji, bez nazwy strategii. Pokazuje pierwszą strategię, a nagłówkiem strony zostaje nazwa sekcji. */
+  function detail(id, href = hash, first = false) {
     const s = byId(id); if (!s) return null;
-    const group = GROUPS.find((g) => g[2].includes(id)), calc = CALC[id], near = group[2].filter((x) => x !== id).map(byId).filter(Boolean);
-    return '<a class="strategy-back" href="' + href("strategies") + "\">← Alle Strategien</a><div class=\"sd\"><article class=\"sd-main\"><header><p class=\"sd-group\">" + esc(group[0]) + '</p><h1>' + esc(s.title) + '</h1><p class="sd-sum">' + esc(s.summary) + '</p></header><p class="sd-lead">' + esc(s.intro) + '</p>'
+    const group = GROUPS.find((g) => g[2].includes(id)), calc = CALC[id], h = first ? "h2" : "h1";
+    return (first ? "<h1 class=\"sr-only\">Strategien</h1>" : "") + '<div class="calc sg-page">' + nav(id, href) + '<div class="sd"><article class="sd-main"><header><p class="sd-group">' + esc(group[1]) + '</p><' + h + ' class="sd-t">' + esc(s.title) + '</' + h + '><p class="sd-sum">' + esc(s.summary) + '</p></header><p class="sd-lead">' + esc(s.intro) + '</p>'
       + (s.steps?.length ? "<section class=\"strategy-section\"><h2>Schritt für Schritt</h2>" + list("ol", s.steps) + '</section>' : "") + (s.sections || []).map(section).join("")
       + "<section class=\"strategy-section sd-pc\"><h2>Vorteile und Grenzen</h2><div><div class=\"sd-pro\"><h3>Vorteile</h3>" + list("ul", s.pros) + "</div><div class=\"sd-con\"><h3>Grenzen</h3>" + list("ul", s.cons) + '</div></div></section></article>'
       + '<aside class="sd-side"><div class="sd-box sd-key">' + img(id) + "<div><h2>Das Wichtigste</h2><p>" + esc(s.takeaway) + '</p></div></div>'
-      + (calc ? '<a class="sd-box sd-calc" href="' + href("calculator", calc[0]) + "\"><span>Rechner</span><b>" + esc(calc[1]) + '</b></a>' : "")
-      + (near.length ? "<nav class=\"sd-box sd-near\" aria-label=\"Ähnliche Strategien\"><h2>Ähnliche Strategien</h2>" + near.map((x) => '<a href="' + href("strategy", x.id) + '">' + esc(x.title) + '</a>').join("") + '</nav>' : "") + '</aside></div>' + note();
+      + (calc ? '<a class="sd-box sd-calc" href="' + href("calculator", calc[0]) + "\"><span>Rechner</span><b>" + esc(calc[1]) + '</b></a>' : "") + '</aside></div></div>' + note();
   }
-  window.OwlStrategies = { ids: items.map((s) => s.id), catalogue, detail, meta: (id) => (id ? { title: byId(id).title, desc: byId(id).summary } : { title: "Strategien", desc: "Wettstrategien einfach erklärt: Regeln, Beispiele, Vorteile und Grenzen." }) };
+  const catalogue = (href = hash) => detail(GROUPS[0][2][0], href, true);
+  // Telefon: wybrany przycisk na środku wiersza, jak w Kalkulatorach.
+  const center = (view) => { const row = view?.querySelector(".sg-nav"), on = row?.querySelector("[aria-current]"); if (!on || !("ResizeObserver" in window)) return;
+    // Sekcja bywa jeszcze ukryta, więc czekamy, aż wiersz dostanie szerokość.
+    const wait = new ResizeObserver(() => { if (!row.clientWidth) return; wait.disconnect(); if (row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; }); wait.observe(row); };
+  window.OwlStrategies = { ids: items.map((s) => s.id), catalogue, detail, center, meta: (id) => (id ? { title: byId(id).title, desc: byId(id).summary } : { title: "Strategien", desc: "Wettstrategien einfach erklärt: Regeln, Beispiele, Vorteile und Grenzen." }) };
 })();

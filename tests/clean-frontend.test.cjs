@@ -205,13 +205,13 @@ test("Owltips strategy library contains 13 complete articles and navigable detai
  assert.ok(html.includes('href="/pl/strategies" data-nav="strategies"'));
  assert.ok(html.includes('id="strategies-view"'));
  assert.ok(html.includes('src/strategies-library.js'));
- const kod=read("src/strategies.js"); assert.ok(kod.includes("window.OWLTIPS_STRATEGIES")&&js.includes("OwlStrategies")); assert.ok(kod.includes("sg-card")&&!kod.includes("fetch("));
+ const kod=read("src/strategies.js"); assert.ok(kod.includes("window.OWLTIPS_STRATEGIES")&&js.includes("OwlStrategies")); assert.ok(kod.includes("sg-nav")&&!kod.includes("fetch("));
  assert.equal((library.match(/id:"/g)||[]).length,13);
  for(const title of ["Arbitraż bukmacherski","Martingale","System Masaniello","Kryterium Kelly’ego","Value Betting","Zarządzanie bankrollem","Dutching","System D’Alemberta","System Fibonacciego","Hedging","Oscar’s Grind","Gole w końcówkach","Underdogi"]) assert.ok(library.includes(title),"missing strategy "+title);
  assert.ok(library.includes("Stawkaᵢ = S × (1/Oᵢ) ÷ Q"));
  assert.ok(library.includes("Quarter Kelly"));
  assert.ok(library.includes("favourite–longshot bias"));
- assert.ok(css.includes(".sg-grid{display:grid"));
+ assert.ok(css.includes(".sg-nav{position:sticky"));
  assert.ok(css.includes(".strategy-table-wrap"));
 });
 test("strategy library JavaScript passes Node syntax validation",()=>{
