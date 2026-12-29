@@ -1302,3 +1302,6 @@ html:has(#vip-view:not([hidden]) .plans){scroll-padding-top:calc(var(--hd) + .75
 @media (max-width:53.75em) and (prefers-reduced-motion:reduce){.side .user-nav a.is-new::after{left:auto;right:.625rem}}
 /* iPhone sam powiększał dłuższe akapity (np. treść newsa większa od śródtytułów); wielkość liter ma być tylko nasza */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Kafelki na telefonie: mały odstęp po bokach w wierszu ligi i daty oraz kursu i kciuków, kciuki dalej od siebie i z większym polem dotyku (właściciel, 29.12.2026, 13:59). Gdy brakuje miejsca (wąski ekran, dwucyfrowe liczby), pole kciuka samo się zwęża do napisu. */
+@media (max-width:42.5em){.app :is(#grid,#mine-list) .slip :is(.card-top,.card-foot),.app .me-l>.me-lg,.app .me-l .me-foot{padding-inline:clamp(.125rem,2vw - .25rem,.5rem)}.app :is(#grid,#mine-list) .slip .votes,.app .me-l .me-votes{flex:1 1 0;justify-content:flex-end;margin-right:-.1875rem}.app :is(#grid,#mine-list,.me-grid) :is(.slip,.me-l) .vote{flex:0 1 clamp(2.75rem,14vw - .75rem,3.75rem);justify-content:flex-end;min-width:max-content;min-height:2.75rem;margin-block:-.625rem}}
+@media (max-width:27.5em){.app :is(#grid,#mine-list) .slip .card-foot :is(img,i){width:1.25rem;height:1.25rem;line-height:1.25rem}#mine-list .mine-i{flex-basis:44.5vw}}
