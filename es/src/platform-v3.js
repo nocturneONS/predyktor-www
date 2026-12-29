@@ -383,15 +383,15 @@
   const SEASON_ROWS = [["Media de la temporada", 0], ["Media de los últimos 5 partidos", 1]];
   const SPAN_ROWS = [["Últimos 6 meses", 0], ["Últimos 5 partidos", 1]];
   /** Wiersz H2H: data, gospodarz, wynik, gość; wygrany pogrubiony (właściciel, 27.12.2026, 16:20). split: na wąskim ekranie zostaje nazwa bez miasta albo imienia. */
-  function h2hRow(date, home, score, away, won, split, extra = "") {
-    const side = (name, k) => { const tag = won === k ? "b" : "span", m = split ? nameParts(name) : [, "", name]; return '<' + tag + ' class="h2h-' + k + '" title="' + esc(name) + '">' + (m[1] ? '<span class="h2h-pre">' + esc(m[1]) + ' </span>' : "") + esc(m[2]) + '</' + tag + '>'; };
+  function h2hRow(date, home, score, away, won, split, extra = "", codes = {}) { // codes: skróty drużyn na wąski ekran (MIN, OKC)
+    const side = (name, k) => { const tag = won === k ? "b" : "span", m = split ? nameParts(name) : [, "", name]; return '<' + tag + ' class="h2h-' + k + '" title="' + esc(name) + '">' + (m[1] ? '<span class="h2h-pre">' + esc(m[1]) + ' </span>' : "") + (codes[name] ? '<span class="h2h-long">' + esc(m[2]) + '</span><span class="h2h-code" aria-hidden="true">' + esc(codes[name]) + '</span>' : esc(m[2])) + '</' + tag + '>'; };
     return '<li><span>' + esc(fmtDay(date)) + '</span>' + side(home, "home") + '<span class="h2h-sc">' + esc(score) + '</span>' + side(away, "away") + extra + '</li>';
   }
   // Szczegóły typu składają się z części: head (zawsze widoczny), games (spotkania H2H), stats. Rozkłada je na karty openDetail.
   const teamCol = (sport, name) => '<div class="h2h-col">' + (hasLogos(sport) ? teamLogo(sport, name, "lg-xl") : teamFlag(name)) + '<b class="h2h-name">' + teamName(name) + '</b></div>';
   const noGames = '<p class="h2h-note">' + "No tenemos partidos de esta pareja en nuestra base de datos." + '</p>';
   function teamMatch(st) {
-    const h = st.h2h || { a: 0, b: 0, games: [] }, carded = h.games.some((g) => g.cards), game = (g) => { const [x, y] = g.score.split(":").map(Number), [home, away] = g.home ? [st.a.name, st.b.name] : [st.b.name, st.a.name]; return h2hRow(g.date, home, g.score, away, x === y ? "" : x > y ? "home" : "away", /^(nba|nhl)$/.test(st.sport), carded ? '<span class="h2h-cards">' + cardsOf(g) + '</span>' : ""); };
+    const h = st.h2h || { a: 0, b: 0, games: [] }, carded = h.games.some((g) => g.cards), game = (g) => { const [x, y] = g.score.split(":").map(Number), [home, away] = g.home ? [st.a.name, st.b.name] : [st.b.name, st.a.name]; return h2hRow(g.date, home, g.score, away, x === y ? "" : x > y ? "home" : "away", /^(nba|nhl)$/.test(st.sport), carded ? '<span class="h2h-cards">' + cardsOf(g) + '</span>' : "", /^(nba|nhl)$/.test(st.sport) ? { [st.a.name]: st.a.code, [st.b.name]: st.b.code } : {}); };
     const head = '<div class="h2h-head">' + teamCol(st.sport, st.a.name) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "vs.") + (h.d ? "<small>Empates: " + h.d + '</small>' : "") + '</strong>' + teamCol(st.sport, st.b.name) + '</div>';
     const games = h.games.length ? '<ul class="h2h-list' + (carded ? " has-cards" : "") + '">' + h.games.map(game).join("") + '</ul>' : "";
     const stats = st.rows.filter((x) => TEAM_STAT[x.key]).map((x) => { const d = TEAM_STAT[x.key], w = (v) => (v == null ? 0 : Math.max(2, Math.min(100, (v - d.lo) / ((st.sport === "nhl" && d.nhl || d.hi) - d.lo) * 100)));
@@ -507,8 +507,8 @@
       const load = (tag, set) => new Promise((ok, no) => { const el = Object.assign(document.createElement(tag), set); el.onload = ok; el.onerror = () => no(Error("login_file")); document.head.append(el); });
       await load("link", { rel: "stylesheet", href: css.getAttribute("href") });
       const box = document.createElement("dialog"); box.className = "lg-dialog"; box.id = "login-box"; box.setAttribute("aria-labelledby", "lg-title"); if (page.documentElement.hasAttribute("data-closed")) box.setAttribute("data-closed", "");
-      box.append(document.adoptNode(form)); document.body.append(box);
-      // Zamyka Escape i kliknięcie w przyciemnione tło, bez „×” (właściciel, 28.12.2026, 11:44). Wciśnięcie myszy w polu i puszczenie obok okna go nie zamyka.
+      box.append(document.adoptNode(form)); document.body.append(box); box.querySelector(".lg-x")?.addEventListener("click", () => box.close());
+      // Zamyka Escape i kliknięcie w przyciemnione tło. „×” jest tylko na telefonie, bo klawiatura zasłania tło (właściciel, 29.12.2026, 13:22). Wciśnięcie myszy w polu i puszczenie obok okna go nie zamyka.
       let outside = false; box.addEventListener("pointerdown", (e) => { outside = e.target === box; }); box.addEventListener("click", (e) => { if (outside && e.target === box) box.close(); });
       await load("script", { src: js.getAttribute("src") }); if (!window.OwlLogin) throw Error("login_script"); return box;
     })();
@@ -857,7 +857,7 @@
     if (!state.loaded) return;
     try { postTips ||= (await request("/news/tips?slug=" + encodeURIComponent(slug))).tips || []; } catch { return; }
     const list = postTips.map((m) => state.tips.find((t) => t.id === m.id)).filter((t) => t && notStarted(t)); box.hidden = !list.length;
-    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Nuestros pronósticos" : "Nuestro pronóstico") + '</h2>' + list.map((t) => '<a class="post-tip" data-id="' + esc(t.id) + '" href="/tips/' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipShort(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(t.a + " vs. " + t.b) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") : "";
+    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Nuestros pronósticos" : "Nuestro pronóstico") + '</h2><div class="post-tips-row">' + list.map((t) => '<a class="post-tip" data-id="' + esc(t.id) + '" href="/tips/' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipShort(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(t.a + " vs. " + t.b) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") + '</div>' : "";
   }
   $("#post-tips")?.addEventListener("click", (e) => { const a = e.target.closest(".post-tip"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); R.go("tip-" + a.dataset.id); });
   window.addEventListener("owltips:tips", drawPostTips);
@@ -1392,6 +1392,11 @@
     box?.addEventListener("keydown", (e) => { const b = e.target.closest("[data-tip-tab]"), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!b || !step) return; e.preventDefault(); const all = [...box.querySelectorAll("[data-tip-tab]")], next = all[(all.indexOf(b) + step + all.length) % all.length]; pick(next); next.focus(); });
     box?.addEventListener("click", (e) => { if (e.target.closest(".tip-x") || (outside && e.target === box)) closeTip(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && box && !box.hidden && openModals().pop() === box && !document.querySelector("dialog[open]")) closeTip(); }); }
+  // Telefon: okno typu wysuwa się od dołu, a przeciągnięcie jego góry w dół zamyka je (właściciel, 29.12.2026, 13:22).
+  { const box = $("#tip-box"), win = box?.firstElementChild; let from = null, dy = 0; const end = (close) => { if (from == null) return; from = null; win.style.transition = win.style.transform = ""; if (close && dy > 90) closeTip(); dy = 0; };
+    win?.addEventListener("touchstart", (e) => { if (window.matchMedia("(max-width:42.5em)").matches && e.touches.length === 1 && e.target.closest(".tip-top")) { from = e.touches[0].clientY; dy = 0; } }, { passive: true });
+    win?.addEventListener("touchmove", (e) => { if (from == null) return; dy = Math.max(0, e.touches[0].clientY - from); win.style.transition = "none"; win.style.transform = "translateY(" + dy + "px)"; }, { passive: true });
+    win?.addEventListener("touchend", () => end(true)); win?.addEventListener("touchcancel", () => end(false)); }
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const VIEW_EL = { home: "#home-view", dashboard: "#dashboard-view", tips: "#list-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view", calculators: "#calculators-view",
     admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", mine: "#mine-view", help: "#help-view", vip: "#vip-view", settings: "#settings" };
@@ -1530,7 +1535,7 @@
   $("#menu-open")?.addEventListener("click", () => { if (chatIsOpen) { chatShow(false); return; } side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); syncSide(); side.querySelector(".nav a:not([aria-disabled])")?.focus(); });
   // Na telefonie oba poziomy menu, konfiguracja i konto są w wysuwanym menu; te same elementy, tylko w innym miejscu.
   const topNav = $("#top-nav"), topRight = document.querySelector(".top-right"), subRow = document.querySelector(".sub-row"), userNav = document.querySelector(".user-nav"), sideFoot = document.querySelector(".side-foot");
-  const placeNav = () => { if (!side || !topNav || !topRight) return; if (mobileNav.matches) side.append(topNav, userNav, sideFoot); else { topRight.before(topNav); subRow.append(userNav); topRight.prepend(sideFoot); } };
+  const placeNav = () => { if (!side || !topNav || !topRight) return; if (mobileNav.matches) side.append(topNav, userNav, sideFoot); else { topRight.before(topNav); subRow.append(userNav); topRight.prepend(sideFoot); } const auth = $(".top-auth"); if (auth) (mobileNav.matches ? sideFoot.firstElementChild : topRight).append(auth); };
   mobileNav.addEventListener?.("change", () => { closeMenu(); placeNav(); syncSide(); }); placeNav(); syncSide();
 
   // Link „Przejdź do treści”: bez zmiany adresu (hash steruje widokami).
