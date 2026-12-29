@@ -135,7 +135,7 @@
       menu.style.left = Math.max(8, Math.min(phone ? r.left : r.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
       menu.style.top = Math.max(8, phone ? r.top - menu.offsetHeight - 8 : r.bottom + 8) + "px"; };
     menu.addEventListener("toggle", (e) => { btn.setAttribute("aria-expanded", String(e.newState === "open")); place(); });
-    window.addEventListener("resize", place); new ResizeObserver(place).observe(menu);
+    window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true }); new ResizeObserver(place).observe(menu);
   }
 
   // ---------- dane ----------
@@ -1493,6 +1493,9 @@
   });
   // Rok w stopce zmienia się sam.
   { const p = document.querySelector("#foot p"), y = String(new Date().getFullYear()); if (p && y > "2026") p.firstChild.data = p.firstChild.data.replace("2026", y); }
+  // Przycisk „do góry” (właściciel, 29.12.2026, 9:09): pojawia się po przewinięciu, bo menu przewija się ze stroną.
+  { const up = $("#to-top"), show = () => { up.hidden = scrollY < 400; }; addEventListener("scroll", show, { passive: true }); show();
+    up.addEventListener("click", () => { $("#main")?.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); }); }
   // ---------- menu na telefonie ----------
   const side = $("#side");
   const mobileNav = window.matchMedia("(max-width:860px)");
