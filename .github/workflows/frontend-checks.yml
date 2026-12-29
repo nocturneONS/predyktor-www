@@ -34,6 +34,10 @@ jobs:
           for f in src/*.js *.js staging/*.js; do
             if [ -f "$f" ]; then node --check "$f"; fi
           done
+      - name: Undefined names
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund eslint@9 globals@15
+          npx eslint -c tools/eslint-undef.config.mjs src
       - name: Frontend tests
         run: node --test tests/*.test.cjs
       - name: Validate referenced local assets and frontend wiring
