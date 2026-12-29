@@ -13,8 +13,8 @@
   }
   // Zoom strony (html{zoom:.9} na komputerach) — współrzędne z getBoundingClientRect przeliczamy na px dymka.
   const zoom = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-  // Lewe menu na komputerze to same ikony: nazwa linku jest w dymku po prawej (26.12.2026). Na telefonie nazwy widać.
-  const RAIL = ".side .nav a,.side .nav-btn,.side .up-toggle", inRail = (el) => el.matches(RAIL), wide = matchMedia("(min-width:861px)");
+  // Czat, konfiguracja i awatar na komputerze to same ikony: nazwa jest w dymku. Na telefonie nazwy widać.
+  const RAIL = ".side-foot .nav-btn", inRail = (el) => el.matches(RAIL), wide = matchMedia("(min-width:861px)");
   function adopt(el) {
     if (inRail(el)) return wide.matches && el.getAttribute("aria-expanded") !== "true" ? el.getAttribute("aria-label") || [...el.childNodes].filter((n) => !n.classList?.contains("sr-only")).map((n) => n.textContent).join("").trim() : ""; // dopisek „nowe pozycje” jest tylko dla czytników ekranu
     const t = el.getAttribute("title");
@@ -34,7 +34,6 @@
     let top = r.top / z - h - 8;
     if (top < 8) { top = r.bottom / z + 8; t.dataset.place = "bottom"; }
     if (top + h > vh - 8) top = Math.max(8, vh - h - 8);
-    if (inRail(el)) { t.dataset.place = "right"; t.style.left = r.right / z + 10 + "px"; t.style.top = (r.top + r.height / 2) / z - h / 2 + "px"; requestAnimationFrame(() => t.classList.add("on")); return; }
     t.style.left = left + "px"; t.style.top = top + "px";
     t.style.setProperty("--arrow-x", Math.max(10, Math.min(w - 10, (r.left + r.width / 2) / z - left)) + "px");
     requestAnimationFrame(() => t.classList.add("on"));

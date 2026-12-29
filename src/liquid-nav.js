@@ -1,13 +1,13 @@
-// Przesuwane tło zaznaczonej pozycji w górnym menu, w lewym menu, przy czacie, konfiguracji i awatarze (właściciel, 28.12.2026, 09:55 i 10:54).
+// Przesuwane tło zaznaczonej pozycji w obu poziomach menu, przy czacie i konfiguracji (właściciel, 28.12.2026, 09:55; proste rogi 29.12.2026, 8:45).
 // Kształt się nie wygina: ta sama pastylka jedzie na nowe miejsce. Warstwa .nav-ink to kopia napisów i ikon w kolorze „na tle”,
 // przycięta do pastylki, więc kolor zmienia się dokładnie na jej krawędzi. Zmieniamy tylko clip-path; ruch robi CSS.
 (() => {
   "use strict";
   const phone = matchMedia("(max-width:860px)");
-  function slide(box, current, pick = "a,button") {
+  function slide(box, current, names) {
     if (!box) return;
-    const items = [...box.querySelectorAll(pick)], ink = document.createElement("div"); ink.className = "nav-ink"; ink.setAttribute("aria-hidden", "true");
-    const copies = items.map((el) => { const s = document.createElement("span"), icon = el.querySelector("svg"); if (el.id !== "up-toggle") s.append(icon ? icon.cloneNode(true) : el.textContent.trim()); /* awatar nie ma kopii, leży nad pastylką */ ink.append(s); return s; });
+    const items = [...box.querySelectorAll("a,button")], ink = document.createElement("div"); ink.className = "nav-ink"; ink.setAttribute("aria-hidden", "true");
+    const copies = items.map((el) => { const s = document.createElement("span"), icon = el.querySelector("svg"); if (el.id !== "up-toggle") s.append(...(icon ? names ? [...el.childNodes].map((n) => n.cloneNode(true)) : [icon.cloneNode(true)] : [el.textContent.trim()])); /* awatar nie ma kopii, leży nad pastylką */ ink.append(s); return s; });
     box.append(ink); let shown = false;
     function place(jump) {
       box.classList.toggle("liquid", !phone.matches); if (phone.matches) { shown = false; return; }
@@ -16,7 +16,7 @@
         s.left = x + "px"; s.top = y + "px"; s.width = r.width + "px"; s.height = r.height + "px"; if (el === current() && r.width) at = [y, box.clientWidth - x - r.width, box.clientHeight - y - r.height, x]; });
       if (!at) { ink.style.opacity = "0"; shown = false; return; }
       if (jump || !shown) { ink.style.transition = "none"; ink.style.opacity = shown || jump ? "1" : "0"; }
-      ink.style.clipPath = "inset(" + at.map((v) => v.toFixed(2) + "px").join(" ") + " round 999px)";
+      ink.style.clipPath = "inset(" + at.map((v) => v.toFixed(2) + "px").join(" ") + ")";
       if (jump || !shown) { void ink.offsetWidth; ink.style.transition = ""; } // pierwsze pokazanie: pastylka pojawia się na miejscu, nie jedzie przez całe menu
       ink.style.opacity = "1"; shown = true;
     }
@@ -26,5 +26,5 @@
   }
   const link = (box) => () => box.querySelector("a[aria-current=page]");
   const top = document.getElementById("top-nav"), left = document.querySelector(".user-nav"), foot = document.querySelector(".side-foot .nav");
-  slide(top, link(top)); slide(left, link(left)); slide(foot, () => foot.querySelector("#cfg-btn[aria-expanded=true]") || foot.querySelector("[aria-expanded=true]:not(#up-toggle)"));
+  slide(top, link(top)); slide(left, link(left), true); slide(foot, () => foot.querySelector("#cfg-btn[aria-expanded=true]") || foot.querySelector("[aria-expanded=true]:not(#up-toggle)"));
 })();
