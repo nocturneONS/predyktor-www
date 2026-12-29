@@ -131,8 +131,8 @@
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
   for (const [b, m] of [["#cfg-btn", "#cfg-menu"], ["#up-toggle", "#up-menu"], ["#bell-btn", "#bell-menu"]]) {
     const btn = $(b), menu = $(m); if (!btn || !menu) continue;
-    const place = () => { if (!menu.matches(":popover-open")) return; const r = btn.getBoundingClientRect(), phone = innerWidth <= 860;
-      menu.style.left = Math.max(8, Math.min(phone ? r.left : r.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
+    const place = () => { if (!menu.matches(":popover-open")) return; const r = btn.getBoundingClientRect(), phone = innerWidth <= 860, row = document.querySelector(".top-row"), edge = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight); // wspólna prawa krawędź z treścią strony (właściciel, 29.12.2026, 10:17)
+      menu.style.left = Math.max(8, Math.min(phone ? r.left : edge - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
       menu.style.top = Math.max(8, phone ? r.top - menu.offsetHeight - 8 : r.bottom + 8) + "px"; };
     menu.addEventListener("toggle", (e) => { btn.setAttribute("aria-expanded", String(e.newState === "open")); place(); });
     window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true }); new ResizeObserver(place).observe(menu); menu.placeNow = place;
@@ -642,6 +642,9 @@
         + '</tbody></table>' + tbLegend(t.rows) + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Mostrar tudo (" + found.length + ')</button>' : "");
     }).join("");
   }
+  // Mysz nad tytułem kolumny podświetla całą kolumnę, tym samym kolorem co wiersz (właściciel, 29.12.2026, 10:15).
+  { let on = []; const light = (th) => { on.forEach((c) => c.classList.remove("tb-col")); on = th ? [...th.closest("table").rows].filter((r) => !r.classList.contains("tb-roster")).map((r) => r.cells[th.cellIndex]).filter(Boolean) : []; on.forEach((c) => c.classList.add("tb-col")); };
+    const box = $("#tb-main"); box?.addEventListener("pointerover", (e) => { const th = e.pointerType === "mouse" ? e.target.closest(".tb thead th") : null; if (th !== (on[0] || null)) light(th); }); box?.addEventListener("pointerleave", () => light(null)); }
   // Układ (15:27): NBA i NHL to dwie konferencje obok siebie (z lewej Zachodnia), ATP i WTA ranking i Race, CS2 i ligi piłkarskie jedna kolumna tej samej szerokości na środku.
   const tbPanel = (head, body, extra = "") => '<article class="panel tb-panel"><header class="tb-head"><h2>' + head + '</h2>' + extra + '</header>' + body + '</article>';
   function drawTable() {
