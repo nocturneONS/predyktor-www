@@ -364,7 +364,7 @@ test("statystyki strony i role (25.12.2026): bez cookies i pamięci przeglądark
  assert.doesNotMatch(stats,/localStorage|sessionStorage|document\.cookie|indexedDB/); assert.match(stats,/globalPrivacyControl/); assert.match(stats,/credentials: "omit"/);
  for(const f of ["index.html","login/index.html"]) assert.ok(read(f).includes('/src/stats.js'),f);
  assert.match(js,/area === "editorial" && !!state\.profile\?\.editor/); assert.match(con,/if\(isAdmin\)\{await loadScript\(BASE\+"src\/admin-site-stats\.js/);
- for(const x of ["Typy redakcji","Alerty Telegram","Analizy premium"]) assert.ok(js.includes('["'+x+'", '),x);
+ for(const x of ["Typy redakcji","Alerty Telegram","Analizy premium","Bez reklam"]) assert.ok(js.includes('["'+x+'", '),x);
  assert.match(read("src/platform-v3.css"),/^html\{height:100%\}$/m,"body nie może mieć stałej wysokości: górny pasek przestaje się trzymać");
 });
 
