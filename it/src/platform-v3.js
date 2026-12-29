@@ -610,7 +610,6 @@
   const tbForm = (r) => r.form ? '<span class="tb-form">' + [...r.form].map((c, i) => { const [ch, name] = RES[c === "o" ? "l" : c], ot = c === "o" || r.x?.[i] === "1", day = tbDay(r.dt?.[i]);
     return '<i class="' + (c === "o" ? "l" : c) + (ot ? " ot" : "") + '"' + (r.m?.[i] ? ' role="img" aria-label="' + name + (ot ? " ai supplementari o ai rigori" : "") + ": " + esc(r.m[i]) + (day ? ", " + esc(day) : "") + '" data-tip="' + esc(r.m[i]) + (day ? "\n" + esc(day) : "") + '"' : "") + '>' + ch + '</i>'; }).reverse().join("") + '</span>' : "—";
   const FORM = ["Forma", "Ultime 5 partite, la più recente a sinistra", tbForm], FORM_OT = ["Forma", FORM[1] + ". Angolo giallo: dopo il pareggio, decisa ai supplementari o ai rigori", tbForm];
-  const tbStreak = (v) => v ? '<span class="tb-st ' + v[0] + '" title="' + RES[v[0]][1] + '">' + RES[v[0]][0] + v.slice(1) + '</span>' : "";
   // Przesunięcie stoi po lewej stronie miejsca: w ligach względem tabeli sprzed ostatniego meczu drużyny, w tenisie i CS2 względem poprzedniego notowania.
   const tbMove = (r) => {
     if (!r.prev || r.prev === r.pos) return '<span class="tb-mv"></span>';
@@ -622,17 +621,17 @@
   // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
   const dec2 = (v) => (v == null ? "—" : Number(v).toFixed(2).replace(".", ",")), share100 = (v) => (v == null ? "—" : Math.round(v) + "%");
   const TB_COLS = {
-    tennis: [["Età", "Età in anni", (r) => r.age || "—", "x"], FORM, ["Punti", "Punti ranking", (r) => '<b>' + r.pts.toLocaleString("it-IT") + '</b>']],
-    cs2: [FORM, ["Punti", "Punti", (r) => '<b>' + r.pts.toLocaleString("it-IT") + '</b>']],
+    tennis: [["Età", "Età in anni", (r) => r.age || "—", "x"], ["Punti", "Punti ranking", (r) => '<b>' + r.pts.toLocaleString("it-IT") + '</b>'], FORM],
+    cs2: [["Punti", "Punti", (r) => '<b>' + r.pts.toLocaleString("it-IT") + '</b>'], FORM],
     football: [["G", "Partite", (r) => r.p], ["V", "Vittorie", (r) => r.w], ["N", "Pareggi", (r) => r.d], ["P", "Sconfitte", (r) => r.l], ["Gol", "Gol fatti e subiti", (r) => r.gf + ":" + r.ga, "x"],
       // Średnie i odsetki z meczów tego sezonu (właściciel, 27.12.2026, 18:29). Ekstraklasa nie ma xG w źródle, więc tych dwóch kolumn tam nie ma.
       ["xG", "Gol attesi a partita", (r) => dec2(r.xg), "more", "xg"], ["xGA", "Gol attesi subiti a partita", (r) => dec2(r.xga), "more", "xga"], ["+2,5", "Partite con oltre 2,5 gol", (r) => share100(r.o25), "more", "o25"], ["BTTS", "Partite in cui hanno segnato entrambe", (r) => share100(r.btts), "more", "btts"],
       [...FORM_OT, "x"], ["Pt", "Punti", (r) => '<b>' + r.pts + '</b>']],
     nba: [["G", "Partite", (r) => r.p, "x tb-m"], ["V", "Vittorie senza overtime", (r) => '<b>' + (r.w - (r.otw || 0)) + '</b>'], ["VS", "Vittorie dopo overtime", (r) => r.otw ?? "—"], ["P", "Sconfitte senza overtime", (r) => r.l - (r.otl || 0)], ["PS", "Sconfitte dopo overtime", (r) => r.otl ?? "—"],
-      ["Casa", "Bilancio in casa", (r) => r.home, "x wide"], ["Trasf.", "Bilancio in trasferta", (r) => r.away, "x wide"], ["+/−", "Differenza media punti a partita", (r) => signed(r.diff), "x"], ["Ultime 10", "Bilancio delle ultime 10 partite", (r) => r.l10, "x wide tb-pc"], [...FORM_OT, "x"], ["Serie", "Serie in corso", (r) => tbStreak(r.streak), "x wide tb-pc"]],
+      ["Casa", "Bilancio in casa", (r) => r.home, "x wide"], ["Trasf.", "Bilancio in trasferta", (r) => r.away, "x wide"], ["+/−", "Differenza media punti a partita", (r) => signed(r.diff), "x"], [...FORM_OT, "x"]],
     // NHL: Z i P to mecze rozstrzygnięte w 60 minut, ZD i PD po dogrywce lub karnych; razem dają M.
     nhl: [["G", "Partite", (r) => r.p, "x tb-m"], ["V", "Vittorie in 60 minuti", (r) => r.w - (r.otw || 0)], ["VS", "Vittorie ai supplementari o ai rigori (2 punti)", (r) => r.otw ?? "—"], ["P", "Sconfitte in 60 minuti", (r) => r.l], ["PS", "Sconfitte ai supplementari o ai rigori (1 punto)", (r) => r.otl], ["Gol", "Gol fatti e subiti", (r) => r.gf + ":" + r.ga, "x wide"],
-      ["Ultime 10", "Ultime 10 partite: vittorie, sconfitte, sconfitte ai supplementari", (r) => r.l10, "x wide tb-pc"], [...FORM_OT, "x"], ["Serie", "Serie in corso", (r) => tbStreak(r.streak), "x wide tb-pc"], ["Pt", "Punti", (r) => '<b>' + r.pts + '</b>']],
+      [...FORM_OT, "x"], ["Pt", "Punti", (r) => '<b>' + r.pts + '</b>']],
     // NFL i Formuła 1 (właściciel, 29.12.2026, 19:05): standings/nfl.py i standings/f1.py. NFL w kolejności rozstawienia do play-off, więc zwycięzcy dywizji stoją na miejscach 1–4.
     nfl: [["G", "Partite", (r) => r.p, "x tb-m"], ["V", "Vittorie", (r) => '<b>' + r.w + '</b>'], ["N", "Partite pareggiate", (r) => r.d], ["P", "Sconfitte", (r) => r.l], ["Div.", "Division", (r) => esc(r.div), "tb-div"], ["Punti", "Punti fatti e subiti", (r) => r.gf + ":" + r.ga, "x wide"],
       ["Casa", "Bilancio in casa", (r) => r.home, "x wide"], ["Trasf.", "Bilancio in trasferta", (r) => r.away, "x wide"], ["+/−", "Differenza media punti a partita", (r) => signed(r.diff), "x tb-diff"], [...FORM_OT, "x"]],
@@ -656,7 +655,7 @@
   const tbLegend = (rows) => { const got = Object.keys(TB_ZONES).map((k) => [k, rows.filter((r) => r.zone === k).map((r) => r.pos)]).filter(([, l]) => l.length).sort((a, b) => a[1][0] - b[1][0]);
     return got.length ? "<ul class=\"tb-legend\" aria-label=\"Significato dei posti\">" + got.map(([k, l]) => '<li><i class="tz-' + k + '" aria-hidden="true"></i><b>' + tbRanges(l) + '</b><span>' + TB_ZONES[k] + '</span></li>').join("") + '</ul>' : ""; };
   function tbRows(only) {
-    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || (only ? [only] : d.tables).some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Giocatore" : d.kind === "f1" ? (only?.title === "Kierowcy" ? "Pilota" : "Scuderia") : "Squadra", step = 100;
+    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || (only ? [only] : d.tables).some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Giocatore" : d.kind === "f1" ? (only?.title === "Kierowcy" ? "Pilota" : "Costruttore") : "Squadra", step = 100;
     const q = fold(tb.q).trim(), us = /^(nba|nhl|nfl)$/.test(d.kind); // NBA, NHL i NFL: samo miasto, pełna nazwa w dymku (właściciel, 29.12.2026, 11:36)
     return (only ? [only] : d.tables).map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
@@ -1491,7 +1490,7 @@
     // Artykuł, kategoria i dział są wyrenderowane na serwerze; bez hasha zostajemy na nich.
     if (PAGE && location.pathname === PAGE_PATH) {
       if (PAGE.section === "calculators") window.OwlCalc?.show(PAGE.id, calcHelpers());
-      if (PAGE.section === "strategies" && currentView) $("#strategies-view").innerHTML = PAGE.id ? window.OwlStrategies.detail(PAGE.id, learnHref) : window.OwlStrategies.catalogue(learnHref);
+      if (PAGE.section === "strategies" && currentView) $("#strategies-view").innerHTML = PAGE.id ? window.OwlStrategies.detail(PAGE.id, learnHref) : window.OwlStrategies.catalogue(learnHref); if (PAGE.section === "strategies") window.OwlStrategies.center($("#strategies-view"));
       showView(PAGE.section || "post"); return;
     }
     const strategyMatch = R.hash.match(/^#strategy-([a-z0-9-]+)$/i), learn = window.OwlStrategies;
@@ -1499,9 +1498,9 @@
       const html = learn?.detail(strategyMatch[1], learnHref);
       if (!html) { R.go("strategies"); return; }
       $("#strategies-view").innerHTML = html;
-      showView("strategy");
+      showView("strategy"); learn.center($("#strategies-view"));
     }
-    else if (R.hash === "#strategies") { $("#strategies-view").innerHTML = learn ? learn.catalogue(learnHref) : '<div class="empty">' + "Impossibile caricare la raccolta di strategie." + '</div>'; showView("strategies"); }
+    else if (R.hash === "#strategies") { $("#strategies-view").innerHTML = learn ? learn.catalogue(learnHref) : '<div class="empty">' + "Impossibile caricare la raccolta di strategie." + '</div>'; showView("strategies"); learn?.center($("#strategies-view")); }
     else {
       const m = R.hash.match(/^#tip-([0-9a-f-]{36})$/i);
       if (m) openDetail(m[1]);

@@ -257,12 +257,9 @@ tr.me td:first-child{border-radius:.625rem 0 0 .625rem}tr.me td:last-child{borde
 @media(max-width:37.5em){.alerts-link{grid-template-columns:1fr}.alerts-qr{width:9.75rem;height:9.75rem}}
 /* ---------- Biblioteka strategii ---------- */
 #strategies-view{min-width:0}
-.strategy-back:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .strategy-disclaimer{margin-top:1.125rem;padding:.875rem 1rem;border:1px solid transparent;border-radius:.75rem;background:var(--card);color:var(--muted);font-size:.75rem;line-height:1.55}
 .strategy-disclaimer b{display:block;color:var(--text);font-size:.8125rem;margin-bottom:.3125rem}
 .strategy-disclaimer p{margin:0}
-.strategy-back{appearance:none;display:inline-flex;align-items:center;min-height:2.375rem;margin:0 0 1.125rem;padding:0 .75rem;border:1px solid transparent;border-radius:.5625rem;background:var(--fill);color:var(--text);font-size:.8125rem;font-weight:650;cursor:pointer}
-.strategy-back:hover{background:var(--hover)}
 .strategy-section{margin:0 0 1.5rem}
 .strategy-section h3{margin:0 0 .5625rem;font-size:1.0625rem;font-weight:750;letter-spacing:-.01em}
 .strategy-section p{margin:0 0 .6875rem;color:var(--muted);font-size:.84375rem;line-height:1.75}
@@ -1069,14 +1066,12 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 @media (max-width:63.75em){.calc{grid-template-columns:minmax(0,1fr)}/* Przyciski jak w Rankingach (właściciel, 29.12.2026, 14:20) */.calc-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}.calc-nav a{flex:none;padding:0 1rem;border-radius:.75rem;font-size:.875rem;font-weight:600;line-height:1.2;white-space:nowrap;background:var(--fill);color:var(--text)}.calc-nav a[aria-current]{background:var(--on);color:var(--on-t);font-weight:600}}
 @media (max-width:43.75em){.calc-cols{grid-template-columns:minmax(0,1fr);gap:1.125rem}.calc-panel{padding:1.125rem 1rem}.calc-out{padding:1rem}.calc-big b{font-size:1.9375rem}}
 /* Strategie: katalog w grupach i strona strategii (etap 8, 27.12.2026) */
-.sg-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem 1.25rem;align-items:start;margin-bottom:1.625rem}@media (max-width:63.75em){.sg-cols{grid-template-columns:minmax(0,1fr)}}.sg{margin:0}@media (min-width:63.8125em){.sg-cols{grid-template-rows:auto auto auto}.sg{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0}.sg-grid{align-content:start}}.sg h2{margin:0;font-size:1.125rem;letter-spacing:-.015em}.sg>p{margin:3px 0 .875rem;font-size:.875rem;color:var(--muted)}.sg-grid{display:grid;gap:.875rem}
-.sg-card{display:grid;grid-template-columns:7rem minmax(0,1fr);min-height:8.25rem;overflow:hidden;border:1px solid transparent;border-radius:.875rem;background:var(--card);color:var(--text);text-decoration:none}.sg-card:hover{background:var(--hover)}.sg-card:focus-visible,.sd a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.sg-card img{width:100%;height:100%;object-fit:cover}.sg-card span{display:flex;flex-direction:column;justify-content:center;gap:.375rem;padding:.875rem 1rem;min-width:0}.sg-card b{font-size:1rem;line-height:1.25;letter-spacing:-.01em}.sg-card small{font-size:.8125rem;line-height:1.45;color:var(--muted)}
-.sd{display:grid;grid-template-columns:minmax(0,1fr) 20rem;gap:1rem;align-items:start}.sd-main{padding:1.625rem 1.75rem;border:1px solid transparent;border-radius:.875rem;background:var(--card)}.sd-main>*{max-width:53.75rem}.sd-group{margin:0 0 .25rem;font-size:.8125rem;font-weight:600;color:var(--muted)}.sd h1{margin:0;font-size:1.875rem;line-height:1.15;letter-spacing:-.03em}.sd-sum{margin:.5rem 0 0;font-size:1rem;line-height:1.5;color:var(--muted)}.sd-lead{margin:1.375rem 0 1.75rem;font-size:1rem;line-height:1.7}
-.sd .strategy-section{margin:0 0 1.875rem}.sd .strategy-section h2{margin:0 0 .5625rem;font-size:1.125rem;line-height:1.3;letter-spacing:-.015em}.sd .strategy-section :is(p,li){font-size:.9375rem;line-height:1.7}.sd .strategy-note{font-size:.875rem}.sd .strategy-section:last-child{margin-bottom:0}.strategy-back{text-decoration:none}.sd-pc>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.875rem}.sd-pc>div>div{padding:1rem 1.125rem;border:1px solid transparent;border-radius:.75rem;background:var(--bg)}.sd-pc h3{margin:0 0 .375rem;font-size:.9375rem}.sd-pro h3{color:var(--up)}.sd-con h3{color:var(--down)}.sd .sd-pc ul{margin:0;padding-left:1.125rem}.sd .sd-pc li{font-size:.875rem;line-height:1.55}
+.sd{display:grid;grid-template-columns:minmax(0,1fr) 17rem;gap:1rem;align-items:start}.sd-main{padding:1.625rem 1.75rem;border:1px solid transparent;border-radius:.875rem;background:var(--card)}.sd-main>*{max-width:53.75rem}.sd-group{margin:0 0 .25rem;font-size:.8125rem;font-weight:600;color:var(--muted)}.sd-t{margin:0;font-size:1.875rem;line-height:1.15;letter-spacing:-.03em}.sd-sum{margin:.5rem 0 0;font-size:1rem;line-height:1.5;color:var(--muted)}.sd-lead{margin:1.375rem 0 1.75rem;font-size:1rem;line-height:1.7}
+.sd .strategy-section{margin:0 0 1.875rem}.sd .strategy-section h2{margin:0 0 .5625rem;font-size:1.125rem;line-height:1.3;letter-spacing:-.015em}.sd .strategy-section :is(p,li){font-size:.9375rem;line-height:1.7}.sd .strategy-note{font-size:.875rem}.sd .strategy-section:last-child{margin-bottom:0}.sd-pc>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.875rem}.sd-pc>div>div{padding:1rem 1.125rem;border:1px solid transparent;border-radius:.75rem;background:var(--bg)}.sd-pc h3{margin:0 0 .375rem;font-size:.9375rem}.sd-pro h3{color:var(--up)}.sd-con h3{color:var(--down)}.sd .sd-pc ul{margin:0;padding-left:1.125rem}.sd .sd-pc li{font-size:.875rem;line-height:1.55}
 .sd-side{position:sticky;top:1rem;display:grid;gap:.875rem}.sd-box{border:1px solid transparent;border-radius:.875rem;background:var(--card);overflow:hidden}.sd-key img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 12%}.sd-key>div{padding:1rem 1.125rem}.sd-side h2{margin:0 0 .375rem;font-size:.90625rem}.sd-key p{margin:0;font-size:.875rem;line-height:1.55;color:var(--muted)}
-.sd-calc{display:block;padding:.875rem 1.125rem;background:var(--pill-on);border-color:var(--pill-on);color:var(--pill-on-text);text-decoration:none}.sd-calc span{display:block;font-size:.78125rem;font-weight:600}.sd-calc b{font-size:1rem}.sd-near{padding:1rem 1.125rem .5rem}.sd-near a{display:flex;align-items:center;min-height:2.75rem;border-top:1px solid var(--line2);font-size:.875rem;font-weight:550;color:var(--text);text-decoration:none}.sd-near a:hover{color:var(--muted)}
+.sd-calc{display:block;padding:.875rem 1.125rem;background:var(--pill-on);border-color:var(--pill-on);color:var(--pill-on-text);text-decoration:none}.sd-calc span{display:block;font-size:.78125rem;font-weight:600}.sd-calc b{font-size:1rem}
 @media (max-width:68.75em){.sd{grid-template-columns:minmax(0,1fr)}.sd-side{position:static}.sd-key{display:grid;grid-template-columns:7.5rem minmax(0,1fr)}.sd-key img{height:100%;aspect-ratio:auto}}
-@media (max-width:37.5em){.sd-main{padding:1.25rem 1rem}.sd h1{font-size:1.5625rem}.sd-pc>div{grid-template-columns:minmax(0,1fr)}.sg-card{grid-template-columns:6rem minmax(0,1fr)}}
+@media (max-width:37.5em){.sd-main{padding:1.25rem 1rem}.sd-t{font-size:1.5625rem}.sd-pc>div{grid-template-columns:minmax(0,1fr)}}
 /* Miejsca premiowane w tabelach (etap 9): pasek przy lewej krawędzi wiersza i legenda pod tabelą. Pełny kolor to pewne miejsce, jaśniejszy to kwalifikacje lub baraże. */
 .tz-cl,.tz-title,.tz-po{--z:#2563eb}.tz-clq,.tz-playin{--z:#93b4f8}.tz-el{--z:#ea7a0c}.tz-elq{--z:#f9bd7c}.tz-ecl{--z:#0d9488}.tz-eclq,.tz-euro{--z:#5ccabc}.tz-up{--z:#16a34a}.tz-up_po,.tz-wild{--z:#86d9a3}.tz-down{--z:#dc2626}.tz-down_po,.tz-down_gr{--z:#f5a3a3}
 .tb td.tz{box-shadow:inset 3px 0 0 var(--z)}
@@ -1299,9 +1294,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fm small{display:flex;align-items:baseline}.fm small time{margin-left:auto;padding-left:.375rem;white-space:nowrap}@container (max-width:13.75rem){.fm.is-sets small{display:grid}}.fm-note{grid-column:1/-1;margin:.75rem 0 0;font-size:.75rem;color:var(--muted);text-align:center}
 .cv-x small{display:block;font-size:.6875rem;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 /* Strategie na telefonie: duże karty z obrazem u góry, prawie na szerokość ekranu; w każdej grupie następna po przesunięciu palcem (właściciel, 29.12.2026, 14:10) */
-@media (max-width:53.75em){.sg-cols{gap:2rem}.sg{min-width:0}.sg h2{font-size:1.375rem}.sg>p{font-size:1rem}
-.sg-grid{display:flex;gap:.75rem;margin-inline:calc(-1*var(--ad));padding:0 var(--ad) .25rem;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--ad);scrollbar-width:none}.sg-grid::-webkit-scrollbar{display:none}
-.sg-card{flex:0 0 min(84vw,24rem);display:flex;flex-direction:column;scroll-snap-align:start}.sg-card img{flex:none;height:auto;aspect-ratio:1}.sg-card span{flex:1;justify-content:flex-start;padding:1rem 1.125rem 1.25rem}.sg-card b{font-size:1.25rem}.sg-card small{font-size:1rem;line-height:1.5}}
+
 /* Kalkulatory na telefonie: przyciski w jednym przesuwanym wierszu, jak w Rankingach (właściciel, 29.12.2026, 14:20) */
 @media (max-width:53.75em){.calc-nav{position:relative;flex-wrap:nowrap;justify-content:flex-start;margin-inline:calc(-1*var(--ad));padding-inline:var(--ad);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.calc-nav::-webkit-scrollbar{display:none}}
 @media (max-width:43.75em){.calc-nav a{padding:0 .75rem;font-size:.8125rem}}
@@ -1328,7 +1321,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tb-w{position:relative}.tb-ar{position:absolute;top:0;z-index:3;display:none;place-items:center;width:1.75rem;height:var(--th,1.875rem);padding:0;border:0;background:var(--card);color:var(--text)}.tb-ar svg{width:1.125rem;height:1.125rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.tb-ar.l{left:0}.tb-ar.r{right:0;box-shadow:-.75rem 0 .625rem -.25rem var(--card)}.tb-ar:hover{background:var(--hover)}.tb-ar:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .tb-x.drag{user-select:none}.tb-x.drag *{pointer-events:none}
 @media (min-width:53.8125em){.can-l>.tb-ar.l,.can-r>.tb-ar.r{display:grid}.tb-x .tb .nick{max-width:13rem}}
-@media (max-width:53.75em){.tb-w{margin-right:-.625rem}.tb-x .tb tr>.tb-pc:nth-child(n){display:none}}
+@media (max-width:53.75em){.tb-w{margin-right:-.625rem}}
 /* Dashboard ze zrzutu właściciela (29.12.2026, 19:25): kafelki bez ramek i zaokrągleń (19:40), wykres z siatką i zanikającym tłem */
 .db-grid{--db-line:#dbe5de}:root[data-theme=dark] .db-grid .slip{--paper:#1d2221;--paper2:#1d2221}:root[data-theme=dark] .db-grid{--card:#1d2221;--db-line:#303a36;--hover:#272e2b;--line2:#303a36}
 #dashboard-view .db-tile:nth-child(n){border:0;border-radius:0}
@@ -1346,3 +1339,7 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 @media (min-width:53.8125em){.site-top .top-nav{--mercury:linear-gradient(var(--tab-line),var(--tab-line)) top/100% 3px no-repeat}}
 /* Lead także w drugim i trzecim kafelku wiadomości (właściciel, 29.12.2026, 19:40) */
 .nw-two .nw-intro{font-size:.875rem;line-height:1.4}
+/* Strategie jak Kalkulatory (właściciel, 29.12.2026, 19:49) */
+.sg-t{padding:0 .875rem;margin:1rem 0 .125rem;font-size:.75rem;font-weight:600;color:var(--muted)}.sg-t:first-child{margin-top:0}.sg-nav a{min-height:2.5rem}.sd a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.sd-main,.sd-box{border-radius:0}.sg-page+.strategy-disclaimer{border-radius:0}
+@media (min-width:63.8125em){.sg-nav{position:sticky;top:1rem}}
+@media (max-width:63.75em){.sg-t{display:none}}

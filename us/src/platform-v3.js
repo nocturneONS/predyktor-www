@@ -610,7 +610,6 @@
   const tbForm = (r) => r.form ? '<span class="tb-form">' + [...r.form].map((c, i) => { const [ch, name] = RES[c === "o" ? "l" : c], ot = c === "o" || r.x?.[i] === "1", day = tbDay(r.dt?.[i]);
     return '<i class="' + (c === "o" ? "l" : c) + (ot ? " ot" : "") + '"' + (r.m?.[i] ? ' role="img" aria-label="' + name + (ot ? " after extra time or penalties" : "") + ": " + esc(r.m[i]) + (day ? ", " + esc(day) : "") + '" data-tip="' + esc(r.m[i]) + (day ? "\n" + esc(day) : "") + '"' : "") + '>' + ch + '</i>'; }).reverse().join("") + '</span>' : "—";
   const FORM = ["Form", "Last 5 games, most recent on the left", tbForm], FORM_OT = ["Form", FORM[1] + ". Yellow corner: decided in extra time or on penalties after a draw", tbForm];
-  const tbStreak = (v) => v ? '<span class="tb-st ' + v[0] + '" title="' + RES[v[0]][1] + '">' + RES[v[0]][0] + v.slice(1) + '</span>' : "";
   // Przesunięcie stoi po lewej stronie miejsca: w ligach względem tabeli sprzed ostatniego meczu drużyny, w tenisie i CS2 względem poprzedniego notowania.
   const tbMove = (r) => {
     if (!r.prev || r.prev === r.pos) return '<span class="tb-mv"></span>';
@@ -622,17 +621,17 @@
   // Kolumny: [skrót, pełna nazwa, wartość, klasa]. „x” znika na telefonie.
   const dec2 = (v) => (v == null ? "—" : Number(v).toFixed(2)), share100 = (v) => (v == null ? "—" : Math.round(v) + "%");
   const TB_COLS = {
-    tennis: [["Age", "Age in years", (r) => r.age || "—", "x"], FORM, ["Points", "Ranking points", (r) => '<b>' + r.pts.toLocaleString("en-US") + '</b>']],
-    cs2: [FORM, ["Points", "Points", (r) => '<b>' + r.pts.toLocaleString("en-US") + '</b>']],
+    tennis: [["Age", "Age in years", (r) => r.age || "—", "x"], ["Points", "Ranking points", (r) => '<b>' + r.pts.toLocaleString("en-US") + '</b>'], FORM],
+    cs2: [["Points", "Points", (r) => '<b>' + r.pts.toLocaleString("en-US") + '</b>'], FORM],
     football: [["GP", "Matches", (r) => r.p], ["W", "Wins", (r) => r.w], ["D", "Draws", (r) => r.d], ["L", "Losses", (r) => r.l], ["Goals", "Goals for and against", (r) => r.gf + ":" + r.ga, "x"],
       // Średnie i odsetki z meczów tego sezonu (właściciel, 27.12.2026, 18:29). Ekstraklasa nie ma xG w źródle, więc tych dwóch kolumn tam nie ma.
       ["xG", "Expected goals per game", (r) => dec2(r.xg), "more", "xg"], ["xGA", "Expected goals against per game", (r) => dec2(r.xga), "more", "xga"], ["2.5+", "Games over 2.5 goals", (r) => share100(r.o25), "more", "o25"], ["BTTS", "Games in which both teams scored", (r) => share100(r.btts), "more", "btts"],
       [...FORM_OT, "x"], ["Pts", "Points", (r) => '<b>' + r.pts + '</b>']],
     nba: [["GP", "Matches", (r) => r.p, "x tb-m"], ["W", "Regulation wins", (r) => '<b>' + (r.w - (r.otw || 0)) + '</b>'], ["OTW", "Overtime wins", (r) => r.otw ?? "—"], ["L", "Regulation losses", (r) => r.l - (r.otl || 0)], ["OTL", "Overtime losses", (r) => r.otl ?? "—"],
-      ["Home", "Home record", (r) => r.home, "x wide"], ["Away", "Away record", (r) => r.away, "x wide"], ["+/−", "Average point difference per game", (r) => signed(r.diff), "x"], ["Last 10", "Record in the last 10 games", (r) => r.l10, "x wide tb-pc"], [...FORM_OT, "x"], ["Streak", "Current streak", (r) => tbStreak(r.streak), "x wide tb-pc"]],
+      ["Home", "Home record", (r) => r.home, "x wide"], ["Away", "Away record", (r) => r.away, "x wide"], ["+/−", "Average point difference per game", (r) => signed(r.diff), "x"], [...FORM_OT, "x"]],
     // NHL: Z i P to mecze rozstrzygnięte w 60 minut, ZD i PD po dogrywce lub karnych; razem dają M.
     nhl: [["GP", "Matches", (r) => r.p, "x tb-m"], ["W", "Wins in 60 minutes", (r) => r.w - (r.otw || 0)], ["OTW", "Wins in overtime or shootout (2 points)", (r) => r.otw ?? "—"], ["L", "Losses in 60 minutes", (r) => r.l], ["OTL", "Losses in overtime or shootout (1 point)", (r) => r.otl], ["Goals", "Goals for and against", (r) => r.gf + ":" + r.ga, "x wide"],
-      ["Last 10", "Last 10 games: wins, losses, overtime losses", (r) => r.l10, "x wide tb-pc"], [...FORM_OT, "x"], ["Streak", "Current streak", (r) => tbStreak(r.streak), "x wide tb-pc"], ["Pts", "Points", (r) => '<b>' + r.pts + '</b>']],
+      [...FORM_OT, "x"], ["Pts", "Points", (r) => '<b>' + r.pts + '</b>']],
     // NFL i Formuła 1 (właściciel, 29.12.2026, 19:05): standings/nfl.py i standings/f1.py. NFL w kolejności rozstawienia do play-off, więc zwycięzcy dywizji stoją na miejscach 1–4.
     nfl: [["GP", "Matches", (r) => r.p, "x tb-m"], ["W", "Wins", (r) => '<b>' + r.w + '</b>'], ["T", "Tied games", (r) => r.d], ["L", "Losses", (r) => r.l], ["Div.", "Division", (r) => esc(r.div), "tb-div"], ["Points", "Points for and against", (r) => r.gf + ":" + r.ga, "x wide"],
       ["Home", "Home record", (r) => r.home, "x wide"], ["Away", "Away record", (r) => r.away, "x wide"], ["+/−", "Average point difference per game", (r) => signed(r.diff), "x tb-diff"], [...FORM_OT, "x"]],
@@ -656,7 +655,7 @@
   const tbLegend = (rows) => { const got = Object.keys(TB_ZONES).map((k) => [k, rows.filter((r) => r.zone === k).map((r) => r.pos)]).filter(([, l]) => l.length).sort((a, b) => a[1][0] - b[1][0]);
     return got.length ? "<ul class=\"tb-legend\" aria-label=\"Table places explained\">" + got.map(([k, l]) => '<li><i class="tz-' + k + '" aria-hidden="true"></i><b>' + tbRanges(l) + '</b><span>' + TB_ZONES[k] + '</span></li>').join("") + '</ul>' : ""; };
   function tbRows(only) {
-    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || (only ? [only] : d.tables).some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Player" : d.kind === "f1" ? (only?.title === "Kierowcy" ? "Driver" : "Team") : "Team", step = 100;
+    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || (only ? [only] : d.tables).some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Player" : d.kind === "f1" ? (only?.title === "Kierowcy" ? "Driver" : "Constructor") : "Team", step = 100;
     const q = fold(tb.q).trim(), us = /^(nba|nhl|nfl)$/.test(d.kind); // NBA, NHL i NFL: samo miasto, pełna nazwa w dymku (właściciel, 29.12.2026, 11:36)
     return (only ? [only] : d.tables).map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
@@ -1491,7 +1490,7 @@
     // Artykuł, kategoria i dział są wyrenderowane na serwerze; bez hasha zostajemy na nich.
     if (PAGE && location.pathname === PAGE_PATH) {
       if (PAGE.section === "calculators") window.OwlCalc?.show(PAGE.id, calcHelpers());
-      if (PAGE.section === "strategies" && currentView) $("#strategies-view").innerHTML = PAGE.id ? window.OwlStrategies.detail(PAGE.id, learnHref) : window.OwlStrategies.catalogue(learnHref);
+      if (PAGE.section === "strategies" && currentView) $("#strategies-view").innerHTML = PAGE.id ? window.OwlStrategies.detail(PAGE.id, learnHref) : window.OwlStrategies.catalogue(learnHref); if (PAGE.section === "strategies") window.OwlStrategies.center($("#strategies-view"));
       showView(PAGE.section || "post"); return;
     }
     const strategyMatch = R.hash.match(/^#strategy-([a-z0-9-]+)$/i), learn = window.OwlStrategies;
@@ -1499,9 +1498,9 @@
       const html = learn?.detail(strategyMatch[1], learnHref);
       if (!html) { R.go("strategies"); return; }
       $("#strategies-view").innerHTML = html;
-      showView("strategy");
+      showView("strategy"); learn.center($("#strategies-view"));
     }
-    else if (R.hash === "#strategies") { $("#strategies-view").innerHTML = learn ? learn.catalogue(learnHref) : '<div class="empty">' + "Could not load the strategy library." + '</div>'; showView("strategies"); }
+    else if (R.hash === "#strategies") { $("#strategies-view").innerHTML = learn ? learn.catalogue(learnHref) : '<div class="empty">' + "Could not load the strategy library." + '</div>'; showView("strategies"); learn?.center($("#strategies-view")); }
     else {
       const m = R.hash.match(/^#tip-([0-9a-f-]{36})$/i);
       if (m) openDetail(m[1]);
