@@ -1343,3 +1343,5 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 .sg-t{padding:0 .875rem;margin:1rem 0 .125rem;font-size:.75rem;font-weight:600;color:var(--muted)}.sg-t:first-child{margin-top:0}.sg-nav a{min-height:2.5rem}.sd a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.sd-main,.sd-box{border-radius:0}.sg-page+.strategy-disclaimer{border-radius:0}
 @media (min-width:63.8125em){.sg-nav{position:sticky;top:1rem}}
 @media (max-width:63.75em){.sg-t{display:none}}
+/* Sprawdzenie „czy to człowiek” zajmuje miejsce tylko, gdy coś pokazuje */
+#ct-human:empty{display:none}
