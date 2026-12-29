@@ -1253,3 +1253,5 @@ header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){
 .h2h-list li:nth-child(even),.fm li:nth-child(even),.h2h-section .duel:nth-child(even of .duel){background:var(--zebra)}
 .h2h-section .h2h-minrow{border:0}.h2h-section .surf-head{border:0}
 .h2h-list.has-cards{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto}.crd{white-space:nowrap}.crd em{display:inline-block;width:8px;height:11px;margin:0 6px 0 3px;border-radius:2px;background:#f5c518;vertical-align:-1px}.crd em.r{background:#d92d20}.crd em:last-child{margin-right:0}.fm small .crd{margin-left:9px}.h2h-cards{min-width:22px;color:var(--muted);text-align:right}
+/* Proste rogi (właściciel, 29.12.2026, 8:26): duże ramki z treścią. Pola, listy wyboru, przyciski, menu i formularz kontaktowy zostają zaokrąglone. Kolejne miejsca dopisywać tutaj. */
+:is(.db-tile:has(>.db-head),.db-tile>.db-head,.db-tile .db-none,#db-news .db-tile),.db-rows .nw,.panel.tb-panel,#help-view article,.ml,.calc-panel,.calc-out{border-radius:0}
