@@ -112,7 +112,7 @@
     host.innerHTML = list.length ? list.map(ruleCard).join("") : '<div class="empty-state">' + (pending ? "Brak propozycji. Kursy sprawdzamy co 2 godziny." : "Brak propozycji w tej kategorii.") + "</div>";
   }
   // ---------------- Silniki predykcji (30.12.2026): egzamin, próba na żywo, włącznik propozycji ----------------
-  const MODEL_NAME = { nhl: "Hokej", f1: "Formuła 1", nfl: "NFL", cs2: "Counter-Strike" }, VERDICT = { worse: "Gorszy od kursów", unproven: "Bez przewagi nad kursami", no_odds: "Brak porównania z kursami" };
+  const MODEL_NAME = { euroleague: "Euroliga", nhl: "Hokej", f1: "Formuła 1", nfl: "NFL", cs2: "Counter-Strike" }, VERDICT = { worse: "Gorszy od kursów", unproven: "Bez przewagi nad kursami", no_odds: "Brak porównania z kursami" };
   const n1 = (v) => Number(v).toFixed(1).replace(".", ","), sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + n1(Math.abs(v)), row = (name, v) => '<div class="model-row"><span>' + name + "</span><b>" + v + "</b></div>";
   let models = [];
   function modelCard(m) {

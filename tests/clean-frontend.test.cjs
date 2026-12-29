@@ -394,7 +394,7 @@ test("NBA i NHL: sucha predykcja z dopiskiem, przy linii liczba zamiast szansy (
 });
 test("Market Edge: NBA i NHL w filtrze, nazwa rynku z dogrywką, wyjaśnienie w Pomocy (27.12.2026, 14:41)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js"),vb=/<select id="vb-sport"[^>]*>(.*?)<\/select>/.exec(html)[1]; for(const v of ["football","tennis","nba","nhl"]) assert.ok(vb.includes('value="'+v+'"'),v);
- assert.ok(js.includes('nba: "NBA_WINNER", nhl: "NHL_WINNER"')); assert.ok(html.slice(html.indexOf('id="help-market-edge"'),html.indexOf('id="help-value"')).includes("celowo nie zna kontuzji"));
+ assert.ok(js.includes('nba: "NBA_WINNER", euroleague: "EUROLEAGUE_WINNER", nhl: "NHL_WINNER"')); assert.ok(html.slice(html.indexOf('id="help-market-edge"'),html.indexOf('id="help-value"')).includes("celowo nie zna kontuzji"));
 });
 test("stopka: link BeGambleAware i zastrzeżenie w każdym języku, także na stronach prawnych (właściciel, 27.12.2026)",()=>{
  for(const l of ["","de/","en/","es/","it/","pt/","us/"]) for(const f of ["index.html","terms/index.html","privacy/index.html","sources/index.html"]){ const h=read(l+f),t=h.match(/<footer[^>]*>.*?<\/footer>/s)?.[0]??""; assert.ok(t.includes('href="https://www.begambleaware.org/"')&&/© 2026</.test(t)&&!/tiktok/i.test(t)&&t.indexOf("x.com/")<t.indexOf("youtube"),l+f); assert.equal(t.includes("Wszelkie prawa"),l==="",l+f); }

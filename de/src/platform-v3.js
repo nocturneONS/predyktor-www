@@ -1125,7 +1125,7 @@
   const VB_PICK = { over25: "Über 2,5 Tore", under25: "Unter 2,5 Tore", btts_yes: "Beide Teams treffen", btts_no: "Beide Teams treffen: Nein" };
   const VB_KIND = { winner: "Sieger des Spiels", goals: "Anzahl Tore", btts: "Beide Teams treffen" };
   const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + " pp";
-  const edgeVote = (d) => ["edge", d.sport, d.event_id, d.market, d.selection].join("|"), edgeKind = (d) => TIP_MARKET[d.market] || TIP_MARKET[{ nba: "NBA_WINNER", nhl: "NHL_WINNER", nfl: "NFL_WINNER", cs2: "CS2_WINNER" }[d.sport]] || VB_KIND[d.market];
+  const edgeVote = (d) => ["edge", d.sport, d.event_id, d.market, d.selection].join("|"), edgeKind = (d) => TIP_MARKET[d.market] || TIP_MARKET[{ nba: "NBA_WINNER", euroleague: "EUROLEAGUE_WINNER", nhl: "NHL_WINNER", nfl: "NFL_WINNER", cs2: "CS2_WINNER" }[d.sport]] || VB_KIND[d.market];
   const edgeName = (d) => d.sport === "f1" && d.label ? shortBet(d.label) : d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection;
   const edgeRow = (d) => ({ id: "edge|" + [d.sport, d.event_id, d.market, ...(d.sport === "f1" ? [d.selection] : [])].join("|"), vote: edgeVote(d), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
       name: edgeName(d), kind: edgeKind(d),
