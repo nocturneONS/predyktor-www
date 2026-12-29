@@ -1345,3 +1345,5 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 @media (max-width:63.75em){.sg-t{display:none}}
 /* Sprawdzenie „czy to człowiek” zajmuje miejsce tylko, gdy coś pokazuje */
 #ct-human:empty{display:none}
+/* Strategie: kreska pod nazwą grupy i pod tytułem strategii (właściciel, 29.12.2026, 20:07) */
+.sg-t{padding-bottom:.5rem;margin-bottom:.25rem;border-bottom:1px solid var(--line)}.sd-sum{margin-top:.875rem;padding-top:.875rem;border-top:1px solid var(--line)}

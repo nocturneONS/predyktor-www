@@ -845,12 +845,20 @@
     const [lead, ...side] = items.slice(0, 3);
     return '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n, false, true)).join("") + '</div>' : "") + '</div>' + newsBoxes(boxes || {});
   }
+  /** Lead na mniejszych górnych kafelkach wypełnia wolne miejsce (właściciel, 29.12.2026, 20:09): najmniej 2 wiersze, wysokość kafelka się nie zmienia. */
+  function fitLeads() {
+    document.querySelectorAll(".nw-two .nw-intro").forEach((p) => { p.style.webkitLineClamp = ""; const meta = p.nextElementSibling; if (!meta || !p.offsetHeight) return;
+      const line = parseFloat(getComputedStyle(p).lineHeight), gap = parseFloat(getComputedStyle(p.parentElement).rowGap) || 0, free = meta.getBoundingClientRect().top - p.getBoundingClientRect().bottom - gap;
+      if (free >= line) p.style.webkitLineClamp = String(2 + Math.floor(free / line)); });
+  }
+  if ("ResizeObserver" in window && $("#news-grid")) new ResizeObserver(fitLeads).observe($("#news-grid"));
+  document.fonts?.ready.then(fitLeads);
   function drawNews(changed) {
     const grid = $("#news-grid"); if (!grid || !home.news) return;
     // Rysujemy tylko przy zmianie treści (24.12.2026): każde przerysowanie buduje kafelki i zdjęcia od nowa, czyli widać mrugnięcie.
     const html = newsHtml(home.news); if (html === home.html) return;
     const first = home.html === undefined && !grid.querySelector(".nw:not(.nw-skel .nw)"); home.html = html; // treść z serwera podmieniamy bez animacji
-    grid.classList.remove("appear"); grid.innerHTML = html; if (first || changed === true) appear(grid);
+    grid.classList.remove("appear"); grid.innerHTML = html; fitLeads(); if (first || changed === true) appear(grid);
   }
   /** Newsy pamiętamy przez minutę, więc powrót do sekcji jest natychmiastowy. */
   async function loadNews(changed) {
