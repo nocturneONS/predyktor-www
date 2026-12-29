@@ -689,7 +689,9 @@
 
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
-    if (!t) { if (state.loaded) { R.go("tips"); if (!state.failed && isVip()) status("This tip is no longer on the list."); } else showView("tips"); return; }
+    // Pod okienkiem zostaje sekcja, z której ktoś przyszedł; po wejściu z linku lista typów.
+    if (!currentView) showView("tips");
+    if (!t) { if (state.loaded) { R.replace("tips"); route(); if (!state.failed && isVip()) status("This tip is no longer on the list."); } else { $("#detail-view").innerHTML = loadingBox(SKEL.cards(3), "Loading tips…"); tipBox(true); } return; }
     detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
     const p = modelProbs(t), tennis = t.discipline === "tennis";
     const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
@@ -708,19 +710,18 @@
     const ns = /^(match|player)$/.test(t.snap.statistics?.kind || "") && Array.isArray(t.snap.statistics.rows) ? t.snap.statistics : null, wide = tennis || ns;
     const teamGames = (x) => ({ name: /^(nba|nhl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, at: ns.sport !== "cs2", opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (ns.sport === "nhl" ? nameParts(g.opp)[2] : g.opp) })) });
     const v = $("#detail-view");
-    // Przycisk Wstecz wrócił (właściciel, 28.12.2026, 18:43): poprzednia sekcja, a po wejściu z linku lista typów.
-    v.innerHTML = '<a class="strategy-back" href="/tips"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>' + "Back" + '</a><h1 class="sr-only">' + esc(t.a) + ' – ' + esc(t.b) + '</h1>'
+    v.innerHTML = '<h2 class="sr-only">' + esc(t.a) + ' – ' + esc(t.b) + '</h2>'
       + '<div class="d-grid"><div class="d-main"><div class="d-row' + (wide ? "" : " d-row-solo") + '">'
       + (tennis ? "<article class=\"panel h2h-section\" aria-label=\"H2H and statistics\">" + h2hHtml(t) + '</article>'
         : ns ? "<article class=\"panel h2h-section\" aria-label=\"Statistics\">" + (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) + '</article>'
         : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipDate(t) + tipLeague(t) + '</span></div>' + tipHead(t) + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div><div class="card-foot"><div class="votes">' + voteButtons(t) + '</div>' + bestHtml(t) + '</div></article>')
       + (wide ? '<div class="d-col">' + tipTile(t, tennis ? !t.snap.statistics && !t.snap.h2h && !t.snap.head_to_head : ns.kind === "player" && !ns.opponent) + (tennis ? tennisForm(t) : ns.kind === "player" ? coverTile(ns) : formTile([teamGames(ns.a), teamGames(ns.b)])) + '</div>' : "")
       + '</div>'
-      + '</div><aside class="d-side">'
+      + '</div><div class="d-side">'
       // Jeden kafelek bez nagłówków (21.12.2026, 23:27): najpierw analiza, pod nią predykcja modelu z paskami.
       + '<article class="panel prediction-section detail-analysis" aria-label="' + (tennis || me ? "Analysis and model prediction" : "Analysis") + '"><h3 class="tile-h">' + (tennis || me ? "Analysis and prediction:" : "Analysis:") + '</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : "<div class=\"placeholder\">The analysis is coming soon.</div>") + (tennis ? '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : "<div class=\"placeholder\">No model prediction is available for this match.</div>") + '</div>' : eventPred) + '</article>'
-      + '</aside></div>';
-    showView("detail");
+      + '</div></div>';
+    tipBox(true);
     // Wykres kursów usunięty ze szczegółów typu (21.12.2026); drawChart zostaje nieużywany, gdyby wrócił.
     chartObserver?.disconnect();
   }
@@ -1365,15 +1366,23 @@
   // 22.12.2026: płynna zmiana widoku (View Transitions; bez niej — natychmiast), pamięć przewinięcia listy typów,
   // fokus na nowym widoku dla klawiatury i czytników.
   let currentView = null, viewPath = null, canBack = false;
-  $("#detail-view")?.addEventListener("click", (e) => { if (!canBack || !e.target.closest(".strategy-back") || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); history.back(); });
-  const scrollPos = {};
+  // ---------- szczegóły typu w okienku na całą szerokość (właściciel, 29.12.2026, 8:33) ----------
+  // Adres /tips/<id> zostaje, więc działa link, odświeżenie i strzałka wstecz w przeglądarce.
+  function tipBox(open) {
+    const box = $("#tip-box"); if (!box || box.hidden === !open) return;
+    if (open) { canBack = !!viewPath && viewPath !== location.pathname; box.hidden = false; const win = box.firstElementChild; win.scrollTop = 0; setTimeout(() => { if (!box.hidden) win.focus({ preventScroll: true }); }); }
+    else { box.hidden = true; chartObserver?.disconnect(); detail = null; $("#detail-view").innerHTML = ""; }
+  }
+  function closeTip() { if (canBack) history.back(); else { R.replace("tips"); route(); } }
+  { const box = $("#tip-box"); let outside = false; box?.addEventListener("pointerdown", (e) => { outside = e.target === box; });
+    box?.addEventListener("click", (e) => { if (e.target.closest(".tip-x") || (outside && e.target === box)) closeTip(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && box && !box.hidden && openModals().pop() === box && !document.querySelector("dialog[open]")) closeTip(); }); }
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const VIEW_EL = { home: "#home-view", dashboard: "#dashboard-view", tips: "#list-view", detail: "#detail-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view", calculators: "#calculators-view",
+  const VIEW_EL = { home: "#home-view", dashboard: "#dashboard-view", tips: "#list-view", rankings: "#tables-view", strategies: "#strategies-view", strategy: "#strategies-view", calculators: "#calculators-view",
     admin: "#admin-view", post: "#post-view", value: "#value-view", "market-edge": "#edge-view", dropping: "#dropping-view", mine: "#mine-view", help: "#help-view", vip: "#vip-view", settings: "#settings" };
   function showView(name) {
     const prev = currentView;
     if (prev === name) { showViewNow(name, prev); return; }
-    if (prev) scrollPos[prev] = window.scrollY;
     if (prev && document.startViewTransition && !reducedMotion()) document.startViewTransition(() => showViewNow(name, prev)).ready.catch(() => {}); // przerwana animacja nie jest błędem
     else showViewNow(name, prev);
   }
@@ -1381,11 +1390,10 @@
   const POST_TITLE = PAGE ? document.title : null, PAGE_PATH = PAGE ? location.pathname : null;
   const learnTitle = (name) => { const learn = /^strateg/.test(name) ? window.OwlStrategies : name === "calculators" ? window.OwlCalc : null, id = /^#(?:strategy|calculator)-(.+)$/.exec(R.hash)?.[1]; try { return learn ? learn.meta(id).title + " | " + "Owltips" : "Owltips"; } catch { return "Owltips"; } };
   function showViewNow(name, prev) {
-    if (name === "detail" && prev !== name) canBack = !!prev && viewPath !== location.pathname; viewPath = location.pathname;
+    viewPath = PREMIUM.test(R.hash) ? null : location.pathname;
     currentView = name; document.title = POST_TITLE && location.pathname === PAGE_PATH && (name === "post" || name === PAGE.section) ? POST_TITLE : learnTitle(name);
     $("#list-view").hidden = name !== "tips";
     const homeView = $("#home-view"); if (homeView) homeView.hidden = name !== "home";
-    $("#detail-view").hidden = name !== "detail";
     const dashView = $("#dashboard-view"); if (dashView) dashView.hidden = name !== "dashboard";
     const tablesView = $("#tables-view"); if (tablesView) tablesView.hidden = name !== "rankings";
     const strategiesView = $("#strategies-view"); if (strategiesView) strategiesView.hidden = name !== "strategies" && name !== "strategy";
@@ -1404,12 +1412,11 @@
     if (prev === "settings" && name !== "settings") leaveSettings();
     $("#up-settings")?.toggleAttribute("aria-current", name === "settings"); if (name === "mine") $("#up-mine")?.setAttribute("aria-current", "page"); else $("#up-mine")?.removeAttribute("aria-current");
     if (mobileNav.matches) chatShow(false); // na telefonie czat zasłania całą stronę
-    const activeNav = name === "detail" ? "tips" : name === "strategy" ? "strategies" : name;
+    const activeNav = name === "strategy" ? "strategies" : name;
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    if (name !== "detail") { chartObserver?.disconnect(); detail = null; }
     closeMenu(); sectionSeen(name);
     if (prev === name) return;
-    window.scrollTo(0, name === "tips" && prev === "detail" ? scrollPos.tips || 0 : 0);
+    window.scrollTo(0, 0);
     const viewEl = $(VIEW_EL[name] || ""); 
     if (prev && viewEl) { if (!viewEl.hasAttribute("tabindex")) viewEl.setAttribute("tabindex", "-1"); viewEl.focus({ preventScroll: true }); }
   }
@@ -1423,6 +1430,7 @@
   const learnHref = (kind, id) => "/" + PAGE_LANG + "/" + (kind.startsWith("strateg") ? "strategies" : "calculators") + (id ? "/" + id : "");
   const ADMIN_HASH = /^#(admin|editorial)(?:-([a-z-]+))?$/;
   function route() {
+    if (!PREMIUM.test(R.hash)) tipBox(false);
     window.OwlCheckout?.leave(); // odliczanie i odpytywanie zamówienia tylko na jego ekranie
     // Artykuł, z którego ktoś wrócił strzałką pod inny adres bez sekcji: treść jest po stronie serwera, więc strona wczytuje się od nowa.
     if (PAGE && !PAGE.section && !R.hash && location.pathname !== PAGE_PATH) { location.reload(); return; }
@@ -1474,7 +1482,7 @@
 
   // Okienko otwarte myszą i zamknięte klawiszem Escape oddaje fokus ikonie. Przeglądarka rysuje wtedy niebieską ramkę, bo ostatni był klawisz (właściciel, 28.12.2026, 11:48).
   // Ramka wraca przy pierwszym Tab, czyli dla osób, które poruszają się klawiaturą.
-  const QUIET = ".side .nav-btn,.top-login,#menu-open";
+  const QUIET = ".side .nav-btn,.top-login,#menu-open,.card[data-id],.post-tip";
   document.addEventListener("click", (e) => { if (e.detail) e.target.closest?.(QUIET)?.classList.add("quiet"); }, true);
   document.addEventListener("keydown", (e) => { if (e.key === "Tab") document.querySelectorAll(".quiet").forEach((b) => b.classList.remove("quiet")); }, true);
 

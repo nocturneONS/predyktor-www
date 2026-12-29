@@ -262,7 +262,7 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .strategy-disclaimer b{display:block;color:var(--text);font-size:13px;margin-bottom:5px}
 .strategy-disclaimer p{margin:0}
 .strategy-back{appearance:none;display:inline-flex;align-items:center;min-height:38px;margin:0 0 18px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font-size:13px;font-weight:650;cursor:pointer}
-.strategy-back:hover{background:var(--hover)}.strategy-back svg{margin-right:7px}
+.strategy-back:hover{background:var(--hover)}
 .strategy-section{margin:0 0 24px}
 .strategy-section h3{margin:0 0 9px;font-size:17px;font-weight:750;letter-spacing:-.01em}
 .strategy-section p{margin:0 0 11px;color:var(--muted);font-size:13.5px;line-height:1.75}
@@ -288,19 +288,9 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .settings-feedback[data-error=true]{color:var(--down)!important}
 #alerts-view{padding:0;display:grid;gap:12px}
 /* ---------- Wyrównanie nagłówka typu i porównania kursów ---------- */
-#detail-view>.back{
- display:inline-flex;align-items:center;justify-content:center;gap:7px;
- min-height:38px;padding:0 12px;margin:0 0 10px;
- border:1px solid var(--line);border-radius:10px;
- background:var(--card);color:var(--text);font-size:13px;font-weight:650;
- box-shadow:var(--shadow);
-}
-#detail-view>.back:hover{background:var(--hover);border-color:var(--dim)}
-#detail-view>.back svg{flex:none}
 #detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end;align-items:center;gap:8px}
 #detail-view .d-votes .vote{flex:none}
 @media(max-width:600px){
- #detail-view>.back{margin-bottom:8px}
  
  #detail-view .d-votes{align-self:stretch;justify-content:flex-end;width:100%}
 }
@@ -900,7 +890,7 @@ body:has(.side.open) .ntf-box{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.user-nav a.is-new svg.ic{animation:none}.user-nav a.is-new::after{content:"";position:absolute;left:28px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--nav-lime)}}
 /* Treść wchodzi obok górnego menu tam, gdzie zaczyna się od krótkiego nagłówka po lewej. */
 @media (min-width:1080px){
- :is(#dashboard-view,#list-view,#edge-view,#value-view,#dropping-view,#mine-view,:is(#strategies-view,#detail-view):has(>.strategy-back)){margin-top:calc(-6px - var(--top))}
+ :is(#dashboard-view,#list-view,#edge-view,#value-view,#dropping-view,#mine-view,#strategies-view:has(>.strategy-back)){margin-top:calc(-6px - var(--top))}
  #mine-view .me-h,#list-view .me-h,#edge-view .me-h,#value-view .me-h,#dropping-view .me-h{margin-bottom:20px}
  :is(#dashboard-view .db-hello,#list-view .me-h,#edge-view .me-h,#value-view .me-h,#dropping-view .me-h,#mine-view .me-h){max-width:calc(100% - 560px)}
 }
@@ -1255,3 +1245,9 @@ header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){
 .h2h-list.has-cards{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto}.crd{white-space:nowrap}.crd em{display:inline-block;width:8px;height:11px;margin:0 6px 0 3px;border-radius:2px;background:#f5c518;vertical-align:-1px}.crd em.r{background:#d92d20}.crd em:last-child{margin-right:0}.fm small .crd{margin-left:9px}.h2h-cards{min-width:22px;color:var(--muted);text-align:right}
 /* Proste rogi (właściciel, 29.12.2026, 8:26): duże ramki z treścią. Pola, listy wyboru, przyciski, menu i formularz kontaktowy zostają zaokrąglone. Kolejne miejsca dopisywać tutaj. */
 :is(.db-tile:has(>.db-head),.db-tile>.db-head,.db-tile .db-none,#db-news .db-tile),.db-rows .nw,.panel.tb-panel,#help-view article,.ml,.calc-panel,.calc-out{border-radius:0}
+/* Szczegóły typu w okienku na całą szerokość strony (właściciel, 29.12.2026, 8:33). X stoi w wolnym pasie po prawej, na telefonie nad treścią. */
+#tip-box{z-index:50;background:rgba(6,9,13,.66)}.tip-win{position:relative;width:100%;max-height:calc(100dvh - 32px);padding:20px 64px;overflow:hidden auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.35);scrollbar-width:thin}.tip-win:focus{outline:0}
+.tip-x{position:sticky;z-index:5;top:-8px;float:right;display:grid;place-items:center;width:44px;height:44px;margin:-8px -54px -36px 0;padding:0;border:0;border-radius:12px;background:var(--bg);color:var(--muted);cursor:pointer}.tip-x:hover{background:var(--hover);color:var(--text)}.tip-x:focus-visible{outline:2px solid var(--text);outline-offset:-2px}.tip-x svg{width:22px;height:22px}
+#tip-box:not([hidden]){animation:tip-dim .2s ease-out}#tip-box:not([hidden])>.tip-win{animation:tip-in .22s cubic-bezier(.2,.8,.3,1)}@keyframes tip-dim{from{opacity:0}}@keyframes tip-in{from{opacity:0;transform:translateY(12px)}}
+@media (max-width:860px){#tip-box{padding:0;place-items:stretch}.tip-win{max-height:none;height:100dvh;padding:56px 16px max(20px,env(safe-area-inset-bottom));border:0;border-radius:0}.tip-x{top:-50px;margin:-50px -8px 0 0}}
+@media (prefers-reduced-motion:reduce){#tip-box:not([hidden]),#tip-box:not([hidden])>.tip-win{animation:none}}
