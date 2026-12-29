@@ -1295,6 +1295,7 @@
     ["Pronósticos de la redacción", '<path d="M4 6.500A1.500 1.500 0 0 1 5.500 5h13A1.500 1.500 0 0 1 20 6.500V10a2 2 0 0 0 0 4v3.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500V14a2 2 0 0 0 0-4z"/><path d="M9 12.200l2.200 2.200L15.200 10"/>'],
     ["Alertas de Telegram", '<path d="M21 4L3 11.200l6 2.300L18 7l-6.800 7.700V20l3-3.600 3.800 2.800z"/>'],
     ["Análisis premium", '<path d="M4 4v16h16"/><path d="M7.500 15l4-4.500 3 2.500L20 7"/><path d="M15.800 7H20v4.200"/>'],
+    ["Sin anuncios", '<circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/>'], // właściciel, 29.12.2026, 8:30
   ];
   const usd = (v) => (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)) + " $";
   // Osoba z Premium widzi ten sam cennik, a nad przyciskiem termin swojego dostępu (właściciel, 26.12.2026, 22:51).
