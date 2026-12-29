@@ -19,7 +19,7 @@
     when: (v) => date(v, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }), day: (v) => date(v, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }),
     odds: (v) => (v == null ? "—" : Number(v).toFixed(2)),
     say(el, text, error = false) { if (!el) return; el.textContent = text; el.dataset.error = String(!!error); },
-    CATEGORY: { football: "Piłka nożna", tennis: "Tenis", basketball: "Koszykówka", hockey: "Hokej", esport: "E-sport" }, SPORT: { football: "Piłka nożna", tennis: "Tenis", nba: "Koszykówka", nhl: "Hokej", cs2: "E-sport" }, SPORT_CATEGORY: { tennis: "tennis", football: "football", nba: "basketball", nhl: "hockey", cs2: "esport" },
+    CATEGORY: { football: "Piłka nożna", tennis: "Tenis", basketball: "Koszykówka", hockey: "Hokej", esport: "E-sport" }, SPORT: { football: "Piłka nożna", tennis: "Tenis", nba: "Koszykówka", nhl: "Hokej", f1: "Formuła 1", nfl: "NFL", cs2: "E-sport" }, SPORT_CATEGORY: { tennis: "tennis", football: "football", nba: "basketball", nhl: "hockey", cs2: "esport" },
     ICON: { tennis: "tennis", football: "football", nba: "basketball", nhl: "hockey", cs2: "cs2" }, BOOK: { sts: "STS", efortuna: "Fortuna", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "BETFAN" },
     plain: (v) => String(v || "").toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
     error: (text, retry) => '<div class="empty-state ed-fail"><p>' + esc(text) + '</p><button class="button secondary" type="button" data-retry="' + retry + '">Spróbuj ponownie</button></div>',

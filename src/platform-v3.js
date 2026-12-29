@@ -11,7 +11,7 @@
   const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna" };
   const DISC = [
     { id: "all", name: "Wszystkie" }, { id: "football", name: "Piłka nożna" }, { id: "tennis", name: "Tenis" }, // kolejność dyscyplin wszędzie: piłka, tenis, koszykówka, hokej, Formuła 1, NFL, Counter-Strike (właściciel, 29.12.2026, 19:40)
-    { id: "basketball", name: "Koszykówka" }, { id: "hockey", name: "Hokej" }, { id: "cs2", name: "CS2" },
+    { id: "basketball", name: "Koszykówka" }, { id: "hockey", name: "Hokej" }, { id: "f1", name: "Formuła 1" }, { id: "nfl", name: "NFL" }, { id: "cs2", name: "CS2" },
   ];
   // Kody olimpijskie (tennis_players.country_code) → ISO 3166-1 alfa-2 dla flag-icons. RUS/BLR: flaga neutralna.
   const IOC = { CIV:"ci",JOR:"jo",LBN:"lb",JAM:"jm",MLT:"mt",AND:"ad",LIE:"li",BDI:"bi",KEN:"ke",NMI:"mp",USA:"us",FRA:"fr",ITA:"it",GER:"de",ESP:"es",ARG:"ar",AUS:"au",JPN:"jp",GBR:"gb",BRA:"br",CAN:"ca",CHN:"cn",CZE:"cz",POL:"pl",NED:"nl",BEL:"be",SUI:"ch",AUT:"at",SRB:"rs",CRO:"hr",SLO:"si",SVK:"sk",HUN:"hu",ROU:"ro",BUL:"bg",GRE:"gr",POR:"pt",SWE:"se",NOR:"no",DEN:"dk",FIN:"fi",UKR:"ua",KAZ:"kz",GEO:"ge",ARM:"am",TUR:"tr",ISR:"il",IND:"in",KOR:"kr",TPE:"tw",HKG:"hk",THA:"th",INA:"id",PHI:"ph",MAS:"my",SIN:"sg",VIE:"vn",CHI:"cl",COL:"co",PER:"pe",URU:"uy",PAR:"py",BOL:"bo",ECU:"ec",VEN:"ve",MEX:"mx",DOM:"do",PUR:"pr",RSA:"za",EGY:"eg",TUN:"tn",MAR:"ma",NZL:"nz",IRL:"ie",LAT:"lv",LTU:"lt",EST:"ee",BIH:"ba",MNE:"me",MKD:"mk",ALB:"al",CYP:"cy",MDA:"md",LUX:"lu",MON:"mc",UZB:"uz",QAT:"qa",KSA:"sa",UAE:"ae",JAM:"jm",BAR:"bb",ZIM:"zw",NGR:"ng" };
@@ -156,16 +156,16 @@
     return d;
   }
   // Typy spoza tenisa: nazwę typu układa serwer przy publikacji.
-  const SPORT_DISC = { tennis: "tennis", football: "football", nba: "basketball", nhl: "hockey", cs2: "cs2" };
+  const SPORT_DISC = { tennis: "tennis", football: "football", nba: "basketball", nhl: "hockey", cs2: "cs2", nfl: "nfl", f1: "f1" };
   const AIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>';
   const discTag = (d) => ({ tennis: TENNIS, football: BALL, basketball: BASKET, hockey: HOCKEY, cs2: AIM }[d] || "") + esc(DISC.find((x) => x.id === d)?.name || "");
   // Na kafelkach zamiast ikony dyscypliny stoi flaga i nazwa ligi (24.12.2026); w tenisie kraj i nazwa turnieju, bez znanego kraju globus.
   const LEAGUES = { E0: ["Premier League", "gb-eng"], E1: ["Championship", "gb-eng"], SC0: ["Scottish Premiership", "gb-sct"], D1: ["Bundesliga", "de"], I1: ["Serie A", "it"], SP1: ["LaLiga", "es"], F1: ["Ligue 1", "fr"], N1: ["Eredivisie", "nl"], B1: ["Jupiler Pro League", "be"], P1: ["Liga Portugal", "pt"],
-    T1: ["Süper Lig", "tr"], G1: ["Super League", "gr"], POL: ["Ekstraklasa", "pl"], "La Liga": ["LaLiga", "es"], "Super League (Grecja)": ["Super League", "gr"], NBA: ["NBA", "us"], NHL: ["NHL", "us"] };
+    T1: ["Süper Lig", "tr"], G1: ["Super League", "gr"], POL: ["Ekstraklasa", "pl"], "La Liga": ["LaLiga", "es"], "Super League (Grecja)": ["Super League", "gr"], NBA: ["NBA", "us"], NHL: ["NHL", "us"], NFL: ["NFL", "us"] };
   Object.values(LEAGUES).forEach((l) => { LEAGUES[l[0]] ??= l; });
   const leagueTag = (name, iso, full = name) => '<span class="fi fi-' + (iso || "neutral") + '" aria-hidden="true"></span><span class="lg-name" title="' + esc(full) + '">' + esc(name) + '</span>';
   function leagueOf(sport, league, tournament, fallback) {
-    if (sport === "nba" || sport === "nhl") return leagueTag(...LEAGUES[sport.toUpperCase()]);
+    if (/^(nba|nhl|nfl)$/.test(sport)) return leagueTag(...LEAGUES[sport.toUpperCase()]); if (sport === "f1") return leagueTag("Formuła 1", "world");
     // Tenis w kafelkach i na listach: sama ranga („WTA 125”); miasto i nawierzchnia są w szczegółach typu (właściciel, 29.12.2026, 10:35).
     if (sport === "tennis") return leagueTag(tourRank(tournament) || tourLabel(tournament, fallback || "Tenis"), COUNTRY[String(tournament?.country || "").trim().toLowerCase()], tourLabel(tournament, fallback || "Tenis"));
     const known = LEAGUES[String(league || "").trim()]; return known ? leagueTag(...known) : leagueTag(srv(league) || (sport === "cs2" ? "CS2" : "Piłka nożna"));
@@ -177,7 +177,11 @@
   // Krótkie nazwy w kafelkach i na listach (właściciel, 29.12.2026, 10:35): „Houston Rockets” → „Houston”, zawodnik z inicjałem: „E.Alexandrova”, „L.James”. Pełna nazwa jest w dymku i w szczegółach typu.
   // Dwie drużyny z jednego miasta w tej samej lidze zachowują przydomek.
   const TWO_IN_CITY = { "los angeles lakers": "LA Lakers", "los angeles clippers": "LA Clippers", "new york rangers": "NY Rangers", "new york islanders": "NY Islanders", "new york giants": "NY Giants", "new york jets": "NY Jets", "los angeles rams": "LA Rams", "los angeles chargers": "LA Chargers" };
-  const shortName = (sport, name) => { const n = String(name || "").trim(); if (/^(nba|nhl|nfl)$/.test(sport)) return TWO_IN_CITY[n.toLowerCase()] || nameParts(n)[1] || n; return /^(football|cs2)$/.test(sport) ? n : initName(n); };
+  const shortName = (sport, name) => { const n = String(name || "").trim(); if (/^(nba|nhl|nfl)$/.test(sport)) return TWO_IN_CITY[n.toLowerCase()] || nameParts(n)[1] || n; return sport === "f1" ? srv(n) : /^(football|cs2)$/.test(sport) ? n : initName(n); };
+  /** Formuła 1 nie ma dwóch stron: zamiast pary stoi flaga i nazwa wyścigu (właściciel, 29.12.2026, 20:15). Mistrzostwa świata mają globus. */
+  const RACE_CC = { "Abu Zabi": "ae", Australii: "au", Austrii: "at", "Azerbejdżanu": "az", Bahrajnu: "bh", "Barcelony-Katalonii": "es", Belgii: "be", Kanady: "ca", Chin: "cn", "Wielkiej Brytanii": "gb", "Węgier": "hu", "Włoch": "it", Japonii: "jp", "Las Vegas": "us", Meksyku: "mx", Miami: "us", Monako: "mc", Holandii: "nl", Portugalii: "pt", Kataru: "qa", "São Paulo": "br", "Arabii Saudyjskiej": "sa", Singapuru: "sg", Hiszpanii: "es", Turcji: "tr", "Stanów Zjednoczonych": "us" };
+  const raceName = (name) => '<span class="race"><span class="fi fi-' + (RACE_CC[String(name || "").replace(/^GP /, "")] || "world") + '" aria-hidden="true"></span><b>' + esc(srv(name)) + '</b></span>';
+  const versus = (a, b, sep = " vs. ") => (b ? a + sep + b : srv(a));
   /** Nazwa zakładu: `t` ma sport, home i away; player to zakład na zawodnika (nazwisko stoi przed „powyżej” albo dwukropkiem). */
   function shortPick(v, t, player) {
     const text = String(v || ""), m = player && (/^(.+?)( (?:\p{Ll}+ ){0,2}[+−-]?\d+(?:[.,]\d+)?.*)$/u.exec(text) || /^(.+?)(: .+)$/.exec(text)); if (m) return initName(m[1]) + m[2]; if (player) return text;
@@ -206,7 +210,7 @@
     if (item && !pending.has(item)) ov.data[item] = [Number(t.votes_up) || 0, Number(t.votes_down) || 0, t.my_vote === "up" || t.my_vote === "down" ? t.my_vote : null];
     return {
       id: String(t.id), raw: t, snap, mo, discipline: SPORT_DISC[t.sport] || "tennis",
-      title: title(t), a: t.player_a || "Zawodnik A", b: t.player_b || "Zawodnik B",
+      title: title(t), a: t.player_a || "Zawodnik A", b: t.player_b || (t.sport === "f1" ? "" : "Zawodnik B"),
       ca: t.player_a_country || snap.player_a_country || null, cb: t.player_b_country || snap.player_b_country || null,
       tour: tourLabel(t.tournament, t.tournament_name || t.competition_label || "Tenis"),
       // Nawierzchnia z kalendarza turniejów (np. „Hard Indoor”), inaczej z danych meczu.
@@ -248,6 +252,8 @@
   const TIP_MARKET = { FOOTBALL_1X2: "Zwycięzca meczu", FOOTBALL_TOTAL_GOALS: "Liczba goli", FOOTBALL_BTTS: "Obie drużyny strzelą",
     NBA_WINNER: "Zwycięzca meczu", NBA_HANDICAP: "Handicap", NBA_TOTAL_POINTS: "Suma punktów", NBA_WINNER_TOTAL: "Zwycięzca i suma punktów", NBA_Q1_WINNER: "Zwycięzca 1. kwarty (remis przegrywa)", NBA_Q1_HANDICAP: "Handicap w 1. kwarcie", NBA_Q1_TOTAL: "Suma punktów w 1. kwarcie", NBA_PLAYER_POINTS: "Punkty", NBA_PLAYER_REB: "Zbiórki", NBA_PLAYER_AST: "Asysty", NBA_PLAYER_3PT: "Trójki", NBA_PLAYER_BLK: "Bloki", NBA_PLAYER_STL: "Przechwyty", NBA_PLAYER_PR: "Punkty i zbiórki", NBA_PLAYER_PA: "Punkty i asysty", NBA_PLAYER_RA: "Zbiórki i asysty", NBA_PLAYER_PRA: "Punkty, zbiórki i asysty", NBA_PLAYER_DD: "Statystyki", NBA_PLAYER_TD: "Statystyki",
     NHL_WINNER: "Zwycięzca (z dogrywką)", NHL_WINNER_60: "Zwycięzca meczu", NHL_HANDICAP: "Handicap", NHL_TOTAL_GOALS: "Liczba goli (z dogrywką)", NHL_TOTAL_GOALS_60: "Liczba goli w 60 minutach",
+    NFL_WINNER: "Zwycięzca meczu", NFL_HANDICAP: "Handicap", NFL_TOTAL_POINTS: "Suma punktów",
+    F1_WINNER: "Zwycięzca wyścigu", F1_PODIUM: "Miejsce na podium", F1_TOP6: "Miejsce w top 6", F1_TOP10: "Miejsce w top 10", F1_POLE: "Pole position", F1_FASTEST_LAP: "Najszybsze okrążenie", F1_CAR: "Zwycięski zespół", F1_DUEL: "Pojedynek kierowców", F1_CHAMPION: "Mistrz świata kierowców", F1_TEAM_CHAMPION: "Mistrz świata konstruktorów",
     CS2_WINNER: "Zwycięzca meczu", CS2_TOTAL_MAPS: "Liczba map", CS2_HANDICAP_MAPS: "Handicap map",
     TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów", TENNIS_MATCH_SET_SCORE: "Dokładny wynik w setach", TENNIS_MATCH_SET_HANDICAP: "Handicap setowy" };
   const tipMarket = (t) => TIP_MARKET[String(t.raw.market_key || "").toUpperCase()] || "";
@@ -280,7 +286,7 @@
     try { const d = await request("/standings?id=logos"); if (!d?.teams) return; logos = d.teams; try { localStorage.setItem("owltips-logos", JSON.stringify(logos)); } catch {} redrawLogos(); } catch { /* zostają nazwy i sowy */ }
   }
   /** Nazwa pod sową: drużyna do dwóch wierszy, tenisista z inicjałem (właściciel, 29.12.2026, 10:35). */
-  const lgName = (sport, name) => (/^(football|nba|nhl|cs2)$/.test(sport) ? '<span class="lg-team" aria-hidden="true">' : '<span class="lg-person" aria-hidden="true"><span>') + esc(shortName(sport, name)) + (/^(football|nba|nhl|cs2)$/.test(sport) ? '</span>' : '</span></span>');
+  const lgName = (sport, name) => (/^(football|nba|nhl|nfl|cs2)$/.test(sport) ? '<span class="lg-team" aria-hidden="true">' : '<span class="lg-person" aria-hidden="true"><span>') + esc(shortName(sport, name)) + (/^(football|nba|nhl|nfl|cs2)$/.test(sport) ? '</span>' : '</span></span>');
   /** named: tam, gdzie logo zastępuje nazwę, pod sową stoi nazwa; inaczej nie byłoby wiadomo, kto gra. */
   function teamLogo(sport, name, cls = "", named = false) {
     if (!logosAsked && hasLogos(sport)) loadLogos();
@@ -292,7 +298,7 @@
   const teamFlag = (name) => { if (!logosAsked) loadLogos(); const cc = logos?.cs2cc?.[logoKey(name)], f = flag(cc, name); return '<span class="p-ava" data-team-flag="' + esc(name) + '">' + (f.includes("fi-neutral") ? '<span class="fi fi-world" role="img" aria-label="Kraj nieznany"></span>' : f) + '</span>'; };
   const redrawLogos = () => { document.querySelectorAll("[data-team-flag]").forEach((el) => { el.outerHTML = teamFlag(el.dataset.teamFlag); }); document.querySelectorAll("[data-logo]").forEach((el) => { const [sport, cls, named, ...name] = el.dataset.logo.split("|"); el.outerHTML = teamLogo(sport, name.join("|"), cls, !!named); }); };
   document.addEventListener("error", (e) => { const img = e.target; if (img instanceof HTMLImageElement && img.closest("[data-logo]")) { deadLogos.add(img.getAttribute("src")); redrawLogos(); } }, true);
-  const matchTeams = (sport, a, b) => (a && b ? '<span class="lg-match">' + teamLogo(sport, a, "", true) + '<span>vs.</span>' + teamLogo(sport, b, "", true) + '</span>' : esc((a || "") + " vs. " + (b || "")));
+  const matchTeams = (sport, a, b) => sport === "f1" ? raceName(a) : (a && b ? '<span class="lg-match">' + teamLogo(sport, a, "", true) + '<span>vs.</span>' + teamLogo(sport, b, "", true) + '</span>' : esc((a || "") + " vs. " + (b || "")));
   const tipDate = (t) => (fmt(t.start) ? '<time class="disc-date" datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "");
   /** Typ wygląda jak wydruk kuponu z lokalu: papier z urwanymi ząbkami u góry, dół prosty (właściciel, 27.12.2026, 10:53; 29.12, 11:10). */
   function card(t) {
@@ -750,17 +756,17 @@
     const eventPred = me ? '<div class="pred-block">' + (me.rows.length ? '<div class="prob">' + me.rows.map((x) => probRow(outcome(x.key), null, x.p, x.p === topP)).join("") + '</div>' : "") + expected + (me.dry ? '<p class="pred-note">Bez informacji o kontuzjach i składzie.</p>' : "") + '</div>' : "";
     // Właściciel, 27.12.2026, 13:15: bez kafelka z porównaniem kursów. Koszykówka ma układ z tenisa: statystyki, kupon i forma albo pokrycie linii.
     const ns = /^(match|player)$/.test(t.snap.statistics?.kind || "") && Array.isArray(t.snap.statistics.rows) ? t.snap.statistics : null;
-    const teamGames = (x) => ({ name: /^(nba|nhl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, at: ns.sport !== "cs2", opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (ns.sport === "nhl" ? nameParts(g.opp)[2] : g.opp) })) });
+    const teamGames = (x) => ({ name: /^(nba|nhl|nfl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, at: ns.sport !== "cs2", opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (ns.sport === "nhl" ? nameParts(g.opp)[2] : g.opp) })) });
     const v = $("#detail-view");
     // Małe okno z kartami (właściciel, 29.12.2026, 8:40): u góry zawsze para, pod nią H2H, Statystyki, Forma, Analiza z predykcją. Bez kuponu.
-    const part = tennis ? h2hHtml(t) : ns ? (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) : { head: '<div class="h2h-head">' + teamCol(t.raw.sport, t.a) + '<strong class="h2h-res">vs.</strong>' + teamCol(t.raw.sport, t.b) + '</div>', games: null, stats: "" };
+    const part = tennis ? h2hHtml(t) : ns ? (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) : t.raw.sport === "f1" ? { head: '<div class="h2h-head is-race">' + raceName(t.a) + '</div>', games: null, stats: "" } : { head: '<div class="h2h-head">' + teamCol(t.raw.sport, t.a) + '<strong class="h2h-res">vs.</strong>' + teamCol(t.raw.sport, t.b) + '</div>', games: null, stats: "" };
     const form = tennis ? tennisForm(t) : !ns ? "" : ns.kind === "player" ? coverTile(ns) : formTile([teamGames(ns.a), teamGames(ns.b)]);
     const words = t.raw.analysis || t.raw.analysis_text, pred = tennis ? (p ? '<div class="pred-block"><div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div></div>' : "") : eventPred;
     const meets = tennis ? part.meets : !!part.games;
     const cards = [["h2h", "H2H", part.games == null ? "" : part.games || noGames], ["stats", "Statystyki", part.stats], ["form", "Forma", form], ["analysis", "Analiza", '<div class="prediction-section detail-analysis">' + (words ? '<p class="ai">' + esc(words) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + pred + '</div>']].filter((x) => x[2]);
     // Gdy pary nie ma w historii, otwiera się pierwsza karta z danymi, a nie pusta H2H.
     if (!cards.some(([k]) => k === tipTab)) tipTab = (cards.find(([k]) => k !== "h2h" || meets) || cards[0])[0];
-    v.innerHTML = '<div class="tip-top"><h2 class="sr-only">' + esc(t.a) + ' – ' + esc(t.b) + '</h2><p class="disc">' + tipDate(t) + tipPlace(t) + '</p>' + part.head + '</div>'
+    v.innerHTML = '<div class="tip-top"><h2 class="sr-only">' + esc(versus(t.a, t.b, " – ")) + '</h2><p class="disc">' + tipDate(t) + tipPlace(t) + '</p>' + part.head + '</div>'
       + '<div class="tip-tabs" role="tablist" aria-label="Szczegóły typu">' + cards.map(([k, name]) => '<button type="button" role="tab" id="tt-' + k + '" data-tip-tab="' + k + '" aria-controls="tp-' + k + '" aria-selected="' + (k === tipTab) + '"' + (k === tipTab ? "" : ' tabindex="-1"') + '>' + name + '</button>').join("") + '</div>'
       + cards.map(([k, , html]) => '<div class="tip-pane h2h-section" role="tabpanel" id="tp-' + k + '" aria-labelledby="tt-' + k + '" tabindex="0"' + (k === tipTab ? "" : " hidden") + '>' + html + '</div>').join("");
     tipBox(true);
@@ -885,17 +891,18 @@
     if (!state.loaded) return;
     try { postTips ||= (await request("/news/tips?slug=" + encodeURIComponent(slug))).tips || []; } catch { return; }
     const list = postTips.map((m) => state.tips.find((t) => t.id === m.id)).filter((t) => t && notStarted(t)); box.hidden = !list.length;
-    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Nasze typy" : "Nasz typ") + '</h2><div class="post-tips-row">' + list.map((t) => '<a class="post-tip" data-id="' + esc(t.id) + '" href="/tips/' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipShort(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(t.a + " vs. " + t.b) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") + '</div>' : "";
+    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Nasze typy" : "Nasz typ") + '</h2><div class="post-tips-row">' + list.map((t) => '<a class="post-tip" data-id="' + esc(t.id) + '" href="/tips/' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipShort(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(versus(t.a, t.b)) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") + '</div>' : "";
   }
   $("#post-tips")?.addEventListener("click", (e) => { const a = e.target.closest(".post-tip"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); R.go("tip-" + a.dataset.id); });
   window.addEventListener("owltips:tips", drawPostTips);
   const SEL = { player_a: (e) => e.home_player, player_b: (e) => e.away_player, over: () => "Powyżej", under: () => "Poniżej" };
   function dropLabel(e, d) {
     const m = d.market || {}, line = fmtLine(m.canonical_line);
-    if (e.sport === "nba" || e.sport === "nhl") {
+    if (e.sport === "f1") return shortBet(m.label);
+    if (/^(nba|nhl|nfl)$/.test(e.sport)) {
       const side = /^(hcp_)?home/.test(d.selection) ? e.home_player : /^(hcp_)?away/.test(d.selection) ? e.away_player : null, v = Number(m.canonical_line);
       if (side) return /^hcp_/.test(d.selection) ? side + " " + (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : side;
-      return (/^over/.test(d.selection) ? "Powyżej " : "Poniżej ") + line + (e.sport === "nba" ? " punktu" : " gola");
+      return (/^over/.test(d.selection) ? "Powyżej " : "Poniżej ") + line + (e.sport === "nhl" ? " gola" : " punktu");
     }
     if (footballDrop(e)) return d.selection === "home" ? e.home_player : d.selection === "away" ? e.away_player : VB_PICK[d.selection] || String(d.selection || "");
     const sel = SEL[d.selection] ? SEL[d.selection](e) : String(d.selection || "");
@@ -906,11 +913,11 @@
   // Krótkie nazwy na kafelkach kursów (właściciel, 26.12.2026, 23:34): pod spodem jest nazwa rynku, więc nie powtarzamy „wygra”, jednostki ani „obie drużyny strzelą”.
   const PICK_SHORT = { over25: "Powyżej 2,5", under25: "Poniżej 2,5", btts_yes: "Tak", btts_no: "Nie" };
   /** Nazwa zakładu z serwera (zawsze po polsku), skrócona i w języku strony. */
-  const shortBet = (s) => (/^Nie (strzelą|obie)/.test(s) ? "Nie" : /^Obie drużyny strzelą$/.test(s) ? "Tak" : srv(String(s || "").replace(/ w (1\. kwarcie|60 minutach)$/, "").replace(/ wygra( 1\. kwartę)?$/, "").replace(/ wygra i (?=powyżej|poniżej)/, ", ").replace(/^Dokładny wynik /, "").replace(/^((?:.* )?(?:powyżej |poniżej |[+−-])\d+(?:,\d+)?) .+$/i, "$1")).replace(",:", ","));
+  const shortBet = (s) => (/^Nie (strzelą|obie)/.test(s) ? "Nie" : /^Obie drużyny strzelą$/.test(s) ? "Tak" : srv(String(s || "").replace(/ w (1\. kwarcie|60 minutach)$/, "").replace(/ (wygra( 1\. kwartę| wyścig)?|na podium|w pierwszej (szóstce|dziesiątce)|z (pole position|najszybszym okrążeniem)|mistrzem świata)$/, "").replace(/^(.+) przed (.+)$/, "$1 (vs. $2)").replace(/ wygra i (?=powyżej|poniżej)/, ", ").replace(/^Dokładny wynik /, "").replace(/^((?:.* )?(?:powyżej |poniżej |[+−-])\d+(?:,\d+)?) .+$/i, "$1")).replace(",:", ","));
   // Nazwy linii bez „zawodnika” i „(z dogrywką)” (właściciel, 27.12.2026, 16:05). W hokeju dopisek zostaje przy zwycięzcy, bo jest też osobny rynek na 60 minut.
   const marketName = (s) => (/^Wygrana w 60/.test(s) ? "Zwycięzca meczu" : srv(String(s || "").replace(/ zawodnika$/, "").replace(/^Zwycięzca meczu \(z dogrywką i karnymi\)$/, "Zwycięzca (z dogrywką)").replace(/^Zwycięzca meczu i suma punktów \(z dogrywką\)$/, "Zwycięzca i suma punktów").replace(/^(Zwycięzca meczu|Handicap|Suma punktów) \(z dogrywką\)$/, "$1")));
   function dropName(e, d) {
-    const v = d.selection, line = fmtLine(d.market?.canonical_line);
+    const v = d.selection, line = fmtLine(d.market?.canonical_line); if (e.sport === "f1") return shortBet(d.market?.label);
     if (/^hcp_/.test(v)) return dropLabel(e, d);
     if (/^(home|player_a)/.test(v)) return e.home_player; if (/^(away|player_b)/.test(v)) return e.away_player;
     if (PICK_SHORT[v]) return PICK_SHORT[v];
@@ -919,9 +926,9 @@
   // ---------- Dropping odds (23.12.2026): własna zakładka, układ jak Value Bets; dla każdego konta (27.12.2026) ----------
   const dp = { data: null, at: 0, loading: false, error: null, who: null };
   const viewer = () => state.session ? "user" : state.profileLoaded ? "guest" : null;
-  const DO_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów", TENNIS_MATCH_SET_SCORE: "Dokładny wynik", FOOTBALL_WINNER: "Zwycięzca meczu", FOOTBALL_GOALS: "Liczba goli", FOOTBALL_BTTS: "Obie drużyny strzelą", NBA_WINNER: "Zwycięzca meczu", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Liczba punktów", NHL_WINNER: "Zwycięzca (z dogrywką)", NHL_REGULATION: "Zwycięzca meczu", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Liczba goli", NHL_TOTAL60: "Liczba goli po 60 minutach" };
+  const DO_MARKET = { TENNIS_MATCH_WINNER: "Zwycięzca meczu", TENNIS_MATCH_TOTAL_GAMES: "Liczba gemów", TENNIS_MATCH_TOTAL_SETS: "Liczba setów", TENNIS_MATCH_SET_SCORE: "Dokładny wynik", FOOTBALL_WINNER: "Zwycięzca meczu", FOOTBALL_GOALS: "Liczba goli", FOOTBALL_BTTS: "Obie drużyny strzelą", NBA_WINNER: "Zwycięzca meczu", NBA_HANDICAP: "Handicap", NBA_TOTAL: "Liczba punktów", NFL_WINNER: "Zwycięzca meczu", NFL_HANDICAP: "Handicap", NFL_TOTAL: "Liczba punktów", NHL_WINNER: "Zwycięzca (z dogrywką)", NHL_REGULATION: "Zwycięzca meczu", NHL_HANDICAP: "Handicap", NHL_TOTAL: "Liczba goli", NHL_TOTAL60: "Liczba goli po 60 minutach" };
   const footballDrop = (e) => e.sport === "football", dropSport = (e) => e.sport || "tennis";
-  const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL" };
+  const DO_PREFIX = { football: "FOOTBALL", tennis: "TENNIS", nba: "NBA", nhl: "NHL", nfl: "NFL", f1: "F1" };
   async function loadDropping(force = false) {
     const host = $("#do-list"); if (!host) return;
     const who = viewer(); if (dp.who !== who) { dp.data = null; dp.who = who; }
@@ -978,7 +985,7 @@
   }
   /** Widok listy (właściciel, 27.12.2026, 12:13): te same dane w wierszach i kolumnach; kursy bukmacherów rozwijają się pod wierszem. Role są wpisane wprost, bo na telefonie wiersz układa się w siatkę. */
   // Nazwy w kolumnie „Mecz” są zawsze całe; gdy brakuje miejsca, przechodzą do drugiego wiersza (właściciel, 28.12.2026, 13:36).
-  const teams = (t) => '<span title="' + esc((t.home || "") + " vs. " + (t.away || "")) + '">' + esc(shortName(t.sport, t.home) + " vs. " + shortName(t.sport, t.away)) + '</span>';
+  const teams = (t) => '<span title="' + esc(versus(t.home || "", t.away)) + '">' + esc(t.away ? shortName(t.sport, t.home) + " vs. " + shortName(t.sport, t.away) : shortName(t.sport, t.home)) + '</span>';
   const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>", plain = (h, c = "") => '<th role="columnheader" scope="col"' + c + '>' + h + "</th>";
   const sorted = (k, h, by, cls = "") => '<th role="columnheader" scope="col" class="ml-s' + cls + '"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>";
   // Kciuki mają w nagłówku same strzałki sortowania (właściciel, 28.12.2026, 18:29); ikona kciuka tylko na telefonie, gdzie kolumn nie ma. Kolumny „Sport” nie ma (29.12.2026, 10:05).
@@ -1115,7 +1122,7 @@
   const VB_PICK = { over25: "Powyżej 2,5 gola", under25: "Poniżej 2,5 gola", btts_yes: "Obie drużyny strzelą", btts_no: "Nie obie drużyny strzelą" };
   const VB_KIND = { winner: "Zwycięzca meczu", goals: "Liczba goli", btts: "Obie drużyny strzelą" };
   const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + " pp";
-  const edgeVote = (d) => ["edge", d.sport, d.event_id, d.market, d.selection].join("|"), edgeKind = (d) => TIP_MARKET[{ nba: "NBA_WINNER", nhl: "NHL_WINNER" }[d.sport]] || VB_KIND[d.market];
+  const edgeVote = (d) => ["edge", d.sport, d.event_id, d.market, d.selection].join("|"), edgeKind = (d) => TIP_MARKET[{ nba: "NBA_WINNER", nhl: "NHL_WINNER", nfl: "NFL_WINNER" }[d.sport]] || VB_KIND[d.market];
   const edgeName = (d) => d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection;
   const edgeRow = (d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), vote: edgeVote(d), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
       name: edgeName(d), kind: edgeKind(d),
@@ -1270,7 +1277,7 @@
   $("#db-chart-month")?.addEventListener("change", (e) => { dash.chart = e.target.value; dashMine(); });
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
   const monthName = (key) => { const t = new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); return t.charAt(0).toUpperCase() + t.slice(1); };
-  const SPORT_NAME = { football: "Piłka nożna", tennis: "Tenis", nba: "NBA", nhl: "NHL", cs2: "CS2" };
+  const SPORT_NAME = { football: "Piłka nożna", tennis: "Tenis", nba: "NBA", nhl: "NHL", f1: "Formuła 1", nfl: "NFL", cs2: "CS2" };
   /**
    * Kalendarz wyników (właściciel, 28.12.2026, 18:01, zamiast „Wczorajszych typów” i kafelka miesiąca): kwadrat na każdy dzień wybranego miesiąca, osobno redakcja i społeczność.
    * Kolor to trafione minus nietrafione: na plus limonkowy, 0 neutralny, na minus ciemny. Dzień bez rozliczonych typów ma tylko obrys.
