@@ -282,15 +282,13 @@
   const matchTeams = (sport, a, b) => (a && b ? '<span class="lg-match">' + teamLogo(sport, a, "", true) + '<span>vs.</span>' + teamLogo(sport, b, "", true) + '</span>' : esc((a || "") + " vs. " + (b || "")));
   const tipDate = (t) => (fmt(t.start) ? '<time class="disc-date" datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "");
   /** Typ wygląda jak wydruk kuponu z lokalu: papier z urwanymi ząbkami u góry i na dole (właściciel, 27.12.2026, 10:53). */
-  // W szczegółach obok kuponu jest H2H z logami i nazwami, więc na kuponie mecz się nie powtarza (właściciel, 28.12.2026, 18:16).
-  const tipTile = (t, teams) => card(t, !teams).replace('class="card slip" tabindex="0"', 'class="card slip slip-in"');
-  function card(t, short) {
+  function card(t) {
     const res = RESULT[String(t.result || "").toLowerCase()];
     // Bez Premium typ społeczności nie ma szczegółów, więc karta nie jest odnośnikiem.
     return '<article class="card slip' + (t.locked ? ' is-locked"' : '" tabindex="0"') + ' data-id="' + esc(t.id) + '">'
       + '<div class="card-top"><span class="disc">' + tipDate(t) + tipLeague(t) + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
       + '<div class="slip-main">' + tipHead(t)
-      + (short ? "" : '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div>') + '</div>'
+      + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div></div>'
       + '<div class="card-foot"><div class="votes">' + voteButtons(t) + '</div>' + bestHtml(t) + '</div></article>';
   }
   function render() {
@@ -338,7 +336,7 @@
     const col = ({ name, full, games, flag: mini }) => { const kind = (g) => (g.draw ? "d" : g.win ? "w" : "l");
       return '<section class="fm"><header>' + (mini || "") + '<b title="' + esc(full) + '">' + esc(name) + '</b></header><ol>'
         + games.slice(0, 10).map((g) => '<li class="' + kind(g) + '"><i aria-hidden="true">' + { w: "✓", d: "=", l: "×" }[kind(g)] + '</i><p><b title="' + (g.at ? (g.home ? "Home" : "Away") : esc(g.full || g.opp)) + '">' + esc(g.opp) + '</b><small>' + esc(String(g.score || "").replace(/-/g, "\u2011")) + cardsOf(g) + '</small></p><span class="sr-only">' + (g.draw ? "Draw" : g.win ? "Win" : "Loss") + '</span></li>').join("") + '</ol></section>'; };
-    const list = sides.filter((x) => x.games.length); return list.length ? "<article class=\"panel form-panel\" aria-label=\"Form\">" + list.map(col).join("") + '</article>' : "";
+    const list = sides.filter((x) => x.games.length); return list.length ? '<article class="form-panel">' + list.map(col).join("") + '</article>' : "";
   }
   function tennisForm(t) {
     const ps = t.snap.statistics?.players || {}, side = (p, name, code) => ({ flag: h2hFlag(code, name), name: initName(name), full: name, games: (Array.isArray(p?.form) ? p.form : []).slice(0, 10).map((m) => ({ win: m.result === "W", opp: initName(m.opponent), full: m.opponent, score: m.score })) });
@@ -364,35 +362,37 @@
     const side = (name, k) => { const tag = won === k ? "b" : "span", m = split ? nameParts(name) : [, "", name]; return '<' + tag + ' class="h2h-' + k + '" title="' + esc(name) + '">' + (m[1] ? '<span class="h2h-pre">' + esc(m[1]) + ' </span>' : "") + esc(m[2]) + '</' + tag + '>'; };
     return '<li><span>' + esc(fmtDay(date)) + '</span>' + side(home, "home") + '<span class="h2h-sc">' + esc(score) + '</span>' + side(away, "away") + extra + '</li>';
   }
+  // Szczegóły typu składają się z części: head (zawsze widoczny), games (spotkania H2H), stats. Rozkłada je na karty openDetail.
+  const teamCol = (sport, name) => '<div class="h2h-col">' + (hasLogos(sport) ? teamLogo(sport, name, "lg-xl") : teamFlag(name)) + '<b class="h2h-name">' + teamName(name) + '</b></div>';
+  const noGames = '<p class="h2h-note">' + "We have no matches of this pair in our database." + '</p>';
   function teamMatch(st) {
-    const col = (x) => '<div class="h2h-col">' + (hasLogos(st.sport) ? teamLogo(st.sport, x.name, "lg-xl") : teamFlag(x.name)) + '<b class="h2h-name">' + teamName(x.name) + '</b></div>';
     const h = st.h2h || { a: 0, b: 0, games: [] }, carded = h.games.some((g) => g.cards), game = (g) => { const [x, y] = g.score.split(":").map(Number), [home, away] = g.home ? [st.a.name, st.b.name] : [st.b.name, st.a.name]; return h2hRow(g.date, home, g.score, away, x === y ? "" : x > y ? "home" : "away", /^(nba|nhl)$/.test(st.sport), carded ? '<span class="h2h-cards">' + cardsOf(g) + '</span>' : ""); };
-    const head = '<div class="h2h-head">' + col(st.a) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "–") + (h.d ? "<small>Draws: " + h.d + '</small>' : "") + '</strong>' + col(st.b) + '</div>'
-      + (h.games.length ? '<ul class="h2h-list' + (carded ? " has-cards" : "") + '">' + h.games.slice(0, st.sport === "nba" ? 8 : 4).map(game).join("") + '</ul>' : '<p class="h2h-note">' + "We have no matches between these teams in our database." + '</p>');
-    return head + st.rows.filter((x) => TEAM_STAT[x.key]).map((x) => { const d = TEAM_STAT[x.key], w = (v) => (v == null ? 0 : Math.max(2, Math.min(100, (v - d.lo) / ((st.sport === "nhl" && d.nhl || d.hi) - d.lo) * 100)));
+    const head = '<div class="h2h-head">' + teamCol(st.sport, st.a.name) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "vs.") + (h.d ? "<small>Draws: " + h.d + '</small>' : "") + '</strong>' + teamCol(st.sport, st.b.name) + '</div>';
+    const games = h.games.length ? '<ul class="h2h-list' + (carded ? " has-cards" : "") + '">' + h.games.map(game).join("") + '</ul>' : "";
+    const stats = st.rows.filter((x) => TEAM_STAT[x.key]).map((x) => { const d = TEAM_STAT[x.key], w = (v) => (v == null ? 0 : Math.max(2, Math.min(100, (v - d.lo) / ((st.sport === "nhl" && d.nhl || d.hi) - d.lo) * 100)));
       const better = (p) => p[0] != null && p[1] != null && (d.low || x.low ? p[1] < p[0] : p[1] > p[0]);
       const tone = (p, i) => (i && better(p) ? "fav" : p[i] != null && !(i ? better([p[1], p[0]]) || p[0] === p[1] : better(p)) ? "hi" : "lo");
       const val = (p, i) => { const k = tone(p, i); return '<span class="duel-v ' + (k === "fav" ? "hot " + "fav" : "t-" + k) + '">' + esc(statNum(p[i], d.pct, d.dp)) + '</span>'; };
       return '<div class="duel"><div class="duel-title">' + (x.line == null ? d.t : d.t.replace("{n}", fmtLine(x.line))) + '</div>' + (st.sport === "cs2" ? SPAN_ROWS : SEASON_ROWS).map(([label, i]) => '<div class="duel-row">' + val(x.a, i) + fire(tone(x.a, i) === "fav") + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + tone(x.a, i) + '" style="width:' + w(x.a[i]).toFixed(1) + '%"></i></span><span class="duel-side b"><i class="' + tone(x.b, i) + '" style="width:' + w(x.b[i]).toFixed(1) + '%"></i></span></span>' + fire(tone(x.b, i) === "fav") + val(x.b, i) + '<small class="duel-l">' + label + '</small></div>').join("") + '</div>'; }).join("");
+    return { head, games, stats };
   }
   function nbaPlayer(st) {
     const vs = st.opponent ? '<span>' + esc(st.player.team_name) + ' vs. ' + esc(st.opponent.name) + '</span>' : '<span>' + esc(st.player.team_name) + '</span>';
-    return '<header class="pl-head"><b class="h2h-name">' + teamName(st.player.name) + '</b>' + vs + '</header>'
-      + st.rows.filter((x) => NBA_PLAYER[x.key]).map((x) => { const [title, pct] = NBA_PLAYER[x.key], top = Math.max(...x.a.map(Number)) * 1.15 || 1, up = x.a[1] > x.a[0];
-        return '<div class="duel"><div class="duel-title">' + title + (/^opp_/.test(x.key) && st.opponent ? ' <small>' + esc(st.opponent.name) + '</small>' : "") + '</div>' + SEASON_ROWS.map(([label, i]) => '<div class="duel-row solo"><span class="duel-bars" aria-hidden="true"><span class="duel-side b"><i class="' + (i && up ? "fav" : (i ? up : !up) ? "hi" : "lo") + '" style="width:' + (x.a[i] == null ? 0 : x.a[i] / top * 100).toFixed(1) + '%"></i></span></span>' + fire(i && up) + '<span class="duel-v ' + (i && up ? "hot " + "fav" : (i ? up : !up) ? "t-hi" : "t-lo") + '">' + esc(statNum(x.a[i], pct)) + '</span><small class="duel-l">' + label + '</small></div>').join("") + '</div>'; }).join("");
+    return { games: null, head: '<header class="pl-head"><b class="h2h-name">' + teamName(st.player.name) + '</b>' + vs + '</header>',
+      stats: st.rows.filter((x) => NBA_PLAYER[x.key]).map((x) => { const [title, pct] = NBA_PLAYER[x.key], top = Math.max(...x.a.map(Number)) * 1.15 || 1, up = x.a[1] > x.a[0];
+        return '<div class="duel"><div class="duel-title">' + title + (/^opp_/.test(x.key) && st.opponent ? ' <small>' + esc(st.opponent.name) + '</small>' : "") + '</div>' + SEASON_ROWS.map(([label, i]) => '<div class="duel-row solo"><span class="duel-bars" aria-hidden="true"><span class="duel-side b"><i class="' + (i && up ? "fav" : (i ? up : !up) ? "hi" : "lo") + '" style="width:' + (x.a[i] == null ? 0 : x.a[i] / top * 100).toFixed(1) + '%"></i></span></span>' + fire(i && up) + '<span class="duel-v ' + (i && up ? "hot " + "fav" : (i ? up : !up) ? "t-hi" : "t-lo") + '">' + esc(statNum(x.a[i], pct)) + '</span><small class="duel-l">' + label + '</small></div>').join("") + '</div>'; }).join("") };
   }
   /** Czy zawodnik pokrywał linię tego zakładu: 10 ostatnich meczów, od najstarszego, z przerywaną linią zakładu. */
   function coverTile(st) {
     const games = [...st.games].reverse(), line = st.line == null ? null : Number(st.line), yes = line == null, top = Math.max(1, line || 0, ...games.map((g) => g.value)) * 1.12, h = (v) => (v / top * 100).toFixed(1);
     const side = yes ? "" : (st.side === "under" ? "Under " : "Over ") + fmtLine(line);
-    return '<article class="panel cover-panel"><header><b>' + st.covered + "/" + games.length + '</b><p>' + (side ? '<strong>' + side + '</strong>' : "") + "<span>in recent games</span></p></header><div class=\"cv\">"
+    return '<article class="cover-panel"><header><b>' + st.covered + "/" + games.length + '</b><p>' + (side ? '<strong>' + side + '</strong>' : "") + "<span>in recent games</span></p></header><div class=\"cv\">"
       + (yes ? "" : '<span class="cv-line" style="bottom:' + h(line) + '%" aria-hidden="true"></span>') + '<ol>' + games.map((g) => '<li class="' + (g.hit ? "w" : "l") + '" title="' + esc(dayMonth(g.date) + ", " + (g.home ? "vs. " : "@ ") + g.opp + ", " + g.min + " min") + '"><span class="cv-bar" style="height:' + h(g.value) + '%"><b>' + (yes ? (g.hit ? "✓" : "×") : g.value) + '</b></span></li>').join("") + '</ol></div><ol class="cv-x" aria-hidden="true">' + games.map((g) => '<li>' + esc(g.opp) + '</li>').join("") + '</ol></article>';
   }
   const surfChoice = new Map(); // wybrana nawierzchnia per typ — przetrwa ponowne rysowanie (np. powrót na kartę)
   function h2hHtml(t) {
     const st = t.snap.statistics && typeof t.snap.statistics === "object" ? t.snap.statistics : null;
     const h = st?.head_to_head || t.snap.h2h || t.snap.head_to_head || st?.h2h || null;
-    if (!h && !st) return "<div class=\"placeholder\">No H2H or statistics for this match." + (t.raw.statistics_available === false ? "" : "") + '</div>';
     let out = "", head = null, listHtml = "";
     const pa = st?.players?.a, pb = st?.players?.b;
     const rank = (p) => p?.ranking?.rank != null ? "#" + p.ranking.rank : "—";
@@ -401,14 +401,14 @@
       const wa = h.player_a_wins ?? h.a_wins ?? h.wins_a, wb = h.player_b_wins ?? h.b_wins ?? h.wins_b;
       if (wa != null && wb != null) {
         head = { wa, wb };
-        const ms = Array.isArray(h.matches) ? h.matches.slice(0, 5) : [];
+        const ms = Array.isArray(h.matches) ? h.matches.slice(0, 10) : [];
         if (ms.length) listHtml += '<ul class="h2h-list h2h-ten">' + ms.map((m) => {
           // W tenisie nie ma gospodarza: strony jak w nagłówku. Wynik z archiwum jest od strony wygranego, więc przy wygranej drugiego zawodnika sety odwracamy.
           const key = (v) => fold(last(v)), b = !!m.winner && key(m.winner) === key(t.b) && key(t.a) !== key(t.b), a = !!m.winner && !b;
           const score = b ? String(m.score || "").replace(/(\d+)([-:])(\d+)/g, "$3$2$1") : m.score || "";
           return h2hRow(m.date, t.a, score, t.b, a ? "home" : b ? "away" : "", true, '<span class="dim">' + esc([m.tournament, m.surface].filter(Boolean).join(" · ")) + '</span>');
         }).join("") + '</ul>';
-      } else out += "<p class=\"h2h-note\">No H2H data: the player is not linked to our archive yet.</p>";
+      } else listHtml = "<p class=\"h2h-note\">No H2H data: the player is not linked to our archive yet.</p>";
     }
     if (pa || pb) {
       const pct = (v) => v == null ? null : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + "%";
@@ -420,9 +420,6 @@
       // Kolejność (21.12.2026, 23:00): ranking, forma, minuty (ostatnie 5 meczów), % wygranych gemów serwisowych
       // i returnowych — każdy z dwoma paskami: od 2020 i ostatnie 5 meczów. Pomarańczowy = wyższa wartość.
       // Układ (21.12.2026, 23:55): nagłówek zawodników (flaga, nazwa, ranking, forma) → gemy (przełącznik nawierzchni) → minuty na końcu.
-      const rows = [
-        // 22.12.2026 (08:38): minuty na korcie przeniesione pod formę (wiersz w nagłówku H2H).
-      ];
       const duel = (label, x, y, hot, ox, oy, tips = []) => {
         const nx = x == null ? null : Number(x), ny = y == null ? null : Number(y);
         const w = (v) => v == null ? 0 : Math.max(0, Math.min(100, v));
@@ -453,16 +450,16 @@
         : '<div class="surf-head" data-tip-id="' + esc(t.id) + "\"><div class=\"surf-seg\" role=\"tablist\" aria-label=\"Surface\">"
           + SURF.map(([k, l]) => '<button type="button" role="tab" data-surf="' + k + '" aria-selected="' + (k === pick) + '">' + esc(l) + '</button>').join("") + '</div></div>'
           + SURF.map(([k]) => '<div class="surf-pane" data-surf="' + k + '"' + (k === pick ? "" : " hidden") + '>' + gems(...variant(k)) + '</div>').join("");
-      out += surfHtml + '<table class="stats"><tbody>' + rows.map(([l, x, y]) => { const [main, sub] = l.split("|"); return sub === "form" ? '<tr class="form-row"><td>' + x + '</td><td>' + esc(main) + '</td><td>' + y + '</td></tr>' : '<tr><td>' + x + '</td><td>' + esc(main) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</td><td>' + y + '</td></tr>'; }).join("") + '</tbody></table>';
+      out += surfHtml;
     }
     // 22.12.2026 (08:31): bez dymka na graczu; imię mniejsze od nazwiska; separator; „Forma” między kwadratami.
     const nameHtml = (name) => { const parts = String(name || "").trim().split(/\s+/); return parts.length > 1 ? '<small class="h2h-first">' + esc(parts[0]) + '</small><span class="h2h-last">' + esc(parts.slice(1).join(" ")) + '</span>' : '<span class="h2h-last">' + esc(name) + '</span>'; };
     const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb;
       return '<div class="h2h-col"><span class="p-ava">' + h2hFlag(c, name) + '</span><b class="h2h-name">' + nameHtml(name) + '</b></div>'; };
-    const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "–") + '</strong>' + col("b") + '</div>'
-      + (pa?.stats?.minutes_last5 != null || pb?.stats?.minutes_last5 != null ? (() => { const m = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
+    const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "vs.") + '</strong>' + col("b") + '</div>';
+    const minutes = (pa?.stats?.minutes_last5 != null || pb?.stats?.minutes_last5 != null ? (() => { const m = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
           return '<div class="h2h-minrow"><b>' + esc(m(pa?.stats?.minutes_last5)) + "</b><span class=\"h2h-flabel\">Minutes on court<small>Last 5 matches</small></span><b>" + esc(m(pb?.stats?.minutes_last5)) + '</b></div>'; })() : "");
-    return header + listHtml + out;
+    return { head: header, games: listHtml, meets: /^<ul/.test(listHtml), stats: out && minutes + out };
   }
   function fmtDay(v) { const d = new Date(String(v || "") + (String(v || "").length === 10 ? "T00:00:00" : "")); return isNaN(d) ? String(v || "") : d.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }); }
   document.addEventListener("click", (e) => {
@@ -537,8 +534,7 @@
     } finally { pending.delete(id); refreshVotes(t); }
   }
   function refreshVotes(t) {
-    document.querySelectorAll(t.id.includes("|") ? '.votes:has(> [data-vote-id="' + CSS.escape(t.id) + '"])' : '.card[data-id="' + CSS.escape(t.id) + '"] .votes, #detail-view .votes, #detail-view .d-votes').forEach((box) => {
-      if (box.closest("#detail-view") && detail?.id !== t.id) return;
+    document.querySelectorAll(t.id.includes("|") ? '.votes:has(> [data-vote-id="' + CSS.escape(t.id) + '"])' : '.card[data-id="' + CSS.escape(t.id) + '"] .votes').forEach((box) => {
       const tmp = document.createElement("div"); tmp.innerHTML = voteButtons(t);
       if (!box.querySelector(".thumb")) { box.innerHTML = tmp.innerHTML; return; }
       // Aktualizacja w miejscu, żeby nie przerwać tańca kciuka.
@@ -687,16 +683,14 @@
   const avaImg = (file) => { const u = avaUrl(file); return u ? '<img src="' + u + '" alt="" width="150" height="150" loading="lazy" decoding="async">' : ""; };
   document.addEventListener("error", (e) => { if (e.target.matches?.(".ava img")) e.target.remove(); }, true);
 
+  let tipTab = null; // otwarta karta w oknie typu; nowe okno zaczyna od pierwszej
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
     // Pod okienkiem zostaje sekcja, z której ktoś przyszedł; po wejściu z linku lista typów.
     if (!currentView) showView("tips");
     if (!t) { if (state.loaded) { R.replace("tips"); route(); if (!state.failed && isVip()) status("This tip is no longer on the list."); } else { $("#detail-view").innerHTML = loadingBox(SKEL.cards(3), "Loading tips…"); tipBox(true); } return; }
-    detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
+    if (detail?.id !== t.id) tipTab = null; detail = t; chartBook = t.mo?.books?.[0]?.provider || null;
     const p = modelProbs(t), tennis = t.discipline === "tennis";
-    const pickA = String(t.raw.selection_key || "").toLowerCase() === "player_a", pickB = String(t.raw.selection_key || "").toLowerCase() === "player_b";
-    // Zawodnik w kółku jak avatar: flaga dopasowana do koła, bez flagi — inicjały.
-    const ava = (c, name) => { const f = flag(c, name); return '<span class="p-ava">' + (f.includes("fi-neutral") ? "<span class=\"fi fi-world\" role=\"img\" aria-label=\"Unknown country\"></span>" : f) + '</span>'; };
     // Pomarańczowy = wyższe prawdopodobieństwo (dłuższy pasek), niebieski = niższe.
     const probRow = (name, c, v, hi, color) => '<div class="prob-row' + (hi ? " hi" : "") + '"><b title="' + esc(name) + '">' + esc((() => { const ch = Array.from(String(name || "")); return ch.length > 25 ? ch.slice(0, 25).join("") + "..." : ch.join(""); })()) + '</b><strong>' + pct(v) + '</strong><div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%"></i></div></div>';
     // Piłka (27.12.2026, 14:20): szanse z naszego modelu dla rynku tego typu; serwer daje je razem z typem. Remis tylko dopełnia do 100%, nigdy nie jest typem.
@@ -707,20 +701,20 @@
       + (exp.kind === "total" ? num1(exp.value) : esc(exp.side === "away" ? t.b : t.a) + " +" + num1(exp.value)) + '</strong>' + (exp.kind === "total" && me.line != null ? "<small>Betting line: " + fmtLine(me.line) + '</small>' : "") + '</div>';
     const eventPred = me ? '<div class="pred-block">' + (me.rows.length ? '<div class="prob">' + me.rows.map((x) => probRow(outcome(x.key), null, x.p, x.p === topP)).join("") + '</div>' : "") + expected + (me.dry ? "<p class=\"pred-note\">Does not account for injuries or lineups.</p>" : "") + '</div>' : "";
     // Właściciel, 27.12.2026, 13:15: bez kafelka z porównaniem kursów. Koszykówka ma układ z tenisa: statystyki, kupon i forma albo pokrycie linii.
-    const ns = /^(match|player)$/.test(t.snap.statistics?.kind || "") && Array.isArray(t.snap.statistics.rows) ? t.snap.statistics : null, wide = tennis || ns;
+    const ns = /^(match|player)$/.test(t.snap.statistics?.kind || "") && Array.isArray(t.snap.statistics.rows) ? t.snap.statistics : null;
     const teamGames = (x) => ({ name: /^(nba|nhl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, at: ns.sport !== "cs2", opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (ns.sport === "nhl" ? nameParts(g.opp)[2] : g.opp) })) });
     const v = $("#detail-view");
-    v.innerHTML = '<h2 class="sr-only">' + esc(t.a) + ' – ' + esc(t.b) + '</h2>'
-      + '<div class="d-grid"><div class="d-main"><div class="d-row' + (wide ? "" : " d-row-solo") + '">'
-      + (tennis ? "<article class=\"panel h2h-section\" aria-label=\"H2H and statistics\">" + h2hHtml(t) + '</article>'
-        : ns ? "<article class=\"panel h2h-section\" aria-label=\"Statistics\">" + (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) + '</article>'
-        : '<article class="panel match-panel"><div class="card-top"><span class="disc">' + tipDate(t) + tipLeague(t) + '</span></div>' + tipHead(t) + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div><div class="card-foot"><div class="votes">' + voteButtons(t) + '</div>' + bestHtml(t) + '</div></article>')
-      + (wide ? '<div class="d-col">' + tipTile(t, tennis ? !t.snap.statistics && !t.snap.h2h && !t.snap.head_to_head : ns.kind === "player" && !ns.opponent) + (tennis ? tennisForm(t) : ns.kind === "player" ? coverTile(ns) : formTile([teamGames(ns.a), teamGames(ns.b)])) + '</div>' : "")
-      + '</div>'
-      + '</div><div class="d-side">'
-      // Jeden kafelek bez nagłówków (21.12.2026, 23:27): najpierw analiza, pod nią predykcja modelu z paskami.
-      + '<article class="panel prediction-section detail-analysis" aria-label="' + (tennis || me ? "Analysis and model prediction" : "Analysis") + '"><h3 class="tile-h">' + (tennis || me ? "Analysis and prediction:" : "Analysis:") + '</h3>' + (t.raw.analysis || t.raw.analysis_text ? '<p class="ai">' + esc(t.raw.analysis || t.raw.analysis_text) + '</p>' : "<div class=\"placeholder\">The analysis is coming soon.</div>") + (tennis ? '<div class="pred-block">' + (p ? '<div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div>' : "<div class=\"placeholder\">No model prediction is available for this match.</div>") + '</div>' : eventPred) + '</article>'
-      + '</div></div>';
+    // Małe okno z kartami (właściciel, 29.12.2026, 8:40): u góry zawsze para, pod nią H2H, Statystyki, Forma, Analiza z predykcją. Bez kuponu.
+    const part = tennis ? h2hHtml(t) : ns ? (ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) : { head: '<div class="h2h-head">' + teamCol(t.raw.sport, t.a) + '<strong class="h2h-res">vs.</strong>' + teamCol(t.raw.sport, t.b) + '</div>', games: null, stats: "" };
+    const form = tennis ? tennisForm(t) : !ns ? "" : ns.kind === "player" ? coverTile(ns) : formTile([teamGames(ns.a), teamGames(ns.b)]);
+    const words = t.raw.analysis || t.raw.analysis_text, pred = tennis ? (p ? '<div class="pred-block"><div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div></div>' : "") : eventPred;
+    const meets = tennis ? part.meets : !!part.games;
+    const cards = [["h2h", "H2H", part.games == null ? "" : part.games || noGames], ["stats", "Statistics", part.stats], ["form", "Form", form], ["analysis", "Analysis", '<div class="prediction-section detail-analysis">' + (words ? '<p class="ai">' + esc(words) + '</p>' : "<div class=\"placeholder\">The analysis is coming soon.</div>") + pred + '</div>']].filter((x) => x[2]);
+    // Gdy pary nie ma w historii, otwiera się pierwsza karta z danymi, a nie pusta H2H.
+    if (!cards.some(([k]) => k === tipTab)) tipTab = (cards.find(([k]) => k !== "h2h" || meets) || cards[0])[0];
+    v.innerHTML = '<div class="tip-top"><h2 class="sr-only">' + esc(t.a) + ' – ' + esc(t.b) + '</h2><p class="disc">' + tipDate(t) + tipLeague(t) + '</p>' + part.head + '</div>'
+      + "<div class=\"tip-tabs\" role=\"tablist\" aria-label=\"Tip details\">" + cards.map(([k, name]) => '<button type="button" role="tab" id="tt-' + k + '" data-tip-tab="' + k + '" aria-controls="tp-' + k + '" aria-selected="' + (k === tipTab) + '"' + (k === tipTab ? "" : ' tabindex="-1"') + '>' + name + '</button>').join("") + '</div>'
+      + cards.map(([k, , html]) => '<div class="tip-pane h2h-section" role="tabpanel" id="tp-' + k + '" aria-labelledby="tt-' + k + '" tabindex="0"' + (k === tipTab ? "" : " hidden") + '>' + html + '</div>').join("");
     tipBox(true);
     // Wykres kursów usunięty ze szczegółów typu (21.12.2026); drawChart zostaje nieużywany, gdyby wrócił.
     chartObserver?.disconnect();
@@ -1366,15 +1360,18 @@
   // 22.12.2026: płynna zmiana widoku (View Transitions; bez niej — natychmiast), pamięć przewinięcia listy typów,
   // fokus na nowym widoku dla klawiatury i czytników.
   let currentView = null, viewPath = null, canBack = false;
-  // ---------- szczegóły typu w okienku na całą szerokość (właściciel, 29.12.2026, 8:33) ----------
+  // ---------- szczegóły typu w okienku (właściciel, 29.12.2026, 8:33 i 8:40) ----------
   // Adres /tips/<id> zostaje, więc działa link, odświeżenie i strzałka wstecz w przeglądarce.
   function tipBox(open) {
     const box = $("#tip-box"); if (!box || box.hidden === !open) return;
-    if (open) { canBack = !!viewPath && viewPath !== location.pathname; box.hidden = false; const win = box.firstElementChild; win.scrollTop = 0; setTimeout(() => { if (!box.hidden) win.focus({ preventScroll: true }); }); }
-    else { box.hidden = true; chartObserver?.disconnect(); detail = null; $("#detail-view").innerHTML = ""; }
+    if (open) { canBack = !!viewPath && viewPath !== location.pathname; box.hidden = false; const win = box.firstElementChild; setTimeout(() => { if (!box.hidden) win.focus({ preventScroll: true }); }); }
+    else { box.hidden = true; chartObserver?.disconnect(); detail = tipTab = null; $("#detail-view").innerHTML = ""; }
   }
   function closeTip() { if (canBack) history.back(); else { R.replace("tips"); route(); } }
   { const box = $("#tip-box"); let outside = false; box?.addEventListener("pointerdown", (e) => { outside = e.target === box; });
+    const pick = (b) => { tipTab = b.dataset.tipTab; box.querySelectorAll("[data-tip-tab]").forEach((x) => { const on = x === b; x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1; const pane = $("#tp-" + x.dataset.tipTab); pane.hidden = !on; if (on) pane.scrollTop = 0; }); };
+    box?.addEventListener("click", (e) => { const b = e.target.closest("[data-tip-tab]"); if (b) pick(b); });
+    box?.addEventListener("keydown", (e) => { const b = e.target.closest("[data-tip-tab]"), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!b || !step) return; e.preventDefault(); const all = [...box.querySelectorAll("[data-tip-tab]")], next = all[(all.indexOf(b) + step + all.length) % all.length]; pick(next); next.focus(); });
     box?.addEventListener("click", (e) => { if (e.target.closest(".tip-x") || (outside && e.target === box)) closeTip(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && box && !box.hidden && openModals().pop() === box && !document.querySelector("dialog[open]")) closeTip(); }); }
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
