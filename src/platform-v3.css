@@ -1342,4 +1342,3 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Premium jest w menu awatara; gość nie ma awatara, więc zostaje mu link u góry (właściciel, 29.12.2026, 19:25) */
 html:not(.guest) #top-nav [data-nav=vip]{display:none}
 @media (min-width:53.8125em){.tb-x .tb-tennis .nick{max-width:11rem}.tb-x .tb-tennis tr:not(.tb-roster)>:nth-child(n+3):is(td,th){padding-inline:.375rem}}
-.foot-r:nth-child(n){opacity:.9}.foot-r a:nth-child(n),.foot-r p:nth-child(n){opacity:1}
