@@ -114,10 +114,6 @@ h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:22px 0 14px}
 .back{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);font-size:13.5px;font-weight:500;padding:6px 0;cursor:pointer;min-height:36px}
 .back:hover{color:var(--text)}
 .flag{width:22px;height:15px;border-radius:3px;flex:none;box-shadow:0 0 0 1px var(--line2);overflow:hidden;display:inline-block}
-.d-votes{display:flex;gap:8px}
-.d-votes .vote{min-height:44px;padding:0 14px;font-size:14px}
-.d-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
-.d-main,.d-side{display:grid;gap:14px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
 .panel h3{font-size:14px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .panel h3 small{font-weight:500;color:var(--dim);font-size:12px}
@@ -203,7 +199,6 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .chat-form button{border:0;background:var(--pill-on);color:var(--pill-on-text);border-radius:10px;padding:0 14px;font-weight:600;min-height:44px;cursor:pointer}
 .chat-note{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--dim);padding:0 16px 10px}
 @media (max-width:700px){.social{min-height:72px}.rank th:nth-child(4),.rank td:nth-child(4){display:none}.rank td,.rank th{padding-inline:6px}}
-@media (max-width:1100px){.d-grid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* logowanie (src/auth.js) */
 #auth-message{min-height:16px;color:var(--up)!important}
@@ -278,7 +273,6 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .strategy-table td{padding:10px 12px;border-top:1px solid var(--line2);color:var(--text);line-height:1.5}
 .strategy-table td:not(:first-child){font-variant-numeric:tabular-nums}
 /* ---------- Uporządkowanie szczegółów typu ---------- */
-.d-votes{align-self:flex-start;justify-content:flex-start}
 /* ---------- Wspólny wygląd bibliotek: obrazkowe kafelki ---------- */
 /* ---------- Profil: skróty społecznościowe pod panelem konta ---------- */
 .avatar{position:relative;overflow:hidden}
@@ -288,11 +282,8 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .settings-feedback[data-error=true]{color:var(--down)!important}
 #alerts-view{padding:0;display:grid;gap:12px}
 /* ---------- Wyrównanie nagłówka typu i porównania kursów ---------- */
-#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end;align-items:center;gap:8px}
-#detail-view .d-votes .vote{flex:none}
 @media(max-width:600px){
  
- #detail-view .d-votes{align-self:stretch;justify-content:flex-end;width:100%}
 }
 /* ---------- Separacja filtrów i listy typów ---------- */
 #list-view .tips-results-section{padding-top:0}
@@ -363,8 +354,6 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .prediction-section .prob-row .bar{grid-row:2;grid-column:2 / 4}
 /* Skala 90% z 21.12.2026 wycofana 22.12.2026 (08:44) — strona znów w 100%. */
 /* Szczegóły typu jako osobne kafelki */
-.d-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:stretch}
-@media (max-width:760px){.d-row{grid-template-columns:minmax(0,1fr)}}
 /* 21.12.2026 22:30: H2H — flagi w kółkach nad nazwą; predykcja — jednolite neutralne paski bez flag; dropdown bez ramki */
 .h2h-score b{flex-direction:column;gap:6px;min-width:0}
 .h2h-score b>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -377,10 +366,7 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .h2h-section .stats td:nth-child(2){font-size:11.5px;line-height:1.25;padding-inline:4px}
 .h2h-section .stats td:first-child,.h2h-section .stats td:last-child{width:58px}
 .h2h-section .stats td:nth-child(2) small{display:block;font-size:10.5px;color:var(--dim);margin-top:1px;white-space:nowrap}
-.d-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media (max-width:760px){.d-row{grid-template-columns:minmax(0,1fr)}}
 /* 21.12.2026 22:51: H2H 65% / Porównanie kursów 35%; kolumny porównania: logo | kursy | zmiana; paski predykcji niebieski i pomarańczowy */
-.d-row{grid-template-columns:minmax(0,65fr) minmax(0,35fr)}
-@media (max-width:760px){.d-row{grid-template-columns:minmax(0,1fr)}}
 .prediction-section .prob-row .bar i{background:#2563eb!important}
 .prediction-section .prob-row.hi .bar i{background:#f97316!important}
 /* H2H: % gemów — dwa paski (od 2020, ostatnie 5) rosnące od środka; pomarańczowy = wyższa wartość */
@@ -560,8 +546,6 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 .h2h-fcol .form{display:inline-grid;grid-auto-flow:column;grid-auto-columns:15.5556px;gap:3.3333px;justify-content:center}
 @media (max-width:480px){.h2h-fcol .form{grid-auto-columns:12px;gap:2px}}
 /* 22.12.2026: kolumna porównania kursów + sygnały */
-.d-col{display:flex;flex-direction:column;gap:14px;min-width:0;align-self:start}
-.d-col > .panel{margin:0}
 /* 22.12.2026 (08:38): równe odstępy wokół formy; minuty pod formą, z separatorem */
 .h2h-section .h2h-formrow{padding:12px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
 .h2h-minrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line2);text-align:center}
@@ -571,8 +555,6 @@ tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radi
 /* 22.12.2026 (08:44): powrót do 100% — wymiary dopasowane, żeby nic nie wychodziło poza kafelki */
 .h2h-fcol .form{grid-auto-columns:14px;gap:3px}
 .h2h-formrow{gap:8px}
-.d-row{grid-template-columns:minmax(0,62fr) minmax(0,38fr)}
-@media (max-width:760px){.d-row{grid-template-columns:minmax(0,1fr)}}
 /* 22.12.2026: kafelki strategii kwadratowe, pod grafiki 500×500 */
 /* Strategie (24.12.2026): kafelki w kształcie kart typów, grafika po lewej, tytuł po prawej. */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -734,8 +716,6 @@ html.vt-page::view-transition-new(side-menu){animation:pt-new .38s cubic-bezier(
 @media (min-resolution:1.2dppx){.nav a svg.ic,.nav .nav-btn svg.ic{margin-top:0;translate:0 .4px}}
 .nav a[aria-current=page] svg.ic,.nav .nav-btn[aria-current] svg.ic{color:var(--nav-lime)}
 /* Typy z innych dyscyplin (23.12.2026): bez kafelka H2H */
-.d-row.d-row-solo{grid-template-columns:minmax(0,1fr)}
-.match-panel{display:grid;gap:10px}.match-panel .title{margin:0}
 @media (prefers-reduced-motion:reduce){html:not(.premium,.guest) .nav a[data-nav=vip] svg.ic{animation:none}}
 /* Powiadomienia na stronie (23.12.2026) */
 .ntf-box{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:90;display:flex;flex-direction:column;gap:10px;width:min(320px,calc(100vw - 32px));pointer-events:none}
@@ -1019,7 +999,7 @@ html[data-theme=light] .slip{--paper:#fff;--paper2:#fbfbf8;filter:drop-shadow(0 
 /* Typ z tenisa (właściciel, 27.12.2026, 12:41): kupon, kursy i forma obok statystyk */
 #detail-view{--muted:#a3adb8}html[data-theme=light] #detail-view{--muted:#586170;--dim:#667080}html[data-theme=dark] #detail-view{--dim:#8f9aa6}#detail-view .duel-l{font-size:12px;color:var(--muted)}#detail-view .duel-title{font-size:13px;color:var(--text)}html[data-theme=light] .duel-v.t-lo{color:#667080}html[data-theme=dark] .duel-v.t-lo{color:#93a0ac}
 html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
-.slip-in{cursor:default}.slip-in .slip-main{padding:4px 0;border:0}.slip-in .card-top{padding-bottom:10px}.slip-in .card-foot{padding-top:12px}.d-col .slip-in{margin:0 0 4px}.h2h-section .h2h-minrow{border-top:1px solid var(--line2)}
+.h2h-section .h2h-minrow{border-top:1px solid var(--line2)}
 .fm,.cv-x{container-type:inline-size}@container (max-width:275px){.cv-x li{justify-self:center;writing-mode:vertical-rl}}
 .form-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;padding:14px}.fm header{display:flex;align-items:center;justify-content:center;gap:7px;padding-bottom:9px;font-size:14px}.fm header b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fm header .fi{flex:none;width:18px;height:13px;border-radius:2px}.fm+.fm{padding-left:14px;border-left:1px solid var(--line2)}
 .fm ol,.cover-panel ol{margin:0;padding:0;list-style:none}.fm li{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;padding:6px 7px;border-radius:8px}.fm li i{width:18px;height:18px;border-radius:5px;font:800 12px/18px Inter,sans-serif;text-align:center;color:#fff;background:#15803d}.fm li.l i{background:#c62828}.fm li.d i{background:#6b6256}.fm p{display:grid;min-width:0;margin:0;line-height:1.3}.fm p b{overflow:hidden;font-size:12.5px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}.fm small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -1028,8 +1008,6 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .pl-head{display:grid;justify-items:center;gap:6px;padding:4px 0 14px;text-align:center}.pl-head>span{font-size:13px;color:var(--muted)}.duel-title small{font-weight:500;color:var(--muted)}.duel-row.solo{grid-template-columns:minmax(0,1fr) 16px 52px}.duel-row.solo .duel-bars{grid-template-columns:minmax(0,1fr)}.duel-row.solo .duel-v{justify-content:flex-end}.duel-row.solo .duel-l{grid-column:1;text-align:left}
 .cover-panel{padding:16px}.cover-panel header{display:flex;align-items:center;gap:12px}.cover-panel header>b{font-size:34px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.cover-panel header p{display:grid;gap:2px;margin:0;font-size:13px;line-height:1.3;color:var(--muted)}.cover-panel header strong{font-size:15px;color:var(--text)}
 .cv{position:relative;height:150px;margin-top:22px;border-bottom:1px solid var(--line)}.cv ol,.cv-x{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}.cv ol{grid-template-columns:none;height:100%;align-items:end}.cover-panel .cv-x{grid-template-columns:none;margin-top:6px;font-size:11px;font-weight:600;text-align:center;color:var(--muted)}.cv li{display:flex;align-items:flex-end;height:100%;min-width:0}.cv-bar{position:relative;width:100%;min-height:3px;border-radius:5px 5px 0 0;background:#22a052}.cv .l .cv-bar{background:#d64545}.cv-bar b{position:absolute;right:0;bottom:calc(100% + 3px);left:0;z-index:2;font-size:12.5px;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums;background:var(--card)}.cv-line{position:absolute;z-index:1;right:-4px;left:-4px;border-top:2px dashed var(--text);opacity:.75;pointer-events:none}
-@media (max-width:760px){.d-row:not(.d-row-solo) .d-col{display:contents}.d-row .slip-in{order:-1}}
-.match-panel .tip-line{margin:-6px 0 0}.match-panel .tip-line+.match{margin-top:0}
 .chat-dot{position:absolute;right:6px;top:6px;z-index:2;width:10px;height:10px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--tube)}@media (max-width:860px){.chat-dot{box-shadow:0 0 0 2px var(--side)}}#menu-open,.side .nav-btn{position:relative}@media (min-width:861px){#menu-open .chat-dot{display:none}}
 .chat-tabs button.is-new::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#dc2626;vertical-align:middle}
 .up-menu.cfg-menu{width:max-content;min-width:0;max-width:calc(100vw - 16px);padding:6px}/* szerokość według najdłuższej nazwy (właściciel, 28.12.2026, 11:53) */.up-menu:popover-open{gap:2px}.up-item{text-decoration:none}.up-item[aria-current]{font-weight:700}.up-item{white-space:nowrap;min-height:42px;padding:8px 10px;font-size:14px;gap:11px;color:var(--text);width:100%}.up-item svg{flex:none;width:19px;height:19px}
@@ -1245,9 +1223,13 @@ header.db-picks{gap:8px}.app header.db-picks select:not([multiple]):not([size]){
 .h2h-list.has-cards{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto}.crd{white-space:nowrap}.crd em{display:inline-block;width:8px;height:11px;margin:0 6px 0 3px;border-radius:2px;background:#f5c518;vertical-align:-1px}.crd em.r{background:#d92d20}.crd em:last-child{margin-right:0}.fm small .crd{margin-left:9px}.h2h-cards{min-width:22px;color:var(--muted);text-align:right}
 /* Proste rogi (właściciel, 29.12.2026, 8:26): duże ramki z treścią. Pola, listy wyboru, przyciski, menu i formularz kontaktowy zostają zaokrąglone. Kolejne miejsca dopisywać tutaj. */
 :is(.db-tile:has(>.db-head),.db-tile>.db-head,.db-tile .db-none,#db-news .db-tile),.db-rows .nw,.panel.tb-panel,#help-view article,.ml,.calc-panel,.calc-out{border-radius:0}
-/* Szczegóły typu w okienku na całą szerokość strony (właściciel, 29.12.2026, 8:33). X stoi w wolnym pasie po prawej, na telefonie nad treścią. */
-#tip-box{z-index:50;background:rgba(6,9,13,.66)}.tip-win{position:relative;width:100%;max-height:calc(100dvh - 32px);padding:20px 64px;overflow:hidden auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.35);scrollbar-width:thin}.tip-win:focus{outline:0}
-.tip-x{position:sticky;z-index:5;top:-8px;float:right;display:grid;place-items:center;width:44px;height:44px;margin:-8px -54px -36px 0;padding:0;border:0;border-radius:12px;background:var(--bg);color:var(--muted);cursor:pointer}.tip-x:hover{background:var(--hover);color:var(--text)}.tip-x:focus-visible{outline:2px solid var(--text);outline-offset:-2px}.tip-x svg{width:22px;height:22px}
+/* Szczegóły typu w małym oknie z kartami (właściciel, 29.12.2026, 8:40). Góra okna stoi w miejscu, więc nic nie skacze przy zmianie karty; przewija się tylko treść karty. */
+#tip-box{z-index:50;--gap:clamp(12px,8vh,88px);place-items:start center;padding:var(--gap) 12px 12px;background:rgba(6,9,13,.66)}.tip-win{position:relative;width:min(560px,100%);max-height:calc(100dvh - var(--gap) - 12px);overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.35)}.tip-win:focus{outline:0}
+#detail-view{display:flex;flex-direction:column;max-height:inherit}#detail-view>.placeholder,#detail-view>.skel-wrap{margin:52px 16px 16px}
+.tip-x{position:absolute;z-index:5;top:6px;right:6px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer}.tip-x:hover{background:var(--hover);color:var(--text)}.tip-x:focus-visible{outline:2px solid var(--text);outline-offset:-2px}.tip-x svg{width:20px;height:20px}
+.tip-top{flex:none;padding:18px 20px 4px}.tip-top>.disc{justify-content:center;margin:0 44px 14px}.tip-top .pl-head{padding:0 0 12px}
+.tip-tabs{display:flex;flex:none;padding:0 12px;border-bottom:1px solid var(--line)}.tip-tabs button{position:relative;flex:1 1 0;min-width:0;min-height:44px;padding:0 4px;border:0;background:none;color:var(--muted);font:600 14px/1.2 Inter,sans-serif;cursor:pointer}.tip-tabs button:hover{color:var(--text)}.tip-tabs [aria-selected=true]{color:var(--text)}.tip-tabs [aria-selected=true]::after{content:"";position:absolute;right:10px;bottom:-1px;left:10px;height:2px;border-radius:2px;background:var(--nav-ink)}.tip-tabs button:focus-visible{outline:2px solid var(--text);outline-offset:-4px;border-radius:8px}
+.tip-pane{flex:0 1 auto;min-height:0;padding:16px 20px 20px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin}.tip-pane[hidden]{display:none}.tip-pane:focus-visible{outline:2px solid var(--text);outline-offset:-3px}.tip-pane :is(.h2h-list,.h2h-note){margin:0}.tip-pane .h2h-note{padding:20px 0}.tip-pane .form-panel,.tip-pane .cover-panel{padding:0}.tip-pane .h2h-minrow{padding-top:0}.tip-pane .ai{font-size:15px;line-height:1.6}
 #tip-box:not([hidden]){animation:tip-dim .2s ease-out}#tip-box:not([hidden])>.tip-win{animation:tip-in .22s cubic-bezier(.2,.8,.3,1)}@keyframes tip-dim{from{opacity:0}}@keyframes tip-in{from{opacity:0;transform:translateY(12px)}}
-@media (max-width:860px){#tip-box{padding:0;place-items:stretch}.tip-win{max-height:none;height:100dvh;padding:56px 16px max(20px,env(safe-area-inset-bottom));border:0;border-radius:0}.tip-x{top:-50px;margin:-50px -8px 0 0}}
+@media (max-width:480px){.tip-top{padding-inline:14px}.tip-pane{padding:14px 12px 16px}.tip-tabs{padding:0 6px}.tip-tabs button{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){#tip-box:not([hidden]),#tip-box:not([hidden])>.tip-win{animation:none}}

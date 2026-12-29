@@ -162,7 +162,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
  for(const nav of [">Wiadomości<",">Market Edge<",">Value Bets<",">Typy<",">Strategie<",">Premium<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
- assert.match(html,/<section id="list-view" hidden>\s*<h1 class="me-h" id="heading">Typy<\/h1>/,"nagłówek sekcji Typy (27.12.2026)"); assert.match(read("src/platform-v3.js"),/class="card slip"/);
+ assert.match(html,/<section id="list-view" hidden>\s*<h1 class="me-h" id="heading">Typy<\/h1>/,"nagłówek sekcji Typy (27.12.2026)"); assert.match(read("src/platform-v3.js"),/class="card slip'/);
  const js=read("src/platform-v3.js");
  assert.match(js,/request\(langQuery\("\/tips\?limit=100"\)\)/);
  assert.doesNotMatch(js,/request\("\/history\?limit=60"\)/, "no anonymous data loads");
@@ -181,15 +181,10 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  for(const id of ["tips-trending","tips-vip","tips-hot","tips-sport","tips-filters"]) assert.ok(!html.includes('id="'+id+'"'),id);
  assert.match(html,/id="chat-lang" data-chan="lang-pl"/); assert.match(js,/own\.dataset\.chan = "lang-" \+ lang\[0\]/);
  assert.match(js,/Users choice/);
- const detailMarkup=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('tipBox(true);\n    // Wykres'));
- // 21.12.2026 22:51: H2H i statystyki (65%) obok Porównania kursów (35%); po prawej Predykcja modelu i pod nią Analiza.
- assert.equal(detailMarkup.split("H2H i statystyki").length - 1,1);
- assert.ok(!detailMarkup.includes('class="panel chart-panel"'), "chart tile removed");
- const side=detailMarkup.slice(detailMarkup.indexOf('<div class="d-side">'));
- assert.ok(side.includes('tennis || me ? "Analiza i predykcja modelu" : "Analiza"') && side.indexOf('H2H i statystyki') < 0);
- assert.ok(side.indexOf('t.raw.analysis') < side.indexOf('<div class="prob">'), "analysis above prediction");
- assert.ok(!js.includes('<div class="d-head">'), "detail header removed");
- assert.ok(detailMarkup.includes('class="panel prediction-section detail-analysis"'));
+ // 29.12.2026, 8:40: małe okno, para zawsze u góry, cztery karty, bez kuponu.
+ const detailMarkup=js.slice(js.indexOf("// Małe okno z kartami"),js.indexOf('tipBox(true);\n    // Wykres'));
+ for(const x of ['["h2h", "H2H"','["stats", "Statystyki"','["form", "Forma"','["analysis", "Analiza"']) assert.ok(detailMarkup.includes(x),x);
+ assert.ok(!/voteButtons|bestHtml|card\(t/.test(detailMarkup),"bez kuponu w oknie"); assert.ok(detailMarkup.indexOf("esc(words)")<detailMarkup.indexOf("+ pred +"),"analiza nad predykcją");
 
  const css=read("src/platform-v3.css");
  assert.doesNotMatch(js,/teraz vs otwarcie/);
@@ -201,8 +196,6 @@ test("match detail: compact odds table (header with title, date and voting remov
  const css=read("src/platform-v3.css");
  const box=read("index.html"); assert.match(box,/id="tip-box" hidden role="dialog" aria-modal="true"[\s\S]{0,120}class="tip-x"[\s\S]{0,400}id="detail-view"/); assert.ok(!js.includes('showView("detail")')); // 29.12.2026, 8:33: szczegóły w okienku z X
  assert.doesNotMatch(js,/<th>Zmiana<|<th>Kurs<|<th>Bukmacher</);
- assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
- assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
 });
 test("Owltips strategy library contains 13 complete articles and navigable detail routes",()=>{
  const html=read("index.html");
@@ -391,10 +384,10 @@ test("Statystyki poza tenisem i zakłady na zawodników w Dodaj typ (27.12.2026)
 test("„Hot” w statystykach: pomarańczowy po obu stronach i ogień między liczbą a paskiem (27.12.2026, 14:07)",()=>{
  const js=read("src/platform-v3.js"),css=read("src/platform-v3.css");
  assert.ok(!js.includes('"dog"')&&!css.includes(".hot.dog")&&!css.includes("i.dog")); assert.equal(js.split("fire(").length-1,5); assert.ok(js.includes('aria-label="Hot"'));
- for(const k of ["total:","over:","under:","btts:"]) assert.ok(js.includes(" "+k+" { t:"),k); assert.ok(js.includes('st.sport === "nba" ? 8 : 4'));
+ for(const k of ["total:","over:","under:","btts:"]) assert.ok(js.includes(" "+k+" { t:"),k);
 });
 test("piłka: predykcja modelu pod analizą, tylko gdy serwer ją dał (27.12.2026, 14:20)",()=>{
- const js=read("src/platform-v3.js"); assert.ok(js.includes("t.snap.model_event?.rows")&&js.includes(": eventPred)")); assert.ok(js.includes('tennis || me ? "Analiza i predykcja:" : "Analiza:"'));
+ const js=read("src/platform-v3.js"); assert.ok(js.includes("t.snap.model_event?.rows")&&js.includes(": eventPred;"));
 });
 test("NBA i NHL: sucha predykcja z dopiskiem, przy linii liczba zamiast szansy (27.12.2026, 14:29)",()=>{
  const js=read("src/platform-v3.js"); for(const t of ["Przewidywana suma goli","Przewidywana różnica punktów","Linia zakładu: ","Bez informacji o kontuzjach i składzie."]) assert.ok(js.includes(t),t); assert.ok(js.includes("me.dry ?"));
