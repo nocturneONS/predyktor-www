@@ -317,19 +317,22 @@
   "downText": "Riprova tra qualche minuto.",
   "back": "Tutte le notizie",
   "desc": "{n}: ultime notizie, formazioni e cambiamenti importanti prima della partita. Owltips.",
-  "descAll": "Ultime notizie sportive: trasferimenti, interviste, infortuni e cambiamenti importanti prima della partita.",
+  "descAll": "Ultime notizie sportive: giocatori, trasferimenti, allenatori, movimenti delle quote e cambiamenti importanti prima della partita.",
   "cat": {
    "tennis": "Tennis",
    "football": "Calcio",
    "basketball": "Basket",
    "hockey": "Hockey",
+   "f1": "Formula 1",
+   "nfl": "NFL",
    "esport": "Esport"
   },
   "topic": {
    "general": "Eventi",
    "transfer": "Trasferimenti",
-   "interview": "Interviste",
-   "injury": "Infortuni"
+   "coach": "Allenatori",
+   "odds": "Movimenti delle quote",
+   "injury": "Giocatori"
   },
   "all": "Tutte"
  },
@@ -907,6 +910,9 @@
   "Euroliga": "Eurolega",
   "Euroliga:": "Eurolega:",
   "W Eurolidze Owl nie zna kontuzji ani składu. W teście na 922 meczach (10.2024–12.2026) trafił zwycięzcę w 63,4% meczów, a gospodarze wygrali 61,1%. Dawnych kursów Euroligi nie mamy, więc nie wiemy, jak wypada przy bukmacherach.": "In Eurolega Owl non conosce infortuni e formazioni. In un test su 922 partite (10.2024–12.2026) ha indovinato il vincitore nel 63,4% delle partite, mentre le squadre di casa hanno vinto il 61,1%. Non abbiamo quote passate di Eurolega, quindi non sappiamo come si colloca rispetto ai bookmaker.",
+  "Zawodnicy": "Giocatori",
+  "Trenerzy": "Allenatori",
+  "Ruchy kursów": "Movimenti delle quote",
   "Kciuk w górę": "Pollice su",
   "Kciuk w dół": "Pollice giù",
   "Cofnij:": "Annulla:",
@@ -1494,12 +1500,10 @@
   "To konto jest zablokowane. Jeśli to pomyłka, napisz na support@owltips.app.": "Questo account è bloccato. Se è un errore, scrivi a support@owltips.app.",
   "Nie udało się wczytać Twojego konta. Spróbujemy ponownie za chwilę.": "Non siamo riusciti a caricare il tuo account. Riproveremo tra poco.",
   "Spróbuj ponownie": "Riprova",
-  "Kontuzje": "Infortuni",
   "Transfery": "Trasferimenti",
   "Nasz typ": "Il nostro pronostico",
   "Nasze typy": "I nostri pronostici",
   "Owltips na YouTube": "Owltips su YouTube",
-  "Wywiady": "Interviste",
   "Następna strona": "Pagina successiva",
   "Poprzednia strona": "Pagina precedente",
   "Wydarzenia": "Eventi",

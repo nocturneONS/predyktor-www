@@ -15,19 +15,22 @@
  "downText": "Spróbuj ponownie za kilka minut.",
  "back": "Wszystkie wiadomości",
  "desc": "{n}: najnowsze wiadomości, składy i zmiany ważne przed meczem. Owltips.",
- "descAll": "Najnowsze wiadomości sportowe: transfery, wywiady, kontuzje i zmiany ważne przed meczem.",
+ "descAll": "Najnowsze wiadomości sportowe: zawodnicy, transfery, trenerzy, ruchy kursów i zmiany ważne przed meczem.",
  "cat": {
   "tennis": "Tenis",
   "football": "Piłka nożna",
   "basketball": "Koszykówka",
   "hockey": "Hokej",
+  "f1": "Formuła 1",
+  "nfl": "NFL",
   "esport": "E-sport"
  },
  "topic": {
   "general": "Wydarzenia",
   "transfer": "Transfery",
-  "interview": "Wywiady",
-  "injury": "Kontuzje"
+  "coach": "Trenerzy",
+  "odds": "Ruchy kursów",
+  "injury": "Zawodnicy"
  },
  "all": "Wszystkie"
 }

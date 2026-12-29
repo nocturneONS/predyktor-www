@@ -26,8 +26,8 @@ export function photoCredit(c, T) {
 }
 export function plDate(iso, locale = "pl-PL") { const t = Date.parse(iso || ""); return Number.isFinite(t) ? new Date(t).toLocaleDateString(locale, { timeZone: "Europe/Warsaw", day: "numeric", month: "long", year: "numeric" }) : ""; }
 /** Dyscyplina newsa: tylko do dopasowania typów i dla wyszukiwarek; na stronie jej nie widać (właściciel, 26.12.2026, 22:14). */
-export const CATEGORIES = ["football", "tennis", "basketball", "hockey", "esport"];
-/** Kategorie na stronie: końcówka adresu → klucz z bazy. */
+export const CATEGORIES = ["football", "tennis", "basketball", "hockey", "f1", "nfl", "esport"];
+/** Kategorie na stronie: dawna końcówka adresu → klucz z bazy („interviews” zostaje tylko po to, żeby stary adres dalej przenosił do newsów). */
 export const TOPICS = { events: "general", transfers: "transfer", interviews: "interview", injuries: "injury" };
 export const topicPath = (topic) => Object.keys(TOPICS).find((k) => TOPICS[k] === topic) || "events";
 export const newsUrl = (lang, slug = "") => "/" + lang + "/news" + (slug ? "/" + slug : "");
@@ -42,7 +42,7 @@ export const row = (n, lang, T) => '<li><a href="' + newsUrl(lang, n.slug) + '">
 export const grid = (list, lang, T) => '<div class="nw-grid">' + posts(list).map((n) => card(n, lang, T)).join("") + "</div>";
 export const rows = (list, lang, T) => "<ul>" + posts(list).map((n) => row(n, lang, T)).join("") + "</ul>";
 /** Kafelki pod trzema najnowszymi (właściciel, 29.12.2026, 9:15): dział albo dyscyplina, w każdym do 3 najnowszych, jeden w wierszu. Ta sama kolejność co w src/platform-v3.js (NEWS_BOX). */
-export const BOXES = ["injury", "general", "transfer", "interview", "football", "tennis", "basketball", "hockey", "esport"];
+export const BOXES = ["injury", "transfer", "coach", "odds", "general", "football", "tennis", "basketball", "hockey", "f1", "nfl", "esport"];
 export const boxes = (all, lang, T) => '<div class="nw-boxes">' + BOXES.map((k) => { const l = posts(all[k]).slice(0, 3); return '<section class="db-tile nw-box"><header><h2>' + esc(T.topic[k] || T.cat[k]) + '</h2></header><div class="db-rows">' + (l.length ? l.map((n) => card(n, lang, T)).join("") : '<div class="db-none"><p>' + T.empty + "</p></div>") + "</div></section>"; }).join("") + "</div>";
 /** Duży najnowszy news (1/2), obok dwa mniejsze (1/2), niżej kafelki działów. Bez kafelków (strona „nie ma takiego newsa”): reszta w siatce. */
 export const layout = (list, lang, T, box = null) => { const l = posts(list), top = l.slice(0, 3), rest = l.slice(3);
