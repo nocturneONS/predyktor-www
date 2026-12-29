@@ -172,8 +172,8 @@
   }
   const tipLeague = (t) => leagueOf(t.raw.sport || "tennis", t.raw.tournament_name, t.raw.tournament, t.tour);
   /** Szczegóły typu, tenis: pełna nazwa z nawierzchnią, np. „WTA 125 Limoges indoor hard court”. */
-  const tipPlace = (t) => { const tn = t.raw.tournament || {}, surf = String(tn.surface || t.raw.surface || "").trim().toLowerCase(); if ((t.raw.sport || "tennis") !== "tennis") return tipLeague(t);
-    return leagueTag([t.tour, tn.indoor === true ? "indoor" : tn.indoor === false ? "outdoor" : "", surf && surf + " court"].filter(Boolean).join(" "), COUNTRY[String(tn.country || "").trim().toLowerCase()]); };
+  const tipPlace = (t) => { const tn = t.raw.tournament || {}, kind = String(tn.surface || t.raw.surface || "").toLowerCase(), roof = /\b(indoor|outdoor)\b/.exec(kind)?.[1] || (tn.indoor === true ? "indoor" : tn.indoor === false ? "outdoor" : ""), surf = kind.replace(/\b(indoor|outdoor)\b/g, "").trim(); if ((t.raw.sport || "tennis") !== "tennis") return tipLeague(t);
+    return leagueTag([t.tour, roof, surf && surf + " court"].filter(Boolean).join(" "), COUNTRY[String(tn.country || "").trim().toLowerCase()]); };
   // Krótkie nazwy w kafelkach i na listach (właściciel, 29.12.2026, 10:35): „Houston Rockets” → „Houston”, zawodnik z inicjałem: „E.Alexandrova”, „L.James”. Pełna nazwa jest w dymku i w szczegółach typu.
   // Dwie drużyny z jednego miasta w tej samej lidze zachowują przydomek.
   const TWO_IN_CITY = { "los angeles lakers": "LA Lakers", "los angeles clippers": "LA Clippers", "new york rangers": "NY Rangers", "new york islanders": "NY Islanders" };
