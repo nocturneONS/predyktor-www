@@ -1210,7 +1210,7 @@
   }
   /**
    * Zakres (właściciel, 28.12.2026, 17:36): „Ogólnie” albo miesiąc, w którym są rozliczone typy. Liczby i wykres dotyczą wybranego zakresu, a na osi są tylko dni z typami.
-   * Słupek to trafione minus nietrafione; dzień na zero albo na minusie ma samą datę bez słupka, ale liczy się do skuteczności i bilansu. Bez osi i linii, bez wyboru sportu (29.12.2026, 18:54).
+   * Słupek to trafione minus nietrafione; dzień na zero albo na minusie ma samą datę bez słupka, ale liczy się do skuteczności i bilansu. Są osie X i Y, nie ma linii w tle ani wyboru sportu (29.12.2026, 18:54 i 18:59).
    * Ogólnie przy ponad 16 dniach słupkiem jest cały miesiąc.
    */
   function dashDays(mine) {
@@ -1221,10 +1221,10 @@
     if (byMonth) { const sum = {}; rows.forEach(([d, [hit, miss]]) => { const x = sum[d.slice(0, 7)] ||= [0, 0]; x[0] += hit; x[1] += miss; }); rows = Object.entries(sum).slice(-24); }
     const m = dash.data.mine, hits = key ? rows.reduce((n, [, x]) => n + x[0], 0) : m.hits, votes = key ? rows.reduce((n, [, x]) => n + x[0] + x[1], 0) : m.votes;
     setHtml($("#db-mine-t"), "Win rate {p}%".replace("{p}", Math.round(hits / votes * 100)) + '<small>' + "Record" + " " + record(hits, votes - hits) + '</small>'); setHtml($("#db-mine"), "");
-    const list = rows.map(([at, [hit, miss]]) => ({ at, hit, miss })), top = Math.max(2, ...list.map((x) => x.hit - x.miss)), step = Math.ceil(list.length / 6);
+    const list = rows.map(([at, [hit, miss]]) => ({ at, hit, miss })), top = 2 * Math.ceil(Math.max(2, ...list.map((x) => x.hit - x.miss)) / 2), step = Math.ceil(list.length / 6);
     const label = (at) => (byMonth ? fmtAt(at, { month: "short", ...(at.startsWith(year) ? {} : { year: "2-digit" }) }) : key ? String(Number(at.slice(8))) : fmtAt(at, { day: "2-digit", month: "2-digit" }));
     const text = (x) => "{d}: correct {h}, incorrect {m}".replace("{d}", fmtAt(x.at, byMonth ? { month: "long", year: "numeric" } : { day: "numeric", month: "long" })).replace("{h}", x.hit).replace("{m}", x.miss);
-    setHtml($("#db-days"), '<div class="dc" role="img" aria-label="' + esc(list.map(text).join("; ")) + '"><div class="dc-x">'
+    setHtml($("#db-days"), '<div class="dc" role="img" aria-label="' + esc(list.map(text).join("; ")) + '"><div class="dc-y">' + [top, top / 2, 0].map((v) => '<span>' + v + '</span>').join("") + '</div><div class="dc-x">'
       + list.map((x, i) => '<div' + (i % step ? "" : ' class="k"') + ' title="' + record(x.hit, x.miss) + '">' + (x.hit > x.miss ? '<i style="--v:' + (x.hit - x.miss) / top + '"></i>' : "") + '<span>' + esc(label(x.at)) + '</span></div>').join("") + '</div></div>');
   }
   $("#db-chart-month")?.addEventListener("change", (e) => { dash.chart = e.target.value; dashMine(); });
