@@ -31,12 +31,14 @@ export const CATEGORIES = ["tennis", "football", "basketball", "hockey", "esport
 export const TOPICS = { events: "general", transfers: "transfer", interviews: "interview", injuries: "injury" };
 export const topicPath = (topic) => Object.keys(TOPICS).find((k) => TOPICS[k] === topic) || "events";
 export const newsUrl = (lang, slug = "") => "/" + lang + "/news" + (slug ? "/" + slug : "");
+// „Najnowsze”: sam dzień i miesiąc (właściciel, 29.12.2026, 14:59)
+const whenShort = (n, T) => { const t = Date.parse(n.published_at || ""); return '<time datetime="' + esc(n.published_at) + '">' + (Number.isFinite(t) ? esc(new Date(t).toLocaleDateString(T.locale, { timeZone: "Europe/Warsaw", day: "numeric", month: "long" })) : "") + "</time>"; };
 const when = (n, T) => '<time datetime="' + esc(n.published_at) + '">' + esc(plDate(n.published_at, T.locale)) + "</time>";
 const cover = (n, extra = ' loading="lazy" width="1200" height="630"') => n.cover_key ? '<img src="' + esc(coverUrl(n.cover_key)) + '" alt="' + esc(n.cover_alt || "") + '"' + extra + ">" : "";
 const posts = (list) => (list || []).filter((n) => n.kind === "post" && n.slug);
 /** Kafelek i wiersz newsa: ten sam wygląd co w src/platform-v3.js (newsCard, newsRow). */
 export const card = (n, lang, T, big = false) => '<article class="nw' + (big ? " nw-lead" : "") + '"><a class="nw-link" href="' + newsUrl(lang, n.slug) + '"><div class="news-cover news-photo">' + cover(n) + '</div><span class="nw-body">' + when(n, T) + "<h3>" + esc(n.title) + "</h3>" + (big && n.lead ? '<p class="nw-intro">' + esc(n.lead) + "</p>" : "") + '<span class="nw-meta">' + "<b>" + esc(T.topic[n.topic] || T.topic.general) + "</b>" + (n.source ? "<span>" + T.source + esc(n.source) + "</span>" : "") + "</span></span></a></article>";
-export const row = (n, lang, T) => '<li><a href="' + newsUrl(lang, n.slug) + '">' + cover({ ...n, cover_alt: "" }, ' loading="lazy" width="96" height="64"') + "<span><b>" + esc(n.title) + "</b>" + when(n, T) + "</span></a></li>";
+export const row = (n, lang, T) => '<li><a href="' + newsUrl(lang, n.slug) + '">' + cover({ ...n, cover_alt: "" }, ' loading="lazy" width="96" height="64"') + "<span><b>" + esc(n.title) + "</b>" + whenShort(n, T) + "</span></a></li>";
 export const grid = (list, lang, T) => '<div class="nw-grid">' + posts(list).map((n) => card(n, lang, T)).join("") + "</div>";
 export const rows = (list, lang, T) => "<ul>" + posts(list).map((n) => row(n, lang, T)).join("") + "</ul>";
 /** Kafelki pod trzema najnowszymi (właściciel, 29.12.2026, 9:15): dział albo dyscyplina, w każdym do 3 najnowszych, jeden w wierszu. Ta sama kolejność co w src/platform-v3.js (NEWS_BOX). */
