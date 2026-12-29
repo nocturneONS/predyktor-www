@@ -457,12 +457,12 @@
         return '<div class="duel-row">' + val(p1(x), hot?.a, tone(nx, cx), tips[0]) + fire(hot?.a) + '<span class="duel-bars" aria-hidden="true"><span class="duel-side a"><i class="' + bar(hot?.a, nx, cx) + '" style="width:' + w(nx) + '%"></i></span><span class="duel-side b"><i class="' + bar(hot?.b, ny, cy) + '" style="width:' + w(ny) + '%"></i></span></span>' + fire(hot?.b) + val(p1(y), hot?.b, tone(ny, cy), tips[1]) + '<small class="duel-l">' + esc(label) + '</small></div>';
       };
       const better = (s5, sAll) => s5 != null && sAll != null && Number(s5) > Number(sAll);
-      const block = (title, keyAll, key5, A = sa, B = sb, count) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("Média desde 2020", A[keyAll], B[keyAll], null, A[key5], B[key5], count && [count(A, "lifetime"), count(B, "lifetime")]) + duel("Média dos últimos 5 jogos", A[key5], B[key5], { a: better(A[key5], A[keyAll]), b: better(B[key5], B[keyAll]) }, A[keyAll], B[keyAll], count && [count(A, "last5"), count(B, "last5")]) + '</div>';
+      const block = (title, keyAll, key5, A = sa, B = sb, count) => '<div class="duel"><div class="duel-title">' + esc(title) + '</div>' + duel("Média desde 2020", A[keyAll], B[keyAll], null, A[key5], B[key5], count && [count(A, "lifetime"), count(B, "lifetime")]) + duel("Média dos últimos 5 jogos", A[key5], B[key5], { a: better(A[key5], A[keyAll]), b: better(B[key5], B[keyAll]) }, A[keyAll], B[keyAll], count && [count(A, "newest"), count(B, "newest")]) + '</div>';
       // Breakpointy (27.12.2026): suma wygranych przez sumę wszystkich, w dymku obie liczby. Starsze typy ich nie mają, wtedy bloku nie ma.
-      const breaks = (title, key, of, A, B) => ["lifetime", "last5"].some((s) => A[key + "_pct_" + s] != null || B[key + "_pct_" + s] != null)
-        ? block(title, key + "_pct_lifetime", key + "_pct_last5", A, B, (p, s) => p[of + "_" + s] ? p[key + "_" + s] + " / " + p[of + "_" + s] : "") : "";
-      const gems = (A, B) => block("% de jogos de serviço ganhos", "service_games_won_pct_lifetime", "service_games_won_pct_last5", A, B)
-        + block("% de jogos de resposta ganhos", "return_games_won_pct_lifetime", "return_games_won_pct_last5", A, B)
+      const breaks = (title, key, of, A, B) => ["lifetime", "newest"].some((s) => A[key + "_pct_" + s] != null || B[key + "_pct_" + s] != null)
+        ? block(title, key + "_pct_lifetime", key + "_pct_newest", A, B, (p, s) => p[of + "_" + s] ? p[key + "_" + s] + " / " + p[of + "_" + s] : "") : "";
+      const gems = (A, B) => block("% de jogos de serviço ganhos", "service_games_won_pct_lifetime", "service_games_won_pct_newest", A, B)
+        + block("% de jogos de resposta ganhos", "return_games_won_pct_lifetime", "return_games_won_pct_newest", A, B)
         + breaks("% de break points convertidos", "bp_converted", "bp_chances", A, B) + breaks("% de break points salvos", "bp_saved", "bp_faced", A, B);
       // Przełącznik nawierzchni (21.12.2026): Wszystkie / Hard / Clay / Grass; domyślnie nawierzchnia tego meczu.
       const SURF = [["all", "Todos"], ["Hard", "Hard"], ["Clay", "Clay"], ["Grass", "Grass"]];
@@ -594,7 +594,7 @@
 
   // ---------- rankingi i tabele (24.12.2026) ----------
   // Dane: gotowe pliki liczone raz dziennie (standings/build.py w repo predyktor), GET /standings?id=.
-  const TB_MENU = [["tennis", [["atp", "ATP", , "Ranking ATP"], ["wta", "WTA", , "Ranking WTA"]]],
+  const TB_MENU = [["tennis", [["tennis", "Ténis"]]],
     ["football", [["ekstraklasa", "Ekstraklasa", "pl"], ["premier-league", "Premier League", "gb-eng"], ["laliga", "LaLiga", "es"], ["serie-a", "Serie A", "it"], ["bundesliga", "Bundesliga", "de"], ["ligue-1", "Ligue 1", "fr"],
       ["championship", "Championship", "gb-eng"], ["eredivisie", "Eredivisie", "nl"], ["liga-portugal", "Liga Portugal", "pt"], ["jupiler", "Jupiler Pro League", "be"], ["super-lig", "Süper Lig", "tr"], ["super-league", "Super League", "gr"], ["premiership", "Premiership", "gb-sct"]]],
     ["basketball", [["nba", "NBA", "us"]]], ["hockey", [["nhl", "NHL", "us"]]], ["cs2", [["cs2", "Ranking CS2"]]], ["nfl", [["nfl", "NFL", "us"]]], ["f1", [["f1", "Fórmula 1"]]]];
@@ -628,13 +628,13 @@
       ["xG", "Golos esperados por jogo", (r) => dec2(r.xg), "more", "xg"], ["xGA", "Golos esperados sofridos por jogo", (r) => dec2(r.xga), "more", "xga"], ["+2,5", "Jogos com mais de 2,5 golos", (r) => share100(r.o25), "more", "o25"], ["BTTS", "Jogos em que ambas as equipas marcaram", (r) => share100(r.btts), "more", "btts"],
       [...FORM_OT, "x"], ["Pts", "Pontos", (r) => '<b>' + r.pts + '</b>']],
     nba: [["J", "Jogos", (r) => r.p, "x tb-m"], ["V", "Vitórias sem prolongamento", (r) => '<b>' + (r.w - (r.otw || 0)) + '</b>'], ["VP", "Vitórias no prolongamento", (r) => r.otw ?? "—"], ["D", "Derrotas sem prolongamento", (r) => r.l - (r.otl || 0)], ["DP", "Derrotas no prolongamento", (r) => r.otl ?? "—"],
-      ["Casa", "Registo em casa", (r) => r.home, "x wide"], ["Fora", "Registo fora", (r) => r.away, "x wide"], ["+/−", "Diferença média de pontos por jogo", (r) => signed(r.diff), "x"], ["Últ. 10", "Registo dos últimos 10 jogos", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Série", "Série atual", (r) => tbStreak(r.streak), "x wide"]],
+      ["Casa", "Registo em casa", (r) => r.home, "x wide"], ["Fora", "Registo fora", (r) => r.away, "x wide"], ["+/−", "Diferença média de pontos por jogo", (r) => signed(r.diff), "x"], ["Últ. 10", "Registo dos últimos 10 jogos", (r) => r.l10, "x wide tb-pc"], [...FORM_OT, "x"], ["Série", "Série atual", (r) => tbStreak(r.streak), "x wide tb-pc"]],
     // NHL: Z i P to mecze rozstrzygnięte w 60 minut, ZD i PD po dogrywce lub karnych; razem dają M.
     nhl: [["J", "Jogos", (r) => r.p, "x tb-m"], ["V", "Vitórias em 60 minutos", (r) => r.w - (r.otw || 0)], ["VP", "Vitórias no prolongamento ou nos penáltis (2 pontos)", (r) => r.otw ?? "—"], ["D", "Derrotas em 60 minutos", (r) => r.l], ["DP", "Derrotas no prolongamento ou nos penáltis (1 ponto)", (r) => r.otl], ["Golos", "Golos marcados e sofridos", (r) => r.gf + ":" + r.ga, "x wide"],
-      ["Últ. 10", "Últimos 10 jogos: vitórias, derrotas, derrotas no prolongamento", (r) => r.l10, "x wide"], [...FORM_OT, "x"], ["Série", "Série atual", (r) => tbStreak(r.streak), "x wide"], ["Pts", "Pontos", (r) => '<b>' + r.pts + '</b>']],
+      ["Últ. 10", "Últimos 10 jogos: vitórias, derrotas, derrotas no prolongamento", (r) => r.l10, "x wide tb-pc"], [...FORM_OT, "x"], ["Série", "Série atual", (r) => tbStreak(r.streak), "x wide tb-pc"], ["Pts", "Pontos", (r) => '<b>' + r.pts + '</b>']],
     // NFL i Formuła 1 (właściciel, 29.12.2026, 19:05): standings/nfl.py i standings/f1.py. NFL w kolejności rozstawienia do play-off, więc zwycięzcy dywizji stoją na miejscach 1–4.
     nfl: [["J", "Jogos", (r) => r.p, "x tb-m"], ["V", "Vitórias", (r) => '<b>' + r.w + '</b>'], ["E", "Jogos empatados", (r) => r.d], ["D", "Derrotas", (r) => r.l], ["Div.", "Divisão", (r) => esc(r.div), "tb-div"], ["Pontos", "Pontos marcados e sofridos", (r) => r.gf + ":" + r.ga, "x wide"],
-      ["Casa", "Registo em casa", (r) => r.home, "x wide"], ["Fora", "Registo fora", (r) => r.away, "x wide"], ["+/−", "Diferença média de pontos por jogo", (r) => signed(r.diff), "x tb-diff"], [...FORM_OT, "x"], ["Série", "Série atual", (r) => tbStreak(r.streak), "x wide"]],
+      ["Casa", "Registo em casa", (r) => r.home, "x wide"], ["Fora", "Registo fora", (r) => r.away, "x wide"], ["+/−", "Diferença média de pontos por jogo", (r) => signed(r.diff), "x tb-diff"], [...FORM_OT, "x"], ["Série", "Série atual", (r) => tbStreak(r.streak), "x wide tb-pc"]],
     f1: [["Equipa", "Equipa", (r) => esc(r.car), "tb-car", "car"], ["V", "Vitórias", (r) => r.w], ["Pódios", "Lugares no pódio", (r) => r.pod], ["Pts", "Pontos", (r) => '<b>' + r.pts + '</b>']],
   };
   // Wyśrodkowane przyciski, po jednym na dyscyplinę (właściciel, 27.12.2026, 15:39). Lista rozwija się tam, gdzie jest więcej niż jedna tabela.
@@ -655,44 +655,58 @@
   const tbLegend = (rows) => { const got = Object.keys(TB_ZONES).map((k) => [k, rows.filter((r) => r.zone === k).map((r) => r.pos)]).filter(([, l]) => l.length).sort((a, b) => a[1][0] - b[1][0]);
     return got.length ? "<ul class=\"tb-legend\" aria-label=\"Significado dos lugares\">" + got.map(([k, l]) => '<li><i class="tz-' + k + '" aria-hidden="true"></i><b>' + tbRanges(l) + '</b><span>' + TB_ZONES[k] + '</span></li>').join("") + '</ul>' : ""; };
   function tbRows(only) {
-    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || (only ? [only] : d.tables).some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Jogador" : d.kind === "f1" ? (only?.title === "Kierowcy" ? "Piloto" : "Construtor") : "Equipa", step = 100;
+    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || (only ? [only] : d.tables).some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Jogador" : d.kind === "f1" ? (only?.title === "Kierowcy" ? "Piloto" : "Equipa") : "Equipa", step = 100;
     const q = fold(tb.q).trim(), us = /^(nba|nhl|nfl)$/.test(d.kind); // NBA, NHL i NFL: samo miasto, pełna nazwa w dymku (właściciel, 29.12.2026, 11:36)
     return (only ? [only] : d.tables).map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
       if (!rows.length) return "<div class=\"placeholder\">Essa entrada não existe neste ranking.</div>";
-      return '<div class="tb-x"' + (mobileNav.matches ? " tabindex=\"0\" role=\"region\" aria-label=\"Classificações\"" : "") + '><table class="tb tb-' + (d.kind === "nfl" ? "nba tb-nfl" : d.kind) + "\"><thead><tr><th scope=\"col\"><abbr title=\"Posição\">#</abbr></th>" + '<th scope="col" class="tb-name">' + who + '</th>'
+      return "<div class=\"tb-w\"><button type=\"button\" class=\"tb-ar l\" aria-label=\"Colunas anteriores\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"/></svg></button><button type=\"button\" class=\"tb-ar r\" aria-label=\"Colunas seguintes\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"/></svg></button><div class=\"tb-x\"><table class=\"tb tb-" + (d.kind === "nfl" ? "nba tb-nfl" : d.kind) + "\"><thead><tr><th scope=\"col\"><abbr title=\"Posição\">#</abbr></th>" + '<th scope="col" class="tb-name">' + who + '</th>'
         + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
         + rows.map((r) => { const hit = !!q && !!r.roster && !q.split(/\s+/).every((w) => fold(r.team).includes(w)), on = !!r.roster && (hit || tb.open.has(r.team)); return '<tr' + (r.roster ? ' class="tb-team' + (on ? " on" : "") + '" data-tb-team="' + esc(r.team) + '"' : "") + '><td' + (TB_ZONES[r.zone] ? ' class="tz tz-' + r.zone + '"' : "") + '><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td>' + '<th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : d.kind === "cs2" || d.kind === "f1" ? tbCountry(r.cc) : hasLogos(d.kind) ? teamLogo(d.kind, r.team, "lg-m") : "") + '<span class="nick">' + (r.roster ? '<button type="button" aria-expanded="' + on + '">' + esc(r.team) + '</button>' : us ? '<span data-tip="' + esc(r.team) + '">' + esc(shortName(d.kind, r.team)) + '</span>' : esc(r.name || r.team)) + '</span>'
           + (r.adj ? "<span class=\"tb-adj\" title=\"Pontos retirados ou somados por decisão da liga\">" + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>' + (r.roster ? '<tr class="tb-roster"' + (on ? "" : " hidden") + '><td></td><td colspan="' + (cols.length + 1) + '">' + esc(r.roster) + '</td></tr>' : ""); }).join("")
-        + '</tbody></table></div>' + tbLegend(t.rows) + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Mostrar tudo (" + found.length + ')</button>' : "");
+        + '</tbody></table></div></div>' + tbLegend(t.rows) + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Mostrar tudo (" + found.length + ')</button>' : "");
     }).join("");
   }
   // Mysz nad tytułem kolumny podświetla całą kolumnę, tym samym kolorem co wiersz (właściciel, 29.12.2026, 10:15).
   { let on = []; const light = (th) => { on.forEach((c) => c.classList.remove("tb-col")); on = th ? [...th.closest("table").rows].filter((r) => !r.classList.contains("tb-roster")).map((r) => r.cells[th.cellIndex]).filter(Boolean) : []; on.forEach((c) => c.classList.add("tb-col")); };
     const box = $("#tb-main"); box?.addEventListener("pointerover", (e) => { const th = e.pointerType === "mouse" ? e.target.closest(".tb thead th") : null; if (th !== (on[0] || null)) light(th); }); box?.addEventListener("pointerleave", () => light(null)); }
-  // Wyszukiwarka stoi przed przyciskami dyscyplin i filtruje otwarty ranking, także obie konferencje i Race; sezon z prawej (właściciel, 29.12.2026, 11:21). Tenis i CS2 grają w roku kalendarzowym.
-  // Układ (15:27): NBA i NHL to dwie konferencje obok siebie (z lewej Zachodnia), ATP i WTA ranking i Race, CS2 i ligi piłkarskie jedna kolumna tej samej szerokości na środku.
+  // Wyszukiwarka stoi przed przyciskami dyscyplin i filtruje otwarty ranking, także obie tabele naraz; sezon z prawej (właściciel, 29.12.2026, 11:21). Tenis i CS2 grają w roku kalendarzowym.
+  // Układ (15:27): NBA i NHL to dwie konferencje obok siebie (z lewej Zachodnia), ATP i WTA też obok siebie, CS2 i ligi piłkarskie jedna kolumna tej samej szerokości na środku.
   const tbPanel = (head, body, season) => '<article class="panel tb-panel"><header class="tb-head"><h2>' + head + '</h2>' + (season ? '<span class="tb-season">' + esc(season) + '</span>' : "") + '</header>' + body + '</article>';
   function drawTable() {
     const box = $("#tb-main"), d = tb.data[tb.id]; if (!box || !d) return;
-    const day = new Date(d.as_of + "T12:00:00Z").toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    const played = d.last && d.last !== d.as_of ? new Date(d.last + "T12:00:00Z").toLocaleDateString("pt-PT", { day: "numeric", month: "long", timeZone: "UTC" }) : "";
-    const date = "<p class=\"tb-date\">Dados de " + esc(day) + (played ? '. ' + "Último jogo: {d}".replace("{d}", esc(played)) : "") + '</p>', season = d.season || d.as_of.slice(0, 4), entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
-    const two = d.tables.length === 2 && d.tables.every((t) => t.title);
-    box.classList.toggle("tb-one", !two && !d.race); box.classList.toggle("tb-foot", d.kind === "football");
-    if (two) { box.innerHTML = [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)), tbRows(t) + date, season)).join(""); return; }
-    box.innerHTML = tbPanel(icon + esc(entry[3] || entry[1]), '<div id="tb-body">' + tbRows() + '</div>' + date, season)
-      // Race (27.12.2026, 23:03): pierwsza dwudziestka z Wikipedii. Poza sezonem pliku z danymi nie ma, więc zostaje sam ranking na środku.
-      + (d.race ? tbPanel(d.id.toUpperCase() + " Race", tbRows({ rows: d.race.rows }) + "<p class=\"tb-date\">Dados de " + esc(new Date(d.race.as_of + "T12:00:00Z").toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })) + '</p>', d.race.as_of.slice(0, 4)) : "");
+    const long = (v, year) => new Date(v + "T12:00:00Z").toLocaleDateString("pt-PT", { day: "numeric", month: "long", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" }), played = d.last && d.last !== d.as_of ? long(d.last) : "";
+    const date = (t) => "<p class=\"tb-date\">Dados de " + esc(long(t?.as_of || d.as_of, true)) + (played ? '. ' + "Último jogo: {d}".replace("{d}", esc(played)) : "") + '</p>', season = d.season || d.as_of.slice(0, 4), entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
+    const two = d.tables.length === 2 && d.tables.every((t) => t.title), at = [...box.querySelectorAll(".tb-x")].map((x) => x.scrollLeft);
+    box.classList.toggle("tb-one", !two); box.classList.toggle("tb-foot", d.kind === "football");
+    box.innerHTML = two ? [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)), tbRows(t) + date(t), season)).join("")
+      : tbPanel(icon + esc(entry[3] || entry[1]), tbRows() + date(), season);
+    box.querySelectorAll(".tb-x").forEach((x, i) => { x.scrollLeft = at[i] || 0; tbWatch?.observe(x); tbEdges(x); });
   }
+  // Kolumny, które się nie mieszczą, przesuwa się strzałkami w wierszu tytułów, myszą albo gładzikiem, a na telefonie palcem (właściciel, 29.12.2026, 19:25).
+  function tbEdges(x) {
+    const max = x.scrollWidth - x.clientWidth, box = x.parentElement, over = max > 2; box.classList.toggle("can-l", over && x.scrollLeft > 2); box.classList.toggle("can-r", over && x.scrollLeft < max - 2); box.style.setProperty("--th", (x.querySelector("thead")?.offsetHeight || 30) + "px");
+    if (over) { x.tabIndex = 0; x.setAttribute("role", "region"); x.setAttribute("aria-label", "Classificações"); } else { x.removeAttribute("tabindex"); x.removeAttribute("role"); x.removeAttribute("aria-label"); }
+  }
+  const tbWatch = "ResizeObserver" in window ? new ResizeObserver((l) => l.forEach((e) => e.target.isConnected && tbEdges(e.target))) : null;
+  { const box = $("#tb-main"); let drag = null;
+    box?.addEventListener("scroll", (e) => { if (e.target.classList?.contains("tb-x")) tbEdges(e.target); }, { capture: true, passive: true });
+    box?.addEventListener("click", (e) => { const b = e.target.closest(".tb-ar"); if (b) { const x = b.parentElement.querySelector(".tb-x"); x.scrollBy({ left: (b.classList.contains("l") ? -1 : 1) * Math.max(120, x.clientWidth * .4), behavior: reducedMotion() ? "auto" : "smooth" }); } });
+    box?.addEventListener("pointerdown", (e) => { const x = e.pointerType === "mouse" && e.button === 0 && e.target.closest(".tb-x"); drag = x && x.scrollWidth > x.clientWidth + 2 ? { x, from: e.clientX, left: x.scrollLeft, on: false } : null; });
+    addEventListener("pointermove", (e) => { if (!drag) return; const by = e.clientX - drag.from; if (!drag.on && Math.abs(by) > 5) { drag.on = true; drag.x.classList.add("drag"); getSelection()?.removeAllRanges(); } if (drag.on) drag.x.scrollLeft = drag.left - by; });
+    addEventListener("pointerup", () => { if (drag?.on) { const x = drag.x; x.classList.remove("drag"); addEventListener("click", (e) => { if (x.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, { capture: true, once: true }); } drag = null; }); }
+  /** Tenis to dwa rankingi obok siebie, ATP i WTA; Race usunięty (właściciel, 29.12.2026, 19:25). */
+  const TB_TOURS = ["atp", "wta"];
+  const getTable = async (id) => { if (id !== "tennis") return request("/standings?id=" + id); const all = await Promise.all(TB_TOURS.map((x) => request("/standings?id=" + x)));
+    return { ...all[0], id, generated_at: all.map((d) => d.generated_at).join(), tables: all.map((d, i) => ({ title: TB_TOURS[i].toUpperCase(), as_of: d.as_of, rows: d.tables[0].rows })) }; };
   async function loadTable(id) {
     let last = null; try { last = localStorage.getItem("owltips-table"); } catch {}
-    const next = TB_IDS.includes(id) ? id : TB_IDS.includes(last) ? last : "atp"; if (next !== tb.id) { tb.q = ""; tb.all = false; if ($("#tb-q")) $("#tb-q").value = ""; }
+    const next = [id, last].map((x) => (/^(atp|wta)$/.test(x) ? "tennis" : x)).find((x) => TB_IDS.includes(x)) || "tennis"; if (next !== tb.id) { tb.q = ""; tb.all = false; if ($("#tb-q")) $("#tb-q").value = ""; }
     tb.id = next; try { localStorage.setItem("owltips-table", next); } catch {}
     tbMenu(); const box = $("#tb-main");
     if (tb.data[next]) { if (box.dataset.id !== next) { box.dataset.id = next; drawTable(); } if (Date.now() - tb.at[next] < 600000) return; }
     else { box.dataset.id = ""; box.classList.add("tb-one"); box.classList.toggle("tb-foot", TB_MENU.find(([k]) => k === "football")?.[1].some((x) => x[0] === tb.id)); box.innerHTML = '<article class="panel tb-panel">' + loadingBox('<ol class="tile-list">' + SKEL.rows(10) + '</ol>', "A carregar classificação…") + '</article>'; }
-    try { const d = await request("/standings?id=" + next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
+    try { const d = await getTable(next), fresh = d.generated_at !== tb.data[next]?.generated_at; tb.data[next] = d; tb.at[next] = Date.now(); if (tb.id === next && (fresh || box.dataset.id !== next)) { box.dataset.id = next; drawTable(); } }
     catch { if (tb.id === next && !tb.data[next]) box.innerHTML = failed("Não foi possível carregar a tabela.", "table"); }
   }
   document.addEventListener("click", (e) => {
@@ -708,7 +722,7 @@
     // Counter-Strike: skład pod nazwą drużyny po kliknięciu wiersza.
     const row = e.target.closest("[data-tb-team]");
     if (row) { const on = row.classList.toggle("on"); row.nextElementSibling.hidden = !on; row.querySelector("button").setAttribute("aria-expanded", String(on)); tb.open[on ? "add" : "delete"](row.dataset.tbTeam); return; }
-    if (e.target.closest("[data-tb-more]")) { tb.all = true; $("#tb-body").innerHTML = tbRows(); } });
+    if (e.target.closest("[data-tb-more]")) { tb.all = true; drawTable(); } });
 
   // ---------- awatary na czacie ----------
   const AVA = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0891b2"];
@@ -1214,8 +1228,8 @@
   /**
    * Zakres (właściciel, 28.12.2026, 17:36): „Ogólnie” albo miesiąc, w którym są rozliczone typy. Nagłówek i wykres dotyczą wybranego zakresu.
    * Wykres liniowy (29.12.2026, 19:02): oś Y do 100%, oś X to wszystkie dni miesiąca, a w „Ogólnie” miesiące, najwyżej 12 ostatnich.
-   * Linia to stan narastająco: (trafione − nietrafione) / wszystkie. Same trafione dają 100%, po równo 0%, przewaga nietrafionych schodzi pod zero; oś poniżej zera pojawia się dopiero wtedy.
-   * Dzień bez typów utrzymuje poprzedni stan. Póki jest tylko jeden miesiąc z typami, na start wybrany jest on, bo „Ogólnie” miałoby jeden punkt.
+   * Linia to stan narastająco: (trafione − nietrafione) / wszystkie. Same trafione dają 100%, po równo 0%, przewaga nietrafionych schodzi pod zero. Oś ma zawsze od −50% do 100%, a poniżej −50% schodzi do −100%.
+   * Póki jest tylko jeden miesiąc z typami, na start wybrany jest on, bo „Ogólnie” miałoby jeden punkt.
    */
   function dashDays(mine) {
     const sel = $("#db-chart-month"), all = Object.entries(mine.days || {}).filter(([, [hit, miss]]) => hit + miss).sort(([a], [b]) => a.localeCompare(b)), months = [...new Set(all.map(([d]) => d.slice(0, 7)))].reverse(), pick = dash.chart ?? (months.length === 1 ? months[0] : ""), key = months.includes(pick) ? pick : "";
@@ -1227,11 +1241,21 @@
     const [y, mo] = (key || months.at(-1) || today).split("-").map(Number), last = rows.at(-1)?.[0] || today, end = last > today ? last : today;
     const slots = key ? Array.from({ length: new Date(Date.UTC(y, mo, 0)).getUTCDate() }, (_, i) => key + "-" + String(i + 1).padStart(2, "0")) : []; if (!key) for (let n = y * 12 + mo - 1, stop = Number(end.slice(0, 4)) * 12 + Number(end.slice(5, 7)) - 1; n <= stop; n++) slots.push(Math.floor(n / 12) + "-" + String(n % 12 + 1).padStart(2, "0"));
     let h = 0, l = 0; const pts = slots.map((at) => { const x = sum[at]; if (x) { h += x[0]; l += x[1]; } return { at, day: x, h, l, v: h + l && at <= end ? Math.round((h - l) / (h + l) * 100) : null }; }).slice(-12 * (key ? 3 : 1));
-    const low = Math.min(0, ...pts.map((x) => x.v ?? 0)), min = low < -50 ? -100 : low < 0 ? -50 : 0, pos = (v) => (100 - v) / (100 - min) * 100, at = (i) => (i + .5) / pts.length * 100, pct = (v) => (v < 0 ? "−" : "") + Math.abs(v) + "%", ticks = []; for (let v = 100; v >= min; v -= 50) ticks.push(v);
+    const min = pts.some((x) => x.v < -50) ? -100 : -50, pos = (v) => (100 - v) / (100 - min) * 100, at = (i) => (i + .5) / pts.length * 100, pct = (v) => (v < 0 ? "−" : "") + Math.abs(v) + "%", ticks = []; for (let v = 100; v >= min; v -= 25) ticks.push(v);
     const label = (x) => (key ? String(Number(x.at.slice(8))) : fmtAt(x.at, { month: "short" })), shown = (i) => !key || !i || (i + 1) % 5 === 0;
     const text = (x) => "{d}: certos {h}, errados {m}".replace("{d}", fmtAt(x.at, key ? { day: "numeric", month: "long" } : { month: "long", year: "numeric" })).replace("{h}", x.day[0]).replace("{m}", x.day[1]);
-    setHtml($("#db-days"), '<div class="dc" role="img" aria-label="' + esc(pts.filter((x) => x.day).map(text).join("; ")) + '"><div class="dc-y">' + ticks.map((v) => '<span>' + pct(v) + '</span>').join("") + '</div><div class="dc-x" style="--z:' + pos(0) + '%"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map((x, i) => (x.v == null ? "" : at(i).toFixed(2) + "," + pos(x.v).toFixed(2))).filter(Boolean).join(" ") + '"/></svg>'
-      + pts.map((x, i) => '<div' + (x.v == null ? "" : ' title="' + pct(x.v) + " · " + record(x.h, x.l) + '"') + '>' + (x.day && x.v != null ? '<i style="top:' + pos(x.v).toFixed(2) + '%"></i>' : "") + (shown(i) ? '<span>' + esc(label(x)) + '</span>' : "") + '</div>').join("") + '</div></div>');
+    // Wygląd ze zrzutu właściciela (29.12.2026, 19:25): gładka linia przez dni z typami, pod nią zanikające tło, siatka co 25% i co 5 dni, ostatni punkt świeci.
+    const dots = pts.map((x, i) => (x.day && x.v != null ? [at(i), pos(x.v)] : null)).filter(Boolean), path = smooth(dots), newest = pts.reduce((n, x, i) => (x.day && x.v != null ? i : n), -1);
+    setHtml($("#db-days"), '<div class="dc" role="img" aria-label="' + esc(pts.filter((x) => x.day).map(text).join("; ")) + '"><div class="dc-y">' + ticks.map((v) => '<span>' + pct(v) + '</span>').join("") + '</div><div class="dc-x" style="--z:' + pos(0) + '%"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dc-g" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0"/><stop offset="1"/></linearGradient></defs>'
+      + '<path class="gr" d="' + ticks.filter((v) => v).map((v) => "M0 " + pos(v).toFixed(2) + "H100").join("") + pts.map((x, i) => (shown(i) ? "M" + at(i).toFixed(2) + " 0V100" : "")).join("") + '"/>'
+      + (dots.length > 1 ? '<path class="ar" d="' + path + "L" + dots.at(-1)[0].toFixed(2) + " 100L" + dots[0][0].toFixed(2) + ' 100Z"/><path class="ln" d="' + path + '"/>' : "") + '</svg>'
+      + pts.map((x, i) => '<div' + (x.v == null ? "" : ' title="' + pct(x.v) + " · " + record(x.h, x.l) + '"') + '>' + (x.day && x.v != null ? '<i' + (i === newest ? ' class="now"' : "") + ' style="top:' + pos(x.v).toFixed(2) + '%"></i>' : "") + (shown(i) ? '<span>' + esc(label(x)) + '</span>' : "") + '</div>').join("") + '</div></div>');
+  }
+  /** Gładka krzywa przez punkty (Fritsch-Carlson): między dwoma dniami nigdy nie wychodzi ponad wyższy ani poniżej niższego. */
+  function smooth(p) {
+    const n = p.length; if (n < 2) return ""; const dx = [], m = [], t = []; for (let i = 0; i < n - 1; i++) { dx[i] = p[i + 1][0] - p[i][0]; m[i] = (p[i + 1][1] - p[i][1]) / dx[i]; }
+    t[0] = m[0]; t[n - 1] = m[n - 2]; for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+    const f = (v) => v.toFixed(2); return "M" + f(p[0][0]) + " " + f(p[0][1]) + p.slice(1).map(([x, y], i) => "C" + f(p[i][0] + dx[i] / 3) + " " + f(p[i][1] + t[i] * dx[i] / 3) + " " + f(x - dx[i] / 3) + " " + f(y - t[i + 1] * dx[i] / 3) + " " + f(x) + " " + f(y)).join("");
   }
   $("#db-chart-month")?.addEventListener("change", (e) => { dash.chart = e.target.value; dashMine(); });
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
@@ -1597,6 +1621,7 @@
   function closeSettings() {}
   function leaveSettings() { window.dispatchEvent(new Event("owltips:alerts-close")); delReset(); const sv = $("#settings"); if (sv) sv.dataset.shown = "0"; }
   // Awatar jest na dole lewego menu, pod konfiguracją (właściciel, 28.12.2026, 10:54). Klik obok i Escape zamykają okienko same (popover).
+  $("#up-premium")?.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; setMenu(false); closeMenu(); }); // przejście robi wspólna obsługa [data-nav]
   $("#up-mine")?.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); setMenu(false); closeMenu(); if (R.hash === "#my-tips") route(); else R.go("my-tips"); });
   $("#up-settings")?.addEventListener("click", () => openSettings());
 

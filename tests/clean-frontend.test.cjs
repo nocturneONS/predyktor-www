@@ -328,8 +328,8 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
 test("rankingi i tabele: menu, źródło danych i widok (24.12.2026)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js");
  assert.match(html,/href="\/rankings" data-nav="rankings"/); assert.ok(html.includes('id="tables-view"')&&html.includes('id="tb-menu"'));
- assert.match(js,/request\("\/standings\?id=" \+ next\)/);
- for(const id of ["atp","wta","ekstraklasa","premier-league","nba","nhl","cs2"]) assert.ok(js.includes('["'+id+'",'),id);
+ assert.match(js,/request\("\/standings\?id=" \+ id\)/); assert.match(js,/TB_TOURS = \["atp", "wta"\]/); assert.ok(html.indexOf('id="up-mine"')<html.indexOf('id="up-premium"')); assert.match(read("src/platform-v3.css"),/html:not\(\.guest\) #top-nav \[data-nav=vip\]\{display:none\}/);
+ for(const id of ["tennis","ekstraklasa","premier-league","nba","nhl","cs2","nfl","f1"]) assert.ok(js.includes('["'+id+'",'),id);
 });
 
 test("adresy sekcji po angielsku, dawne polskie prowadzą w to samo miejsce (24.12.2026)",()=>{
