@@ -1313,3 +1313,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:53.75em){.calc-nav{position:relative;flex-wrap:nowrap;justify-content:flex-start;margin-inline:calc(-1*var(--ad));padding-inline:var(--ad);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.calc-nav::-webkit-scrollbar{display:none}}
 @media (max-width:43.75em){.calc-nav a{padding:0 .75rem;font-size:.8125rem}}
 .top-row .brand a{display:grid;place-items:center start;min-width:2.75rem;min-height:2.75rem;color:inherit}.top-row .brand a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Dział na kafelku newsa: odwrócone kolory, ciemne tło w jasnym motywie, jasne w ciemnym, nie zielony (właściciel, 29.12.2026, 15:23) */
+.nw .nw-meta{align-items:center}.nw .nw-meta b{padding:3px .5rem;background:var(--on);color:var(--on-t)}
