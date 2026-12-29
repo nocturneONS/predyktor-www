@@ -734,9 +734,9 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 .chat-win .chat-form{padding-bottom:6px}.chat-win .chat-note{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 @media (max-width:700px){.rank td:nth-child(2){width:100%;max-width:0}.rank .user{overflow:hidden;white-space:nowrap}.rank .user .nick{overflow:hidden;text-overflow:ellipsis}}
 /* Rankingi i tabele (24.12.2026) */
-.tb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.tb-head h2{margin:0;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tb-head h2 span:not(.fi){font-weight:500;color:var(--muted);font-size:15px}.tb-head .fi{width:24px;height:18px;line-height:18px;border-radius:3px}
-.tb-search{flex:0 1 280px}
+.tb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.tb-head h2{margin:0;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tb-season{margin-left:auto;flex:none;font-weight:500;color:var(--muted);font-size:15px;line-height:24px;font-variant-numeric:tabular-nums}.tb-head .fi{width:24px;height:18px;line-height:18px;border-radius:3px}
+.tb-menu .tb-search{flex:0 1 240px;min-height:44px;border-radius:12px}@media (min-width:861px){.tb-menu .tb-search input{font-size:14px}}
 .tb{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .tb abbr{text-decoration:none;cursor:default}
 .tb thead th{font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px;text-align:center;white-space:nowrap}
@@ -751,7 +751,7 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 .tb-form{display:inline-flex;gap:3px;vertical-align:middle}.tb-form i,.tb-st{display:inline-grid;place-items:center;height:20px;border-radius:5px;font-style:normal;font-size:11px;font-weight:700;background:var(--hover);color:var(--muted)}
 .tb-form i{width:20px}.tb-st{padding:0 6px}.tb-form .w,.tb-st.w,.result.won{background:var(--win-bg);color:var(--win)}.tb-form .l,.tb-st.l,.result.lost{background:var(--loss-bg);color:var(--loss)}
 .tb-more{margin:14px auto 0;display:flex}
-@media (max-width:700px){.tb .x{display:none}.tb td,.tb thead th,.tb tbody th{padding-left:5px;padding-right:5px}.tb-search{flex:1 1 100%}.tb td:first-child,.tb thead th:first-child{width:62px}.tb-pos{gap:3px}.tb-mv{width:29px}.tb td:first-child{padding-left:0}.tb thead th:first-child{padding-left:32px}.tb-panel{padding:14px 10px}.tb-head{padding:0 4px}}
+@media (max-width:700px){.tb .x{display:none}.tb td,.tb thead th,.tb tbody th{padding-left:5px;padding-right:5px}.tb-menu .tb-search{flex:1 1 100%}.tb td:first-child,.tb thead th:first-child{width:62px}.tb-pos{gap:3px}.tb-mv{width:29px}.tb td:first-child{padding-left:0}.tb thead th:first-child{padding-left:32px}.tb-panel{padding:14px 10px}.tb-head{padding:0 4px}}
 /* Ustawienia: 2/3 powiadomienia, 1/3 konto (24.12.2026) */
 .settings-page .panel>h3{margin:0 0 10px;font-size:17px;letter-spacing:-.01em}
 #alerts-form fieldset{border:0;margin:0;padding:0 0 14px;display:grid;gap:6px;align-content:start}
@@ -800,7 +800,7 @@ h1,h2,h3,.title,.post-title{text-wrap:balance}
 html{scroll-padding-top:8px}
 .site-top{position:relative;z-index:40;padding-top:env(safe-area-inset-top);background:var(--side);view-transition-name:top-bar}
 ::view-transition-group(top-bar),::view-transition-old(top-bar),::view-transition-new(top-bar){animation:none}
-.top-row,.sub-row{display:flex;align-items:stretch;padding-inline:var(--ad)}.top-row{height:var(--row1)}.sub-row{--row-bg:color-mix(in srgb,var(--text) 5%,var(--side));height:var(--row2);background:var(--row-bg)}
+.top-row,.sub-row{display:flex;align-items:stretch;padding-inline:var(--ad)}.top-row{height:var(--row1)}/* jasny motyw: pasek wyraźnie inny niż tło strony (właściciel, 29.12.2026, 11:21) */html[data-theme=light] .sub-row{--row-bg:#e2eae5}.sub-row{--row-bg:color-mix(in srgb,var(--text) 5%,var(--side));height:var(--row2);background:var(--row-bg)}
 .top-row .brand{display:flex;align-items:center;flex:none;margin-right:18px;padding:0;color:var(--text);text-decoration:none}.o-mark{overflow:visible;flex:none;display:block;width:36px;height:36px}
 #menu-open{display:none}
 /* Tło zaznaczonego linku jedzie na nowe miejsce (src/liquid-nav.js): pełna wysokość wiersza, proste rogi. */
@@ -1086,7 +1086,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 p,li,dd{text-wrap:pretty}
 /* Telefon: filtry w dwóch równych kolumnach, dyscypliny w dwóch rzędach, nagłówek konferencji w jednym wierszu. */
 @media (max-width:680px){.vb-filters>.vb-q{flex:1 1 calc(100% - 58px)}.vb-filters>.me-clear{order:1}.vb-filters>.me-pager{order:3}}
-@media (max-width:430px){.tb-menu{gap:7px}.tb-btn{padding:0 9px;gap:6px}.tb-head h2{gap:8px;font-size:18px}.tb-head h2 span:not(.fi){font-size:14px}}
+@media (max-width:430px){.tb-menu{gap:7px}.tb-btn{padding:0 9px;gap:6px}.tb-head h2{gap:8px;font-size:18px}.tb-season{font-size:14px}}
 .alerts-card>p:last-child{margin-bottom:0}
 /* Dashboard (28.12.2026, 09:32) */
 .db-grid{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.db-col{display:flex;flex-direction:column;gap:16px;min-width:0}

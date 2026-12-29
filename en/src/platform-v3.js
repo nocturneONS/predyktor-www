@@ -632,7 +632,7 @@
   const tbClose = (but) => document.querySelectorAll("#tb-menu [data-tb-disc][aria-expanded=true]").forEach((b) => { if (b === but) return; b.setAttribute("aria-expanded", "false"); b.nextElementSibling.hidden = true; });
   function tbMenu() {
     const box = $("#tb-menu"), mine = TB_MENU.find(([, l]) => l.some((x) => x[0] === tb.id))[0];
-    if (!box.innerHTML) box.innerHTML = TB_MENU.map(([d, l]) => '<div class="tb-item">' + (l.length < 2 ? '<a class="tb-btn" href="/rankings/' + l[0][0] + '" data-tb-disc="' + d + '">' + tbDisc(d) + '</a>'
+    if (!box.innerHTML) box.innerHTML = "<label class=\"search tb-search\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg><input id=\"tb-q\" type=\"search\" autocomplete=\"off\" placeholder=\"Search…\" aria-label=\"Search the ranking\"></label>" + TB_MENU.map(([d, l]) => '<div class="tb-item">' + (l.length < 2 ? '<a class="tb-btn" href="/rankings/' + l[0][0] + '" data-tb-disc="' + d + '">' + tbDisc(d) + '</a>'
       : '<button type="button" class="tb-btn" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + TB_CHEV + '</button><ul class="tb-list' + (l.length > 7 ? " tb-two" : "") + '" tabindex="-1" id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="/rankings/' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>') + '</div>').join("");
     box.querySelectorAll("[data-tb-disc]").forEach((b) => b.classList.toggle("on", b.dataset.tbDisc === mine));
     box.querySelectorAll("a").forEach((a) => { if (a.getAttribute("href") === "/rankings/" + tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -643,9 +643,9 @@
   const tbRanges = (l) => l.reduce((a, n) => { const e = a[a.length - 1]; if (e && e[1] === n - 1) e[1] = n; else a.push([n, n]); return a; }, []).map(([a, b]) => a === b ? a : a + "–" + b).join(", ");
   const tbLegend = (rows) => { const got = Object.keys(TB_ZONES).map((k) => [k, rows.filter((r) => r.zone === k).map((r) => r.pos)]).filter(([, l]) => l.length).sort((a, b) => a[1][0] - b[1][0]);
     return got.length ? "<ul class=\"tb-legend\" aria-label=\"Table places explained\">" + got.map(([k, l]) => '<li><i class="tz-' + k + '" aria-hidden="true"></i><b>' + tbRanges(l) + '</b><span>' + TB_ZONES[k] + '</span></li>').join("") + '</ul>' : ""; };
-  function tbRows(only, whole) {
+  function tbRows(only) {
     const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || d.tables.some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Player" : "Team", step = 100;
-    const q = whole ? "" : fold(tb.q).trim();
+    const q = fold(tb.q).trim();
     return (only ? [only] : d.tables).map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
       if (!rows.length) return "<div class=\"placeholder\">No such entry in this ranking.</div>";
@@ -659,23 +659,24 @@
   // Mysz nad tytułem kolumny podświetla całą kolumnę, tym samym kolorem co wiersz (właściciel, 29.12.2026, 10:15).
   { let on = []; const light = (th) => { on.forEach((c) => c.classList.remove("tb-col")); on = th ? [...th.closest("table").rows].filter((r) => !r.classList.contains("tb-roster")).map((r) => r.cells[th.cellIndex]).filter(Boolean) : []; on.forEach((c) => c.classList.add("tb-col")); };
     const box = $("#tb-main"); box?.addEventListener("pointerover", (e) => { const th = e.pointerType === "mouse" ? e.target.closest(".tb thead th") : null; if (th !== (on[0] || null)) light(th); }); box?.addEventListener("pointerleave", () => light(null)); }
+  // Wyszukiwarka stoi przed przyciskami dyscyplin i filtruje otwarty ranking, także obie konferencje i Race; sezon z prawej (właściciel, 29.12.2026, 11:21). Tenis i CS2 grają w roku kalendarzowym.
   // Układ (15:27): NBA i NHL to dwie konferencje obok siebie (z lewej Zachodnia), ATP i WTA ranking i Race, CS2 i ligi piłkarskie jedna kolumna tej samej szerokości na środku.
-  const tbPanel = (head, body, extra = "") => '<article class="panel tb-panel"><header class="tb-head"><h2>' + head + '</h2>' + extra + '</header>' + body + '</article>';
+  const tbPanel = (head, body, season) => '<article class="panel tb-panel"><header class="tb-head"><h2>' + head + '</h2>' + (season ? '<span class="tb-season">' + esc(season) + '</span>' : "") + '</header>' + body + '</article>';
   function drawTable() {
     const box = $("#tb-main"), d = tb.data[tb.id]; if (!box || !d) return;
-    const long = d.kind === "tennis" || d.kind === "cs2", day = new Date(d.as_of + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const day = new Date(d.as_of + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     const played = d.last && d.last !== d.as_of ? new Date(d.last + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) : "";
-    const date = "<p class=\"tb-date\">As of " + esc(day) + (played ? '. ' + "Last match: {d}".replace("{d}", esc(played)) : "") + '</p>', season = d.season ? ' <span>' + esc(d.season) + '</span>' : "", entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
+    const date = "<p class=\"tb-date\">As of " + esc(day) + (played ? '. ' + "Last match: {d}".replace("{d}", esc(played)) : "") + '</p>', season = d.season || d.as_of.slice(0, 4), entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
     const two = d.tables.length === 2 && d.tables.every((t) => t.title);
     box.classList.toggle("tb-one", !two && !d.race); box.classList.toggle("tb-foot", d.kind === "football");
-    if (two) { box.innerHTML = [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)) + season, tbRows(t) + date)).join(""); return; }
-    box.innerHTML = tbPanel(icon + esc(entry[3] || entry[1]) + season, '<div id="tb-body">' + tbRows() + '</div>' + date, !long ? "" : '<label class="search tb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tb-q" type="search" autocomplete="off" placeholder="' + (d.kind === "tennis" ? "Search for a player…" : "Search for a team or player…") + "\" aria-label=\"Search the ranking\"></label>")
+    if (two) { box.innerHTML = [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)), tbRows(t) + date, season)).join(""); return; }
+    box.innerHTML = tbPanel(icon + esc(entry[3] || entry[1]), '<div id="tb-body">' + tbRows() + '</div>' + date, season)
       // Race (27.12.2026, 23:03): pierwsza dwudziestka z Wikipedii. Poza sezonem pliku z danymi nie ma, więc zostaje sam ranking na środku.
-      + (d.race ? tbPanel(d.id.toUpperCase() + " Race", tbRows({ rows: d.race.rows }, true) + "<p class=\"tb-date\">As of " + esc(new Date(d.race.as_of + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })) + '</p>') : "");
+      + (d.race ? tbPanel(d.id.toUpperCase() + " Race", tbRows({ rows: d.race.rows }) + "<p class=\"tb-date\">As of " + esc(new Date(d.race.as_of + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })) + '</p>', d.race.as_of.slice(0, 4)) : "");
   }
   async function loadTable(id) {
     let last = null; try { last = localStorage.getItem("owltips-table"); } catch {}
-    const next = TB_IDS.includes(id) ? id : TB_IDS.includes(last) ? last : "atp"; if (next !== tb.id) { tb.q = ""; tb.all = false; }
+    const next = TB_IDS.includes(id) ? id : TB_IDS.includes(last) ? last : "atp"; if (next !== tb.id) { tb.q = ""; tb.all = false; if ($("#tb-q")) $("#tb-q").value = ""; }
     tb.id = next; try { localStorage.setItem("owltips-table", next); } catch {}
     tbMenu(); const box = $("#tb-main");
     if (tb.data[next]) { if (box.dataset.id !== next) { box.dataset.id = next; drawTable(); } if (Date.now() - tb.at[next] < 600000) return; }
@@ -691,7 +692,7 @@
   });
   $("#tb-menu")?.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const b = $("#tb-menu [aria-expanded=true]"); if (b) { tbClose(); b.focus(); } });
   $("#tb-menu")?.addEventListener("focusout", (e) => { if (e.relatedTarget && !e.target.closest(".tb-item")?.contains(e.relatedTarget)) tbClose(); });
-  $("#tb-main")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; $("#tb-body").innerHTML = tbRows(); });
+  $("#tb-menu")?.addEventListener("input", (e) => { if (e.target.id !== "tb-q") return; tb.q = e.target.value; drawTable(); });
   $("#tb-main")?.addEventListener("click", (e) => {
     // Counter-Strike: skład pod nazwą drużyny po kliknięciu wiersza.
     const row = e.target.closest("[data-tb-team]");
