@@ -1374,7 +1374,7 @@
   "Stawkaᵢ = S × (1/Oᵢ) ÷ Q": "Apostaᵢ = S × (1/Oᵢ) ÷ Q",
   "Stawkaᵢ = S × (1/Oᵢ) ÷ Σ(1/O)": "Apostaᵢ = S × (1/Oᵢ) ÷ Σ(1/O)",
   "Nowa stawka = (L + G) ÷ (O − 1)": "Nova aposta = (L + G) ÷ (O − 1)",
-  "Źródła danych | Owltips": "Fontes de dados | Owltips",
+  "Owltips | Źródła danych": "Owltips | Fontes de dados",
   "Z tych źródeł korzystają rankingi i tabele w Owltips.": "Os rankings e classificações da Owltips usam estas fontes.",
   "Tenis: oficjalne rankingi ATP i WTA, wyniki do formy i wiek z archiwum Owltips, uzupełnione z": "Ténis: rankings oficiais ATP e WTA, resultados para a forma e idades do arquivo da Owltips, completados com",
   "Piłka nożna:": "Futebol:",

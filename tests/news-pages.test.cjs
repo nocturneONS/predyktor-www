@@ -36,7 +36,7 @@ test("brak artykułu to 404 z komunikatem, awaria to 503, obcy język idzie dale
 test("adres bez języka prowadzi do wersji według kraju; strona Wiadomości ma linki w kodzie",async()=>{
  const r=await get("functions/news/[slug].js","/news/abc?x=1",{slug:"abc"},{country:"DE"}); assert.equal(r.res.status,302); assert.equal(r.res.headers.get("location"),"/de/news/abc?x=1"); assert.equal((await get("functions/news/index.js","/news",{},{country:"US"})).res.headers.get("location"),"/us/news");
  api(()=>({items:[1,2,3,4].map(item),pages:3})); const {html}=await get("functions/[lang]/news/index.js","/pl/news",{lang:"pl"});
- for(const x of ['href="/pl/news/wpis-1"','rel="canonical" href="https://owltips.app/pl/news"','hreflang="pt" href="https://owltips.app/pt/news"','class="nw-top"',"<title>Wiadomości | Owltips</title>"]) assert.ok(html.includes(x),x); assert.ok(!html.includes("nw-skel")&&!html.includes("<!--news-->"));
+ for(const x of ['href="/pl/news/wpis-1"','rel="canonical" href="https://owltips.app/pl/news"','hreflang="pt" href="https://owltips.app/pt/news"','class="nw-top"',"<title>Owltips | Wiadomości</title>"]) assert.ok(html.includes(x),x); assert.ok(!html.includes("nw-skel")&&!html.includes("<!--news-->"));
  api(()=>new Response("",{status:500})); assert.ok((await get("functions/[lang]/news/index.js","/pl/news",{lang:"pl"})).html.includes("nw-skel"),"awaria: zostaje szkielet, dane dociągnie przeglądarka");
 });
 test("RSS i mapa strony we wszystkich gotowych językach",async()=>{
