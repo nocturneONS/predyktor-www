@@ -18,7 +18,7 @@
   const box = document.createElement("section"); box.className = "ntf-box"; box.setAttribute("aria-label", "Powiadomienia"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
   document.body.appendChild(box);
   const queue = []; let busy = false;
-  const room = () => box.childElementCount < (matchMedia("(max-width:600px)").matches ? 1 : 3);
+  const room = () => box.childElementCount < (matchMedia("(max-width:37.5em)").matches ? 1 : 3);
   function push(n) {
     queue.push(n); if (queue.length > 5) queue.splice(0, queue.length - 5);
     next();

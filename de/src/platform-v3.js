@@ -313,12 +313,12 @@
     const all = rows.map(tipRow), found = inOrder("ts", sift("ts", all)), mine = (list, theirs) => list.filter((x) => x.t.community === theirs), queue = isVip() ? [...mine(found, false), ...mine(found, true)] : mine(found, true), from = drawPager("ts", queue.length), shown = queue.slice(from, from + perPage), list = look === "list"; setLook("ts");
     const c = state.community, decided = c ? c.won + c.lost : 0, note = (text) => '<div class="db-none"><p>' + text + '</p></div>';
     const block = (name, theirs, empty, stats = "") => { const some = mine(shown, theirs), any = mine(all, theirs).length, hits = mine(queue, theirs).length; if (any && hits && !some.length) return "";
-      return '<section class="tips-sec"><h2 class="mine-t">' + name + '</h2>' + stats + (some.length ? (list ? tipsTable(some) : '<div class="grid">' + some.map((x) => card(x.t)).join("") + '</div>') : any ? note("Kein Tipp entspricht den Filtern.") : empty) + '</section>'; };
+      return '<section class="tips-sec' + (theirs ? "" : " is-ours") + '"><h2 class="mine-t">' + name + '</h2>' + stats + (some.length ? (list ? tipsTable(some) : '<div class="grid">' + some.map((x) => card(x.t)).join("") + '</div>') : any ? note("Kein Tipp entspricht den Filtern.") : empty) + '</section>'; };
     const ours = isVip() ? block("Tipps der Redaktion", false, note("Keine veröffentlichten Tipps. Neue Tipps erscheinen hier."))
-      : "<section class=\"tips-sec\"><h2 class=\"mine-t\">Tipps der Redaktion</h2><div class=\"db-none\"><p>Die Tipps der Redaktion und die Details zu jedem Tipp gibt es mit Premium.</p><a class=\"db-btn\" href=\"/premium\">Premium ansehen</a></div></section>";
+      : "<section class=\"tips-sec is-ours\"><h2 class=\"mine-t\">Tipps der Redaktion</h2><div class=\"db-none\"><p>Die Tipps der Redaktion und die Details zu jedem Tipp gibt es mit Premium.</p><a class=\"db-btn\" href=\"/premium\">Premium ansehen</a></div></section>";
     const theirs = block("Tipps der Community", true, note("Es gibt noch keine Tipps der Community. Eine Wette aus Market Edge, Value Bets oder Dropping Odds landet hier, sobald sie {n} Daumen hoch mehr hat als Daumen runter.".replace("{n}", c?.min_votes || 10)),
       decided ? '<p class="tips-st"><span>' + "Richtig" + ": <b>" + c.won + " / " + decided + '</b></span><span>' + "Gewinn (Einsatz 1)" + ': <b class="' + (c.profit_units > 0 ? "up" : c.profit_units < 0 ? "down" : "") + '">' + plusMinus(c.profit_units, 2, "") + '</b></span></p>' : "");
-    grid.innerHTML = isVip() ? ours + theirs : theirs + ours; if (CARDS_VIEW[currentView] === "ts") filtersToUrl("ts"); sectionSeen("tips");
+    grid.innerHTML = isVip() ? ours + theirs : theirs + ours; grid.classList.toggle("as-tiles", !list); if (CARDS_VIEW[currentView] === "ts") filtersToUrl("ts"); sectionSeen("tips");
   }
   const tipRow = (t) => ({ t, id: t.id, vote: t.item || t.id, sport: t.raw.sport || "tennis", league: tipLeague(t), kind: tipMarket(t), start: t.start, odds: Number(t.best?.odds) || 0, find: [t.a, t.b, t.raw.tournament_name, t.tour] });
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
@@ -632,10 +632,11 @@
   const TB_SOON = ["NFL", "Formel 1"]; // na razie nieaktywne (właściciel, 29.12.2026, 11:41)
   function tbMenu() {
     const box = $("#tb-menu"), mine = TB_MENU.find(([, l]) => l.some((x) => x[0] === tb.id))[0];
-    if (!box.innerHTML) box.innerHTML = "<label class=\"search tb-search\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg><input id=\"tb-q\" type=\"search\" autocomplete=\"off\" placeholder=\"Suchen…\" aria-label=\"In der Rangliste suchen\"></label>" + TB_MENU.map(([d, l]) => '<div class="tb-item">' + (l.length < 2 ? '<a class="tb-btn" href="/rankings/' + l[0][0] + '" data-tb-disc="' + d + '">' + tbDisc(d) + '</a>'
-      : '<button type="button" class="tb-btn" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + '</button><ul class="tb-list' + (l.length > 7 ? " tb-two" : "") + '" tabindex="-1" id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="/rankings/' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>') + '</div>').join("") + TB_SOON.map((name) => "<button type=\"button\" class=\"tb-btn tb-soon\" disabled title=\"Demnächst\">" + name + '</button>').join("");
+    if (!box.innerHTML) box.innerHTML = "<label class=\"search tb-search\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg><input id=\"tb-q\" type=\"search\" autocomplete=\"off\" placeholder=\"Suchen…\" aria-label=\"In der Rangliste suchen\"></label><div class=\"tb-scroll\">" + TB_MENU.map(([d, l]) => '<div class="tb-item">' + (l.length < 2 ? '<a class="tb-btn" href="/rankings/' + l[0][0] + '" data-tb-disc="' + d + '">' + tbDisc(d) + '</a>'
+      : '<button type="button" class="tb-btn" data-tb-disc="' + d + '" aria-expanded="false" aria-controls="tb-sub-' + d + '">' + tbDisc(d) + '</button><ul class="tb-list' + (l.length > 7 ? " tb-two" : "") + '" tabindex="-1" id="tb-sub-' + d + '" hidden>' + l.map((x) => '<li><a href="/rankings/' + x[0] + '" data-tb="' + x[0] + '">' + tbFlag(x[2]) + esc(x[1]) + '</a></li>').join("") + '</ul>') + '</div>').join("") + TB_SOON.map((name) => "<button type=\"button\" class=\"tb-btn tb-soon\" disabled title=\"Demnächst\">" + name + '</button>').join("") + '</div>';
     box.querySelectorAll("[data-tb-disc]").forEach((b) => b.classList.toggle("on", b.dataset.tbDisc === mine));
     box.querySelectorAll("a").forEach((a) => { if (a.getAttribute("href") === "/rankings/" + tb.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (mobileNav.matches) { const row = box.querySelector(".tb-scroll"), on = row.querySelector(".on"); row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; }
   }
   // Miejsca premiowane (etap 9): r.zone liczy standings/build.py, w piłce z definicji tabel w Wikipedii, w NBA i NHL z zasad ligi. Numery miejsc w legendzie, żeby kolor nie był jedyną informacją.
   const TB_ZONES = { cl: "Champions League", clq: "Champions-League-Qualifikation", el: "Europa League", elq: "Europa-League-Qualifikation", ecl: "Conference League", eclq: "Conference-League-Qualifikation", euro: "Play-offs um den Europapokal", title: "Meisterrunde", up: "Aufstieg", up_po: "Aufstiegs-Play-offs",
@@ -649,11 +650,11 @@
     return (only ? [only] : d.tables).map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
       if (!rows.length) return "<div class=\"placeholder\">Diesen Eintrag gibt es in der Rangliste nicht.</div>";
-      return '<table class="tb tb-' + d.kind + "\"><thead><tr><th scope=\"col\"><abbr title=\"Platz\">#</abbr></th>" + (d.kind === "cs2" ? "<th scope=\"col\" class=\"tb-cc\"><abbr title=\"Land des Teams\">Land</abbr></th>" : "") + '<th scope="col" class="tb-name">' + who + '</th>'
+      return '<div class="tb-x"' + (mobileNav.matches ? " tabindex=\"0\" role=\"region\" aria-label=\"Ranglisten\"" : "") + '><table class="tb tb-' + d.kind + "\"><thead><tr><th scope=\"col\"><abbr title=\"Platz\">#</abbr></th>" + (d.kind === "cs2" ? "<th scope=\"col\" class=\"tb-cc\"><abbr title=\"Land des Teams\">Land</abbr></th>" : "") + '<th scope="col" class="tb-name">' + who + '</th>'
         + cols.map((c) => '<th scope="col" class="' + (c[3] || "") + '"><abbr title="' + esc(c[1]) + '">' + esc(c[0]) + '</abbr></th>').join("") + '</tr></thead><tbody>'
         + rows.map((r) => { const hit = !!q && !!r.roster && !q.split(/\s+/).every((w) => fold(r.team).includes(w)), on = !!r.roster && (hit || tb.open.has(r.team)); return '<tr' + (r.roster ? ' class="tb-team' + (on ? " on" : "") + '" data-tb-team="' + esc(r.team) + '"' : "") + '><td' + (TB_ZONES[r.zone] ? ' class="tz tz-' + r.zone + '"' : "") + '><span class="tb-pos">' + tbMove(r) + '<span>' + r.pos + '</span></span></td>' + (d.kind === "cs2" ? '<td class="tb-cc">' + tbCountry(r.cc) + '</td>' : "") + '<th scope="row"><span class="tb-who">' + (d.kind === "tennis" ? flag(r.cc, r.name) : hasLogos(d.kind) ? teamLogo(d.kind, r.team, "lg-m") : "") + '<span class="nick">' + (r.roster ? '<button type="button" aria-expanded="' + on + '">' + esc(r.team) + '</button>' : us ? '<span data-tip="' + esc(r.team) + '">' + esc(shortName(d.kind, r.team)) + '</span>' : esc(r.name || r.team)) + '</span>'
           + (r.adj ? "<span class=\"tb-adj\" title=\"Von der Liga abgezogene oder gutgeschriebene Punkte\">" + signed(r.adj) + ' pkt</span>' : "") + '</span></th>' + cols.map((c) => '<td class="' + (c[3] || "") + '">' + c[2](r) + '</td>').join("") + '</tr>' + (r.roster ? '<tr class="tb-roster"' + (on ? "" : " hidden") + '><td colspan="2"></td><td colspan="' + (cols.length + 1) + '">' + esc(r.roster) + '</td></tr>' : ""); }).join("")
-        + '</tbody></table>' + tbLegend(t.rows) + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Alle anzeigen (" + found.length + ')</button>' : "");
+        + '</tbody></table></div>' + tbLegend(t.rows) + (rows.length < found.length ? "<button type=\"button\" class=\"pill tb-more\" data-tb-more>Alle anzeigen (" + found.length + ')</button>' : "");
     }).join("");
   }
   // Mysz nad tytułem kolumny podświetla całą kolumnę, tym samym kolorem co wiersz (właściciel, 29.12.2026, 10:15).
@@ -963,7 +964,8 @@
           + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"9\"><ul aria-label=\"Quoten der Buchmacher\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
   }
   // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
-  let look = (() => { try { return localStorage.getItem("owltips-look") === "list" ? "list" : "tiles"; } catch { return "tiles"; } })();
+  // Na telefonie domyślnie lista (właściciel, 29.12.2026, 12:29).
+  let look = (() => { let v = null; try { v = localStorage.getItem("owltips-look"); } catch { /* bez pamięci */ } return v === "list" || v === "tiles" ? v : matchMedia("(max-width:42.5em)").matches ? "list" : "tiles"; })();
   // Co minutę lista jest liczona od nowa; bez zmian nie przerysowujemy, żeby odsłonięcie nie mrugało.
   // Strony na pasku filtrów, z prawej (właściciel, 27.12.2026, 10:24). Liczba kafelków na stronie jest wspólna dla trzech sekcji i zapamiętana w przeglądarce.
   const PER = [25, 50, 75, 100], pageOf = { vb: 1, lb: 1, do: 1, ts: 1 };
@@ -1508,7 +1510,7 @@
     up.addEventListener("click", () => { $("#main")?.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); }); }
   // ---------- menu na telefonie ----------
   const side = $("#side");
-  const mobileNav = window.matchMedia("(max-width:860px)");
+  const mobileNav = window.matchMedia("(max-width:53.75em)");
   // Zamknięte menu na telefonie jest poza ekranem — nie może łapać fokusu (inert).
   const syncSide = () => { if (!side) return; const open = side.classList.contains("open"); side.inert = mobileNav.matches && !open; $("#menu-open")?.setAttribute("aria-expanded", String(open)); };
   function closeMenu() { const was = side?.classList.contains("open"); side?.classList.remove("open"); document.querySelector(".scrim")?.remove(); syncSide(); if (was) $("#menu-open")?.focus(); }

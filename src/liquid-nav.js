@@ -3,7 +3,7 @@
 // przycięta do pastylki, więc kolor zmienia się dokładnie na jej krawędzi. Zmieniamy tylko clip-path; ruch robi CSS.
 (() => {
   "use strict";
-  const phone = matchMedia("(max-width:860px)");
+  const phone = matchMedia("(max-width:53.75em)");
   function slide(box, current) {
     if (!box) return;
     const items = [...box.querySelectorAll("a,button")], ink = document.createElement("div"); ink.className = "nav-ink"; ink.setAttribute("aria-hidden", "true");
