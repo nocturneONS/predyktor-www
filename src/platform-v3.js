@@ -1209,23 +1209,26 @@
     dashDays(m);
   }
   /**
-   * Zakres (właściciel, 28.12.2026, 17:36): „Ogólnie” albo miesiąc, w którym są rozliczone typy. Liczby i wykres dotyczą wybranego zakresu, a na osi są tylko dni z typami.
-   * Słupek to trafione minus nietrafione; dzień na zero albo na minusie ma samą datę bez słupka, ale liczy się do skuteczności i bilansu. Są osie X i Y, nie ma linii w tle ani wyboru sportu (29.12.2026, 18:54 i 18:59).
-   * Ogólnie przy ponad 16 dniach słupkiem jest cały miesiąc.
+   * Zakres (właściciel, 28.12.2026, 17:36): „Ogólnie” albo miesiąc, w którym są rozliczone typy. Nagłówek i wykres dotyczą wybranego zakresu.
+   * Wykres liniowy (29.12.2026, 19:02): oś Y do 100%, oś X to wszystkie dni miesiąca, a w „Ogólnie” miesiące, najwyżej 12 ostatnich.
+   * Linia to stan narastająco: (trafione − nietrafione) / wszystkie. Same trafione dają 100%, po równo 0%, przewaga nietrafionych schodzi pod zero; oś poniżej zera pojawia się dopiero wtedy.
+   * Dzień bez typów utrzymuje poprzedni stan. Póki jest tylko jeden miesiąc z typami, na start wybrany jest on, bo „Ogólnie” miałoby jeden punkt.
    */
   function dashDays(mine) {
-    const sel = $("#db-chart-month"), all = Object.entries(mine.days || {}).filter(([, [hit, miss]]) => hit + miss).sort(([a], [b]) => a.localeCompare(b)), months = [...new Set(all.map(([d]) => d.slice(0, 7)))].reverse(), key = months.includes(dash.chart) ? dash.chart : "";
-    const year = new Intl.DateTimeFormat("sv-SE", { timeZone: zone() }).format(new Date()).slice(0, 4), fmtAt = (at, opt) => new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", ...opt }).format(new Date(at.padEnd(10, "-15") + "T12:00:00Z"));
+    const sel = $("#db-chart-month"), all = Object.entries(mine.days || {}).filter(([, [hit, miss]]) => hit + miss).sort(([a], [b]) => a.localeCompare(b)), months = [...new Set(all.map(([d]) => d.slice(0, 7)))].reverse(), pick = dash.chart ?? (months.length === 1 ? months[0] : ""), key = months.includes(pick) ? pick : "";
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: zone() }).format(new Date()), year = today.slice(0, 4), fmtAt = (at, opt) => new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", ...opt }).format(new Date(at.padEnd(10, "-15") + "T12:00:00Z"));
     setHtml(sel, '<option value="" data-all="Ogólnie">Miesiąc</option>' + months.map((k) => '<option value="' + k + '">' + esc(k.slice(0, 4) === year ? monthName(k).replace(/ .*/, "") : monthName(k)) + '</option>').join("")); sel.value = key;
-    let rows = all.filter(([d]) => d.startsWith(key)); const byMonth = !key && rows.length > 16;
-    if (byMonth) { const sum = {}; rows.forEach(([d, [hit, miss]]) => { const x = sum[d.slice(0, 7)] ||= [0, 0]; x[0] += hit; x[1] += miss; }); rows = Object.entries(sum).slice(-24); }
-    const m = dash.data.mine, hits = key ? rows.reduce((n, [, x]) => n + x[0], 0) : m.hits, votes = key ? rows.reduce((n, [, x]) => n + x[0] + x[1], 0) : m.votes;
+    const rows = all.filter(([d]) => d.startsWith(key)), hits = key ? rows.reduce((n, [, x]) => n + x[0], 0) : mine.hits, votes = key ? rows.reduce((n, [, x]) => n + x[0] + x[1], 0) : mine.votes;
     setHtml($("#db-mine-t"), "Skuteczność {p}%".replace("{p}", Math.round(hits / votes * 100)) + '<small>' + "Bilans" + " " + record(hits, votes - hits) + '</small>'); setHtml($("#db-mine"), "");
-    const list = rows.map(([at, [hit, miss]]) => ({ at, hit, miss })), top = 2 * Math.ceil(Math.max(2, ...list.map((x) => x.hit - x.miss)) / 2), step = Math.ceil(list.length / 6);
-    const label = (at) => (byMonth ? fmtAt(at, { month: "short", ...(at.startsWith(year) ? {} : { year: "2-digit" }) }) : key ? String(Number(at.slice(8))) : fmtAt(at, { day: "2-digit", month: "2-digit" }));
-    const text = (x) => "{d}: trafione {h}, nietrafione {m}".replace("{d}", fmtAt(x.at, byMonth ? { month: "long", year: "numeric" } : { day: "numeric", month: "long" })).replace("{h}", x.hit).replace("{m}", x.miss);
-    setHtml($("#db-days"), '<div class="dc" role="img" aria-label="' + esc(list.map(text).join("; ")) + '"><div class="dc-y">' + [top, top / 2, 0].map((v) => '<span>' + v + '</span>').join("") + '</div><div class="dc-x">'
-      + list.map((x, i) => '<div' + (i % step ? "" : ' class="k"') + ' title="' + record(x.hit, x.miss) + '">' + (x.hit > x.miss ? '<i style="--v:' + (x.hit - x.miss) / top + '"></i>' : "") + '<span>' + esc(label(x.at)) + '</span></div>').join("") + '</div></div>');
+    const sum = {}; rows.forEach(([d, [hit, miss]]) => { const x = sum[key ? d : d.slice(0, 7)] ||= [0, 0]; x[0] += hit; x[1] += miss; });
+    const [y, mo] = (key || months.at(-1) || today).split("-").map(Number), last = rows.at(-1)?.[0] || today, end = last > today ? last : today;
+    const slots = key ? Array.from({ length: new Date(Date.UTC(y, mo, 0)).getUTCDate() }, (_, i) => key + "-" + String(i + 1).padStart(2, "0")) : []; if (!key) for (let n = y * 12 + mo - 1, stop = Number(end.slice(0, 4)) * 12 + Number(end.slice(5, 7)) - 1; n <= stop; n++) slots.push(Math.floor(n / 12) + "-" + String(n % 12 + 1).padStart(2, "0"));
+    let h = 0, l = 0; const pts = slots.map((at) => { const x = sum[at]; if (x) { h += x[0]; l += x[1]; } return { at, day: x, h, l, v: h + l && at <= end ? Math.round((h - l) / (h + l) * 100) : null }; }).slice(-12 * (key ? 3 : 1));
+    const low = Math.min(0, ...pts.map((x) => x.v ?? 0)), min = low < -50 ? -100 : low < 0 ? -50 : 0, pos = (v) => (100 - v) / (100 - min) * 100, at = (i) => (i + .5) / pts.length * 100, pct = (v) => (v < 0 ? "−" : "") + Math.abs(v) + "%", ticks = []; for (let v = 100; v >= min; v -= 50) ticks.push(v);
+    const label = (x) => (key ? String(Number(x.at.slice(8))) : fmtAt(x.at, { month: "short" })), shown = (i) => !key || !i || (i + 1) % 5 === 0;
+    const text = (x) => "{d}: trafione {h}, nietrafione {m}".replace("{d}", fmtAt(x.at, key ? { day: "numeric", month: "long" } : { month: "long", year: "numeric" })).replace("{h}", x.day[0]).replace("{m}", x.day[1]);
+    setHtml($("#db-days"), '<div class="dc" role="img" aria-label="' + esc(pts.filter((x) => x.day).map(text).join("; ")) + '"><div class="dc-y">' + ticks.map((v) => '<span>' + pct(v) + '</span>').join("") + '</div><div class="dc-x" style="--z:' + pos(0) + '%"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map((x, i) => (x.v == null ? "" : at(i).toFixed(2) + "," + pos(x.v).toFixed(2))).filter(Boolean).join(" ") + '"/></svg>'
+      + pts.map((x, i) => '<div' + (x.v == null ? "" : ' title="' + pct(x.v) + " · " + record(x.h, x.l) + '"') + '>' + (x.day && x.v != null ? '<i style="top:' + pos(x.v).toFixed(2) + '%"></i>' : "") + (shown(i) ? '<span>' + esc(label(x)) + '</span>' : "") + '</div>').join("") + '</div></div>');
   }
   $("#db-chart-month")?.addEventListener("change", (e) => { dash.chart = e.target.value; dashMine(); });
   // Miesiąc wybiera się w nagłówku kafelka; raz pobrany zostaje do odświeżenia Dashboardu.
