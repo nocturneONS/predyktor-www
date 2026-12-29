@@ -10,11 +10,11 @@
     r.el.classList.add("on"); box.setAttribute("aria-activedescendant", r.el.id); if (scroll) r.el.scrollIntoView({ block: "nearest" });
   };
   function place() {
-    // Lista ma dokładnie szerokość pola (właściciel, 28.12.2026, 13:15); w nagłówku tabeli szerokość kolumny. Dłuższe pozycje zawijają się.
-    const b = sel.getBoundingClientRect(), th = sel.closest("th"), base = th ? th.getBoundingClientRect() : b, vw = document.documentElement.clientWidth, vh = window.innerHeight, below = vh - b.bottom - 14, above = b.top - 14, w = th ? Math.max(base.width, 130) : base.width;
+    // Lista ma dokładnie szerokość pola (właściciel, 28.12.2026, 13:15). Dłuższe pozycje zawijają się.
+    const b = sel.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, below = vh - b.bottom - 14, above = b.top - 14, w = b.width;
     box.style.width = w + "px"; box.style.maxHeight = "none";
     const want = Math.min(box.scrollHeight + 2, 340), up = below < want && above > below; box.style.maxHeight = Math.max(120, Math.min(340, up ? above : below)) + "px";
-    const p = box.getBoundingClientRect(); box.style.left = Math.max(8, Math.min(base.left, vw - p.width - 8)) + "px"; box.style.top = (up ? b.top - p.height - 6 : b.bottom + 6) + "px";
+    const p = box.getBoundingClientRect(); box.style.left = Math.max(8, Math.min(b.left, vw - p.width - 8)) + "px"; box.style.top = (up ? b.top - p.height - 6 : b.bottom + 6) + "px";
   }
   function open(el) {
     if (sel) close(false);

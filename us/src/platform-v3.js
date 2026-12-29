@@ -936,7 +936,7 @@
     const sorted = (h, by, cls = "") => '<th role="columnheader" scope="col" class="ml-s' + cls + '"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>", plain = (h, c = "") => '<th role="columnheader" scope="col"' + c + '>' + h + "</th>";
     // Kciuki mają w nagłówku same strzałki sortowania (właściciel, 28.12.2026, 18:29); ikona kciuka tylko na telefonie, gdzie kolumn nie ma.
     const thumb = (by, name) => sorted('<span class="sr-only">' + name + '</span><span class="ml-ti" aria-hidden="true">' + THUMB(by === "down") + '</span>', by, " ml-votes ml-" + by);
-    return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + sorted("Date", "date") + headPick(k, "sport") + headPick(k, "league") + plain("Match") + plain("Pick") + headPick(k, "market") + sorted(k === "do" ? "Drop" : "Difference", "diff") + plain("Odds", ' class="ml-more"') + thumb("up", "Thumbs up") + thumb("down", "Thumbs down") + "</tr></thead>"
+    return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + sorted("Date", "date") + plain("Sport") + plain("League") + plain("Match") + plain("Pick") + plain("Market") + sorted(k === "do" ? "Drop" : "Difference", "diff") + plain("Odds", ' class="ml-more"') + thumb("up", "Thumbs up") + thumb("down", "Thumbs down") + "</tr></thead>"
       + (rows.length ? "" : '<tbody role="rowgroup"><tr role="row" class="ml-none"><td role="cell" colspan="10">' + empty + "</td></tr></tbody>")
       + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t);
         return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("sport", esc(SPORT_NAME[t.sport] || t.sport)) + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", esc(t.name)) + cell("kind", esc(t.kind || ""))
@@ -948,17 +948,16 @@
   let look = (() => { try { return localStorage.getItem("owltips-look") === "list" ? "list" : "tiles"; } catch { return "tiles"; } })();
   // Co minutę lista jest liczona od nowa; bez zmian nie przerysowujemy, żeby odsłonięcie nie mrugało.
   // Strony na pasku filtrów, z prawej (właściciel, 27.12.2026, 10:24). Liczba kafelków na stronie jest wspólna dla trzech sekcji i zapamiętana w przeglądarce.
-  const PER = [12, 24, 48, 96], pageOf = { vb: 1, lb: 1, do: 1 };
-  let perPage = (() => { try { const n = Number(localStorage.getItem("owltips-per-page")); return PER.includes(n) ? n : 12; } catch { return 12; } })();
+  const PER = [25, 50, 75, 100], pageOf = { vb: 1, lb: 1, do: 1 };
+  let perPage = (() => { try { const n = Number(localStorage.getItem("owltips-per-page")); return PER.includes(n) ? n : 25; } catch { return 25; } })();
   function drawPager(k, n) {
     const pages = Math.max(1, Math.ceil(n / perPage)), at = pageOf[k] = Math.min(pageOf[k], pages);
     pick(k, "pager").hidden = !n; pick(k, "per").value = String(perPage); pick(k, "page").textContent = at + " / " + pages;
     pick(k, "pager").querySelectorAll("[data-page]").forEach((b) => b.setAttribute("aria-disabled", String(b.dataset.page === "-1" ? at <= 1 : at >= pages)));
     return (at - 1) * perPage;
   }
-  const setLook = (k) => { pick(k, "q").closest(".vb-filters").classList.toggle("is-list", look === "list"); pick(k, "pager").querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look))); };
+  const setLook = (k) => { pick(k, "pager").querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look))); };
   function putCards(k, host, rows, empty, any) {
-    if (host.querySelector(".sel-open")) return; // otwarty wybór w nagłówku: lista odświeży się przy następnej okazji
     const from = drawPager(k, rows.length); rows = inOrder(k, rows).slice(from, from + perPage);
     host.classList.toggle("as-list", look === "list");
     setLook(k); const html = rows.length || (any && look === "list") ? (look === "list" ? oddsTable(k, rows, empty) : rows.map(oddsCard).join("")) : '<div class="placeholder">' + empty + "</div>";
@@ -979,25 +978,15 @@
     if (el._html !== html) { el._html = html; el.innerHTML = html; el.value = list.some(([v]) => v === cur) ? cur : ""; if (el.value) el._want = null; }
     return el.value;
   }
-  /**
-   * Filtry trzech sekcji (właściciel, 28.12.2026, 12:56). Kafelki: obok szukania Dyscyplina i Liga. Lista: Dyscyplina, Liga i Rynek są w nagłówkach kolumn.
-   * Wartości trzymają te same trzy pola nad listą; w widoku listy są schowane. Liga działa dopiero po wyborze dyscypliny. Rynku w kafelkach nie ma, więc tam nie filtruje.
-   */
-  const FILTER_HEAD = { sport: "Sport", league: "League", market: "Market" }, leagueNames = new Map();
+  /** Filtry trzech sekcji (właściciel, 29.12.2026, 9:39): obok szukania Sport, Liga i Rynek, tak samo w kafelkach i na liście; nagłówki kolumn są zwykłymi napisami. Liga działa dopiero po wyborze sportu. */
+  const leagueNames = new Map();
   const leagueText = (html) => { if (!leagueNames.has(html)) { const t = document.createElement("template"); t.innerHTML = html; leagueNames.set(html, t.content.textContent.trim()); } return leagueNames.get(html); };
   const options = (rows, of) => [...new Set(rows.map(of).filter(Boolean))].sort((a, b) => a.localeCompare(b, document.documentElement.lang || "pl")).map((n) => [n, n]);
   function sift(k, rows) {
     const found = cardSearch(k), sport = pick(k, "sport").value, mine = sport ? rows.filter((t) => t.sport === sport) : rows, lg = pick(k, "league"), mk = pick(k, "market"), of = (t) => leagueText(t.league);
-    if (look !== "list") mk._want = "";
     const league = fillPick(lg, "League", sport ? options(mine, of) : []), inLeague = league ? mine.filter((t) => of(t) === league) : mine; lg.disabled = !sport;
-    const market = fillPick(mk, "Market", look === "list" ? options(inLeague, (t) => t.kind) : []);
+    const market = fillPick(mk, "Market", options(inLeague, (t) => t.kind));
     const out = inLeague.filter((t) => (!market || t.kind === market) && found(...t.find)); markFilters(k, out.length); return out;
-  }
-  /** Nagłówek kolumny z listą do wyboru: nazwa kolumny zostaje, na niej leży przezroczyste pole. */
-  function headPick(k, name) {
-    const el = pick(k, name), off = name === "league" && !pick(k, "sport").value;
-    return '<th role="columnheader" scope="col" class="ml-h"><span class="ml-f' + (el.value ? " on" : "") + (off ? " off" : "") + '"' + (off ? " title=\"Choose a sport first\"" : "") + '><span aria-hidden="true">' + FILTER_HEAD[name] + '</span><svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.500"/></svg><select data-f="' + name + '" aria-label="' + FILTER_HEAD[name] + '"' + (off ? " disabled" : "") + '>'
-      + [...el.options].map((o, i) => '<option value="' + esc(o.value) + '"' + (o.selected ? " selected" : "") + '>' + (i ? esc(o.textContent) : "All") + '</option>').join("") + '</select></span></th>';
   }
   // Filtry, kolejność i strona są w adresie (28.12.2026): odświeżenie i wysłany link pokazują tę samą listę. Tylko dla otwartej sekcji.
   const CARDS_VIEW = { "market-edge": "vb", value: "lb", dropping: "do" }, URL_KEYS = ["q", "sport", "league", "market", "diff", "min", "sort", "page"];
@@ -1017,8 +1006,6 @@
       const b = e.target.closest("[data-page]"); if (!b || b.getAttribute("aria-disabled") === "true") return; pageOf[k] += Number(b.dataset.page); draw(); });
     Object.keys(FILTERS[k]).forEach((name) => pick(k, name)?.addEventListener(name === "q" ? "input" : "change", first));
     pick(k, "clear")?.addEventListener("click", () => { Object.entries(FILTERS[k]).forEach(([name, v]) => { pick(k, name).value = v; }); first(); pick(k, "q").focus({ preventScroll: true }); });
-    // Wybór w nagłówku listy przechodzi do właściwego pola; po przerysowaniu fokus wraca na ten sam nagłówek.
-    pick(k, "list")?.addEventListener("change", (e) => { const f = e.target.dataset.f; if (!f) return; const quiet = e.target.classList.contains("sel-mouse"); pick(k, f).value = e.target.value; first(); const el = pick(k, "list").querySelector('[data-f="' + f + '"]'); el?.classList.toggle("sel-mouse", quiet); el?.focus({ preventScroll: true }); });
     pick(k, "list")?.addEventListener("click", (e) => {
       if (e.target.closest("[data-retry]")) { load(true); return; }
       const h = e.target.closest("[data-sort]"); if (h) { const by = h.dataset.sort, s = sortOf[k]; sortOf[k] = s.by === by ? { by, up: !s.up } : { by, up: by === "date" }; first(); pick(k, "list").querySelector('[data-sort="' + by + '"]')?.focus({ preventScroll: true }); return; }
