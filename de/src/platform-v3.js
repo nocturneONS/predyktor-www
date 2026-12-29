@@ -135,7 +135,7 @@
       menu.style.left = Math.max(8, Math.min(phone ? r.left : r.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
       menu.style.top = Math.max(8, phone ? r.top - menu.offsetHeight - 8 : r.bottom + 8) + "px"; };
     menu.addEventListener("toggle", (e) => { btn.setAttribute("aria-expanded", String(e.newState === "open")); place(); });
-    window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true }); new ResizeObserver(place).observe(menu);
+    window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true }); new ResizeObserver(place).observe(menu); menu.placeNow = place;
   }
 
   // ---------- dane ----------
@@ -1235,26 +1235,28 @@
   }
   $("#db-month")?.addEventListener("change", (e) => { dash.month = e.target.value; loadMonth(); });
   $("#db-side")?.addEventListener("change", dashMonth);
-  /** Wiadomości (właściciel, 28.12.2026, 17:01): zawsze „Wszystkie wiadomości”, pod nimi kategorie dodane przez użytkownika. W każdym kafelku trzy najnowsze. Wybór jest na koncie (news_tiles). */
-  const NEWS_TILE = 3, topicsOf = (v) => (Array.isArray(v) ? [...new Set(v)].filter((t) => Object.hasOwn(NEWS_TOPIC, t)) : []);
+  /** Wiadomości na Dashboardzie: użytkownik sam wybiera kafelki, także „Wszystkie wiadomości” (właściciel, 29.12.2026, 9:27). W każdym trzy najnowsze. Wybór jest na koncie (news_tiles).
+      „noall” w zapisie znaczy, że „Wszystkie wiadomości” usunięto; bez niego kafelek jest pierwszy. */
+  const NEWS_TILE = 3, TILE_NAME = { ...NEWS_TOPIC, ...Object.fromEntries(NEWS_BOX) }, topicsOf = (v) => (Array.isArray(v) ? [...new Set(v)].filter((t) => t === "noall" || Object.hasOwn(TILE_NAME, t)) : []);
+  const newsTiles = () => { const t = preferences.newsTiles; return [...(t.includes("noall") ? [] : ["all"]), ...t.filter((k) => k !== "noall")]; }, tileName = (k) => (k === "all" ? "Alle News" : TILE_NAME[k]);
   function dashNews() {
-    const box = $("#db-news"); if (!box) return; const mine = preferences.newsTiles, left = Object.keys(NEWS_TOPIC).filter((t) => !mine.includes(t));
-    const tile = (key, name) => { const items = dash.news[key]; return '<article class="db-tile"><header><h2>' + name + '</h2>' + (key ? '<button type="button" class="db-x" data-news-off="' + key + '" aria-label="' + "Kategorie entfernen: {n}".replace("{n}", name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : "") + '</header><div class="db-rows">'
+    const box = $("#db-news"); if (!box) return; const mine = newsTiles(), left = ["all", ...Object.keys(TILE_NAME)].filter((t) => !mine.includes(t)), adding = dash.adding || !mine.length;
+    const tile = (key, name) => { const items = dash.news[key]; return '<article class="db-tile"><header><h2>' + name + '</h2>' + '<button type="button" class="db-x" data-news-off="' + key + '" aria-label="' + "Kategorie entfernen: {n}".replace("{n}", name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + '</header><div class="db-rows">'
       + (!items ? (dash.newsFailed[key] ? failed("Die News konnten nicht geladen werden.", "dash") : loadingBox('<ol class="tile-list">' + SKEL.rows(NEWS_TILE) + '</ol>', "News werden geladen…")) : items.length ? items.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>Keine News.</p></div>") + '</div></article>'; };
-    setHtml(box, tile("", "Alle News") + mine.map((t) => tile(t, NEWS_TOPIC[t])).join("") + (left.length ? '<div class="db-add"><button type="button" class="db-plus" aria-expanded="' + !!dash.adding + "\" aria-label=\"Nachrichtenkategorie hinzufügen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button>"
-      + (dash.adding ? '<div class="db-topics">' + left.map((t) => '<button type="button" data-news-on="' + t + '">' + NEWS_TOPIC[t] + '</button>').join("") + '</div>' : "") + '</div>' : ""));
+    setHtml(box, mine.map((t) => tile(t, tileName(t))).join("") + (left.length ? '<div class="db-add">' + (mine.length ? '<button type="button" class="db-plus" aria-expanded="' + !!adding + "\" aria-label=\"Nachrichtenkategorie hinzufügen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button>" : "")
+      + (adding ? '<div class="db-topics">' + left.map((t) => '<button type="button" data-news-on="' + t + '">' + tileName(t) + '</button>').join("") + '</div>' : "") + '</div>' : ""));
   }
   /** Pobiera brakujące kategorie; przy odświeżeniu wszystkie. */
   async function loadDashNews(all) {
-    const who = dash.who, keys = ["", ...preferences.newsTiles].filter((k) => all || !dash.news[k]); keys.forEach((k) => { delete dash.newsFailed[k]; }); dashNews();
-    await Promise.all(keys.map(async (k) => { try { const d = await request(langQuery("/news/list" + (k ? "?topic=" + k : ""))); if (dash.who === who) dash.news[k] = (d.items || []).slice(0, NEWS_TILE); } catch { if (dash.who === who) dash.newsFailed[k] = true; } }));
+    const who = dash.who, keys = newsTiles().filter((k) => all || !dash.news[k]); keys.forEach((k) => { delete dash.newsFailed[k]; }); dashNews();
+    await Promise.all(keys.map(async (k) => { try { const d = await request(langQuery("/news/list" + (k === "all" ? "" : (Object.hasOwn(NEWS_TOPIC, k) ? "?topic=" : "?category=") + k))); if (dash.who === who) dash.news[k] = (d.items || []).slice(0, NEWS_TILE); } catch { if (dash.who === who) dash.newsFailed[k] = true; } }));
     if (dash.who === who) dashNews();
   }
   function setNewsTiles(next) { preferences.newsTiles = topicsOf(next); savePreferences({ news_tiles: preferences.newsTiles }); loadDashNews(false); }
   $("#db-news")?.addEventListener("click", (e) => {
     const box = $("#db-news"), on = e.target.closest("[data-news-on]"), off = e.target.closest("[data-news-off]");
-    if (on) { dash.adding = false; setNewsTiles([...preferences.newsTiles, on.dataset.newsOn]); (box.querySelector(".db-plus") || box.querySelector('[data-news-off="' + on.dataset.newsOn + '"]'))?.focus({ preventScroll: true }); }
-    else if (off) { setNewsTiles(preferences.newsTiles.filter((t) => t !== off.dataset.newsOff)); box.querySelector(".db-plus")?.focus({ preventScroll: true }); }
+    if (on) { dash.adding = false; { const k = on.dataset.newsOn, t = preferences.newsTiles; setNewsTiles(k === "all" ? t.filter((x) => x !== "noall") : [...t, k]); } (box.querySelector(".db-plus") || box.querySelector('[data-news-off="' + on.dataset.newsOn + '"]'))?.focus({ preventScroll: true }); }
+    else if (off) { { const k = off.dataset.newsOff, t = preferences.newsTiles; setNewsTiles(k === "all" ? [...t, "noall"] : t.filter((x) => x !== k)); } (box.querySelector(".db-plus") || box.querySelector("[data-news-on]"))?.focus({ preventScroll: true }); }
     else if (e.target.closest(".db-plus")) { dash.adding = !dash.adding; dashNews(); box.querySelector(dash.adding && !e.detail ? "[data-news-on]" : ".db-plus")?.focus({ preventScroll: true }); }
   });
   const drawDash = () => { dashMine(); dashDay(); dashMonth(); dashNews(); };
@@ -1407,7 +1409,8 @@
     if (mobileNav.matches) chatShow(false); // na telefonie czat zasłania całą stronę
     const activeNav = name === "strategy" ? "strategies" : name;
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === activeNav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    closeMenu(); sectionSeen(name);
+    if (!$("#cfg-menu")?.matches(":popover-open")) closeMenu(); // wybór w Konfiguracji odświeża widok, ale na telefonie zostawia menu
+    sectionSeen(name);
     if (prev === name) return;
     window.scrollTo(0, 0);
     const viewEl = $(VIEW_EL[name] || ""); 
@@ -1657,43 +1660,44 @@
   const ZONES = "Pacific/Honolulu America/Anchorage America/Los_Angeles America/Denver America/Chicago America/New_York America/Halifax America/St_Johns America/Sao_Paulo Atlantic/Azores Europe/London Europe/Warsaw Europe/Athens Europe/Istanbul Asia/Tehran Asia/Dubai Asia/Kabul Asia/Karachi Asia/Kolkata Asia/Kathmandu Asia/Dhaka Asia/Yangon Asia/Bangkok Asia/Shanghai Asia/Tokyo Australia/Adelaide Australia/Sydney Pacific/Noumea Pacific/Auckland".split(" ");
   const zoneMinutes = (z) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: z, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(new Date()).map((x) => [x.type, Number(x.value)])); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Date.now()) / 9e5) * 15; };
   const zoneLabel = (m) => "UTC " + (m < 0 ? "−" : "+") + Math.floor(Math.abs(m) / 60) + (m % 60 ? ":" + String(Math.abs(m) % 60).padStart(2, "0") : "");
+  // Strefa urządzenia to „Automatyczny”; każde inne przesunięcie jest na liście raz, od najmniejszego.
+  const zoneOffset = (z) => { try { return zoneMinutes(z === "auto" ? deviceZone() : z); } catch { return 0; } };
+  const autoZone = () => zoneOffset(preferences.timeZone) === zoneOffset("auto"); // to samo przesunięcie co w urządzeniu
   function zoneList() {
-    // Wybrana strefa ma pierwszeństwo, potem strefa urządzenia, potem lista; każde przesunięcie tylko raz.
-    const by = new Map(); for (const z of [preferences.timeZone, "auto", ...ZONES]) try { const m = zoneMinutes(z === "auto" ? deviceZone() : z); if (!by.has(m)) by.set(m, z); } catch { /* strefa nieznana tej przeglądarce */ }
-    return [...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m)]);
+    const mine = zoneOffset("auto"), by = new Map(); for (const z of ZONES) { const m = zoneOffset(z); if (m !== mine && !by.has(m)) by.set(m, z); }
+    return [["auto", zoneLabel(mine), "Automatisch"], ...[...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m), ""])];
   }
-  // Konfiguracja (właściciel, 28.12.2026, 13:15): menu z samych napisów, a obok wybranej pozycji lista możliwości.
+  // Konfiguracja (właściciel, 29.12.2026, 9:27): poziom 1 to obecne wybory (flaga i język, motyw, strefa, format kursów). Kliknięcie rozwija pod wierszem inne opcje, wybór je zwija i wraca do poziomu 1.
+  // Pozycja: [wartość, znak przed nazwą, nazwa]. Flaga i ikona to gotowy HTML z tego pliku, reszta jest zwykłym tekstem.
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/></svg>', MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.500 14.300A8.700 8.700 0 0 1 9.700 3.500a.6.600 0 0 0-.8-.7 9.700 9.700 0 1 0 12.300 12.300.6.600 0 0 0-.7-.8z"/></svg>';
   const CFG = {
-    lang: { list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], l[3]]), now: () => siteLang()[0], set: (v) => setLang(v) },
-    theme: { list: () => [["light", "Hell"], ["dark", "Dunkel"]], now: () => root.dataset.theme, set: (v) => setTheme(v === "dark") },
-    tz: { list: zoneList, now: () => preferences.timeZone, set: (v) => { preferences.timeZone = validZone(v) ? v : "Europe/Warsaw"; savePreferences({ timezone: preferences.timeZone }); render(); route(); } },
-    odds: { list: () => [["dec", "1.91"], ["frac", "10/11"], ["american", "−110"]], now: () => preferences.oddsFormat, set: (v) => { preferences.oddsFormat = v; savePreferences({ odds_format: v }); render(); route(); } },
+    lang: { name: "Sprache", list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], '<span class="fi fi-' + l[2] + '" aria-hidden="true"></span>', l[3]]), now: () => siteLang()[0], set: (v) => { try { sessionStorage.setItem("owltips-cfg", "1"); } catch { /* menu po prostu się nie otworzy */ } setLang(v); } },
+    theme: { name: "Design", list: () => [["light", SUN, "Hell"], ["dark", MOON, "Dunkel"]], now: () => root.dataset.theme, set: (v) => setTheme(v === "dark") },
+    tz: { name: "Zeitzone", list: zoneList, now: () => (autoZone() ? "auto" : zoneList().find(([v]) => v !== "auto" && zoneOffset(v) === zoneOffset(preferences.timeZone))?.[0]), row: () => [zoneLabel(zoneOffset(preferences.timeZone)), autoZone() ? "Automatisch" : "Manuell"], set: (v) => { preferences.timeZone = validZone(v) ? v : "Europe/Warsaw"; savePreferences({ timezone: preferences.timeZone }); render(); route(); } },
+    odds: { name: "Quotenformat", list: () => [["dec", "1.91", "Dezimal"], ["frac", "10/11", "Bruch"], ["american", "−110", "Amerikanisch"]], now: () => preferences.oddsFormat, set: (v) => { preferences.oddsFormat = v; savePreferences({ odds_format: v }); render(); route(); } },
   };
   function renderSettingsPreferences() {
-    for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), now = c.now(); if (!box) continue;
-      const html = c.list().map(([v, name]) => '<button type="button" role="menuitemradio" tabindex="' + (v === now ? 0 : -1) + '" data-v="' + esc(v) + '" aria-checked="' + (v === now) + '">' + esc(name) + '</button>').join("");
-      if (box._html !== html) { const at = box.contains(document.activeElement) ? document.activeElement.dataset.v : null, top = box.scrollTop; box._html = html; box.innerHTML = html; box.scrollTop = top; if (at) [...box.children].find((b) => b.dataset.v === at)?.focus({ preventScroll: true }); } }
+    const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark, name) => '<span class="cfg-m">' + mark + '</span>' + (name ? '<span>' + name + '</span>' : "");
+    for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), row = document.querySelector('[data-cfg="' + k + '"]'); if (!box || !row) continue;
+      const now = c.now(), list = c.list(), cur = c.row?.() || (list.find(([v]) => v === now) || list[0]).slice(1);
+      put(row, cell(...cur) + '<svg class="cfg-v" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l4.500-4.500"/></svg>'); row.setAttribute("aria-label", c.name + ": " + cur.filter((x) => !x.startsWith("<")).join(" "));
+      put(box, list.filter(([v]) => v !== now).map(([v, mark, name]) => '<button type="button" data-v="' + esc(v) + '">' + cell(mark, name) + '</button>').join("")); }
   }
-  { const menu = $("#cfg-menu"), items = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => b.nextElementSibling, inline = () => innerWidth <= 860; let timer = null;
-    const openSub = (b) => {
-      clearTimeout(timer); items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); if (!b) return;
-      const sub = subOf(b); sub.style.top = ""; sub.scrollTop = Math.max(0, (sub.querySelector("[aria-checked=true]")?.offsetTop || 0) - 90);
-      if (!inline()) { const r = sub.getBoundingClientRect(); if (r.bottom > innerHeight - 8) sub.style.top = innerHeight - 8 - r.bottom + sub.offsetTop + "px"; }
-    };
-    // Myszą lista otwiera się po najechaniu. Krótka zwłoka, żeby droga na ukos do listy nie przełączała na sąsiednią pozycję.
-    items.forEach((b) => {
-      b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || inline() || b.ariaExpanded === "true") return; clearTimeout(timer); timer = setTimeout(openSub, items.some((x) => x.ariaExpanded === "true") ? 110 : 0, b); });
-      b.addEventListener("pointerleave", () => clearTimeout(timer));
-      b.addEventListener("click", (e) => { const on = b.getAttribute("aria-expanded") === "true"; openSub(on && (inline() || !e.detail) ? null : b); if (!e.detail && !on) (subOf(b).querySelector("[aria-checked=true]") || subOf(b).firstElementChild)?.focus(); });
+  { const menu = $("#cfg-menu"), items = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => b.nextElementSibling;
+    const openSub = (b) => { items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); if (b) subOf(b).scrollTop = 0; menu.placeNow?.(); };
+    menu.addEventListener("click", (e) => {
+      const row = e.target.closest("[data-cfg]"), o = e.target.closest("[data-v]");
+      if (row) openSub(row.getAttribute("aria-expanded") === "true" ? null : row);
+      else if (o) { const b = o.parentElement.previousElementSibling; openSub(null); b.focus({ preventScroll: true }); if (e.detail) b.classList.add("quiet"); CFG[b.dataset.cfg].set(o.dataset.v); renderSettingsPreferences(); }
     });
-    menu.addEventListener("click", (e) => { const o = e.target.closest("[data-v]"); if (!o) return; const k = o.parentElement.previousElementSibling.dataset.cfg; if (o.getAttribute("aria-checked") !== "true") CFG[k].set(o.dataset.v); renderSettingsPreferences(); menu.hidePopover(); }); // wybór zamyka całe menu (właściciel, 28.12.2026, 13:26)
     menu.addEventListener("keydown", (e) => {
-      const sub = e.target.closest(".cfg-sub"), list = sub ? [...sub.children] : items, at = list.indexOf(e.target), n = list.length;
-      const to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
-      if (to !== undefined) list[to].focus(); else if (/^Arrow(Right|Left)$/.test(e.key) && !sub) { openSub(e.target); (subOf(e.target).querySelector("[aria-checked=true]") || subOf(e.target).firstElementChild)?.focus(); } else if (/^Arrow(Right|Left)$/.test(e.key) && sub) { const b = sub.previousElementSibling; openSub(null); b.focus(); } else return;
-      e.preventDefault();
+      const list = [...menu.querySelectorAll("button")].filter((b) => b.offsetParent), at = list.indexOf(e.target), n = list.length, to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+      if (to !== undefined && at >= 0) { list[to].focus(); e.preventDefault(); }
     });
     menu.addEventListener("toggle", (e) => { if (e.newState === "closed") openSub(null); else renderSettingsPreferences(); });
+    // Zmiana języka wczytuje stronę od nowa; menu wraca otwarte na poziomie 1, z nowym językiem.
+    let back = false; try { back = sessionStorage.getItem("owltips-cfg") === "1"; sessionStorage.removeItem("owltips-cfg"); } catch { /* bez pamięci karty */ }
+    if (back) setTimeout(() => { if (mobileNav.matches) $("#menu-open").click(); if (!menu.matches(":popover-open")) menu.showPopover(); }, 0);
   }
   renderSettingsPreferences();
   // Ustawienia z konta nadpisują lokalne po zalogowaniu (na każdym urządzeniu te same).
