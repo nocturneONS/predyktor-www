@@ -91,7 +91,9 @@
   /** Cała sekcja jako HTML. Ten sam kod buduje strony dla wyszukiwarek (tools/build-i18n.mjs). */
   const markup = (id) => { const now = find(id); return '<h1 class="sr-only">' + esc("Kalkulatory") + '</h1><div class="calc"><nav class="calc-nav" aria-label="' + esc("Kalkulatory") + '">' + CALC.map((c) => '<a href="' + H.href("calculator", c.id) + '"' + (c === now ? ' aria-current="page"' : "") + '>' + esc(c.name) + '</a>').join("") + '</nav><div class="calc-panel" id="calc-panel">' + body(now) + '</div></div>'; };
   function panel(focus) { root().querySelector("#calc-panel").innerHTML = body(current); if (focus) root().querySelector('[data-calc="' + focus + '"]')?.focus(); }
-  function show(id, helpers) { Object.assign(H, { href: hash }, helpers); current = find(id); const view = root(); if (view) view.innerHTML = markup(id); }
+  function show(id, helpers) { Object.assign(H, { href: hash }, helpers); current = find(id); const view = root(); if (!view) return; view.innerHTML = markup(id);
+    // Telefon: przyciski w jednym przesuwanym wierszu, wybrany na środku.
+    requestAnimationFrame(() => { const nav = view.querySelector(".calc-nav"), on = nav?.querySelector("[aria-current]"); if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2; }); }
   const LIMIT = { chance: (v) => v > 0 && v < 100, stake: (v) => v > 0, bank: (v) => v > 0 };
   document.addEventListener("input", (e) => {
     const key = e.target.dataset?.calc; if (!key || !current) return; const s = S[current.id], odds = /^odds(\d+)$/.exec(key); let v;

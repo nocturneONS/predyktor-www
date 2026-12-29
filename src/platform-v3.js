@@ -357,14 +357,14 @@
   const dayMonth = (v) => { const d = new Date(String(v || "") + "T12:00:00"); return isNaN(d) ? "" : new Intl.DateTimeFormat("pl-PL", { day: "2-digit", month: "2-digit" }).format(d); };
   /** Kartki w meczu, obie drużyny razem (piłka; football-data.co.uk). Zera nie pokazujemy. */
   const cardsOf = (g) => { const [y, r] = Array.isArray(g.cards) ? g.cards : []; return y || r ? '<span class="crd"><span aria-hidden="true">' + (y ? y + '<em></em>' : "") + (r ? r + '<em class="r"></em>' : "") + '</span><span class="sr-only">' + "Kartki w meczu: żółte {y}, czerwone {r}".replace("{y}", y).replace("{r}", r) + '</span></span>' : ""; };
-  function formTile(sides, sets = false) { // sets: tenis, długie wyniki; archiwum zna tylko datę początku turnieju, nie meczu
+  function formTile(sides, sets = false) { // sets: tenis, długie wyniki; mecze sprzed 4.12.2026 znamy tylko z datą początku turnieju (start), mają gwiazdkę
     const col = ({ name, full, games, flag: mini }) => { const kind = (g) => (g.draw ? "d" : g.win ? "w" : "l");
       return '<section class="fm' + (sets ? " is-sets" : "") + '"><header>' + (mini || "") + '<b title="' + esc(full) + '">' + esc(name) + '</b></header><ol>'
-        + games.slice(0, 10).map((g) => '<li class="' + kind(g) + '"><i aria-hidden="true">' + { w: "✓", d: "=", l: "×" }[kind(g)] + '</i><p><b title="' + (g.at ? (g.home ? "Dom" : "Wyjazd") : esc(g.full || g.opp)) + '">' + esc(g.opp) + '</b><small>' + esc(String(g.score || "").replace(/-/g, "\u2011")) + cardsOf(g) + (g.date ? '<time datetime="' + esc(g.date) + '">' + esc(fmtDay(g.date)) + '</time>' : "") + '</small></p><span class="sr-only">' + (g.draw ? "Remis" : g.win ? "Wygrana" : "Porażka") + '</span></li>').join("") + '</ol></section>'; };
-    const list = sides.filter((x) => x.games.length); return list.length ? '<article class="form-panel">' + list.map(col).join("") + (sets && list.some((x) => x.games.some((g) => g.date)) ? '<p class="fm-note">Data to początek turnieju.</p>' : "") + '</article>' : "";
+        + games.slice(0, 10).map((g) => '<li class="' + kind(g) + '"><i aria-hidden="true">' + { w: "✓", d: "=", l: "×" }[kind(g)] + '</i><p><b title="' + (g.at ? (g.home ? "Dom" : "Wyjazd") : esc(g.full || g.opp)) + '">' + esc(g.opp) + '</b><small>' + esc(String(g.score || "").replace(/-/g, "\u2011")) + cardsOf(g) + (g.date ? '<time datetime="' + esc(g.date) + '">' + esc(fmtDay(g.date)) + (g.start ? "*" : "") + '</time>' : "") + '</small></p><span class="sr-only">' + (g.draw ? "Remis" : g.win ? "Wygrana" : "Porażka") + '</span></li>').join("") + '</ol></section>'; };
+    const list = sides.filter((x) => x.games.length); return list.length ? '<article class="form-panel">' + list.map(col).join("") + (list.some((x) => x.games.slice(0, 10).some((g) => g.start)) ? '<p class="fm-note">* początek turnieju</p>' : "") + '</article>' : "";
   }
   function tennisForm(t) {
-    const ps = t.snap.statistics?.players || {}, side = (p, name, code) => ({ flag: h2hFlag(code, name), name: initName(name), full: name, games: (Array.isArray(p?.form) ? p.form : []).slice(0, 10).map((m) => ({ win: m.result === "W", opp: initName(m.opponent), full: m.opponent, score: m.score, date: m.date })) });
+    const ps = t.snap.statistics?.players || {}, side = (p, name, code) => ({ flag: h2hFlag(code, name), name: initName(name), full: name, games: (Array.isArray(p?.form) ? p.form : []).slice(0, 10).map((m) => ({ win: m.result === "W", opp: initName(m.opponent), full: m.opponent, score: m.score, date: m.date, start: !m.exact })) });
     return formTile([side(ps.a, t.a, t.ca), side(ps.b, t.b, t.cb)], true);
   }
 
@@ -482,8 +482,9 @@
     const col = (side) => { const name = side === "a" ? t.a : t.b, c = side === "a" ? t.ca : t.cb;
       return '<div class="h2h-col"><span class="p-ava">' + h2hFlag(c, name) + '</span><b class="h2h-name">' + nameHtml(name) + '</b></div>'; };
     const header = '<div class="h2h-head">' + col("a") + '<strong class="h2h-res">' + (head ? esc(head.wa) + ' – ' + esc(head.wb) : "vs.") + '</strong>' + col("b") + '</div>';
-    const minutes = (pa?.stats?.minutes_last5 != null || pb?.stats?.minutes_last5 != null ? (() => { const m = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
-          return '<div class="h2h-minrow"><b>' + esc(m(pa?.stats?.minutes_last5)) + '</b><span class="h2h-flabel">Minuty na korcie<small>Ostatnie 5 meczów</small></span><b>' + esc(m(pb?.stats?.minutes_last5)) + '</b></div>'; })() : "");
+    const minutes = (pa?.stats?.minutes_7d != null || pb?.stats?.minutes_7d != null ? // 7 dni przed meczem (właściciel, 29.12.2026, 14:15)
+          (() => { const m = (v) => v == null ? "—" : Math.round(Number(v)) + " min";
+          return '<div class="h2h-minrow"><b>' + esc(m(pa?.stats?.minutes_7d)) + '</b><span class="h2h-flabel">Minuty na korcie<small>Ostatnie 7 dni</small></span><b>' + esc(m(pb?.stats?.minutes_7d)) + '</b></div>'; })() : "");
     return { head: header, games: listHtml, meets: /^<ul/.test(listHtml), stats: out && minutes + out };
   }
   function fmtDay(v) { const d = new Date(String(v || "") + (String(v || "").length === 10 ? "T00:00:00" : "")); return isNaN(d) ? String(v || "") : d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" }); }
