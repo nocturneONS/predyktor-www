@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="99d41a8797";
+ const VERSION="419a10485e";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null,isAdmin=false;
  const button=document.getElementById("admin-console-button");
@@ -88,6 +88,11 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
  }
  // Redakcja (26.12.2026): trzy duże ikony na środku zamiast zakładek. Nazwa jest w dymku i dla czytników ekranu.
  const ED_ICONS={news:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.5 3.5h13A2.5 2.5 0 0 1 21 6v12a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18V6a2.5 2.5 0 0 1 2.5-2.5zM8 7.8a1.2 1.2 0 0 0 0 2.4h8a1.2 1.2 0 0 0 0-2.4zM8 13.8a1.2 1.2 0 0 0 0 2.4h4.5a1.2 1.2 0 0 0 0-2.4z"/></svg>',social:'<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,72H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48,48,0,0,0,200,72ZM179,207.89l0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z"/></svg>',tips:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.500 2h13A1.500 1.500 0 0 1 20 3.500V21.300a.7.7 0 0 1-1.120.560L16.700 20.200l-2.300 1.700a.7.7 0 0 1-.830 0L12 20.700l-1.570 1.200a.7.7 0 0 1-.830 0L7.300 20.200l-2.180 1.660A.7.7 0 0 1 4 21.300V3.500A1.500 1.500 0 0 1 5.500 2zM12 5.600l1.700 3.450 3.800.55-2.750 2.680.65 3.790L12 14.280l-3.400 1.790.65-3.790L6.500 9.600l3.800-.55z"/></svg>'};
+ // Na telefonie działy i karty są w jednym przesuwanym wierszu: wybrany ustawia się na środku.
+ const middle=n=>{const on=n?.querySelector("[aria-current=page],[aria-pressed=true]");if(on&&n.scrollWidth>n.clientWidth)n.scrollLeft=on.offsetLeft-(n.clientWidth-on.offsetWidth)/2};
+ let centred=null;
+ const middleAll=()=>{if(centred===current)return;centred=current;requestAnimationFrame(()=>document.querySelectorAll("#admin-subnav,#admin-view .admin-tabs").forEach(middle))};
+ document.addEventListener("click",e=>{const n=e.target.closest?.("#ss-tabs");if(n)requestAnimationFrame(()=>middle(n))});
  function buildSubnav(){
   const nav=document.getElementById("admin-subnav");if(!nav)return;
   const draw=()=>{
@@ -97,7 +102,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    nav.innerHTML=GROUPS.filter(g=>areaOf(g)===areaOf(g0)).map(g=>{const total=g.views.reduce((s,v)=>s+num(v[2]),0);
     if(ed)return '<a href="'+OwlRoute.toPath(hashOf(g.views[0][0]))+'" data-admin-view="'+g.views[0][0]+'" title="'+esc(g.label)+'" aria-label="'+esc(g.label)+(total?", do sprawdzenia: "+total:"")+'"'+(g===g0?' aria-current="page"':"")+">"+ED_ICONS[g.id]+(total?'<span class="count" aria-hidden="true">'+(total>99?"99+":total)+"</span>":"")+"</a>";
     return '<a href="'+OwlRoute.toPath(hashOf(g.views[0][0]))+'" data-admin-view="'+g.views[0][0]+'"'+(g===g0?' aria-current="page"':"")+'><span class="sub-dot" aria-hidden="true"></span>'+esc(g.label)+(total?'<span class="count">'+total+"</span>":"")+"</a>"}).join("");
-   renderTabs();
+   renderTabs();middleAll();
   };
   // liczniki kolejek przeliczane z panelu do menu i zakładek
   let pending=false;

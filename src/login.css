@@ -33,3 +33,7 @@
 @media (max-width:30em){.signin-box{padding:1.5rem 1.125rem 1.125rem}}@media (max-height:45em){.signin-box{padding-block:1.125rem .875rem}.signin-box .lg-sub{margin-bottom:.75rem}.lg-tabs{margin-bottom:.75rem}#lg-form{row-gap:.5625rem}.signin-box .lg-field input{min-height:2.625rem}.lg-foot{margin-top:.375rem}}
 @media (prefers-reduced-motion:reduce){.lg-tabs::before,.signin-box .lg-tabs button{transition:none}.lg-dialog[open],.lg-dialog[open]::backdrop{animation:none}}
 .signin-box,.signin-box :is(input,label){cursor:default}.signin-box input[type=checkbox]{cursor:pointer}
+
+/* Telefon (właściciel, 29.12.2026, 13:22): „×” w okienku, bo klawiatura zasłania tło; większe pole zgody i link do regulaminu */
+.signin-box .lg-x{display:none}
+@media (max-width:53.75em){.lg-dialog .signin-box .lg-x{position:absolute;z-index:2;top:.375rem;right:.375rem;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:.75rem;background:none;color:var(--m)}.lg-check{min-height:2.75rem}.lg-check input{width:1.625rem;height:1.625rem}.lg-check a{display:inline-block;padding:.6875rem 0}}
