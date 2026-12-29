@@ -947,7 +947,7 @@ html[data-theme=light] :is(#edge-view,#value-view,#dropping-view,#list-view,#hel
 html[data-theme=light] .slip{--paper:#fff;--paper2:#fbfbf8;filter:drop-shadow(0 0 .7px rgba(17,24,39,.55)) drop-shadow(0 6px 12px rgba(17,24,39,.1))}
 .slip::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(var(--paper),var(--paper2));--zt:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg);--zb:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg);-webkit-mask:var(--zt) top/calc(2*var(--tooth)) 51% round no-repeat,var(--zb) bottom/calc(2*var(--tooth)) 51% round no-repeat;mask:var(--zt) top/calc(2*var(--tooth)) 51% round no-repeat,var(--zb) bottom/calc(2*var(--tooth)) 51% round no-repeat}
 .slip:is(:hover,:active){transform:none}.slip:focus-visible{outline:2px solid var(--text);outline-offset:4px}
-.slip .card-top{justify-content:center;padding-bottom:16px}.slip-main{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:16px 0;border-block:1.5px dashed color-mix(in srgb,var(--muted) 46%,transparent);text-align:center}
+.slip .card-top{padding-bottom:12px}.slip-main{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:16px 0;border-block:1.5px dashed color-mix(in srgb,var(--muted) 46%,transparent);text-align:center}
 .slip .title{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}.tip-line{margin:3px 0 0;font-size:13px;line-height:1.35;color:var(--muted)}.slip .match{align-items:center;gap:4px;margin:13px 0 0;font-size:13px}.slip .match-players{font-weight:600;color:var(--text)}
 .slip .card-foot{margin:0;padding-top:14px;border:0}.slip .odds{font-size:22px}
 /* Typ z tenisa (właściciel, 27.12.2026, 12:41): kupon, kursy i forma obok statystyk */
@@ -1134,7 +1134,7 @@ p,li,dd{text-wrap:pretty}
 @media (max-width:860px){.cfg-text button,.up-menu .up-item,.bell-menu a,.bell-menu .bell-none{min-height:46px;font-size:15px}.cfg-sub{max-height:min(334px,100dvh - 96px)}}
 .me-r .to{display:flex;align-items:center}.me-r .to .ot-arr{margin:0 1px}
 .me-r em{font-style:normal;font-size:13px;font-weight:650;text-align:right}.me-r em.up{color:var(--up)}.me-r em.dn{color:var(--down)}
-.card-foot .votes{margin-left:-6px}.card-foot .votes .vote-note{right:auto;left:6px;width:max-content;max-width:190px;white-space:normal;text-align:left}
+.card-foot .votes{margin-right:-6px}.card-foot .votes .vote-note{right:0;left:auto;width:max-content;max-width:190px;white-space:normal;text-align:left}
 /* Dashboard (właściciel, 28.12.2026, 17:01): wykres miesiąca pod „Moją skutecznością”, wczoraj w małym kafelku, wybierane kategorie wiadomości, bez ramek w ciemnym motywie. */
 html[data-theme=dark] .db-tile{border-color:transparent}
 #db-mine{flex:none}
@@ -1202,6 +1202,9 @@ body:has(.to-top:not([hidden])) .ntf-box{bottom:calc(max(16px,env(safe-area-inse
 /* Liczba pozycji na stronie: sama liczba, bez strzałki */
 .sel-pop.is-narrow{padding:4px}.sel-pop.is-narrow .sel-opt{padding-inline:0;text-align:center;justify-content:center;white-space:nowrap}.app .me-pager select:not([multiple]):not([size]){width:50px;padding:0;background-image:none;text-align:center;text-align-last:center}
 /* Typy w widoku listy: dwie tabele z równymi kolumnami (właściciel, 29.12.2026, 10:05) */
-.ml-tips tbody[data-id]{cursor:pointer}.ml-name a{color:inherit;text-decoration:none}.ml-tips tbody[data-id]:hover .ml-name a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.ml-tips tbody[data-id]{cursor:pointer}.ml-name a{color:inherit;text-decoration:none}
 @media (min-width:1021px){.ml-tips{table-layout:fixed}.ml-tips th:nth-child(1){width:86px}.ml-tips th:nth-child(2){width:19%}.ml-tips th:nth-child(3){width:25%}.ml-tips th:nth-child(5){width:17%}.ml-tips th:nth-child(6){width:104px}}
 @media (max-width:1020px){.ml-tips td.ml-odds{grid-column:2/4}}
+/* Kupon w Typach jak kafelek w Market Edge (właściciel, 29.12.2026, 10:35): liga z lewej, data z prawej, na dole kurs z lewej, kciuki z prawej */
+.slip .card-top>.result{margin-left:auto}.slip .card-top>.disc-date{font-size:12px}@media (min-width:1181px) and (max-width:1400px){.slip{padding-inline:15px}}.tip-top>.disc>.lg-name{white-space:normal}
+@media (min-width:1181px) and (max-width:1400px){.slip .lg-match:is(:has(.lg-team),:has(.lg-person)){column-gap:3px}.slip :is(.lg-team,.lg-person){font-size:11.5px}}

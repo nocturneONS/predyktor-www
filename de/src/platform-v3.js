@@ -97,10 +97,11 @@
   // Kraj turnieju z kalendarza (nazwy angielskie) → kod ISO flagi.
   const COUNTRY = { "argentina":"ar","australia":"au","austria":"at","belgium":"be","bolivia":"bo","brazil":"br","bulgaria":"bg","canada":"ca","chile":"cl","china":"cn","colombia":"co","croatia":"hr","czechia":"cz","czech republic":"cz","denmark":"dk","ecuador":"ec","egypt":"eg","finland":"fi","france":"fr","germany":"de","great britain":"gb","greece":"gr","hong kong":"hk","hungary":"hu","india":"in","indonesia":"id","ireland":"ie","israel":"il","italy":"it","japan":"jp","kazakhstan":"kz","mexico":"mx","monaco":"mc","morocco":"ma","netherlands":"nl","new caledonia":"nc","new zealand":"nz","norway":"no","paraguay":"py","peru":"pe","philippines":"ph","poland":"pl","portugal":"pt","qatar":"qa","romania":"ro","saudi arabia":"sa","serbia":"rs","singapore":"sg","slovakia":"sk","slovenia":"si","south africa":"za","south korea":"kr","korea":"kr","spain":"es","sweden":"se","switzerland":"ch","taiwan":"tw","chinese taipei":"tw","thailand":"th","tunisia":"tn","turkey":"tr","türkiye":"tr","ukraine":"ua","united arab emirates":"ae","united kingdom":"gb","united states":"us","usa":"us","uruguay":"uy","uzbekistan":"uz","vietnam":"vn" };
   const countryFlag = (name) => { const iso = COUNTRY[String(name || "").trim().toLowerCase()]; return iso ? '<span class="fi fi-' + iso + ' fis" role="img" aria-label="' + esc(name) + '"></span>' : ""; };
+  const tourRank = (tn) => String(tn?.category || "").replace(/_/g, " ").replace(/^GRAND SLAM$/i, "Grand Slam").replace(/^WTA FINALS$/i, "WTA Finals").trim();
   // „WTA_125” → „WTA 125”; Wielki Szlem i finały po nazwie turnieju, reszta po mieście („La Paz 2” → „La Paz”).
   function tourLabel(tn, fallback) {
     if (!tn || (!tn.category && !tn.city)) return fallback || "Tennis";
-    const cat = String(tn.category || "").replace(/_/g, " ").replace(/^GRAND SLAM$/i, "Grand Slam").replace(/^WTA FINALS$/i, "WTA Finals").trim();
+    const cat = tourRank(tn);
     const city = String(tn.city || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+\d+$/, "").replace(/,.*$/, "").trim();
     const proper = (x) => String(x || "").toLowerCase().replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
     const named = /grand slam|finals|cup/i.test(cat) ? proper(tn.tournament_name) : city;
@@ -162,13 +163,26 @@
   const LEAGUES = { E0: ["Premier League", "gb-eng"], E1: ["Championship", "gb-eng"], SC0: ["Scottish Premiership", "gb-sct"], D1: ["Bundesliga", "de"], I1: ["Serie A", "it"], SP1: ["LaLiga", "es"], F1: ["Ligue 1", "fr"], N1: ["Eredivisie", "nl"], B1: ["Jupiler Pro League", "be"], P1: ["Liga Portugal", "pt"],
     T1: ["Süper Lig", "tr"], G1: ["Super League", "gr"], POL: ["Ekstraklasa", "pl"], "La Liga": ["LaLiga", "es"], "Super League (Grecja)": ["Super League", "gr"], NBA: ["NBA", "us"], NHL: ["NHL", "us"] };
   Object.values(LEAGUES).forEach((l) => { LEAGUES[l[0]] ??= l; });
-  const leagueTag = (name, iso) => '<span class="fi fi-' + (iso || "neutral") + '" aria-hidden="true"></span><span class="lg-name" title="' + esc(name) + '">' + esc(name) + '</span>';
+  const leagueTag = (name, iso, full = name) => '<span class="fi fi-' + (iso || "neutral") + '" aria-hidden="true"></span><span class="lg-name" title="' + esc(full) + '">' + esc(name) + '</span>';
   function leagueOf(sport, league, tournament, fallback) {
     if (sport === "nba" || sport === "nhl") return leagueTag(...LEAGUES[sport.toUpperCase()]);
-    if (sport === "tennis") return leagueTag(tourLabel(tournament, fallback || "Tennis"), COUNTRY[String(tournament?.country || "").trim().toLowerCase()]);
+    // Tenis w kafelkach i na listach: sama ranga („WTA 125”); miasto i nawierzchnia są w szczegółach typu (właściciel, 29.12.2026, 10:35).
+    if (sport === "tennis") return leagueTag(tourRank(tournament) || tourLabel(tournament, fallback || "Tennis"), COUNTRY[String(tournament?.country || "").trim().toLowerCase()], tourLabel(tournament, fallback || "Tennis"));
     const known = LEAGUES[String(league || "").trim()]; return known ? leagueTag(...known) : leagueTag(srv(league) || (sport === "cs2" ? "CS2" : "Fußball"));
   }
   const tipLeague = (t) => leagueOf(t.raw.sport || "tennis", t.raw.tournament_name, t.raw.tournament, t.tour);
+  /** Szczegóły typu, tenis: pełna nazwa z nawierzchnią, np. „WTA 125 Limoges indoor hard court”. */
+  const tipPlace = (t) => { const tn = t.raw.tournament || {}, surf = String(tn.surface || t.raw.surface || "").trim().toLowerCase(); if ((t.raw.sport || "tennis") !== "tennis") return tipLeague(t);
+    return leagueTag([t.tour, tn.indoor === true ? "indoor" : tn.indoor === false ? "outdoor" : "", surf && surf + " court"].filter(Boolean).join(" "), COUNTRY[String(tn.country || "").trim().toLowerCase()]); };
+  // Krótkie nazwy w kafelkach i na listach (właściciel, 29.12.2026, 10:35): „Houston Rockets” → „Houston”, zawodnik z inicjałem: „E.Alexandrova”, „L.James”. Pełna nazwa jest w dymku i w szczegółach typu.
+  // Dwie drużyny z jednego miasta w tej samej lidze zachowują przydomek.
+  const TWO_IN_CITY = { "los angeles lakers": "LA Lakers", "los angeles clippers": "LA Clippers", "new york rangers": "NY Rangers", "new york islanders": "NY Islanders" };
+  const shortName = (sport, name) => { const n = String(name || "").trim(); if (/^(nba|nhl)$/.test(sport)) return TWO_IN_CITY[n.toLowerCase()] || nameParts(n)[1] || n; return /^(football|cs2)$/.test(sport) ? n : initName(n); };
+  /** Nazwa zakładu: `t` ma sport, home i away; player to zakład na zawodnika (nazwisko stoi przed „powyżej” albo dwukropkiem). */
+  function shortPick(v, t, player) {
+    const text = String(v || ""), m = player && (/^(.+?)( (?:\p{Ll}+ ){0,2}[+−-]?\d+(?:[.,]\d+)?.*)$/u.exec(text) || /^(.+?)(: .+)$/.exec(text)); if (m) return initName(m[1]) + m[2]; if (player) return text;
+    return [t.home, t.away].filter(Boolean).reduce((x, n) => x.replace(n, () => shortName(t.sport, n)), text);
+  }
   function title(t) {
     if (t.sport && t.sport !== "tennis") return srv(t.selection_label || t.publication_snapshot?.selection_label) || "Tipp";
     const m = String(t.market_key || t.market || "").toUpperCase(), sel = String(t.selection_key || "").toLowerCase();
@@ -244,10 +258,10 @@
     return (label && shortBet(label)) || t.title;
   }
   /** Nazwa typu zawsze w jednym wierszu: skraca się nazwa („Day'Ron Sh…”), a „poniżej 11,5” zostaje. Cała jest w dymku. */
-  // player: zakład na zawodnika pokazuje na kafelku samo nazwisko („Kornet poniżej 13,5”); imię jest w dymku i w widoku listy (właściciel, 27.12.2026, 16:28).
-  const oneLine = (v, player) => { const m = /^(.+?)( (?:\p{Ll}+ ){0,2}[+−-]?\d+(?:[.,]\d+)?)$/u.exec(v) || (player && /^(.+?)(: .+)$/.exec(v)) || [, v, ""]; if (player && m[2]) m[1] = m[1].replace(/^\S+\s+(?=\S)/, ""); return '<span class="cut" title="' + esc(v) + '"><span>' + esc(m[1]) + '</span>' + (m[2] ? '<span>' + esc(m[2]) + '</span>' : "") + '</span>'; };
+  const oneLine = (v, full = v) => { const m = /^(.+?)( (?:\p{Ll}+ ){0,2}[+−-]?\d+(?:[.,]\d+)?)$/u.exec(v) || [, v, ""]; return '<span class="cut" title="' + esc(full) + '"><span>' + esc(m[1]) + '</span>' + (m[2] ? '<span>' + esc(m[2]) + '</span>' : "") + '</span>'; };
   const PLAYER_BET = /^NBA_PLAYER_/i;
-  const tipHead = (t) => '<h2 class="title">' + oneLine(tipPick(t), PLAYER_BET.test(t.raw.market_key)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
+  const tipShort = (t) => shortPick(tipPick(t), { sport: t.raw.sport || "tennis", home: t.a, away: t.b }, PLAYER_BET.test(t.raw.market_key));
+  const tipHead = (t) => '<h2 class="title">' + oneLine(tipShort(t), tipPick(t)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
   // Logo NBA i NHL (właściciel, 27.12.2026, 14:53) i herby klubów piłkarskich (17:25): obrazy pokazujemy wprost z serwerów Wikimedia, u nas są tylko adresy (standings/logos.py w repo predyktor).
   // Brak logo to szara sowa bez oczu (15:04), w kafelkach z nazwą pod spodem, także w tenisie. CS2 ma flagę kraju zamiast logo (15:57). Nazwa jest też w dymku.
   const hasLogos = (sport) => /^(nba|nhl|football)$/.test(sport), LOGO_ALIAS = { navi: "natusvincere", nip: "ninjasinpyjamas", vp: "virtuspro", laclippers: "losangelesclippers", lalakers: "losangeleslakers", lakings: "losangeleskings" };
@@ -265,9 +279,8 @@
     logosAsked = true;
     try { const d = await request("/standings?id=logos"); if (!d?.teams) return; logos = d.teams; try { localStorage.setItem("owltips-logos", JSON.stringify(logos)); } catch {} redrawLogos(); } catch { /* zostają nazwy i sowy */ }
   }
-  /** Nazwa pod sową: drużyna do dwóch wierszy, tenisista zawsze imię w pierwszym, nazwisko w drugim (właściciel, 27.12.2026, 16:20). */
-  const lgName = (sport, name) => { const m = !/^(football|nba|nhl|cs2)$/.test(sport) && /^(\S+)\s+(.+)$/.exec(String(name).trim());
-    return m ? '<span class="lg-person" aria-hidden="true"><span>' + esc(m[1]) + '</span><span>' + esc(m[2]) + '</span></span>' : '<span class="lg-team" aria-hidden="true">' + esc(name) + '</span>'; };
+  /** Nazwa pod sową: drużyna do dwóch wierszy, tenisista z inicjałem (właściciel, 29.12.2026, 10:35). */
+  const lgName = (sport, name) => (/^(football|nba|nhl|cs2)$/.test(sport) ? '<span class="lg-team" aria-hidden="true">' : '<span class="lg-person" aria-hidden="true"><span>') + esc(shortName(sport, name)) + (/^(football|nba|nhl|cs2)$/.test(sport) ? '</span>' : '</span></span>');
   /** named: tam, gdzie logo zastępuje nazwę, pod sową stoi nazwa; inaczej nie byłoby wiadomo, kto gra. */
   function teamLogo(sport, name, cls = "", named = false) {
     if (!logosAsked && hasLogos(sport)) loadLogos();
@@ -286,10 +299,10 @@
     const res = RESULT[String(t.result || "").toLowerCase()];
     // Bez Premium typ społeczności nie ma szczegółów, więc karta nie jest odnośnikiem.
     return '<article class="card slip' + (t.locked ? ' is-locked"' : '" tabindex="0"') + ' data-id="' + esc(t.id) + '">'
-      + '<div class="card-top"><span class="disc">' + tipDate(t) + tipLeague(t) + (res ? ' <span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + '</span></div>'
+      + '<div class="card-top"><span class="disc">' + tipLeague(t) + '</span>' + (res ? '<span class="result ' + esc(String(t.result).toLowerCase()) + '">' + res + '</span>' : '') + tipDate(t) + '</div>'
       + '<div class="slip-main">' + tipHead(t)
       + '<div class="match"><span class="match-players">' + matchTeams(t.raw.sport, t.a, t.b) + '</span></div></div>'
-      + '<div class="card-foot"><div class="votes">' + voteButtons(t) + '</div>' + bestHtml(t) + '</div></article>';
+      + '<div class="card-foot">' + bestHtml(t) + '<div class="votes">' + voteButtons(t) + '</div></div></article>';
   }
   function render() {
     const grid = $("#grid"); if (!grid) return; const rows = state.tips.filter(notStarted);
@@ -327,7 +340,8 @@
   }
   // H2H i statystyki: bez flag; nazwiska dłuższe niż 10 znaków skracane na końcu do „...”.
   // Nazwa zawodnika z inicjałem imienia: „E.Alexandrova”, „J.Garland”.
-  const initName = (v) => { const w = String(v || "").trim().split(/\s+/).filter(Boolean); return w.length < 2 ? w.join("") : Array.from(w[0])[0].toUpperCase() + "." + w.slice(1).join(" "); };
+  const TWO_NAMES = /^(?:Juan (?:Manuel|Martin|Martín|Pablo|Carlos|Ignacio|Cruz|Bautista)|Jose (?:Luis|Maria)|Maria (?:Camila|Camilla|Lourdes|Jose|Elena)|Ana (?:Sofia|Paula)|Anna Karolina|Marie Louise|Luca Van|Yu Hsiou) /i;
+  const initName = (v) => { const w = String(v || "").trim().split(/\s+/).filter(Boolean), n = TWO_NAMES.test(w.join(" ")) && w.length > 2 ? 2 : 1; return w.length < 2 ? w.join("") : w.slice(0, n).map((x) => Array.from(x)[0].toUpperCase() + ".").join("") + w.slice(n).join(" "); };
   const h2hFlag = (c, name) => { const f = flag(c, name); return f.includes("fi-neutral") ? "<span class=\"fi fi-world\" role=\"img\" aria-label=\"Land unbekannt\"></span>" : f; };
   const short10 = (v) => { const a = Array.from(String(v || "")); return a.length > 10 ? a.slice(0, 10).join("") + "…" : a.join(""); };
   // „Hot” (ostatnie 5 meczów lepsze od średniej): po obu stronach pomarańczowy pasek i liczba, a między nimi ogień (właściciel, 27.12.2026, 14:07).
@@ -720,7 +734,7 @@
     const cards = [["h2h", "H2H", part.games == null ? "" : part.games || noGames], ["stats", "Statistiken", part.stats], ["form", "Form", form], ["analysis", "Analyse", '<div class="prediction-section detail-analysis">' + (words ? '<p class="ai">' + esc(words) + '</p>' : "<div class=\"placeholder\">Die Analyse kommt demnächst.</div>") + pred + '</div>']].filter((x) => x[2]);
     // Gdy pary nie ma w historii, otwiera się pierwsza karta z danymi, a nie pusta H2H.
     if (!cards.some(([k]) => k === tipTab)) tipTab = (cards.find(([k]) => k !== "h2h" || meets) || cards[0])[0];
-    v.innerHTML = '<div class="tip-top"><h2 class="sr-only">' + esc(t.a) + ' – ' + esc(t.b) + '</h2><p class="disc">' + tipDate(t) + tipLeague(t) + '</p>' + part.head + '</div>'
+    v.innerHTML = '<div class="tip-top"><h2 class="sr-only">' + esc(t.a) + ' – ' + esc(t.b) + '</h2><p class="disc">' + tipDate(t) + tipPlace(t) + '</p>' + part.head + '</div>'
       + "<div class=\"tip-tabs\" role=\"tablist\" aria-label=\"Details zum Tipp\">" + cards.map(([k, name]) => '<button type="button" role="tab" id="tt-' + k + '" data-tip-tab="' + k + '" aria-controls="tp-' + k + '" aria-selected="' + (k === tipTab) + '"' + (k === tipTab ? "" : ' tabindex="-1"') + '>' + name + '</button>').join("") + '</div>'
       + cards.map(([k, , html]) => '<div class="tip-pane h2h-section" role="tabpanel" id="tp-' + k + '" aria-labelledby="tt-' + k + '" tabindex="0"' + (k === tipTab ? "" : " hidden") + '>' + html + '</div>').join("");
     tipBox(true);
@@ -835,7 +849,7 @@
     if (!state.loaded) return;
     try { postTips ||= (await request("/news/tips?slug=" + encodeURIComponent(slug))).tips || []; } catch { return; }
     const list = postTips.map((m) => state.tips.find((t) => t.id === m.id)).filter((t) => t && notStarted(t)); box.hidden = !list.length;
-    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Unsere Tipps" : "Unser Tipp") + '</h2>' + list.map((t) => '<a class="post-tip" data-id="' + esc(t.id) + '" href="/tips/' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipPick(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(t.a + " vs. " + t.b) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") : "";
+    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Unsere Tipps" : "Unser Tipp") + '</h2>' + list.map((t) => '<a class="post-tip" data-id="' + esc(t.id) + '" href="/tips/' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipShort(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(t.a + " vs. " + t.b) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") : "";
   }
   $("#post-tips")?.addEventListener("click", (e) => { const a = e.target.closest(".post-tip"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); R.go("tip-" + a.dataset.id); });
   window.addEventListener("owltips:tips", drawPostTips);
@@ -910,7 +924,7 @@
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookRows(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span>'
-      + '<h2>' + oneLine(t.name, t.player) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
+      + '<h2>' + oneLine(shortPick(t.name, t, t.player), t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
       + '<div class="me-foot">' + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p>' + (list ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + oddsThumbs(t) + '</div></div>'
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Quoten der Buchmacher\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + '">' + "Quoten vergleichen" + '</button></div>' : "") + '</article>';
   }
@@ -928,7 +942,7 @@
   }
   /** Widok listy (właściciel, 27.12.2026, 12:13): te same dane w wierszach i kolumnach; kursy bukmacherów rozwijają się pod wierszem. Role są wpisane wprost, bo na telefonie wiersz układa się w siatkę. */
   // Nazwy w kolumnie „Mecz” są zawsze całe; gdy brakuje miejsca, przechodzą do drugiego wiersza (właściciel, 28.12.2026, 13:36).
-  const teams = (t) => esc((t.home || "") + " vs. " + (t.away || ""));
+  const teams = (t) => '<span title="' + esc((t.home || "") + " vs. " + (t.away || "")) + '">' + esc(shortName(t.sport, t.home) + " vs. " + shortName(t.sport, t.away)) + '</span>';
   const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>", plain = (h, c = "") => '<th role="columnheader" scope="col"' + c + '>' + h + "</th>";
   const sorted = (k, h, by, cls = "") => '<th role="columnheader" scope="col" class="ml-s' + cls + '"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>";
   // Kciuki mają w nagłówku same strzałki sortowania (właściciel, 28.12.2026, 18:29); ikona kciuka tylko na telefonie, gdzie kolumn nie ma. Kolumny „Sport” nie ma (29.12.2026, 10:05).
@@ -936,13 +950,13 @@
   const headRow = (k, last) => '<thead role="rowgroup"><tr role="row">' + sorted(k, "Datum", "date") + plain("Liga") + plain("Spiel") + plain("Tipp") + plain("Markt") + last + sortThumb(k, "up", "Daumen hoch") + sortThumb(k, "down", "Daumen runter") + "</tr></thead>";
   const firstCells = (t, name) => cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", name) + cell("kind", esc(t.kind || ""));
   /** Typy w widoku listy: zamiast różnicy i porównania jedna kolumna „Kurs” (najwyższy kurs i bukmacher). Klik w wiersz otwiera szczegóły. */
-  const tipsTable = (rows) => '<table class="ml ml-tips" role="table">' + headRow("ts", sorted("ts", "Quote", "odds")) + rows.map((x) => { const t = x.t, name = esc(tipPick(t)), thumb = (d) => cell("votes ml-" + d, '<div class="votes me-votes">' + voteButtons(t, d) + '</div>');
+  const tipsTable = (rows) => '<table class="ml ml-tips" role="table">' + headRow("ts", sorted("ts", "Quote", "odds")) + rows.map((x) => { const t = x.t, name = '<span title="' + esc(tipPick(t)) + '">' + esc(tipShort(t)) + '</span>', thumb = (d) => cell("votes ml-" + d, '<div class="votes me-votes">' + voteButtons(t, d) + '</div>');
     return '<tbody role="rowgroup"' + (t.locked ? "" : ' data-id="' + esc(t.id) + '"') + '><tr role="row">' + firstCells({ ...x, home: t.a, away: t.b }, t.locked ? name : '<a href="/tips/' + esc(t.id) + '">' + name + '</a>') + cell("diff ml-odds", '<span class="me-best">' + (t.best ? bestOdds(t.best) : "—") + '</span>') + thumb("up") + thumb("down") + "</tr></tbody>"; }).join("") + "</table>";
   function oddsTable(k, rows, empty) {
     return '<table class="ml" role="table">' + headRow(k, sorted(k, k === "do" ? "Rückgang" : "Differenz", "diff") + plain("Quoten", ' class="ml-more"'))
       + (rows.length ? "" : '<tbody role="rowgroup"><tr role="row" class="ml-none"><td role="cell" colspan="9">' + empty + "</td></tr></tbody>")
       + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t);
-        return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + firstCells(t, esc(t.name))
+        return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + firstCells(t, '<span title="' + esc(t.name) + '">' + esc(shortPick(t.name, t, t.player)) + '</span>')
           + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>")
           + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + '" title="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + '">' + COMPARE + "</button>" : '<span class="me-best">' + bestOdds(t) + "</span>") + cell("votes ml-up", oddsThumb(t, "up")) + cell("votes ml-down", oddsThumb(t, "down")) + "</tr>"
           + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"9\"><ul aria-label=\"Quoten der Buchmacher\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
@@ -1102,7 +1116,7 @@
   async function watchedOdds(fresh) {
     const who = state.session?.user?.id; if (!who) return null; if (fresh || ov.who !== who) await freshOdds(); if (ov.who !== who) return null;
     const ids = Object.keys(ov.data).filter((id) => ov.data[id][2]);
-    return { ids, items: oddsRows().filter((t) => ids.includes(t.vote)).map((t) => ({ id: t.vote, title: t.name, text: [t.kind, t.home + " – " + t.away].filter(Boolean).join(", "), provider: t.provider, books: Object.fromEntries(t.books || [[t.provider, t.odds], ...t.list.map((q) => [q.provider, q.odds])]) })) };
+    return { ids, items: oddsRows().filter((t) => ids.includes(t.vote)).map((t) => ({ id: t.vote, title: shortPick(t.name, t, t.player), text: [t.kind, t.home + " – " + t.away].filter(Boolean).join(", "), provider: t.provider, books: Object.fromEntries(t.books || [[t.provider, t.odds], ...t.list.map((q) => [q.provider, q.odds])]) })) };
   }
   // Nowe pozycje w sekcji: jej ikona w lewym menu podryguje, dopóki ktoś nie otworzy sekcji. Co już widział, pamięta przeglądarka, osobno dla każdego konta. Pierwsze wejście tylko zapamiętuje stan.
   const NEW_IN = { tips: () => (state.loaded && !state.failed ? state.tips.filter(notStarted).map((t) => t.id) : null), "market-edge": () => vb.data?.differences?.items?.map(edgeVote), value: () => vb.data?.late?.items?.map((i) => "late|" + i.id),
