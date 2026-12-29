@@ -353,19 +353,19 @@
   // „Hot” (ostatnie 5 meczów lepsze od średniej): po obu stronach pomarańczowy pasek i liczba, a między nimi ogień (właściciel, 27.12.2026, 14:07).
   const FLAME = '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22.5c-4.3 0-7.5-3-7.5-7.3 0-2.9 1.5-5.2 3.3-7.1.3 1.5 1.1 2.7 2.3 3.4-.3-3.6 1.2-7.1 4.3-10 .4 3.1 1.9 5.3 3.4 7.2 1.2 1.5 1.8 3 1.8 4.9 0 5-3.4 8.9-7.6 8.9zm.2-2.6c1.8 0 3.1-1.4 3.1-3.3 0-1.4-.7-2.4-1.6-3.4-.1 1-.6 1.8-1.4 2.1.2-1.6-.3-3.1-1.2-4.3-1.3 1.4-2.1 3-2.1 4.9 0 2.3 1.4 4 3.2 4z"/></svg>';
   const fire = (hot) => '<span class="duel-f">' + (hot ? '<span role="img" aria-label="Hot">' + FLAME + '</span>' : "") + '</span>';
-  // Ostatnie 10 meczów obu stron obok siebie: rywal i wynik. Bez bilansu i dat, flaga przy zawodniku (właściciel, 27.12.2026, 13:51).
+  // Ostatnie 10 meczów obu stron obok siebie: rywal i wynik. Flaga przy zawodniku (właściciel, 27.12.2026, 13:51), z prawej data meczu (29.12.2026, 14:07).
   const dayMonth = (v) => { const d = new Date(String(v || "") + "T12:00:00"); return isNaN(d) ? "" : new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "2-digit" }).format(d); };
   /** Kartki w meczu, obie drużyny razem (piłka; football-data.co.uk). Zera nie pokazujemy. */
   const cardsOf = (g) => { const [y, r] = Array.isArray(g.cards) ? g.cards : []; return y || r ? '<span class="crd"><span aria-hidden="true">' + (y ? y + '<em></em>' : "") + (r ? r + '<em class="r"></em>' : "") + '</span><span class="sr-only">' + "Cartellini nella partita: gialli {y}, rossi {r}".replace("{y}", y).replace("{r}", r) + '</span></span>' : ""; };
-  function formTile(sides) {
+  function formTile(sides, sets = false) { // sets: tenis, długie wyniki; archiwum zna tylko datę początku turnieju, nie meczu
     const col = ({ name, full, games, flag: mini }) => { const kind = (g) => (g.draw ? "d" : g.win ? "w" : "l");
-      return '<section class="fm"><header>' + (mini || "") + '<b title="' + esc(full) + '">' + esc(name) + '</b></header><ol>'
-        + games.slice(0, 10).map((g) => '<li class="' + kind(g) + '"><i aria-hidden="true">' + { w: "✓", d: "=", l: "×" }[kind(g)] + '</i><p><b title="' + (g.at ? (g.home ? "Casa" : "Trasf.") : esc(g.full || g.opp)) + '">' + esc(g.opp) + '</b><small>' + esc(String(g.score || "").replace(/-/g, "\u2011")) + cardsOf(g) + '</small></p><span class="sr-only">' + (g.draw ? "Pareggio" : g.win ? "Vittoria" : "Sconfitta") + '</span></li>').join("") + '</ol></section>'; };
-    const list = sides.filter((x) => x.games.length); return list.length ? '<article class="form-panel">' + list.map(col).join("") + '</article>' : "";
+      return '<section class="fm' + (sets ? " is-sets" : "") + '"><header>' + (mini || "") + '<b title="' + esc(full) + '">' + esc(name) + '</b></header><ol>'
+        + games.slice(0, 10).map((g) => '<li class="' + kind(g) + '"><i aria-hidden="true">' + { w: "✓", d: "=", l: "×" }[kind(g)] + '</i><p><b title="' + (g.at ? (g.home ? "Casa" : "Trasf.") : esc(g.full || g.opp)) + '">' + esc(g.opp) + '</b><small>' + esc(String(g.score || "").replace(/-/g, "\u2011")) + cardsOf(g) + (g.date ? '<time datetime="' + esc(g.date) + '">' + esc(fmtDay(g.date)) + '</time>' : "") + '</small></p><span class="sr-only">' + (g.draw ? "Pareggio" : g.win ? "Vittoria" : "Sconfitta") + '</span></li>').join("") + '</ol></section>'; };
+    const list = sides.filter((x) => x.games.length); return list.length ? '<article class="form-panel">' + list.map(col).join("") + (sets && list.some((x) => x.games.some((g) => g.date)) ? "<p class=\"fm-note\">La data è l'inizio del torneo.</p>" : "") + '</article>' : "";
   }
   function tennisForm(t) {
-    const ps = t.snap.statistics?.players || {}, side = (p, name, code) => ({ flag: h2hFlag(code, name), name: initName(name), full: name, games: (Array.isArray(p?.form) ? p.form : []).slice(0, 10).map((m) => ({ win: m.result === "W", opp: initName(m.opponent), full: m.opponent, score: m.score })) });
-    return formTile([side(ps.a, t.a, t.ca), side(ps.b, t.b, t.cb)]);
+    const ps = t.snap.statistics?.players || {}, side = (p, name, code) => ({ flag: h2hFlag(code, name), name: initName(name), full: name, games: (Array.isArray(p?.form) ? p.form : []).slice(0, 10).map((m) => ({ win: m.result === "W", opp: initName(m.opponent), full: m.opponent, score: m.score, date: m.date })) });
+    return formTile([side(ps.a, t.a, t.ca), side(ps.b, t.b, t.cb)], true);
   }
 
   // ---------- Statystyki poza tenisem: NBA, piłka, hokej, CS2 i zakłady na zawodnika (właściciel, 27.12.2026) ----------
@@ -412,7 +412,7 @@
     const games = [...st.games].reverse(), line = st.line == null ? null : Number(st.line), yes = line == null, top = Math.max(1, line || 0, ...games.map((g) => g.value)) * 1.12, h = (v) => (v / top * 100).toFixed(1);
     const side = yes ? "" : (st.side === "under" ? "Under " : "Over ") + fmtLine(line);
     return '<article class="cover-panel"><header><b>' + st.covered + "/" + games.length + '</b><p>' + (side ? '<strong>' + side + '</strong>' : "") + "<span>nelle ultime partite</span></p></header><div class=\"cv\">"
-      + (yes ? "" : '<span class="cv-line" style="bottom:' + h(line) + '%" aria-hidden="true"></span>') + '<ol>' + games.map((g) => '<li class="' + (g.hit ? "w" : "l") + '" title="' + esc(dayMonth(g.date) + ", " + (g.home ? "vs. " : "@ ") + g.opp + ", " + g.min + " min") + '"><span class="cv-bar" style="height:' + h(g.value) + '%"><b>' + (yes ? (g.hit ? "✓" : "×") : g.value) + '</b></span></li>').join("") + '</ol></div><ol class="cv-x" aria-hidden="true">' + games.map((g) => '<li>' + esc(g.opp) + '</li>').join("") + '</ol></article>';
+      + (yes ? "" : '<span class="cv-line" style="bottom:' + h(line) + '%" aria-hidden="true"></span>') + '<ol>' + games.map((g) => '<li class="' + (g.hit ? "w" : "l") + '" title="' + esc(dayMonth(g.date) + ", " + (g.home ? "vs. " : "@ ") + g.opp + ", " + g.min + " min") + '"><span class="cv-bar" style="height:' + h(g.value) + '%"><b>' + (yes ? (g.hit ? "✓" : "×") : g.value) + '</b></span></li>').join("") + '</ol></div><ol class="cv-x" aria-hidden="true">' + games.map((g) => '<li>' + esc(g.opp) + '<small>' + esc(dayMonth(g.date)) + '</small></li>').join("") + '</ol></article>';
   }
   const surfChoice = new Map(); // wybrana nawierzchnia per typ — przetrwa ponowne rysowanie (np. powrót na kartę)
   function h2hHtml(t) {
