@@ -1672,11 +1672,11 @@
     const mine = zoneOffset("auto"), by = new Map(); for (const z of ZONES) { const m = zoneOffset(z); if (m !== mine && !by.has(m)) by.set(m, z); }
     return [["auto", zoneLabel(mine), "Automatisch"], ...[...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m), ZONE_CITY[z]])];
   }
-  // Konfiguracja (właściciel, 29.12.2026, 9:27): poziom 1 to obecne wybory (flaga i język, motyw, strefa, format kursów). Kliknięcie rozwija pod wierszem inne opcje, wybór je zwija i wraca do poziomu 1.
+  // Konfiguracja (właściciel, 29.12.2026, 9:27): poziom 1 to obecne wybory (flaga i język, motyw, strefa, format kursów).
   // Pozycja: [wartość, znak przed nazwą, nazwa]. Flaga i ikona to gotowy HTML z tego pliku, reszta jest zwykłym tekstem.
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/></svg>', MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.500 14.300A8.700 8.700 0 0 1 9.700 3.500a.6.600 0 0 0-.8-.7 9.700 9.700 0 1 0 12.300 12.300.6.600 0 0 0-.7-.8z"/></svg>';
   const CFG = {
-    lang: { name: "Sprache", list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], '<span class="fi fi-' + l[2] + '" aria-hidden="true"></span>', l[3]]), now: () => siteLang()[0], set: (v) => { try { sessionStorage.setItem("owltips-cfg", "1"); } catch { /* menu po prostu się nie otworzy */ } setLang(v); } },
+    lang: { name: "Sprache", list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], '<span class="fi fi-' + l[2] + '" aria-hidden="true"></span>', l[3]]), now: () => siteLang()[0], set: (v) => setLang(v) },
     theme: { name: "Design", list: () => [["light", SUN, "Hell"], ["dark", MOON, "Dunkel"]], now: () => root.dataset.theme, set: (v) => setTheme(v === "dark") },
     tz: { name: "Zeitzone", list: zoneList, now: () => (autoZone() ? "auto" : zoneList().find(([v]) => v !== "auto" && zoneOffset(v) === zoneOffset(preferences.timeZone))?.[0]), set: (v) => { preferences.timeZone = validZone(v) ? v : "Europe/Warsaw"; savePreferences({ timezone: preferences.timeZone }); render(); route(); } },
     odds: { name: "Quotenformat", list: () => [["dec", "1.91", "Dezimal"], ["frac", "10/11", "Bruch"], ["american", "−110", "Amerikanisch"]], now: () => preferences.oddsFormat, set: (v) => { preferences.oddsFormat = v; savePreferences({ odds_format: v }); render(); route(); } },
@@ -1689,13 +1689,13 @@
       put(box, list.map(([v, mark, name]) => '<button type="button" data-v="' + esc(v) + '"' + (v === now ? ' aria-current="true"' : "") + '>' + cell(mark, name) + '</button>').join("")); }
   }
   { const menu = $("#cfg-menu"), items = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => b.nextElementSibling;
-    // Poziom 2 przykrywa poziom 1 (właściciel, 29.12.2026, 10:05): widać tylko opcje klikniętego wiersza, z zaznaczoną obecną. Wybór, także obecnej, wraca do poziomu 1.
+    // Poziom 2 przykrywa poziom 1 (właściciel, 29.12.2026, 10:05): widać tylko opcje klikniętego wiersza, z zaznaczoną obecną. Wybór zamyka całe menu (11:08).
     const openSub = (b) => { menu.style.minWidth = b ? menu.offsetWidth + "px" : ""; menu.classList.toggle("is-sub", !!b); items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); menu.placeNow?.(); if (b) subOf(b).querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }); };
-    const back = (b, quiet) => { openSub(null); b.focus({ preventScroll: true }); b.classList.toggle("quiet", !!quiet); };
+    const back = (b) => { openSub(null); b.focus({ preventScroll: true }); };
     menu.addEventListener("click", (e) => {
       const row = e.target.closest("[data-cfg]"), o = e.target.closest("[data-v]");
       if (row) { openSub(row); const now = subOf(row).querySelector("[aria-current],button"); now?.focus({ preventScroll: true }); now?.classList.toggle("quiet", !!e.detail); }
-      else if (o) { const b = o.parentElement.previousElementSibling, same = o.hasAttribute("aria-current"); back(b, e.detail); if (!same) { CFG[b.dataset.cfg].set(o.dataset.v); renderSettingsPreferences(); } }
+      else if (o) { const b = o.parentElement.previousElementSibling, same = o.hasAttribute("aria-current"); menu.hidePopover(); $("#cfg-btn").focus({ preventScroll: true }); $("#cfg-btn").classList.toggle("quiet", !!e.detail); if (!same) { CFG[b.dataset.cfg].set(o.dataset.v); renderSettingsPreferences(); } }
     });
     menu.addEventListener("keydown", (e) => {
       const open = items.find((b) => !subOf(b).hidden); if (open && (e.key === "Escape" || e.key === "ArrowLeft")) { back(open); e.preventDefault(); e.stopPropagation(); return; }
@@ -1703,9 +1703,6 @@
       if (to !== undefined && at >= 0) { list[to].focus(); e.preventDefault(); }
     });
     menu.addEventListener("toggle", (e) => { if (e.newState === "closed") openSub(null); else renderSettingsPreferences(); });
-    // Zmiana języka wczytuje stronę od nowa; menu wraca otwarte na poziomie 1, z nowym językiem.
-    let again = false; try { again = sessionStorage.getItem("owltips-cfg") === "1"; sessionStorage.removeItem("owltips-cfg"); } catch { /* bez pamięci karty */ }
-    if (again) setTimeout(() => { if (mobileNav.matches) $("#menu-open").click(); if (!menu.matches(":popover-open")) menu.showPopover(); }, 0);
   }
   renderSettingsPreferences();
   // Ustawienia z konta nadpisują lokalne po zalogowaniu (na każdym urządzeniu te same).
