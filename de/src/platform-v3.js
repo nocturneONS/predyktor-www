@@ -1538,18 +1538,30 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Tab") document.querySelectorAll(".quiet").forEach((b) => b.classList.remove("quiet")); }, true);
 
   // ---------- formularz kontaktowy w Pomocy (28.12.2026, 11:18) ----------
+  // Ochrona przed botami: Cloudflare Turnstile (właściciel, 29.12.2026, 20:02). Wczytuje się dopiero, gdy ktoś zaczyna pisać, i zwykle nic nie pokazuje. Żeton sprawdza serwer.
+  const human = { id: null, load: null, wait: [] };
+  function humanLoad() {
+    return human.load ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onerror = () => { human.load = null; s.remove(); no(Error("captcha")); };
+      s.onload = () => { human.id = window.turnstile.render("#ct-human", { sitekey: "0x4AAAAAAHIKYIzjcWpl4F1L", appearance: "interaction-only", size: "flexible", theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light", language: PAGE_LANG === "us" ? "en" : PAGE_LANG,
+        callback: (t) => human.wait.splice(0).forEach((f) => f(t)), "error-callback": () => { human.wait.splice(0).forEach((f) => f("")); return true; } }); ok(); }; document.head.append(s); });
+  }
+  /** Żeton albo pusty tekst, gdy przez 25 sekund nie ma potwierdzenia. */
+  const humanToken = async () => { await humanLoad(); return window.turnstile.getResponse(human.id) || new Promise((ok) => { human.wait.push(ok); setTimeout(ok, 25000, ""); }); };
+  $("#contact")?.addEventListener("focusin", () => { humanLoad().catch(() => {}); }, { once: true });
   $("#contact")?.addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target, email = $("#ct-email"), text = $("#ct-text"), msg = $("#ct-msg"), send = f.querySelector(".ct-send"); if (send.disabled) return;
     const say = (t, bad, field) => { msg.textContent = t; msg.classList.toggle("bad", !!bad); for (const x of [email, text]) { x.toggleAttribute("aria-invalid", x === field); if (x === field) x.setAttribute("aria-describedby", "ct-msg"); else x.removeAttribute("aria-describedby"); } field?.focus(); };
     if (!email.value.trim() || !email.checkValidity()) return say("Gib eine gültige E-Mail-Adresse ein.", true, email); if (text.value.trim().length < 10) return say("Schreibe mindestens 10 Zeichen.", true, text);
     send.disabled = true; say("Wird gesendet…");
     try {
-      const res = await fetch(USER_API + "/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: email.value.trim(), message: text.value.trim(), website: f.website.value, lang: PAGE_LANG }) }), d = await res.json().catch(() => ({}));
+      const captcha = await humanToken(); if (!captcha) return say("Wir konnten nicht bestätigen, dass du ein Mensch bist. Versuche es noch einmal oder schreib an support@owltips.app.", true);
+      const res = await fetch(USER_API + "/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: email.value.trim(), message: text.value.trim(), website: f.website.value, lang: PAGE_LANG, captcha }) }), d = await res.json().catch(() => ({}));
       if (res.ok) { text.value = ""; say("Gesendet. Wir antworten an die angegebene E-Mail-Adresse."); }
       else if (d.error === "invalid_email") say("Gib eine gültige E-Mail-Adresse ein.", true, email);
+      else if (d.error === "captcha") say("Wir konnten nicht bestätigen, dass du ein Mensch bist. Versuche es noch einmal oder schreib an support@owltips.app.", true);
       else if (res.status === 429) say("Zu viele Nachrichten. Versuche es morgen oder schreibe an support@owltips.app.", true);
       else throw Error();
-    } catch { say("Senden fehlgeschlagen. Versuche es erneut oder schreibe an support@owltips.app.", true); } finally { send.disabled = false; }
+    } catch { say("Senden fehlgeschlagen. Versuche es erneut oder schreibe an support@owltips.app.", true); } finally { send.disabled = false; if (human.id !== null) window.turnstile?.reset(human.id); /* żeton działa raz */ }
   });
   // Rok w stopce zmienia się sam.
   { const p = document.querySelector("#foot p"), y = String(new Date().getFullYear()); if (p && y > "2026") p.firstChild.data = p.firstChild.data.replace("2026", y); }
