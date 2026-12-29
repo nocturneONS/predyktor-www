@@ -382,4 +382,4 @@
 }
 
 #admin-view .model-row{display:flex;justify-content:space-between;gap:.75rem;font-variant-numeric:tabular-nums}#admin-view .model-row b{white-space:nowrap}
-#admin-view .model-card .button{flex:none}#admin-view .model-card summary{cursor:pointer;margin-top:.5rem}#admin-view .model-open{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.5rem}#admin-view .model-open b,#admin-view .model-open span{display:block}#admin-view .model-open span{color:var(--muted);font-size:.75rem}
+#admin-view .model-card{align-content:start;grid-auto-rows:max-content}#admin-view .model-card .button{flex:none}#admin-view .model-card summary{cursor:pointer;margin-top:.5rem}#admin-view .model-open{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.5rem}#admin-view .model-open b,#admin-view .model-open span{display:block}#admin-view .model-open span{color:var(--muted);font-size:.75rem}
