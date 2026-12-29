@@ -1278,3 +1278,5 @@ html:has(#vip-view:not([hidden]) .plans) :is(.site-top){scroll-snap-align:start}
 .side :is(.nav a,.nav .nav-btn){min-height:clamp(2.75rem,6svh,3.625rem);gap:1rem;font-size:1.1875rem}.side .nav svg.ic{width:1.625rem;height:1.375rem}.side .up-toggle .avatar{width:2.25rem;height:2.25rem;margin:0 -.3125rem}.side #bell-btn .mine-dot{left:1.875rem;top:.75rem}
 .cfg-text button,.up-menu .up-item,.bell-menu a,.bell-menu .bell-none{min-height:3.125rem;font-size:1.0625rem}.cfg-sub{max-height:min(22.75rem,100dvh - 6rem)}
 }
+/* Moje typy na telefonie: każda sekcja to jeden wiersz, dalsze kafelki odsłania przesunięcie palcem; brzeg następnego zawsze widać (właściciel, 29.12.2026, 13:07) */
+@media (max-width:53.75em){#mine-list>:is(.grid,.me-grid){display:flex;gap:.625rem;margin-inline:calc(-1*var(--ad));padding:0 var(--ad) .25rem;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:var(--ad);scrollbar-width:none}#mine-list>:is(.grid,.me-grid)::-webkit-scrollbar{display:none}#mine-list .mine-i{flex:0 0 min(43vw,15rem);scroll-snap-align:start}#mine-list .slip{height:15rem}}
