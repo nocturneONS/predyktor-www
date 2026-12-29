@@ -40,6 +40,6 @@ export async function newsList({ params, env, request, next }) {
   const lang = String(params.lang || ""); if (!isLang(lang)) return next();
   if (new URL(request.url).searchParams.has("page")) return redirect(newsUrl(lang), 301);
   const T = text(lang), d = (await ask(request, withLang("/news/home", lang))).data, items = (d?.items || []).filter((i) => i.kind === "post");
-  return page({ env, request, lang, title: T.news + " | Owltips", ...list(lang, T), heading: T.news,
+  return page({ env, request, lang, title: "Owltips | " + T.news, ...list(lang, T), heading: T.news,
     home: d ? (items.length ? layout(items, lang, T, d.boxes || {}) : '<div class="placeholder">' + T.none + "</div>") : null, boot: 'window.__OWLTIPS_NEWS__={"path":"/news"};' });
 }

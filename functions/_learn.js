@@ -10,7 +10,7 @@ export const learnData = async (env, request, lang) => (await env.ASSETS.fetch(n
 export async function learnPage({ params, env, request, next }, section) {
   const lang = String(params.lang || ""), id = String(params.slug || ""); if (!isLang(lang)) return next();
   const data = (await learnData(env, request, lang))[section], p = Object.hasOwn(data, id) ? data[id] : null; if (!p) return redirect(url(lang, section), 302);
-  const self = SITE + url(lang, section, id), root = data[""].title, title = p.title + " | Owltips";
+  const self = SITE + url(lang, section, id), root = data[""].title, title = "Owltips | " + p.title;
   return page({ env, request, lang, title, desc: p.desc, section: [section, p.html], cache: "private, max-age=300", boot: "window.__OWLTIPS_PAGE__=" + JSON.stringify({ section, id }) + ";",
     head: ['<link rel="canonical" href="' + self + '">', hreflang(section, id), '<meta property="og:type" content="website"><meta property="og:site_name" content="Owltips"><meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(p.desc) + '"><meta property="og:url" content="' + self + '">',
       crumbs([[root, SITE + url(lang, section)], ...(id ? [[p.title, self]] : [])])] });
