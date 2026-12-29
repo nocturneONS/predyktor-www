@@ -310,7 +310,7 @@
     if (state.failed) { markFilters("ts", null); grid.innerHTML = failed(state.failed, "tips"); return; }
     // Dwie sekcje (właściciel, 28.12.2026, 17:11). Premium ma na górze typy redakcji, konto Free typy społeczności.
     // Ten sam pasek filtrów i widok listy co w Market Edge; w widoku listy każda sekcja ma własną tabelę (29.12.2026, 10:05). Strony liczą się wspólnie, więc na dalszych bywa tylko jedna sekcja.
-    const all = rows.map(tipRow), found = inOrder("ts", sift("ts", all)), mine = (list, theirs) => list.filter((x) => x.t.community === theirs), queue = isVip() ? [...mine(found, false), ...mine(found, true)] : mine(found, true), from = drawPager("ts", queue.length), shown = queue.slice(from, from + perPage), list = look === "list"; setLook("ts");
+    const all = rows.map(tipRow), found = inOrder("ts", sift("ts", all)), mine = (list, theirs) => list.filter((x) => x.t.community === theirs), queue = isVip() ? [...mine(found, false), ...mine(found, true)] : mine(found, true), from = drawPager("ts", queue.length), shown = queue.slice(from, from + perNow()), list = lookNow() === "list"; setLook("ts");
     const c = state.community, decided = c ? c.won + c.lost : 0, note = (text) => '<div class="db-none"><p>' + text + '</p></div>';
     const block = (name, theirs, empty, stats = "") => { const some = mine(shown, theirs), any = mine(all, theirs).length, hits = mine(queue, theirs).length; if (any && hits && !some.length) return "";
       return '<section class="tips-sec' + (theirs ? "" : " is-ours") + '"><h2 class="mine-t">' + name + '</h2>' + stats + (some.length ? (list ? tipsTable(some) : '<div class="grid">' + some.map((x) => card(x.t)).join("") + '</div>') : any ? note("Żaden typ nie spełnia filtrów.") : empty) + '</section>'; };
@@ -964,23 +964,24 @@
           + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + '><td role="cell" colspan="9"><ul aria-label="Kursy bukmacherów">' + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
   }
   // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
-  // Na telefonie domyślnie lista (właściciel, 29.12.2026, 12:29).
-  let look = (() => { let v = null; try { v = localStorage.getItem("owltips-look"); } catch { /* bez pamięci */ } return v === "list" || v === "tiles" ? v : matchMedia("(max-width:42.5em)").matches ? "list" : "tiles"; })();
+  let look = (() => { try { return localStorage.getItem("owltips-look") === "list" ? "list" : "tiles"; } catch { return "tiles"; } })();
+  // Na telefonie nie ma paska z widokiem i stronami: zawsze kafelki, wszystkie pozycje jedna pod drugą (właściciel, 29.12.2026, 12:51).
+  const onPhone = matchMedia("(max-width:53.75em)"), lookNow = () => onPhone.matches ? "tiles" : look, perNow = () => onPhone.matches ? Infinity : perPage;
   // Co minutę lista jest liczona od nowa; bez zmian nie przerysowujemy, żeby odsłonięcie nie mrugało.
   // Strony na pasku filtrów, z prawej (właściciel, 27.12.2026, 10:24). Liczba kafelków na stronie jest wspólna dla trzech sekcji i zapamiętana w przeglądarce.
   const PER = [25, 50, 75, 100], pageOf = { vb: 1, lb: 1, do: 1, ts: 1 };
   let perPage = (() => { try { const n = Number(localStorage.getItem("owltips-per-page")); return PER.includes(n) ? n : 25; } catch { return 25; } })();
   function drawPager(k, n) {
-    const pages = Math.max(1, Math.ceil(n / perPage)), at = pageOf[k] = Math.min(pageOf[k], pages);
+    const pages = Math.max(1, Math.ceil(n / perNow())), at = pageOf[k] = Math.min(pageOf[k], pages);
     pick(k, "pager").hidden = !n; pick(k, "per").value = String(perPage); pick(k, "page").textContent = at + " / " + pages;
     pick(k, "pager").querySelectorAll("[data-page]").forEach((b) => b.setAttribute("aria-disabled", String(b.dataset.page === "-1" ? at <= 1 : at >= pages)));
-    return (at - 1) * perPage;
+    return at > 1 ? (at - 1) * perPage : 0;
   }
-  const setLook = (k) => { pick(k, "pager").querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look))); };
+  const setLook = (k) => { pick(k, "pager").querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === lookNow()))); };
   function putCards(k, host, rows, empty, any) {
-    const from = drawPager(k, rows.length); rows = inOrder(k, rows).slice(from, from + perPage);
-    host.classList.toggle("as-list", look === "list");
-    setLook(k); const html = rows.length || (any && look === "list") ? (look === "list" ? oddsTable(k, rows, empty) : rows.map(oddsCard).join("")) : '<div class="placeholder">' + empty + "</div>";
+    const from = drawPager(k, rows.length); rows = inOrder(k, rows).slice(from, from + perNow()); const asList = lookNow() === "list";
+    host.classList.toggle("as-list", asList);
+    setLook(k); const html = rows.length || (any && asList) ? (asList ? oddsTable(k, rows, empty) : rows.map(oddsCard).join("")) : '<div class="placeholder">' + empty + "</div>";
     if (host._html !== html || !host.querySelector(".me,.ml,.placeholder")) { host._html = html; host.innerHTML = html; }
     if (CARDS_VIEW[currentView] === k) filtersToUrl(k);
   }
@@ -1020,7 +1021,7 @@
     if (k) { Object.keys(FILTERS[k]).forEach((name) => { const v = q.get(name), el = pick(k, name); if (v == null || !el) return; if (name === "market" || name === "league") el._want = v.slice(0, 80); else if (name === "q") el.value = v.slice(0, 80); else if ([...el.options].some((o) => o.value === v)) el.value = v; });
       const m = /^(diff|date|odds|up|down)(-up)?$/.exec(q.get("sort") || ""); if (m && m[1] !== (k === "ts" ? "diff" : "odds")) sortOf[k] = { by: m[1], up: !!m[2] }; pageOf[k] = Math.max(1, Math.min(999, parseInt(q.get("page"), 10) || 1)); } }
   function wireCards(k, draw, load) {
-    const first = () => { pageOf[k] = 1; ["league", "market"].forEach((n) => { pick(k, n)._want = null; }); draw(); }; if (pick(k, "q")) setLook(k);
+    const first = () => { pageOf[k] = 1; ["league", "market"].forEach((n) => { pick(k, n)._want = null; }); draw(); }; if (pick(k, "q")) setLook(k); onPhone.addEventListener?.("change", () => draw());
     pick(k, "per")?.addEventListener("change", (e) => { const at = (pageOf[k] - 1) * perPage; perPage = Number(e.target.value); pageOf[k] = Math.floor(at / perPage) + 1; try { localStorage.setItem("owltips-per-page", perPage); } catch {} draw(); });
     pick(k, "pager")?.addEventListener("click", (e) => { const v = e.target.closest("[data-look]"); if (v) { look = v.dataset.look; try { localStorage.setItem("owltips-look", look); } catch {} draw(); return; }
       const b = e.target.closest("[data-page]"); if (!b || b.getAttribute("aria-disabled") === "true") return; pageOf[k] += Number(b.dataset.page); draw(); });

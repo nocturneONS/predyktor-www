@@ -1256,9 +1256,10 @@ html:has(#vip-view:not([hidden]) .plans) :is(.site-top){scroll-snap-align:start}
 #vip-view .plan-off{height:2.25rem;font-size:1.5rem}#vip-view .plan-save{font-size:1.0625rem}#vip-view .plan-price b,#vip-view .plan-top .plan-price b{font-size:5rem}#vip-view .plan-price span{font-size:1.125rem}#vip-view .plan-price small{font-size:1rem}#vip-view .plan-go{min-height:3.5rem;margin-top:1.75rem;font-size:1.125rem}#vip-view .plan ul{gap:1.125rem;margin-top:2.25rem;font-size:1.125rem}#vip-view .plan li svg{width:1.5rem;height:1.5rem}#vip-view .plan-wave{height:22%}
 #vip-view .plan-best{top:1.5rem;font-size:1rem;transform:translateX(-50%)}
 }
-/* Typy i kursy: 1. widok i strony, 2. sport, liga, rynek, 3. szukanie; kafelki w dwóch kolumnach */
+/* Typy i kursy: bez paska z widokiem i stronami (właściciel, 29.12.2026, 12:51), najpierw sport, liga, rynek, pod nimi szukanie; kafelki w dwóch kolumnach */
+@media (max-width:53.75em){.vb-filters>.me-pager{display:none}}
 @media (max-width:42.5em){
-.vb-filters>.me-pager{order:0}.vb-filters>select{order:1}.vb-filters>.vb-q{order:2}.vb-filters>.me-clear{order:3}
+.vb-filters>select{order:1}.vb-filters>.vb-q{order:2}.vb-filters>.me-clear{order:3}
 .me-grid,#mine-list .grid,#mine-list .me-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}
 #grid.as-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:0 .625rem;align-items:start}#grid.as-tiles>:not(.tips-sec){grid-column:1/-1}
 #grid.as-tiles .tips-sec{display:grid;grid-column:2;grid-row:1/span 3;grid-template-rows:subgrid;margin:0}#grid.as-tiles .tips-sec.is-ours{grid-column:1}#grid.as-tiles .tips-sec>.tips-st{grid-row:2;gap:0 .625rem;margin:-.25rem 0 .625rem;font-size:.75rem}#grid.as-tiles .tips-sec>:is(.grid,.db-none){grid-row:3}#grid.as-tiles .mine-t{font-size:.9375rem}#grid.as-tiles .grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;align-self:start;gap:.625rem}#grid.as-tiles .slip{height:15rem}#grid.as-tiles .db-none{align-self:start;min-height:15rem;padding:1rem .75rem;font-size:.8125rem}
