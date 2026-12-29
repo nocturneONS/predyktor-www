@@ -1251,8 +1251,8 @@ body:has(.to-top:not([hidden])) .ntf-box{bottom:calc(max(1rem,env(safe-area-inse
 /* Premium: każdy plan na cały ekran, palec przesuwa do następnego */
 @media (max-width:40em) and (min-height:32em){
 html:has(#vip-view:not([hidden]) .plans){scroll-snap-type:y mandatory;scroll-padding-block:.75rem}
-html:has(#vip-view:not([hidden]) .plans) :is(.site-top){scroll-snap-align:start}html:has(#vip-view:not([hidden]) .plans) .foot{scroll-snap-align:end}
-#vip-view .plans{zoom:1;width:auto;max-width:none;margin:.5rem 0 0;gap:1rem;padding:0}#vip-view .plan:nth-child(n){justify-content:center;min-height:calc(100svh - 2.5rem);margin:0;padding:2rem 1.5rem;scroll-snap-align:start;scroll-snap-stop:always}#vip-view .plan:first-child{min-height:calc(100svh - var(--top) - 3rem);scroll-snap-align:none}
+html:has(#vip-view:not([hidden]) .plans) .foot{scroll-snap-align:end}
+#vip-view .plans{zoom:1;width:auto;max-width:none;margin:.5rem 0 0;gap:1rem;padding:0}#vip-view .plan:nth-child(n){justify-content:center;min-height:calc(100svh - 2.5rem);margin:0;padding:2rem 1.5rem;scroll-snap-align:start;scroll-snap-stop:always}#vip-view .plan:first-child{min-height:calc(100svh - var(--top) - 3rem);scroll-margin-top:3rem}
 #vip-view .plan-off{height:2.25rem;font-size:1.5rem}#vip-view .plan-save{font-size:1.0625rem}#vip-view .plan-price b,#vip-view .plan-top .plan-price b{font-size:5rem}#vip-view .plan-price span{font-size:1.125rem}#vip-view .plan-price small{font-size:1rem}#vip-view .plan-go{min-height:3.5rem;margin-top:1.75rem;font-size:1.125rem}#vip-view .plan ul{gap:1.125rem;margin-top:2.25rem;font-size:1.125rem}#vip-view .plan li svg{width:1.5rem;height:1.5rem}#vip-view .plan-wave{height:22%}
 #vip-view .plan-best{top:1.5rem;font-size:1rem;transform:translateX(-50%)}
 }
@@ -1293,3 +1293,7 @@ html:has(#vip-view:not([hidden]) .plans) :is(.site-top){scroll-snap-align:start}
 :is(.post-tips-row,.post-more>.nw-grid){display:flex;gap:.625rem;margin-inline:calc(-1*var(--ad));padding-inline:var(--ad);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:var(--ad);scrollbar-width:none}:is(.post-tips-row,.post-more>.nw-grid)::-webkit-scrollbar{display:none}:is(.post-tips-row,.post-more>.nw-grid)>*{flex:0 0 80%;min-width:0;scroll-snap-align:start}.post-tips-row>:only-child{flex-basis:100%}.post-more>.nw-grid>*{flex-basis:70%}
 }
 @keyframes tip-up{from{transform:translateY(100%)}}@media (prefers-reduced-motion:reduce){#tip-box:not([hidden])>.tip-win{animation:none}}
+/* Górny pasek na telefonie przyklejony do góry (właściciel, 29.12.2026, 13:42); na komputerze dalej przewija się ze stroną */
+@media (max-width:53.75em){:root{--hd:calc(var(--top) + env(safe-area-inset-top));--stick:var(--hd)}.site-top{position:sticky;top:0}html{scroll-padding-top:calc(var(--hd) + .5rem)}.sx-main,.sx-side,.me-ref{scroll-margin-top:0}
+html:has(#vip-view:not([hidden]) .plans){scroll-padding-top:calc(var(--hd) + .75rem)}}
+@media (max-width:40em) and (min-height:32em){#vip-view .plan:nth-child(n+2){min-height:calc(100svh - var(--hd) - 2.5rem)}}
