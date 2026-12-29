@@ -8,7 +8,7 @@
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   // Jedyne powiadomienie na stronie (właściciel, 28.12.2026, 10:39 i 10:54): obserwowany kurs zmienił się o min. 5%. Ma je każdy zalogowany, bez ustawień.
-  // Obserwowany = kciuk w górę albo w dół, w Typach i przy kursach. Ślad zostaje w sekcji „Twoje typy”, a do jej otwarcia przy awatarze jest czerwona kropka.
+  // Obserwowany = kciuk w górę albo w dół, w Typach i przy kursach. Ślad zostaje w sekcji „Moje typy” i pod dzwonkiem (29.12.2026, 8:57), a do ich otwarcia przy dzwonku jest czerwona kropka.
   const P = () => window.OwlPlatform;
 
   // ---------- okienko ----------
@@ -56,12 +56,25 @@
   const mine = () => { const uid = P()?.uid() || ""; if (seen?.uid !== uid) { const all = read(SEEN, {}); seen = { base: {}, odds: {}, moved: {}, unread: false, ...(!all.uid || all.uid === uid ? all : {}), uid }; } return seen; };
   const save = () => { write(SEEN, seen); window.dispatchEvent(new Event("owltips:watch")); };
   window.OwlWatch = { changes: () => mine().moved, unread: () => mine().unread, read: () => { queue.length = 0; if (mine().unread) box.replaceChildren(); if (mine().unread) { seen.unread = false; save(); } } };
+  // Dzwonek: ostatnie 10 zmian obserwowanych kursów z 7 dni, od najnowszej. Otwarcie gasi kropkę.
+  const bell = document.getElementById("bell-menu");
+  function drawBell() {
+    const list = (mine().log || []).filter((x) => Date.now() - x.at < 7 * 864e5), odd = P().odd; bell.replaceChildren();
+    if (!list.length) { const p = document.createElement("p"); p.className = "bell-none"; p.textContent = "No hay notificaciones. Dale un pulgar a un pronóstico o a una cuota y te avisaremos cuando la cuota cambie al menos un 5 %."; bell.append(p); return; }
+    for (const x of list) {
+      const a = document.createElement("a"), b = document.createElement("b"), s = document.createElement("span"), t = document.createElement("small"); a.href = window.OwlRoute?.toPath("#my-tips") || "/";
+      b.append(x.title + ": " + odd(x.was)); b.insertAdjacentHTML("beforeend", ARR); b.append(odd(x.now), ...change({ pct: signed((x.now - x.was) / x.was * 100) })); s.textContent = x.text || ""; t.textContent = P().ago(new Date(x.at).toISOString()); a.append(b, s, t); bell.append(a);
+    }
+  }
+  bell?.addEventListener("beforetoggle", (e) => { if (e.newState === "open" && P()?.signedIn()) drawBell(); });
+  bell?.addEventListener("toggle", (e) => { if (e.newState === "open") window.OwlWatch.read(); });
+  bell?.addEventListener("click", (e) => { if (e.target.closest("a")) { bell.hidePopover(); document.querySelector("#side.open") && document.querySelector(".scrim")?.click(); } });
   const match = (a, b) => a + " – " + b;
   /** Zmiana liczona od kursu z chwili kciuka albo od ostatniego powiadomienia. Zwraca nowy punkt odniesienia. */
   function compare(id, was, now, n) {
     if (!(now > 1)) return was; if (!(was > 1)) return now;
     const pct = (now - was) / was * 100; if (Math.abs(pct) < ODDS_PCT) return was;
-    const odd = P().odd; seen.moved[id] = [was, now]; seen.unread = true;
+    const odd = P().odd; seen.moved[id] = [was, now]; seen.unread = true; seen.log = [{ id, was, now, title: n.title, text: n.text, at: Date.now() }, ...(seen.log || [])].slice(0, 10);
     push({ kind: "odds", icon: pct > 0 ? "odds" : "drops", head: pct > 0 ? "Subió la cuota que sigues" : "Bajó la cuota que sigues", title: n.title + ": " + odd(was) + " → " + odd(now), pct: signed(pct), text: n.text, hash: "#my-tips" });
     return now;
   }
