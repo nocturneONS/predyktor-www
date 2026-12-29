@@ -60,7 +60,7 @@
   const bell = document.getElementById("bell-menu");
   function drawBell() {
     const list = (mine().log || []).filter((x) => Date.now() - x.at < 7 * 864e5), odd = P().odd; bell.replaceChildren();
-    if (!list.length) { const p = document.createElement("p"); p.className = "bell-none"; p.textContent = "No notifications. Give a pick or odds a thumb and we’ll tell you when the odds change by at least 5%."; bell.append(p); return; }
+    if (!list.length) { const p = document.createElement("p"); p.className = "bell-none"; p.textContent = "No new notifications. Leave thumbs and we will let you know when the odds on those events move sharply."; bell.append(p); return; }
     for (const x of list) {
       const a = document.createElement("a"), b = document.createElement("b"), s = document.createElement("span"), t = document.createElement("small"); a.href = window.OwlRoute?.toPath("#my-tips") || "/";
       b.append(x.title + ": " + odd(x.was)); b.insertAdjacentHTML("beforeend", ARR); b.append(odd(x.now), ...change({ pct: signed((x.now - x.was) / x.was * 100) })); s.textContent = x.text || ""; t.textContent = P().ago(new Date(x.at).toISOString()); a.append(b, s, t); bell.append(a);

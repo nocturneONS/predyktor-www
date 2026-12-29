@@ -119,7 +119,7 @@
   const root = document.documentElement;
   function applyTheme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0f141a" : "#ffffff");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#111b22" : "#ffffff");
   }
   applyTheme(root.dataset.theme === "dark");
   const setTheme = (dark) => { applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); };
@@ -1077,7 +1077,7 @@
   const edgeName = (d) => d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection;
   const edgeRow = (d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), vote: edgeVote(d), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
       name: edgeName(d), kind: edgeKind(d),
-      sport: d.sport, home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "" : "minus", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) });
+      sport: d.sport, home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "owl" : "book", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) });
   function drawDifferences(host) {
     const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now() && Math.abs(d.diff_pp) >= 5).map((d) => ({ ...edgeRow(d), find: [d.home, d.away, d.competition, d.tournament?.tournament_name] }));
     putCards("vb", host, sift("vb", all), all.length ? "Keine Differenz entspricht den Filtern." : "Derzeit keine Differenzen zwischen Owl und den Buchmachern.", all.length > 0);
@@ -1682,10 +1682,10 @@
     odds: { name: "Quotenformat", list: () => [["dec", "1.91", "Dezimal"], ["frac", "10/11", "Bruch"], ["american", "−110", "Amerikanisch"]], now: () => preferences.oddsFormat, set: (v) => { preferences.oddsFormat = v; savePreferences({ odds_format: v }); render(); route(); } },
   };
   function renderSettingsPreferences() {
-    const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark, name) => '<span class="cfg-m">' + mark + '</span>' + (name ? '<span>' + name + '</span>' : "");
+    const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark, name) => '<span>' + name + '</span><span class="cfg-m">' + mark + '</span>'; // nazwa z lewej, wartość z prawej (właściciel, 29.12.2026, 11:01)
     for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), row = document.querySelector('[data-cfg="' + k + '"]'); if (!box || !row) continue;
       const now = c.now(), list = c.list(), cur = (list.find(([v]) => v === now) || list[0]).slice(1);
-      put(row, cell(...cur)); row.setAttribute("aria-label", c.name + ": " + cur.filter((x) => !x.startsWith("<")).join(" "));
+      put(row, cell(...cur)); row.setAttribute("aria-label", c.name + ": " + cur.filter((x) => !x.startsWith("<")).reverse().join(" "));
       put(box, list.map(([v, mark, name]) => '<button type="button" data-v="' + esc(v) + '"' + (v === now ? ' aria-current="true"' : "") + '>' + cell(mark, name) + '</button>').join("")); }
   }
   { const menu = $("#cfg-menu"), items = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => b.nextElementSibling;
