@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=4e42ab352f"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=e23c19ca77"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir al contenido</a>
 <header class="site-top">
@@ -130,7 +130,6 @@
   </div>
   <p class="status-line" id="status" role="status"></p>
   </section>
-  <section id="detail-view" hidden aria-live="polite"></section>
    <section id="strategies-view" hidden aria-label="Estrategias"></section>
   <section id="calculators-view" hidden aria-label="Calculadoras"></section>
   <section id="help-view" class="help" hidden aria-label="Ayuda">
@@ -268,6 +267,7 @@
 
 <!-- Elementy wymagane przez src/auth.js i src/admin-console.js -->
 <button id="admin-console-button" type="button" hidden aria-label="Abrir panel de administración"></button>
+<div class="modal" id="tip-box" hidden role="dialog" aria-modal="true" aria-label="Detalles del pronóstico"><div class="tip-win" tabindex="-1"><button type="button" class="tip-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="detail-view"></div></div></div>
 <div class="modal" id="chat-rules" hidden role="dialog" aria-modal="true" aria-labelledby="chat-rules-title">
  <div class="dialog nick-card rules-card">
   <h2 id="chat-rules-title">Normas del chat</h2>
@@ -320,7 +320,7 @@
 <script src="/es/src/calculators.js?v=41e1a115"></script>
    <script src="/es/src/checkout.js?v=dbe6eb84"></script>
   <script src="/es/src/server-text.js?v=9071b913"></script>
- <script src="/es/src/platform-v3.js?v=f5384703"></script>
+ <script src="/es/src/platform-v3.js?v=c3ec5a48"></script>
   <script src="/src/liquid-nav.js?v=1cb369b126"></script>
  <script src="/es/src/select.js?v=888c1c2d"></script>
  <script src="/es/src/notify.js?v=e9b2f835"></script>

@@ -181,11 +181,11 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  for(const id of ["tips-trending","tips-vip","tips-hot","tips-sport","tips-filters"]) assert.ok(!html.includes('id="'+id+'"'),id);
  assert.match(html,/id="chat-lang" data-chan="lang-pl"/); assert.match(js,/own\.dataset\.chan = "lang-" \+ lang\[0\]/);
  assert.match(js,/Users choice/);
- const detailMarkup=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('showView("detail")'));
+ const detailMarkup=js.slice(js.indexOf('<div class="d-grid">'),js.indexOf('tipBox(true);\n    // Wykres'));
  // 21.12.2026 22:51: H2H i statystyki (65%) obok Porównania kursów (35%); po prawej Predykcja modelu i pod nią Analiza.
  assert.equal(detailMarkup.split("H2H i statystyki").length - 1,1);
  assert.ok(!detailMarkup.includes('class="panel chart-panel"'), "chart tile removed");
- const side=detailMarkup.slice(detailMarkup.indexOf('<aside class="d-side">'));
+ const side=detailMarkup.slice(detailMarkup.indexOf('<div class="d-side">'));
  assert.ok(side.includes('tennis || me ? "Analiza i predykcja modelu" : "Analiza"') && side.indexOf('H2H i statystyki') < 0);
  assert.ok(side.indexOf('t.raw.analysis') < side.indexOf('<div class="prob">'), "analysis above prediction");
  assert.ok(!js.includes('<div class="d-head">'), "detail header removed");
@@ -199,11 +199,10 @@ test("platforma v3: approved layout, light theme by default, real data sources",
 test("match detail: compact odds table (header with title, date and voting removed 21.12.2026)",()=>{
  const js=read("src/platform-v3.js");
  const css=read("src/platform-v3.css");
- assert.match(js,/class="strategy-back" href="\/tips"/); // 28.12.2026, 18:43: przycisk Wstecz wrócił
+ const box=read("index.html"); assert.match(box,/id="tip-box" hidden role="dialog" aria-modal="true"[\s\S]{0,120}class="tip-x"[\s\S]{0,400}id="detail-view"/); assert.ok(!js.includes('showView("detail")')); // 29.12.2026, 8:33: szczegóły w okienku z X
  assert.doesNotMatch(js,/<th>Zmiana<|<th>Kurs<|<th>Bukmacher</);
  assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
  assert.ok(css.includes("#detail-view .d-votes{width:100%;display:flex;align-self:stretch;justify-content:flex-end"));
- assert.ok(css.includes("#detail-view>.back{"));
 });
 test("Owltips strategy library contains 13 complete articles and navigable detail routes",()=>{
  const html=read("index.html");
@@ -280,7 +279,7 @@ test("Tenis, szczegóły typu (27.12.2026): bez sygnałów, forma i typ osobno, 
 test("Tips list separates filter toolbar from results grid",()=>{
  const html=read("index.html");
  const css=read("src/platform-v3.css");
- const list=html.slice(html.indexOf('id="list-view"'),html.indexOf('id="detail-view"'));
+ const list=html.slice(html.indexOf('id="list-view"'),html.indexOf('id="strategies-view"'));
  // 27.12.2026, 13:51 (właściciel): Typy bez filtrów i wyszukiwania; zostają w Market Edge, Value Bets i Dropping odds.
  assert.ok(!list.includes("vb-filters")&&list.includes('id="grid"'));
  for (const id of ["vb-q", "lb-q", "do-q"]) assert.ok(html.includes('id="' + id + '"'), id);
