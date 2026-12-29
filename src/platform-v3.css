@@ -993,7 +993,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .lg-match{display:flex;flex-wrap:wrap;align-items:center;gap:.3125rem .5625rem;margin:2px 0}.lg-match .lg-box{flex:0 1 auto}
 .slip .lg-match{justify-content:center}
 /* Na telefonie forma pokazuje 3 ostatnie mecze, żeby obok kraju zmieściła się nazwa drużyny. */
-@media (max-width:30em){:is(.tb-cs2,.tb-tennis) .tb-form i:nth-child(-n+2){display:none}}
+@media (max-width:30em){:is(.tb-cs2,.tb-tennis) .tb-form i:nth-child(n+4){display:none}}
 /* Rankingi (27.12.2026, 15:27): dwie równe kolumny; pojedyncza tabela ma szerokość jednej kolumny i stoi na środku. Kolumny tabel chowają się według szerokości kafelka. */
 .tb-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.875rem;align-items:start}.tb-cols.tb-one{grid-template-columns:minmax(0,calc(50% - .4375rem));justify-content:center}
 @media (max-width:68.75em){.tb-cols,.tb-cols.tb-one{grid-template-columns:minmax(0,1fr)}}
@@ -1329,10 +1329,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tb-x.drag{user-select:none}.tb-x.drag *{pointer-events:none}
 @media (min-width:53.8125em){.can-l>.tb-ar.l,.can-r>.tb-ar.r{display:grid}.tb-x .tb .nick{max-width:13rem}}
 @media (max-width:53.75em){.tb-w{margin-right:-.625rem}.tb-x .tb tr>.tb-pc:nth-child(n){display:none}}
-/* Dashboard ze zrzutu właściciela (29.12.2026, 19:25): kafelki z zaokrąglonymi rogami i cienką ramką, wykres z siatką i zanikającym tłem */
-.db-grid{--r:.75rem;--db-line:#dbe5de}:root[data-theme=dark] .db-grid .slip{--paper:#1d2221;--paper2:#1d2221}:root[data-theme=dark] .db-grid{--card:#1d2221;--db-line:#303a36;--hover:#272e2b;--line2:#303a36}
-#dashboard-view .db-tile:not(.db-slip):nth-child(n){border:1px solid var(--db-line);border-radius:var(--r);overflow:clip}.db-grid .db-slip::before{border-radius:0 0 var(--r) var(--r)}
-#dashboard-view .db-tile>.db-head:nth-child(n){border-radius:0 0 var(--r) var(--r);border-top:1px solid var(--db-line);background:color-mix(in srgb,var(--text) 4%,var(--card))}
+/* Dashboard ze zrzutu właściciela (29.12.2026, 19:25): kafelki bez ramek i zaokrągleń (19:40), wykres z siatką i zanikającym tłem */
+.db-grid{--db-line:#dbe5de}:root[data-theme=dark] .db-grid .slip{--paper:#1d2221;--paper2:#1d2221}:root[data-theme=dark] .db-grid{--card:#1d2221;--db-line:#303a36;--hover:#272e2b;--line2:#303a36}
+#dashboard-view .db-tile:nth-child(n){border:0;border-radius:0}
+#dashboard-view .db-tile>.db-head:nth-child(n){border-radius:0;background:color-mix(in srgb,var(--text) 4%,var(--card))}
 .app #db-chart-pick select:not([multiple]):not([size]){border-radius:.625rem;background-color:light-dark(#e3f0e4,#21352a)}
 .dc{--h:13.5rem}.dc-x{--c:#57a51b;--l:light-dark(#aab8b0,#6d7a74);border-bottom:1px solid var(--db-line)}html[data-theme=dark] .dc-x{--c:#86f03a}
 .dc-x path{vector-effect:non-scaling-stroke;fill:none}.dc-x .gr{stroke:var(--db-line);stroke-width:1px;stroke-dasharray:3 3}.dc-x .ln{stroke:var(--c);stroke-width:2.5px;stroke-linejoin:round;stroke-linecap:round}.dc-x .ar{fill:url(#dc-g)}.dc-x stop{stop-color:var(--c);stop-opacity:.6}.dc-x stop+stop{stop-opacity:.03}
@@ -1342,3 +1342,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Premium jest w menu awatara; gość nie ma awatara, więc zostaje mu link u góry (właściciel, 29.12.2026, 19:25) */
 html:not(.guest) #top-nav [data-nav=vip]{display:none}
 @media (min-width:53.8125em){.tb-x .tb-tennis .nick{max-width:11rem}.tb-x .tb-tennis tr:not(.tb-roster)>:nth-child(n+3):is(td,th){padding-inline:.375rem}}
+/* Pierwszy poziom menu: pasek wybranej sekcji na górnej krawędzi, drugi zostaje na dolnej (właściciel, 29.12.2026, 19:40) */
+@media (min-width:53.8125em){.site-top .top-nav{--mercury:linear-gradient(var(--tab-line),var(--tab-line)) top/100% 3px no-repeat}}
+/* Lead także w drugim i trzecim kafelku wiadomości (właściciel, 29.12.2026, 19:40) */
+.nw-two .nw-intro{font-size:.875rem;line-height:1.4}

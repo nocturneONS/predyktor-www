@@ -10,7 +10,7 @@
   // Poziome logo (assets/bookmakers-detail) do tabeli porównania kursów.
   const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna" };
   const DISC = [
-    { id: "all", name: "All" }, { id: "tennis", name: "Tennis" }, { id: "football", name: "Football" },
+    { id: "all", name: "All" }, { id: "football", name: "Football" }, { id: "tennis", name: "Tennis" }, // kolejność dyscyplin wszędzie: piłka, tenis, koszykówka, hokej, Formuła 1, NFL, Counter-Strike (właściciel, 29.12.2026, 19:40)
     { id: "basketball", name: "Basketball" }, { id: "hockey", name: "Hockey" }, { id: "cs2", name: "CS2" },
   ];
   // Kody olimpijskie (tennis_players.country_code) → ISO 3166-1 alfa-2 dla flag-icons. RUS/BLR: flaga neutralna.
@@ -594,10 +594,9 @@
 
   // ---------- rankingi i tabele (24.12.2026) ----------
   // Dane: gotowe pliki liczone raz dziennie (standings/build.py w repo predyktor), GET /standings?id=.
-  const TB_MENU = [["tennis", [["tennis", "Tennis"]]],
-    ["football", [["ekstraklasa", "Ekstraklasa", "pl"], ["premier-league", "Premier League", "gb-eng"], ["laliga", "LaLiga", "es"], ["serie-a", "Serie A", "it"], ["bundesliga", "Bundesliga", "de"], ["ligue-1", "Ligue 1", "fr"],
+  const TB_MENU = [["football", [["ekstraklasa", "Ekstraklasa", "pl"], ["premier-league", "Premier League", "gb-eng"], ["laliga", "LaLiga", "es"], ["serie-a", "Serie A", "it"], ["bundesliga", "Bundesliga", "de"], ["ligue-1", "Ligue 1", "fr"],
       ["championship", "Championship", "gb-eng"], ["eredivisie", "Eredivisie", "nl"], ["liga-portugal", "Liga Portugal", "pt"], ["jupiler", "Jupiler Pro League", "be"], ["super-lig", "Süper Lig", "tr"], ["super-league", "Super League", "gr"], ["premiership", "Premiership", "gb-sct"]]],
-    ["basketball", [["nba", "NBA", "us"]]], ["hockey", [["nhl", "NHL", "us"]]], ["cs2", [["cs2", "CS2 Ranking"]]], ["nfl", [["nfl", "NFL", "us"]]], ["f1", [["f1", "Formula 1"]]]];
+    ["tennis", [["tennis", "Tennis"]]], ["basketball", [["nba", "NBA", "us"]]], ["hockey", [["nhl", "NHL", "us"]]], ["f1", [["f1", "Formula 1"]]], ["nfl", [["nfl", "NFL", "us"]]], ["cs2", [["cs2", "CS2 Ranking"]]]];
   const TB_IDS = TB_MENU.flatMap(([, l]) => l.map((x) => x[0])), tb = { id: null, data: {}, at: {}, q: "", all: false, open: new Set() };
   const tbFlag = (iso) => iso ? '<span class="fi fi-' + iso + '" aria-hidden="true"></span>' : "";
   const REGION = (() => { try { return new Intl.DisplayNames("en", { type: "region" }); } catch { return null; } })();
@@ -606,9 +605,11 @@
   const RES = { w: ["W", "win"], d: ["D", "draw"], l: ["L", "loss"], o: ["OTL", "loss after extra time or penalties"] };
   // Forma: r.form to litery wyników, r.m opisy meczów (wynik i przeciwnik, standings/form.py) pokazywane w dymku.
   // Mecz rozstrzygnięty po remisie (dogrywka, karne; r.x) to nadal Z albo P, tylko z żółtym rogiem.
-  const tbForm = (r) => r.form ? '<span class="tb-form">' + [...r.form].map((c, i) => { const [ch, name] = RES[c === "o" ? "l" : c], ot = c === "o" || r.x?.[i] === "1";
-    return '<i class="' + (c === "o" ? "l" : c) + (ot ? " ot" : "") + '"' + (r.m?.[i] ? ' role="img" aria-label="' + name + (ot ? " after extra time or penalties" : "") + ": " + esc(r.m[i]) + '" data-tip="' + esc(r.m[i]) + '"' : "") + '>' + ch + '</i>'; }).join("") + '</span>' : "—";
-  const FORM = ["Form", "Last 5 matches, most recent on the right", tbForm], FORM_OT = ["Form", FORM[1] + ". Yellow corner: decided in extra time or on penalties after a draw", tbForm];
+  // Najnowszy mecz z lewej, w dymku pod wynikiem data meczu; „*” w r.dt to początek turnieju, bo dnia starszych meczów tenisa nie znamy (właściciel, 29.12.2026, 19:40).
+  const tbDay = (v) => { if (!v) return ""; const d = new Date(v.replace("*", "") + "T12:00:00Z").toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }); return v[0] === "*" ? "Tournament from {d}".replace("{d}", d) : d; };
+  const tbForm = (r) => r.form ? '<span class="tb-form">' + [...r.form].map((c, i) => { const [ch, name] = RES[c === "o" ? "l" : c], ot = c === "o" || r.x?.[i] === "1", day = tbDay(r.dt?.[i]);
+    return '<i class="' + (c === "o" ? "l" : c) + (ot ? " ot" : "") + '"' + (r.m?.[i] ? ' role="img" aria-label="' + name + (ot ? " after extra time or penalties" : "") + ": " + esc(r.m[i]) + (day ? ", " + esc(day) : "") + '" data-tip="' + esc(r.m[i]) + (day ? "\n" + esc(day) : "") + '"' : "") + '>' + ch + '</i>'; }).reverse().join("") + '</span>' : "—";
+  const FORM = ["Form", "Last 5 matches, most recent on the left", tbForm], FORM_OT = ["Form", FORM[1] + ". Yellow corner: decided in extra time or on penalties after a draw", tbForm];
   const tbStreak = (v) => v ? '<span class="tb-st ' + v[0] + '" title="' + RES[v[0]][1] + '">' + RES[v[0]][0] + v.slice(1) + '</span>' : "";
   // Przesunięcie stoi po lewej stronie miejsca: w ligach względem tabeli sprzed ostatniego meczu drużyny, w tenisie i CS2 względem poprzedniego notowania.
   const tbMove = (r) => {
@@ -634,7 +635,7 @@
       ["Last 10", "Last 10 games: wins, losses, overtime losses", (r) => r.l10, "x wide tb-pc"], [...FORM_OT, "x"], ["Streak", "Current streak", (r) => tbStreak(r.streak), "x wide tb-pc"], ["Pts", "Points", (r) => '<b>' + r.pts + '</b>']],
     // NFL i Formuła 1 (właściciel, 29.12.2026, 19:05): standings/nfl.py i standings/f1.py. NFL w kolejności rozstawienia do play-off, więc zwycięzcy dywizji stoją na miejscach 1–4.
     nfl: [["GP", "Matches", (r) => r.p, "x tb-m"], ["W", "Wins", (r) => '<b>' + r.w + '</b>'], ["T", "Tied games", (r) => r.d], ["L", "Losses", (r) => r.l], ["Div.", "Division", (r) => esc(r.div), "tb-div"], ["Points", "Points for and against", (r) => r.gf + ":" + r.ga, "x wide"],
-      ["Home", "Home record", (r) => r.home, "x wide"], ["Away", "Away record", (r) => r.away, "x wide"], ["+/−", "Average point difference per game", (r) => signed(r.diff), "x tb-diff"], [...FORM_OT, "x"], ["Streak", "Current streak", (r) => tbStreak(r.streak), "x wide tb-pc"]],
+      ["Home", "Home record", (r) => r.home, "x wide"], ["Away", "Away record", (r) => r.away, "x wide"], ["+/−", "Average point difference per game", (r) => signed(r.diff), "x tb-diff"], [...FORM_OT, "x"]],
     f1: [["Team", "Team", (r) => esc(r.car), "tb-car", "car"], ["W", "Wins", (r) => r.w], ["Podiums", "Podium finishes", (r) => r.pod], ["Pts", "Points", (r) => '<b>' + r.pts + '</b>']],
   };
   // Wyśrodkowane przyciski, po jednym na dyscyplinę (właściciel, 27.12.2026, 15:39). Lista rozwija się tam, gdzie jest więcej niż jedna tabela.
@@ -820,7 +821,7 @@
   // Kategorie na stronie; dyscypliny newsa czytelnik nie widzi.
   const NEWS_TOPIC = { general: "Events", transfer: "Transfers", interview: "Interviews", injury: "Injuries" };
   // Kafelki pod trzema najnowszymi newsami (właściciel, 29.12.2026, 9:15): działy i dyscypliny, w każdym do 3 najnowszych. Ta sama kolejność co w functions/_post.js (BOXES).
-  const NEWS_BOX = [["injury", "Injuries"], ["general", "Events"], ["transfer", "Transfers"], ["interview", "Interviews"], ["tennis", "Tennis"], ["football", "Football"], ["basketball", "Basketball"], ["hockey", "Hockey"], ["esport", "E-sport"]];
+  const NEWS_BOX = [["injury", "Injuries"], ["general", "Events"], ["transfer", "Transfers"], ["interview", "Interviews"], ["football", "Football"], ["tennis", "Tennis"], ["basketball", "Basketball"], ["hockey", "Hockey"], ["esport", "E-sport"]];
   const newsBoxes = (all) => '<div class="nw-boxes">' + NEWS_BOX.map(([k, name]) => { const l = (all[k] || []).slice(0, 3); return '<section class="db-tile nw-box"><header><h2>' + name + '</h2></header><div class="db-rows">' + (l.length ? l.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>No news.</p></div>") + '</div></section>'; }).join("") + '</div>';
   // Jedna strona bez numerów stron i filtrów (właściciel, 29.12.2026, 9:57 i 27.12.2026, 18:29).
   const home = { news: null, run: 0 };
@@ -836,12 +837,12 @@
       date: Number.isFinite(t) ? '<time datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "",
       meta: '<span class="nw-meta">' + '<b>' + esc(NEWS_TOPIC[n.topic] || NEWS_TOPIC.general) + '</b>' + (n.source ? '<span>' + "Source: {s}".replace("{s}", () => esc(n.source)) + '</span>' : "") + '</span>' };
   }
-  const newsCard = (n, big) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + (big === true && p.lead ? '<p class="nw-intro">' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
+  const newsCard = (n, big, lead = big === true) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + (lead && p.lead ? '<p class="nw-intro">' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
   // Ten sam układ co na serwerze: layout w functions/_post.js.
   function newsHtml({ items, boxes }) {
     if (!items.length) return "<div class=\"placeholder\">No news yet. New articles will appear here.</div>";
     const [lead, ...side] = items.slice(0, 3);
-    return '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n)).join("") + '</div>' : "") + '</div>' + newsBoxes(boxes || {});
+    return '<div class="nw-top">' + newsCard(lead, true) + (side.length ? '<div class="nw-two">' + side.map((n) => newsCard(n, false, true)).join("") + '</div>' : "") + '</div>' + newsBoxes(boxes || {});
   }
   function drawNews(changed) {
     const grid = $("#news-grid"); if (!grid || !home.news) return;
