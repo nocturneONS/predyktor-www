@@ -1665,12 +1665,12 @@
   const ZONE_CITY = { "Pacific/Honolulu": "Honolulu", "America/Anchorage": "Anchorage", "America/Los_Angeles": "Los Angeles", "America/Denver": "Denver", "America/Chicago": "Chicago", "America/New_York": "New York", "America/Halifax": "Halifax", "America/St_Johns": "St. John’s", "America/Sao_Paulo": "São Paulo", "Atlantic/Azores": "Azzorre", "Europe/London": "Londra", "Europe/Warsaw": "Varsavia", "Europe/Athens": "Atene", "Europe/Istanbul": "Istanbul", "Asia/Tehran": "Teheran", "Asia/Dubai": "Dubai", "Asia/Kabul": "Kabul", "Asia/Karachi": "Karachi", "Asia/Kolkata": "Nuova Delhi", "Asia/Kathmandu": "Katmandu", "Asia/Dhaka": "Dacca", "Asia/Yangon": "Yangon", "Asia/Bangkok": "Bangkok", "Asia/Shanghai": "Shanghai", "Asia/Tokyo": "Tokyo", "Australia/Adelaide": "Adelaide", "Australia/Sydney": "Sydney", "Pacific/Noumea": "Numea", "Pacific/Auckland": "Auckland" }, ZONES = Object.keys(ZONE_CITY);
   const zoneMinutes = (z) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: z, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(new Date()).map((x) => [x.type, Number(x.value)])); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Date.now()) / 9e5) * 15; };
   const zoneLabel = (m) => "UTC " + (m < 0 ? "−" : "+") + Math.floor(Math.abs(m) / 60) + (m % 60 ? ":" + String(Math.abs(m) % 60).padStart(2, "0") : "");
-  // Strefa urządzenia to „Automatyczny”; każde inne przesunięcie jest na liście raz, od najmniejszego.
+  // Strefa urządzenia to „Auto”; każde inne przesunięcie jest na liście raz, od najmniejszego.
   const zoneOffset = (z) => { try { return zoneMinutes(z === "auto" ? deviceZone() : z); } catch { return 0; } };
   const autoZone = () => zoneOffset(preferences.timeZone) === zoneOffset("auto"); // to samo przesunięcie co w urządzeniu
   function zoneList() {
     const mine = zoneOffset("auto"), by = new Map(); for (const z of ZONES) { const m = zoneOffset(z); if (m !== mine && !by.has(m)) by.set(m, z); }
-    return [["auto", zoneLabel(mine), "Automatico"], ...[...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m), ZONE_CITY[z]])];
+    return [["auto", zoneLabel(mine), "Auto"], ...[...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m), ZONE_CITY[z]])];
   }
   // Konfiguracja (właściciel, 29.12.2026, 9:27): poziom 1 to obecne wybory (flaga i język, motyw, strefa, format kursów).
   // Pozycja: [wartość, znak przed nazwą, nazwa]. Flaga i ikona to gotowy HTML z tego pliku, reszta jest zwykłym tekstem.
@@ -1682,7 +1682,7 @@
     odds: { name: "Formato quote", list: () => [["dec", "1.91", "Decimale"], ["frac", "10/11", "Frazionaria"], ["american", "−110", "Americana"]], now: () => preferences.oddsFormat, set: (v) => { preferences.oddsFormat = v; savePreferences({ odds_format: v }); render(); route(); } },
   };
   function renderSettingsPreferences() {
-    const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark, name) => '<span>' + name + '</span><span class="cfg-m">' + mark + '</span>'; // nazwa z lewej, wartość z prawej (właściciel, 29.12.2026, 11:01)
+    const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark, name) => '<span class="cfg-m">' + mark + '</span><span>' + name + '</span>'; // wartość z lewej, nazwa z prawej (właściciel, 29.12.2026, 11:13)
     for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), row = document.querySelector('[data-cfg="' + k + '"]'); if (!box || !row) continue;
       const now = c.now(), list = c.list(), cur = (list.find(([v]) => v === now) || list[0]).slice(1);
       put(row, cell(...cur)); row.setAttribute("aria-label", c.name + ": " + cur.filter((x) => !x.startsWith("<")).reverse().join(" "));
