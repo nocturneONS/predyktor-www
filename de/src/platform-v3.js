@@ -119,7 +119,7 @@
   const root = document.documentElement;
   function applyTheme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#111b22" : "#ffffff");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#1f1f1f" : "#ffffff");
   }
   applyTheme(root.dataset.theme === "dark");
   const setTheme = (dark) => { applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); };

@@ -1,6 +1,6 @@
 /* Okno logowania i rejestracji (właściciel, 28.12.2026, 11:34). Ten sam kod w okienku nad platformą (dialog #login-box) i na stronie /login/. Wszystko pod .signin-box, żeby nie ruszało reszty strony. */
 .signin-box{--c:#fff;--f:#f3f6f4;--l:#d5dae1;--t:#172129;--m:#53616a;--on:#172129;--on-t:#fff;--ok:#4d5f00;--bad:#c81e3a;--lime:#5f7300}
-:root[data-theme=dark] .signin-box{--c:#141a21;--f:#202a34;--l:#2c3641;--t:#f3f7f8;--m:#a7b6be;--on:#eef1f4;--on-t:#0b1115;--ok:#d2f51d;--bad:#ff9aa9;--lime:#d2f51d}
+:root[data-theme=dark] .signin-box{--c:#2e2e2e;--f:#3b403d;--l:#4b504d;--t:#ebf4fb;--m:#b2bfc6;--on:#dce5ec;--on-t:#1f1f1f;--ok:#d2f51d;--bad:#ff9aa9;--lime:#d2f51d}
 .signin-box{position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:min(26.25rem,calc(100vw - 2rem));padding:1.75rem 1.875rem 1.375rem;border-radius:1.375rem;background:var(--c);color:var(--t);font:400 .9375rem/1.5 Inter,system-ui,sans-serif;box-shadow:0 1.5rem 4.375rem rgba(0,0,0,.34)}
 .signin-box *{box-sizing:border-box;min-width:0}.signin-box [hidden]{display:none!important}.signin-box :is(button,input){font:inherit;color:inherit}.signin-box :is(button,a){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .signin-box :focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
@@ -26,7 +26,7 @@
 /* Przed otwarciem: samo logowanie zespołu. */
 [data-closed] :is(.lg-tabs,.lg-home){display:none!important}
 /* Strona /login/: to samo okno na pustym tle */
-.lg-page{min-height:100dvh;margin:0;display:grid;place-items:center;padding:1rem;box-sizing:border-box;background:#e9ebef}:root[data-theme=dark] .lg-page{background:#07090c}.lg-page .signin-box{box-shadow:0 .875rem 2.75rem rgba(0,0,0,.14)}
+.lg-page{min-height:100dvh;margin:0;display:grid;place-items:center;padding:1rem;box-sizing:border-box;background:#e9ebef}:root[data-theme=dark] .lg-page{background:#262927}.lg-page .signin-box{box-shadow:0 .875rem 2.75rem rgba(0,0,0,.14)}
 /* Okienko nad platformą */
 .lg-dialog{width:max-content;max-width:none;max-height:calc(100dvh - 1.5rem);margin:auto;padding:0;border:0;border-radius:1.375rem;background:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}.lg-dialog .lg-home{display:none!important}
 .lg-dialog::backdrop{background:rgba(6,9,13,.66)}.lg-dialog[open]{animation:lg-in .22s cubic-bezier(.2,.8,.3,1)}.lg-dialog[open]::backdrop{animation:lg-dim .22s ease-out}@keyframes lg-in{from{opacity:0;transform:translateY(.625rem) scale(.985)}}@keyframes lg-dim{from{opacity:0}}
