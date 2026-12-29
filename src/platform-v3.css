@@ -1297,3 +1297,6 @@ html:has(#vip-view:not([hidden]) .plans) .foot{scroll-snap-align:end}
 @media (max-width:53.75em){:root{--hd:calc(var(--top) + env(safe-area-inset-top));--stick:var(--hd)}.site-top{position:sticky;top:0}html{scroll-padding-top:calc(var(--hd) + .5rem)}.sx-main,.sx-side,.me-ref{scroll-margin-top:0}
 html:has(#vip-view:not([hidden]) .plans){scroll-padding-top:calc(var(--hd) + .75rem)}}
 @media (max-width:40em) and (min-height:32em){#vip-view .plan:nth-child(n+2){min-height:calc(100svh - var(--hd) - 2.5rem)}}
+/* Menu na telefonie: wszystko do prawej, napis z lewej, ikona z prawej, szerokość według najdłuższej nazwy (właściciel, 29.12.2026, 13:47) */
+@media (max-width:53.75em){.side{width:max-content;max-width:min(84vw,24rem)}.side :is(.nav a,.nav .nav-btn){flex-direction:row-reverse;justify-content:flex-start;text-align:right}.side .nav a[aria-current=page]{background-position:right}.side #bell-btn .mine-dot{left:auto;right:.625rem}.side .top-login:nth-child(n){flex-direction:row;justify-content:center}}
+@media (max-width:53.75em) and (prefers-reduced-motion:reduce){.side .user-nav a.is-new::after{left:auto;right:.625rem}}
