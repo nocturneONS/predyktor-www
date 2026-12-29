@@ -133,7 +133,7 @@
   for (const [b, m] of [["#cfg-btn", "#cfg-menu"], ["#up-toggle", "#up-menu"], ["#bell-btn", "#bell-menu"]]) {
     const btn = $(b), menu = $(m); if (!btn || !menu) continue;
     const place = () => { if (!menu.matches(":popover-open")) return; const r = btn.getBoundingClientRect(), phone = innerWidth <= 860, row = document.querySelector(".top-row"), edge = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight); // wspólna prawa krawędź z treścią strony (właściciel, 29.12.2026, 10:17)
-      menu.style.left = Math.max(8, Math.min(phone ? r.left : edge - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
+      menu.style.left = Math.max(8, Math.min((phone ? r.right : edge) - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
       menu.style.top = Math.max(8, phone ? r.top - menu.offsetHeight - 8 : r.bottom + 8) + "px"; };
     menu.addEventListener("toggle", (e) => { btn.setAttribute("aria-expanded", String(e.newState === "open")); place(); });
     window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true }); new ResizeObserver(place).observe(menu); menu.placeNow = place;
