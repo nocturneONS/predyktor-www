@@ -293,18 +293,23 @@
   }
   function render() {
     const grid = $("#grid"); if (!grid) return; const rows = state.tips.filter(notStarted);
-    if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { grid.innerHTML = loadingBox('<div class="grid">' + SKEL.cards(6) + '</div>', "Caricamento pronostici…"); return; }
-    if (state.failed) { grid.innerHTML = failed(state.failed, "tips"); return; }
+    if (!rows.length && (state.loading || !state.loaded) && (state.session || !state.profileLoaded)) { markFilters("ts", null); grid.innerHTML = loadingBox('<div class="grid">' + SKEL.cards(6) + '</div>', "Caricamento pronostici…"); return; }
+    if (state.failed) { markFilters("ts", null); grid.innerHTML = failed(state.failed, "tips"); return; }
     // Dwie sekcje (właściciel, 28.12.2026, 17:11). Premium ma na górze typy redakcji, konto Free typy społeczności.
-    const c = state.community, decided = c ? c.won + c.lost : 0, block = (name, list, empty, stats = "") => '<section class="tips-sec"><h2 class="mine-t">' + name + '</h2>' + stats + (list.length ? '<div class="grid">' + list.map(card).join("") + '</div>' : empty) + '</section>', note = (text) => '<div class="db-none"><p>' + text + '</p></div>';
-    const ours = isVip() ? block("Pronostici della redazione", rows.filter((t) => !t.community), note("Nessun pronostico pubblicato. I nuovi appariranno qui."))
-      : block("Pronostici della redazione", [], "<div class=\"db-none\"><p>I pronostici della redazione e i dettagli di ogni pronostico sono in Premium.</p><a class=\"db-btn\" href=\"/premium\">Vedi Premium</a></div>");
-    const theirs = block("Pronostici della community", rows.filter((t) => t.community), note("Non ci sono ancora pronostici della community. Una giocata da Market Edge, Value Bets o Dropping odds arriva qui quando ha {n} pollici su in più rispetto ai pollici giù.".replace("{n}", c?.min_votes || 10)),
+    // Ten sam pasek filtrów i widok listy co w Market Edge; w widoku listy każda sekcja ma własną tabelę (29.12.2026, 10:05). Strony liczą się wspólnie, więc na dalszych bywa tylko jedna sekcja.
+    const all = rows.map(tipRow), found = inOrder("ts", sift("ts", all)), mine = (list, theirs) => list.filter((x) => x.t.community === theirs), queue = isVip() ? [...mine(found, false), ...mine(found, true)] : mine(found, true), from = drawPager("ts", queue.length), shown = queue.slice(from, from + perPage), list = look === "list"; setLook("ts");
+    const c = state.community, decided = c ? c.won + c.lost : 0, note = (text) => '<div class="db-none"><p>' + text + '</p></div>';
+    const block = (name, theirs, empty, stats = "") => { const some = mine(shown, theirs), any = mine(all, theirs).length, hits = mine(queue, theirs).length; if (any && hits && !some.length) return "";
+      return '<section class="tips-sec"><h2 class="mine-t">' + name + '</h2>' + stats + (some.length ? (list ? tipsTable(some) : '<div class="grid">' + some.map((x) => card(x.t)).join("") + '</div>') : any ? note("Nessun pronostico corrisponde ai filtri.") : empty) + '</section>'; };
+    const ours = isVip() ? block("Pronostici della redazione", false, note("Nessun pronostico pubblicato. I nuovi appariranno qui."))
+      : "<section class=\"tips-sec\"><h2 class=\"mine-t\">Pronostici della redazione</h2><div class=\"db-none\"><p>I pronostici della redazione e i dettagli di ogni pronostico sono in Premium.</p><a class=\"db-btn\" href=\"/premium\">Vedi Premium</a></div></section>";
+    const theirs = block("Pronostici della community", true, note("Non ci sono ancora pronostici della community. Una giocata da Market Edge, Value Bets o Dropping odds arriva qui quando ha {n} pollici su in più rispetto ai pollici giù.".replace("{n}", c?.min_votes || 10)),
       decided ? '<p class="tips-st"><span>' + "Vinti" + ": <b>" + c.won + " / " + decided + '</b></span><span>' + "Profitto (puntata 1)" + ': <b class="' + (c.profit_units > 0 ? "up" : c.profit_units < 0 ? "down" : "") + '">' + plusMinus(c.profit_units, 2, "") + '</b></span></p>' : "");
-    grid.innerHTML = isVip() ? ours + theirs : theirs + ours; sectionSeen("tips");
+    grid.innerHTML = isVip() ? ours + theirs : theirs + ours; if (CARDS_VIEW[currentView] === "ts") filtersToUrl("ts"); sectionSeen("tips");
   }
+  const tipRow = (t) => ({ t, id: t.id, vote: t.item || t.id, sport: t.raw.sport || "tennis", league: tipLeague(t), kind: tipMarket(t), start: t.start, odds: Number(t.best?.odds) || 0, find: [t.a, t.b, t.raw.tournament_name, t.tour] });
   $("#grid")?.addEventListener("click", (e) => { const b = e.target.closest("[data-auth]"); if (!b) return; openLogin(b.dataset.auth); });
-  $("#grid")?.addEventListener("click", (e) => { if (e.target.closest(".vote")) return; const c = e.target.closest(".card:not(.is-locked)"); if (c) R.go("tip-" + c.dataset.id); });
+  $("#grid")?.addEventListener("click", (e) => { if (e.target.closest(".vote,a,[data-sort]")) return; const c = e.target.closest(".card:not(.is-locked),tbody[data-id]"); if (c) R.go("tip-" + c.dataset.id); });
   $("#grid")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card:not(.is-locked)")) R.go("tip-" + e.target.dataset.id); });
 
   // ---------- szczegóły ----------
@@ -534,7 +539,7 @@
     } finally { pending.delete(id); refreshVotes(t); }
   }
   function refreshVotes(t) {
-    document.querySelectorAll(t.id.includes("|") ? '.votes:has(> [data-vote-id="' + CSS.escape(t.id) + '"])' : '.card[data-id="' + CSS.escape(t.id) + '"] .votes').forEach((box) => {
+    document.querySelectorAll(t.id.includes("|") ? '.votes:has(> [data-vote-id="' + CSS.escape(t.id) + '"])' : '.card[data-id="' + CSS.escape(t.id) + '"] .votes,.votes:has(> [data-vote-id="' + CSS.escape(t.id) + '"])').forEach((box) => {
       const tmp = document.createElement("div"); tmp.innerHTML = voteButtons(t);
       if (!box.querySelector(".thumb")) { box.innerHTML = tmp.innerHTML; return; }
       // Aktualizacja w miejscu, żeby nie przerwać tańca kciuka.
@@ -772,7 +777,7 @@
   // Kategorie na stronie; dyscypliny newsa czytelnik nie widzi.
   const NEWS_TOPIC = { general: "Eventi", transfer: "Trasferimenti", interview: "Interviste", injury: "Infortuni" };
   // Kafelki pod trzema najnowszymi newsami (właściciel, 29.12.2026, 9:15): działy i dyscypliny, w każdym do 3 najnowszych. Ta sama kolejność co w functions/_post.js (BOXES).
-  const NEWS_BOX = [["injury", "Infortuni"], ["general", "Eventi"], ["tennis", "Tennis"], ["football", "Calcio"], ["basketball", "Basket"], ["hockey", "Hockey"], ["esport", "E-sport"]];
+  const NEWS_BOX = [["injury", "Infortuni"], ["general", "Eventi"], ["transfer", "Trasferimenti"], ["interview", "Interviste"], ["tennis", "Tennis"], ["football", "Calcio"], ["basketball", "Basket"], ["hockey", "Hockey"], ["esport", "E-sport"]];
   const newsBoxes = (all) => '<div class="nw-boxes">' + NEWS_BOX.map(([k, name]) => { const l = (all[k] || []).slice(0, 3); return '<section class="db-tile nw-box"><header><h2>' + name + '</h2></header><div class="db-rows">' + (l.length ? l.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>Nessuna notizia.</p></div>") + '</div></section>'; }).join("") + '</div>';
   // Jedna strona bez numerów stron i filtrów (właściciel, 29.12.2026, 9:57 i 27.12.2026, 18:29).
   const home = { news: null, run: 0 };
@@ -907,36 +912,43 @@
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Quote dei bookmaker\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Nascondi le quote" : "Confronta le quote") + '">' + "Confronta le quote" + '</button></div>' : "") + '</article>';
   }
   // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Zwykła kolejność to największa różnica na górze; kafelki idą w tej samej kolejności.
-  const sortOf = { vb: { by: "diff", up: false }, lb: { by: "diff", up: false }, do: { by: "diff", up: false } };
+  const sortOf = { vb: { by: "diff", up: false }, lb: { by: "diff", up: false }, do: { by: "diff", up: false }, ts: { by: "date", up: true } }, FIRST_SORT = structuredClone(sortOf);
   const SORT = '<svg viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><path class="u" d="M6 1l5 6H1z"/><path class="d" d="M6 17l5-6H1z"/></svg>';
   function inOrder(k, rows) {
     const { by, up } = sortOf[k];
     if (by === "date") return [...rows].sort((a, b) => (Date.parse(a.start) - Date.parse(b.start)) * (up ? 1 : -1));
     // Kciuki (28.12.2026, 18:29): przy tej samej liczbie zostaje zwykła kolejność, od największej różnicy.
-    if (by === "up" || by === "down") return [...rows].sort((a, b) => (oddsVotes(a.vote)[by] - oddsVotes(b.vote)[by]) * (up ? 1 : -1));
+    const thumbs = (x) => (x.t && !x.t.item ? x.t : oddsVotes(x.vote))[by];
+    if (by === "up" || by === "down") return [...rows].sort((a, b) => (thumbs(a) - thumbs(b)) * (up ? 1 : -1));
+    if (by === "odds") return [...rows].sort((a, b) => (a.odds - b.odds) * (up ? 1 : -1));
     return up ? [...rows].reverse() : rows;
   }
   /** Widok listy (właściciel, 27.12.2026, 12:13): te same dane w wierszach i kolumnach; kursy bukmacherów rozwijają się pod wierszem. Role są wpisane wprost, bo na telefonie wiersz układa się w siatkę. */
   // Nazwy w kolumnie „Mecz” są zawsze całe; gdy brakuje miejsca, przechodzą do drugiego wiersza (właściciel, 28.12.2026, 13:36).
   const teams = (t) => esc((t.home || "") + " vs. " + (t.away || ""));
+  const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>", plain = (h, c = "") => '<th role="columnheader" scope="col"' + c + '>' + h + "</th>";
+  const sorted = (k, h, by, cls = "") => '<th role="columnheader" scope="col" class="ml-s' + cls + '"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>";
+  // Kciuki mają w nagłówku same strzałki sortowania (właściciel, 28.12.2026, 18:29); ikona kciuka tylko na telefonie, gdzie kolumn nie ma. Kolumny „Sport” nie ma (29.12.2026, 10:05).
+  const sortThumb = (k, by, name) => sorted(k, '<span class="sr-only">' + name + '</span><span class="ml-ti" aria-hidden="true">' + THUMB(by === "down") + '</span>', by, " ml-votes ml-" + by);
+  const headRow = (k, last) => '<thead role="rowgroup"><tr role="row">' + sorted(k, "Data", "date") + plain("Lega") + plain("Partita") + plain("Pronostico") + plain("Mercato") + last + sortThumb(k, "up", "Pollice su") + sortThumb(k, "down", "Pollice giù") + "</tr></thead>";
+  const firstCells = (t, name) => cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", name) + cell("kind", esc(t.kind || ""));
+  /** Typy w widoku listy: zamiast różnicy i porównania jedna kolumna „Kurs” (najwyższy kurs i bukmacher). Klik w wiersz otwiera szczegóły. */
+  const tipsTable = (rows) => '<table class="ml ml-tips" role="table">' + headRow("ts", sorted("ts", "Quota", "odds")) + rows.map((x) => { const t = x.t, name = esc(tipPick(t)), thumb = (d) => cell("votes ml-" + d, '<div class="votes me-votes">' + voteButtons(t, d) + '</div>');
+    return '<tbody role="rowgroup"' + (t.locked ? "" : ' data-id="' + esc(t.id) + '"') + '><tr role="row">' + firstCells({ ...x, home: t.a, away: t.b }, t.locked ? name : '<a href="/tips/' + esc(t.id) + '">' + name + '</a>') + cell("diff ml-odds", '<span class="me-best">' + (t.best ? bestOdds(t.best) : "—") + '</span>') + thumb("up") + thumb("down") + "</tr></tbody>"; }).join("") + "</table>";
   function oddsTable(k, rows, empty) {
-    const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>";
-    const sorted = (h, by, cls = "") => '<th role="columnheader" scope="col" class="ml-s' + cls + '"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>", plain = (h, c = "") => '<th role="columnheader" scope="col"' + c + '>' + h + "</th>";
-    // Kciuki mają w nagłówku same strzałki sortowania (właściciel, 28.12.2026, 18:29); ikona kciuka tylko na telefonie, gdzie kolumn nie ma.
-    const thumb = (by, name) => sorted('<span class="sr-only">' + name + '</span><span class="ml-ti" aria-hidden="true">' + THUMB(by === "down") + '</span>', by, " ml-votes ml-" + by);
-    return '<table class="ml" role="table"><thead role="rowgroup"><tr role="row">' + sorted("Data", "date") + plain("Sport") + plain("Lega") + plain("Partita") + plain("Pronostico") + plain("Mercato") + sorted(k === "do" ? "Calo" : "Differenza", "diff") + plain("Quote", ' class="ml-more"') + thumb("up", "Pollice su") + thumb("down", "Pollice giù") + "</tr></thead>"
-      + (rows.length ? "" : '<tbody role="rowgroup"><tr role="row" class="ml-none"><td role="cell" colspan="10">' + empty + "</td></tr></tbody>")
+    return '<table class="ml" role="table">' + headRow(k, sorted(k, k === "do" ? "Calo" : "Differenza", "diff") + plain("Quote", ' class="ml-more"'))
+      + (rows.length ? "" : '<tbody role="rowgroup"><tr role="row" class="ml-none"><td role="cell" colspan="9">' + empty + "</td></tr></tbody>")
       + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t);
-        return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("sport", esc(SPORT_NAME[t.sport] || t.sport)) + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", esc(t.name)) + cell("kind", esc(t.kind || ""))
+        return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + firstCells(t, esc(t.name))
           + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>")
           + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Nascondi le quote" : "Confronta le quote") + '" title="' + (on ? "Nascondi le quote" : "Confronta le quote") + '">' + COMPARE + "</button>" : '<span class="me-best">' + bestOdds(t) + "</span>") + cell("votes ml-up", oddsThumb(t, "up")) + cell("votes ml-down", oddsThumb(t, "down")) + "</tr>"
-          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"10\"><ul aria-label=\"Quote dei bookmaker\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
+          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"9\"><ul aria-label=\"Quote dei bookmaker\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
   }
   // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
   let look = (() => { try { return localStorage.getItem("owltips-look") === "list" ? "list" : "tiles"; } catch { return "tiles"; } })();
   // Co minutę lista jest liczona od nowa; bez zmian nie przerysowujemy, żeby odsłonięcie nie mrugało.
   // Strony na pasku filtrów, z prawej (właściciel, 27.12.2026, 10:24). Liczba kafelków na stronie jest wspólna dla trzech sekcji i zapamiętana w przeglądarce.
-  const PER = [25, 50, 75, 100], pageOf = { vb: 1, lb: 1, do: 1 };
+  const PER = [25, 50, 75, 100], pageOf = { vb: 1, lb: 1, do: 1, ts: 1 };
   let perPage = (() => { try { const n = Number(localStorage.getItem("owltips-per-page")); return PER.includes(n) ? n : 25; } catch { return 25; } })();
   function drawPager(k, n) {
     const pages = Math.max(1, Math.ceil(n / perPage)), at = pageOf[k] = Math.min(pageOf[k], pages);
@@ -954,7 +966,7 @@
   }
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + "<br><button type=\"button\" class=\"sx-btn\" data-retry>Riprova</button></div>"; };
   /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry”. */
-  const FILTERS = Object.fromEntries(["vb", "lb", "do"].map((k) => [k, { q: "", sport: "", league: "", market: "" }]));
+  const FILTERS = Object.fromEntries(["vb", "lb", "do", "ts"].map((k) => [k, { q: "", sport: "", league: "", market: "" }]));
   const pick = (k, name) => $("#" + k + "-" + name);
   function markFilters(k, n) {
     let any = false;
@@ -977,16 +989,16 @@
     const out = inLeague.filter((t) => (!market || t.kind === market) && found(...t.find)); markFilters(k, out.length); return out;
   }
   // Filtry, kolejność i strona są w adresie (28.12.2026): odświeżenie i wysłany link pokazują tę samą listę. Tylko dla otwartej sekcji.
-  const CARDS_VIEW = { "market-edge": "vb", value: "lb", dropping: "do" }, URL_KEYS = ["q", "sport", "league", "market", "diff", "min", "sort", "page"];
+  const CARDS_VIEW = { "market-edge": "vb", value: "lb", dropping: "do", tips: "ts" }, URL_KEYS = ["q", "sport", "league", "market", "diff", "min", "sort", "page"];
   function filtersToUrl(k) {
     const u = new URL(location.href); URL_KEYS.forEach((x) => u.searchParams.delete(x));
     if (k) { Object.entries(FILTERS[k]).forEach(([name, v]) => { const now = (pick(k, name)._want ?? pick(k, name).value).trim(); if (now !== v) u.searchParams.set(name, now); });
-      const { by, up } = sortOf[k]; if (by !== "diff" || up) u.searchParams.set("sort", by + (up ? "-up" : "")); if (pageOf[k] > 1) u.searchParams.set("page", pageOf[k]); }
+      const { by, up } = sortOf[k]; if (by !== FIRST_SORT[k].by || up !== FIRST_SORT[k].up) u.searchParams.set("sort", by + (up ? "-up" : "")); if (pageOf[k] > 1) u.searchParams.set("page", pageOf[k]); }
     if (u.search !== location.search) history.replaceState(history.state, "", u.pathname + u.search + u.hash);
   }
   { const k = CARDS_VIEW[R.hash.slice(1)], q = new URLSearchParams(location.search);
     if (k) { Object.keys(FILTERS[k]).forEach((name) => { const v = q.get(name), el = pick(k, name); if (v == null || !el) return; if (name === "market" || name === "league") el._want = v.slice(0, 80); else if (name === "q") el.value = v.slice(0, 80); else if ([...el.options].some((o) => o.value === v)) el.value = v; });
-      const m = /^(diff|date|up|down)(-up)?$/.exec(q.get("sort") || ""); if (m) sortOf[k] = { by: m[1], up: !!m[2] }; pageOf[k] = Math.max(1, Math.min(999, parseInt(q.get("page"), 10) || 1)); } }
+      const m = /^(diff|date|odds|up|down)(-up)?$/.exec(q.get("sort") || ""); if (m && m[1] !== (k === "ts" ? "diff" : "odds")) sortOf[k] = { by: m[1], up: !!m[2] }; pageOf[k] = Math.max(1, Math.min(999, parseInt(q.get("page"), 10) || 1)); } }
   function wireCards(k, draw, load) {
     const first = () => { pageOf[k] = 1; ["league", "market"].forEach((n) => { pick(k, n)._want = null; }); draw(); }; if (pick(k, "q")) setLook(k);
     pick(k, "per")?.addEventListener("change", (e) => { const at = (pageOf[k] - 1) * perPage; perPage = Number(e.target.value); pageOf[k] = Math.floor(at / perPage) + 1; try { localStorage.setItem("owltips-per-page", perPage); } catch {} draw(); });
@@ -1135,7 +1147,7 @@
   });
   $("#mine-list")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card[data-id]")) R.go("tip-" + e.target.dataset.id); });
   window.addEventListener("owltips:tips", () => { if (currentView === "mine") drawMine(); });
-  wireCards("vb", drawValue, loadValue); wireCards("lb", drawValue, loadValue);
+  wireCards("ts", render, load); wireCards("vb", drawValue, loadValue); wireCards("lb", drawValue, loadValue);
 
   function renderHome() { loadNews(false); }
 
@@ -1655,24 +1667,27 @@
     const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark, name) => '<span class="cfg-m">' + mark + '</span>' + (name ? '<span>' + name + '</span>' : "");
     for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), row = document.querySelector('[data-cfg="' + k + '"]'); if (!box || !row) continue;
       const now = c.now(), list = c.list(), cur = c.row?.() || (list.find(([v]) => v === now) || list[0]).slice(1);
-      put(row, cell(...cur) + '<svg class="cfg-v" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l4.500-4.500"/></svg>'); row.setAttribute("aria-label", c.name + ": " + cur.filter((x) => !x.startsWith("<")).join(" "));
-      put(box, list.filter(([v]) => v !== now).map(([v, mark, name]) => '<button type="button" data-v="' + esc(v) + '">' + cell(mark, name) + '</button>').join("")); }
+      put(row, cell(...cur)); row.setAttribute("aria-label", c.name + ": " + cur.filter((x) => !x.startsWith("<")).join(" "));
+      put(box, list.map(([v, mark, name]) => '<button type="button" data-v="' + esc(v) + '"' + (v === now ? ' aria-current="true"' : "") + '>' + cell(mark, name) + '</button>').join("")); }
   }
   { const menu = $("#cfg-menu"), items = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => b.nextElementSibling;
-    const openSub = (b) => { items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); if (b) subOf(b).scrollTop = 0; menu.placeNow?.(); };
+    // Poziom 2 przykrywa poziom 1 (właściciel, 29.12.2026, 10:05): widać tylko opcje klikniętego wiersza, z zaznaczoną obecną. Wybór, także obecnej, wraca do poziomu 1.
+    const openSub = (b) => { menu.classList.toggle("is-sub", !!b); items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); menu.placeNow?.(); if (b) subOf(b).querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }); };
+    const back = (b, quiet) => { openSub(null); b.focus({ preventScroll: true }); b.classList.toggle("quiet", !!quiet); };
     menu.addEventListener("click", (e) => {
       const row = e.target.closest("[data-cfg]"), o = e.target.closest("[data-v]");
-      if (row) openSub(row.getAttribute("aria-expanded") === "true" ? null : row);
-      else if (o) { const b = o.parentElement.previousElementSibling; openSub(null); b.focus({ preventScroll: true }); if (e.detail) b.classList.add("quiet"); CFG[b.dataset.cfg].set(o.dataset.v); renderSettingsPreferences(); }
+      if (row) { openSub(row); const now = subOf(row).querySelector("[aria-current],button"); now?.focus({ preventScroll: true }); now?.classList.toggle("quiet", !!e.detail); }
+      else if (o) { const b = o.parentElement.previousElementSibling, same = o.hasAttribute("aria-current"); back(b, e.detail); if (!same) { CFG[b.dataset.cfg].set(o.dataset.v); renderSettingsPreferences(); } }
     });
     menu.addEventListener("keydown", (e) => {
+      const open = items.find((b) => !subOf(b).hidden); if (open && (e.key === "Escape" || e.key === "ArrowLeft")) { back(open); e.preventDefault(); e.stopPropagation(); return; }
       const list = [...menu.querySelectorAll("button")].filter((b) => b.offsetParent), at = list.indexOf(e.target), n = list.length, to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
       if (to !== undefined && at >= 0) { list[to].focus(); e.preventDefault(); }
     });
     menu.addEventListener("toggle", (e) => { if (e.newState === "closed") openSub(null); else renderSettingsPreferences(); });
     // Zmiana języka wczytuje stronę od nowa; menu wraca otwarte na poziomie 1, z nowym językiem.
-    let back = false; try { back = sessionStorage.getItem("owltips-cfg") === "1"; sessionStorage.removeItem("owltips-cfg"); } catch { /* bez pamięci karty */ }
-    if (back) setTimeout(() => { if (mobileNav.matches) $("#menu-open").click(); if (!menu.matches(":popover-open")) menu.showPopover(); }, 0);
+    let again = false; try { again = sessionStorage.getItem("owltips-cfg") === "1"; sessionStorage.removeItem("owltips-cfg"); } catch { /* bez pamięci karty */ }
+    if (again) setTimeout(() => { if (mobileNav.matches) $("#menu-open").click(); if (!menu.matches(":popover-open")) menu.showPopover(); }, 0);
   }
   renderSettingsPreferences();
   // Ustawienia z konta nadpisują lokalne po zalogowaniu (na każdym urządzeniu te same).

@@ -46,7 +46,7 @@ test("Dashboard tylko dla zalogowanych, płynne menu (28.12.2026, 09:32)",()=>{
  assert.ok(css.includes("(prefers-reduced-motion:reduce){.site-top .nav-ink{transition:none}}")); assert.ok(css.includes(".chat-win{")&&css.includes(".ntf{"),"style czatu i powiadomień");
 });
 test("filtry kursów są w adresie (28.12.2026)",()=>{
- const js=read("src/platform-v3.js"); assert.ok(js.includes('CARDS_VIEW = { "market-edge": "vb", value: "lb", dropping: "do" }')); assert.ok(js.includes("if (CARDS_VIEW[currentView] === k) filtersToUrl(k);")); assert.ok(!js.includes('setNews("", 1)'));
+ const js=read("src/platform-v3.js"); assert.ok(js.includes('CARDS_VIEW = { "market-edge": "vb", value: "lb", dropping: "do", tips: "ts" }')); assert.ok(js.includes("if (CARDS_VIEW[currentView] === k) filtersToUrl(k);")); assert.ok(!js.includes('setNews("", 1)'));
 });
 test("classic dashboard is preserved under /home/klasyczny",()=>{
  const html=read("home/klasyczny/index.html");
@@ -162,7 +162,7 @@ test("platforma v3: approved layout, light theme by default, real data sources",
  assert.match(html,/localStorage\.getItem\("owltips-theme"\)==="dark"\?"dark":"light"/);
  for(const nav of [">Wiadomości<",">Market Edge<",">Value Bets<",">Typy<",">Strategie<",">Premium<"]) assert.ok(html.includes(nav),"missing nav "+nav);
  assert.doesNotMatch(html,/Podgląd na przykładowych|przykładowe|DEMO/i);
- assert.match(html,/<section id="list-view" hidden>\s*<h1 class="me-h" id="heading">Typy<\/h1>/,"nagłówek sekcji Typy (27.12.2026)"); assert.match(read("src/platform-v3.js"),/class="card slip'/);
+ assert.match(html,/<section id="list-view" hidden>\s*<h1 class="sr-only" id="heading">Typy<\/h1>/,"nagłówek sekcji Typy (27.12.2026)"); assert.match(read("src/platform-v3.js"),/class="card slip'/);
  const js=read("src/platform-v3.js");
  assert.match(js,/request\(langQuery\("\/tips\?limit=100"\)\)/);
  assert.doesNotMatch(js,/request\("\/history\?limit=60"\)/, "no anonymous data loads");
@@ -274,7 +274,7 @@ test("Tips list separates filter toolbar from results grid",()=>{
  const css=read("src/platform-v3.css");
  const list=html.slice(html.indexOf('id="list-view"'),html.indexOf('id="strategies-view"'));
  // 27.12.2026, 13:51 (właściciel): Typy bez filtrów i wyszukiwania; zostają w Market Edge, Value Bets i Dropping odds.
- assert.ok(!list.includes("vb-filters")&&list.includes('id="grid"'));
+ assert.ok(list.includes("vb-filters")&&list.indexOf('id="ts-pager"')<list.indexOf('id="grid"'));
  for (const id of ["vb-q", "lb-q", "do-q"]) assert.ok(html.includes('id="' + id + '"'), id);
  assert.ok(!read("src/platform-v3.js").includes("<b>Porównaj kursy</b>")); // 27.12.2026, 12:36: sama ikona strzałek
  // Sortowanie strzałkami w nagłówkach listy zamiast filtra „Sortuj” (27.12.2026, 12:26).
@@ -410,5 +410,5 @@ test("logowanie w okienku nad stroną, czat bez kanału VIP i zamykany kliknięc
 });
 test("Wiadomości: kafelki działów i dyscyplin te same na serwerze i w przeglądarce, z nazwą w każdym języku (29.12.2026, 9:15)", async () => {
  const js=read("src/platform-v3.js"),client=[...js.match(/const NEWS_BOX = \[(.*?)\];/)[1].matchAll(/\["(\w+)"/g)].map(m=>m[1]); const { BOXES, boxes }=await import("../functions/_post.js"),{ TEXT }=await import("../functions/_text.js"); assert.deepEqual(client,BOXES);
- for(const [l,T] of Object.entries(TEXT)){ const h=boxes({},l,T); assert.ok(!h.includes("undefined"),l); assert.equal(h.split("<section").length,8,l); }
+ for(const [l,T] of Object.entries(TEXT)){ const h=boxes({},l,T); assert.ok(!h.includes("undefined"),l); assert.equal(h.split("<section").length,10,l); }
 });

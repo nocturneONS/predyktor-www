@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=e9005af162"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=60d777a699"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Przejdź do treści</a>
 <header class="site-top">
@@ -134,8 +134,16 @@
   </section>
   <section id="vip-view" hidden aria-label="Premium"></section>
   <section id="list-view" hidden>
-  <h1 class="me-h" id="heading">Typy</h1>
-  <div class="tips-results-section">
+  <h1 class="sr-only" id="heading">Typy</h1>
+   <div class="vb-filters" role="group" aria-label="Filtry">
+    <div class="vb-q"><input id="ts-q" type="search" aria-label="Szukaj meczu lub turnieju" placeholder="Szukaj…" autocomplete="off" enterkeyhint="search"></div>
+    <select id="ts-sport" class="select" aria-label="Sport"><option value="" data-all="Wszystkie">Sport</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cs2">CS2</option></select>
+    <select id="ts-league" class="select" aria-label="Liga" disabled><option value="" data-all="Wszystkie">Liga</option></select>
+    <select id="ts-market" class="select" aria-label="Rynek"><option value="" data-all="Wszystkie">Rynek</option></select>
+    <button type="button" class="me-clear" id="ts-clear" aria-label="Wyczyść filtry" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="sr-only" id="ts-count" role="status"></span>
+    <div class="me-pager" id="ts-pager" hidden><div class="me-look" role="group" aria-label="Widok"><button type="button" data-look="tiles" aria-pressed="true" aria-label="Kafelki" title="Kafelki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></button><button type="button" data-look="list" aria-pressed="false" aria-label="Lista" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><select id="ts-per" aria-label="Pozycji na stronie"><option value="25">25</option><option value="50">50</option><option value="75">75</option><option value="100">100</option></select><button type="button" data-page="-1" aria-label="Poprzednia strona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="ts-page" role="status"></span><button type="button" data-page="1" aria-label="Następna strona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+   </div>
+  <div class="tips-results-section" id="ts-list">
    <div id="grid" aria-live="polite"></div>
   </div>
   <p class="status-line" id="status" role="status"></p>
@@ -330,7 +338,7 @@
 <script src="/src/strategies.js?v=2de7adc13d"></script>
 <script src="/src/calculators.js?v=bf267b4955"></script>
    <script src="/src/checkout.js?v=1195633f6d"></script>
-  <script src="/src/platform-v3.js?v=511a7dfd1a"></script>
+  <script src="/src/platform-v3.js?v=c204a7f459"></script>
   <script src="/src/liquid-nav.js?v=0cd5f6544c"></script>
  <script src="/src/select.js?v=4a4e811840"></script>
  <script src="/src/notify.js?v=6ec3065a19"></script>
