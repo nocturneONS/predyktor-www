@@ -1315,3 +1315,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .top-row .brand a{display:grid;place-items:center start;min-width:2.75rem;min-height:2.75rem;color:inherit}.top-row .brand a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* Dział na kafelku newsa: odwrócone kolory, ciemne tło w jasnym motywie, jasne w ciemnym, nie zielony (właściciel, 29.12.2026, 15:23) */
 .nw .nw-meta{align-items:center}.nw .nw-meta b{padding:3px .5rem;background:var(--on);color:var(--on-t)}
+/* Telefon: data, flaga i pełna nazwa turnieju z nawierzchnią w jednej linii (właściciel, 29.12.2026, 15:33) */
+@media (max-width:30em){.tip-top>.disc{margin-inline:2rem;gap:.375rem;font-size:.84375rem}.tip-top>.disc>*{font-size:inherit}.tip-top>.disc>.lg-name{letter-spacing:0}}
+/* Otwarty news: źródło bez podkreślenia, między wszystkimi częściami ten sam odstęp, ok. 20 px na oko; tekst ma własną interlinię, więc jego marginesy są mniejsze (właściciel, 29.12.2026, 15:35) */
+.post-source a{text-decoration:none}.post-source a:hover{color:var(--text)}
+.post-crumbs{margin-bottom:.875rem}.post-article h1{margin-bottom:1.0625rem}.post-bar{margin-bottom:1.25rem}.post-share{margin-block:-.4375rem}.post-cover{margin-bottom:1.25rem}.post-lead{margin-bottom:.875rem}
+.post-body{line-height:1.65}.post-body :is(p,ul,blockquote,figure){margin-bottom:.625rem}.post-body h2{margin:1.125rem 0 .5rem}
+@media (max-width:42.5em){.post-share{margin-block:-.75rem}}
