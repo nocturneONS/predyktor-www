@@ -1110,8 +1110,8 @@ p,li,dd{text-wrap:pretty}
 @media (min-width:1181px){.vb-filters:has(>.me-pager){flex-wrap:nowrap}.vb-filters:has(>.me-pager)>.vb-q{flex-shrink:1;min-width:150px}.vb-filters:has(>.me-pager)>select{min-width:92px}.vb-filters>:is(.me-pager,.me-clear){flex:none}}
 @media (min-width:1181px) and (max-width:1400px){.me-match .lg-match:is(:has(.lg-team),:has(.lg-person)){column-gap:3px}.me-match .lg-team{font-size:11.5px}}
 @media (min-width:681px) and (max-width:1400px){.vb-q{flex-basis:210px}.vb-filters>select{flex-basis:128px}}
-.ml-sport{color:var(--muted);white-space:nowrap}.ml thead th.ml-more{text-align:center}.ml .ml-none td{padding:44px 16px;border-top:1px solid var(--line2);text-align:center;color:var(--muted)}
-@media (max-width:1020px){.ml thead tr{flex-wrap:wrap;gap:0 12px}.ml td.ml-sport{display:none!important}.ml thead th.ml-more{display:none}.ml tbody tr.ml-none{display:block}.ml tbody tr.ml-none td{padding:36px 14px}}
+.ml thead th.ml-more{text-align:center}.ml .ml-none td{padding:44px 16px;border-top:1px solid var(--line2);text-align:center;color:var(--muted)}
+@media (max-width:1020px){.ml thead tr{flex-wrap:wrap;gap:0 12px}.ml thead th.ml-more{display:none}.ml tbody tr.ml-none{display:block}.ml tbody tr.ml-none td{padding:36px 14px}}
 /* Kafelek kursów (właściciel, 28.12.2026, 13:09): zakład do prawej, logo na środku, kciuki z lewej, różnica z prawej. Na dole pasek „Kursy”; porównanie wysuwa się nad nim do góry. */
 .me{--bar:34px}.me-l{flex:1;min-height:0}.me:not(.solo) .me-l{padding-bottom:calc(var(--bar) + 8px)}
 /* Kafelek kursów w tym samym układzie co kupon typu (właściciel, 28.12.2026, 18:39): wszystko na środku, przerywana linia pod ligą i nad kciukami. */
@@ -1124,12 +1124,12 @@ p,li,dd{text-wrap:pretty}
 /* Nagłówek listy ma własne tło (13:09). */
 .ml thead,.ml thead th{background:color-mix(in srgb,var(--text) 7%,var(--card))}
 /* Konfiguracja jako menu z napisów (właściciel, 28.12.2026, 13:15): lista możliwości otwiera się obok, na telefonie pod pozycją. */
-/* Konfiguracja: wiersz z obecnym wyborem, a pod nim inne opcje (właściciel, 29.12.2026, 9:27) */
-.cfg-text{width:236px;max-height:calc(100dvh - 80px);padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.cfg-text:popover-open{gap:2px}.cfg-text button{display:grid;grid-template-columns:minmax(52px,auto) minmax(0,1fr) 12px;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:500 14px/1.25 Inter,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
-.cfg-text .cfg-b{font-weight:600}.cfg-text button:hover,.cfg-b[aria-expanded=true]{background:var(--hover)}.cfg-text button:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
-.cfg-m{display:flex;align-items:center;font-variant-numeric:tabular-nums}.cfg-m .fi{width:24px;height:18px;border-radius:3px}.cfg-m svg{width:19px;height:19px;margin-left:2px}.cfg-v{width:12px;height:8px;color:var(--muted);transition:rotate .18s ease}.cfg-b[aria-expanded=true] .cfg-v{rotate:180deg}
-.cfg-sub{display:grid;gap:1px;max-height:266px;margin:0 0 6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.cfg-text .cfg-sub button{color:var(--muted)}.cfg-text .cfg-sub button:hover{color:var(--text)}
-@media (max-width:860px){.cfg-text button{min-height:46px;font-size:15px}.cfg-sub{max-height:290px}}@media (prefers-reduced-motion:reduce){.cfg-v{transition:none}}
+/* Konfiguracja: poziom 1 to obecne wybory, kliknięty wiersz otwiera poziom 2, który go przykrywa (właściciel, 29.12.2026, 9:27 i 10:05) */
+.cfg-text{width:236px;max-height:calc(100dvh - 80px);padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.cfg-text:popover-open{gap:2px}.cfg-text button{display:grid;grid-template-columns:minmax(52px,auto) minmax(0,1fr);align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:500 14px/1.25 Inter,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
+.cfg-text .cfg-b{font-weight:600}.cfg-text button:hover,.cfg-sub [aria-current]{background:var(--hover)}.cfg-text.is-sub>.cfg-b{display:none}.cfg-text button:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.cfg-m{display:flex;align-items:center;font-variant-numeric:tabular-nums}.cfg-m .fi{width:24px;height:18px;border-radius:3px}.cfg-m svg{width:19px;height:19px;margin-left:2px}
+.cfg-sub{display:grid;gap:1px;max-height:min(300px,100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.cfg-text .cfg-sub button{color:var(--muted)}.cfg-text .cfg-sub :is(button:hover,[aria-current]){color:var(--text)}.cfg-text .cfg-sub [aria-current]{font-weight:600}
+@media (max-width:860px){.cfg-text button{min-height:46px;font-size:15px}.cfg-sub{max-height:min(328px,100dvh - 96px)}}
 .me-r .to{display:flex;align-items:center}.me-r .to .ot-arr{margin:0 1px}
 .me-r em{font-style:normal;font-size:13px;font-weight:650;text-align:right}.me-r em.up{color:var(--up)}.me-r em.dn{color:var(--down)}
 .card-foot .votes{margin-left:-6px}.card-foot .votes .vote-note{right:auto;left:6px;width:max-content;max-width:190px;white-space:normal;text-align:left}
@@ -1199,3 +1199,7 @@ body:has(.to-top:not([hidden])) .ntf-box{bottom:calc(max(16px,env(safe-area-inse
 .me .me-l{padding-inline:20px}.me-l>.me-lg>.lg-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me-l>.me-lg>time{margin-left:auto}.me-foot .me-votes{margin:0 -5px 0 0}@media (min-width:1181px) and (max-width:1400px){.me .me-l{padding-inline:15px}}
 /* Liczba pozycji na stronie: sama liczba, bez strzałki */
 .sel-pop.is-narrow{padding:4px}.sel-pop.is-narrow .sel-opt{padding-inline:0;text-align:center;justify-content:center;white-space:nowrap}.app .me-pager select:not([multiple]):not([size]){width:50px;padding:0;background-image:none;text-align:center;text-align-last:center}
+/* Typy w widoku listy: dwie tabele z równymi kolumnami (właściciel, 29.12.2026, 10:05) */
+.ml-tips tbody[data-id]{cursor:pointer}.ml-name a{color:inherit;text-decoration:none}.ml-tips tbody[data-id]:hover .ml-name a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+@media (min-width:1021px){.ml-tips{table-layout:fixed}.ml-tips th:nth-child(1){width:86px}.ml-tips th:nth-child(2){width:19%}.ml-tips th:nth-child(3){width:25%}.ml-tips th:nth-child(5){width:17%}.ml-tips th:nth-child(6){width:104px}}
+@media (max-width:1020px){.ml-tips td.ml-odds{grid-column:2/4}}
