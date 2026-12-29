@@ -97,7 +97,7 @@
   function ruleCard(p) {
     const pending = p.status === "pending", dash = (v) => v == null ? "—" : String(v).replace(".", ",");
     const why = (p.evidence || []).map((e) => '<div class="rule-why"><b>' + esc(e.rule) + "</b> " + esc(e.text) + (e.signal ? "<small>Sygnał: " + esc(e.signal) + ", " + odds(e.open).replace(".", ",") + " → " + odds(e.current).replace(".", ",") + ", spadek " + dash(e.drop_pct) + "%</small>" : "")
-      + '<ul class="rule-books">' + (e.books || []).map((b) => "<li>" + esc(BOOKS[b.provider] || b.provider) + " <span>" + odds(b.open).replace(".", ",") + " → " + odds(b.current).replace(".", ",") + "</span> <b>−" + dash(b.drop_pct) + "%</b></li>").join("") + "</ul>" + (e.note ? "<small>" + esc(e.note) + "</small>" : "") + "</div>").join("");
+      + (!(e.books || []).length ? "" : '<ul class="rule-books">' + e.books.map((b) => "<li>" + esc(BOOKS[b.provider] || b.provider) + " <span>" + odds(b.open).replace(".", ",") + " → " + odds(b.current).replace(".", ",") + "</span> <b>−" + dash(b.drop_pct) + "%</b></li>").join("") + "</ul>") + (e.note ? "<small>" + esc(e.note) + "</small>" : "") + "</div>").join("");
     const state = p.status === "expired" ? "Wygasła: " + (p.expired_reason || "") : p.status === "rejected" ? "Odrzucona " + when(p.reviewed_at) + (p.review_note ? ": " + p.review_note : "")
       : "Zatwierdzona " + when(p.reviewed_at) + (p.lapsed_at ? " · warunki przestały być spełnione, typ zdjęty z listy " + when(p.lapsed_at) : "");
     return '<article class="review-card rule-card" data-rule-id="' + esc(p.id) + '"><div class="review-top"><div><div class="review-title">' + esc(p.label) + '</div><div class="review-meta">' + esc(p.home) + " – " + esc(p.away) + "<br>" + esc(SPORT[p.sport] || p.sport) + (p.league && p.league !== SPORT[p.sport] ? " · " + esc(p.league) : "") + " · " + esc(when(p.start_at)) + "</div></div>"
@@ -110,6 +110,28 @@
     const s = $("rule-sport")?.value || "", list = rules.filter((r) => !s || r.sport === s), pending = ($("pick-status")?.value || "pending") === "pending";
     $("rule-count").textContent = list.length ? "(" + list.length + ")" : "";
     host.innerHTML = list.length ? list.map(ruleCard).join("") : '<div class="empty-state">' + (pending ? "Brak propozycji. Kursy sprawdzamy co 2 godziny." : "Brak propozycji w tej kategorii.") + "</div>";
+  }
+  // ---------------- Silniki predykcji (30.12.2026): egzamin, próba na żywo, włącznik propozycji ----------------
+  const MODEL_NAME = { nhl: "Hokej", f1: "Formuła 1", nfl: "NFL", cs2: "Counter-Strike" }, VERDICT = { worse: "Gorszy od kursów", unproven: "Bez przewagi nad kursami", no_odds: "Brak porównania z kursami" };
+  const n1 = (v) => Number(v).toFixed(1).replace(".", ","), sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + n1(Math.abs(v)), row = (name, v) => '<div class="model-row"><span>' + name + "</span><b>" + v + "</b></div>";
+  let models = [];
+  function modelCard(m) {
+    const x = m.exam, t = m.trial, r = x.rule, done = t?.settled || 0;
+    return '<article class="review-card model-card" data-model="' + esc(m.sport) + '"><div class="review-top"><div><div class="review-title">' + esc(MODEL_NAME[m.sport] || m.sport) + '</div><div class="review-meta">' + esc(VERDICT[x.verdict] || "") + '</div></div><button class="button ' + (m.enabled ? "secondary" : "primary") + ' model-switch" type="button" aria-pressed="' + m.enabled + '">' + (m.enabled ? "Wyłącz propozycje" : "Włącz propozycje") + "</button></div>"
+      + '<div class="rule-why"><b>Egzamin</b> ' + esc(x.period) + ", " + (m.sport === "f1" ? "wyścigi: " : "mecze: ") + x.matches.toLocaleString("pl-PL") + (x.accuracy == null ? "" : row("Trafiony zwycięzca", n1(x.accuracy) + "%")) + (x.bookmakers == null ? "" : row("Faworyt kursów", n1(x.bookmakers) + "%"))
+      + (r ? row("Zakłady według zasad", r.bets) + row("Model dawał / było", n1(r.model) + "% / " + n1(r.happened) + "%") + row("Zwrot", sg(r.return_pct) + "%") : "") + "<small>" + esc(x.note) + "</small></div>"
+      + '<div class="rule-why"><b>Próba na żywo</b> ' + (t ? "od " + esc(when(t.since)) : "bez zakładów") + (t ? row("Zapisane zakłady", t.bets) + row("Rozliczone", done) : "")
+      + (done ? row("Wygrane", t.won + " (" + n1(100 * t.won / done) + "%)") + row("Model / kursy dawały", n1(100 * t.p_model) + "% / " + n1(100 * t.p_market) + "%") + row("Wynik przy stawce 1", sg(t.profit)) : "") + (t?.moved != null ? row("Zmiana szansy w kursach do meczu", sg(100 * t.moved) + " pp") : "")
+      + (m.open.length ? '<details><summary>Czekają na mecz: ' + m.open.length + '</summary><ul class="model-open">' + m.open.map((o) => "<li><b>" + esc(o.label) + "</b><span>" + esc(o.home) + (o.away ? " – " + esc(o.away) : "") + ", " + esc(when(o.start_at)) + "<br>kurs " + odds(o.odds).replace(".", ",") + " " + esc(BOOKS[o.odds_source] || o.odds_source) + ", model " + n1(100 * o.p_model) + "%, kursy " + n1(100 * o.p_market) + "%</span></li>").join("") + "</ul></details>" : "") + "</div></article>";
+  }
+  async function loadModels() {
+    const host = $("model-list"); if (!host) return;
+    try { models = (await call("/admin/models")).models || []; host.innerHTML = models.map(modelCard).join(""); } catch (e) { host.innerHTML = ""; say("model-message", e.message, true); }
+  }
+  async function modelSwitch(b) {
+    const sport = b.closest("[data-model]").dataset.model, on = !models.find((m) => m.sport === sport)?.enabled; b.disabled = true;
+    try { await call("/admin/models/" + sport, { method: "POST", body: JSON.stringify({ enabled: on }) }); await loadModels(); say("model-message", MODEL_NAME[sport] + ": " + (on ? "propozycje włączone. Pojawią się po najbliższej partii kursów albo po „Policz teraz”." : "propozycje wyłączone. Czekające znikną po najbliższej partii kursów.")); }
+    catch (e) { say("model-message", e.message, true); b.disabled = false; }
   }
   async function loadRules() {
     try { rules = (await call("/admin/rules?status=" + encodeURIComponent($("pick-status")?.value || "pending"))).proposals || []; drawRules(); if (($("pick-status")?.value || "pending") === "pending") count(); }
@@ -133,7 +155,7 @@
   }
 
   async function loadProposals() {
-    title("Propozycje typów"); loadRules();
+    title("Propozycje typów"); loadModels(); loadRules();
     const host = $("pick-list"); if (!host) return;
     const status = $("pick-status")?.value || "pending";
     host.innerHTML = '<div class="empty-state">Ładowanie…</div>';
@@ -231,6 +253,7 @@
     }
     const draft = e.target.closest(".rule-ai");
     if (draft) { const card = draft.closest("[data-rule-id]"); return aiDraft({ rule_id: card.dataset.ruleId }, card.querySelector(".rule-analysis"), card.querySelector(".ai-status"), draft); }
+    const sw = e.target.closest(".model-switch"); if (sw) return modelSwitch(sw);
     const rule = e.target.closest(".rule-approve, .rule-reject, #rule-run"); if (rule) return ruleAction(rule);
     const b = e.target.closest(".pick-approve, .pick-reject, #pick-run");
     if (!b) return;

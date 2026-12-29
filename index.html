@@ -96,7 +96,7 @@
    <h1 class="sr-only">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filtry">
     <div class="vb-q"><input id="vb-q" type="search" aria-label="Szukaj meczu lub turnieju" placeholder="Szukaj…" autocomplete="off" enterkeyhint="search"></div>
-    <select id="vb-sport" class="select" aria-label="Sport"><option value="" data-all="Wszystkie">Sport</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select>
+    <select id="vb-sport" class="select" aria-label="Sport"><option value="" data-all="Wszystkie">Sport</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="f1">Formuła 1</option><option value="nfl">NFL</option><option value="cs2">CS2</option></select>
     <select id="vb-league" class="select" aria-label="Liga" disabled><option value="" data-all="Wszystkie">Liga</option></select>
     <select id="vb-market" class="select" aria-label="Rynek"><option value="" data-all="Wszystkie">Rynek</option></select>
     <button type="button" class="me-clear" id="vb-clear" aria-label="Wyczyść filtry" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="sr-only" id="vb-count" role="status"></span>
@@ -163,6 +163,7 @@
     <summary><h3><svg class="ic" viewBox="0.8 1.9 22.4 20.2" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v17.5M8 21h8M4.5 6h15"/><path d="M.8 13.5L4.5 6.5l3.7 7a3.7 3.7 0 0 1-7.4 0zM15.8 13.5l3.7-7 3.7 7a3.7 3.7 0 0 1-7.4 0z"/></svg>Market Edge</h3></summary>
     <p>Owl to nasz model statystyczny. Porównujemy jego szansę z medianą szans z kursów bukmacherów po odjęciu marży. <b class="pp-owl">+pp</b> (turkusowy): Owl daje typowi więcej niż bukmacherzy. <b class="pp-book">−pp</b> (bursztynowy): bukmacherzy dają mu więcej niż Owl. Pokazujemy różnice od 5 punktów procentowych, bo mniejsze mogą wynikać z błędu statystycznego. Różnica nie mówi, kto ma rację: w naszym teście na 23 673 meczach piłkarskich (2019–2025) przy różnicach od 10 pp bliżej wyniku byli bukmacherzy.</p>
     <p>W NBA i NHL Owl celowo nie zna kontuzji, składu ani bramkarza. Duża różnica często znaczy, że bukmacherzy zareagowali na taką wiadomość, dlatego sprawdź newsy. W teście na dawnych meczach NBA, w 783 meczach z różnicą od 10 pp, bliżej wyniku też byli bukmacherzy.</p>
+    <p>W NFL Owl zna spodziewanego rozgrywającego, ale nie inne kontuzje, w Formule 1 nie zna treningów i kwalifikacji, a w CS2 zmian w składach. W teście na 1374 meczach NFL (2022–2026) trafił zwycięzcę w 64,5% meczów, a faworyt bukmacherów wygrał w 67,8%. W CS2 i Formule 1 nie mamy dawnych kursów, więc takiego porównania jeszcze nie ma.</p>
     <p>Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera.</p>
     <p>Kursy odświeżamy co około 2 godziny. Kurs u bukmachera mógł się już zmienić, sprawdź go przed zawarciem zakładu. Graj odpowiedzialnie, 18+.</p>
    </details>
@@ -339,11 +340,11 @@
 <script src="/src/strategies.js?v=df306d77a8"></script>
 <script src="/src/calculators.js?v=7e235c26c2"></script>
    <script src="/src/checkout.js?v=1195633f6d"></script>
-  <script src="/src/platform-v3.js?v=99743a7ebd"></script>
+  <script src="/src/platform-v3.js?v=4c580a35f2"></script>
   <script src="/src/liquid-nav.js?v=994f1853b1"></script>
  <script src="/src/select.js?v=4a4e811840"></script>
  <script src="/src/notify.js?v=ec5929e7a8"></script>
  <script src="/src/account.js?v=49558cc167"></script>
  <script src="/src/stats.js?v=ff6fe79c68" defer></script>
- <script src="/src/admin-console.js?v=3e23440b33"></script>
+ <script src="/src/admin-console.js?v=45579c334b"></script>
 </body></html>

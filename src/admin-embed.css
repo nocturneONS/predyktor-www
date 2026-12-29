@@ -380,3 +380,6 @@
 #admin-view #us-q{flex:1 1 100%;max-width:none}
 #admin-view #us-list tr:not(.us-more){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem .75rem}#admin-view #us-list tr:not(.us-more)>td:first-child{grid-column:1/-1}#admin-view #us-list tr:not(.us-more)>td:nth-child(5){order:-1}#admin-view #us-list tr:not(.us-more)>td:nth-child(-n+2){order:-2}#admin-view #us-list td:is(:nth-child(6),:nth-child(7)):not([colspan]) :is(.button,select){width:100%;min-width:0}#admin-view .us-t{min-height:2.75rem}#admin-view .us-t input{width:1.5rem;height:1.5rem}
 }
+
+#admin-view .model-row{display:flex;justify-content:space-between;gap:.75rem;font-variant-numeric:tabular-nums}#admin-view .model-row b{white-space:nowrap}
+#admin-view .model-card .button{flex:none}#admin-view .model-card summary{cursor:pointer;margin-top:.5rem}#admin-view .model-open{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.5rem}#admin-view .model-open b,#admin-view .model-open span{display:block}#admin-view .model-open span{color:var(--muted);font-size:.75rem}

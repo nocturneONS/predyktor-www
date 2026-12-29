@@ -96,7 +96,7 @@
    <h1 class="sr-only">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filters">
     <div class="vb-q"><input id="vb-q" type="search" aria-label="Search for a match or tournament" placeholder="Search…" autocomplete="off" enterkeyhint="search"></div>
-    <select id="vb-sport" class="select" aria-label="Sport"><option value="" data-all="All">Sport</option><option value="football">Football</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select>
+    <select id="vb-sport" class="select" aria-label="Sport"><option value="" data-all="All">Sport</option><option value="football">Football</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="f1">Formula 1</option><option value="nfl">NFL</option><option value="cs2">CS2</option></select>
     <select id="vb-league" class="select" aria-label="League" disabled><option value="" data-all="All">League</option></select>
     <select id="vb-market" class="select" aria-label="Market"><option value="" data-all="All">Market</option></select>
     <button type="button" class="me-clear" id="vb-clear" aria-label="Clear filters" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="sr-only" id="vb-count" role="status"></span>
@@ -163,6 +163,7 @@
     <summary><h3><svg class="ic" viewBox="0.8 1.9 22.4 20.2" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v17.5M8 21h8M4.5 6h15"/><path d="M.8 13.5L4.5 6.5l3.7 7a3.7 3.7 0 0 1-7.4 0zM15.8 13.5l3.7-7 3.7 7a3.7 3.7 0 0 1-7.4 0z"/></svg>Market Edge</h3></summary>
     <p>Owl is our statistical model. We compare its probability with the median probability from bookmakers' odds after removing the margin. <b class="pp-owl">+pp</b> (turquoise): Owl rates the pick higher than the bookmakers do. <b class="pp-book">−pp</b> (amber): the bookmakers rate it higher than Owl does. We show differences of 5 percentage points or more, because smaller ones may come from statistical error. A difference does not tell you who is right: in our test on 23,673 football matches (2019–2025), the bookmakers were closer to the result when the gap was 10 pp or more.</p>
     <p>In the NBA and NHL, Owl deliberately ignores injuries, lineups and goalies. A large difference often means the bookmakers have reacted to that kind of news, so check the news. In our test on past NBA games, across 783 games with a difference of 10 pp or more, the bookmakers were closer to the result there too.</p>
+    <p>In the NFL, Owl knows the expected quarterback but no other injuries; in Formula 1 it does not know practice or qualifying, and in CS2 it does not know roster changes. In a test on 1374 NFL games (2022–2026) it picked the winner in 64.5% of games, while the bookmakers' favourite won in 67.8%. We have no past odds for CS2 and Formula 1, so there is no such comparison yet.</p>
     <p>Click “Compare odds” to reveal each bookmaker's odds.</p>
     <p>We refresh the odds about every 2 hours. The bookmaker's odds may have changed since, so check them before you bet. Play responsibly, 18+.</p>
    </details>
@@ -340,11 +341,11 @@
 <script src="/en/src/calculators.js?v=98c86088"></script>
    <script src="/en/src/checkout.js?v=7f649b4e"></script>
   <script src="/en/src/server-text.js?v=cba4f030"></script>
- <script src="/en/src/platform-v3.js?v=e3bb68a1"></script>
+ <script src="/en/src/platform-v3.js?v=62b55fc2"></script>
   <script src="/src/liquid-nav.js?v=994f1853b1"></script>
  <script src="/en/src/select.js?v=534c73f9"></script>
  <script src="/en/src/notify.js?v=762a7430"></script>
  <script src="/en/src/account.js?v=dfe5a6a7"></script>
  <script src="/src/stats.js?v=ff6fe79c68" defer></script>
- <script src="/src/admin-console.js?v=3e23440b33"></script>
+ <script src="/src/admin-console.js?v=45579c334b"></script>
 </body></html>

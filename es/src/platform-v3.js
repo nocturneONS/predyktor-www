@@ -737,6 +737,8 @@
   const avaImg = (file) => { const u = avaUrl(file); return u ? '<img src="' + u + '" alt="" width="150" height="150" loading="lazy" decoding="async">' : ""; };
   document.addEventListener("error", (e) => { if (e.target.matches?.(".ava img")) e.target.remove(); }, true);
 
+  // Czego model nie wie (30.12.2026: NFL, Counter-Strike, Formuła 1).
+  const PRED_LIMITS = { nfl: "El modelo conoce al quarterback, pero no otras lesiones.", cs2: "Sin información sobre cambios de plantilla.", f1: "Sin resultados de entrenamientos ni clasificación." };
   let tipTab = null; // otwarta karta w oknie typu; nowe okno zaczyna od pierwszej
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
@@ -753,7 +755,7 @@
     // NBA i NHL (14:29): sucha predykcja, bez wiedzy o kontuzjach i bramkarzach. Przy sumie i handicapie model podaje liczbę, nie szansę.
     const exp = me?.expected, expected = !exp ? "" : '<div class="pred-num"><span>' + (exp.kind === "total" ? (exp.unit === "goals" ? "Total de goles previsto" : "Total de puntos previsto") : exp.unit === "goals" ? "Diferencia de goles prevista" : "Diferencia de puntos prevista") + '</span><strong>'
       + (exp.kind === "total" ? num1(exp.value) : esc(exp.side === "away" ? t.b : t.a) + " +" + num1(exp.value)) + '</strong>' + (exp.kind === "total" && me.line != null ? "<small>Línea de la apuesta: " + fmtLine(me.line) + '</small>' : "") + '</div>';
-    const eventPred = me ? '<div class="pred-block">' + (me.rows.length ? '<div class="prob">' + me.rows.map((x) => probRow(outcome(x.key), null, x.p, x.p === topP)).join("") + '</div>' : "") + expected + (me.dry ? "<p class=\"pred-note\">Sin información sobre lesiones ni alineaciones.</p>" : "") + '</div>' : "";
+    const eventPred = me ? '<div class="pred-block">' + (me.rows.length ? '<div class="prob">' + me.rows.map((x) => probRow(outcome(x.key), null, x.p, x.p === topP)).join("") + '</div>' : "") + expected + (PRED_LIMITS[me.limits] || me.dry ? '<p class="pred-note">' + (PRED_LIMITS[me.limits] || "Sin información sobre lesiones ni alineaciones.") + '</p>' : "") + '</div>' : "";
     // Właściciel, 27.12.2026, 13:15: bez kafelka z porównaniem kursów. Koszykówka ma układ z tenisa: statystyki, kupon i forma albo pokrycie linii.
     const ns = /^(match|player)$/.test(t.snap.statistics?.kind || "") && Array.isArray(t.snap.statistics.rows) ? t.snap.statistics : null;
     const teamGames = (x) => ({ name: /^(nba|nhl|nfl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, at: ns.sport !== "cs2", opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (ns.sport === "nhl" ? nameParts(g.opp)[2] : g.opp) })) });
@@ -1122,9 +1124,9 @@
   const VB_PICK = { over25: "Más de 2,5 goles", under25: "Menos de 2,5 goles", btts_yes: "Ambos equipos marcan", btts_no: "Ambos equipos marcan: no" };
   const VB_KIND = { winner: "Ganador del partido", goals: "Total de goles", btts: "Ambos equipos marcan" };
   const pp = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + " pp";
-  const edgeVote = (d) => ["edge", d.sport, d.event_id, d.market, d.selection].join("|"), edgeKind = (d) => TIP_MARKET[{ nba: "NBA_WINNER", nhl: "NHL_WINNER", nfl: "NFL_WINNER" }[d.sport]] || VB_KIND[d.market];
-  const edgeName = (d) => d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection;
-  const edgeRow = (d) => ({ id: "edge|" + [d.sport, d.event_id, d.market].join("|"), vote: edgeVote(d), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
+  const edgeVote = (d) => ["edge", d.sport, d.event_id, d.market, d.selection].join("|"), edgeKind = (d) => TIP_MARKET[d.market] || TIP_MARKET[{ nba: "NBA_WINNER", nhl: "NHL_WINNER", nfl: "NFL_WINNER", cs2: "CS2_WINNER" }[d.sport]] || VB_KIND[d.market];
+  const edgeName = (d) => d.sport === "f1" && d.label ? shortBet(d.label) : d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection;
+  const edgeRow = (d) => ({ id: "edge|" + [d.sport, d.event_id, d.market, ...(d.sport === "f1" ? [d.selection] : [])].join("|"), vote: edgeVote(d), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
       name: edgeName(d), kind: edgeKind(d),
       sport: d.sport, home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "owl" : "book", provider: d.provider, odds: d.odds, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) });
   function drawDifferences(host) {
