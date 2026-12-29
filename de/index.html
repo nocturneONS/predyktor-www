@@ -96,7 +96,7 @@
    <h1 class="sr-only">Market Edge</h1>
    <div class="vb-filters" role="group" aria-label="Filter">
     <div class="vb-q"><input id="vb-q" type="search" aria-label="Suche nach Spiel oder Turnier" placeholder="Suchen…" autocomplete="off" enterkeyhint="search"></div>
-    <select id="vb-sport" class="select" aria-label="Sport"><option value="" data-all="Alle">Sport</option><option value="football">Fußball</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option></select>
+    <select id="vb-sport" class="select" aria-label="Sport"><option value="" data-all="Alle">Sport</option><option value="football">Fußball</option><option value="tennis">Tennis</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="f1">Formel 1</option><option value="nfl">NFL</option><option value="cs2">CS2</option></select>
     <select id="vb-league" class="select" aria-label="Liga" disabled><option value="" data-all="Alle">Liga</option></select>
     <select id="vb-market" class="select" aria-label="Markt"><option value="" data-all="Alle">Markt</option></select>
     <button type="button" class="me-clear" id="vb-clear" aria-label="Filter zurücksetzen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="sr-only" id="vb-count" role="status"></span>
@@ -163,6 +163,7 @@
     <summary><h3><svg class="ic" viewBox="0.8 1.9 22.4 20.2" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v17.5M8 21h8M4.5 6h15"/><path d="M.8 13.5L4.5 6.5l3.7 7a3.7 3.7 0 0 1-7.4 0zM15.8 13.5l3.7-7 3.7 7a3.7 3.7 0 0 1-7.4 0z"/></svg>Market Edge</h3></summary>
     <p>Owl ist unser statistisches Modell. Wir vergleichen seine Wahrscheinlichkeit mit dem Median der Wahrscheinlichkeiten aus den Buchmacherquoten nach Abzug der Marge. <b class="pp-owl">+pp</b> (türkis): Owl schätzt den Tipp höher ein als die Buchmacher. <b class="pp-book">−pp</b> (bernsteinfarben): Die Buchmacher schätzen ihn höher ein als Owl. Wir zeigen Differenzen ab 5 Prozentpunkten, weil kleinere auf statistischen Fehlern beruhen können. Eine Differenz sagt nicht, wer recht hat: In unserem Test mit 23 673 Fußballspielen (2019–2025) lagen bei Differenzen ab 10 pp die Buchmacher näher am Ergebnis.</p>
     <p>In NBA und NHL kennt Owl bewusst weder Verletzungen noch Aufstellung noch Torhüter. Ein großer Unterschied heißt oft, dass die Buchmacher auf eine solche Nachricht reagiert haben, also sieh in die News. Im Test mit früheren NBA-Spielen, bei 783 Spielen mit einem Unterschied ab 10 pp, lagen die Buchmacher ebenfalls näher am Ergebnis.</p>
+    <p>In der NFL kennt Owl den voraussichtlichen Quarterback, aber keine anderen Verletzungen, in der Formel 1 weder Trainings noch Qualifying und bei CS2 keine Kaderwechsel. Im Test mit 1374 NFL-Spielen (2022–2026) lag er beim Sieger in 64,5 % der Spiele richtig, der Favorit der Buchmacher gewann in 67,8 %. Für CS2 und die Formel 1 haben wir keine früheren Quoten, daher gibt es diesen Vergleich noch nicht.</p>
     <p>Ein Klick auf „Quoten vergleichen“ zeigt die Quote jedes Buchmachers.</p>
     <p>Wir aktualisieren die Quoten etwa alle 2 Stunden. Die Quote beim Buchmacher kann sich inzwischen geändert haben. Prüfe sie, bevor du wettest. Spiele verantwortungsvoll, 18+.</p>
    </details>
@@ -340,11 +341,11 @@
 <script src="/de/src/calculators.js?v=dcac4a34"></script>
    <script src="/de/src/checkout.js?v=8356499c"></script>
   <script src="/de/src/server-text.js?v=7be16fdb"></script>
- <script src="/de/src/platform-v3.js?v=72152f9c"></script>
+ <script src="/de/src/platform-v3.js?v=28ca9252"></script>
   <script src="/src/liquid-nav.js?v=994f1853b1"></script>
  <script src="/de/src/select.js?v=a7afdab8"></script>
  <script src="/de/src/notify.js?v=f614b934"></script>
  <script src="/de/src/account.js?v=f5c218e7"></script>
  <script src="/src/stats.js?v=ff6fe79c68" defer></script>
- <script src="/src/admin-console.js?v=3e23440b33"></script>
+ <script src="/src/admin-console.js?v=45579c334b"></script>
 </body></html>
