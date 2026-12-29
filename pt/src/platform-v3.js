@@ -1169,7 +1169,9 @@
     const cell = (id, html, gone) => '<div class="mine-i">' + html + note(id, gone) + '</div>', group = (name, cls, list) => (list.length ? '<h2 class="mine-t">' + name + '</h2><div class="' + cls + '">' + list.join("") + '</div>' : "");
     const tips = state.tips.filter((t) => t.my), odds = (p) => rows.filter((t) => t.vote.startsWith(p)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map((t) => cell(t.vote, oddsCard(t), t.gone));
     const html = group("Prognósticos", "grid", tips.filter(notStarted).map((t) => cell(t.id, card(t)))) + group("Market Edge", "me-grid", odds("edge|")) + group("Value Bets", "me-grid", odds("late|")) + group("Dropping odds", "me-grid", odds("drop|")) + group("Já começados", "grid", tips.filter((t) => !notStarted(t)).slice(0, 12).map((t) => cell(t.id, card(t))));
+    const rowsAt = [...host.querySelectorAll(":scope>.mine-t")].map((h) => [h.textContent, h.nextElementSibling.scrollLeft]); // odświeżenie nie cofa przesuniętego wiersza
     setHtml(host, html || "<div class=\"placeholder\">Ainda não tem palpites. Clique no polegar junto a um palpite ou a uma odd e aparecerá aqui.</div>");
+    host.querySelectorAll(":scope>.mine-t").forEach((h) => { const at = rowsAt.find(([n]) => n === h.textContent)?.[1]; if (at) h.nextElementSibling.scrollLeft = at; });
   }
   $("#mine-list")?.addEventListener("click", (e) => {
     if (e.target.closest(".vote,.thumb")) return; const c = e.target.closest(".card[data-id]"); if (c) { R.go("tip-" + c.dataset.id); return; }
