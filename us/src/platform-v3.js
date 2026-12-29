@@ -1537,7 +1537,11 @@
   // Na telefonie oba poziomy menu, konfiguracja i konto są w wysuwanym menu; te same elementy, tylko w innym miejscu.
   const topNav = $("#top-nav"), topRight = document.querySelector(".top-right"), subRow = document.querySelector(".sub-row"), userNav = document.querySelector(".user-nav"), sideFoot = document.querySelector(".side-foot");
   const placeNav = () => { if (!side || !topNav || !topRight) return; if (mobileNav.matches) side.append(topNav, userNav, sideFoot); else { topRight.before(topNav); subRow.append(userNav); topRight.prepend(sideFoot); } const auth = $(".top-auth"); if (auth) (mobileNav.matches ? sideFoot.firstElementChild : topRight).append(auth); };
-  mobileNav.addEventListener?.("change", () => { closeMenu(); placeNav(); syncSide(); }); placeNav(); syncSide();
+  // Logo: na telefonie prowadzi na stronę główną, czyli Wiadomości (właściciel, 29.12.2026, 15:06); na komputerze nie jest linkiem (9:15).
+  const brand = document.querySelector(".top-row .brand"), brandLink = document.createElement("a"); brandLink.href = "/news"; brandLink.setAttribute("aria-label", "Owltips");
+  brandLink.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (currentView === "home") window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); else $("#top-nav [data-nav=home]")?.click(); });
+  const placeLogo = () => { const mark = brand?.querySelector(".o-mark"); if (!mark) return; if (mobileNav.matches) { brand.removeAttribute("role"); brand.removeAttribute("aria-label"); brandLink.append(mark); brand.append(brandLink); } else { brand.append(mark); brandLink.remove(); brand.setAttribute("role", "img"); brand.setAttribute("aria-label", "Owltips"); } };
+  mobileNav.addEventListener?.("change", () => { closeMenu(); placeNav(); placeLogo(); syncSide(); }); placeNav(); placeLogo(); syncSide();
 
   // Link „Przejdź do treści”: bez zmiany adresu (hash steruje widokami).
   $("#skip-link")?.addEventListener("click", (e) => { e.preventDefault(); $("#main")?.focus(); });

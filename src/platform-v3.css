@@ -1312,3 +1312,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Kalkulatory na telefonie: przyciski w jednym przesuwanym wierszu, jak w Rankingach (właściciel, 29.12.2026, 14:20) */
 @media (max-width:53.75em){.calc-nav{position:relative;flex-wrap:nowrap;justify-content:flex-start;margin-inline:calc(-1*var(--ad));padding-inline:var(--ad);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.calc-nav::-webkit-scrollbar{display:none}}
 @media (max-width:43.75em){.calc-nav a{padding:0 .75rem;font-size:.8125rem}}
+.top-row .brand a{display:grid;place-items:center start;min-width:2.75rem;min-height:2.75rem;color:inherit}.top-row .brand a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
