@@ -1647,7 +1647,8 @@
   })();
 
   // Lista czasu to same przesunięcia („UTC +1”, właściciel, 28.12.2026, 11:18). Pod każdym stoi prawdziwa strefa, więc zmiana czasu na letni działa dalej.
-  const ZONES = "Pacific/Honolulu America/Anchorage America/Los_Angeles America/Denver America/Chicago America/New_York America/Halifax America/St_Johns America/Sao_Paulo Atlantic/Azores Europe/London Europe/Warsaw Europe/Athens Europe/Istanbul Asia/Tehran Asia/Dubai Asia/Kabul Asia/Karachi Asia/Kolkata Asia/Kathmandu Asia/Dhaka Asia/Yangon Asia/Bangkok Asia/Shanghai Asia/Tokyo Australia/Adelaide Australia/Sydney Pacific/Noumea Pacific/Auckland".split(" ");
+// Miasto obok każdej strefy (właściciel, 29.12.2026, 10:25).
+  const ZONE_CITY = { "Pacific/Honolulu": "Honolulu", "America/Anchorage": "Anchorage", "America/Los_Angeles": "Los Angeles", "America/Denver": "Denver", "America/Chicago": "Chicago", "America/New_York": "Nowy Jork", "America/Halifax": "Halifax", "America/St_Johns": "St. John’s", "America/Sao_Paulo": "São Paulo", "Atlantic/Azores": "Azory", "Europe/London": "Londyn", "Europe/Warsaw": "Warszawa", "Europe/Athens": "Ateny", "Europe/Istanbul": "Stambuł", "Asia/Tehran": "Teheran", "Asia/Dubai": "Dubaj", "Asia/Kabul": "Kabul", "Asia/Karachi": "Karaczi", "Asia/Kolkata": "Nowe Delhi", "Asia/Kathmandu": "Katmandu", "Asia/Dhaka": "Dhaka", "Asia/Yangon": "Rangun", "Asia/Bangkok": "Bangkok", "Asia/Shanghai": "Szanghaj", "Asia/Tokyo": "Tokio", "Australia/Adelaide": "Adelajda", "Australia/Sydney": "Sydney", "Pacific/Noumea": "Numea", "Pacific/Auckland": "Auckland" }, ZONES = Object.keys(ZONE_CITY);
   const zoneMinutes = (z) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: z, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(new Date()).map((x) => [x.type, Number(x.value)])); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Date.now()) / 9e5) * 15; };
   const zoneLabel = (m) => "UTC " + (m < 0 ? "−" : "+") + Math.floor(Math.abs(m) / 60) + (m % 60 ? ":" + String(Math.abs(m) % 60).padStart(2, "0") : "");
   // Strefa urządzenia to „Automatyczny”; każde inne przesunięcie jest na liście raz, od najmniejszego.
@@ -1655,7 +1656,7 @@
   const autoZone = () => zoneOffset(preferences.timeZone) === zoneOffset("auto"); // to samo przesunięcie co w urządzeniu
   function zoneList() {
     const mine = zoneOffset("auto"), by = new Map(); for (const z of ZONES) { const m = zoneOffset(z); if (m !== mine && !by.has(m)) by.set(m, z); }
-    return [["auto", zoneLabel(mine), "Automatyczny"], ...[...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m), ""])];
+    return [["auto", zoneLabel(mine), "Automatyczny"], ...[...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m), ZONE_CITY[z]])];
   }
   // Konfiguracja (właściciel, 29.12.2026, 9:27): poziom 1 to obecne wybory (flaga i język, motyw, strefa, format kursów). Kliknięcie rozwija pod wierszem inne opcje, wybór je zwija i wraca do poziomu 1.
   // Pozycja: [wartość, znak przed nazwą, nazwa]. Flaga i ikona to gotowy HTML z tego pliku, reszta jest zwykłym tekstem.
@@ -1663,19 +1664,19 @@
   const CFG = {
     lang: { name: "Język", list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], '<span class="fi fi-' + l[2] + '" aria-hidden="true"></span>', l[3]]), now: () => siteLang()[0], set: (v) => { try { sessionStorage.setItem("owltips-cfg", "1"); } catch { /* menu po prostu się nie otworzy */ } setLang(v); } },
     theme: { name: "Motyw", list: () => [["light", SUN, "Jasny"], ["dark", MOON, "Ciemny"]], now: () => root.dataset.theme, set: (v) => setTheme(v === "dark") },
-    tz: { name: "Strefa czasowa", list: zoneList, now: () => (autoZone() ? "auto" : zoneList().find(([v]) => v !== "auto" && zoneOffset(v) === zoneOffset(preferences.timeZone))?.[0]), row: () => [zoneLabel(zoneOffset(preferences.timeZone)), autoZone() ? "Automatyczny" : "Ręczny"], set: (v) => { preferences.timeZone = validZone(v) ? v : "Europe/Warsaw"; savePreferences({ timezone: preferences.timeZone }); render(); route(); } },
+    tz: { name: "Strefa czasowa", list: zoneList, now: () => (autoZone() ? "auto" : zoneList().find(([v]) => v !== "auto" && zoneOffset(v) === zoneOffset(preferences.timeZone))?.[0]), set: (v) => { preferences.timeZone = validZone(v) ? v : "Europe/Warsaw"; savePreferences({ timezone: preferences.timeZone }); render(); route(); } },
     odds: { name: "Format kursów", list: () => [["dec", "1.91", "Dziesiętny"], ["frac", "10/11", "Ułamkowy"], ["american", "−110", "Amerykański"]], now: () => preferences.oddsFormat, set: (v) => { preferences.oddsFormat = v; savePreferences({ odds_format: v }); render(); route(); } },
   };
   function renderSettingsPreferences() {
     const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark, name) => '<span class="cfg-m">' + mark + '</span>' + (name ? '<span>' + name + '</span>' : "");
     for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), row = document.querySelector('[data-cfg="' + k + '"]'); if (!box || !row) continue;
-      const now = c.now(), list = c.list(), cur = c.row?.() || (list.find(([v]) => v === now) || list[0]).slice(1);
+      const now = c.now(), list = c.list(), cur = (list.find(([v]) => v === now) || list[0]).slice(1);
       put(row, cell(...cur)); row.setAttribute("aria-label", c.name + ": " + cur.filter((x) => !x.startsWith("<")).join(" "));
       put(box, list.map(([v, mark, name]) => '<button type="button" data-v="' + esc(v) + '"' + (v === now ? ' aria-current="true"' : "") + '>' + cell(mark, name) + '</button>').join("")); }
   }
   { const menu = $("#cfg-menu"), items = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => b.nextElementSibling;
     // Poziom 2 przykrywa poziom 1 (właściciel, 29.12.2026, 10:05): widać tylko opcje klikniętego wiersza, z zaznaczoną obecną. Wybór, także obecnej, wraca do poziomu 1.
-    const openSub = (b) => { menu.classList.toggle("is-sub", !!b); items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); menu.placeNow?.(); if (b) subOf(b).querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }); };
+    const openSub = (b) => { menu.style.minWidth = b ? menu.offsetWidth + "px" : ""; menu.classList.toggle("is-sub", !!b); items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); menu.placeNow?.(); if (b) subOf(b).querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }); };
     const back = (b, quiet) => { openSub(null); b.focus({ preventScroll: true }); b.classList.toggle("quiet", !!quiet); };
     menu.addEventListener("click", (e) => {
       const row = e.target.closest("[data-cfg]"), o = e.target.closest("[data-v]");

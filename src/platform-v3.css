@@ -1125,11 +1125,13 @@ p,li,dd{text-wrap:pretty}
 .ml thead,.ml thead th{background:color-mix(in srgb,var(--text) 7%,var(--card))}
 /* Konfiguracja jako menu z napisów (właściciel, 28.12.2026, 13:15): lista możliwości otwiera się obok, na telefonie pod pozycją. */
 /* Konfiguracja: poziom 1 to obecne wybory, kliknięty wiersz otwiera poziom 2, który go przykrywa (właściciel, 29.12.2026, 9:27 i 10:05) */
-.cfg-text{width:236px;max-height:calc(100dvh - 80px);padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.cfg-text:popover-open{gap:2px}.cfg-text button{display:grid;grid-template-columns:minmax(52px,auto) minmax(0,1fr);align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:500 14px/1.25 Inter,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
-.cfg-text .cfg-b{font-weight:600}.cfg-text button:hover,.cfg-sub [aria-current]{background:var(--hover)}.cfg-text.is-sub>.cfg-b{display:none}.cfg-text button:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
-.cfg-m{display:flex;align-items:center;font-variant-numeric:tabular-nums}.cfg-m .fi{width:24px;height:18px;border-radius:3px}.cfg-m svg{width:19px;height:19px;margin-left:2px}
-.cfg-sub{display:grid;gap:1px;max-height:min(300px,100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.cfg-text .cfg-sub button{color:var(--muted)}.cfg-text .cfg-sub :is(button:hover,[aria-current]){color:var(--text)}.cfg-text .cfg-sub [aria-current]{font-weight:600}
-@media (max-width:860px){.cfg-text button{min-height:46px;font-size:15px}.cfg-sub{max-height:min(328px,100dvh - 96px)}}
+.cfg-text{width:max-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 80px);padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.cfg-text:popover-open{gap:2px}.cfg-text button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;white-space:nowrap;cursor:pointer}
+.cfg-text button:hover,.cfg-sub [aria-current]{background:var(--hover)}.cfg-text.is-sub>.cfg-b{display:none}.cfg-text button:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.cfg-m{display:flex;flex:none;align-items:center;font-variant-numeric:tabular-nums}.cfg-m .fi{width:24px;height:18px;border-radius:3px}.cfg-m svg{width:20px;height:20px;margin-inline:2px}#cfg-tz .cfg-m{min-width:72px}#cfg-odds .cfg-m{min-width:40px}
+.cfg-sub{display:grid;gap:2px;max-height:min(306px,100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+/* Powiadomienia, konfiguracja i awatar: ten sam krój, rozmiar, grubość, kolor i wysokość wiersza (właściciel, 29.12.2026, 10:25). Kolejne menu dopisywać tutaj. */
+.cfg-text button,.up-menu .up-item,.bell-menu a,.bell-menu .bell-none{min-height:42px;margin:0;padding:8px 12px;border-radius:8px;color:var(--text);font:500 14px/1.4 Inter,sans-serif;letter-spacing:0}.bell-menu a :is(b,span,small,em){font-size:inherit;font-weight:inherit;line-height:inherit}.up-menu .up-item[aria-current]{background:var(--hover);font-weight:500}
+@media (max-width:860px){.cfg-text button,.up-menu .up-item,.bell-menu a,.bell-menu .bell-none{min-height:46px;font-size:15px}.cfg-sub{max-height:min(334px,100dvh - 96px)}}
 .me-r .to{display:flex;align-items:center}.me-r .to .ot-arr{margin:0 1px}
 .me-r em{font-style:normal;font-size:13px;font-weight:650;text-align:right}.me-r em.up{color:var(--up)}.me-r em.dn{color:var(--down)}
 .card-foot .votes{margin-left:-6px}.card-foot .votes .vote-note{right:auto;left:6px;width:max-content;max-width:190px;white-space:normal;text-align:left}
