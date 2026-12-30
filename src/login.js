@@ -27,8 +27,9 @@
     } catch { /* komunikat niżej */ }
     msg("Nie udało się sprawdzić dostępu. Spróbuj ponownie za chwilę.", true); return false;
   }
+  const show = () => document.documentElement.classList.remove("lg-entering"); // formularz ukryty przez skrypt w <head>, gdy w przeglądarce jest sesja
   const go = async () => {
-    if (!(await allowed())) return; let to = "/dashboard"; // po zalogowaniu Dashboard (właściciel, 28.12.2026, 09:51); link do zamkniętej sekcji wraca do niej
+    if (!(await allowed())) { show(); return; } let to = "/dashboard"; // po zalogowaniu Dashboard (właściciel, 28.12.2026, 09:51); link do zamkniętej sekcji wraca do niej
     try { const a = sessionStorage.getItem("owltips-after-login") || ""; if (/^\/(?!login)(?:[a-z0-9-]+(?:\/|$))*$/i.test(a) && !/^\/(?:news)?$/.test(a)) to = a; sessionStorage.removeItem("owltips-after-login"); } catch { /* bez pamięci przeglądarki */ }
     window.OwlTransition ? window.OwlTransition.go(to) : location.replace(to);
   };
@@ -176,6 +177,6 @@
       msg(failedOauth ? "Logowanie zostało przerwane. Spróbuj ponownie albo użyj e-maila." : "Ten link wygasł albo został już użyty. Zaloguj się, a jeśli trzeba, wyślemy nowy.", true);
       history.replaceState(null, "", location.pathname); return;
     }
-    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset") go();
-  })();
+    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset") go(); else show();
+  })().catch(show);
 })();
