@@ -1802,20 +1802,21 @@
     return [["auto", zoneLabel(mine), "Auto"], ...[...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m), ZONE_CITY[z]])];
   }
   // Konfiguracja (właściciel, 29.12.2026, 9:27): poziom 1 to obecne wybory (flaga i język, motyw, strefa, format kursów).
-  // Pozycja: [wartość, znak przed nazwą, nazwa]. Flaga i ikona to gotowy HTML z tego pliku, reszta jest zwykłym tekstem.
+  // Widać samą wartość: flaga i skrót, ikona motywu, „UTC +1”, „1.91” (właściciel, 30.12.2026, 23:16). Pełną nazwę słyszy czytnik ekranu.
+  // Pozycja: [wartość, to co widać, nazwa dla czytnika]. Flaga i ikona to gotowy HTML z tego pliku, reszta jest zwykłym tekstem.
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/></svg>', MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.500 14.300A8.700 8.700 0 0 1 9.700 3.500a.6.600 0 0 0-.8-.7 9.700 9.700 0 1 0 12.300 12.300.6.600 0 0 0-.7-.8z"/></svg>';
   const CFG = {
-    lang: { name: "Lingua", list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], '<span class="fi fi-' + l[2] + '" aria-hidden="true"></span>', l[3]]), now: () => siteLang()[0], set: (v) => setLang(v) },
+    lang: { name: "Lingua", list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], '<span class="fi fi-' + l[2] + '" aria-hidden="true"></span>' + l[1], l[3]]), now: () => siteLang()[0], set: (v) => setLang(v) },
     theme: { name: "Tema", list: () => [["light", SUN, "Chiaro"], ["dark", MOON, "Scuro"]], now: () => root.dataset.theme, set: (v) => setTheme(v === "dark") },
     tz: { name: "Fuso orario", list: zoneList, now: () => (autoZone() ? "auto" : zoneList().find(([v]) => v !== "auto" && zoneOffset(v) === zoneOffset(preferences.timeZone))?.[0]), set: (v) => { preferences.timeZone = validZone(v) ? v : "Europe/Warsaw"; savePreferences({ timezone: preferences.timeZone }); render(); route(); } },
     odds: { name: "Formato quote", list: () => [["dec", "1.91", "Decimale"], ["frac", "10/11", "Frazionaria"], ["american", "−110", "Americana"]], now: () => preferences.oddsFormat, set: (v) => { preferences.oddsFormat = v; savePreferences({ odds_format: v }); render(); route(); } },
   };
   function renderSettingsPreferences() {
-    const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark, name) => '<span class="cfg-m">' + mark + '</span><span>' + name + '</span>'; // wartość z lewej, nazwa z prawej (właściciel, 29.12.2026, 11:13)
+    const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark) => '<span class="cfg-m">' + mark + '</span>', label = (mark, name) => [name, mark.replace(/<[^>]+>/g, "")].filter(Boolean).join(" ");
     for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), row = document.querySelector('[data-cfg="' + k + '"]'); if (!box || !row) continue;
       const now = c.now(), list = c.list(), cur = (list.find(([v]) => v === now) || list[0]).slice(1);
-      put(row, cell(...cur)); row.setAttribute("aria-label", c.name + ": " + cur.filter((x) => !x.startsWith("<")).reverse().join(" "));
-      put(box, list.map(([v, mark, name]) => '<button type="button" data-v="' + esc(v) + '"' + (v === now ? ' aria-current="true"' : "") + '>' + cell(mark, name) + '</button>').join("")); }
+      put(row, cell(cur[0])); row.setAttribute("aria-label", c.name + ": " + label(...cur));
+      put(box, list.map(([v, mark, name]) => '<button type="button" data-v="' + esc(v) + '" aria-label="' + esc(label(mark, name)) + '"' + (v === now ? ' aria-current="true"' : "") + '>' + cell(mark) + '</button>').join("")); }
   }
   { const menu = $("#cfg-menu"), items = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => b.nextElementSibling;
     // Poziom 2 przykrywa poziom 1 (właściciel, 29.12.2026, 10:05): widać tylko opcje klikniętego wiersza, z zaznaczoną obecną. Wybór zamyka całe menu (11:08).
