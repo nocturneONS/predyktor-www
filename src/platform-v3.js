@@ -120,11 +120,15 @@
   function applyTheme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#1f1f1f" : "#ffffff");
+    $("#theme-btn")?.setAttribute("aria-label", "Motyw" + ": " + (dark ? "Ciemny" : "Jasny"));
   }
   applyTheme(root.dataset.theme === "dark");
   const setTheme = (dark) => { applyTheme(dark); try { localStorage.setItem("owltips-theme", dark ? "dark" : "light"); } catch {} savePreferences({ theme: dark ? "dark" : "light" }); };
 
-  // Język, motyw, format kursów i strefa czasowa: koło zębate w górnym menu; to samo ustawienie jest w Ustawieniach konta.
+  // Przełącznik słońce/księżyc w górnym pasku: przed dzwonkiem, na telefonie z lewej strony przycisku menu (właściciel, 30.12.2026, 23:50). Położenie gałki ustawia CSS.
+  $("#theme-btn")?.addEventListener("click", () => setTheme(root.dataset.theme !== "dark"));
+
+  // Język, format kursów i strefa czasowa: koło zębate w górnym menu; to samo ustawienie jest w Ustawieniach konta.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
   const LANGS = [["de", "DE", "de", "Deutsch", true], ["es", "ES", "es", "Español", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
     ["pt", "PT", "pt", "Português", true], ["us", "US", "us", "United States", true]];
@@ -1638,7 +1642,7 @@
   $("#menu-open")?.addEventListener("click", () => { if (chatIsOpen) { chatShow(false); return; } side.classList.add("open"); const s = document.createElement("div"); s.className = "scrim"; s.addEventListener("click", closeMenu); document.body.appendChild(s); syncSide(); side.querySelector(".nav a:not([aria-disabled])")?.focus(); });
   // Na telefonie oba poziomy menu, konfiguracja i konto są w wysuwanym menu; te same elementy, tylko w innym miejscu.
   const topNav = $("#top-nav"), topRight = document.querySelector(".top-right"), subRow = document.querySelector(".sub-row"), userNav = document.querySelector(".user-nav"), sideFoot = document.querySelector(".side-foot");
-  const placeNav = () => { if (!side || !topNav || !topRight) return; if (mobileNav.matches) side.append(topNav, userNav, sideFoot); else { topRight.before(topNav); subRow.append(userNav); topRight.prepend(sideFoot); } const auth = $(".top-auth"); if (auth) (mobileNav.matches ? sideFoot.firstElementChild : topRight).append(auth); };
+  const placeNav = () => { if (!side || !topNav || !topRight) return; if (mobileNav.matches) side.append(topNav, userNav, sideFoot); else { topRight.before(topNav); subRow.append(userNav); $("#theme-btn").after(sideFoot); } const auth = $(".top-auth"); if (auth) (mobileNav.matches ? sideFoot.firstElementChild : topRight).append(auth); };
   // Logo: na telefonie prowadzi na stronę główną, czyli Wiadomości (właściciel, 29.12.2026, 15:06); na komputerze nie jest linkiem (9:15).
   const brand = document.querySelector(".top-row .brand"), brandLink = document.createElement("a"); brandLink.href = "/news"; brandLink.setAttribute("aria-label", "Owltips");
   brandLink.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (currentView === "home") window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); else $("#top-nav [data-nav=home]")?.click(); });
@@ -1802,25 +1806,22 @@
     return [["auto", zoneLabel(mine), "Auto"], ...[...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m), ZONE_CITY[z]])];
   }
   // Konfiguracja (właściciel, 29.12.2026, 9:27): poziom 1 to obecne wybory (flaga i język, motyw, strefa, format kursów).
-  // Widać samą wartość: skrót i flaga (23:34), ikona motywu, „UTC +1”, „1.91” (właściciel, 30.12.2026, 23:16). Pełną nazwę słyszy czytnik ekranu.
+  // Widać samą wartość: skrót i flaga (23:34), „UTC +1”, „1.91” (właściciel, 30.12.2026, 23:16). Pełną nazwę słyszy czytnik ekranu.
   // Pozycja: [wartość, to co widać, nazwa dla czytnika]. Flaga i ikona to gotowy HTML z tego pliku, reszta jest zwykłym tekstem.
-  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/></svg>', MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.500 14.300A8.700 8.700 0 0 1 9.700 3.500a.6.600 0 0 0-.8-.7 9.700 9.700 0 1 0 12.300 12.300.6.600 0 0 0-.7-.8z"/></svg>';
   const CFG = {
     lang: { name: "Język", list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], l[1] + '<span class="fi fi-' + l[2] + '" aria-hidden="true"></span>', l[3]]), now: () => siteLang()[0], set: (v) => setLang(v) },
-    theme: { name: "Motyw", list: () => [["light", SUN, "Jasny"], ["dark", MOON, "Ciemny"]], now: () => root.dataset.theme, set: (v) => setTheme(v === "dark") },
     tz: { name: "Strefa czasowa", list: zoneList, now: () => (autoZone() ? "auto" : zoneList().find(([v]) => v !== "auto" && zoneOffset(v) === zoneOffset(preferences.timeZone))?.[0]), set: (v) => { preferences.timeZone = validZone(v) ? v : "Europe/Warsaw"; savePreferences({ timezone: preferences.timeZone }); render(); route(); } },
     odds: { name: "Format kursów", list: () => [["dec", "1.91", "Dziesiętny"], ["frac", "10/11", "Ułamkowy"], ["american", "−110", "Amerykański"]], now: () => preferences.oddsFormat, set: (v) => { preferences.oddsFormat = v; savePreferences({ odds_format: v }); render(); route(); } },
   };
   function renderSettingsPreferences() {
     const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark) => '<span class="cfg-m">' + mark + '</span>', label = (mark, name) => [name, mark.replace(/<[^>]+>/g, "")].filter(Boolean).join(" ");
-    for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), row = document.querySelector('[data-cfg="' + k + '"]'); if (!row) continue;
+    for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), row = document.querySelector('[data-cfg="' + k + '"]'); if (!box || !row) continue;
       const now = c.now(), list = c.list(), cur = (list.find(([v]) => v === now) || list[0]).slice(1); row.setAttribute("aria-label", c.name + ": " + label(...cur));
-      if (!box) { put(row, '<span class="cfg-sw">' + SUN + MOON + '</span>'); continue; } // motyw: przełącznik bez listy, położenie gałki ustawia CSS
       put(row, cell(cur[0]));
       put(box, list.map(([v, mark, name]) => '<button type="button" data-v="' + esc(v) + '" aria-label="' + esc(label(mark, name)) + '"' + (v === now ? ' aria-current="true"' : "") + '>' + cell(mark) + '</button>').join("")); }
   }
-  { const menu = $("#cfg-menu"), rows = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => $("#cfg-" + b.dataset.cfg), items = rows.filter(subOf);
-    // Poziom 2 otwiera się obok poziomu 1, z lewej, na wysokości klikniętego wiersza. Wybór opcji zamyka wszystko, motyw przełącza się od razu i menu zostaje (właściciel, 30.12.2026, 23:42).
+  { const menu = $("#cfg-menu"), items = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => $("#cfg-" + b.dataset.cfg);
+    // Poziom 2 otwiera się obok poziomu 1, z lewej, na wysokości klikniętego wiersza. Wybór opcji zamyka wszystko (właściciel, 30.12.2026, 23:42).
     const placeSub = () => { const b = items.find((x) => !subOf(x).hidden); if (!b) return; const s = subOf(b), m = menu.getBoundingClientRect(); s.style.left = Math.max(8, m.left - s.offsetWidth - 6) + "px"; s.style.top = Math.max(8, Math.min(b.getBoundingClientRect().top - 7, innerHeight - s.offsetHeight - 8)) + "px"; };
     const openSub = (b) => { items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); if (b) { placeSub(); subOf(b).querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }); } };
     const back = (b) => { openSub(null); b.focus({ preventScroll: true }); };
@@ -1828,15 +1829,14 @@
     window.addEventListener("resize", placeSub); window.addEventListener("scroll", placeSub, { passive: true });
     menu.addEventListener("click", (e) => {
       const row = e.target.closest("[data-cfg]"), o = e.target.closest("[data-v]");
-      if (row?.dataset.cfg === "theme") { openSub(null); CFG.theme.set(CFG.theme.now() === "dark" ? "light" : "dark"); renderSettingsPreferences(); }
-      else if (row) { if (subOf(row).hidden) enter(row, !!e.detail); else back(row); }
+      if (row) { if (subOf(row).hidden) enter(row, !!e.detail); else back(row); }
       else if (o) { const b = items.find((x) => subOf(x).contains(o)), same = o.hasAttribute("aria-current"); menu.hidePopover(); $("#cfg-btn").focus({ preventScroll: true }); $("#cfg-btn").classList.toggle("quiet", !!e.detail); if (!same) { CFG[b.dataset.cfg].set(o.dataset.v); renderSettingsPreferences(); } }
     });
     menu.addEventListener("keydown", (e) => {
       const open = items.find((b) => !subOf(b).hidden), row = e.target.closest("[data-cfg]");
       if (open && (e.key === "Escape" || (!row && e.key === "ArrowRight"))) { back(open); e.preventDefault(); e.stopPropagation(); return; }
-      if (row && items.includes(row) && e.key === "ArrowLeft") { enter(row, false); e.preventDefault(); return; }
-      const list = row ? rows : [...e.target.closest(".cfg-sub")?.querySelectorAll("button") || []], at = list.indexOf(e.target), n = list.length, to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+      if (row && e.key === "ArrowLeft") { enter(row, false); e.preventDefault(); return; }
+      const list = row ? items : [...e.target.closest(".cfg-sub")?.querySelectorAll("button") || []], at = list.indexOf(e.target), n = list.length, to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
       if (to !== undefined && at >= 0) { list[to].focus(); e.preventDefault(); }
     });
     menu.addEventListener("toggle", (e) => { if (e.newState === "closed") openSub(null); else renderSettingsPreferences(); });
