@@ -64,3 +64,5 @@
 /* Telefon (właściciel, 30.12.2026, 19:56): formularz zawsze na całą szerokość i skaluje się z ekranem, jak platforma. Działa też, gdy ktoś ma w Safari pomniejszoną stronę: przeglądarka zgłasza wtedy np. 640 px zamiast 320.
    place-items:normal wyżej jest konieczne: w nowych przeglądarkach „center” ściska zwykły blok do szerokości tekstu. */
 @media (max-width:53.75em) and (max-aspect-ratio:13/20) and (pointer:coarse){html:has(.lg-page,#login-box[open]){font-size:max(100%,4.1026vw)}.lg-main{max-width:none}.signin-box .lg-eye svg{width:1.25rem;height:1.25rem}.signin-box .lg-x svg{width:1.375rem;height:1.375rem}.signin-box .lg-social svg{width:1.125rem;height:1.125rem}}
+/* Logo „O” z górnego menu nad „Nie pamiętasz hasła?” i nowym hasłem (właściciel, 30.12.2026, 20:15) */
+.lg-logo{display:block;flex:none;width:5rem;height:5rem;margin:0 auto 1.5rem;color:#b1d600}:root[data-theme=dark] .lg-logo{color:#d2f51d}

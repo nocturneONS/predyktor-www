@@ -8,7 +8,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/src/login.css?v=cbb5146158"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/login.css?v=209d6da659"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 <!-- Zalogowany nie widzi formularza (30.12.2026): od razu platforma, a gdy trzeba dopiero sprawdzić dostęp, formularz czeka ukryty najwyżej 8 sekund. -->
 <!-- ?preview: zespół z przepustką widzi okno tak jak klient, nad prawdziwą stroną. -->
 <script>if(/[?&]preview/.test(location.search)&&document.documentElement.hasAttribute("data-pass"))location.replace("/news?preview")</script>
@@ -18,6 +18,7 @@
   <div class="lg-inner signin-box">
    <button type="button" class="lg-x" aria-label="Zamknij"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="lg-main">
+   <svg class="lg-logo" id="lg-logo" viewBox="0 0 64 64" aria-hidden="true" hidden><circle cx="32" cy="32" r="22.75" fill="none" stroke="currentColor" stroke-width="18.5"/></svg>
    <h1 id="lg-title">Witaj na Owltips</h1>
    <p class="lg-sub" id="lg-sub">Zaloguj się lub załóż konto</p>
    <div class="lg-tabs" role="tablist" aria-label="Logowanie lub rejestracja">
@@ -54,6 +55,6 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="/src/login.js?v=2e8af14624"></script>
+<script src="/src/login.js?v=c1658ebd33"></script>
 <script src="/src/stats.js?v=ff6fe79c68" defer></script>
 </body></html>
