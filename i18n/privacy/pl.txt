@@ -26,6 +26,7 @@ Gdybyśmy chcieli użyć cookies analitycznych lub reklamowych, najpierw poprosi
 | Adres e-mail i treść wiadomości z formularza kontaktowego | Odpowiedź na Twoją wiadomość | Nasz uzasadniony interes: odpowiadanie na pytania |
 | Adres IP, rodzaj przeglądarki, czas połączenia | Bezpieczeństwo i usuwanie awarii | Nasz uzasadniony interes: sprawna i bezpieczna strona |
 | Kraj i przybliżone miasto, strona, z której przyszedłeś, odwiedzone sekcje i podstrony, przeglądana dyscyplina, czas na stronie, rodzaj urządzenia i przeglądarki, rodzaj planu | Statystyki odwiedzin. Adres IP służy tylko do ustalenia kraju i miasta oraz policzenia odwiedzin w danym dniu | Nasz uzasadniony interes: wiemy, co na stronie działa, a co poprawić |
+| Kraj ustalony z adresu IP | Pokazujemy tylko bukmacherów z kraju, z którego wchodzisz. W tym celu kraju nie zapisujemy. Jeśli włączysz alerty w komunikatorze, zapamiętujemy, czy można wysyłać Ci kursy polskich bukmacherów | Nasz uzasadniony interes: przestrzeganie przepisów o reklamie hazardu |
 Podanie danych jest dobrowolne, ale bez adresu e-mail nie założysz konta, a bez konta nie kupisz Premium. Na czacie inni widzą Twój pseudonim, zdjęcie profilowe i wiadomości.
 Nie sprzedajemy danych. Nie podejmujemy wobec Ciebie decyzji wyłącznie automatycznie, które miałyby skutki prawne.
 ## 4. Płatności w kryptowalutach
