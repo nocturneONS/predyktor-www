@@ -5,8 +5,8 @@
 (() => {
   const W = 1200, H = 630, LIME = "#d2f51d", INK = "#f3f5f7", DIM = "#c3cad2", BG = "#0b0e12", RED = "#ff6b5e";
   const TITLE = { return: "Back in action", injury: "Injured", transfer: "Signed", preview: "", free: "" };
-  /** Tła robi właściciel (30.12.2026, 15:43), jedno na dyscyplinę: assets/cover-<dyscyplina>.webp, lekko rozmyte, żeby napisy na bandach nie były czytelne. */
-  const BACK = Object.fromEntries(["football", "basketball", "hockey", "tennis", "nfl", "f1", "esport"].map((k) => [k, "cover-" + k + ".webp"])); BACK.other = "login-stadium.webp";
+  /** Tła robi właściciel (30.12.2026, 15:43), jedno na dyscyplinę: assets/arena-<dyscyplina>.webp. Ostre (16:59); rozmycie włącza redaktor, robi je płótno. */
+  const BACK = Object.fromEntries(["football", "basketball", "hockey", "tennis", "nfl", "f1", "esport"].map((k) => [k, "arena-" + k + ".webp"])); BACK.other = "login-stadium.webp";
   const SPORTS = { football: ["football"], basketball: ["nba", "euroleague"], hockey: ["nhl"], nfl: ["nfl"] };
   /** Data meczu: ligi z USA według czasu nowojorskiego, reszta według środkowoeuropejskiego. */
   function when(iso, sport, league) {
@@ -43,29 +43,36 @@
   }
   function draw(canvas, f, img) {
     const c = canvas.getContext("2d"); canvas.width = W; canvas.height = H; c.fillStyle = BG; c.fillRect(0, 0, W, H); c.imageSmoothingQuality = "high";
-    if (img.back) cover(c, img.back, 0, 0, W, H);
+    if (img.back) { if (f.blur) c.filter = "blur(4px)"; cover(c, img.back, f.blur ? -12 : 0, f.blur ? -7 : 0, f.blur ? W + 24 : W, f.blur ? H + 14 : H); c.filter = "none"; }
+    const plain = f.showText === false; // bez napisów: samo tło, zdjęcie i loga, bez przyciemnienia
     const tone = f.color === "white" ? INK : f.color === "red" ? RED : f.color === "lime" || f.template !== "injury" ? LIME : RED, scale = { s: .78, l: 1.22 }[f.size] || 1;
     if (f.template === "preview") {
-      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b0e1280"); g.addColorStop(1, "#0b0e12d0"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-      for (const [mid, logo, name] of [[250, img.club, f.club], [950, img.other, f.other]]) { if (logo) { const b = box(mid - 115, 130, 230, 230, logo); c.drawImage(logo, ...b); } text(c, name, mid, logo ? 392 : 235, 360, logo ? 40 : 56, 700, INK, { lines: 2, align: "center", track: -.015 }); }
-      text(c, f.big, 600, 266 - 54 * scale, 340, 108 * scale, 800, tone, { align: "center", track: -.04 }); text(c, f.foot, 600, 548, 1000, 28, 600, DIM, { align: "center" }); return;
+      if (!plain) { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b0e1280"); g.addColorStop(1, "#0b0e12d0"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+      for (const [mid, logo, name] of [[250, img.club, f.club], [950, img.other, f.other]]) { if (logo) { const b = box(mid - 115, plain ? 200 : 130, 230, 230, logo); c.drawImage(logo, ...b); } if (!plain) text(c, name, mid, logo ? 392 : 235, 360, logo ? 40 : 56, 700, INK, { lines: 2, align: "center", track: -.015 }); }
+      if (plain) return; text(c, f.big, 600, 266 - 54 * scale, 340, 108 * scale, 800, tone, { align: "center", track: -.04 }); text(c, f.foot, 600, 548, 1000, 28, 600, DIM, { align: "center" }); return;
     }
-    const wide = !img.person, left = !wide && f.side === "left"; // left: zdjęcie po lewej, napisy po prawej
-    const g = c.createLinearGradient(left ? W : 0, 0, left ? 0 : W, 0); g.addColorStop(0, "#0b0e12d9"); g.addColorStop(.5, "#0b0e1299"); g.addColorStop(1, wide ? "#0b0e1240" : "#0b0e1299"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const wide = !img.person, left = !wide && f.side === "left", mid = f.align === "center"; // left: zdjęcie po lewej, napisy po prawej
+    if (!plain) { const g = c.createLinearGradient(left ? W : 0, 0, left ? 0 : W, 0); if (mid && wide) g.addColorStop(0, "#0b0e12a6"), g.addColorStop(1, "#0b0e12a6"); else g.addColorStop(0, "#0b0e12d9"), g.addColorStop(.5, "#0b0e1299"), g.addColorStop(1, wide ? "#0b0e1240" : "#0b0e1299"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     if (!wide) { // Zdjęcie osoby jako osobny kadr ze ściętą krawędzią: bez udawania, że zrobiono je w tej hali.
       const top = left ? 488 : 712, low = left ? 578 : 622, edge = left ? 0 : W, x0 = left ? 0 : 622;
       c.save(); c.beginPath(); c.moveTo(top, 0); c.lineTo(edge, 0); c.lineTo(edge, H); c.lineTo(low, H); c.closePath(); c.clip(); cover(c, img.person, x0, 0, 578, H, f.fx ?? .5, f.fy ?? .15); c.restore();
       c.strokeStyle = LIME; c.lineWidth = 6; c.beginPath(); c.moveTo(top, -3); c.lineTo(low, H + 3); c.stroke();
     }
-    const duo = f.template === "transfer" && f.other && f.club && f.showOther !== false && f.showClub !== false, huge = wide && img.club && !duo; if (huge) { const b = box(760, 135, 360, 360, img.club); c.drawImage(img.club, ...b); }
-    const x = left ? 624 : 64, max = left ? 512 : !wide ? 530 : huge ? 640 : 1060; let y = 56, used = 0;
-    if (duo) {
-      const w = crest(c, img.other, f.other, x, y + 12, 112), a = x + w + 26; c.strokeStyle = LIME; c.lineWidth = 7; c.beginPath(); c.moveTo(a, y + 68); c.lineTo(a + 84, y + 68); c.moveTo(a + 64, y + 50); c.lineTo(a + 86, y + 68); c.lineTo(a + 64, y + 86); c.stroke(); crest(c, img.club, f.club, a + 114, y, 136); used = 1;
-    } else if (f.showClub !== false && f.club) { crest(c, huge ? null : img.club, f.club, x, y, 136); used = 1; }
-    // Ukryty herb albo pusty napis nie zostawia dziury: reszta podchodzi wyżej lub niżej.
-    y = used ? 214 : 150; if (f.big) y = text(c, f.big, x, y, max, 98 * scale, 800, tone, { lines: 2, track: -.035 }) + 18; text(c, f.person, x, y, max, f.big ? 40 : 76, f.big ? 600 : 800, INK, { lines: f.big ? 1 : 2, track: -.01 });
-    const small = f.template === "return" && img.other && f.foot ? (() => { const b = box(x, 512, 58, 58, img.other); c.drawImage(img.other, x, b[1], b[2], b[3]); return b[2] + 18; })() : 0;
-    text(c, f.foot, x + small, 528, max - small - 20, 26, 500, DIM);
+    const duo = f.template === "transfer" && f.other && f.club && f.showOther !== false && f.showClub !== false, huge = wide && !mid && !plain && img.club && !duo; if (huge) { const b = box(760, 135, 360, 360, img.club); c.drawImage(img.club, ...b); }
+    // Na środku i bez zdjęcia: szerokość 780, bo miniatura na liście newsów obcina boki.
+    const max = left ? 512 : !wide ? (mid ? 500 : 530) : mid ? 780 : huge ? 640 : 1060, x = left ? 624 : mid && wide ? 210 : 64, cx = x + max / 2, tx = mid ? cx : x, opt = mid ? { align: "center" } : {}, word = (s) => (plain ? "" : s);
+    const has = f.showClub !== false && f.club && (img.club && !huge || !plain), club = huge ? null : img.club, big = word(f.big), name = word(f.person), foot = word(f.foot), H1 = { lines: 2, track: -.035, ...opt }, H2 = { lines: big ? 1 : 2, track: -.01, ...opt }, nameSize = big ? 40 : 76;
+    const size = (logo, name, s) => { if (logo) return box(0, 0, s, s, logo)[2]; c.font = font(700, 34); return plain ? 0 : Math.min(230, c.measureText(name).width + 6); };
+    const crests = (y) => {
+      if (duo) { const a = size(img.other, f.other, 112), b = size(img.club, f.club, 136), x1 = mid ? cx - (a + b + 138) / 2 : x, p = x1 + a + 26; if (!a || !b) return; crest(c, img.other, f.other, x1, y + 12, 112); c.strokeStyle = LIME; c.lineWidth = 7; c.beginPath(); c.moveTo(p, y + 68); c.lineTo(p + 84, y + 68); c.moveTo(p + 64, y + 50); c.lineTo(p + 86, y + 68); c.lineTo(p + 64, y + 86); c.stroke(); crest(c, img.club, f.club, p + 112, y, 136); }
+      else if (has) crest(c, club, f.club, mid ? cx - size(club, f.club, 136) / 2 : x, y, 136);
+    };
+    const words = (y) => { if (big) y = text(c, big, tx, y, max, 98 * scale, 800, tone, H1) + 18; return name ? text(c, name, tx, y, max, nameSize, big ? 600 : 800, INK, H2) : y; };
+    // Ukryty herb albo pusty napis nie zostawia dziury. Na środku mierzymy wysokość napisów poza kadrem i wyrównujemy blok także w pionie.
+    const used = duo || has; let y = used ? 56 : 150; if (mid || plain) { const h = (used ? 158 : 0) + (words(H + 2000) - H - 2000); y = Math.max(40, ((foot ? 510 : H) - h) / 2); if (plain) y = (H - 136) / 2; }
+    if (used) crests(y); words(used ? y + 158 : y);
+    const small = f.template === "return" && img.other && (foot || plain) && f.showOther !== false ? box(0, 0, 58, 58, img.other) : null, gap = small ? small[2] + 18 : 0; c.font = font(500, 26); const fx = mid ? cx - (Math.min(max, gap + c.measureText(foot).width)) / 2 : x;
+    if (small && !plain) c.drawImage(img.other, fx, 512 + small[1], small[2], small[3]); text(c, foot, fx + gap, 528, max - gap, 26, 500, DIM);
   }
 
   // ---------------- Obrazy ----------------
@@ -83,10 +90,10 @@
   const photo = (p) => once(p.url, () => bitmap(p.url));
 
   // ---------------- Panel ----------------
-  const TEXTS = ["person", "club", "other", "big", "foot"], PICKS = { kind: "template", back: "back", side: "side", size: "size", color: "color" }, SHOW = { photo: "showPhoto", clublogo: "showClub", otherlogo: "showOther" };
+  const TEXTS = ["person", "club", "other", "big", "foot"], PICKS = { kind: "template", back: "back", side: "side", size: "size", color: "color", align: "align" }, SHOW = { text: "showText", blur: "blur", photo: "showPhoto", clublogo: "showClub", otherlogo: "showOther" };
   /** Pola z odpowiedzi AI → pola formularza. */
-  const PATCH = { person: "person", club: "club", other: "other", big: "big", foot: "foot", show_photo: "showPhoto", show_club: "showClub", show_other: "showOther", back: "back", side: "side", size: "size", color: "color", photo_x: "fx", photo_y: "fy" };
-  const START = { back: "auto", side: "right", size: "m", color: "auto", showPhoto: true, showClub: true, showOther: true, fx: .5, fy: .15 };
+  const PATCH = { show_text: "showText", blur: "blur", align: "align", person: "person", club: "club", other: "other", big: "big", foot: "foot", show_photo: "showPhoto", show_club: "showClub", show_other: "showOther", back: "back", side: "side", size: "size", color: "color", photo_x: "fx", photo_y: "fy" };
+  const START = { align: "left", showText: true, blur: false, back: "auto", side: "right", size: "m", color: "auto", showPhoto: true, showClub: true, showOther: true, fx: .5, fy: .15 };
   const apply = (f, patch) => { const out = { ...f }; for (const [k, v] of Object.entries(patch || {})) if (PATCH[k]) out[PATCH[k]] = /^photo_/.test(k) ? v / 100 : v; return out; };
   /** Stan grafiki dla AI: to samo, co widzi redaktor. */
   const toState = (f) => Object.fromEntries(Object.entries(PATCH).map(([k, v]) => [k, /^photo_/.test(k) ? Math.round(f[v] * 100) : f[v]]));
@@ -94,10 +101,10 @@
   function mount(host) {
     const { $, say, call } = window.OwlAdmin, note = (t, bad) => say($("post-card-note"), t, bad), el = (k) => $("post-card-" + k); let photos = [], at = 0, busy = 0, turn = 0, timer = null, past = [], last = "";
     const read = () => { const f = { fx: Number(el("x").value) / 100, fy: Number(el("y").value) / 100 }; for (const k of TEXTS) f[k] = el(k).value.trim(); for (const [k, v] of Object.entries(PICKS)) f[v] = el(k).value; for (const [k, v] of Object.entries(SHOW)) f[v] = el(k).checked; return f; };
-    const write = (f) => { for (const k of TEXTS) el(k).value = f[k] || ""; for (const [k, v] of Object.entries(PICKS)) el(k).value = f[v]; for (const [k, v] of Object.entries(SHOW)) el(k).checked = f[v] !== false; el("x").value = Math.round(f.fx * 100); el("y").value = Math.round(f.fy * 100); shape(); };
+    const write = (f) => { for (const k of TEXTS) el(k).value = f[k] || ""; for (const [k, v] of Object.entries(PICKS)) el(k).value = f[v]; for (const [k, v] of Object.entries(SHOW)) el(k).checked = !!(f[v] ?? START[v]); el("x").value = Math.round(f.fx * 100); el("y").value = Math.round(f.fy * 100); shape(); };
     function shape() {
       const k = el("kind").value, p = k === "preview", on = !p && photos.length > 0, seen = on && el("photo").checked; el("person-row").hidden = p; el("club-l").textContent = p ? "Gospodarz" : k === "transfer" ? "Nowy klub" : "Klub"; el("other-l").textContent = p ? "Gość" : k === "transfer" ? "Stary klub" : k === "return" ? "Następny rywal" : "Drugi klub";
-      el("other-row").hidden = el("otherlogo-row").hidden = k === "injury" || k === "free"; el("big-l").textContent = p ? "Godzina" : "Duży napis"; el("photo-row").hidden = !on; el("crop").hidden = el("side-row").hidden = !seen; el("next").hidden = !seen || photos.length < 2; el("undo").disabled = !past.length;
+      el("other-row").hidden = el("otherlogo-row").hidden = k === "injury" || k === "free"; el("big-l").textContent = p ? "Godzina" : "Duży napis"; el("photo-row").hidden = !on; el("align-row").hidden = p; for (const x of ["big-row", "foot-row", "size-row", "color-row"]) el(x).hidden = !el("text").checked; if (!el("text").checked) el("align-row").hidden = true; el("crop").hidden = el("side-row").hidden = !seen; el("next").hidden = !seen || photos.length < 2; el("undo").disabled = !past.length;
     }
     /** Krok do cofnięcia: stan sprzed zmiany, razem ze zdjęciami. */
     const remember = () => { const now = JSON.stringify([read(), at]); if (now === last) return; if (last) { const [f, n] = JSON.parse(last); past.push({ f, at: n, photos: kept }); if (past.length > 30) past.shift(); } last = now; kept = photos; }; let kept = photos;
@@ -112,7 +119,8 @@
     const lock = (on) => { busy = on ? 1 : 0; for (const k of ["go", "find", "do"]) el(k).disabled = on; };
     /** keep: poprawki redaktora, które zostają po szukaniu od nowa. */
     async function find(body, keep) {
-      const run = host.run(), d = await call("/admin/ai/cover-card", { body }); if (run !== host.run()) return; photos = d.photos || []; at = 0; el("form").hidden = false; const f = { ...START, ...fields(d) }; write(keep ? { ...f, ...keep, fx: START.fx, fy: START.fy } : f); await render(); const now = read();
+      const run = host.run(), d = await call("/admin/ai/cover-card", { body }); if (run !== host.run()) return; photos = d.photos || []; at = 0; el("form").hidden = false; const f = { ...START, ...fields(d) }; if (!photos.length) f.align = "center"; // bez zdjęcia napisy na środku: miniatury ich nie obcinają
+      write(keep ? { ...f, ...keep, fx: START.fx, fy: START.fy } : f); await render(); const now = read();
       note((d.failed ? "Wikimedia nie odpowiada, więc grafika jest bez zdjęcia. Spróbuj później. " : now.template !== "preview" && now.person && !photos.length ? "Nie ma zdjęcia, którego można użyć w grafice (CC BY, CC0 albo domena publiczna). " : d.old ? "Uwaga: zdjęcie sprzed przejścia do obecnego klubu, może być w starych barwach. " : "") + "Sprawdź osobę, kluby i datę przed publikacją.", !!(d.failed || d.old));
     }
     async function work(text, job) { if (busy) return; const run = host.run(); lock(true); note(text); try { await job(); } catch (e) { if (run === host.run()) note(e.message, true); } finally { lock(false); shape(); } }
@@ -121,7 +129,7 @@
       const text = el("cmd").value.trim(); if (text.length < 3) return note("Napisz, co zmienić, np. „usuń zdjęcie zawodnika”.", true);
       await work("Zmieniam grafikę…", async () => {
         const run = host.run(), before = read(), { patch } = await call("/admin/ai/cover-card", { body: { command: text, state: toState(before) } }); if (run !== host.run()) return;
-        if (!Object.keys(patch || {}).length) return note("Tego polecenia nie umiem wykonać. Mogę zmienić napisy, nazwy, zdjęcie, loga, tło, układ, wielkość i kolor.", true);
+        if (!Object.keys(patch || {}).length) return note("Tego polecenia nie umiem wykonać. Mogę zmienić napisy, ich położenie, wielkość i kolor, nazwy, zdjęcie, loga, tło i jego rozmycie.", true);
         const f = apply(before, patch); el("cmd").value = "";
         if (patch.person && patch.person !== before.person && f.template !== "preview") return find(given(f), f); // inna osoba: nowe zdjęcia, reszta zostaje
         if (patch.next_photo && photos.length > 1) at = (at + 1) % photos.length; write(f); await render(); note(patch.show_photo && !photos.length ? "Nie mam zdjęcia tej osoby. Użyj „Szukaj ponownie dla tych nazw”." : patch.next_photo && photos.length < 2 ? "Nie ma innego zdjęcia tej osoby." : "Gotowe. Sprawdź, czy o to chodziło; „Cofnij” przywraca poprzednią wersję.");
@@ -130,7 +138,7 @@
     $("post-card").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.id === "post-card-go") { const n = host.data(); if (n.title.length < 5) return note("Wpisz najpierw tytuł newsa.", true); return work("Szukam zdjęcia, klubu i najbliższego meczu…", () => find({ title: n.title, lead: n.lead, body: n.body_md, category: n.category, hint: $("post-gen-hint").value.trim() })); }
-      if (b.id === "post-card-find") { const f = read(); return work("Szukam zdjęcia i najbliższego meczu…", () => find(given(f), { back: f.back, side: f.side, size: f.size, color: f.color, showClub: f.showClub, showOther: f.showOther, ...(f.template === "preview" ? {} : { big: f.big }) })); }
+      if (b.id === "post-card-find") { const f = read(); return work("Szukam zdjęcia i najbliższego meczu…", () => find(given(f), { back: f.back, side: f.side, size: f.size, color: f.color, align: f.align, showText: f.showText, blur: f.blur, showClub: f.showClub, showOther: f.showOther, ...(f.template === "preview" ? {} : { big: f.big }) })); }
       if (b.id === "post-card-do") return command();
       if (b.id === "post-card-next") { at = (at + 1) % photos.length; note("Zdjęcie " + (at + 1) + " z " + photos.length + (photos[at].taken ? ", zrobione: " + photos[at].taken : "") + "."); return render(); }
       if (b.id === "post-card-undo" && past.length) { clearTimeout(timer); const p = past.pop(); photos = kept = p.photos; at = p.at; write(p.f); last = JSON.stringify([read(), at]); note("Cofnięto."); return render(); }
