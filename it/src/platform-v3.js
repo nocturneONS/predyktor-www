@@ -765,7 +765,7 @@
   document.addEventListener("error", (e) => { if (e.target.matches?.(".ava img")) e.target.remove(); }, true);
 
   // Czego model nie wie (30.12.2026: NFL, Counter-Strike, Formuła 1).
-  const PRED_LIMITS = { nfl: "Il modello conosce il quarterback, ma non gli altri infortuni.", cs2: "Senza informazioni sui cambi di formazione.", f1: "Senza i risultati di prove libere e qualifiche.", player: "Senza informazioni su infortuni e cambi di ruolo del giocatore." };
+  const PRED_LIMITS = { nfl: "Teniamo conto del quarterback, ma non degli altri infortuni.", cs2: "Senza informazioni sui cambi di formazione.", f1: "Senza i risultati di prove libere e qualifiche.", player: "Senza informazioni su infortuni e cambi di ruolo del giocatore." };
   let tipTab = null; // otwarta karta w oknie typu; nowe okno zaczyna od pierwszej
   function openDetail(id) {
     const t = state.tips.find((x) => x.id === id);
