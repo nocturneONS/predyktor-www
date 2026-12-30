@@ -1,7 +1,9 @@
 /* Okno logowania i rejestracji (właściciel, 28.12.2026, 11:34). Ten sam kod w okienku nad platformą (dialog #login-box) i na stronie /login/. Wszystko pod .signin-box, żeby nie ruszało reszty strony. */
 .signin-box{--c:#fff;--f:#f3f6f4;--l:#d5dae1;--t:#172129;--m:#53616a;--on:#172129;--on-t:#fff;--ok:#4d5f00;--bad:#c81e3a;--lime:#5f7300}
 :root[data-theme=dark] .signin-box{--c:#2e2e2e;--f:#3b403d;--l:#4b504d;--t:#ebf4fb;--m:#b2bfc6;--on:#dce5ec;--on-t:#1f1f1f;--ok:#d2f51d;--bad:#ff9aa9;--lime:#d2f51d}
-.signin-box{position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:min(26.25rem,calc(100vw - 2rem));padding:1.75rem 1.875rem 1.375rem;border-radius:1.375rem;background:var(--c);color:var(--t);font:400 .9375rem/1.5 Inter,system-ui,sans-serif;box-shadow:0 1.5rem 4.375rem rgba(0,0,0,.34)}
+/* Dwie kolumny (właściciel, 30.12.2026): formularz, a z prawej slajdy. Wysokość jest stała, więc przełącznik Logowanie / Rejestracja niczego nie przesuwa. */
+.lg-main{display:flex;flex-direction:column;padding:1.75rem 1.875rem 1.375rem}.lg-main .lg-foot:last-child{margin-top:auto;padding-top:.75rem}
+.signin-box{position:relative;box-sizing:border-box;display:grid;grid-template-columns:26.25rem minmax(0,1fr);width:min(56rem,calc(100vw - 2rem));padding:0;overflow:hidden;border-radius:1.375rem;background:var(--c);color:var(--t);font:400 .9375rem/1.5 Inter,system-ui,sans-serif;box-shadow:0 1.5rem 4.375rem rgba(0,0,0,.34)}
 .signin-box *{box-sizing:border-box;min-width:0}.signin-box [hidden]{display:none!important}.signin-box :is(button,input){font:inherit;color:inherit}.signin-box :is(button,a){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .signin-box :focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
 .signin-box h1{margin:0;text-align:center;font-size:1.625rem;font-weight:700;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}#lg-title span{color:var(--lime)}
@@ -20,9 +22,16 @@
 .lg-msg{margin:0;font-size:.8125rem;line-height:1.45;color:var(--ok)}.lg-msg[data-error=true]{color:var(--bad)}.lg-msg:empty{position:absolute}
 .lg-resend{justify-self:start;min-height:2.5rem;padding:0 .875rem;border:0;border-radius:.625rem;background:var(--f);font-size:.875rem;font-weight:600;cursor:pointer}.lg-resend:disabled{color:var(--m);cursor:default}
 .lg-social{margin-top:.875rem}.lg-social p{display:flex;align-items:center;gap:.75rem;margin:0 0 .75rem;font-size:.8125rem;color:var(--m)}.lg-social p::before,.lg-social p::after{content:"";flex:1;height:1px;background:var(--l)}.lg-social div{display:flex;flex-wrap:wrap;gap:.625rem}
-.lg-social button{flex:1 1 40%;min-height:2.75rem;border:0;border-radius:62.4375rem;background:var(--f);font-size:.875rem;font-weight:600;cursor:pointer}.lg-social button:hover{filter:brightness(.97)}:root[data-theme=dark] .lg-social button:hover{filter:brightness(1.25)}.lg-social button:disabled{opacity:.6;cursor:default}
+.lg-social button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;flex:1 1 40%;min-height:2.75rem;border:0;border-radius:62.4375rem;background:var(--f);font-size:.875rem;font-weight:600;cursor:pointer}.lg-social button:hover{filter:brightness(.97)}:root[data-theme=dark] .lg-social button:hover{filter:brightness(1.25)}.lg-social button:disabled{opacity:.6;cursor:default}
 .lg-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.125rem;margin-top:.5rem}.signin-box .lg-links :is(button,a){display:inline-flex;align-items:center;min-height:2.25rem;padding:0;border:0;background:none;color:var(--m);font-size:.8125rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.signin-box .lg-links :is(button,a):hover{color:var(--t)}
 .lg-foot{margin:.75rem 0 0;text-align:center;font-size:.75rem;line-height:1.45;color:var(--m)}.lg-foot a{color:inherit;text-underline-offset:3px}.lg-docs{margin-top:.5rem}
+/* Slajdy: obraz na całą kolumnę, podpis na dole. Tekst jest zawsze jasny, bo leży na przyciemnieniu. */
+.lg-side{position:relative;overflow:hidden;background:#0b0e12;color:#fff}.lg-slide{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}.lg-slide.lg-on{opacity:1;visibility:visible}
+.lg-slide img{width:100%;height:100%;object-fit:cover}.lg-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,9,13,.1) 40%,rgba(6,9,13,.88))}
+.lg-slide figcaption{position:absolute;z-index:1;inset:auto 2rem 4.25rem;display:grid;gap:.375rem;text-wrap:balance}.lg-slide b{font-size:1.5rem;line-height:1.2;letter-spacing:-.02em}.lg-slide span{font-size:.9375rem;line-height:1.5;color:#dfe6ea}
+.lg-dots{position:absolute;z-index:2;left:1.5rem;bottom:1.25rem;display:flex}.signin-box .lg-dots button{display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:0;background:none;cursor:pointer}.lg-dots button::before{content:"";width:.5rem;height:.5rem;border-radius:1rem;background:rgba(255,255,255,.5);transition:width .2s,background .2s}.lg-dots button[aria-current]::before{width:1.375rem;background:#d2f51d}
+@media (max-width:53.75em){.signin-box{grid-template-columns:minmax(0,1fr);width:min(26.25rem,calc(100vw - 2rem))}.lg-side{display:none}}
+[data-closed] .signin-box,.signin-box[data-closed]{grid-template-columns:minmax(0,1fr);width:min(26.25rem,calc(100vw - 2rem))}[data-closed] .lg-side{display:none}
 /* Przed otwarciem: samo logowanie zespołu. */
 [data-closed] :is(.lg-tabs,.lg-home){display:none!important}
 /* Strona /login/: to samo okno na pustym tle */
@@ -30,9 +39,9 @@
 .lg-page{min-height:100dvh;margin:0;display:grid;place-items:center;padding:1rem;box-sizing:border-box;background:#e9ebef}:root[data-theme=dark] .lg-page{background:#262927}.lg-page .signin-box{box-shadow:0 .875rem 2.75rem rgba(0,0,0,.14)}
 /* Okienko nad platformą */
 .lg-dialog{width:max-content;max-width:none;max-height:calc(100dvh - 1.5rem);margin:auto;padding:0;border:0;border-radius:1.375rem;background:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}.lg-dialog .lg-home{display:none!important}
-.lg-dialog::backdrop{background:rgba(6,9,13,.66)}.lg-dialog[open]{animation:lg-in .22s cubic-bezier(.2,.8,.3,1)}.lg-dialog[open]::backdrop{animation:lg-dim .22s ease-out}@keyframes lg-in{from{opacity:0;transform:translateY(.625rem) scale(.985)}}@keyframes lg-dim{from{opacity:0}}
-@media (max-width:30em){.signin-box{padding:1.5rem 1.125rem 1.125rem}}@media (max-height:45em){.signin-box{padding-block:1.125rem .875rem}.signin-box .lg-sub{margin-bottom:.75rem}.lg-tabs{margin-bottom:.75rem}#lg-form{row-gap:.5625rem}.signin-box .lg-field input{min-height:2.625rem}.lg-foot{margin-top:.375rem}}
-@media (prefers-reduced-motion:reduce){.lg-tabs::before,.signin-box .lg-tabs button{transition:none}.lg-dialog[open],.lg-dialog[open]::backdrop{animation:none}}
+.lg-dialog::backdrop{background:rgba(6,9,13,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.lg-dialog[open]{animation:lg-in .22s cubic-bezier(.2,.8,.3,1)}.lg-dialog[open]::backdrop{animation:lg-dim .22s ease-out}@keyframes lg-in{from{opacity:0;transform:translateY(.625rem) scale(.985)}}@keyframes lg-dim{from{opacity:0}}
+@media (max-width:30em){.lg-main{padding:1.5rem 1.125rem 1.125rem}}@media (max-height:45em){.lg-main{padding-block:1.125rem .875rem}.signin-box .lg-sub{margin-bottom:.75rem}.lg-tabs{margin-bottom:.75rem}#lg-form{row-gap:.5625rem}.signin-box .lg-field input{min-height:2.625rem}.lg-foot{margin-top:.375rem}}
+@media (prefers-reduced-motion:reduce){.lg-tabs::before,.signin-box .lg-tabs button,.lg-slide{transition:none}.lg-dialog[open],.lg-dialog[open]::backdrop{animation:none}}
 .signin-box,.signin-box :is(input,label){cursor:default}.signin-box input[type=checkbox]{cursor:pointer}
 
 /* Telefon (właściciel, 29.12.2026, 13:22): „×” w okienku, bo klawiatura zasłania tło; większe pole zgody i link do regulaminu */

@@ -52,13 +52,19 @@
     const signup = m === "signup", reset = m === "reset", update = m === "update";
     $("tab-login").setAttribute("aria-selected", String(m === "login")); $("tab-signup").setAttribute("aria-selected", String(signup));
     document.querySelector(".lg-tabs").hidden = reset || update;
-    $("f-nick").hidden = $("f-hint").hidden = $("f-ref").hidden = $("f-terms").hidden = !signup; $("f-pass").hidden = reset; $("f-email").hidden = update; $("f-again").hidden = !update;
+    $("f-nick").hidden = $("f-hint").hidden = $("f-ref").hidden = $("f-terms").hidden = $("lg-docs").hidden = !signup; $("f-pass").hidden = reset; $("f-email").hidden = update; $("f-again").hidden = !update;
     $("lg-pass").autocomplete = signup || update ? "new-password" : "current-password"; $("lg-pass").placeholder = signup || update ? "mín. 10 caracteres" : "";
     document.querySelector(".lg-inner").dataset.screen = m; drawTitle(TEXT[m].title); $("lg-sub").textContent = TEXT[m].sub; if (!busy) $("lg-submit").textContent = TEXT[m].submit;
     $("lg-forgot").hidden = m !== "login"; $("lg-back").hidden = !reset && !update; $("lg-social").hidden = reset || update || !socialOn;
     if (signup && !$("lg-ref").value) $("lg-ref").value = savedRef();
     resendFor(""); fieldErr(null); msg("");
   }
+  // Obie karty mają wysokość rejestracji, więc przełączenie niczego nie przesuwa (30.12.2026). Na telefonie okno dopasowuje się do karty.
+  function fit() {
+    const main = document.querySelector(".lg-main"), was = mode; main.style.minHeight = ""; if (closed || busy || $("lg-msg").textContent || !main.offsetWidth || !document.querySelector(".lg-side").offsetWidth) return;
+    setMode("signup"); const h = main.offsetHeight; setMode(was); main.style.minHeight = h + "px";
+  }
+  addEventListener("resize", () => { if (document.querySelector(".lg-main").offsetWidth) fit(); });
   document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
   $("lg-forgot").addEventListener("click", () => { setMode("reset"); $("lg-email").focus(); });
   $("lg-back").addEventListener("click", () => { setMode("login"); $("lg-email").focus(); });
@@ -122,11 +128,11 @@
       if (!NICK.test(nick)) throw fail("Nome de utilizador: 3–24 caracteres, só letras A–Z e algarismos (sem acentos, espaços nem símbolos).", "lg-nick");
       if (code && !NICK.test(code)) throw fail("O código de convite é o nome de quem convida: 3–24 letras A–Z ou algarismos.", "lg-ref");
       if (code && code.toLowerCase() === nick.toLowerCase()) throw fail("Não pode convidar-se a si próprio.", "lg-ref");
-      if (!$("lg-terms").checked) throw fail("Aceita os termos do serviço para criar uma conta.", "lg-terms");
+      if (!$("lg-terms").checked) throw fail("Confirme que é maior de idade e aceite os termos.", "lg-terms");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
       if (a && a.available === false) throw fail("Este nome já está ocupado. Escolha outro.", "lg-nick");
       if (code) saveRef(code);
-      const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: nick, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() }, emailRedirectTo: HOME } });
+      const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: nick, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString(), adult_confirmed: true }, emailRedirectTo: HOME } });
       if (error) throw error;
       if (data.session) { await go(); return; }
       $("lg-form").reset(); if (code) $("lg-ref").value = code;
@@ -137,14 +143,14 @@
     } finally { busy = false; btn.disabled = false; btn.textContent = TEXT[mode].submit; }
   });
 
-  // Google, Discord, X i Telegram (23.12.2026). Przycisk pokazuje się dopiero, gdy dostawca jest włączony w Supabase.
+  // Google i Telegram (właściciel, 30.12.2026; wcześniej także Discord i X). Przycisk pokazuje się dopiero, gdy dostawca jest włączony w Supabase.
   // Nowe konto z tych serwisów akceptuje regulamin na platformie, razem z wyborem pseudonimu.
   // Telegram to własny dostawca (custom:telegram), którego lista ustawień może nie podawać — włącza go stała poniżej.
   const TELEGRAM_ON = false;
   const social = $("lg-social"), oauth = [...document.querySelectorAll("[data-oauth]")];
   fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: KEY } }).then((r) => r.ok ? r.json() : null).then((d) => {
     oauth.forEach((b) => { b.hidden = b.dataset.oauth === "custom:telegram" ? !TELEGRAM_ON : d?.external?.[b.dataset.oauth] !== true; });
-    socialOn = oauth.some((b) => !b.hidden); social.hidden = !socialOn || mode === "reset" || mode === "update";
+    socialOn = oauth.some((b) => !b.hidden); social.hidden = !socialOn || mode === "reset" || mode === "update"; fit();
   }).catch(() => {});
   oauth.forEach((b) => b.addEventListener("click", async () => {
     const code = $("lg-ref").value.trim();
@@ -161,11 +167,23 @@
   // Powrót przyciskiem „wstecz” ze strony dostawcy: przyciski znów aktywne.
   addEventListener("pageshow", () => oauth.forEach((x) => { x.disabled = false; }));
 
+  // ---------- slajdy obok formularza (30.12.2026) ----------
+  // Zmieniają się same co 6 sekund, najwyżej jeden pełny obrót. Kursor, fokus albo kropka je zatrzymują; bez ruchu, gdy ktoś go wyłączył w systemie.
+  const slides = [...document.querySelectorAll(".lg-slide")], dots = [...document.querySelectorAll("[data-slide]")]; let slideAt = 0, slideTick = null;
+  function slide(n) {
+    slideAt = n; slides.forEach((s, i) => { s.classList.toggle("lg-on", i === n); s.toggleAttribute("aria-hidden", i !== n); if (i !== n) s.setAttribute("aria-hidden", "true"); const img = s.querySelector("img[data-src]"); if (i === n && img) { img.src = img.dataset.src; img.removeAttribute("data-src"); } });
+    dots.forEach((d, i) => d.toggleAttribute("aria-current", i === n)); dots[n]?.setAttribute("aria-current", "true");
+  }
+  const slideStop = () => { clearInterval(slideTick); slideTick = null; };
+  function slidePlay() { slideStop(); let left = slides.length; if (slides.length < 2 || matchMedia("(prefers-reduced-motion:reduce)").matches || !document.querySelector(".lg-side").offsetWidth) return; slideTick = setInterval(() => { if (document.hidden) return; slide((slideAt + 1) % slides.length); if (!--left) slideStop(); }, 6000); }
+  dots.forEach((d) => d.addEventListener("click", () => { slideStop(); slide(Number(d.dataset.slide)); }));
+  ["pointerenter", "focusin"].forEach((e) => document.querySelector(".lg-side")?.addEventListener(e, slideStop));
+
   // ---------- start: link z e-maila, powrót od dostawcy albo zwykłe wejście ----------
   (async () => {
     const linkError = params.has("error") || params.has("error_description") || hash.has("error_description"), failedOauth = params.get("oauth") === "error";
-    if (box) { window.OwlLogin = { show: (m) => { if (!busy) setMode(m === "signup" ? "signup" : "login"); $(mode === "signup" ? "lg-nick" : "lg-email").focus({ preventScroll: true }); } }; return; }
-    setMode(recovery ? "update" : params.get("mode") === "signup" || ref ? "signup" : params.get("mode") === "reset" ? "reset" : "login");
+    if (box) { window.OwlLogin = { show: (m) => { if (!busy) setMode(m === "signup" ? "signup" : "login"); fit(); slidePlay(); $(mode === "signup" ? "lg-nick" : "lg-email").focus({ preventScroll: true }); } }; return; }
+    slidePlay(); setTimeout(fit); setMode(recovery ? "update" : params.get("mode") === "signup" || ref ? "signup" : params.get("mode") === "reset" ? "reset" : "login");
     if (recovery) {
       $("lg-submit").disabled = true; let session = null;
       try { if (tokenHash) await client.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" }); if (!linkError) session = (await client.auth.getSession()).data?.session; } catch { /* komunikat niżej */ }
