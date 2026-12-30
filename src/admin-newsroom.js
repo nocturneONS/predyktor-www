@@ -164,7 +164,7 @@
   const genNote = (t, err) => say($("post-gen-note"), t, err);
   function drawShots() {
     $("post-gen").textContent = shots.length ? "Pokaż inne zdjęcie" : "Generuj z AI"; $("post-gen-list").hidden = shots.length < 2;
-    $("post-gen-list").innerHTML = shots.map((s, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (s === shown) + '" aria-label="Zdjęcie ' + (i + 1) + ": " + esc(s.alt) + '"><img src="' + esc(s.url) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></button>').join("");
+    $("post-gen-list").innerHTML = shots.map((s, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (s === shown) + '" aria-label="Zdjęcie ' + (i + 1) + ": " + esc(s.alt) + '"><img src="' + esc(s.url) + '" alt="" loading="lazy" referrerpolicy="origin"></button>').join("");
     // Kadr w pionie da się przesunąć tylko wtedy, gdy zdjęcie jest wyższe niż 1200 × 630.
     $("post-focus-row").hidden = !shown?.tall; if (shown) $("post-focus").value = String(Math.round(shown.focus * 100)); drawCredit();
   }
@@ -173,7 +173,7 @@
   function resetShots() { for (const s of shots) if (s.local) URL.revokeObjectURL(s.url); shots = []; shown = null; genAlt = ""; genNote(""); $("post-gen-hint").value = ""; $("post-gen-mode").value = "auto"; drawShots(); }
   function addShot(s) { shots.push(s); while (shots.length > 12) { const i = shots.findIndex((x) => x !== shown && x !== s), old = shots.splice(i, 1)[0]; if (old.local) URL.revokeObjectURL(old.url); } }
   async function useShot(s, focus = s.focus) {
-    const mine = run; if (!s.src) { const r = await fetch(s.url, { referrerPolicy: "no-referrer" }).catch(() => null); if (!r?.ok) throw Error("Nie udało się pobrać tego zdjęcia. Wybierz inne."); s.src = await r.blob(); }
+    const mine = run; if (!s.src) { const r = await fetch(s.url, { referrerPolicy: "origin" }).catch(() => null); if (!r?.ok) throw Error("Nie udało się pobrać tego zdjęcia. Wybierz inne."); s.src = await r.blob(); }
     const { blob, tall } = await webp(s.src, true, focus); if (mine !== run) return;
     s.focus = focus; s.tall = tall; s.used = true; shown = s; credit = s.credit || null; coverBlob = blob; const img = $("post-cover-preview"), alt = $("post-alt"); if (img.src.startsWith("blob:") && !shots.some((x) => x.url === img.src)) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); img.hidden = false; $("post-cover").value = "";
     // Opis podmieniamy tylko wtedy, gdy jest pusty albo pochodzi z poprzedniego zdjęcia z tej listy.
