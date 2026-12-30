@@ -42,8 +42,8 @@
   const savedRef = () => { try { const s = JSON.parse(localStorage.getItem("owltips-ref") || "null"); return s && Date.now() - (s.at || 0) < 30 * 86400e3 ? s.code : ""; } catch { return ""; } };
 
   const TEXT = {
-    login: { title: "Witaj w Owltips", sub: "Zaloguj się lub załóż konto", submit: "Zaloguj się", busy: "Logowanie…" },
-    signup: { title: "Witaj w Owltips", sub: "Załóż darmowe konto", submit: "Załóż konto", busy: "Zakładanie konta…" },
+    login: { title: "Witaj na Owltips", sub: "Zaloguj się lub załóż konto", submit: "Zaloguj się", busy: "Logowanie…" },
+    signup: { title: "Witaj na Owltips", sub: "Załóż darmowe konto", submit: "Załóż konto", busy: "Zakładanie konta…" },
     reset: { title: "Nie pamiętasz hasła?", sub: "Wyślemy link do ustawienia nowego hasła", submit: "Wyślij link", busy: "Wysyłanie…" },
     update: { title: "Ustaw nowe hasło", sub: "Potem zalogujemy Cię od razu", submit: "Zapisz nowe hasło", busy: "Zapisywanie…" },
   };
@@ -64,7 +64,7 @@
   // Obie karty mają wysokość rejestracji, więc przełączenie niczego nie przesuwa (30.12.2026). Na telefonie okno dopasowuje się do karty.
   function fit() {
     const main = document.querySelector(".lg-main"), frame = document.querySelector(".signin-box"), was = mode; frame.style.minHeight = ""; if (busy || $("lg-msg").textContent || !main.offsetWidth || !document.querySelector(".lg-side").offsetWidth) return;
-    setMode("signup"); const h = main.scrollHeight; setMode(was); frame.style.minHeight = "min(" + h + "px,100dvh - 1.5rem)";
+    setMode("signup"); const h = main.scrollHeight; setMode(was); frame.style.minHeight = "min(" + h + "px,100dvh - " + (innerHeight <= 800 ? "1rem)" : "1.5rem)");
   }
   addEventListener("resize", () => { if (document.querySelector(".lg-main").offsetWidth) fit(); });
   document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
