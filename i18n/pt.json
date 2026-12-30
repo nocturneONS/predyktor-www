@@ -930,7 +930,6 @@
   "Mistrz świata kierowców": "Campeão do mundo de pilotos",
   "Mistrz świata konstruktorów": "Campeão do mundo de construtores",
   "W NFL Owl zna spodziewanego rozgrywającego, ale nie inne kontuzje, w Formule 1 nie zna treningów i kwalifikacji, a w CS2 zmian w składach. W teście na 1374 meczach NFL (2022–2026) trafił zwycięzcę w 64,5% meczów, a faworyt bukmacherów wygrał w 67,8%. W CS2 i Formule 1 nie mamy dawnych kursów, więc takiego porównania jeszcze nie ma.": "Na NFL, o Owl conhece o quarterback previsto, mas não outras lesões; na Fórmula 1 não conhece os treinos nem a qualificação, e no CS2 não conhece as mudanças de equipa. Num teste com 1374 jogos da NFL (2022–2026) acertou no vencedor em 64,5% dos jogos, enquanto o favorito das casas de apostas venceu em 67,8%. Não temos odds antigas de CS2 e Fórmula 1, por isso essa comparação ainda não existe.",
-  "Dla kraju wybranego w ustawieniach nie mamy jeszcze bukmacherów, więc nie wysyłamy alertów o kursach. Typy przychodzą normalnie.": "Ainda não temos casas de apostas para o país escolhido nas definições, por isso não enviamos alertas de odds. Os prognósticos chegam normalmente.",
   "Zarejestruj się": "Registar-se",
   "Kontuzje, transfery i zmiany, które warto znać.": "Lesões, transferências e mudanças que vale a pena conhecer.",
   "Newsy przed meczem": "Notícias antes do jogo",
@@ -1617,6 +1616,7 @@
   "W kraju, z którego wchodzisz, nie pokazujemy bukmacherów, dlatego sekcja Value Bets jest niedostępna.": "No país a partir do qual acedes não mostramos casas de apostas, por isso a secção Value Bets não está disponível.",
   "W kraju, z którego wchodzisz, nie pokazujemy nazw bukmacherów ani porównania ich kursów, a sekcja Value Bets jest niedostępna.": "No país a partir do qual acedes não mostramos nomes de casas de apostas nem comparamos as suas odds, e a secção Value Bets não está disponível.",
   "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "Se um prognóstico tiver uma odd indicativa, é a média das odds das casas cujas ofertas recolhemos. Não é uma oferta, e na tua casa de apostas a odd pode ser diferente.",
-  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "A percentagem no cartão é a descida da odd média em todas as casas que acompanhamos e que têm esta aposta."
+  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "A percentagem no cartão é a descida da odd média em todas as casas que acompanhamos e que têm esta aposta.",
+  "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Ainda não temos casas de apostas para o teu país. A percentagem nos alertas de descida das odds é a média de todas as casas cujas odds recolhemos."
  }
 }

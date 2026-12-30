@@ -939,7 +939,6 @@
   "Mistrz świata konstruktorów": "Konstrukteursweltmeister",
   "Pole position": "Pole-Position",
   "W NFL Owl zna spodziewanego rozgrywającego, ale nie inne kontuzje, w Formule 1 nie zna treningów i kwalifikacji, a w CS2 zmian w składach. W teście na 1374 meczach NFL (2022–2026) trafił zwycięzcę w 64,5% meczów, a faworyt bukmacherów wygrał w 67,8%. W CS2 i Formule 1 nie mamy dawnych kursów, więc takiego porównania jeszcze nie ma.": "In der NFL kennt Owl den voraussichtlichen Quarterback, aber keine anderen Verletzungen, in der Formel 1 weder Trainings noch Qualifying und bei CS2 keine Kaderwechsel. Im Test mit 1374 NFL-Spielen (2022–2026) lag er beim Sieger in 64,5 % der Spiele richtig, der Favorit der Buchmacher gewann in 67,8 %. Für CS2 und die Formel 1 haben wir keine früheren Quoten, daher gibt es diesen Vergleich noch nicht.",
-  "Dla kraju wybranego w ustawieniach nie mamy jeszcze bukmacherów, więc nie wysyłamy alertów o kursach. Typy przychodzą normalnie.": "Für das in den Einstellungen gewählte Land haben wir noch keine Buchmacher, daher senden wir keine Quoten-Alerts. Tipps kommen wie gewohnt.",
   "Zarejestruj się": "Registrieren",
   "Kontuzje, transfery i zmiany, które warto znać.": "Verletzungen, Transfers und wichtige Änderungen.",
   "Newsy przed meczem": "News vor dem Spiel",
@@ -1623,6 +1622,7 @@
   "W kraju, z którego wchodzisz, nie pokazujemy bukmacherów, dlatego sekcja Value Bets jest niedostępna.": "In dem Land, aus dem du zugreifst, zeigen wir keine Buchmacher. Deshalb ist der Bereich Value Bets nicht verfügbar.",
   "W kraju, z którego wchodzisz, nie pokazujemy nazw bukmacherów ani porównania ich kursów, a sekcja Value Bets jest niedostępna.": "In dem Land, aus dem du zugreifst, zeigen wir weder Namen von Buchmachern noch einen Vergleich ihrer Quoten. Der Bereich Value Bets ist nicht verfügbar.",
   "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "Steht bei einem Tipp eine Richtquote, ist das der Durchschnitt der Quoten der Buchmacher, deren Angebote wir erfassen. Sie ist kein Angebot, und bei deinem Buchmacher kann die Quote anders sein.",
-  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "Der Prozentwert auf der Karte ist der Rückgang der Durchschnittsquote bei allen von uns erfassten Buchmachern, die diese Wette anbieten."
+  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "Der Prozentwert auf der Karte ist der Rückgang der Durchschnittsquote bei allen von uns erfassten Buchmachern, die diese Wette anbieten.",
+  "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Für dein Land haben wir noch keine Buchmacher. Der Prozentwert in Alerts zu Quotenrückgängen ist der Durchschnitt aller Buchmacher, deren Quoten wir erfassen."
  }
 }

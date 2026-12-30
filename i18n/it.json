@@ -929,7 +929,6 @@
   "Mistrz świata kierowców": "Campione del mondo piloti",
   "Mistrz świata konstruktorów": "Campione del mondo costruttori",
   "W NFL Owl zna spodziewanego rozgrywającego, ale nie inne kontuzje, w Formule 1 nie zna treningów i kwalifikacji, a w CS2 zmian w składach. W teście na 1374 meczach NFL (2022–2026) trafił zwycięzcę w 64,5% meczów, a faworyt bukmacherów wygrał w 67,8%. W CS2 i Formule 1 nie mamy dawnych kursów, więc takiego porównania jeszcze nie ma.": "Nella NFL Owl conosce il quarterback previsto, ma non gli altri infortuni; in Formula 1 non conosce prove libere e qualifiche, e in CS2 non conosce i cambi di formazione. In un test su 1374 partite NFL (2022–2026) ha indovinato il vincitore nel 64,5% delle partite, mentre il favorito dei bookmaker ha vinto nel 67,8%. Per CS2 e Formula 1 non abbiamo quote passate, quindi questo confronto ancora non c'è.",
-  "Dla kraju wybranego w ustawieniach nie mamy jeszcze bukmacherów, więc nie wysyłamy alertów o kursach. Typy przychodzą normalnie.": "Non abbiamo ancora bookmaker per il paese scelto nelle impostazioni, quindi non inviamo avvisi sulle quote. I pronostici arrivano normalmente.",
   "Zarejestruj się": "Registrati",
   "Kontuzje, transfery i zmiany, które warto znać.": "Infortuni, trasferimenti e novità da conoscere.",
   "Newsy przed meczem": "Notizie prima della partita",
@@ -1616,6 +1615,7 @@
   "W kraju, z którego wchodzisz, nie pokazujemy bukmacherów, dlatego sekcja Value Bets jest niedostępna.": "Nel Paese da cui ti colleghi non mostriamo i bookmaker, quindi la sezione Value Bets non è disponibile.",
   "W kraju, z którego wchodzisz, nie pokazujemy nazw bukmacherów ani porównania ich kursów, a sekcja Value Bets jest niedostępna.": "Nel Paese da cui ti colleghi non mostriamo i nomi dei bookmaker né il confronto delle loro quote, e la sezione Value Bets non è disponibile.",
   "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "Se accanto a un pronostico c'è una quota indicativa, è la media delle quote dei bookmaker di cui raccogliamo le offerte. Non è un'offerta e presso il tuo bookmaker la quota può essere diversa.",
-  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "La percentuale sulla scheda è il calo della quota media presso tutti i bookmaker che seguiamo e che offrono questa scommessa."
+  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "La percentuale sulla scheda è il calo della quota media presso tutti i bookmaker che seguiamo e che offrono questa scommessa.",
+  "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Non abbiamo ancora bookmaker per il tuo Paese. La percentuale negli avvisi sui cali delle quote è la media di tutti i bookmaker di cui raccogliamo le quote."
  }
 }
