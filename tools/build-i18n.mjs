@@ -14,11 +14,23 @@ const home = (lang) => (lang === "pl" ? "/" : "/" + lang + "/");
 // Polityka prywatności: i18n/privacy/<język>.txt. Bez nazw dostawców i bez nazw ustaw (decyzja właściciela 25.12.2026).
 export const PRIVACY_VERSION = "2026-12-30";
 const PRIVACY = { pl: "Polityka prywatności", us: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies" };
+// Ostrzeżenie w stopce (właściciel, 30.12.2026, 22:45): osobne dla każdego języka, z pomocą z danego kraju. Uzasadnienie: claude/Stopka-wymogi-prawne-i-konkurencja-2026-12-30.md w projekcie.
+// United States: przy wejściu z USA functions/_middleware.js zamienia 18+ na 21+.
+export const HELP = {
+  pl: ["18+", "https://uzaleznieniabehawioralne.pl/", "UzaleznieniaBehawioralne.pl", "Hazard wiąże się z ryzykiem i może uzależniać. Gra u nielegalnych bukmacherów jest karalna. Pomoc: 801 889 880."],
+  de: ["18+", "https://www.check-dein-spiel.de/", "Check-dein-Spiel.de", "Glücksspiel kann süchtig machen. Kostenlose Hilfe: 0800 1 37 27 00."],
+  es: ["+18", "https://www.juegoseguro.es/", "JuegoSeguro.es", "La ludopatía es un riesgo del juego. Solo para mayores de 18 años."],
+  it: ["18+", "https://www.iss.it/dipendenze", "ISS.it", "Il gioco è vietato ai minori e può causare dipendenza. Aiuto: 800 558822."],
+  pt: ["18+", "https://www.icad.pt/", "ICAD.pt", "O jogo pode causar dependência. Ajuda: Linha Vida 1414."],
+  us: ["18+", "https://www.ncpgambling.org/help-treatment/", "NCPGambling.org", "Gambling problem? Call 1-800-GAMBLER."],
+};
+const HELP_AT = /<!--help-->[\s\S]*?<!--\/help-->/, noHelp = (html) => html.replace(HELP_AT, "<!--help-->");
+const withHelp = (html, lang) => html.replace("<!--help-->", () => { const [age, url, name, text] = HELP[lang]; return '<!--help--><a href="' + url + '" target="_blank" rel="noopener"><b class="foot-age">' + age + "</b>" + name + '</a><p class="foot-help">' + text + "</p><!--/help-->"; });
 // Stopka (właściciel, 27.12.2026, 19:39): ten sam tekst i styl co w index.html i sources/index.html.
 // Stopka stron regulaminu i polityki to ta sama stopka co na platformie. Tłumaczymy teksty i opisy ikon.
-const foot = (lang) => { const f = read("index.html").match(/<footer class="foot" id="foot">(.*?)<\/footer>/s)[1]; if (lang === "pl") return "<footer>" + f + "</footer>";
+const foot = (lang) => { const f = noHelp(read("index.html").match(/<footer class="foot" id="foot">(.*?)<\/footer>/s)[1]); if (lang === "pl") return "<footer>" + withHelp(f, lang) + "</footer>";
   const d = load(lang), tr = (s) => { if (d.text[s] != null) return d.text[s]; if (d.same?.includes(s) || !/\p{L}/u.test(s)) return s; throw Error(lang + ": brak tłumaczenia w stopce: " + s); };
-  return "<footer>" + f.replace(/(<p>)(.*?)(?=<\/p>)|(aria-label=")([^"]+)|href="\/(terms|privacy)\/">([^<]+)/g, (_, a, b, c, e, k, p) => a ? a + tr(b) : c ? c + tr(e) : 'href="' + home(lang) + k + '/">' + tr(p).replace(/^./, (x) => x.toUpperCase())) + "</footer>"; };
+  return "<footer>" + withHelp(f.replace(/(<p>)(.*?)(?=<\/p>)|(aria-label=")([^"]+)|href="\/(terms|privacy)\/">([^<]+)/g, (_, a, b, c, e, k, p) => a ? a + tr(b) : c ? c + tr(e) : 'href="' + home(lang) + k + '/">' + tr(p).replace(/^./, (x) => x.toUpperCase())), lang) + "</footer>"; };
 const footCss = () => read("sources/index.html").match(/footer\{.*?(?=<\/style>)/s)[0];
 function frame(kind, lang, html) {
   const [terms, version, back] = TERMS[lang], title = kind === "terms" ? terms : PRIVACY[lang], other = kind === "terms" ? ["privacy", PRIVACY[lang]] : ["terms", terms];
@@ -76,7 +88,7 @@ export function build(lang) {
   out[lang + "/src/server-text.js"] = read("i18n/server-text.js").replace("__DATA__", JSON.stringify(dict.server));
   out["learn/" + lang + ".json"] = learn(lang, (f) => out[lang + "/" + f]);
   const tag = (f) => createHash("sha256").update(out[lang + "/" + f]).digest("hex").slice(0, 8), names = JS.map((f) => f.slice(4, -3)).join("|");
-  for (const f of HTML) out[lang + "/" + f] = translateHtml(patch(f, read(f)), tr(f)).replace('<html lang="pl"', '<html lang="' + htmlLang(lang) + '"' + (lang === "us" ? ' data-lang="us"' : "")).replaceAll("/deed.pl", "/deed." + doc(lang)).replace(/href="\/pl\/(news|strategies|calculators)/g, 'href="/' + lang + '/$1').replaceAll('href="/terms/"', 'href="/' + lang + '/terms/"').replaceAll('href="/privacy/"', 'href="/' + lang + '/privacy/"')
+  for (const f of HTML) out[lang + "/" + f] = withHelp(translateHtml(noHelp(patch(f, read(f))), tr(f)), lang).replace('<html lang="pl"', '<html lang="' + htmlLang(lang) + '"' + (lang === "us" ? ' data-lang="us"' : "")).replaceAll("/deed.pl", "/deed." + doc(lang)).replace(/href="\/pl\/(news|strategies|calculators)/g, 'href="/' + lang + '/$1').replaceAll('href="/terms/"', 'href="/' + lang + '/terms/"').replaceAll('href="/privacy/"', 'href="/' + lang + '/privacy/"')
     .replace(new RegExp('<script src="/src/(' + names + ')\\.js\\?v=[\\w-]+"></script>', "g"), (_, n) => (n === "platform-v3" ? '<script src="/' + lang + "/src/server-text.js?v=" + tag("src/server-text.js") + '"></script>\n ' : "") + '<script src="/' + lang + "/src/" + n + ".js?v=" + tag("src/" + n + ".js") + '"></script>');
   out[lang + "/terms/index.html"] = termsPage(lang); out[lang + "/privacy/index.html"] = privacyPage(lang);
   return { out, missing, unused: Object.keys(dict.text).filter((k) => !used.has(k)) };
