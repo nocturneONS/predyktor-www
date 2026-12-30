@@ -7,8 +7,8 @@ const PAGES = new Set(["/", "/login/", "/sources/"]);
 const hidden = (url) => url.hostname !== "owltips.app" || /^\/(?:[a-z]{2}\/)?(?:login|data|learn)(?:\/|$)/.test(url.pathname);
 const goTo = (to) => new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
 // Przed otwarciem strony nie zapisujemy w przeglądarce: w chwili startu ma się wczytać nowa wersja.
-async function closedPage(env, request, url, path, lang) {
-  const res = await env.ASSETS.fetch(new Request(new URL(path, url))), out = new HTMLRewriter().on("html", { element(el) { el.setAttribute("data-closed", ""); el.setAttribute("data-now", String(Date.now())); el.setAttribute("data-open", String(openAt(env))); } })
+async function closedPage(env, request, url, path, lang, pass = false) {
+  const res = await env.ASSETS.fetch(new Request(new URL(path, url))), out = new HTMLRewriter().on("html", { element(el) { el.setAttribute("data-closed", ""); if (pass) el.setAttribute("data-pass", ""); el.setAttribute("data-now", String(Date.now())); el.setAttribute("data-open", String(openAt(env))); } })
     .on('.langs a[href="/' + lang + '/"]', { element(el) { el.setAttribute("aria-current", "true"); } }).transform(new Response(res.body, res));
   out.headers.delete("ETag"); out.headers.delete("Last-Modified"); out.headers.set("Cache-Control", "no-store"); out.headers.set("Content-Language", htmlLang(lang)); if (hidden(url)) out.headers.set("X-Robots-Tag", "noindex, nofollow"); return out;
 }
@@ -23,7 +23,7 @@ export async function onRequest({ request, env, next }) {
   if (/^\/(?:[a-z]{2}\/)?start(?:\/|$)/.test(url.pathname)) return goTo("/");
   if (isClosed(env)) {
     const lang = pickLang(request);
-    if (/^\/login\/?$/.test(url.pathname)) return url.pathname === "/login" ? goTo("/login/" + url.search) : closedPage(env, request, url, pagePath(lang, "/login/"), lang);
+    if (/^\/login\/?$/.test(url.pathname)) return url.pathname === "/login" ? goTo("/login/" + url.search) : closedPage(env, request, url, pagePath(lang, "/login/"), lang, await hasPass(request, env)); // z ważną przepustką i sesją strona od razu przechodzi na platformę
     if (!(await hasPass(request, env))) {
       // Powrót z e-maila albo z logowania przez Google kończy się na ekranie logowania.
       if (/^\/(?:home\/?)?$/.test(url.pathname) && /[?&](?:code|token_hash|auth|error)=/.test(url.search)) return goTo("/login/" + url.search);
