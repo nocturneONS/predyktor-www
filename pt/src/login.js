@@ -18,6 +18,8 @@
   // Błąd z gotowym komunikatem dla użytkownika; wszystkie inne dostają tekst z ERR albo ogólny.
   const fail = (text, field) => Object.assign(Error(text), { own: true, field });
   // Przed otwarciem (26.12.2026) wchodzi tylko admin i redaktor: rolę sprawdza serwer i wydaje przepustkę (functions/gate.js).
+  // Okno wygląda od razu tak, jak po otwarciu (właściciel, 30.12.2026, 18:59). Rejestrację do 14.01 blokuje baza.
+  const preview = params.has("preview"); // ?preview: zalogowany też widzi okno, zamiast od razu przejść na platformę
   const closed = document.documentElement.hasAttribute("data-closed") || !!box?.hasAttribute("data-closed");
   async function allowed() {
     if (!closed) return true;
@@ -40,7 +42,7 @@
   const savedRef = () => { try { const s = JSON.parse(localStorage.getItem("owltips-ref") || "null"); return s && Date.now() - (s.at || 0) < 30 * 86400e3 ? s.code : ""; } catch { return ""; } };
 
   const TEXT = {
-    login: { title: "Boas-vindas à Owltips", sub: closed ? "Acesso para a equipa" : "Inicie sessão ou crie uma conta", submit: "Iniciar sessão", busy: "A iniciar sessão…" },
+    login: { title: "Boas-vindas à Owltips", sub: "Inicie sessão ou crie uma conta", submit: "Iniciar sessão", busy: "A iniciar sessão…" },
     signup: { title: "Boas-vindas à Owltips", sub: "Crie uma conta grátis", submit: "Criar conta", busy: "A criar conta…" },
     reset: { title: "Esqueceu-se da palavra-passe?", sub: "Enviaremos um link para definir uma nova palavra-passe", submit: "Enviar link", busy: "A enviar…" },
     update: { title: "Definir nova palavra-passe", sub: "Depois entras de imediato", submit: "Guardar nova palavra-passe", busy: "A guardar…" },
@@ -48,7 +50,7 @@
   // „tips” w nazwie Owltips w kolorze marki.
   function drawTitle(text) { const [before, ...rest] = text.split("Owltips"), h = $("lg-title"); if (!rest.length) { h.textContent = text; return; } const s = document.createElement("span"); s.textContent = "tips"; h.replaceChildren(before + "Owl", s, rest.join("Owltips")); }
   function setMode(m) {
-    if (closed && m === "signup") m = "login"; mode = m;
+    mode = m;
     const signup = m === "signup", reset = m === "reset", update = m === "update";
     $("tab-login").setAttribute("aria-selected", String(m === "login")); $("tab-signup").setAttribute("aria-selected", String(signup));
     document.querySelector(".lg-tabs").hidden = reset || update;
@@ -61,7 +63,7 @@
   }
   // Obie karty mają wysokość rejestracji, więc przełączenie niczego nie przesuwa (30.12.2026). Na telefonie okno dopasowuje się do karty.
   function fit() {
-    const main = document.querySelector(".lg-main"), was = mode; main.style.minHeight = ""; if (closed || busy || $("lg-msg").textContent || !main.offsetWidth || !document.querySelector(".lg-side").offsetWidth) return;
+    const main = document.querySelector(".lg-main"), was = mode; main.style.minHeight = ""; if (busy || $("lg-msg").textContent || !main.offsetWidth || !document.querySelector(".lg-side").offsetWidth) return;
     setMode("signup"); const h = main.offsetHeight; setMode(was); main.style.minHeight = h + "px";
   }
   addEventListener("resize", () => { if (document.querySelector(".lg-main").offsetWidth) fit(); });
@@ -133,7 +135,7 @@
       if (a && a.available === false) throw fail("Este nome já está ocupado. Escolha outro.", "lg-nick");
       if (code) saveRef(code);
       const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: nick, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString(), adult_confirmed: true }, emailRedirectTo: HOME } });
-      if (error) throw error;
+      if (error) throw closed ? fail("O registo está fechado de momento.") : error;
       if (data.session) { await go(); return; }
       $("lg-form").reset(); if (code) $("lg-ref").value = code;
       msg("Enviámos um link para {email}. Clica nele para concluir o registo. Verifica também a pasta de spam.".replace("{email}", email)); resendFor(email, 60);
@@ -149,12 +151,13 @@
   const TELEGRAM_ON = false;
   const social = $("lg-social"), oauth = [...document.querySelectorAll("[data-oauth]")];
   fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: KEY } }).then((r) => r.ok ? r.json() : null).then((d) => {
-    oauth.forEach((b) => { b.hidden = b.dataset.oauth === "custom:telegram" ? !TELEGRAM_ON : d?.external?.[b.dataset.oauth] !== true; });
+    // Do otwarcia widać oba przyciski (właściciel, 30.12.2026, 18:59); niepodłączony mówi o tym po kliknięciu. Po otwarciu niepodłączony znika.
+    oauth.forEach((b) => { const on = b.dataset.oauth === "custom:telegram" ? TELEGRAM_ON : d?.external?.[b.dataset.oauth] === true; b.hidden = !on && !closed; b.toggleAttribute("data-off", !on); });
     socialOn = oauth.some((b) => !b.hidden); social.hidden = !socialOn || mode === "reset" || mode === "update"; fit();
   }).catch(() => {});
   oauth.forEach((b) => b.addEventListener("click", async () => {
     const code = $("lg-ref").value.trim();
-    msg(""); fieldErr(null);
+    msg(""); fieldErr(null); if (b.hasAttribute("data-off")) { msg("Este início de sessão ainda não está ligado.", true); return; }
     if (mode === "signup" && code && !NICK.test(code)) { msg("O código de convite é o nome de quem convida: 3–24 letras A–Z ou algarismos.", true); fieldErr("lg-ref"); return; }
     oauth.forEach((x) => { x.disabled = true; });
     try {
@@ -195,6 +198,6 @@
       msg(failedOauth ? "O início de sessão foi interrompido. Tente novamente ou use o e-mail." : "Este link expirou ou já foi usado. Inicia sessão e, se for preciso, enviamos um novo.", true);
       history.replaceState(null, "", location.pathname); return;
     }
-    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset") go(); else show();
+    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else show();
   })().catch(show);
 })();

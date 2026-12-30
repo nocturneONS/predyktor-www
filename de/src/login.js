@@ -18,6 +18,8 @@
   // Błąd z gotowym komunikatem dla użytkownika; wszystkie inne dostają tekst z ERR albo ogólny.
   const fail = (text, field) => Object.assign(Error(text), { own: true, field });
   // Przed otwarciem (26.12.2026) wchodzi tylko admin i redaktor: rolę sprawdza serwer i wydaje przepustkę (functions/gate.js).
+  // Okno wygląda od razu tak, jak po otwarciu (właściciel, 30.12.2026, 18:59). Rejestrację do 14.01 blokuje baza.
+  const preview = params.has("preview"); // ?preview: zalogowany też widzi okno, zamiast od razu przejść na platformę
   const closed = document.documentElement.hasAttribute("data-closed") || !!box?.hasAttribute("data-closed");
   async function allowed() {
     if (!closed) return true;
@@ -40,7 +42,7 @@
   const savedRef = () => { try { const s = JSON.parse(localStorage.getItem("owltips-ref") || "null"); return s && Date.now() - (s.at || 0) < 30 * 86400e3 ? s.code : ""; } catch { return ""; } };
 
   const TEXT = {
-    login: { title: "Willkommen bei Owltips", sub: closed ? "Anmeldung für das Team" : "Melde dich an oder erstelle ein Konto", submit: "Anmelden", busy: "Anmeldung…" },
+    login: { title: "Willkommen bei Owltips", sub: "Melde dich an oder erstelle ein Konto", submit: "Anmelden", busy: "Anmeldung…" },
     signup: { title: "Willkommen bei Owltips", sub: "Kostenloses Konto erstellen", submit: "Konto erstellen", busy: "Konto wird erstellt…" },
     reset: { title: "Passwort vergessen?", sub: "Wir senden dir einen Link zum Festlegen eines neuen Passworts", submit: "Link senden", busy: "Wird gesendet…" },
     update: { title: "Neues Passwort festlegen", sub: "Danach melden wir dich direkt an", submit: "Neues Passwort speichern", busy: "Wird gespeichert…" },
@@ -48,7 +50,7 @@
   // „tips” w nazwie Owltips w kolorze marki.
   function drawTitle(text) { const [before, ...rest] = text.split("Owltips"), h = $("lg-title"); if (!rest.length) { h.textContent = text; return; } const s = document.createElement("span"); s.textContent = "tips"; h.replaceChildren(before + "Owl", s, rest.join("Owltips")); }
   function setMode(m) {
-    if (closed && m === "signup") m = "login"; mode = m;
+    mode = m;
     const signup = m === "signup", reset = m === "reset", update = m === "update";
     $("tab-login").setAttribute("aria-selected", String(m === "login")); $("tab-signup").setAttribute("aria-selected", String(signup));
     document.querySelector(".lg-tabs").hidden = reset || update;
@@ -61,7 +63,7 @@
   }
   // Obie karty mają wysokość rejestracji, więc przełączenie niczego nie przesuwa (30.12.2026). Na telefonie okno dopasowuje się do karty.
   function fit() {
-    const main = document.querySelector(".lg-main"), was = mode; main.style.minHeight = ""; if (closed || busy || $("lg-msg").textContent || !main.offsetWidth || !document.querySelector(".lg-side").offsetWidth) return;
+    const main = document.querySelector(".lg-main"), was = mode; main.style.minHeight = ""; if (busy || $("lg-msg").textContent || !main.offsetWidth || !document.querySelector(".lg-side").offsetWidth) return;
     setMode("signup"); const h = main.offsetHeight; setMode(was); main.style.minHeight = h + "px";
   }
   addEventListener("resize", () => { if (document.querySelector(".lg-main").offsetWidth) fit(); });
@@ -133,7 +135,7 @@
       if (a && a.available === false) throw fail("Dieser Nickname ist bereits vergeben. Wähle einen anderen.", "lg-nick");
       if (code) saveRef(code);
       const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: nick, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString(), adult_confirmed: true }, emailRedirectTo: HOME } });
-      if (error) throw error;
+      if (error) throw closed ? fail("Die Registrierung ist derzeit geschlossen.") : error;
       if (data.session) { await go(); return; }
       $("lg-form").reset(); if (code) $("lg-ref").value = code;
       msg("Wir haben einen Link an {email} gesendet. Klicke darauf, um die Registrierung abzuschließen. Sieh auch im Spam-Ordner nach.".replace("{email}", email)); resendFor(email, 60);
@@ -149,12 +151,13 @@
   const TELEGRAM_ON = false;
   const social = $("lg-social"), oauth = [...document.querySelectorAll("[data-oauth]")];
   fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: KEY } }).then((r) => r.ok ? r.json() : null).then((d) => {
-    oauth.forEach((b) => { b.hidden = b.dataset.oauth === "custom:telegram" ? !TELEGRAM_ON : d?.external?.[b.dataset.oauth] !== true; });
+    // Do otwarcia widać oba przyciski (właściciel, 30.12.2026, 18:59); niepodłączony mówi o tym po kliknięciu. Po otwarciu niepodłączony znika.
+    oauth.forEach((b) => { const on = b.dataset.oauth === "custom:telegram" ? TELEGRAM_ON : d?.external?.[b.dataset.oauth] === true; b.hidden = !on && !closed; b.toggleAttribute("data-off", !on); });
     socialOn = oauth.some((b) => !b.hidden); social.hidden = !socialOn || mode === "reset" || mode === "update"; fit();
   }).catch(() => {});
   oauth.forEach((b) => b.addEventListener("click", async () => {
     const code = $("lg-ref").value.trim();
-    msg(""); fieldErr(null);
+    msg(""); fieldErr(null); if (b.hasAttribute("data-off")) { msg("Diese Anmeldung ist noch nicht verbunden.", true); return; }
     if (mode === "signup" && code && !NICK.test(code)) { msg("Der Empfehlungscode ist der Nickname der werbenden Person: 3–24 Buchstaben A–Z oder Ziffern.", true); fieldErr("lg-ref"); return; }
     oauth.forEach((x) => { x.disabled = true; });
     try {
@@ -195,6 +198,6 @@
       msg(failedOauth ? "Die Anmeldung wurde abgebrochen. Versuche es erneut oder nutze deine E-Mail-Adresse." : "Dieser Link ist abgelaufen oder wurde bereits verwendet. Melde dich an; bei Bedarf senden wir einen neuen.", true);
       history.replaceState(null, "", location.pathname); return;
     }
-    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset") go(); else show();
+    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else show();
   })().catch(show);
 })();

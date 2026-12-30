@@ -31,12 +31,11 @@
 .lg-slide figcaption{position:absolute;z-index:1;inset:auto 2rem 4.25rem;display:grid;gap:.375rem;text-wrap:balance}.lg-slide b{font-size:1.5rem;line-height:1.2;letter-spacing:-.02em}.lg-slide span{font-size:.9375rem;line-height:1.5;color:#dfe6ea}
 .lg-dots{position:absolute;z-index:2;left:1.5rem;bottom:1.25rem;display:flex}.signin-box .lg-dots button{display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:0;background:none;cursor:pointer}.lg-dots button::before{content:"";width:.5rem;height:.5rem;border-radius:1rem;background:rgba(255,255,255,.5);transition:width .2s,background .2s}.lg-dots button[aria-current]::before{width:1.375rem;background:#d2f51d}
 @media (max-width:53.75em){.signin-box{grid-template-columns:minmax(0,1fr);width:min(26.25rem,calc(100vw - 2rem))}.lg-side{display:none}}
-[data-closed] .signin-box,.signin-box[data-closed]{grid-template-columns:minmax(0,1fr);width:min(26.25rem,calc(100vw - 2rem))}[data-closed] .lg-side{display:none}
-/* Przed otwarciem: samo logowanie zespołu. */
-[data-closed] :is(.lg-tabs,.lg-home){display:none!important}
+/* Przed otwarciem nie ma strony, na którą można wrócić. */
+[data-closed] .lg-home{display:none!important}
 /* Strona /login/: to samo okno na pustym tle */
 .lg-entering .lg-page main{visibility:hidden}
-.lg-page{min-height:100dvh;margin:0;display:grid;place-items:center;padding:1rem;box-sizing:border-box;background:#e9ebef}:root[data-theme=dark] .lg-page{background:#262927}.lg-page .signin-box{box-shadow:0 .875rem 2.75rem rgba(0,0,0,.14)}
+.lg-page{min-height:100dvh;margin:0;display:grid;place-items:center;padding:1rem;box-sizing:border-box;background:#9c9f9e url(/assets/login-page.webp) center top/cover no-repeat fixed}:root[data-theme=dark] .lg-page{background:#1a1c1b url(/assets/login-page-dark.webp) center top/cover no-repeat fixed}.lg-page .signin-box{box-shadow:0 .875rem 2.75rem rgba(0,0,0,.14)}
 /* Okienko nad platformą */
 .lg-dialog{width:max-content;max-width:none;max-height:calc(100dvh - 1.5rem);margin:auto;padding:0;border:0;border-radius:1.375rem;background:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}.lg-dialog .lg-home{display:none!important}
 .lg-dialog::backdrop{background:rgba(6,9,13,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.lg-dialog[open]{animation:lg-in .22s cubic-bezier(.2,.8,.3,1)}.lg-dialog[open]::backdrop{animation:lg-dim .22s ease-out}@keyframes lg-in{from{opacity:0;transform:translateY(.625rem) scale(.985)}}@keyframes lg-dim{from{opacity:0}}
