@@ -1813,23 +1813,30 @@
   };
   function renderSettingsPreferences() {
     const put = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } }, cell = (mark) => '<span class="cfg-m">' + mark + '</span>', label = (mark, name) => [name, mark.replace(/<[^>]+>/g, "")].filter(Boolean).join(" ");
-    for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), row = document.querySelector('[data-cfg="' + k + '"]'); if (!box || !row) continue;
-      const now = c.now(), list = c.list(), cur = (list.find(([v]) => v === now) || list[0]).slice(1);
-      put(row, cell(cur[0])); row.setAttribute("aria-label", c.name + ": " + label(...cur));
+    for (const [k, c] of Object.entries(CFG)) { const box = $("#cfg-" + k), row = document.querySelector('[data-cfg="' + k + '"]'); if (!row) continue;
+      const now = c.now(), list = c.list(), cur = (list.find(([v]) => v === now) || list[0]).slice(1); row.setAttribute("aria-label", c.name + ": " + label(...cur));
+      if (!box) { put(row, '<span class="cfg-sw">' + SUN + MOON + '</span>'); continue; } // motyw: przełącznik bez listy, położenie gałki ustawia CSS
+      put(row, cell(cur[0]));
       put(box, list.map(([v, mark, name]) => '<button type="button" data-v="' + esc(v) + '" aria-label="' + esc(label(mark, name)) + '"' + (v === now ? ' aria-current="true"' : "") + '>' + cell(mark) + '</button>').join("")); }
   }
-  { const menu = $("#cfg-menu"), items = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => b.nextElementSibling;
-    // Poziom 2 przykrywa poziom 1 (właściciel, 29.12.2026, 10:05): widać tylko opcje klikniętego wiersza, z zaznaczoną obecną. Wybór zamyka całe menu (11:08).
-    const openSub = (b) => { menu.style.minWidth = b ? menu.offsetWidth + "px" : ""; menu.classList.toggle("is-sub", !!b); items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); menu.placeNow?.(); if (b) subOf(b).querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }); };
+  { const menu = $("#cfg-menu"), rows = [...menu.querySelectorAll("[data-cfg]")], subOf = (b) => $("#cfg-" + b.dataset.cfg), items = rows.filter(subOf);
+    // Poziom 2 otwiera się obok poziomu 1, z lewej, na wysokości klikniętego wiersza. Wybór opcji zamyka wszystko, motyw przełącza się od razu i menu zostaje (właściciel, 30.12.2026, 23:42).
+    const placeSub = () => { const b = items.find((x) => !subOf(x).hidden); if (!b) return; const s = subOf(b), m = menu.getBoundingClientRect(); s.style.left = Math.max(8, m.left - s.offsetWidth - 6) + "px"; s.style.top = Math.max(8, Math.min(b.getBoundingClientRect().top - 7, innerHeight - s.offsetHeight - 8)) + "px"; };
+    const openSub = (b) => { items.forEach((x) => { const on = x === b; x.setAttribute("aria-expanded", String(on)); subOf(x).hidden = !on; }); if (b) { placeSub(); subOf(b).querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }); } };
     const back = (b) => { openSub(null); b.focus({ preventScroll: true }); };
+    const enter = (b, quiet) => { openSub(b); const now = subOf(b).querySelector("[aria-current]") || subOf(b).querySelector("button"); now?.focus({ preventScroll: true }); now?.classList.toggle("quiet", quiet); };
+    window.addEventListener("resize", placeSub); window.addEventListener("scroll", placeSub, { passive: true });
     menu.addEventListener("click", (e) => {
       const row = e.target.closest("[data-cfg]"), o = e.target.closest("[data-v]");
-      if (row) { openSub(row); const now = subOf(row).querySelector("[aria-current],button"); now?.focus({ preventScroll: true }); now?.classList.toggle("quiet", !!e.detail); }
-      else if (o) { const b = o.parentElement.previousElementSibling, same = o.hasAttribute("aria-current"); menu.hidePopover(); $("#cfg-btn").focus({ preventScroll: true }); $("#cfg-btn").classList.toggle("quiet", !!e.detail); if (!same) { CFG[b.dataset.cfg].set(o.dataset.v); renderSettingsPreferences(); } }
+      if (row?.dataset.cfg === "theme") { openSub(null); CFG.theme.set(CFG.theme.now() === "dark" ? "light" : "dark"); renderSettingsPreferences(); }
+      else if (row) { if (subOf(row).hidden) enter(row, !!e.detail); else back(row); }
+      else if (o) { const b = items.find((x) => subOf(x).contains(o)), same = o.hasAttribute("aria-current"); menu.hidePopover(); $("#cfg-btn").focus({ preventScroll: true }); $("#cfg-btn").classList.toggle("quiet", !!e.detail); if (!same) { CFG[b.dataset.cfg].set(o.dataset.v); renderSettingsPreferences(); } }
     });
     menu.addEventListener("keydown", (e) => {
-      const open = items.find((b) => !subOf(b).hidden); if (open && (e.key === "Escape" || e.key === "ArrowLeft")) { back(open); e.preventDefault(); e.stopPropagation(); return; }
-      const list = [...menu.querySelectorAll("button")].filter((b) => b.offsetParent), at = list.indexOf(e.target), n = list.length, to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+      const open = items.find((b) => !subOf(b).hidden), row = e.target.closest("[data-cfg]");
+      if (open && (e.key === "Escape" || (!row && e.key === "ArrowRight"))) { back(open); e.preventDefault(); e.stopPropagation(); return; }
+      if (row && items.includes(row) && e.key === "ArrowLeft") { enter(row, false); e.preventDefault(); return; }
+      const list = row ? rows : [...e.target.closest(".cfg-sub")?.querySelectorAll("button") || []], at = list.indexOf(e.target), n = list.length, to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
       if (to !== undefined && at >= 0) { list[to].focus(); e.preventDefault(); }
     });
     menu.addEventListener("toggle", (e) => { if (e.newState === "closed") openSub(null); else renderSettingsPreferences(); });
