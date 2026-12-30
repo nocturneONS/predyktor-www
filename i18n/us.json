@@ -944,7 +944,6 @@
   "Mistrz świata kierowców": "Drivers' champion",
   "Mistrz świata konstruktorów": "Constructors' champion",
   "W NFL Owl zna spodziewanego rozgrywającego, ale nie inne kontuzje, w Formule 1 nie zna treningów i kwalifikacji, a w CS2 zmian w składach. W teście na 1374 meczach NFL (2022–2026) trafił zwycięzcę w 64,5% meczów, a faworyt bukmacherów wygrał w 67,8%. W CS2 i Formule 1 nie mamy dawnych kursów, więc takiego porównania jeszcze nie ma.": "In the NFL, Owl knows the expected quarterback but no other injuries; in Formula 1 it does not know practice or qualifying, and in CS2 it does not know roster changes. In a test on 1374 NFL games (2022–2026) it picked the winner in 64.5% of games, while the sportsbooks' favorite won in 67.8%. We have no past odds for CS2 and Formula 1, so there is no such comparison yet.",
-  "Dla kraju wybranego w ustawieniach nie mamy jeszcze bukmacherów, więc nie wysyłamy alertów o kursach. Typy przychodzą normalnie.": "We don’t have sportsbooks for the country chosen in your settings yet, so we don’t send odds alerts. Picks arrive as usual.",
   "Zarejestruj się": "Sign up",
   "Kontuzje, transfery i zmiany, które warto znać.": "Injuries, trades and changes worth knowing.",
   "Newsy przed meczem": "News before the game",
@@ -1629,6 +1628,7 @@
   "W kraju, z którego wchodzisz, nie pokazujemy bukmacherów, dlatego sekcja Value Bets jest niedostępna.": "We don’t show sportsbooks in the country you are visiting from, so the Value Bets section is not available.",
   "W kraju, z którego wchodzisz, nie pokazujemy nazw bukmacherów ani porównania ich kursów, a sekcja Value Bets jest niedostępna.": "We don’t show sportsbook names or compare their odds in the country you are visiting from, and the Value Bets section is not available.",
   "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "If a pick has reference odds, they are the average odds of the sportsbooks we track. They are not an offer, and your sportsbook may have different odds.",
-  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "The percentage on the card is the drop in the average odds across all the sportsbooks we track that offer this bet."
+  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "The percentage on the card is the drop in the average odds across all the sportsbooks we track that offer this bet.",
+  "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "We don’t have sportsbooks for your country yet. The percentage in odds drop alerts is the average across all the sportsbooks we track."
  }
 }

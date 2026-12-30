@@ -81,8 +81,8 @@
     if (form) form.hidden = !status.configured;
     fill(status.prefs || {});
     // Spadki kursów i typy redakcji są w Premium (właściciel, 28.12.2026); zapisane ustawienie zostaje na później.
-    // Bez bukmacherów z kraju, z którego ktoś wchodzi, bot nie wysyła alertów o kursach (30.12.2026).
-    { const old = $("#al-region"); if (status.region === null && !old) $("#alerts-form")?.insertAdjacentHTML("afterbegin", '<p id="al-region" class="al-region">' + "Non abbiamo ancora bookmaker per il paese scelto nelle impostazioni, quindi non inviamo avvisi sulle quote. I pronostici arrivano normalmente." + "</p>"); else if (status.region !== null) old?.remove(); }
+    // Bez bukmacherów z kraju odbiorcy bot wysyła średni spadek ze wszystkich bukmacherów (właściciel, 30.12.2026, 23:27).
+    { const old = $("#al-region"); if (status.region === null && !old) $("#alerts-form")?.insertAdjacentHTML("afterbegin", '<p id="al-region" class="al-region">' + "Non abbiamo ancora bookmaker per il tuo Paese. La percentuale negli avvisi sui cali delle quote è la media di tutti i bookmaker di cui raccogliamo le quote." + "</p>"); else if (status.region !== null) old?.remove(); }
     if (typeof status.premium === "boolean") document.querySelectorAll("#alerts-form [data-paid]").forEach((el) => { el.classList.toggle("is-paid", !status.premium); el.querySelectorAll("input").forEach((i) => { i.disabled = !status.premium; }); el.querySelector(".al-lock").hidden = status.premium; });
     const pause = $("#al-pause");
     if (pause) { pause.hidden = !status.linked; pause.textContent = status.active ? "Metti in pausa gli avvisi" : "Riprendi gli avvisi"; }
