@@ -263,6 +263,8 @@
     const id = { title: "post-title", lead: "post-lead", seo_title: "post-seo", meta_description: "post-meta", category: "post-cat", tags: "post-tags" }[f]; $(id).value = f === "title" ? ideas.titles[i] : f === "tags" ? ideas.tags.join(", ") : ideas[f];
     if (f === "title" && !$("post-slug").readOnly && !$("post-slug").dataset.touched) $("post-slug").value = slugify($("post-title").value); b.textContent = "Wstawione"; b.disabled = true; changed();
   }
+  /** Z czego powstał szkic. Długość bierze się z faktów, więc przy małej ich liczbie mówimy, jak je dołożyć. */
+  const stuff = (m) => !m ? "" : "Materiał: źródła: " + m.sources + ", dodane dane z naszej bazy i Wikidata: " + m.facts.length + ". " + (m.thin ? "Mało faktów, dlatego tekst jest krótki. Zaznacz kilka propozycji o tej samej sprawie albo dopisz znane fakty ręcznie. " : "") + (m.facts.length ? "Sprawdź te dane: " + m.facts.join(" ") + " " : "");
   /** Szkic z 1–5 propozycji. Gdy AI zawiedzie, edytor zostaje otwarty ze źródłem. */
   async function aiDraft(ids) {
     if (!post) { sources = rows.filter((r) => ids.includes(r.id)).map((r) => ({ id: r.id, source: r.source, url: r.url, title: r.title })); const from = rows.find((r) => r.id === ids[0]); fill(null); $("post-cat").value = from?.category || ""; $("post-topic").value = from?.topic || "general"; $("post-unconfirmed").checked = from?.trust === "unconfirmed"; clean = snap(); }
@@ -270,7 +272,7 @@
     try {
       const r = await call("/admin/ai/news-draft", { body: { item_ids: ids } }); if (mine !== run) return; const d = r.draft; sources = r.source_items?.length ? r.source_items : sources; candidates = r.candidates || [];
       const base = post; fill({ ...(base || {}), ...d, slug: base?.slug || d.slug || slugify(d.title), category: base?.category || d.category || $("post-cat").value, topic: base?.topic || $("post-topic").value, unconfirmed: base?.unconfirmed ?? $("post-unconfirmed").checked, source_items: sources, event_id: base?.event_id || candidates[0]?.event_id || null }); post = base; drawState();
-      clean = ""; changed(); if (d.alt_titles?.length) { ideas = { titles: d.alt_titles, lead: "", seo_title: "", meta_description: "", category: null, tags: [] }; drawIdeas(r.warnings); } msg("Szkic gotowy. " + (r.checked ? (r.checked.problems.length ? "GPT sprawdził tekst i zgłasza: " + r.checked.problems.join(" ") + " " : "GPT sprawdził tekst, bez uwag. ") : "") + warn(r.warnings), r.warnings?.length); usage();
+      clean = ""; changed(); if (d.alt_titles?.length) { ideas = { titles: d.alt_titles, lead: "", seo_title: "", meta_description: "", category: null, tags: [] }; drawIdeas(r.warnings); } msg("Szkic gotowy. " + (r.checked ? (r.checked.problems.length ? "GPT sprawdził tekst i zgłasza: " + r.checked.problems.join(" ") + " " : "GPT sprawdził tekst, bez uwag. ") : "") + stuff(r.material) + warn(r.warnings), r.warnings?.length || r.material?.thin); usage();
     } catch (e) { if (mine === run) msg(e.message + " Możesz napisać news ręcznie.", true); } finally { $("post-redraft").disabled = false; }
   }
 
