@@ -22,10 +22,10 @@
   async function choose(id) {
     const m = matches.find((x) => String(x.id) === id); if (!m) return; ev = m; markets = []; picks = []; all = false; group = ""; $("at-bq").value = ""; ai = null; $("at-text").value = ""; say($("at-ai-note"), ""); msg(""); draw(); $("at-engine").textContent = "";
     if (!tennis()) {
-      markets = m.markets; draw(); if (sport !== "nba") return;
+      markets = m.markets; draw(); if (!/^(nba|nfl|nhl)$/.test(sport)) return;
       // Zakłady na zawodników są tylko w odpowiedzi dla jednego meczu; zakłady na mecz widać od razu.
       const mine = ++run; $("at-engine").textContent = "Wczytuję zakłady na zawodników…";
-      try { const d = await call("/admin/tips/sport-matches?sport=nba&match_key=" + encodeURIComponent(m.id)); if (mine !== run) return; const more = (d.matches?.[0]?.markets || []).filter((x) => x.market_key.startsWith("NBA_PLAYER_")); markets = m.markets.concat(more); $("at-engine").textContent = more.length ? "Wynik typu na zawodnika wpisujesz ręcznie w Liście typów." : "Bukmacherzy nie mają jeszcze zakładów na zawodników w tym meczu."; draw(); }
+      try { const d = await call("/admin/tips/sport-matches?sport=" + sport + "&match_key=" + encodeURIComponent(m.id)); if (mine !== run) return; const more = (d.matches?.[0]?.markets || []).filter((x) => /^(NBA|NFL|NHL)_PLAYER_/.test(x.market_key)); markets = m.markets.concat(more); $("at-engine").textContent = more.length ? (sport === "nba" ? "Wynik typu na zawodnika wpisujesz ręcznie w Liście typów." : "Typ na zawodnika rozliczy się sam, zwykle następnego dnia.") : "Bukmacherzy nie mają jeszcze zakładów na zawodników w tym meczu."; draw(); }
       catch (e) { if (mine === run) $("at-engine").textContent = "Nie udało się wczytać zakładów na zawodników: " + e.message; }
       return;
     }

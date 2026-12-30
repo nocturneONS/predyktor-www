@@ -417,3 +417,7 @@ test("NFL, Euroliga i Formuła 1: statystyki w szczegółach typu i nazwy nowych
  for(const k of ["PASS_YDS","PASS_CMP","PASS_ATT","PASS_TD","RUSH_YDS","CARRIES","REC_YDS","REC"]) assert.ok(js.includes("NFL_PLAYER_"+k+": "),k);
  for(const k of ["F1_TOP2","F1_TOP4","F1_TOP5","F1_TOP8","F1_QUALI_DUEL"]) assert.ok(js.includes(k+": "),k); assert.ok(js.includes('ns.kind === "race" ? raceStats(ns, t.a)')&&js.includes("raceForm(ns)"));
 });
+test("zawodnicy NHL i NFL: nazwy, statystyki, skrót zakładu i „Dodaj typ” (30.12.2026, 10:35)",()=>{
+ const js=read("src/platform-v3.js"),add=read("src/admin-addtip.js"); for(const k of ["GOALS","ASSISTS","POINTS","SHOTS"]) assert.ok(js.includes("NHL_PLAYER_"+k+": "),k);
+ for(const k of ["goals","assists","points","shots","toi"]) assert.ok(js.includes(" "+k+": ["),k); assert.ok(js.includes("PLAYER_BET = /^(NBA|NFL|NHL)_PLAYER_/i")); assert.ok(add.includes("/^(nba|nfl|nhl)$/.test(sport)"));
+});
