@@ -544,11 +544,14 @@
       await load("script", { src: js.getAttribute("src") }); if (!window.OwlLogin) throw Error("login_script"); return box;
     })();
   }
+  // Jeden przycisk (właściciel, 30.12.2026): nowa osoba dostaje rejestrację, a kto już logował się w tej przeglądarce, logowanie. W oknie można przełączyć.
+  const knownHere = () => { try { return Object.keys(localStorage).some((k) => k.startsWith("owltips-seen:")); } catch { return false; } };
   function openLogin(mode, back = location.pathname) {
+    mode ||= knownHere() ? "login" : "signup";
     try { sessionStorage.setItem("owltips-after-login", back); } catch {}
     closeMenu(); loginDialog().then((box) => { if (state.session) return; if (!box.open) box.showModal(); window.OwlLogin.show(mode); }, () => location.assign("/login/" + (mode === "signup" ? "?mode=signup" : "")));
   }
-  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(/signup/.test(a.getAttribute("href")) ? "signup" : null, "/dashboard"); });
+  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(null, "/dashboard"); });
   const pending = new Set();
   async function vote(id, dir) {
     if (!state.session) { openLogin(); return; }
@@ -1982,7 +1985,7 @@
     e.preventDefault();
     const name = $("#nick-input").value.trim(), msg = $("#nick-msg"), btn = $("#nick-save");
     if (!NICK.test(name)) { msg.textContent = "3–24 Zeichen, nur Buchstaben A–Z und Ziffern, ohne Umlaute, Leerzeichen und Symbole."; msg.dataset.error = "true"; return; }
-    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = "Akzeptiere die Nutzungsbedingungen, um ein Konto zu erstellen."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
+    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = "Bestätige, dass du volljährig bist, und akzeptiere die Nutzungsbedingungen."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
     btn.disabled = true; msg.textContent = "Wird gespeichert…"; msg.dataset.error = "false";
     try {
       if (terms) await window.PredyktorAuth.acceptTerms("2026-12-25");

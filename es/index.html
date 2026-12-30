@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/assets/favicon.svg?v=6" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=6" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=5">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<script>/* 24.12.2026: platforma otwarta dla wszystkich pod owltips.app; logowanie pod /login/. Klasa guest od pierwszej klatki, żeby menu nie mrugało. */try{var t=JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token")||"null");if(!(t&&(t.refresh_token||t.access_token)))document.documentElement.classList.add("guest");else if(localStorage.getItem("owltips-plan")==="premium")document.documentElement.classList.add("premium")}catch(e){document.documentElement.classList.add("guest")}</script>
+<script>/* 24.12.2026: platforma otwarta dla wszystkich pod owltips.app; logowanie pod /login/. Klasa guest od pierwszej klatki, żeby menu nie mrugało. */try{var t=JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token")||"null");if(!(t&&(t.refresh_token||t.access_token)))document.documentElement.classList.add("guest"),Object.keys(localStorage).some(function(k){return k.indexOf("owltips-seen:")===0})&&document.documentElement.classList.add("known");else if(localStorage.getItem("owltips-plan")==="premium")document.documentElement.classList.add("premium")}catch(e){document.documentElement.classList.add("guest")}</script>
 <!--home-meta--><link rel="canonical" href="https://owltips.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Owltips"><meta property="og:title" content="Owltips"><meta property="og:description" content="Descubre Owltips, la plataforma de análisis y predicciones de apuestas. Modelos de predicción avanzados, estadísticas de jugadores, análisis de cuotas y búsqueda de value bets."><meta property="og:url" content="https://owltips.app/"><!--/home-meta-->
 
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=dad3d2fa75"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=b7139a5bf5"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Ir al contenido</a>
 <header class="site-top">
@@ -52,7 +52,7 @@
     <button type="button" class="cfg-b" aria-expanded="false" aria-controls="cfg-odds" data-cfg="odds"></button><div class="cfg-sub" id="cfg-odds" role="group" aria-label="Formato de cuotas" hidden></div>
    </div>
   </div>
-  <div class="top-auth"><a class="top-login" id="top-login" href="/login/">Iniciar sesión</a><a class="top-login main" href="/login/?mode=signup">Registrarse</a></div>
+  <div class="top-auth"><a class="top-login main" id="top-login" href="/login/?mode=signup"><span class="is-new">Registrarse</span><span class="is-known">Iniciar sesión</span></a></div>
  </div>
  </div>
  <div class="sub-row">
@@ -328,7 +328,7 @@
  <div class="dialog nick-card">
   <h2 id="nick-title">Elige un apodo</h2>
   <p>Otros usuarios pueden ver tu apodo en el sitio. <b>Se elige una vez y no se puede cambiar después.</b> Tu correo nunca se muestra.</p>
-  <form id="nick-form" autocomplete="off"><label>Apodo<input id="nick-input" type="text" minlength="3" maxlength="24" required autocomplete="nickname" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]{3,24}" title="3–24 caracteres: solo letras A–Z y cifras"></label><p class="nick-hint">3–24 caracteres: solo letras A–Z y cifras, sin acentos, espacios, puntos, comas, - ni _.</p><label class="nick-terms" id="nick-terms-row" hidden><input id="nick-terms" type="checkbox"><span>Acepto los <a href="/es/terms/" target="_blank" rel="noopener">términos del servicio</a></span></label><div class="nick-actions"><button type="button" id="nick-cancel" class="ghost" hidden>Cancelar</button><button type="submit" id="nick-save" class="primary">Guardar</button></div></form>
+  <form id="nick-form" autocomplete="off"><label>Apodo<input id="nick-input" type="text" minlength="3" maxlength="24" required autocomplete="nickname" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]{3,24}" title="3–24 caracteres: solo letras A–Z y cifras"></label><p class="nick-hint">3–24 caracteres: solo letras A–Z y cifras, sin acentos, espacios, puntos, comas, - ni _.</p><label class="nick-terms" id="nick-terms-row" hidden><input id="nick-terms" type="checkbox"><span>Soy mayor de edad y declaro que, al crear la cuenta, acepto los <a href="/es/terms/" target="_blank" rel="noopener">términos del servicio de Owltips</a>.</span></label><div class="nick-actions"><button type="button" id="nick-cancel" class="ghost" hidden>Cancelar</button><button type="submit" id="nick-save" class="primary">Guardar</button></div></form>
   <p id="nick-msg" role="status"></p>
  </div>
 </div>
@@ -342,7 +342,7 @@
 <script src="/es/src/calculators.js?v=128c7b21"></script>
    <script src="/es/src/checkout.js?v=dbe6eb84"></script>
   <script src="/es/src/server-text.js?v=d9d943fd"></script>
- <script src="/es/src/platform-v3.js?v=4040bb29"></script>
+ <script src="/es/src/platform-v3.js?v=7206a028"></script>
   <script src="/src/liquid-nav.js?v=994f1853b1"></script>
  <script src="/es/src/select.js?v=80da7b15"></script>
  <script src="/es/src/notify.js?v=1cb0beaf"></script>
