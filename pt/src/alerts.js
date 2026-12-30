@@ -53,10 +53,7 @@
   }
   function setStatus(html) { const el = $("#alerts-status"); if (el) el.innerHTML = html; }
   function fill(p) {
-    $("#al-community").checked = p.community?.enabled !== false; $("#al-tips").checked = p.tips?.enabled !== false;
-    $("#al-value").checked = !!p.value?.enabled;
-    $("#al-stale").checked = !!p.value?.stale_only;
-    $("#al-ev").value = p.value?.min_ev ?? 3;
+    $("#al-tips").checked = p.tips?.enabled !== false;
     $("#al-drop").checked = !!p.dropping?.enabled;
     $("#al-drop-min").value = p.dropping?.min_drop ?? 5;
     $("#al-quiet").checked = !!p.quiet?.enabled;
@@ -65,8 +62,7 @@
   }
   function read() {
     return {
-      community: { enabled: $("#al-community").checked }, tips: { enabled: $("#al-tips").checked },
-      value: { enabled: $("#al-value").checked, stale_only: $("#al-stale").checked, min_ev: Number($("#al-ev").value) },
+      tips: { enabled: $("#al-tips").checked },
       dropping: { enabled: $("#al-drop").checked, min_drop: Number($("#al-drop-min").value) },
       quiet: { enabled: $("#al-quiet").checked, from: $("#al-quiet-from").value, to: $("#al-quiet-to").value },
     };
@@ -86,7 +82,7 @@
     fill(status.prefs || {});
     // Spadki kursów i typy redakcji są w Premium (właściciel, 28.12.2026); zapisane ustawienie zostaje na później.
     // Bez bukmacherów z kraju, z którego ktoś wchodzi, bot nie wysyła alertów o kursach (30.12.2026).
-    { const old = $("#al-region"); if (status.region === null && !old) $("#alerts-form")?.insertAdjacentHTML("afterbegin", '<p id="al-region" class="al-region">' + "No país a partir do qual acede não enviamos alertas sobre odds de casas de apostas. Os prognósticos chegam sem o nome da casa." + "</p>"); else if (status.region !== null) old?.remove(); }
+    { const old = $("#al-region"); if (status.region === null && !old) $("#alerts-form")?.insertAdjacentHTML("afterbegin", '<p id="al-region" class="al-region">' + "Ainda não temos casas de apostas para o país escolhido nas definições, por isso não enviamos alertas de odds. Os prognósticos chegam normalmente." + "</p>"); else if (status.region !== null) old?.remove(); }
     if (typeof status.premium === "boolean") document.querySelectorAll("#alerts-form [data-paid]").forEach((el) => { el.classList.toggle("is-paid", !status.premium); el.querySelectorAll("input").forEach((i) => { i.disabled = !status.premium; }); el.querySelector(".al-lock").hidden = status.premium; });
     const pause = $("#al-pause");
     if (pause) { pause.hidden = !status.linked; pause.textContent = status.active ? "Pausar alertas" : "Retomar alertas"; }
@@ -131,7 +127,7 @@
   const say = (text, error = false) => { saved.textContent = text; saved.dataset.error = String(error); };
   // Puste pole wraca do zapisanej wartości, a liczba spoza zakresu do najbliższej dozwolonej.
   function tidy(el) {
-    const old = { "al-ev": current?.prefs?.value?.min_ev, "al-drop-min": current?.prefs?.dropping?.min_drop, "al-quiet-from": current?.prefs?.quiet?.from, "al-quiet-to": current?.prefs?.quiet?.to }[el.id];
+    const old = { "al-drop-min": current?.prefs?.dropping?.min_drop, "al-quiet-from": current?.prefs?.quiet?.from, "al-quiet-to": current?.prefs?.quiet?.to }[el.id];
     if (!el.value) { if (old != null) el.value = old; } else if (el.type === "number") el.value = Math.min(Number(el.max), Math.max(Number(el.min), Number(el.value)));
   }
   async function save() {
