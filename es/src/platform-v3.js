@@ -546,10 +546,13 @@
   }
   // Jeden przycisk (właściciel, 30.12.2026): nowa osoba dostaje rejestrację, a kto już logował się w tej przeglądarce, logowanie. W oknie można przełączyć.
   const knownHere = () => { try { return Object.keys(localStorage).some((k) => k.startsWith("owltips-seen:")); } catch { return false; } };
+  // Podgląd okna dla zespołu przed otwarciem (właściciel, 30.12.2026, 19:09): /login/?preview → ta strona.
+  const loginPreview = new URLSearchParams(location.search).has("preview");
+  if (loginPreview) window.addEventListener("load", () => setTimeout(() => openLogin("signup"), 1200));
   function openLogin(mode, back = location.pathname) {
     mode ||= knownHere() ? "login" : "signup";
     try { sessionStorage.setItem("owltips-after-login", back); } catch {}
-    closeMenu(); loginDialog().then((box) => { if (state.session) return; if (!box.open) box.showModal(); window.OwlLogin.show(mode); }, () => location.assign("/login/" + (mode === "signup" ? "?mode=signup" : "")));
+    closeMenu(); loginDialog().then((box) => { if (state.session && !loginPreview) return; if (!box.open) box.showModal(); window.OwlLogin.show(mode); }, () => location.assign("/login/" + (mode === "signup" ? "?mode=signup" : "")));
   }
   document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="/login/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openLogin(null, "/dashboard"); });
   const pending = new Set();
