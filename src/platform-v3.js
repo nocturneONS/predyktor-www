@@ -1802,11 +1802,11 @@
     return [["auto", zoneLabel(mine), "Auto"], ...[...by].sort((a, b) => a[0] - b[0]).map(([m, z]) => [z, zoneLabel(m), ZONE_CITY[z]])];
   }
   // Konfiguracja (właściciel, 29.12.2026, 9:27): poziom 1 to obecne wybory (flaga i język, motyw, strefa, format kursów).
-  // Widać samą wartość: flaga i skrót, ikona motywu, „UTC +1”, „1.91” (właściciel, 30.12.2026, 23:16). Pełną nazwę słyszy czytnik ekranu.
+  // Widać samą wartość: skrót i flaga (23:34), ikona motywu, „UTC +1”, „1.91” (właściciel, 30.12.2026, 23:16). Pełną nazwę słyszy czytnik ekranu.
   // Pozycja: [wartość, to co widać, nazwa dla czytnika]. Flaga i ikona to gotowy HTML z tego pliku, reszta jest zwykłym tekstem.
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/></svg>', MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.500 14.300A8.700 8.700 0 0 1 9.700 3.500a.6.600 0 0 0-.8-.7 9.700 9.700 0 1 0 12.300 12.300.6.600 0 0 0-.7-.8z"/></svg>';
   const CFG = {
-    lang: { name: "Język", list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], '<span class="fi fi-' + l[2] + '" aria-hidden="true"></span>' + l[1], l[3]]), now: () => siteLang()[0], set: (v) => setLang(v) },
+    lang: { name: "Język", list: () => LANGS.filter((l) => l[4]).map((l) => [l[0], l[1] + '<span class="fi fi-' + l[2] + '" aria-hidden="true"></span>', l[3]]), now: () => siteLang()[0], set: (v) => setLang(v) },
     theme: { name: "Motyw", list: () => [["light", SUN, "Jasny"], ["dark", MOON, "Ciemny"]], now: () => root.dataset.theme, set: (v) => setTheme(v === "dark") },
     tz: { name: "Strefa czasowa", list: zoneList, now: () => (autoZone() ? "auto" : zoneList().find(([v]) => v !== "auto" && zoneOffset(v) === zoneOffset(preferences.timeZone))?.[0]), set: (v) => { preferences.timeZone = validZone(v) ? v : "Europe/Warsaw"; savePreferences({ timezone: preferences.timeZone }); render(); route(); } },
     odds: { name: "Format kursów", list: () => [["dec", "1.91", "Dziesiętny"], ["frac", "10/11", "Ułamkowy"], ["american", "−110", "Amerykański"]], now: () => preferences.oddsFormat, set: (v) => { preferences.oddsFormat = v; savePreferences({ odds_format: v }); render(); route(); } },
