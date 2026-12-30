@@ -1999,7 +1999,7 @@
     e.preventDefault();
     const name = $("#nick-input").value.trim(), msg = $("#nick-msg"), btn = $("#nick-save");
     if (!NICK.test(name)) { msg.textContent = "3–24 caracteres, só letras A–Z e algarismos, sem acentos, espaços nem símbolos."; msg.dataset.error = "true"; return; }
-    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = "Confirme que é maior de idade e aceite os termos."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
+    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = "Confirme que é maior de idade e aceite os termos e a política de privacidade."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
     btn.disabled = true; msg.textContent = "A guardar…"; msg.dataset.error = "false";
     try {
       if (terms) await window.PredyktorAuth.acceptTerms("2026-12-25");
