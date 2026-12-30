@@ -100,11 +100,11 @@ test("Redakcja (etap 1, 25.12.2026): newsy, dodawanie typu i lista typów podł�
  for(const js of [html.replace(/<select id="us-only"[\s\S]*?<\/select>/,"").replace(/<select class="select" id="post-card-kind"[\s\S]*?<\/select>/,""),read("src/admin-picks.js"),add]) assert.doesNotMatch(js,/value="free"|>PRO<|Poziom dostępu/); assert.match(add,/access_tier: "premium"/);
  for(const gone of ["admin-tips.js","src/admin-news.js","src/admin-posts.js"]) assert.equal(fs.existsSync(path.join(root,gone)),false,gone);
 });
-test("zdjęcie z Wikimedia: podpis z autorem, licencją i linkiem w 7 językach, bez obcych adresów i HTML (26.12.2026)",async()=>{
+test("zdjęcie z Wikimedia: podpis z autorem, licencją i linkiem w 6 językach, bez obcych adresów i HTML (26.12.2026)",async()=>{
  const url=f=>require("node:url").pathToFileURL(path.join(root,f)).href,{photoCredit}=await import(url("functions/_post.js")),{TEXT}=await import(url("functions/_text.js"));
  const c={author:"Jan <b>K</b>",license:"CC BY-SA 4.0",license_url:"https://creativecommons.org/licenses/by-sa/4.0",source:"https://commons.wikimedia.org/wiki/File:A.jpg"};
  for(const [l,T] of Object.entries(TEXT)){const h=photoCredit(c,T);assert.ok(h.includes(c.source)&&h.includes(c.license_url)&&h.includes("Jan &lt;b&gt;K")&&h.includes(T.cropped)&&!/undefined/.test(h),l);}
- assert.equal(Object.keys(TEXT).length,7); assert.equal(photoCredit(null,TEXT.pl),""); assert.equal(photoCredit({...c,source:"javascript:x"},TEXT.pl),""); assert.ok(!photoCredit({...c,license_url:"javascript:x"},TEXT.pl).includes("javascript"));
+ assert.equal(Object.keys(TEXT).length,6); assert.equal(photoCredit(null,TEXT.pl),""); assert.equal(photoCredit({...c,source:"javascript:x"},TEXT.pl),""); assert.ok(!photoCredit({...c,license_url:"javascript:x"},TEXT.pl).includes("javascript"));
 });
 test("Redakcja: trzy ikony (Newsy, Social media, Typy), Narzędzia w Panelu admina (26.12.2026)",()=>{
  const js=read("src/admin-console.js"),g=[...js.matchAll(/\{id:"([\w-]+)",(area:"editorial",)?label:"([^"]+)"/g)]; assert.deepEqual(g.filter(m=>m[2]).map(m=>m[3]),["Newsy","Social media","Typy"]); assert.ok(g.some(m=>m[1]==="tools"&&!m[2]));
@@ -363,11 +363,11 @@ test("statystyki strony i role (25.12.2026): bez cookies i pamięci przeglądark
 
 test("strona otwarta dla wyszukiwarek (25.12.2026, 22:50); logowanie, dane i kopie pod innym adresem nie",async()=>{
  const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),rd=f=>fs.readFileSync(path.join(root,f),"utf8");
- for(const l of ["","de/","en/","es/","it/","pt/","us/"]){ assert.match(rd(l+"index.html"),/name="robots" content="index, follow/); for(const p of ["sources","terms","privacy"]) assert.doesNotMatch(rd(l+p+"/index.html"),/noindex/); assert.match(rd(l+"login/index.html"),/noindex/); }
+ for(const l of ["","de/","es/","it/","pt/","us/"]){ assert.match(rd(l+"index.html"),/name="robots" content="index, follow/); for(const p of ["sources","terms","privacy"]) assert.doesNotMatch(rd(l+p+"/index.html"),/noindex/); assert.match(rd(l+"login/index.html"),/noindex/); }
  assert.doesNotMatch(rd("robots.txt"),/^Disallow/m); assert.match(rd("robots.txt"),/^Sitemap: https:\/\/owltips\.app\/sitemap\.xml$/m);
  const src=rd("functions/_middleware.js"),hidden=new Function("return "+/const hidden = (.+);/.exec(src)[1])();
  for(const u of ["https://owltips.app/","https://owltips.app/news/a-b","https://owltips.app/terms/","https://owltips.app/src/platform-v3.js"]) assert.equal(hidden(new URL(u)),false,u);
- for(const u of ["https://owltips.app/login/","https://owltips.app/en/login/","https://owltips.app/data/x.json","https://abc.owltips.pages.dev/"]) assert.equal(hidden(new URL(u)),true,u);
+ for(const u of ["https://owltips.app/login/","https://owltips.app/us/login/","https://owltips.app/data/x.json","https://abc.owltips.pages.dev/"]) assert.equal(hidden(new URL(u)),true,u);
 });
 
 test("logo stoi w górnym menu (29.12.2026, 8:45)",()=>{
@@ -398,7 +398,7 @@ test("Market Edge: NBA i NHL w filtrze, nazwa rynku z dogrywką, wyjaśnienie w 
  assert.ok(js.includes('nba: "NBA_WINNER", euroleague: "EUROLEAGUE_WINNER", nhl: "NHL_WINNER"')); assert.ok(html.slice(html.indexOf('id="help-market-edge"'),html.indexOf('id="help-value"')).includes("celowo nie zna kontuzji"));
 });
 test("stopka: link BeGambleAware i zastrzeżenie w każdym języku, także na stronach prawnych (właściciel, 27.12.2026)",()=>{
- for(const l of ["","de/","en/","es/","it/","pt/","us/"]) for(const f of ["index.html","terms/index.html","privacy/index.html","sources/index.html"]){ const h=read(l+f),t=h.match(/<footer[^>]*>.*?<\/footer>/s)?.[0]??""; assert.ok(t.includes('href="https://www.begambleaware.org/"')&&/© 2026</.test(t)&&!/tiktok/i.test(t)&&t.indexOf("x.com/")<t.indexOf("youtube"),l+f); assert.equal(t.includes("Wszelkie prawa"),l==="",l+f); }
+ for(const l of ["","de/","es/","it/","pt/","us/"]) for(const f of ["index.html","terms/index.html","privacy/index.html","sources/index.html"]){ const h=read(l+f),t=h.match(/<footer[^>]*>.*?<\/footer>/s)?.[0]??""; assert.ok(t.includes('href="https://www.begambleaware.org/"')&&/© 2026</.test(t)&&!/tiktok/i.test(t)&&t.indexOf("x.com/")<t.indexOf("youtube"),l+f); assert.equal(t.includes("Wszelkie prawa"),l==="",l+f); }
  assert.ok(read("us/index.html").includes("Owltips is not a casino, sports book or gambling operator and does not accept or place wagers of any type."));
 });
 

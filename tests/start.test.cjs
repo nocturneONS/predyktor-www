@@ -9,7 +9,7 @@ test("otwarcie: 14.01.2027, 00:00:01 czasu polskiego, ta sama data w liczniku; p
 });
 test("bez przepustki widać tylko logowanie, regulamin, prywatność i ich pliki",async()=>{
  const {PUBLIC_WHEN_CLOSED:ok}=await mod("functions/_start.js");
- for(const p of ["/login/","/terms/","/privacy/","/en/terms/","/de/privacy/","/src/login.js","/de/src/login.js","/src/countdown.css","/src/waitlist.js","/de/src/waitlist.js","/assets/favicon.svg","/assets/owltips-logo-limonka.svg","/assets/arena-football.webp","/robots.txt","/favicon.ico","/assets/start-stadium.webp","/sitemap.xml","/gate"]) assert.ok(ok.test(p),p);
+ for(const p of ["/login/","/terms/","/privacy/","/us/terms/","/de/privacy/","/src/login.js","/de/src/login.js","/src/countdown.css","/src/waitlist.js","/de/src/waitlist.js","/assets/favicon.svg","/assets/owltips-logo-limonka.svg","/assets/arena-football.webp","/robots.txt","/favicon.ico","/assets/start-stadium.webp","/sitemap.xml","/gate"]) assert.ok(ok.test(p),p);
  for(const p of ["/index.html","/index","/de/index.html","/news/abc","/news/rss.xml","/sources/","/src/platform-v3.js","/src/admin-console.js","/data/rankings/atp.json","/home/","/admin.js","/start/","/i18n/en.json","/assets/hero-sports.jpg"]) assert.ok(!ok.test(p),p);
 });
 test("przepustka: podpis, termin, cudzy klucz",async()=>{
@@ -34,7 +34,7 @@ test("strona z licznikiem: zapis na listę, trzy ikony social i nic więcej",()=
  const at=["Owltips na X","Owltips na YouTube"].map(x=>main.indexOf(x)); assert.ok(at.every((v,i)=>v>0&&(!i||v>at[i-1]))); assert.ok(!/facebook\.com|tiktok\.com/.test(main)); assert.ok(main.includes('id="wl-open"'));
  for(const id of new Set([...(read("src/waitlist.js")+read("src/countdown.js")).matchAll(/\$\("([\w-]+)"\)/g)].map(m=>m[1]))) assert.ok(h.includes('id="'+id+'"'),id);
  // 26.12.2026, 18:52: bez okienka i bez zgód; przycisk zamienia się w pole e-mail, języki to flagi.
- assert.ok(!h.includes("<dialog")&&!h.includes("wl-adult")&&!/18 lat/.test(h)); assert.ok(main.indexOf('id="wl-email"')<main.indexOf('id="wl-send"')&&main.indexOf('id="wl-send"')<main.indexOf('class="socials"')&&main.indexOf('class="socials"')<main.indexOf('class="langs"')); assert.equal((h.match(/class="flag f-/g)||[]).length,7);
+ assert.ok(!h.includes("<dialog")&&!h.includes("wl-adult")&&!/18 lat/.test(h)); assert.ok(main.indexOf('id="wl-email"')<main.indexOf('id="wl-send"')&&main.indexOf('id="wl-send"')<main.indexOf('class="socials"')&&main.indexOf('class="socials"')<main.indexOf('class="langs"')); assert.equal((h.match(/class="flag f-/g)||[]).length,6);
 });
 test("link do zmiany hasła prowadzi na stronę logowania przed otwarciem i po nim (etap 2)",async()=>{
  const {onRequest}=await mod("functions/_middleware.js"),go=async(u,env={})=>{const r=await onRequest({request:new Request("https://owltips.app"+u),env,next:async()=>new Response("ok")});return r.headers.get("location")},open={SITE_OPEN_AT:"2026-01-01T00:00:00Z",ASSETS:{fetch:async()=>new Response("ok")}};

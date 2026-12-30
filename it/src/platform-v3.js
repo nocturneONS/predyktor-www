@@ -33,13 +33,11 @@
   const fold = (v) => String(v || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
   const srv = (s) => typeof s === "string" && window.OwlServerText ? window.OwlServerText(s) : s;
   const langCookie = () => /(?:^|; )owltips-lang=([a-z]{2})(?:;|$)/.exec(document.cookie)?.[1] || null;
-  // Język ustawia strefę i format kursów (decyzja 24.12.2026). Po angielsku mówi wiele krajów, więc strefa jest z urządzenia, a format z regionu przeglądarki.
+  // Język ustawia strefę i format kursów (decyzja 24.12.2026). Po angielsku mówi wiele krajów, więc w United States strefa jest z urządzenia.
   // Ceny Premium są dla wszystkich takie same, w dolarach (decyzja 24.12.2026, 23:15).
   const regionFor = (code) => {
     if (code === "us") return { zone: "auto", odds: document.documentElement.dataset.country === "us" ? "american" : "dec" }; // amerykańskie tylko przy wejściu z USA (właściciel, 27.12.2026, 17:51)
-    if (code !== "en") return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", it: "Europe/Rome", pt: "Europe/Lisbon" }[code] || "auto", odds: "dec" };
-    const tag = (navigator.languages || [navigator.language || ""]).find((l) => /^en-/i.test(l)) || "", cc = tag.slice(3, 5).toUpperCase();
-    return { zone: "auto", odds: cc === "GB" ? "frac" : "dec" };
+    return { zone: { pl: "Europe/Warsaw", de: "Europe/Berlin", es: "Europe/Madrid", it: "Europe/Rome", pt: "Europe/Lisbon" }[code] || "auto", odds: "dec" };
   };
   function setLang(code, save = true) {
     document.cookie = "owltips-lang=" + code + "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
@@ -127,7 +125,7 @@
   // Język, motyw, format kursów i strefa czasowa: koło zębate w górnym menu; to samo ustawienie jest w Ustawieniach konta.
   // [kod, skrót, flaga, nazwa, gotowy]. Język włączamy dopiero z tłumaczeniem.
   const LANGS = [["de", "DE", "de", "Deutsch", true], ["es", "ES", "es", "Español", true], ["it", "IT", "it", "Italiano", true], ["pl", "PL", "pl", "Polski", true],
-    ["pt", "PT", "pt", "Português", true], ["en", "EN", "gb", "United Kingdom", true], ["us", "US", "us", "United States", true]];
+    ["pt", "PT", "pt", "Português", true], ["us", "US", "us", "United States", true]];
   // Język strony: wybrany, jeśli ma tłumaczenie, inaczej polski. Od niego zależy czwarta karta czatu (24.12.2026).
   const siteLang = () => LANGS.find((l) => l[0] === preferences.language && l[4]) || LANGS.find((l) => l[0] === "pl");
   for (const [b, m] of [["#cfg-btn", "#cfg-menu"], ["#up-toggle", "#up-menu"], ["#bell-btn", "#bell-menu"]]) {
