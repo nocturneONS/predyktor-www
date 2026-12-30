@@ -130,7 +130,7 @@
       if (!NICK.test(nick)) throw fail("Nickname: 3–24 characters, only letters A–Z and digits (no accented letters, spaces or symbols).", "lg-nick");
       if (code && !NICK.test(code)) throw fail("The referral code is the nickname of the person who referred you: 3–24 letters A–Z or digits.", "lg-ref");
       if (code && code.toLowerCase() === nick.toLowerCase()) throw fail("You cannot refer yourself.", "lg-ref");
-      if (!$("lg-terms").checked) throw fail("Confirm that you are of legal age and accept the terms and privacy policy.", "lg-terms");
+      if (!$("lg-terms").checked) throw fail("Confirm that you are of legal age, accept the terms and have read the privacy policy.", "lg-terms");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
       if (a && a.available === false) throw fail("This nickname is already taken. Choose another one.", "lg-nick");
       if (code) saveRef(code);

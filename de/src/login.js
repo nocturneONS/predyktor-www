@@ -130,7 +130,7 @@
       if (!NICK.test(nick)) throw fail("Nickname: 3–24 Zeichen, nur Buchstaben A–Z und Ziffern (ohne Umlaute, Leerzeichen und Symbole).", "lg-nick");
       if (code && !NICK.test(code)) throw fail("Der Empfehlungscode ist der Nickname der werbenden Person: 3–24 Buchstaben A–Z oder Ziffern.", "lg-ref");
       if (code && code.toLowerCase() === nick.toLowerCase()) throw fail("Du kannst dich nicht selbst werben.", "lg-ref");
-      if (!$("lg-terms").checked) throw fail("Bestätige, dass du volljährig bist, und akzeptiere die Nutzungsbedingungen und die Datenschutzrichtlinie.", "lg-terms");
+      if (!$("lg-terms").checked) throw fail("Bestätige, dass du volljährig bist, die Nutzungsbedingungen akzeptierst und die Datenschutzrichtlinie kennst.", "lg-terms");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
       if (a && a.available === false) throw fail("Dieser Nickname ist bereits vergeben. Wähle einen anderen.", "lg-nick");
       if (code) saveRef(code);
