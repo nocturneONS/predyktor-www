@@ -931,8 +931,6 @@
   "Mistrz świata konstruktorów": "Campeão do mundo de construtores",
   "W NFL Owl zna spodziewanego rozgrywającego, ale nie inne kontuzje, w Formule 1 nie zna treningów i kwalifikacji, a w CS2 zmian w składach. W teście na 1374 meczach NFL (2022–2026) trafił zwycięzcę w 64,5% meczów, a faworyt bukmacherów wygrał w 67,8%. W CS2 i Formule 1 nie mamy dawnych kursów, więc takiego porównania jeszcze nie ma.": "Na NFL, o Owl conhece o quarterback previsto, mas não outras lesões; na Fórmula 1 não conhece os treinos nem a qualificação, e no CS2 não conhece as mudanças de equipa. Num teste com 1374 jogos da NFL (2022–2026) acertou no vencedor em 64,5% dos jogos, enquanto o favorito das casas de apostas venceu em 67,8%. Não temos odds antigas de CS2 e Fórmula 1, por isso essa comparação ainda não existe.",
   "Dla kraju wybranego w ustawieniach nie mamy jeszcze bukmacherów, więc nie wysyłamy alertów o kursach. Typy przychodzą normalnie.": "Ainda não temos casas de apostas para o país escolhido nas definições, por isso não enviamos alertas de odds. Os prognósticos chegam normalmente.",
-  "W kraju, z którego wchodzisz, nie pokazujemy kursów bukmacherów. Market Edge, Value Bets i Dropping odds są tu puste.": "No país a partir do qual acede não mostramos odds de casas de apostas. Market Edge, Value Bets e Dropping odds estão aqui vazios.",
-  "W kraju, z którego wchodzisz, nie pokazujemy kursów bukmacherów.": "No país a partir do qual acede não mostramos odds de casas de apostas.",
   "Zarejestruj się": "Registar-se",
   "Kontuzje, transfery i zmiany, które warto znać.": "Lesões, transferências e mudanças que vale a pena conhecer.",
   "Newsy przed meczem": "Notícias antes do jogo",
@@ -1554,7 +1552,6 @@
   "Kursy bukmacherów": "Odds das casas de apostas",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Ao clicar em «Comparar odds» aparece a odd de cada casa de apostas e, no caso de uma linha atrasada, também a sua linha.",
   "Przy każdym zakładzie jest wielkość spadku. Po kliknięciu „Porównaj kursy” zobaczysz obecny kurs u każdego bukmachera i jego zmianę od pierwszego, jaki zapisaliśmy.": "Em cada aposta está o tamanho da queda. Ao clicar em «Comparar odds» vê a odd atual de cada casa de apostas e a sua variação desde a primeira que registámos.",
-  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA, Euroligę, NHL i NFL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła) oraz Formułę 1. Kursy odświeżamy co około 2 godziny.": "Mostramos apostas em que pelo menos 3 casas baixaram a odd em 5% ou mais face à primeira que registámos nelas. No cartão está a casa com a maior descida. Acompanhamos futebol (vencedor, total de golos 2,5, ambas as equipas marcam, sem empates), ténis, NBA, EuroLiga, NHL e NFL (vencedor, handicap e total, se a linha não mudou) e Fórmula 1. Atualizamos as odds aproximadamente a cada 2 horas.",
   "Powyżej 2,5": "Mais de 2,5",
   "Poniżej 2,5": "Menos de 2,5",
   "Nie": "Não",
@@ -1611,6 +1608,15 @@
   "Ostatnie 5 wyścigów": "Últimas 5 corridas",
   "Kwalifikacje": "Qualificação",
   "Wyścigi": "Corridas",
-  "Bez informacji o kontuzjach i zmianach roli zawodnika.": "Sem informação sobre lesões e mudanças de função do jogador."
+  "Bez informacji o kontuzjach i zmianach roli zawodnika.": "Sem informação sobre lesões e mudanças de função do jogador.",
+  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA, Euroligę, NHL i NFL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła) oraz Formułę 1. Kursy odświeżamy co około 2 godziny.": "Mostramos apostas em que pelo menos 3 casas baixaram a odd em 5% ou mais face à primeira que registámos nelas. Acompanhamos futebol (vencedor, total de golos 2,5, ambas as equipas marcam, sem empates), ténis, NBA, EuroLiga, NHL e NFL (vencedor, handicap e total, se a linha não mudou) e Fórmula 1. Atualizamos as odds aproximadamente a cada 2 horas.",
+  "kurs orientacyjny": "odd indicativa",
+  "Kurs orientacyjny": "Odd indicativa",
+  "Średnia kursów bukmacherów": "Média das odds das casas",
+  "Nie ma go już na liście.": "Já não está na lista.",
+  "W kraju, z którego wchodzisz, nie pokazujemy bukmacherów, dlatego sekcja Value Bets jest niedostępna.": "No país a partir do qual acedes não mostramos casas de apostas, por isso a secção Value Bets não está disponível.",
+  "W kraju, z którego wchodzisz, nie pokazujemy nazw bukmacherów ani porównania ich kursów, a sekcja Value Bets jest niedostępna.": "No país a partir do qual acedes não mostramos nomes de casas de apostas nem comparamos as suas odds, e a secção Value Bets não está disponível.",
+  "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "Se um prognóstico tiver uma odd indicativa, é a média das odds das casas cujas ofertas recolhemos. Não é uma oferta, e na tua casa de apostas a odd pode ser diferente.",
+  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "A percentagem no cartão é a descida da odd média em todas as casas que acompanhamos e que têm esta aposta."
  }
 }

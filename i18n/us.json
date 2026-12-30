@@ -945,8 +945,6 @@
   "Mistrz świata konstruktorów": "Constructors' champion",
   "W NFL Owl zna spodziewanego rozgrywającego, ale nie inne kontuzje, w Formule 1 nie zna treningów i kwalifikacji, a w CS2 zmian w składach. W teście na 1374 meczach NFL (2022–2026) trafił zwycięzcę w 64,5% meczów, a faworyt bukmacherów wygrał w 67,8%. W CS2 i Formule 1 nie mamy dawnych kursów, więc takiego porównania jeszcze nie ma.": "In the NFL, Owl knows the expected quarterback but no other injuries; in Formula 1 it does not know practice or qualifying, and in CS2 it does not know roster changes. In a test on 1374 NFL games (2022–2026) it picked the winner in 64.5% of games, while the sportsbooks' favorite won in 67.8%. We have no past odds for CS2 and Formula 1, so there is no such comparison yet.",
   "Dla kraju wybranego w ustawieniach nie mamy jeszcze bukmacherów, więc nie wysyłamy alertów o kursach. Typy przychodzą normalnie.": "We don’t have sportsbooks for the country chosen in your settings yet, so we don’t send odds alerts. Picks arrive as usual.",
-  "W kraju, z którego wchodzisz, nie pokazujemy kursów bukmacherów. Market Edge, Value Bets i Dropping odds są tu puste.": "We don’t show sportsbook odds in the country you are visiting from. Market Edge, Value Bets and Dropping odds are empty here.",
-  "W kraju, z którego wchodzisz, nie pokazujemy kursów bukmacherów.": "We don’t show sportsbook odds in the country you are visiting from.",
   "Zarejestruj się": "Sign up",
   "Kontuzje, transfery i zmiany, które warto znać.": "Injuries, trades and changes worth knowing.",
   "Newsy przed meczem": "News before the game",
@@ -1565,7 +1563,6 @@
   "Kursy bukmacherów": "Sportsbooks' odds",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Click “Compare odds” to reveal each sportsbook's odds and, for a late line, their line as well.",
   "Przy każdym zakładzie jest wielkość spadku. Po kliknięciu „Porównaj kursy” zobaczysz obecny kurs u każdego bukmachera i jego zmianę od pierwszego, jaki zapisaliśmy.": "Each bet shows the size of the drop. Click “Compare odds” to see each sportsbook's current odds and how they have changed since the first we recorded.",
-  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA, Euroligę, NHL i NFL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła) oraz Formułę 1. Kursy odświeżamy co około 2 godziny.": "We show bets on which at least 3 sportsbooks have cut the odds by 5% or more from the first odds we recorded for them. The card shows the sportsbook with the biggest drop. We track soccer (moneyline, total goals 2.5, both teams to score, no draws), tennis, NBA, EuroLeague, NHL and NFL (winner, spread and total, if the line has not moved) and Formula 1. We refresh the odds about every 2 hours.",
   "Powyżej 2,5": "Over 2.5",
   "Poniżej 2,5": "Under 2.5",
   "Nie": "No",
@@ -1623,6 +1620,15 @@
   "Ostatnie 5 wyścigów": "Last 5 races",
   "Kwalifikacje": "Qualifying",
   "Wyścigi": "Races",
-  "Bez informacji o kontuzjach i zmianach roli zawodnika.": "Does not know about injuries or changes in the player's role."
+  "Bez informacji o kontuzjach i zmianach roli zawodnika.": "Does not know about injuries or changes in the player's role.",
+  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA, Euroligę, NHL i NFL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła) oraz Formułę 1. Kursy odświeżamy co około 2 godziny.": "We show bets on which at least 3 sportsbooks have cut the odds by 5% or more from the first odds we recorded for them. We track soccer (moneyline, total goals 2.5, both teams to score, no draws), tennis, NBA, EuroLeague, NHL and NFL (winner, spread and total, if the line has not moved) and Formula 1. We refresh the odds about every 2 hours.",
+  "kurs orientacyjny": "reference odds",
+  "Kurs orientacyjny": "Reference odds",
+  "Średnia kursów bukmacherów": "Average sportsbook odds",
+  "Nie ma go już na liście.": "It is no longer on the list.",
+  "W kraju, z którego wchodzisz, nie pokazujemy bukmacherów, dlatego sekcja Value Bets jest niedostępna.": "We don’t show sportsbooks in the country you are visiting from, so the Value Bets section is not available.",
+  "W kraju, z którego wchodzisz, nie pokazujemy nazw bukmacherów ani porównania ich kursów, a sekcja Value Bets jest niedostępna.": "We don’t show sportsbook names or compare their odds in the country you are visiting from, and the Value Bets section is not available.",
+  "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "If a pick has reference odds, they are the average odds of the sportsbooks we track. They are not an offer, and your sportsbook may have different odds.",
+  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "The percentage on the card is the drop in the average odds across all the sportsbooks we track that offer this bet."
  }
 }
