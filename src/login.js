@@ -63,8 +63,8 @@
   }
   // Obie karty mają wysokość rejestracji, więc przełączenie niczego nie przesuwa (30.12.2026). Na telefonie okno dopasowuje się do karty.
   function fit() {
-    const main = document.querySelector(".lg-main"), was = mode; main.style.minHeight = ""; if (busy || $("lg-msg").textContent || !main.offsetWidth || !document.querySelector(".lg-side").offsetWidth) return;
-    setMode("signup"); const h = main.offsetHeight; setMode(was); main.style.minHeight = h + "px";
+    const main = document.querySelector(".lg-main"), frame = document.querySelector(".signin-box"), was = mode; frame.style.minHeight = ""; if (busy || $("lg-msg").textContent || !main.offsetWidth || !document.querySelector(".lg-side").offsetWidth) return;
+    setMode("signup"); const h = main.scrollHeight; setMode(was); frame.style.minHeight = "min(" + h + "px,100dvh - 1.5rem)";
   }
   addEventListener("resize", () => { if (document.querySelector(".lg-main").offsetWidth) fit(); });
   document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
