@@ -161,7 +161,7 @@
   const discTag = (d) => ({ tennis: TENNIS, football: BALL, basketball: BASKET, hockey: HOCKEY, cs2: AIM }[d] || "") + esc(DISC.find((x) => x.id === d)?.name || "");
   // Na kafelkach zamiast ikony dyscypliny stoi flaga i nazwa ligi (24.12.2026); w tenisie kraj i nazwa turnieju, bez znanego kraju globus.
   const LEAGUES = { E0: ["Premier League", "gb-eng"], E1: ["Championship", "gb-eng"], SC0: ["Scottish Premiership", "gb-sct"], D1: ["Bundesliga", "de"], I1: ["Serie A", "it"], SP1: ["LaLiga", "es"], F1: ["Ligue 1", "fr"], N1: ["Eredivisie", "nl"], B1: ["Jupiler Pro League", "be"], P1: ["Liga Portugal", "pt"],
-    T1: ["Süper Lig", "tr"], G1: ["Super League", "gr"], POL: ["Ekstraklasa", "pl"], "La Liga": ["LaLiga", "es"], "Super League (Grecja)": ["Super League", "gr"], NBA: ["NBA", "us"], NHL: ["NHL", "us"], NFL: ["NFL", "us"], EUROLEAGUE: ["Euroliga", "eu"] };
+    T1: ["Süper Lig", "tr"], G1: ["Super League", "gr"], MLS: ["MLS", "us"], POL: ["Ekstraklasa", "pl"], "La Liga": ["LaLiga", "es"], "Super League (Grecja)": ["Super League", "gr"], NBA: ["NBA", "us"], NHL: ["NHL", "us"], NFL: ["NFL", "us"], EUROLEAGUE: ["Euroliga", "eu"] };
   Object.values(LEAGUES).forEach((l) => { LEAGUES[l[0]] ??= l; });
   const leagueTag = (name, iso, full = name) => '<span class="fi fi-' + (iso || "neutral") + '" aria-hidden="true"></span><span class="lg-name" title="' + esc(full) + '">' + esc(name) + '</span>';
   function leagueOf(sport, league, tournament, fallback) {
@@ -384,6 +384,7 @@
     npf: { t: "Punkty zdobyte na mecz", lo: 0, hi: 40 }, npa: { t: "Punkty stracone na mecz", lo: 0, hi: 40, low: true }, nyds: { t: "Jardy na mecz", lo: 150, hi: 480 }, nydsa: { t: "Jardy oddane rywalom na mecz", lo: 150, hi: 480, low: true }, ntov: { t: "Straty piłki na mecz", lo: 0, hi: 3.5, low: true },
     epf: { t: "Punkty zdobyte na mecz", lo: 50, hi: 105 }, epa: { t: "Punkty stracone na mecz", lo: 50, hi: 105, low: true }, etp: { t: "Punkty obu drużyn w meczu", lo: 110, hi: 200 },
     fin: { t: "Średnie miejsce na mecie", lo: 0, hi: 20, low: true }, quali: { t: "Średnie miejsce w kwalifikacjach", lo: 0, hi: 20, low: true }, fpts: { t: "Punkty na wyścig", lo: 0, hi: 26 }, fpod: { t: "% wyścigów na podium", lo: 0, hi: 100, pct: true }, ftop10: { t: "% wyścigów w top 10", lo: 0, hi: 100, pct: true }, dnf: { t: "% nieukończonych wyścigów", lo: 0, hi: 60, pct: true, low: true },
+    draws: { t: "% zremisowanych meczów", lo: 0, hi: 60, pct: true },
     won: { t: "% wygranych meczów", lo: 0, hi: 100, pct: true }, maps: { t: "% wygranych map", lo: 0, hi: 100, pct: true } };
   const NBA_PLAYER = { pts: ["Punkty na mecz"], min: ["Minuty na mecz"], usg: ["Udział w akcjach drużyny (Usage)", true], fga: ["Rzuty z gry na mecz"], reb: ["Zbiórki na mecz"], miss: ["Niecelne rzuty w meczach drużyny"], rebp: ["% zbiórek, gdy jest na parkiecie", true], ast: ["Asysty na mecz"], ast36: ["Asysty na 36 minut"], astp: ["% trafień kolegów po jego podaniu", true],
     "3pt": ["Trafione trójki na mecz"], "3pa": ["Próby za 3 na mecz"], "3pct": ["Skuteczność rzutów za 3", true], cover: ["% meczów z pokrytą linią", true], blk: ["Bloki na mecz"], blkp: ["% zablokowanych rzutów rywala za 2", true], opp_fg2a: ["Rzuty rywala za 2 na mecz"], stl: ["Przechwyty na mecz"], stlp: ["% akcji rywala z przechwytem", true], opp_tov: ["Straty rywala na mecz"], sum: ["Średnio na mecz"],
@@ -622,7 +623,7 @@
   // ---------- rankingi i tabele (24.12.2026) ----------
   // Dane: gotowe pliki liczone raz dziennie (standings/build.py w repo predyktor), GET /standings?id=.
   const TB_MENU = [["football", [["ekstraklasa", "Ekstraklasa", "pl"], ["premier-league", "Premier League", "gb-eng"], ["laliga", "LaLiga", "es"], ["serie-a", "Serie A", "it"], ["bundesliga", "Bundesliga", "de"], ["ligue-1", "Ligue 1", "fr"],
-      ["championship", "Championship", "gb-eng"], ["eredivisie", "Eredivisie", "nl"], ["liga-portugal", "Liga Portugal", "pt"], ["jupiler", "Jupiler Pro League", "be"], ["super-lig", "Süper Lig", "tr"], ["super-league", "Super League", "gr"], ["premiership", "Premiership", "gb-sct"]]],
+      ["championship", "Championship", "gb-eng"], ["eredivisie", "Eredivisie", "nl"], ["liga-portugal", "Liga Portugal", "pt"], ["jupiler", "Jupiler Pro League", "be"], ["super-lig", "Süper Lig", "tr"], ["super-league", "Super League", "gr"], ["premiership", "Premiership", "gb-sct"], ["mls", "MLS", "us"]]],
     ["tennis", [["tennis", "Tenis"]]], ["basketball", [["nba", "NBA", "us"], ["euroleague", "Euroliga", "eu"]]], ["hockey", [["nhl", "NHL", "us"]]], ["f1", [["f1", "Formuła 1"]]], ["nfl", [["nfl", "NFL", "us"]]], ["cs2", [["cs2", "Ranking CS2"]]]];
   const TB_IDS = TB_MENU.flatMap(([, l]) => l.map((x) => x[0])), tb = { id: null, data: {}, at: {}, q: "", all: false, open: new Set() };
   const tbFlag = (iso) => iso ? '<span class="fi fi-' + iso + '" aria-hidden="true"></span>' : "";
@@ -651,7 +652,7 @@
     tennis: [["Wiek", "Wiek w latach", (r) => r.age || "—", "x"], ["Punkty", "Punkty rankingowe", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>'], FORM],
     cs2: [["Punkty", "Punkty", (r) => '<b>' + r.pts.toLocaleString("pl-PL") + '</b>'], FORM],
     football: [["M", "Mecze", (r) => r.p], ["Z", "Zwycięstwa", (r) => r.w], ["R", "Remisy", (r) => r.d], ["P", "Porażki", (r) => r.l], ["Bramki", "Bramki zdobyte i stracone", (r) => r.gf + ":" + r.ga, "x"],
-      // Średnie i odsetki z meczów tego sezonu (właściciel, 27.12.2026, 18:29). Ekstraklasa nie ma xG w źródle, więc tych dwóch kolumn tam nie ma.
+      // Średnie i odsetki z meczów tego sezonu (właściciel, 27.12.2026, 18:29). Ekstraklasa i MLS nie mają xG w źródle, więc tych dwóch kolumn tam nie ma.
       ["xG", "Gole oczekiwane na mecz", (r) => dec2(r.xg), "more", "xg"], ["xGA", "Gole oczekiwane rywali na mecz", (r) => dec2(r.xga), "more", "xga"], ["+2,5", "Mecze powyżej 2,5 gola", (r) => share100(r.o25), "more", "o25"], ["BTTS", "Mecze, w których strzeliły obie drużyny", (r) => share100(r.btts), "more", "btts"],
       [...FORM_OT, "x"], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
     nba: [["M", "Mecze", (r) => r.p, "x tb-m"], ["Z", "Zwycięstwa bez dogrywki", (r) => '<b>' + (r.w - (r.otw || 0)) + '</b>'], ["ZD", "Zwycięstwa po dogrywce", (r) => r.otw ?? "—"], ["P", "Porażki bez dogrywki", (r) => r.l - (r.otl || 0)], ["PD", "Porażki po dogrywce", (r) => r.otl ?? "—"],
@@ -664,6 +665,8 @@
       ["Dom", "Bilans u siebie", (r) => r.home, "x wide"], ["Wyjazd", "Bilans na wyjeździe", (r) => r.away, "x wide"], ["+/−", "Średnia różnica punktów na mecz", (r) => signed(r.diff), "x tb-diff"], [...FORM_OT, "x"]],
     f1: [["Zespół", "Zespół", (r) => esc(r.car), "tb-car", "car"], ["Z", "Zwycięstwa", (r) => r.w], ["Podia", "Miejsca na podium", (r) => r.pod], ["Pkt", "Punkty", (r) => '<b>' + r.pts + '</b>']],
   };
+  // MLS: dwie konferencje obok siebie, więc punkty stoją zaraz po meczach, a kolumn +2,5 i BTTS nie ma (30.12.2026).
+  const TB_TWO = ((c) => [c[0], c[c.length - 1], ...c.slice(1, -1).filter((x) => x[3] !== "more")])(TB_COLS.football);
   TB_COLS.euroleague = TB_COLS.nba; // Euroliga (29.12.2026, 22:16): te same kolumny, jedna tabela
   // Wyśrodkowane przyciski, po jednym na dyscyplinę (właściciel, 27.12.2026, 15:39). Lista rozwija się tam, gdzie jest więcej niż jedna tabela.
   const tbDisc = (d) => d === "cs2" ? "Counter-Strike" : d === "nfl" ? "NFL" : d === "f1" ? "Formuła 1" : esc(DISC.find((x) => x.id === d)?.name || ""); // sama nazwa, bez ikony (właściciel, 29.12.2026, 11:46)
@@ -683,7 +686,7 @@
   const tbLegend = (rows) => { const got = Object.keys(TB_ZONES).map((k) => [k, rows.filter((r) => r.zone === k).map((r) => r.pos)]).filter(([, l]) => l.length).sort((a, b) => a[1][0] - b[1][0]);
     return got.length ? '<ul class="tb-legend" aria-label="Miejsca premiowane">' + got.map(([k, l]) => '<li><i class="tz-' + k + '" aria-hidden="true"></i><b>' + tbRanges(l) + '</b><span>' + TB_ZONES[k] + '</span></li>').join("") + '</ul>' : ""; };
   function tbRows(only) {
-    const d = tb.data[tb.id], cols = TB_COLS[d.kind].filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || (only ? [only] : d.tables).some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Zawodnik" : d.kind === "f1" ? (only?.title === "Kierowcy" ? "Kierowca" : "Konstruktor") : "Drużyna", step = 100;
+    const d = tb.data[tb.id], cols = (d.kind === "football" && d.tables.length > 1 ? TB_TWO : TB_COLS[d.kind]).filter((c) => (c[0] !== "Forma" || d.tables.some((t) => t.rows.some((r) => r.form))) && (!c[4] || (only ? [only] : d.tables).some((t) => t.rows.some((r) => r[c[4]] != null)))), long = d.kind === "tennis" || d.kind === "cs2", who = d.kind === "tennis" ? "Zawodnik" : d.kind === "f1" ? (only?.title === "Kierowcy" ? "Kierowca" : "Konstruktor") : "Drużyna", step = 100;
     const q = fold(tb.q).trim(), us = /^(nba|nhl|nfl)$/.test(d.kind); // NBA, NHL i NFL: samo miasto, pełna nazwa w dymku (właściciel, 29.12.2026, 11:36)
     return (only ? [only] : d.tables).map((t) => {
       const found = q ? t.rows.filter((r) => q.split(/\s+/).every((w) => fold(r.name || r.team).includes(w) || fold(r.roster).includes(w))) : t.rows, rows = long && !tb.all && !q ? found.slice(0, step) : found;
@@ -706,7 +709,7 @@
     const long = (v, year) => new Date(v + "T12:00:00Z").toLocaleDateString("pl-PL", { day: "numeric", month: "long", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" }), played = d.last && d.last !== d.as_of ? long(d.last) : "";
     const date = (t) => '<p class="tb-date">Stan na ' + esc(long(t?.as_of || d.as_of, true)) + (played ? '. ' + "Ostatni mecz: {d}".replace("{d}", esc(played)) : "") + '</p>', season = d.season || d.as_of.slice(0, 4), entry = TB_MENU.flatMap(([, l]) => l).find((x) => x[0] === tb.id), icon = tbFlag(d.flag || entry[2]);
     const two = d.tables.length === 2 && d.tables.every((t) => t.title), at = [...box.querySelectorAll(".tb-x")].map((x) => x.scrollLeft);
-    box.classList.toggle("tb-one", !two); box.classList.toggle("tb-foot", /^(football|euroleague)$/.test(d.kind));
+    box.classList.toggle("tb-one", !two); box.classList.toggle("tb-foot", !two && /^(football|euroleague)$/.test(d.kind));
     box.innerHTML = two ? [...d.tables].sort((a, b) => (b.title === "Konferencja Zachodnia") - (a.title === "Konferencja Zachodnia")).map((t) => tbPanel(icon + esc(srv(t.title)), tbRows(t) + date(t), season)).join("")
       : tbPanel(icon + esc(entry[3] || entry[1]), tbRows() + date(), season);
     box.querySelectorAll(".tb-x").forEach((x, i) => { x.scrollLeft = at[i] || 0; tbWatch?.observe(x); tbEdges(x); });

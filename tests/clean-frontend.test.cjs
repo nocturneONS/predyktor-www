@@ -421,3 +421,6 @@ test("zawodnicy NHL i NFL: nazwy, statystyki, skrót zakładu i „Dodaj typ” 
  const js=read("src/platform-v3.js"),add=read("src/admin-addtip.js"); for(const k of ["GOALS","ASSISTS","POINTS","SHOTS"]) assert.ok(js.includes("NHL_PLAYER_"+k+": "),k);
  for(const k of ["goals","assists","points","shots","toi"]) assert.ok(js.includes(" "+k+": ["),k); assert.ok(js.includes("PLAYER_BET = /^(NBA|NFL|NHL)_PLAYER_/i")); assert.ok(add.includes("/^(nba|nfl|nhl)$/.test(sport)"));
 });
+test("MLS: liga na kafelkach, w rankingach (dwie konferencje) i w statystykach typu (30.12.2026, 12:34)",()=>{
+ const js=read("src/platform-v3.js"); assert.ok(js.includes('MLS: ["MLS", "us"]')&&js.includes('["mls", "MLS", "us"]')&&js.includes("draws: { t:")); assert.ok(js.includes('!two && /^(football|euroleague)$/'));
+});
