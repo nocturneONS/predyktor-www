@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="bbd79b1da0";
+ const VERSION="694e9e2eba";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null,isAdmin=false;
  const button=document.getElementById("admin-console-button");
@@ -35,7 +35,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
     root.querySelectorAll('a[href="./"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();close.click()}));
    }
    await loadScript(BASE+"admin.js?v="+VERSION);
-   for(const f of ["post-md","admin-api","admin-newsroom","admin-social","admin-addtip","admin-tiplist"])await loadScript(BASE+"src/"+f+".js?v="+VERSION);
+   for(const f of ["post-md","admin-api","admin-cover-card","admin-newsroom","admin-social","admin-addtip","admin-tiplist"])await loadScript(BASE+"src/"+f+".js?v="+VERSION);
    await loadScript(BASE+"src/admin-value-tracking.js?v="+VERSION);
    if(isAdmin){await loadScript(BASE+"src/admin-site-stats.js?v="+VERSION);await loadScript(BASE+"src/admin-users.js?v="+VERSION)}
    await loadScript(BASE+"src/admin-billing.js?v="+VERSION);

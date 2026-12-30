@@ -158,7 +158,7 @@
     for (const quality of [.85, .7, .5]) { const b = await new Promise((ok) => c.toBlob(ok, "image/webp", quality)); if (b?.type !== "image/webp") throw Error("Ta przeglądarka nie zapisuje WebP. Użyj Chrome, Edge albo Firefoksa."); if (b.size < 1_450_000) return { blob: b, small: bmp.width < 1200, tall: bmp.height - sh > 12 }; }
     throw Error("Zdjęcie jest za duże. Wybierz mniejsze.");
   }
-  async function pickCover(file) { try { const { blob, small } = await webp(file, true); coverBlob = blob; const img = $("post-cover-preview"); img.src = URL.createObjectURL(blob); img.hidden = false; shown = null; credit = null; drawShots(); msg(small ? "Zdjęcie jest węższe niż 1200 px, więc może być nieostre." : ""); changed(); } catch (e) { msg(e.message, true); } }
+  async function pickCover(file) { card.stop(); try { const { blob, small } = await webp(file, true); coverBlob = blob; const img = $("post-cover-preview"); img.src = URL.createObjectURL(blob); img.hidden = false; shown = null; credit = null; drawShots(); msg(small ? "Zdjęcie jest węższe niż 1200 px, więc może być nieostre." : ""); changed(); } catch (e) { msg(e.message, true); } }
   // Zdjęcie główne (26.12.2026): news o osobie lub klubie dostaje zdjęcia na wolnej licencji z Wikimedia Commons, inny obraz AI. Kolejne kliknięcie daje następne.
   let shots = [], genAlt = "", generating = false, shown = null, credit = null;
   const genNote = (t, err) => say($("post-gen-note"), t, err);
@@ -168,12 +168,17 @@
     // Kadr w pionie da się przesunąć tylko wtedy, gdy zdjęcie jest wyższe niż 1200 × 630.
     $("post-focus-row").hidden = !shown?.tall; if (shown) $("post-focus").value = String(Math.round(shown.focus * 100)); drawCredit();
   }
-  const creditHtml = (c) => 'Fot. <a href="' + esc(c.source) + '" target="_blank" rel="noopener">' + esc(c.author) + "</a>, " + (c.license_url ? '<a href="' + esc(c.license_url) + '" target="_blank" rel="noopener">' + esc(c.license) + "</a>" : esc(c.license)) + ", Wikimedia Commons, zdjęcie przycięte";
+  const creditHtml = (c) => 'Fot. <a href="' + esc(c.source) + '" target="_blank" rel="noopener">' + esc(c.author) + "</a>, " + (c.license_url ? '<a href="' + esc(c.license_url) + '" target="_blank" rel="noopener">' + esc(c.license) + "</a>" : esc(c.license)) + ", Wikimedia Commons, " + (c.card ? "zdjęcie przycięte i połączone z grafiką" : "zdjęcie przycięte");
   function drawCredit() { const p = $("post-credit"); p.hidden = !credit; p.innerHTML = credit ? creditHtml(credit) + "." : ""; }
-  function resetShots() { for (const s of shots) if (s.local) URL.revokeObjectURL(s.url); shots = []; shown = null; genAlt = ""; genNote(""); $("post-gen-hint").value = ""; $("post-gen-mode").value = "auto"; drawShots(); }
+  function resetShots() { for (const s of shots) if (s.local) URL.revokeObjectURL(s.url); shots = []; shown = null; genAlt = ""; genNote(""); $("post-gen-hint").value = ""; $("post-gen-mode").value = "auto"; card.reset(); drawShots(); }
+  /** Grafika z szablonu (src/admin-cover-card.js) zastępuje zdjęcie główne tak samo jak zdjęcie z listy. */
+  const card = window.OwlCard.mount({ data: form, run: () => run, apply(blob, by, alt) {
+    const img = $("post-cover-preview"), field = $("post-alt"); if (img.src.startsWith("blob:") && !shots.some((x) => x.url === img.src)) URL.revokeObjectURL(img.src); coverBlob = blob; credit = by; shown = null; img.src = URL.createObjectURL(blob); img.hidden = false; $("post-cover").value = "";
+    if (!field.value.trim() || field.value === genAlt) { field.value = alt; genAlt = alt; } drawShots(); changed();
+  } });
   function addShot(s) { shots.push(s); while (shots.length > 12) { const i = shots.findIndex((x) => x !== shown && x !== s), old = shots.splice(i, 1)[0]; if (old.local) URL.revokeObjectURL(old.url); } }
   async function useShot(s, focus = s.focus) {
-    const mine = run; if (!s.src) { const r = await fetch(s.url, { referrerPolicy: "origin" }).catch(() => null); if (!r?.ok) throw Error("Nie udało się pobrać tego zdjęcia. Wybierz inne."); s.src = await r.blob(); }
+    card.stop(); const mine = run; if (!s.src) { const r = await fetch(s.url, { referrerPolicy: "origin" }).catch(() => null); if (!r?.ok) throw Error("Nie udało się pobrać tego zdjęcia. Wybierz inne."); s.src = await r.blob(); }
     const { blob, tall } = await webp(s.src, true, focus); if (mine !== run) return;
     s.focus = focus; s.tall = tall; s.used = true; shown = s; credit = s.credit || null; coverBlob = blob; const img = $("post-cover-preview"), alt = $("post-alt"); if (img.src.startsWith("blob:") && !shots.some((x) => x.url === img.src)) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); img.hidden = false; $("post-cover").value = "";
     // Opis podmieniamy tylko wtedy, gdy jest pusty albo pochodzi z poprzedniego zdjęcia z tej listy.

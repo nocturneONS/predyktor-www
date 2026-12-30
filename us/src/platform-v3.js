@@ -286,6 +286,8 @@
     logosAsked = true;
     try { const d = await request("/standings?id=logos"); if (!d?.teams) return; logos = d.teams; try { localStorage.setItem("owltips-logos", JSON.stringify(logos)); } catch {} redrawLogos(); } catch { /* zostają nazwy i sowy */ }
   }
+  /** Logo do grafiki newsa w Redakcji (src/admin-cover-card.js). */
+  window.OwlTeamLogo = async (sport, name) => { if (!logos) await loadLogos(); const hit = logoOf(sport, name); return hit && LOGO_URL.test(hit[0]) ? hit : null; };
   /** Nazwa pod sową: drużyna do dwóch wierszy, tenisista z inicjałem (właściciel, 29.12.2026, 10:35). */
   const lgName = (sport, name) => (/^(football|nba|nhl|nfl|euroleague|cs2)$/.test(sport) ? '<span class="lg-team" aria-hidden="true">' : '<span class="lg-person" aria-hidden="true"><span>') + esc(shortName(sport, name)) + (/^(football|nba|nhl|nfl|euroleague|cs2)$/.test(sport) ? '</span>' : '</span></span>');
   /** named: tam, gdzie logo zastępuje nazwę, pod sową stoi nazwa; inaczej nie byłoby wiadomo, kto gra. */

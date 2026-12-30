@@ -6,6 +6,7 @@ export const TEXT = {
   "post": "Wpis",
   "photo": "Fot. ",
   "cropped": "zdjęcie przycięte",
+  "combined": "zdjęcie przycięte i połączone z grafiką",
   "cats": "Kategorie",
   "path": "Ścieżka",
   "updated": "aktualizacja",
@@ -46,6 +47,7 @@ export const TEXT = {
  "de": {
   "photo": "Foto: ",
   "cropped": "zugeschnitten",
+  "combined": "zugeschnitten und mit einer Grafik kombiniert",
   "news": "News",
   "source": "Quelle: ",
   "post": "Beitrag",
@@ -89,6 +91,7 @@ export const TEXT = {
  "en": {
   "photo": "Photo: ",
   "cropped": "cropped",
+  "combined": "cropped and combined with a graphic",
   "news": "News",
   "source": "Source: ",
   "post": "Article",
@@ -132,6 +135,7 @@ export const TEXT = {
  "es": {
   "photo": "Foto: ",
   "cropped": "recortada",
+  "combined": "recortada y combinada con un gráfico",
   "news": "Noticias",
   "source": "Fuente: ",
   "post": "Artículo",
@@ -175,6 +179,7 @@ export const TEXT = {
  "it": {
   "photo": "Foto: ",
   "cropped": "ritagliata",
+  "combined": "ritagliata e combinata con una grafica",
   "news": "Notizie",
   "source": "Fonte: ",
   "post": "Articolo",
@@ -218,6 +223,7 @@ export const TEXT = {
  "pt": {
   "photo": "Foto: ",
   "cropped": "recortada",
+  "combined": "recortada e combinada com um gráfico",
   "news": "Notícias",
   "source": "Fonte: ",
   "post": "Artigo",
@@ -261,6 +267,7 @@ export const TEXT = {
  "us": {
   "photo": "Photo: ",
   "cropped": "cropped",
+  "combined": "cropped and combined with a graphic",
   "news": "News",
   "source": "Source: ",
   "post": "Article",

@@ -341,6 +341,7 @@
  "news": {
   "photo": "Photo: ",
   "cropped": "cropped",
+  "combined": "cropped and combined with a graphic",
   "news": "News",
   "source": "Source: ",
   "post": "Article",
