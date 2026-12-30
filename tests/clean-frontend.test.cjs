@@ -88,7 +88,7 @@ test("dashboard and auth JavaScript pass Node syntax validation",()=>{
 
 test("Redakcja (etap 1, 25.12.2026): newsy, dodawanie typu i lista typów podłączone do tras z tokenem",()=>{
  const html=read("src/admin-console-markup.js"),loader=read("src/admin-console.js"),api=read("src/admin-api.js"),news=read("src/admin-newsroom.js"),add=read("src/admin-addtip.js"),list=read("src/admin-tiplist.js");
- for(const f of ["post-md","admin-api","admin-newsroom","admin-social","admin-addtip","admin-tiplist"]){ assert.ok(loader.includes('"'+f+'"'),f); const r=spawnSync(process.execPath,["--check",path.join(root,"src",f+".js")],{encoding:"utf8"}); assert.equal(r.status,0,r.stderr); }
+ for(const f of ["post-md","admin-api","admin-cover-card","admin-newsroom","admin-social","admin-addtip","admin-tiplist"]){ assert.ok(loader.includes('"'+f+'"'),f); const r=spawnSync(process.execPath,["--check",path.join(root,"src",f+".js")],{encoding:"utf8"}); assert.equal(r.status,0,r.stderr); }
  assert.match(api,/authorization: "Bearer " \+ session\.access_token/);
  for(const t of ["/admin/news?status=pending","/admin/news/posts","/publish","/unpublish","/image","/cover","/admin/ai/edit","/admin/ai/fields","/admin/ai/news-draft","beforeunload"]) assert.ok(news.includes(t),"newsy: "+t);
  for(const t of ["/admin/tips/events","/admin/tips/sport-matches?sport=","/admin/tips/event-markets?event_id=","/admin/tips/sport","/publish"]) assert.ok(add.includes(t),"dodaj typ: "+t);
@@ -428,4 +428,14 @@ test("MLS: liga na kafelkach, w rankingach (dwie konferencje) i w statystykach t
 test("zdjęcia Wikimedia: panel podaje adres strony, bo bez niego Wikimedia odrzuca zapytania",()=>{
  const news=require("node:fs").readFileSync(require("node:path").join(__dirname,"../src/admin-newsroom.js"),"utf8");
  assert.doesNotMatch(news,/no-referrer/); assert.match(news,/referrerPolicy: "origin"/);
+});
+
+test("grafika newsa z szablonu: angielskie napisy, dane z meczu, podpis o połączeniu, wszystkie pola w panelu (30.12.2026)",async()=>{
+ const w={};new Function("window",read("src/admin-cover-card.js"))(w);const f=w.OwlCard.fields,next={home:"Houston Rockets",away:"Los Angeles Lakers",start_at:"2027-01-03T01:00:00Z",league:"NBA",sport:"nba"};
+ assert.deepEqual(f({template:"return",person:"Luka Dončić",club:"Los Angeles Lakers",other:null,next}),{template:"return",person:"Luka Dončić",club:"Los Angeles Lakers",other:"Houston Rockets",big:"Back in action",foot:"Next game: Houston Rockets, Sat, Jan 2"});
+ assert.equal(f({template:"return",person:"X",club:"A Club",other:"B Club",next:null}).foot,"Next game: B Club"); assert.equal(f({template:"injury",person:"X",club:"A",note:null}).foot,"");
+ const p=f({template:"preview",club:"Rangers",next:{home:"Rangers",away:"Dundee",start_at:"2026-12-30T19:45:00Z",league:"Scottish Premiership",sport:"football"}}); assert.equal(p.big,"20:45"); assert.equal(p.foot,"Wed, Dec 30 (CET), Scottish Premiership");
+ for(const b of Object.values(w.OwlCard.BACK)) assert.ok(fs.existsSync(path.join(root,"assets",b)),b);
+ const js=read("src/admin-cover-card.js"),html=read("src/admin-console-markup.js"); for(const m of js.matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(html.includes('id="'+m[1]+'"'),m[1]); for(const k of ["kind","person","club","other","big","foot"]) assert.ok(html.includes('id="post-card-'+k+'"'),k);
+ const url=x=>require("node:url").pathToFileURL(path.join(root,x)).href,{photoCredit}=await import(url("functions/_post.js")),{TEXT}=await import(url("functions/_text.js")),c={author:"A",license:"CC BY 4.0",license_url:"https://creativecommons.org/licenses/by/4.0",source:"https://commons.wikimedia.org/wiki/File:A.jpg",card:true}; for(const [l,T] of Object.entries(TEXT)) assert.ok(T.combined&&photoCredit(c,T).includes(T.combined),l);
 });

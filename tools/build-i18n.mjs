@@ -57,7 +57,7 @@ export function termsPage(lang) {
 }
 const load = (lang) => JSON.parse(read("i18n/" + lang + ".json"));
 /** Teksty stron wpisów renderowanych na serwerze (functions/news). */
-export const newsText = () => "// Plik budowany przez tools/build-i18n.mjs z sekcji \"news\" w i18n/<język>.json.\nexport const TEXT = " + JSON.stringify({ pl: { news: "Wiadomości", source: "Źródło: ", post: "Wpis", photo: "Fot. ", cropped: "zdjęcie przycięte", ...JSON.parse(read("i18n/news.pl.json")), locale: "pl-PL" }, ...Object.fromEntries(Object.entries(LOCALE).map(([l, locale]) => [l, { ...load(l).news, locale }])) }, null, 1) + ";\n";
+export const newsText = () => "// Plik budowany przez tools/build-i18n.mjs z sekcji \"news\" w i18n/<język>.json.\nexport const TEXT = " + JSON.stringify({ pl: { news: "Wiadomości", source: "Źródło: ", post: "Wpis", photo: "Fot. ", cropped: "zdjęcie przycięte", combined: "zdjęcie przycięte i połączone z grafiką", ...JSON.parse(read("i18n/news.pl.json")), locale: "pl-PL" }, ...Object.fromEntries(Object.entries(LOCALE).map(([l, locale]) => [l, { ...load(l).news, locale }])) }, null, 1) + ";\n";
 /** Strategie i kalkulatory pod własnym adresem (właściciel, 27.12.2026, 22:29): gotowy HTML, który functions/_learn.js wkłada w powłokę platformy. `js(plik)` daje źródło w danym języku. */
 export function learn(lang, js) {
   const window = {}, box = { window, document: { addEventListener() {}, getElementById: () => null }, Intl }; vm.createContext(box);
