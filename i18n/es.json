@@ -933,8 +933,6 @@
   "Mistrz świata konstruktorów": "Campeón del mundo de constructores",
   "W NFL Owl zna spodziewanego rozgrywającego, ale nie inne kontuzje, w Formule 1 nie zna treningów i kwalifikacji, a w CS2 zmian w składach. W teście na 1374 meczach NFL (2022–2026) trafił zwycięzcę w 64,5% meczów, a faworyt bukmacherów wygrał w 67,8%. W CS2 i Formule 1 nie mamy dawnych kursów, więc takiego porównania jeszcze nie ma.": "En la NFL, Owl conoce al quarterback previsto, pero no otras lesiones; en la Fórmula 1 no conoce los entrenamientos ni la clasificación, y en CS2 no conoce los cambios de plantilla. En una prueba con 1374 partidos de la NFL (2022–2026) acertó el ganador en el 64,5% de los partidos, mientras que el favorito de las casas de apuestas ganó en el 67,8%. No tenemos cuotas antiguas de CS2 ni de Fórmula 1, así que esa comparación aún no existe.",
   "Dla kraju wybranego w ustawieniach nie mamy jeszcze bukmacherów, więc nie wysyłamy alertów o kursach. Typy przychodzą normalnie.": "Todavía no tenemos casas de apuestas para el país elegido en los ajustes, así que no enviamos alertas de cuotas. Los pronósticos llegan con normalidad.",
-  "W kraju, z którego wchodzisz, nie pokazujemy kursów bukmacherów. Market Edge, Value Bets i Dropping odds są tu puste.": "No mostramos cuotas de casas de apuestas en el país desde el que entras. Market Edge, Value Bets y Dropping odds están vacíos aquí.",
-  "W kraju, z którego wchodzisz, nie pokazujemy kursów bukmacherów.": "No mostramos cuotas de casas de apuestas en el país desde el que entras.",
   "Zarejestruj się": "Registrarse",
   "Kontuzje, transfery i zmiany, które warto znać.": "Lesiones, fichajes y cambios que conviene conocer.",
   "Newsy przed meczem": "Noticias antes del partido",
@@ -1556,7 +1554,6 @@
   "Kursy bukmacherów": "Cuotas de las casas de apuestas",
   "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Al pulsar «Comparar cuotas» se muestra la cuota de cada casa de apuestas y, si la línea va con retraso, también su línea.",
   "Przy każdym zakładzie jest wielkość spadku. Po kliknięciu „Porównaj kursy” zobaczysz obecny kurs u każdego bukmachera i jego zmianę od pierwszego, jaki zapisaliśmy.": "En cada apuesta se indica el tamaño de la bajada. Al pulsar «Comparar cuotas» verás la cuota actual de cada casa de apuestas y su cambio desde la primera que registramos.",
-  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Na kafelku jest bukmacher z największym spadkiem. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA, Euroligę, NHL i NFL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła) oraz Formułę 1. Kursy odświeżamy co około 2 godziny.": "Mostramos apuestas en las que al menos 3 casas han bajado la cuota un 5% o más respecto a la primera que registramos en ellas. En la tarjeta aparece la casa con la mayor bajada. Seguimos el fútbol (ganador, total de goles 2,5, ambos equipos marcan, sin empates), el tenis, la NBA, la Euroliga, la NHL y la NFL (ganador, hándicap y total, si la línea no ha cambiado) y la Fórmula 1. Actualizamos las cuotas cada 2 horas aproximadamente.",
   "Powyżej 2,5": "Más de 2,5",
   "Poniżej 2,5": "Menos de 2,5",
   "Nie": "No",
@@ -1613,6 +1610,15 @@
   "Ostatnie 5 wyścigów": "Últimas 5 carreras",
   "Kwalifikacje": "Clasificación",
   "Wyścigi": "Carreras",
-  "Bez informacji o kontuzjach i zmianach roli zawodnika.": "Sin información sobre lesiones ni cambios de rol del jugador."
+  "Bez informacji o kontuzjach i zmianach roli zawodnika.": "Sin información sobre lesiones ni cambios de rol del jugador.",
+  "Pokazujemy zakłady, na które co najmniej 3 bukmacherów obniżyło kurs o minimum 5% względem pierwszego kursu, jaki u nich zapisaliśmy. Śledzimy piłkę nożną (zwycięzca, liczba goli 2,5, obie drużyny strzelą, bez remisów), tenis, NBA, Euroligę, NHL i NFL (zwycięzca, handicap i suma, jeśli linia się nie zmieniła) oraz Formułę 1. Kursy odświeżamy co około 2 godziny.": "Mostramos apuestas en las que al menos 3 casas han bajado la cuota un 5% o más respecto a la primera que registramos en ellas. Seguimos el fútbol (ganador, total de goles 2,5, ambos equipos marcan, sin empates), el tenis, la NBA, la Euroliga, la NHL y la NFL (ganador, hándicap y total, si la línea no ha cambiado) y la Fórmula 1. Actualizamos las cuotas cada 2 horas aproximadamente.",
+  "kurs orientacyjny": "cuota orientativa",
+  "Kurs orientacyjny": "Cuota orientativa",
+  "Średnia kursów bukmacherów": "Media de las cuotas de las casas",
+  "Nie ma go już na liście.": "Ya no está en la lista.",
+  "W kraju, z którego wchodzisz, nie pokazujemy bukmacherów, dlatego sekcja Value Bets jest niedostępna.": "En el país desde el que entras no mostramos casas de apuestas, por eso la sección Value Bets no está disponible.",
+  "W kraju, z którego wchodzisz, nie pokazujemy nazw bukmacherów ani porównania ich kursów, a sekcja Value Bets jest niedostępna.": "En el país desde el que entras no mostramos nombres de casas de apuestas ni comparamos sus cuotas, y la sección Value Bets no está disponible.",
+  "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "Si un pronóstico tiene cuota orientativa, es la media de las cuotas de las casas cuyas ofertas recopilamos. No es una oferta, y en tu casa de apuestas la cuota puede ser distinta.",
+  "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "El porcentaje de la tarjeta es la bajada de la cuota media en todas las casas que seguimos y que ofrecen esta apuesta."
  }
 }
