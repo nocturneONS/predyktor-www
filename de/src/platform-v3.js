@@ -1238,6 +1238,8 @@
     if (section === "late") return { ...base, name: shortBet(m.label), kind: marketName(m.market_name) };
     const e = { sport: m.sport, home_player: m.home, away_player: m.away }, d = { market: { canonical_market_id: m.market, canonical_line: m.line }, selection: m.selection }; return { ...base, name: dropName(e, d), kind: DO_MARKET[m.market] || "" };
   }
+  // Po rozpoczęciu typ czeka tu tylko na wynik: rozliczony znika od razu, a nierozliczony najpóźniej 3 dni po starcie. Głos zostaje i liczy się do skuteczności (właściciel, 30.12.2026, 23:55).
+  const waiting = (t) => !notStarted(t) && t.status !== "settled" && !t.result && Date.now() - Date.parse(t.start) < 3 * 864e5;
   /** „Moje typy”: wszystko z moim kciukiem, w górę albo w dół. Przy kursie, który się zmienił, jest ta zmiana. */
   function drawMine() {
     const host = $("#mine-list"); if (!host || !state.session) return; const who = state.session.user.id;
@@ -1247,7 +1249,7 @@
     const note = (id, gone) => { const c = moved[id]; return (c ? "<p class=\"mine-ch\">Quote: <b>" + esc(odd(c[0])) + TO + esc(odd(c[1])) + '</b> <em class="' + (c[1] > c[0] ? "up" : "dn") + '">' + pctText(Math.abs((c[1] - c[0]) / c[0] * 100), c[1] > c[0] ? "+" : "−") + '</em></p>' : "") + (gone ? '<p class="mine-ch">' + (NO_BOOKS ? "Steht nicht mehr auf der Liste." : "Nicht mehr in der Liste. Quote vom Zeitpunkt deines Daumens.") + '</p>' : ""); };
     const cell = (id, html, gone) => '<div class="mine-i">' + html + note(id, gone) + '</div>', group = (name, cls, list) => (list.length ? '<h2 class="mine-t">' + name + '</h2><div class="' + cls + '">' + list.join("") + '</div>' : "");
     const tips = state.tips.filter((t) => t.my), odds = (p) => rows.filter((t) => t.vote.startsWith(p)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map((t) => cell(t.vote, oddsCard(t), t.gone));
-    const html = group("Tipps", "grid", tips.filter(notStarted).map((t) => cell(t.id, card(t)))) + group("Market Edge", "me-grid", odds("edge|")) + group("Value Bets", "me-grid", odds("late|")) + group("Dropping odds", "me-grid", odds("drop|")) + group("Bereits gestartet", "grid", tips.filter((t) => !notStarted(t)).slice(0, 12).map((t) => cell(t.id, card(t))));
+    const html = group("Tipps", "grid", tips.filter(notStarted).map((t) => cell(t.id, card(t)))) + group("Market Edge", "me-grid", odds("edge|")) + group("Value Bets", "me-grid", odds("late|")) + group("Dropping odds", "me-grid", odds("drop|")) + group("Bereits gestartet", "grid", tips.filter(waiting).slice(0, 12).map((t) => cell(t.id, card(t))));
     const rowsAt = [...host.querySelectorAll(":scope>.mine-t")].map((h) => [h.textContent, h.nextElementSibling.scrollLeft]); // odświeżenie nie cofa przesuniętego wiersza
     setHtml(host, html || "<div class=\"placeholder\">Du hast noch keine eigenen Tipps. Klicke bei einem Tipp oder einer Quote auf den Daumen, dann erscheint er hier.</div>");
     host.querySelectorAll(":scope>.mine-t").forEach((h) => { const at = rowsAt.find(([n]) => n === h.textContent)?.[1]; if (at) h.nextElementSibling.scrollLeft = at; });
