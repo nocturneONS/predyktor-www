@@ -149,6 +149,27 @@
   // Nowe konto z tych serwisów akceptuje regulamin na platformie, razem z wyborem pseudonimu.
   // Telegram to własny dostawca (custom:telegram), którego lista ustawień może nie podawać — włącza go stała poniżej.
   const TELEGRAM_ON = true; // dostawca custom:telegram działa w Supabase od 30.12.2026
+  // Okienko Telegrama otwierane z naszej strony (właściciel, 30.12.2026, 19:55): Telegram widzi owltips.app, a nie adres Supabase. Próba: tylko z ?tg w adresie.
+  // Biblioteka Telegrama oddaje podpisany żeton, a sprawdza go Supabase. Bez biblioteki albo w przeglądarce wewnątrz Telegrama zostaje zwykłe przejście.
+  const TG_WINDOW = params.has("tg"), TG_BOT = 9239035738; let tgKey = null; // numer bota jest jawny
+  if (TG_WINDOW) { const s = document.createElement("script"); s.src = "https://oauth.telegram.org/js/telegram-login.js"; s.async = true; document.head.append(s); tgNonce(); }
+  /** Jednorazowy klucz: Telegram dostaje skrót, Supabase oryginał. Gotowy przed kliknięciem, bo okienko musi się otworzyć od razu. */
+  async function tgNonce() {
+    const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""), raw = hex(crypto.getRandomValues(new Uint8Array(24)));
+    tgKey = null; tgKey = { raw, hash: hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw))) };
+  }
+  function tgLogin() {
+    const key = tgKey; tgNonce();
+    window.Telegram.Login.auth({ client_id: TG_BOT, scope: ["openid"], nonce: key.hash, lang: document.documentElement.lang.slice(0, 2) || "en" }, async (r) => {
+      try {
+        if (!r?.id_token) { msg("L'accesso è stato interrotto. Riprova o usa l'e-mail.", true); return; }
+        const { error } = await client.auth.signInWithIdToken({ provider: "custom:telegram", token: r.id_token, nonce: key.raw });
+        if (!error) { await go(); return; }
+        console.warn("telegram_login_failed", error.code || error.message); msg(closed && /saving new user|signup/i.test(error.message || "") ? "La registrazione è al momento chiusa." : "Impossibile aprire l'accesso. Riprova o usa l'e-mail.", true);
+      } catch { msg("Impossibile aprire l'accesso. Riprova o usa l'e-mail.", true); }
+      finally { oauth.forEach((x) => { x.disabled = false; }); }
+    });
+  }
   const social = $("lg-social"), oauth = [...document.querySelectorAll("[data-oauth]")];
   fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: KEY } }).then((r) => r.ok ? r.json() : null).then((d) => {
     // Do otwarcia widać oba przyciski (właściciel, 30.12.2026, 18:59); niepodłączony mówi o tym po kliknięciu. Po otwarciu niepodłączony znika.
@@ -162,7 +183,9 @@
     oauth.forEach((x) => { x.disabled = true; });
     try {
       if (!client) throw Error("client");
-      if (mode === "signup" && code) saveRef(code); try { sessionStorage.setItem("owltips-oauth", "1"); } catch { /* bez pamięci przeglądarki */ }
+      if (mode === "signup" && code) saveRef(code);
+      if (TG_WINDOW && b.dataset.oauth === "custom:telegram" && tgKey && window.Telegram?.Login && !window.TelegramWebviewProxy) { tgLogin(); return; }
+      try { sessionStorage.setItem("owltips-oauth", "1"); } catch { /* bez pamięci przeglądarki */ }
       const { error } = await client.auth.signInWithOAuth({ provider: b.dataset.oauth, options: { redirectTo: HOME } });
       if (error) throw error;
     } catch { oauth.forEach((x) => { x.disabled = false; }); msg("Impossibile aprire l'accesso. Riprova o usa l'e-mail.", true); }
