@@ -18,24 +18,21 @@
   const toast = (t) => { msg(t); $("nr-message").classList.add("ed-toast"); fade = setTimeout(() => msg(""), 8000); };
 
   // ---------------- Lista ----------------
-  // Decyzje uczą redaktora GPT (30.12.2026). Jego zdanie pokazujemy dopiero po decyzji, żeby nie podpowiadało.
-  const REASON = { minor: "Mało ważne", old: "Stare", rumour: "Plotka", scope: "Nie nasza liga lub sport", duplicate: "Powtórka", unclear: "Niejasne", other: "Inny powód" };
-  let editor = null, asking = null, insiders = null;
-  const opinion = (ai, verdict) => !ai ? "" : (ai.verdict === verdict ? " GPT zdecydowałby tak samo" : ai.verdict === "publish" ? " GPT by to opublikował" : " GPT by to odrzucił (" + (REASON[ai.reason] || REASON.other).toLowerCase() + ")") + (ai.why ? ": " + ai.why.replace(/\.+$/, "") : "") + ".";
-  function drawEditor() {
-    const p = $("nr-editor"), e = editor; p.hidden = tab !== "proposal" || !e; if (p.hidden) return; const usd = (v) => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    p.textContent = "Zapisane decyzje: " + e.decisions + (e.decisions ? ", w tym do publikacji: " + e.publish : "") + ". " + (e.on ? (e.judged ? "GPT zgodził się z redakcją w " + e.agree + " z " + e.judged + " ocenionych." + (e.ai_publish ? " Z tych, które chciał opublikować, trafnie wybrał " + e.both + " z " + e.ai_publish + "." : "") : "GPT ocenia już propozycje, wynik pokażemy po pierwszych decyzjach.") + " Koszt w tym miesiącu: " + usd(e.usd) + " z " + usd(e.usd_cap) + " USD." : "GPT nie ma jeszcze klucza, więc na razie zapisujemy same decyzje.")
-      + (insiders ? " Insiderzy na X w tym miesiącu: odczytane posty " + insiders.posts + ", do redakcji " + insiders.kept + ", koszt " + usd(insiders.usd) + " z " + usd(insiders.usd_cap) + " USD." + (insiders.error ? " X odmówił odczytu (" + insiders.error.replace("x:", "") + "), spróbujemy później." : "") + (insiders.refused.length ? " Konto się nie zgadza, nie czytamy: " + insiders.refused.join(", ") + "." : "") : "");
+  // Newsy pisze i zatwierdza redakcja, bez ocen AI (właściciel, 30.12.2026, 17:19). Nad propozycjami widać tylko zużycie X.
+  let insiders = null;
+  function drawInsiders() {
+    const p = $("nr-editor"), x = insiders; p.hidden = tab !== "proposal" || !x; if (p.hidden) return; const usd = (v) => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    p.textContent = "Insiderzy na X w tym miesiącu: odczytane posty " + x.posts + ", do redakcji " + x.kept + ", koszt " + usd(x.usd) + " z " + usd(x.usd_cap) + " USD." + (x.error ? " X odmówił odczytu (" + x.error.replace("x:", "") + "), spróbujemy później." : "") + (x.refused.length ? " Konto się nie zgadza, nie czytamy: " + x.refused.join(", ") + "." : "");
   }
   async function decide(id, body, done) {
-    try { const r = await call("/admin/news/" + id + "/review", { body }); editor = r.editor || editor; done(); draw(); if (body.decision !== "unchoose") toast((body.decision === "choose" ? "Zapisane: nadaje się." : "Odrzucone.") + opinion(r.ai, body.decision === "choose" ? "publish" : "reject")); else msg(""); } catch (x) { draw(); msg(x.message, true); }
+    try { await call("/admin/news/" + id + "/review", { body }); done(); draw(); if (body.decision !== "unchoose") toast(body.decision === "choose" ? "Zapisane: nadaje się." : "Odrzucone."); else msg(""); } catch (x) { draw(); msg(x.message, true); }
   }
   let rows = [], tab = "all", failed = null, loaded = false; const picked = new Set();
   async function load() {
     const host = $("nr-list"); if (!host) return; if (!loaded) host.innerHTML = loading;
     try {
       const [queue, posts] = await Promise.all([call("/admin/news?status=pending&limit=200"), call("/admin/news/posts?status=all")]);
-      editor = queue.editor || null; insiders = queue.x || null;
+      insiders = queue.x || null;
       rows = [...(queue.items || []).map((n, i) => ({ id: n.id, state: "proposal", title: n.title_pl || n.title, category: SPORT_CATEGORY[n.sport] || null, topic: n.topic || "general", source: n.source, url: n.url, at: n.published_at, rank: i, trust: n.trust, chosen: n.chosen, mentions: n.mentions?.length ? n.mentions : [{ source: n.source, url: n.url }], note: noteOf(n), text: [n.title, n.description, ...(n.mentions || []).map((m) => m.source)].join(" ") })),
         ...(posts.posts || []).map((p) => { const st = stateOf(p); return { id: p.id, state: st, title: p.title, category: p.category, topic: p.topic || "general", source: p.source_items?.[0]?.source || "", at: p.updated_at, pub: p.publish_at || p.published_at, slug: p.slug, text: (p.tags || []).join(" "),
           public: st === "live" || (st === "archive" && !!p.published_at), note: st === "live" ? "na stronie od " + day(p.publish_at || p.published_at) : st === "wait" ? "wyjdzie " + day(p.publish_at) : st === "archive" ? (p.published_at ? "adres dalej działa" : "schowany szkic") : "zapisany " + when(p.updated_at) }; })];
@@ -50,7 +47,7 @@
   function draw() {
     const count = (s) => rows.filter((r) => (s === "all" ? r.state !== "archive" : r.state === s)).length;
     for (const b of document.querySelectorAll("#nr-tabs [data-tab]")) { b.setAttribute("aria-pressed", String(b.dataset.tab === tab)); b.querySelector("span").textContent = failed && !rows.length ? "" : count(b.dataset.tab); }
-    drawEditor(); const c = $("news-review-count"); if (c && !failed) c.textContent = String(count("proposal"));
+    drawInsiders(); const c = $("news-review-count"); if (c && !failed) c.textContent = String(count("proposal"));
     const host = $("nr-list"); if (failed && !rows.length) { host.innerHTML = error(failed, "news"); return; }
     const q = plain($("nr-q").value).split(/\s+/).filter(Boolean), cat = $("nr-cat").value, disc = $("nr-disc").value, sort = $("nr-sort").value;
     const list = rows.filter((r) => (tab === "all" ? r.state !== "archive" : r.state === tab) && (!cat || r.topic === cat) && (!disc || r.category === disc) && q.every((w) => plain(r.title + " " + r.source + " " + r.text).includes(w)))
@@ -61,7 +58,7 @@
     if (!list.length) { host.innerHTML = '<div class="empty-state">' + (q.length || cat || disc ? "Nic nie pasuje do wyszukiwania i filtrów. <button class=\"ed-link\" type=\"button\" id=\"nr-clear\">Wyczyść</button>" : { all: "Nie ma jeszcze żadnych newsów. Pobierz propozycje albo napisz pierwszy news.", proposal: "Brak nowych propozycji. Źródła czytamy co kilka minut. Wiadomości o zawodnikach znikają po dobie, pozostałe po 2 dniach.", draft: "Nie masz szkiców.", wait: "Nic nie jest zaplanowane.", live: "Na stronie nie ma jeszcze newsów.", archive: "Archiwum jest puste." }[tab]) + "</div>"; return; }
     const act = (r) => r.state === "proposal" ? iconBtn("check", r.chosen ? "Cofnij: nadaje się" : "Nadaje się", 'aria-pressed="' + !!r.chosen + '" data-choose', r) + iconBtn("add", "Napisz news", "data-write", r) + iconBtn("reject", "Odrzuć", "data-reject", r)
       : (r.state === "archive" ? iconBtn("restore", "Przywróć", "data-restore-post", r) : iconBtn("edit", "Edytuj", "data-edit", r)) + (r.public ? '<a class="ed-ico" href="/pl/news/' + esc(r.slug) + '" target="_blank" rel="noopener" title="Otwórz na stronie" aria-label="Otwórz na stronie: ' + esc(r.title) + '">' + icon("open") + "</a>" : "") + (r.state === "archive" ? "" : iconBtn("archive", "Archiwizuj", "data-archive", r));
-    host.innerHTML = '<table class="ed-table"><thead><tr><th scope="col">News</th><th scope="col">Kategoria</th><th scope="col">Źródło</th><th scope="col">Stan</th><th scope="col">Czynności</th></tr></thead><tbody>' + list.map((r) => '<tr><th scope="row"><div class="ed-title">' + (r.state === "proposal" ? '<input type="checkbox" data-pick="' + esc(r.id) + '"' + (picked.has(r.id) ? " checked" : "") + ' aria-label="Zaznacz: ' + esc(r.title) + '">' : "") + "<span>" + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : r.state === "archive" ? "<b>" + esc(r.title) + "</b>" : '<button type="button" class="ed-open" data-edit="' + esc(r.id) + '">' + esc(r.title) + "</button>") + "<small>" + esc(r.note) + "</small>" + (asking === r.id ? '<span class="ed-why" role="group" aria-label="Powód odrzucenia">' + Object.entries(REASON).map(([k, v]) => '<button type="button" data-why="' + k + '">' + v + "</button>").join("") + '<button type="button" class="ed-link" data-why="">Anuluj</button></span>' : "") + "</span></div></th>"
+    host.innerHTML = '<table class="ed-table"><thead><tr><th scope="col">News</th><th scope="col">Kategoria</th><th scope="col">Źródło</th><th scope="col">Stan</th><th scope="col">Czynności</th></tr></thead><tbody>' + list.map((r) => '<tr><th scope="row"><div class="ed-title">' + (r.state === "proposal" ? '<input type="checkbox" data-pick="' + esc(r.id) + '"' + (picked.has(r.id) ? " checked" : "") + ' aria-label="Zaznacz: ' + esc(r.title) + '">' : "") + "<span>" + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : r.state === "archive" ? "<b>" + esc(r.title) + "</b>" : '<button type="button" class="ed-open" data-edit="' + esc(r.id) + '">' + esc(r.title) + "</button>") + "<small>" + esc(r.note) + "</small>" + "</span></div></th>"
       + '<td data-l="Kategoria">' + esc(TOPIC[r.topic] || "—") + '</td><td data-l="Źródło">' + (r.mentions ? r.mentions.map((m) => /^https:\/\//.test(m.url) ? '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.source) + "</a>" : esc(m.source)).join(", ") : esc(r.source || "—")) + '</td><td><span class="ed-state" data-state="' + r.state + '"' + (r.trust ? ' data-trust="' + esc(r.trust) + '"' : "") + ">" + (TRUST[r.trust] || STATE[r.state]) + '</span></td><td class="ed-acts"><div>' + act(r) + "</div></td></tr>").join("") + "</tbody></table>";
   }
   async function usage() {
@@ -272,7 +269,7 @@
     try {
       const r = await call("/admin/ai/news-draft", { body: { item_ids: ids } }); if (mine !== run) return; const d = r.draft; sources = r.source_items?.length ? r.source_items : sources; candidates = r.candidates || [];
       const base = post; fill({ ...(base || {}), ...d, slug: base?.slug || d.slug || slugify(d.title), category: base?.category || d.category || $("post-cat").value, topic: base?.topic || $("post-topic").value, unconfirmed: base?.unconfirmed ?? $("post-unconfirmed").checked, source_items: sources, event_id: base?.event_id || candidates[0]?.event_id || null }); post = base; drawState();
-      clean = ""; changed(); if (d.alt_titles?.length) { ideas = { titles: d.alt_titles, lead: "", seo_title: "", meta_description: "", category: null, tags: [] }; drawIdeas(r.warnings); } msg("Szkic gotowy. " + (r.checked ? (r.checked.problems.length ? "GPT sprawdził tekst i zgłasza: " + r.checked.problems.join(" ") + " " : "GPT sprawdził tekst, bez uwag. ") : "") + stuff(r.material) + warn(r.warnings), r.warnings?.length || r.material?.thin); usage();
+      clean = ""; changed(); if (d.alt_titles?.length) { ideas = { titles: d.alt_titles, lead: "", seo_title: "", meta_description: "", category: null, tags: [] }; drawIdeas(r.warnings); } msg("Szkic gotowy. " + stuff(r.material) + warn(r.warnings), r.warnings?.length || r.material?.thin); usage();
     } catch (e) { if (mine === run) msg(e.message + " Możesz napisać news ręcznie.", true); } finally { $("post-redraft").disabled = false; }
   }
 
@@ -311,8 +308,7 @@
     if (d.write) { post = null; candidates = []; return aiDraft([d.write]); }
     if (b.id === "nr-picked-go") { post = null; candidates = []; const ids = [...picked]; picked.clear(); return aiDraft(ids); }
     if (b.id === "nr-picked-off") { picked.clear(); return draw(); }
-    if (d.reject) { asking = asking === d.reject ? null : d.reject; msg(""); draw(); (asking ? document.querySelector(".ed-why button") : document.querySelector('[data-reject="' + d.reject + '"]'))?.focus(); return; }
-    if (d.why !== undefined) { const id = asking; asking = null; if (!d.why) { draw(); document.querySelector('[data-reject="' + id + '"]')?.focus(); return; } b.disabled = true; return decide(id, { decision: "reject", reason: d.why }, () => { rows = rows.filter((r) => r.id !== id); picked.delete(id); }); }
+    if (d.reject) { b.disabled = true; return decide(d.reject, { decision: "reject" }, () => { rows = rows.filter((r) => r.id !== d.reject); picked.delete(d.reject); }); }
     if (d.choose) { const r = rows.find((x) => x.id === d.choose); b.disabled = true; return decide(d.choose, { decision: r?.chosen ? "unchoose" : "choose" }, () => { if (r) r.chosen = !r.chosen; }); }
     if (d.edit) { b.disabled = true; try { const r = await call("/admin/news/posts/" + d.edit); candidates = []; sources = []; fill(r.post); } catch (x) { msg(x.message, true); } finally { b.disabled = false; } return; }
     if (d.archive) { const r = rows.find((x) => x.id === d.archive); if (r?.state === "live" && asked !== b) { asked = b; b.textContent = "Na pewno?"; b.classList.add("sure"); setTimeout(() => { if (asked === b) { asked = null; b.innerHTML = icon("archive"); b.classList.remove("sure"); } }, 4000); return; } asked = null; b.disabled = true; return move(d.archive, "archive", r?.public ? "News jest w archiwum. Zniknął z list, a jego adres dalej działa." : "Szkic jest w archiwum."); }
