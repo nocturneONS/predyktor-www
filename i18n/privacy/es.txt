@@ -26,6 +26,7 @@ Si algún día quisiéramos usar cookies analíticas o publicitarias, antes te p
 | Correo electrónico y texto del mensaje del formulario de contacto | Responder a tu mensaje | Nuestro interés legítimo: responder a las preguntas |
 | Dirección IP, tipo de navegador, hora de conexión | Seguridad y solución de fallos | Nuestro interés legítimo: un sitio fiable y seguro |
 | País y ciudad aproximada, página desde la que llegas, secciones y páginas visitadas, deporte consultado, tiempo en la web, tipo de dispositivo y navegador, tipo de plan | Estadísticas de visitas. La dirección IP solo sirve para determinar el país y la ciudad y contar las visitas de un día | Nuestro interés legítimo: saber qué funciona en la web y qué mejorar |
+| País determinado a partir de la dirección IP | Solo mostramos casas de apuestas del país desde el que entras. Para este fin no guardamos el país. Si activas las alertas por mensajería, recordamos si podemos enviarte cuotas de casas de apuestas polacas | Nuestro interés legítimo: cumplir las normas sobre publicidad del juego |
 Facilitar los datos es voluntario, pero sin correo electrónico no puedes crear una cuenta y sin cuenta no puedes comprar Premium. En el chat, los demás ven tu apodo, tu foto de perfil y tus mensajes.
 No vendemos datos. No tomamos sobre ti decisiones exclusivamente automatizadas que tengan efectos legales.
 ## 4. Pagos en criptomonedas

@@ -590,6 +590,7 @@ html[data-theme=dark] .plan{background:linear-gradient(160deg,#383c39,#2e2e2e 46
 .plan ul{list-style:none;margin:1.25rem 0 0;padding:0;display:grid;gap:.6875rem;justify-content:center;text-align:left;font-size:.9375rem;line-height:1.35}.plan li{display:flex;align-items:center;gap:.6875rem}.plan li svg{flex:none;width:1.25rem;height:1.25rem;color:var(--pl)}html[data-theme=light] .plan li svg{color:#5f7a00}
 .plan-wave{position:absolute;right:-1px;bottom:-1px;width:58%;height:4.625rem;border-bottom-right-radius:1.0625rem;fill:var(--pl)}.plan-wave path{opacity:.16}.plan-wave path+path{opacity:.1}.plan-top .plan-wave path{opacity:.42}.plan-top .plan-wave path+path{opacity:.2}
 @media (prefers-reduced-motion:reduce){.plan-go{transition:none}}
+.vip-foot.vip-region{font-size:.9375rem;color:var(--text)}.al-region{margin:0 0 .75rem;line-height:1.5}
 .vip-foot{font-size:.78125rem;color:var(--muted);margin:1.25rem 2px;line-height:1.5;text-align:center}html[data-theme=light] .vip-foot{color:#53616a}
 @container (max-width:40rem){.plans{width:auto;grid-template-columns:minmax(0,1fr);max-width:26.25rem;margin:1.125rem auto 0}.plan:not(.plan-top){margin-block:0}}
 /* Zakup Premium (25.12.2026) */

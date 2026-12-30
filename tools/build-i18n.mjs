@@ -12,7 +12,7 @@ export const TERMS_VERSION = "2026-12-25";
 const TERMS = { pl: ["Regulamin", "Wersja", "Wróć na stronę główną", "Polski"], en: ["Terms of Service", "Version", "Back to the home page", "United Kingdom"], us: ["Terms of Service", "Version", "Back to the home page", "United States"], de: ["Nutzungsbedingungen", "Version", "Zurück zur Startseite", "Deutsch"], es: ["Términos del servicio", "Versión", "Volver a la página principal", "Español"], it: ["Termini di servizio", "Versione", "Torna alla pagina principale", "Italiano"], pt: ["Termos de serviço", "Versão", "Voltar à página inicial", "Português"] };
 const home = (lang) => (lang === "pl" ? "/" : "/" + lang + "/");
 // Polityka prywatności: i18n/privacy/<język>.txt. Bez nazw dostawców i bez nazw ustaw (decyzja właściciela 25.12.2026).
-export const PRIVACY_VERSION = "2026-12-28";
+export const PRIVACY_VERSION = "2026-12-30";
 const PRIVACY = { pl: "Polityka prywatności", en: "Privacy and Cookie Policy", us: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies" };
 // Stopka (właściciel, 27.12.2026, 19:39): ten sam tekst i styl co w index.html i sources/index.html.
 // Stopka stron regulaminu i polityki to ta sama stopka co na platformie. Tłumaczymy teksty i opisy ikon.

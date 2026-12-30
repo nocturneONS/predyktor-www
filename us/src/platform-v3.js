@@ -977,7 +977,7 @@
   const opened = new Set(), num1 = (v) => String(v);
   const pctText = (v, sign) => sign + num1(Number(v).toFixed(1)) + "%";
   const COMPARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>';
-  const bookLogo = (p, n) => { const nm = BOOK[p] || p; return BOOK[p] ? '<img width="' + n + '" height="' + n + '" src="' + LOGO(p) + '" alt="' + esc(nm) + '" title="' + esc(nm) + '">' : "<i>" + esc(nm.slice(0, 2)) + "</i>"; };
+  const bookLogo = (p, n) => { if (!p) return ""; const nm = BOOK[p] || p; return BOOK[p] ? '<img width="' + n + '" height="' + n + '" src="' + LOGO(p) + '" alt="' + esc(nm) + '" title="' + esc(nm) + '">' : "<i>" + esc(nm.slice(0, 2)) + "</i>"; };
   // Lista: gruba strzałka mówi, czy kurs wzrósł, czy spadł od otwarcia; dymek całego kursu pokazuje zmianę. Bez kursu otwarcia (albo bez zmiany) strzałki nie ma.
   const moveMark = (q) => { const a = Number(q.open), b = Number(q.odds); if (!(a > 1) || Math.abs(a - b) < 0.005) return ""; const up = b > a;
     return '<span class="ml-move ' + (up ? "up" : "down") + '" role="img" aria-label="' + (up ? "Odds went up" : "Odds went down") + ": " + esc(odd(a) + " → " + odd(b)) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + (up ? "M12 3l8.5 9H15.5v9h-7v-9H3.5z" : "M12 21l8.5-9H15.5V3h-7v9H3.5z") + '"/></svg></span>'; };
@@ -1056,6 +1056,8 @@
     if (host._html !== html || !host.querySelector(".me,.ml,.placeholder")) { const had = growing === k && !asList ? host.querySelectorAll(":scope>.me").length : 0; host._html = html; if (had) host.insertAdjacentHTML("beforeend", rows.slice(had).map(oddsCard).join("")); else host.innerHTML = html; }
     if (CARDS_VIEW[currentView] === k) filtersToUrl(k);
   }
+  // Bukmacherów wybiera kraj z adresu IP, nie język (właściciel, 30.12.2026). Poza regionem serwer nie wysyła kursów, a strona mówi dlaczego.
+  const noBooks = (k, host) => { markFilters(k, null); host._html = null; host.classList.remove("as-list"); host.innerHTML = '<div class="placeholder">' + "We don’t show sportsbook odds in the country you are visiting from." + "</div>"; };
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + "<br><button type=\"button\" class=\"sx-btn\" data-retry>Try again</button></div>"; };
   /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry”. */
   const FILTERS = Object.fromEntries(["vb", "lb", "do", "ts"].map((k) => [k, { q: "", sport: "", league: "", market: "" }]));
@@ -1122,6 +1124,7 @@
   function drawDropping() {
     const host = $("#do-list"); if (!host) return;
     if (dp.error && !dp.data) { markFilters("do", null); cardsFailed(host, "Could not load odds drops. Try again in a moment."); return; }
+    if (dp.data?.region === null) return noBooks("do", host);
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d })));
     const rows = lists.map((x) => ({ ...x, b: dropBook(x.d) })).filter((x) => x.b && Number(x.b.drop_pct) >= 5).sort((a, b) => b.b.drop_pct - a.b.drop_pct)
       .map(({ e, d }) => ({ ...dropRow(e, d), find: [e.home_player, e.away_player, e.tournament_name] }));
@@ -1174,6 +1177,7 @@
   }
   function drawValue() {
     if (vb.error && !vb.data) { markFilters("vb", null); markFilters("lb", null); valueHosts().forEach((h) => cardsFailed(h, "Could not load the data. Try again in a moment.")); return; }
+    if (vb.data?.region === null) { noBooks("vb", $("#vb-list")); noBooks("lb", $("#lb-list")); return; }
     drawDifferences($("#vb-list")); drawLate($("#lb-list"));
     if (vb.data) sectionSeen("market-edge", "value");
   }
@@ -1406,6 +1410,7 @@
       + '<button type="button" class="plan-btn plan-go" data-plan="' + p.id + '" disabled><span>' + (premiumForever() ? "You have Premium" : !!state.session && isVip() && p.id !== "lifetime" ? "Extend" : "Coming soon") + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
       + '<ul>' + PLAN_ROWS.map(([text, icon]) => '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>' + text + '</li>').join("") + '</ul>'
       + '<svg class="plan-wave" viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C70 84 130 56 200 0V26C140 66 80 86 0 90z"/><path d="M40 90C100 82 150 62 200 34V90z"/></svg></article>').join("") + '</div>'
+      + (document.documentElement.dataset.books === "none" ? '<p class="vip-foot vip-region">' + "We don’t show sportsbook odds in the country you are visiting from. Market Edge, Value Bets and Dropping odds are empty here." + '</p>' : "")
       + "<p class=\"vip-foot\">Picks are no guarantee of winning. Remember that and play responsibly, 18+.</p>";
     window.OwlCheckout?.plans();
   }

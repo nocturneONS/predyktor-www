@@ -26,6 +26,7 @@ If we ever want to use analytics or advertising cookies, we will ask for your co
 | E-mail address and message from the contact form | Replying to your message | Our legitimate interest: answering questions |
 | IP address, browser type, connection time | Security and fixing faults | Our legitimate interest: a reliable and secure site |
 | Country and approximate city, the page you came from, sections and pages visited, the sport viewed, time on the site, type of device and browser, type of plan | Visit statistics. The IP address is used only to determine the country and city and to count visits on a given day | Our legitimate interest: knowing what works on the site and what to improve |
+| Country determined from your IP address | We show only bookmakers from the country you are visiting from. We do not save the country for this purpose. If you turn on messenger alerts, we remember whether we may send you odds from Polish bookmakers | Our legitimate interest: complying with gambling advertising rules |
 Giving us data is voluntary, but you cannot create an account without an e-mail address or buy Premium without an account. In the chat, others can see your nickname, profile picture and messages.
 We do not sell data. We do not make decisions about you by automated means alone that would have legal effects.
 ## 4. Cryptocurrency payments
