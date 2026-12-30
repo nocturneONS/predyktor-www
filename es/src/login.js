@@ -148,7 +148,7 @@
   // Google i Telegram (właściciel, 30.12.2026; wcześniej także Discord i X). Przycisk pokazuje się dopiero, gdy dostawca jest włączony w Supabase.
   // Nowe konto z tych serwisów akceptuje regulamin na platformie, razem z wyborem pseudonimu.
   // Telegram to własny dostawca (custom:telegram), którego lista ustawień może nie podawać — włącza go stała poniżej.
-  const TELEGRAM_ON = false;
+  const TELEGRAM_ON = true; // dostawca custom:telegram działa w Supabase od 30.12.2026
   const social = $("lg-social"), oauth = [...document.querySelectorAll("[data-oauth]")];
   fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: KEY } }).then((r) => r.ok ? r.json() : null).then((d) => {
     // Do otwarcia widać oba przyciski (właściciel, 30.12.2026, 18:59); niepodłączony mówi o tym po kliknięciu. Po otwarciu niepodłączony znika.
@@ -184,7 +184,9 @@
 
   // ---------- start: link z e-maila, powrót od dostawcy albo zwykłe wejście ----------
   (async () => {
-    const linkError = params.has("error") || params.has("error_description") || hash.has("error_description"), failedOauth = params.get("oauth") === "error";
+    const linkError = params.has("error") || params.has("error_description") || hash.has("error_description"), oauthBack = (() => { try { const on = sessionStorage.getItem("owltips-oauth") === "1"; sessionStorage.removeItem("owltips-oauth"); return on; } catch { return false; } })(), failedOauth = params.get("oauth") === "error" || (oauthBack && linkError);
+    // Do otwarcia baza nie przyjmuje nowych kont, także z Google i Telegrama.
+    const refused = closed && failedOauth && /saving new user|signup/i.test((params.get("error_description") || "") + " " + (hash.get("error_description") || ""));
     if (box) { window.OwlLogin = { show: (m) => { if (!busy) setMode(m === "signup" ? "signup" : "login"); fit(); slidePlay(); $(mode === "signup" ? "lg-nick" : "lg-email").focus({ preventScroll: true }); } }; return; }
     slidePlay(); setTimeout(fit); setMode(recovery ? "update" : params.get("mode") === "signup" || ref ? "signup" : params.get("mode") === "reset" ? "reset" : "login");
     if (recovery) {
@@ -195,7 +197,7 @@
       setMode("reset"); msg("El enlace para cambiar la contraseña ha caducado, ya se ha usado o se abrió en otro navegador. Solicita uno nuevo.", true); return;
     }
     if (failedOauth || linkError) {
-      msg(failedOauth ? "El inicio de sesión se ha interrumpido. Inténtalo de nuevo o usa tu correo." : "Este enlace ha caducado o ya se ha usado. Inicia sesión y, si hace falta, te enviaremos uno nuevo.", true);
+      msg(refused ? "El registro está cerrado en este momento." : failedOauth ? "El inicio de sesión se ha interrumpido. Inténtalo de nuevo o usa tu correo." : "Este enlace ha caducado o ya se ha usado. Inicia sesión y, si hace falta, te enviaremos uno nuevo.", true);
       history.replaceState(null, "", location.pathname); return;
     }
     const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else show();
