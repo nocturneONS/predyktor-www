@@ -177,7 +177,8 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div id="model-list" class="rule-list"><div class="empty-state">Ładowanie…</div></div>
         <div class="rule-head"><h3>Propozycje <span id="rule-count"></span></h3><div class="rule-tools"><select id="rule-sport" class="select" aria-label="Dyscyplina"><option value="">Wszystkie dyscypliny</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">Koszykówka</option><option value="euroleague">Euroliga</option><option value="nhl">Hokej</option><option value="f1">Formuła 1</option><option value="nfl">NFL</option><option value="cs2">E-sport</option></select><button class="button secondary" id="rule-run" type="button">Policz teraz</button></div></div>
         <p class="review-meta">Z reguł spadków (spadek potwierdzony u co najmniej 3 bukmacherów) i z włączonych silników. Propozycja wygasa, gdy warunki przestają być spełnione albo mecz się zaczyna. Zatwierdzony typ z reguły spadków też znika wtedy z listy, typ z modelu zostaje. Po meczu oba trafiają rozliczone do Historii.</p>
-        <p id="rule-message" class="review-meta" role="status"></p>
+        <p id="rule-editor" class="review-meta" hidden></p>
+        <p id="rule-message" class="review-meta ed-msg" role="status"></p>
         <div id="rule-list" class="rule-list"><div class="empty-state">Ładowanie…</div></div>
         <div class="rule-head"><h3>Silnik tenisowy</h3></div>
         <p id="pick-message" class="review-meta" role="status"></p>
