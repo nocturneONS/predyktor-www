@@ -424,3 +424,8 @@ test("zawodnicy NHL i NFL: nazwy, statystyki, skrót zakładu i „Dodaj typ” 
 test("MLS: liga na kafelkach, w rankingach (dwie konferencje) i w statystykach typu (30.12.2026, 12:34)",()=>{
  const js=read("src/platform-v3.js"); assert.ok(js.includes('MLS: ["MLS", "us"]')&&js.includes('["mls", "MLS", "us"]')&&js.includes("draws: { t:")); assert.ok(js.includes('!two && /^(football|euroleague)$/'));
 });
+
+test("zdjęcia Wikimedia: panel podaje adres strony, bo bez niego Wikimedia odrzuca zapytania",()=>{
+ const news=require("node:fs").readFileSync(require("node:path").join(__dirname,"../src/admin-newsroom.js"),"utf8");
+ assert.doesNotMatch(news,/no-referrer/); assert.match(news,/referrerPolicy: "origin"/);
+});
