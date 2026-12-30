@@ -20,11 +20,12 @@
   // ---------------- Lista ----------------
   // Decyzje uczą redaktora GPT (30.12.2026). Jego zdanie pokazujemy dopiero po decyzji, żeby nie podpowiadało.
   const REASON = { minor: "Mało ważne", old: "Stare", rumour: "Plotka", scope: "Nie nasza liga lub sport", duplicate: "Powtórka", unclear: "Niejasne", other: "Inny powód" };
-  let editor = null, asking = null;
+  let editor = null, asking = null, insiders = null;
   const opinion = (ai, verdict) => !ai ? "" : (ai.verdict === verdict ? " GPT zdecydowałby tak samo" : ai.verdict === "publish" ? " GPT by to opublikował" : " GPT by to odrzucił (" + (REASON[ai.reason] || REASON.other).toLowerCase() + ")") + (ai.why ? ": " + ai.why.replace(/\.+$/, "") : "") + ".";
   function drawEditor() {
     const p = $("nr-editor"), e = editor; p.hidden = tab !== "proposal" || !e; if (p.hidden) return; const usd = (v) => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    p.textContent = "Zapisane decyzje: " + e.decisions + (e.decisions ? ", w tym do publikacji: " + e.publish : "") + ". " + (e.on ? (e.judged ? "GPT zgodził się z redakcją w " + e.agree + " z " + e.judged + " ocenionych." + (e.ai_publish ? " Z tych, które chciał opublikować, trafnie wybrał " + e.both + " z " + e.ai_publish + "." : "") : "GPT ocenia już propozycje, wynik pokażemy po pierwszych decyzjach.") + " Koszt w tym miesiącu: " + usd(e.usd) + " z " + usd(e.usd_cap) + " USD." : "GPT nie ma jeszcze klucza, więc na razie zapisujemy same decyzje.");
+    p.textContent = "Zapisane decyzje: " + e.decisions + (e.decisions ? ", w tym do publikacji: " + e.publish : "") + ". " + (e.on ? (e.judged ? "GPT zgodził się z redakcją w " + e.agree + " z " + e.judged + " ocenionych." + (e.ai_publish ? " Z tych, które chciał opublikować, trafnie wybrał " + e.both + " z " + e.ai_publish + "." : "") : "GPT ocenia już propozycje, wynik pokażemy po pierwszych decyzjach.") + " Koszt w tym miesiącu: " + usd(e.usd) + " z " + usd(e.usd_cap) + " USD." : "GPT nie ma jeszcze klucza, więc na razie zapisujemy same decyzje.")
+      + (insiders ? " Insiderzy na X w tym miesiącu: odczytane posty " + insiders.posts + ", do redakcji " + insiders.kept + ", koszt " + usd(insiders.usd) + " z " + usd(insiders.usd_cap) + " USD." + (insiders.error ? " X odmówił odczytu (" + insiders.error.replace("x:", "") + "), spróbujemy później." : "") + (insiders.refused.length ? " Konto się nie zgadza, nie czytamy: " + insiders.refused.join(", ") + "." : "") : "");
   }
   async function decide(id, body, done) {
     try { const r = await call("/admin/news/" + id + "/review", { body }); editor = r.editor || editor; done(); draw(); if (body.decision !== "unchoose") toast((body.decision === "choose" ? "Zapisane: nadaje się." : "Odrzucone.") + opinion(r.ai, body.decision === "choose" ? "publish" : "reject")); else msg(""); } catch (x) { draw(); msg(x.message, true); }
@@ -34,7 +35,7 @@
     const host = $("nr-list"); if (!host) return; if (!loaded) host.innerHTML = loading;
     try {
       const [queue, posts] = await Promise.all([call("/admin/news?status=pending&limit=200"), call("/admin/news/posts?status=all")]);
-      editor = queue.editor || null;
+      editor = queue.editor || null; insiders = queue.x || null;
       rows = [...(queue.items || []).map((n, i) => ({ id: n.id, state: "proposal", title: n.title_pl || n.title, category: SPORT_CATEGORY[n.sport] || null, topic: n.topic || "general", source: n.source, url: n.url, at: n.published_at, rank: i, trust: n.trust, chosen: n.chosen, mentions: n.mentions?.length ? n.mentions : [{ source: n.source, url: n.url }], note: noteOf(n), text: [n.title, n.description, ...(n.mentions || []).map((m) => m.source)].join(" ") })),
         ...(posts.posts || []).map((p) => { const st = stateOf(p); return { id: p.id, state: st, title: p.title, category: p.category, topic: p.topic || "general", source: p.source_items?.[0]?.source || "", at: p.updated_at, pub: p.publish_at || p.published_at, slug: p.slug, text: (p.tags || []).join(" "),
           public: st === "live" || (st === "archive" && !!p.published_at), note: st === "live" ? "na stronie od " + day(p.publish_at || p.published_at) : st === "wait" ? "wyjdzie " + day(p.publish_at) : st === "archive" ? (p.published_at ? "adres dalej działa" : "schowany szkic") : "zapisany " + when(p.updated_at) }; })];
