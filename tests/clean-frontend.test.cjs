@@ -96,7 +96,7 @@ test("Redakcja (etap 1, 25.12.2026): newsy, dodawanie typu i lista typów podł�
  // Każdy element, do którego odwołuje się kod, jest w szablonie panelu.
  const social=read("src/admin-social.js"),made=new Set([...(news+add+list+social).matchAll(/id="([\w-]+)"/g)].map(m=>m[1])); for(const m of (news+add+list+social).matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(html.includes('id="'+m[1]+'"')||made.has(m[1])||["admin-view","admin-subnav"].includes(m[1]),"brak elementu #"+m[1]);
  // Decyzja 25.12.2026, 22:50: bez wyboru Free/Premium przy typie i bez dawnej nazwy PRO.
- for(const js of [html.replace(/<select id="us-only"[\s\S]*?<\/select>/,""),read("src/admin-picks.js"),add]) assert.doesNotMatch(js,/value="free"|>PRO<|Poziom dostępu/); assert.match(add,/access_tier: "premium"/);
+ for(const js of [html.replace(/<select id="us-only"[\s\S]*?<\/select>/,"").replace(/<select class="select" id="post-card-kind"[\s\S]*?<\/select>/,""),read("src/admin-picks.js"),add]) assert.doesNotMatch(js,/value="free"|>PRO<|Poziom dostępu/); assert.match(add,/access_tier: "premium"/);
  for(const gone of ["admin-tips.js","src/admin-news.js","src/admin-posts.js"]) assert.equal(fs.existsSync(path.join(root,gone)),false,gone);
 });
 test("zdjęcie z Wikimedia: podpis z autorem, licencją i linkiem w 7 językach, bez obcych adresów i HTML (26.12.2026)",async()=>{
@@ -436,6 +436,8 @@ test("grafika newsa z szablonu: angielskie napisy, dane z meczu, podpis o połą
  assert.equal(f({template:"return",person:"X",club:"A Club",other:"B Club",next:null}).foot,"Next game: B Club"); assert.equal(f({template:"injury",person:"X",club:"A",note:null}).foot,"");
  const p=f({template:"preview",club:"Rangers",next:{home:"Rangers",away:"Dundee",start_at:"2026-12-30T19:45:00Z",league:"Scottish Premiership",sport:"football"}}); assert.equal(p.big,"20:45"); assert.equal(p.foot,"Wed, Dec 30 (CET), Scottish Premiership");
  for(const b of Object.values(w.OwlCard.BACK)) assert.ok(fs.existsSync(path.join(root,"assets",b)),b);
- const js=read("src/admin-cover-card.js"),html=read("src/admin-console-markup.js"); for(const m of js.matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(html.includes('id="'+m[1]+'"'),m[1]); for(const k of ["kind","person","club","other","big","foot"]) assert.ok(html.includes('id="post-card-'+k+'"'),k);
+ assert.equal(f({template:"free",person:"X",club:"A",other:"B",big:"Contract extended",foot:null}).big,"Contract extended");
+ const st={...w.OwlCard.START,person:"X",club:"A",other:"",big:"Injured",foot:"Out",template:"injury"},s2=w.OwlCard.toState(st); assert.equal(s2.show_photo,true); assert.equal(s2.photo_x,50); assert.deepEqual(w.OwlCard.apply(st,{show_photo:false,foot:"",photo_y:40,zly:1}),{...st,showPhoto:false,foot:"",fy:.4});
+ const js=read("src/admin-cover-card.js"),html=read("src/admin-console-markup.js"); for(const m of js.matchAll(/\bel\("([\w-]+)"\)/g)) assert.ok(html.includes('id="post-card-'+m[1]+'"'),m[1]); for(const m of js.matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(html.includes('id="'+m[1]+'"'),m[1]); for(const k of ["kind","person","club","other","big","foot","back","side","size","color","photo","clublogo","otherlogo"]) assert.ok(html.includes('id="post-card-'+k+'"'),k);
  const url=x=>require("node:url").pathToFileURL(path.join(root,x)).href,{photoCredit}=await import(url("functions/_post.js")),{TEXT}=await import(url("functions/_text.js")),c={author:"A",license:"CC BY 4.0",license_url:"https://creativecommons.org/licenses/by/4.0",source:"https://commons.wikimedia.org/wiki/File:A.jpg",card:true}; for(const [l,T] of Object.entries(TEXT)) assert.ok(T.combined&&photoCredit(c,T).includes(T.combined),l);
 });
