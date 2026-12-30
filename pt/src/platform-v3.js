@@ -29,6 +29,8 @@
   const PAGE_LANG = document.documentElement.dataset.lang || document.documentElement.lang || "pl", langQuery = (path) => PAGE_LANG === "pl" ? path : path + (path.includes("?") ? "&" : "?") + "lang=" + PAGE_LANG;
   // Newsy mają adres w każdym języku (/pl/news/…, 26.12.2026): tam o języku decyduje adres, nie konto ani kraj.
   const R = window.OwlRoute, NEWS_ROOT = "/" + PAGE_LANG + "/news", ON_NEWS = /^\/[a-z]{2}\/(?:news|strategies|calculators)(\/|$)/.test(location.pathname), PAGE = window.__OWLTIPS_PAGE__ || null;
+  /** Kraj z adresu IP nie ma naszych bukmacherów (functions/_middleware.js). */
+  const NO_BOOKS = document.documentElement.dataset.books === "none";
   /** Tekst do wyszukiwania: małe litery, bez znaków diakrytycznych. */
   const fold = (v) => String(v || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
   const srv = (s) => typeof s === "string" && window.OwlServerText ? window.OwlServerText(s) : s;
@@ -213,7 +215,7 @@
       tour: tourLabel(t.tournament, t.tournament_name || t.competition_label || "Ténis"),
       // Nawierzchnia z kalendarza turniejów (np. „Hard Indoor”), inaczej z danych meczu.
       start: t.scheduled_at || snap.event_start || t.published_at,
-      best: mo?.best ? { odds: mo.best.odds, provider: mo.best.provider } : (Number.isFinite(pub) && pub > 1 ? { odds: pub, provider: t.odds_source || t.odds_provider || null } : null),
+      best: Number(t.reference_odds) > 1 ? { odds: Number(t.reference_odds), provider: null, ref: true } : mo?.best ? { odds: mo.best.odds, provider: mo.best.provider } : (Number.isFinite(pub) && pub > 1 ? { odds: pub, provider: t.odds_source || t.odds_provider || null } : null),
       up: Number(t.votes_up ?? 0), down: Number(t.votes_down ?? 0), my: !item && (t.my_vote === "up" || t.my_vote === "down") ? t.my_vote : null, item, community: !!t.community, locked: !!t.locked,
       open: typeof t.voting_open === "boolean" ? t.voting_open : Date.parse(t.scheduled_at || "") > Date.now(),
       uc: t.users_choice || null, access_tier: t.access_tier,
@@ -235,8 +237,9 @@
 
   // ---------- lista ----------
   function bestHtml(t) {
-    // Poza krajem z bukmacherami jest sam typ i kciuki, bez kursu (właściciel, 30.12.2026, 20:42).
-    if (!t.best && document.documentElement.dataset.books === "none") return '<div class="best"></div>';
+    // Poza krajem z bukmacherami jest kurs orientacyjny, czyli średnia bez nazwy firmy; we Włoszech bez kursu (właściciel, 30.12.2026, 23:09).
+    if (!t.best && NO_BOOKS) return '<div class="best"></div>';
+    if (t.best?.ref) return "<div class=\"best is-ref\" title=\"Média das odds das casas\"><span class=\"odds\">" + odd(t.best.odds) + "</span><small>odd indicativa</small></div>";
     if (!t.best) return "<div class=\"best\"><small style=\"text-align:left\">odd<br>indisponível</small></div>";
     const p = t.best.provider ? String(t.best.provider).toLowerCase() : "";
     return "<div class=\"best\" title=\"Melhor odd das casas de apostas\">" + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';
@@ -926,7 +929,7 @@
     if (!state.loaded) return;
     try { postTips ||= (await request("/news/tips?slug=" + encodeURIComponent(slug))).tips || []; } catch { return; }
     const list = postTips.map((m) => state.tips.find((t) => t.id === m.id)).filter((t) => t && notStarted(t)); box.hidden = !list.length;
-    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Os nossos prognósticos" : "O nosso prognóstico") + '</h2><div class="post-tips-row">' + list.map((t) => '<a class="post-tip" data-id="' + esc(t.id) + '" href="/tips/' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipShort(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(versus(t.a, t.b)) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + '</strong>' : "") + '</a>').join("") + '</div>' : "";
+    box.innerHTML = list.length ? '<h2>' + (list.length > 1 ? "Os nossos prognósticos" : "O nosso prognóstico") + '</h2><div class="post-tips-row">' + list.map((t) => '<a class="post-tip" data-id="' + esc(t.id) + '" href="/tips/' + esc(t.id) + '"><span class="post-tip-top"><span>' + tipLeague(t) + '</span>' + (t.start ? '<time datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span><b>' + esc(tipShort(t)) + '</b><span class="post-tip-match">' + (tipMarket(t) ? esc(tipMarket(t)) + '<br>' : "") + esc(versus(t.a, t.b)) + '</span>' + (t.best ? '<strong>' + odd(t.best.odds) + (t.best.ref ? "<small>odd indicativa</small>" : "") + '</strong>' : "") + '</a>').join("") + '</div>' : "";
   }
   $("#post-tips")?.addEventListener("click", (e) => { const a = e.target.closest(".post-tip"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); R.go("tip-" + a.dataset.id); });
   window.addEventListener("owltips:tips", drawPostTips);
@@ -1003,7 +1006,7 @@
     const on = opened.has(t.id), list = bookRows(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span>'
       + '<h2>' + oneLine(shortPick(t.name, t, t.player), t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away) + '</b></p>'
-      + '<div class="me-foot">' + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p>' + (list ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + oddsThumbs(t) + '</div></div>'
+      + '<div class="me-foot">' + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p>' + (list || !(t.odds > 1) ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + oddsThumbs(t) + '</div></div>'
       + (list ? "<div class=\"me-r\"><ul aria-label=\"Odds das casas de apostas\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Ocultar odds" : "Comparar odds") + '">' + "Comparar odds" + '</button></div>' : "") + '</article>';
   }
   // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Domyślnie od najbliższego startu, we wszystkich sekcjach (właściciel, 29.12.2026, 12:54); przy tym samym starcie wyżej jest większa różnica.
@@ -1028,15 +1031,15 @@
   const headRow = (k, last) => '<thead role="rowgroup"><tr role="row">' + sorted(k, "Data", "date") + plain("Liga") + plain("Jogo") + plain("Prognóstico") + plain("Mercado") + last + sortThumb(k, "up", "Polegar para cima") + sortThumb(k, "down", "Polegar para baixo") + "</tr></thead>";
   const firstCells = (t, name) => cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", name) + cell("kind", esc(t.kind || ""));
   /** Typy w widoku listy: zamiast różnicy i porównania jedna kolumna „Kurs” (najwyższy kurs i bukmacher). Klik w wiersz otwiera szczegóły. */
-  const tipsTable = (rows) => '<table class="ml ml-tips" role="table">' + headRow("ts", sorted("ts", "Odd", "odds")) + rows.map((x) => { const t = x.t, name = '<span title="' + esc(tipPick(t)) + '">' + esc(tipShort(t)) + '</span>', thumb = (d) => cell("votes ml-" + d, '<div class="votes me-votes">' + voteButtons(t, d) + '</div>');
-    return '<tbody role="rowgroup"' + (t.locked ? "" : ' data-id="' + esc(t.id) + '"') + '><tr role="row">' + firstCells({ ...x, home: t.a, away: t.b }, t.locked ? name : '<a href="/tips/' + esc(t.id) + '">' + name + '</a>') + cell("diff ml-odds", '<span class="me-best">' + (t.best ? bestOdds(t.best) : "—") + '</span>') + thumb("up") + thumb("down") + "</tr></tbody>"; }).join("") + "</table>";
+  const tipsTable = (rows) => '<table class="ml ml-tips" role="table">' + headRow("ts", NO_BOOKS && !rows.some((x) => x.t.best) ? "" : sorted("ts", NO_BOOKS ? "Odd indicativa" : "Odd", "odds")) + rows.map((x) => { const t = x.t, name = '<span title="' + esc(tipPick(t)) + '">' + esc(tipShort(t)) + '</span>', thumb = (d) => cell("votes ml-" + d, '<div class="votes me-votes">' + voteButtons(t, d) + '</div>');
+    return '<tbody role="rowgroup"' + (t.locked ? "" : ' data-id="' + esc(t.id) + '"') + '><tr role="row">' + firstCells({ ...x, home: t.a, away: t.b }, t.locked ? name : '<a href="/tips/' + esc(t.id) + '">' + name + '</a>') + (NO_BOOKS && !rows.some((y) => y.t.best) ? "" : cell("diff ml-odds", '<span class="me-best">' + (t.best ? bestOdds(t.best) : "—") + '</span>')) + thumb("up") + thumb("down") + "</tr></tbody>"; }).join("") + "</table>";
   function oddsTable(k, rows, empty) {
-    return '<table class="ml" role="table">' + headRow(k, sorted(k, k === "do" ? "Descida" : "Diferença", "diff") + plain("Odds", ' class="ml-more"'))
-      + (rows.length ? "" : '<tbody role="rowgroup"><tr role="row" class="ml-none"><td role="cell" colspan="9">' + empty + "</td></tr></tbody>")
+    return '<table class="ml" role="table">' + headRow(k, sorted(k, k === "do" ? "Descida" : "Diferença", "diff") + (NO_BOOKS ? "" : plain("Odds", ' class="ml-more"')))
+      + (rows.length ? "" : '<tbody role="rowgroup"><tr role="row" class="ml-none"><td role="cell" colspan="' + (NO_BOOKS ? 8 : 9) + '">' + empty + "</td></tr></tbody>")
       + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t);
         return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + firstCells(t, '<span title="' + esc(t.name) + '">' + esc(shortPick(t.name, t, t.player)) + '</span>')
           + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>")
-          + cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Ocultar odds" : "Comparar odds") + '" title="' + (on ? "Ocultar odds" : "Comparar odds") + '">' + COMPARE + "</button>" : '<span class="me-best">' + bestOdds(t) + "</span>") + cell("votes ml-up", oddsThumb(t, "up")) + cell("votes ml-down", oddsThumb(t, "down")) + "</tr>"
+          + (NO_BOOKS ? "" : cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Ocultar odds" : "Comparar odds") + '" title="' + (on ? "Ocultar odds" : "Comparar odds") + '">' + COMPARE + "</button>" : '<span class="me-best">' + bestOdds(t) + "</span>")) + cell("votes ml-up", oddsThumb(t, "up")) + cell("votes ml-down", oddsThumb(t, "down")) + "</tr>"
           + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"9\"><ul aria-label=\"Odds das casas de apostas\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
   }
   // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
@@ -1062,8 +1065,8 @@
     if (host._html !== html || !host.querySelector(".me,.ml,.placeholder")) { const had = growing === k && !asList ? host.querySelectorAll(":scope>.me").length : 0; host._html = html; if (had) host.insertAdjacentHTML("beforeend", rows.slice(had).map(oddsCard).join("")); else host.innerHTML = html; }
     if (CARDS_VIEW[currentView] === k) filtersToUrl(k);
   }
-  // Bukmacherów wybiera kraj z adresu IP, nie język (właściciel, 30.12.2026). Poza regionem serwer nie wysyła kursów, a strona mówi dlaczego.
-  const noBooks = (k, host) => { markFilters(k, null); host._html = null; host.classList.remove("as-list"); host.innerHTML = '<div class="placeholder">' + "No país a partir do qual acede não mostramos odds de casas de apostas." + "</div>"; };
+  // Bukmacherów wybiera kraj z adresu IP, nie język (właściciel, 30.12.2026). Poza regionem Market Edge i Dropping odds są bez kursów i nazw, a Value Bets nie ma, bo to sygnał o konkretnej firmie (23:09).
+  const noBooks = (k, host) => { markFilters(k, null); host._html = null; host.classList.remove("as-list"); host.innerHTML = '<div class="placeholder">' + "No país a partir do qual acedes não mostramos casas de apostas, por isso a secção Value Bets não está disponível." + "</div>"; };
   const cardsFailed = (host, text) => { host._html = null; host.innerHTML = '<div class="placeholder">' + text + "<br><button type=\"button\" class=\"sx-btn\" data-retry>Tentar novamente</button></div>"; };
   /** Pasek filtrów: wartości początkowe, wyraźna ramka zmienionych, liczba wyników i „Wyczyść filtry”. */
   const FILTERS = Object.fromEntries(["vb", "lb", "do", "ts"].map((k) => [k, { q: "", sport: "", league: "", market: "" }]));
@@ -1130,9 +1133,8 @@
   function drawDropping() {
     const host = $("#do-list"); if (!host) return;
     if (dp.error && !dp.data) { markFilters("do", null); cardsFailed(host, "Não foi possível carregar as descidas de odds. Tente dentro de momentos."); return; }
-    if (dp.data?.region === null) return noBooks("do", host);
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d })));
-    const rows = lists.map((x) => ({ ...x, b: dropBook(x.d) })).filter((x) => x.b && Number(x.b.drop_pct) >= 5).sort((a, b) => b.b.drop_pct - a.b.drop_pct)
+    const rows = lists.map((x) => ({ ...x, b: dropBook(x.d) })).filter((x) => x.b && (dp.data.region === null || Number(x.b.drop_pct) >= 5)).sort((a, b) => b.b.drop_pct - a.b.drop_pct)
       .map(({ e, d }) => ({ ...dropRow(e, d), find: [e.home_player, e.away_player, e.tournament_name] }));
     putCards("do", host, sift("do", rows), rows.length ? "Nenhuma descida corresponde aos filtros." : "De momento não há descidas de odds. Aparecem quando pelo menos 3 casas baixam a odd em 5% ou mais.", rows.length > 0);
     if (dp.data) sectionSeen("dropping");
@@ -1183,8 +1185,7 @@
   }
   function drawValue() {
     if (vb.error && !vb.data) { markFilters("vb", null); markFilters("lb", null); valueHosts().forEach((h) => cardsFailed(h, "Não foi possível carregar os dados. Tente dentro de momentos.")); return; }
-    if (vb.data?.region === null) { noBooks("vb", $("#vb-list")); noBooks("lb", $("#lb-list")); return; }
-    drawDifferences($("#vb-list")); drawLate($("#lb-list"));
+    drawDifferences($("#vb-list")); if (vb.data?.region === null) noBooks("lb", $("#lb-list")); else drawLate($("#lb-list"));
     if (vb.data) sectionSeen("market-edge", "value");
   }
   // ---------- obserwowane kursy, „Moje typy” i nowości w lewym menu (właściciel, 28.12.2026, 10:54) ----------
@@ -1204,7 +1205,7 @@
   async function watchedOdds(fresh) {
     const who = state.session?.user?.id; if (!who) return null; if (fresh || ov.who !== who) await freshOdds(); if (ov.who !== who) return null;
     const ids = Object.keys(ov.data).filter((id) => ov.data[id][2]);
-    return { ids, items: oddsRows().filter((t) => ids.includes(t.vote)).map((t) => ({ id: t.vote, title: shortPick(t.name, t, t.player), market: t.kind, home: t.home, away: t.away, provider: t.provider, books: Object.fromEntries(t.books || [[t.provider, t.odds], ...t.list.map((q) => [q.provider, q.odds])]) })) };
+    return { ids, items: oddsRows().filter((t) => ids.includes(t.vote) && t.odds > 1).map((t) => ({ id: t.vote, title: shortPick(t.name, t, t.player), market: t.kind, home: t.home, away: t.away, provider: t.provider, books: Object.fromEntries(t.books || [[t.provider, t.odds], ...t.list.map((q) => [q.provider, q.odds])]) })) };
   }
   // Nowe pozycje w sekcji: jej ikona w lewym menu podryguje, dopóki ktoś nie otworzy sekcji. Co już widział, pamięta przeglądarka, osobno dla każdego konta. Pierwsze wejście tylko zapamiętuje stan.
   const NEW_IN = { tips: () => (state.loaded && !state.failed ? state.tips.filter(notStarted).map((t) => t.id) : null), "market-edge": () => vb.data?.differences?.items?.map(edgeVote), value: () => vb.data?.late?.items?.map((i) => "late|" + i.id),
@@ -1239,7 +1240,7 @@
     if (ov.who !== who || !state.loaded) return setHtml(host, loadingBox('<div class="me-grid">' + SKEL.cards(4) + '</div>', "A carregar prognósticos…"));
     const moved = window.OwlWatch?.changes() || {}, mine = (id) => !!ov.data[id]?.[2], rows = oddsRows().filter((t) => mine(t.vote)), listed = new Set(rows.map((t) => t.vote));
     for (const m of ov.mine || []) if (mine(m.id) && !listed.has(m.id) && Date.parse(m.start) > Date.now()) rows.push(goneRow(m));
-    const note = (id, gone) => { const c = moved[id]; return (c ? "<p class=\"mine-ch\">Odd: <b>" + esc(odd(c[0])) + TO + esc(odd(c[1])) + '</b> <em class="' + (c[1] > c[0] ? "up" : "dn") + '">' + pctText(Math.abs((c[1] - c[0]) / c[0] * 100), c[1] > c[0] ? "+" : "−") + '</em></p>' : "") + (gone ? "<p class=\"mine-ch\">Já não está na lista. Odd do momento em que clicou no polegar.</p>" : ""); };
+    const note = (id, gone) => { const c = moved[id]; return (c ? "<p class=\"mine-ch\">Odd: <b>" + esc(odd(c[0])) + TO + esc(odd(c[1])) + '</b> <em class="' + (c[1] > c[0] ? "up" : "dn") + '">' + pctText(Math.abs((c[1] - c[0]) / c[0] * 100), c[1] > c[0] ? "+" : "−") + '</em></p>' : "") + (gone ? '<p class="mine-ch">' + (NO_BOOKS ? "Já não está na lista." : "Já não está na lista. Odd do momento em que clicou no polegar.") + '</p>' : ""); };
     const cell = (id, html, gone) => '<div class="mine-i">' + html + note(id, gone) + '</div>', group = (name, cls, list) => (list.length ? '<h2 class="mine-t">' + name + '</h2><div class="' + cls + '">' + list.join("") + '</div>' : "");
     const tips = state.tips.filter((t) => t.my), odds = (p) => rows.filter((t) => t.vote.startsWith(p)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map((t) => cell(t.vote, oddsCard(t), t.gone));
     const html = group("Prognósticos", "grid", tips.filter(notStarted).map((t) => cell(t.id, card(t)))) + group("Market Edge", "me-grid", odds("edge|")) + group("Value Bets", "me-grid", odds("late|")) + group("Dropping odds", "me-grid", odds("drop|")) + group("Já começados", "grid", tips.filter((t) => !notStarted(t)).slice(0, 12).map((t) => cell(t.id, card(t))));
@@ -1416,7 +1417,7 @@
       + '<button type="button" class="plan-btn plan-go" data-plan="' + p.id + '" disabled><span>' + (premiumForever() ? "Tem Premium" : !!state.session && isVip() && p.id !== "lifetime" ? "Prolongar" : "Em breve") + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
       + '<ul>' + PLAN_ROWS.map(([text, icon]) => '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>' + text + '</li>').join("") + '</ul>'
       + '<svg class="plan-wave" viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C70 84 130 56 200 0V26C140 66 80 86 0 90z"/><path d="M40 90C100 82 150 62 200 34V90z"/></svg></article>').join("") + '</div>'
-      + (document.documentElement.dataset.books === "none" ? '<p class="vip-foot vip-region">' + "No país a partir do qual acede não mostramos odds de casas de apostas. Market Edge, Value Bets e Dropping odds estão aqui vazios." + '</p>' : "")
+      + (NO_BOOKS ? '<p class="vip-foot vip-region">' + "No país a partir do qual acedes não mostramos nomes de casas de apostas nem comparamos as suas odds, e a secção Value Bets não está disponível." + '</p>' : "")
       + "<p class=\"vip-foot\">Os prognósticos não garantem ganhos. Lembre-se disso e jogue com responsabilidade, 18+.</p>";
     window.OwlCheckout?.plans();
   }
