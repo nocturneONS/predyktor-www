@@ -9,7 +9,7 @@
 :root{--cmp:#f9fbfa;--cmp-t:#66737b;--fill:var(--card);--set:#d9e2dc;--stripe:#f6f9f7;--on:#172129;--on-t:#fff}:root[data-theme=dark]{--cmp:#313332;--cmp-t:#a3afb6;--fill:#1f1f1f;--set:#4a504c;--stripe:#333634;--on:#dce5ec;--on-t:#1f1f1f}
 :is(.panel,.help-form,.calc-panel,.calc-out,.co-card,.plan,.dialog,.tip-win,.nick-card,.alerts-card,.set,.sx-side,.sx-cards,.sd-main,.sd-box,.db-tile,.me,.ml){--fill:var(--line2)}
 /* Okna i listy nad stroną: w ciemnym motywie jaśniejsze od kafelków, bo nie mają ramki. */
-:root[data-theme=dark] :is(.cfg-menu,.sel-pop,.dd-list,.tb-list,.nick-menu,.emoji-pop,.ntf,.ava-menu,.to-top){--card:#3b3c3c;--hover:#4b504d;--fill:#4b504d;--line2:#4b504d}
+:root[data-theme=dark] :is(.cfg-menu,.sel-pop,.dd-list,.tb-list,.nick-menu,.emoji-pop,.ntf,.ava-menu){--card:#3b3c3c;--hover:#4b504d;--fill:#4b504d;--line2:#4b504d}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{height:100%}
@@ -1198,7 +1198,7 @@ header.db-picks{gap:.5rem}.app header.db-picks select:not([multiple]):not([size]
 .db-sq .title{font-size:1rem}.db-sq .tip-line{font-size:.78125rem}.db-sq .slip-main{padding:.75rem 0}.db-sq .card-top{padding-bottom:.625rem}.db-sq .slip .match,.db-sq .match{margin-top:.5625rem}.db-sq .card-foot{padding-top:.625rem}.db-sq .odds{font-size:1.1875rem}.app header.db-picks select:not([multiple]):not([size]){min-height:2.125rem;padding-left:.5625rem;padding-right:1.5rem;font-size:.8125rem}
 @media (min-width:26.9375em){.cal li{font-size:.6875rem}}
 /* Menu przewija się ze stroną, a do góry wraca przycisk w prawym dolnym rogu (właściciel, 29.12.2026, 9:09) */
-.to-top{position:fixed;z-index:39;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));display:grid;place-items:center;width:2.875rem;height:2.875rem;padding:0;border:1px solid transparent;border-radius:.75rem;background:var(--card);color:var(--text);box-shadow:0 .375rem 1.25rem rgba(0,0,0,.18);cursor:pointer;animation:tip-dim .2s ease-out}.to-top svg{width:1.3125rem;height:1.3125rem}.to-top:hover{background:var(--hover)}.to-top:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.to-top{position:fixed;z-index:39;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));display:grid;place-items:center;width:2.875rem;height:2.875rem;padding:0;border:1px solid transparent;border-radius:.75rem;background:var(--brand);color:var(--brand-ink);box-shadow:0 .375rem 1.25rem rgba(0,0,0,.18);cursor:pointer;animation:tip-dim .2s ease-out}.to-top svg{width:1.3125rem;height:1.3125rem}.to-top:hover{background:var(--brand-on)}/* limonka motywu (właściciel, 31.12.2026, 0:39) */.to-top:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 body:has(.to-top:not([hidden])) .ntf-box{bottom:calc(max(1rem,env(safe-area-inset-bottom)) + 3.625rem)}@media (prefers-reduced-motion:reduce){.to-top{animation:none}}
 /* Wiadomości: kafelki działów i dyscyplin, dwa w wierszu (właściciel, 29.12.2026, 9:15) */
 .nw-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.nw-box .db-none{min-height:7rem}@media (max-width:56.25em){.nw-boxes{grid-template-columns:minmax(0,1fr)}}
