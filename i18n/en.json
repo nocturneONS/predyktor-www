@@ -949,7 +949,7 @@
   "Mistrz świata kierowców": "Drivers' champion",
   "Mistrz świata konstruktorów": "Constructors' champion",
   "W NFL Owl zna spodziewanego rozgrywającego, ale nie inne kontuzje, w Formule 1 nie zna treningów i kwalifikacji, a w CS2 zmian w składach. W teście na 1374 meczach NFL (2022–2026) trafił zwycięzcę w 64,5% meczów, a faworyt bukmacherów wygrał w 67,8%. W CS2 i Formule 1 nie mamy dawnych kursów, więc takiego porównania jeszcze nie ma.": "In the NFL, Owl knows the expected quarterback but no other injuries; in Formula 1 it does not know practice or qualifying, and in CS2 it does not know roster changes. In a test on 1374 NFL games (2022–2026) it picked the winner in 64.5% of games, while the bookmakers' favourite won in 67.8%. We have no past odds for CS2 and Formula 1, so there is no such comparison yet.",
-  "W kraju, z którego wchodzisz, nie wysyłamy alertów o kursach bukmacherów. Typy przychodzą bez nazwy bukmachera.": "We don’t send alerts about bookmaker odds in the country you are visiting from. Tips arrive without the bookmaker’s name.",
+  "Dla kraju wybranego w ustawieniach nie mamy jeszcze bukmacherów, więc nie wysyłamy alertów o kursach. Typy przychodzą normalnie.": "We don’t have bookmakers for the country chosen in your settings yet, so we don’t send odds alerts. Tips arrive as usual.",
   "W kraju, z którego wchodzisz, nie pokazujemy kursów bukmacherów. Market Edge, Value Bets i Dropping odds są tu puste.": "We don’t show bookmaker odds in the country you are visiting from. Market Edge, Value Bets and Dropping odds are empty here.",
   "W kraju, z którego wchodzisz, nie pokazujemy kursów bukmacherów.": "We don’t show bookmaker odds in the country you are visiting from.",
   "Zarejestruj się": "Sign up",

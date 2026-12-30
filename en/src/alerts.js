@@ -86,7 +86,7 @@
     fill(status.prefs || {});
     // Spadki kursów i typy redakcji są w Premium (właściciel, 28.12.2026); zapisane ustawienie zostaje na później.
     // Bez bukmacherów z kraju, z którego ktoś wchodzi, bot nie wysyła alertów o kursach (30.12.2026).
-    { const old = $("#al-region"); if (status.region === null && !old) $("#alerts-form")?.insertAdjacentHTML("afterbegin", '<p id="al-region" class="al-region">' + "We don’t send alerts about bookmaker odds in the country you are visiting from. Tips arrive without the bookmaker’s name." + "</p>"); else if (status.region !== null) old?.remove(); }
+    { const old = $("#al-region"); if (status.region === null && !old) $("#alerts-form")?.insertAdjacentHTML("afterbegin", '<p id="al-region" class="al-region">' + "We don’t have bookmakers for the country chosen in your settings yet, so we don’t send odds alerts. Tips arrive as usual." + "</p>"); else if (status.region !== null) old?.remove(); }
     if (typeof status.premium === "boolean") document.querySelectorAll("#alerts-form [data-paid]").forEach((el) => { el.classList.toggle("is-paid", !status.premium); el.querySelectorAll("input").forEach((i) => { i.disabled = !status.premium; }); el.querySelector(".al-lock").hidden = status.premium; });
     const pause = $("#al-pause");
     if (pause) { pause.hidden = !status.linked; pause.textContent = status.active ? "Pause alerts" : "Resume alerts"; }
