@@ -40,7 +40,8 @@ export async function onRequest({ request, env, next }) {
   const usa = request.cf?.country === "US", books = BOOK_COUNTRIES.includes(request.cf?.country); let out = new Response(res.body, res);
   // Kursy amerykańskie są domyślne tylko przy wejściu z USA (właściciel, 27.12.2026, 17:51). Kraju nie zapisujemy.
   // Poza krajami z naszymi bukmacherami strona o tym uprzedza (właściciel, 30.12.2026). Samych kursów i nazw nie wysyła wtedy serwer: workers/shared/region.ts w predyktor.
-  if ((usa || !books) && /^text\/html/.test(res.headers.get("content-type") || "")) out = new HTMLRewriter().on("html", { element(el) { if (usa) el.setAttribute("data-country", "us"); if (!books) el.setAttribute("data-books", "none"); } }).transform(out);
+  if ((usa || !books) && /^text\/html/.test(res.headers.get("content-type") || "")) out = new HTMLRewriter().on("html", { element(el) { if (usa) el.setAttribute("data-country", "us"); if (!books) el.setAttribute("data-books", "none"); } })
+    .on('html[lang="en-US"] .foot-age', { element(el) { if (usa) el.setInnerContent("21+"); } }).transform(out); // wiek w stopce: 21+ tylko w United States i przy wejściu z USA (właściciel, 30.12.2026, 22:45)
   if (hidden(url)) out.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (page) { out.headers.set("Cache-Control", "private, no-cache"); out.headers.append("Vary", "Cookie, Accept-Language"); out.headers.set("Content-Language", htmlLang(lang)); out.headers.set("ETag", 'W/"' + lang + (usa ? "-usa-" : "-") + (books ? "" : "nb-") + (res.headers.get("etag") || "").replace(/^W\/|"/g, "") + '"'); }
   return out;

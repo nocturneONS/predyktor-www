@@ -397,8 +397,10 @@ test("Market Edge: NBA i NHL w filtrze, nazwa rynku z dogrywką, wyjaśnienie w 
  const html=read("index.html"),js=read("src/platform-v3.js"),vb=/<select id="vb-sport"[^>]*>(.*?)<\/select>/.exec(html)[1]; for(const v of ["football","tennis","nba","nhl"]) assert.ok(vb.includes('value="'+v+'"'),v);
  assert.ok(js.includes('nba: "NBA_WINNER", euroleague: "EUROLEAGUE_WINNER", nhl: "NHL_WINNER"')); assert.ok(html.slice(html.indexOf('id="help-market-edge"'),html.indexOf('id="help-value"')).includes("celowo nie zna kontuzji"));
 });
-test("stopka: link BeGambleAware i zastrzeżenie w każdym języku, także na stronach prawnych (właściciel, 27.12.2026)",()=>{
- for(const l of ["","de/","es/","it/","pt/","us/"]) for(const f of ["index.html","terms/index.html","privacy/index.html","sources/index.html"]){ const h=read(l+f),t=h.match(/<footer[^>]*>.*?<\/footer>/s)?.[0]??""; assert.ok(t.includes('href="https://www.begambleaware.org/"')&&/© 2026</.test(t)&&!/tiktok/i.test(t)&&t.indexOf("x.com/")<t.indexOf("youtube"),l+f); assert.equal(t.includes("Wszelkie prawa"),l==="",l+f); }
+test("stopka: ostrzeżenie z pomocą z danego kraju i zastrzeżenie w każdym języku, także na stronach prawnych (właściciel, 30.12.2026, 22:45)",async()=>{
+ const {HELP}=await import("../tools/build-i18n.mjs"); assert.deepEqual(Object.keys(HELP).sort(),["de","es","it","pl","pt","us"]);
+ for(const l of ["","de/","es/","it/","pt/","us/"]) for(const f of ["index.html","terms/index.html","privacy/index.html","sources/index.html"]){ const h=read(l+f),t=h.match(/<footer[^>]*>.*?<\/footer>/s)?.[0]??""; assert.ok([HELP[l.slice(0,-1)||"pl"]].every(([age,url,name,text])=>t.includes('<a href="'+url+'" target="_blank" rel="noopener"><b class="foot-age">'+age+"</b>"+name+'</a><p class="foot-help">'+text+"</p>"))&&!/gambleaware/i.test(h)&&/© 2026</.test(t)&&!/tiktok/i.test(t)&&t.indexOf("x.com/")<t.indexOf("youtube"),l+f); assert.equal(t.includes("Wszelkie prawa"),l==="",l+f); }
+ assert.match(read("functions/_middleware.js"),/html\[lang="en-US"\] \.foot-age.*if \(usa\) el\.setInnerContent\("21\+"\)/);
  assert.ok(read("us/index.html").includes("Owltips is not a casino, sports book or gambling operator and does not accept or place wagers of any type."));
 });
 
