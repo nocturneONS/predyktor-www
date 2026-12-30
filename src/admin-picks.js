@@ -97,10 +97,16 @@
   // Redaktor GPT (30.12.2026): uczy się z decyzji. Newsy o meczu widać od razu, jego zdanie dopiero po decyzji, żeby nie podpowiadało.
   const REASON = { injury: "Kontuzja lub skład", news: "News przeciw typowi", weak: "Słaby sygnał", odds: "Zły kurs", data: "Za mało danych", duplicate: "Podobny typ już jest", other: "Inny powód" }, TRUST = { official: "oficjalne", confirmed: "potwierdzone", unconfirmed: "niepotwierdzone" };
   const RESULT = { won: "wygrana", lost: "przegrana", void: "zwrot" }, GPT = { publish: "publikować", reject: "odrzucić", check: "sprawdzić ręcznie" };
-  let editor = null, asking = null, fade = null;
+  let editor = null, fade = null;
   const opinion = (ai) => ai?.verdict ? "GPT: " + GPT[ai.verdict] + (ai.verdict !== "publish" && ai.reason ? " (" + (REASON[ai.reason] || REASON.other).toLowerCase() + ")" : "") + (ai.why ? ". " + ai.why.replace(/\.+$/, "") : "") + "." : "";
   const newsBox = (p) => !p.news ? "" : '<div class="rule-why"><b>Newsy o meczu</b>' + (p.news.length ? '<ul class="rule-news">' + p.news.map((n) => '<li><a href="' + esc(/^https:\/\//.test(n.url) ? n.url : "#") + '" target="_blank" rel="noopener">' + esc(n.title) + "</a><small>" + esc([n.source, n.at ? when(n.at) : "", TRUST[n.trust] || ""].filter(Boolean).join(" · ")) + "</small></li>").join("") + "</ul>" : "<small>Nasi informatorzy nic o nim nie pisali w ostatnich 4 dniach.</small>") + "</div>";
-  const reasons = () => '<div class="ed-why" role="group" aria-label="Powód odrzucenia">' + Object.entries(REASON).map(([k, v]) => '<button type="button" data-rule-why="' + k + '">' + v + "</button>").join("") + '<button type="button" class="ed-link" data-rule-why="">Anuluj</button></div>';
+  // Odrzucenie to jedno kliknięcie (właściciel, 27.12.2026). Powód jest dla GPT i można go pominąć.
+  const rejectedCard = (p, ai) => '<div class="review-title">Odrzucone: ' + esc(p?.label || "") + '</div><div class="review-meta">' + esc(opinion(ai) || "Zapisane jako wskazówka dla GPT.") + '</div><div class="ed-why" role="group" aria-label="Powód dla GPT, nieobowiązkowy">' + Object.entries(REASON).map(([k, v]) => '<button type="button" data-rule-why="' + k + '">' + v + "</button>").join("") + '<button type="button" class="ed-link" data-rule-why="">Pomiń</button></div>';
+  async function ruleWhy(b) {
+    const card = b.closest("[data-rule-id]"), next = card.nextElementSibling || card.previousElementSibling;
+    if (b.dataset.ruleWhy) { card.querySelectorAll("button").forEach((x) => { x.disabled = true; }); try { await call("/admin/rules/" + card.dataset.ruleId + "/reject", { method: "POST", body: JSON.stringify({ reason: b.dataset.ruleWhy }) }); toast("Powód zapisany."); } catch (e) { card.querySelectorAll("button").forEach((x) => { x.disabled = false; }); return plainSay(e.message, true); } }
+    card.remove(); if (!$("rule-list").children.length) drawRules(); else next?.querySelector("button")?.focus({ preventScroll: true });
+  }
   function drawEditor() {
     const box = $("rule-editor"), e = editor; if (!box) return; box.hidden = !e; if (!e) return;
     const usd = (v) => Number(v).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), part = (k, name) => { const r = (e.results || []).find((x) => x.verdict === k); return r ? name + ": " + r.won + " z " + r.bets + " wygranych, wynik " + sg(r.profit) + " przy stawce 1" : ""; };
@@ -115,7 +121,7 @@
     const pending = p.status === "pending", dash = (v) => v == null ? "—" : String(v).replace(".", ",");
     const why = (p.evidence || []).map((e) => '<div class="rule-why"><b>' + esc(e.rule) + "</b> " + esc(e.text) + (e.signal ? "<small>Sygnał: " + esc(e.signal) + ", " + odds(e.open).replace(".", ",") + " → " + odds(e.current).replace(".", ",") + ", spadek " + dash(e.drop_pct) + "%</small>" : "")
       + (!(e.books || []).length ? "" : '<ul class="rule-books">' + e.books.map((b) => "<li>" + esc(BOOKS[b.provider] || b.provider) + " <span>" + odds(b.open).replace(".", ",") + " → " + odds(b.current).replace(".", ",") + "</span> <b>−" + dash(b.drop_pct) + "%</b></li>").join("") + "</ul>") + (e.note ? "<small>" + esc(e.note) + "</small>" : "") + "</div>").join("");
-    const state = p.status === "expired" ? "Wygasła: " + (p.expired_reason || "") : p.status === "rejected" ? "Odrzucona " + when(p.reviewed_at) + (p.review_reason ? ", powód: " + REASON[p.review_reason].toLowerCase() : "") + (p.review_note ? ": " + p.review_note : "")
+    const state = p.status === "expired" ? "Wygasła: " + (p.expired_reason || "") : p.status === "rejected" ? "Odrzucona " + when(p.reviewed_at) + (p.review_reason ? ", dla GPT: " + REASON[p.review_reason].toLowerCase() : "") + (p.review_note ? ": " + p.review_note : "")
       : "Zatwierdzona " + when(p.reviewed_at) + (p.lapsed_at ? " · warunki przestały być spełnione, typ zdjęty z listy " + when(p.lapsed_at) : "");
     return '<article class="review-card rule-card" data-rule-id="' + esc(p.id) + '"><div class="review-top"><div><div class="review-title">' + esc(p.label) + '</div><div class="review-meta">' + esc(p.home) + " – " + esc(p.away) + "<br>" + esc(SPORT[p.sport] || p.sport) + (p.league && p.league !== SPORT[p.sport] ? " · " + esc(p.league) : "") + " · " + esc(when(p.start_at)) + "</div></div>"
       + '<div class="rule-odds"><b>' + odds(p.odds).replace(".", ",") + "</b><small>" + esc(BOOKS[p.odds_source] || p.odds_source) + "</small></div></div>" + why + newsBox(p)
@@ -123,7 +129,7 @@
         + '<div class="review-actions"><button class="button secondary rule-reject" type="button">Odrzuć</button><button class="button primary rule-approve" type="button">Zatwierdź i opublikuj</button></div>' : '<div class="review-meta">' + esc(state) + (p.result ? "<br>Wynik: " + RESULT[p.result] : "") + (p.ai ? "<br>" + esc(opinion(p.ai)) : "") + "</div>") + "</article>";
   }
   function drawRules() {
-    const host = $("rule-list"); if (!host) return; asking = null; drawEditor();
+    const host = $("rule-list"); if (!host) return; drawEditor();
     const s = $("rule-sport")?.value || "", list = rules.filter((r) => !s || r.sport === s), pending = ($("pick-status")?.value || "pending") === "pending";
     $("rule-count").textContent = list.length ? "(" + list.length + ")" : "";
     host.innerHTML = list.length ? list.map(ruleCard).join("") : '<div class="empty-state">' + (pending ? "Brak propozycji. Kursy sprawdzamy co 2 godziny." : "Brak propozycji w tej kategorii.") + "</div>";
@@ -155,20 +161,21 @@
     catch (e) { $("rule-list").innerHTML = ""; plainSay(e.message, true); }
   }
   async function ruleAction(b) {
-    const card = b.closest("[data-rule-id]"), id = card?.dataset.ruleId; card ? card.querySelectorAll(".review-actions button, .ed-why button").forEach((x) => { x.disabled = true; }) : b.disabled = true;
+    const card = b.closest("[data-rule-id]"), id = card?.dataset.ruleId; card ? card.querySelectorAll(".review-actions button").forEach((x) => { x.disabled = true; }) : b.disabled = true;
     try {
       if (b.id === "rule-run") {
         plainSay("Liczę…"); const r = await call("/admin/rules/run", { method: "POST" });
         plainSay("Sprawdzone mecze: " + r.matches + ", propozycje: " + r.proposals + ", nowe: " + r.created + ", wygasłe: " + r.expired + "."); return loadRules();
       }
-      if (b.dataset.ruleWhy) { const r = await call("/admin/rules/" + id + "/reject", { method: "POST", body: JSON.stringify({ reason: b.dataset.ruleWhy }) }); toast(("Propozycja odrzucona. " + opinion(r.proposal?.ai)).trim()); }
+      const no = b.classList.contains("rule-reject"), p = rules.find((x) => x.id === id); let r;
+      if (no) r = await call("/admin/rules/" + id + "/reject", { method: "POST", body: "{}" });
       else {
-        const r = await call("/admin/rules/" + id + "/approve", { method: "POST", body: JSON.stringify({ access_tier: "premium", analysis_text: card.querySelector(".rule-analysis").value.trim() || null }) });
+        r = await call("/admin/rules/" + id + "/approve", { method: "POST", body: JSON.stringify({ access_tier: "premium", analysis_text: card.querySelector(".rule-analysis").value.trim() || null }) });
         toast(("Opublikowano: " + r.label + ", kurs " + odds(r.odds).replace(".", ",") + ". " + opinion(r.ai)).trim());
       }
-      if (editor) { editor.decided++; if (!b.dataset.ruleWhy) editor.approved++; }
-      rules = rules.filter((x) => x.id !== id); if (card.parentElement?.querySelectorAll("[data-rule-id]").length > 1) { card.remove(); $("rule-count").textContent = "(" + $("rule-list").querySelectorAll("[data-rule-id]").length + ")"; } else drawRules(); drawEditor(); count(); // reszta kart zostaje, żeby nie zgubić pisanych analiz
-    } catch (e) { plainSay(e.message, true); card?.querySelectorAll(".review-actions button, .ed-why button").forEach((x) => { x.disabled = false; }); }
+      if (editor) { editor.decided++; if (!no) editor.approved++; }
+      rules = rules.filter((x) => x.id !== id); if (no) { card.innerHTML = rejectedCard(p, r.proposal?.ai); card.querySelector("button").focus({ preventScroll: true }); $("rule-count").textContent = rules.length ? "(" + rules.length + ")" : ""; } else if (card.parentElement?.querySelectorAll("[data-rule-id]").length > 1) { card.remove(); $("rule-count").textContent = rules.length ? "(" + rules.length + ")" : ""; } else drawRules(); drawEditor(); count(); // reszta kart zostaje, żeby nie zgubić pisanych analiz
+    } catch (e) { plainSay(e.message, true); card?.querySelectorAll(".review-actions button").forEach((x) => { x.disabled = false; }); }
     finally { if (!card) b.disabled = false; }
   }
 
@@ -272,11 +279,8 @@
     const draft = e.target.closest(".rule-ai");
     if (draft) { const card = draft.closest("[data-rule-id]"); return aiDraft({ rule_id: card.dataset.ruleId }, card.querySelector(".rule-analysis"), card.querySelector(".ai-status"), draft); }
     const sw = e.target.closest(".model-switch"); if (sw) return modelSwitch(sw);
-    const no = e.target.closest(".rule-reject");
-    if (no) { const card = no.closest("[data-rule-id]"), open = asking === card.dataset.ruleId; $("rule-list").querySelector(".ed-why")?.remove(); asking = open ? null : card.dataset.ruleId; if (!open) { card.querySelector(".review-actions").insertAdjacentHTML("afterend", reasons()); card.querySelector(".ed-why button").focus(); } return; }
-    const why = e.target.closest("[data-rule-why]");
-    if (why && !why.dataset.ruleWhy) { const card = why.closest("[data-rule-id]"); asking = null; why.parentElement.remove(); return card.querySelector(".rule-reject").focus(); }
-    const rule = why || e.target.closest(".rule-approve, #rule-run"); if (rule) return ruleAction(rule);
+    const why = e.target.closest("[data-rule-why]"); if (why) return ruleWhy(why);
+    const rule = e.target.closest(".rule-approve, .rule-reject, #rule-run"); if (rule) return ruleAction(rule);
     const b = e.target.closest(".pick-approve, .pick-reject, #pick-run");
     if (!b) return;
     b.disabled = true;
