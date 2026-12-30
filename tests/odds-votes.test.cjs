@@ -12,7 +12,7 @@ test("powiadomienie na stronie: tylko zmiana obserwowanego kursu o min. 5%, bez 
  assert.match(css,/a\.is-new svg\.ic\{[^}]*nav-dance 3s/); assert.match(css,/prefers-reduced-motion:reduce\)\{\.user-nav a\.is-new svg\.ic\{animation:none\}/); assert.doesNotMatch(css,/confetti/);
 });
 test("Moje typy: rozliczony typ znika (30.12.2026, 23:55)",()=>{
- const js=read("src/platform-v3.js"),ago=(h)=>new Date(Date.now()-h*36e5).toISOString();
+ const ago=(h)=>new Date(Date.now()-h*36e5).toISOString();
  const waiting=new Function("notStarted","return "+/const waiting = (.*);\n/.exec(js)[1])((t)=>Date.parse(t.start)>Date.now());
  assert.equal(waiting({start:ago(2),status:"published",result:null}),true); assert.equal(waiting({start:ago(2),status:"settled",result:"lost"}),false);
  assert.equal(waiting({start:ago(80),status:"published",result:null}),false); assert.equal(waiting({start:ago(-2),status:"published",result:null}),false);
