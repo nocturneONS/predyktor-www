@@ -130,7 +130,7 @@
       if (!NICK.test(nick)) throw fail("Nome de utilizador: 3–24 caracteres, só letras A–Z e algarismos (sem acentos, espaços nem símbolos).", "lg-nick");
       if (code && !NICK.test(code)) throw fail("O código de convite é o nome de quem convida: 3–24 letras A–Z ou algarismos.", "lg-ref");
       if (code && code.toLowerCase() === nick.toLowerCase()) throw fail("Não pode convidar-se a si próprio.", "lg-ref");
-      if (!$("lg-terms").checked) throw fail("Confirme que é maior de idade e aceite os termos e a política de privacidade.", "lg-terms");
+      if (!$("lg-terms").checked) throw fail("Confirme que é maior de idade, que aceita os termos e que leu a política de privacidade.", "lg-terms");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
       if (a && a.available === false) throw fail("Este nome já está ocupado. Escolha outro.", "lg-nick");
       if (code) saveRef(code);
