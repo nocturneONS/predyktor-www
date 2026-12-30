@@ -450,3 +450,8 @@ test("propozycje typów: opinia Gemini przed decyzją, bez samodzielnej publikac
  assert.match(html,/id="rule-verdict"/); assert.match(picks,/pending \? aiBox\(p\)/); assert.match(picks,/PLACE = \{ publish: 0, check: 1, none: 2, reject: 3 \}/);
  for(const js of [picks,news]) assert.doesNotMatch(js,/GPT/); assert.doesNotMatch(news,/Gemini|data-why/); assert.doesNotMatch(picks,/verdict[^\n]*rule-approve[^\n]*click\(\)/);
 });
+test("jasny motyw: logo i nowości w menu bez limonki, „tips” w tytule logowania takie samo w obu motywach (31.12.2026, 0:01)",()=>{
+ const css=read("src/platform-v3.css"),login=read("src/login.css");
+ assert.match(css,/:root\{--logo:var\(--tube-ink\)\}/); assert.doesNotMatch(css,/\n:is\(\.site-top,\.side\) \.user-nav a\.is-new svg\.ic\{color/); assert.match(css,/:root\[data-theme=dark\] :is\(\.site-top,\.side\) \.user-nav a\.is-new svg\.ic\{color:var\(--nav-lime\)\}/);
+ assert.match(login,/#lg-title span\{color:#d2f51d\}/); assert.match(login,/\.lg-logo\{[^}]*color:#53616a\}/);
+});
