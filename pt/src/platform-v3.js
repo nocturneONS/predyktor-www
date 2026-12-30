@@ -237,6 +237,8 @@
 
   // ---------- lista ----------
   function bestHtml(t) {
+    // Poza krajem z bukmacherami jest sam typ i kciuki, bez kursu (właściciel, 30.12.2026, 20:42).
+    if (!t.best && document.documentElement.dataset.books === "none") return '<div class="best"></div>';
     if (!t.best) return "<div class=\"best\"><small style=\"text-align:left\">odd<br>indisponível</small></div>";
     const p = t.best.provider ? String(t.best.provider).toLowerCase() : "";
     return "<div class=\"best\" title=\"Melhor odd das casas de apostas\">" + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';

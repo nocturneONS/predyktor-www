@@ -53,7 +53,7 @@
   }
   function setStatus(html) { const el = $("#alerts-status"); if (el) el.innerHTML = html; }
   function fill(p) {
-    $("#al-community").checked = p.community?.enabled !== false; $("#al-tips").checked = p.tips?.enabled !== false;
+    $("#al-tips").checked = p.tips?.enabled !== false;
     $("#al-value").checked = !!p.value?.enabled;
     $("#al-stale").checked = !!p.value?.stale_only;
     $("#al-ev").value = p.value?.min_ev ?? 3;
@@ -65,7 +65,7 @@
   }
   function read() {
     return {
-      community: { enabled: $("#al-community").checked }, tips: { enabled: $("#al-tips").checked },
+      tips: { enabled: $("#al-tips").checked },
       value: { enabled: $("#al-value").checked, stale_only: $("#al-stale").checked, min_ev: Number($("#al-ev").value) },
       dropping: { enabled: $("#al-drop").checked, min_drop: Number($("#al-drop-min").value) },
       quiet: { enabled: $("#al-quiet").checked, from: $("#al-quiet-from").value, to: $("#al-quiet-to").value },
