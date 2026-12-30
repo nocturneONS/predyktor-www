@@ -54,7 +54,7 @@
     const signup = m === "signup", reset = m === "reset", update = m === "update";
     $("tab-login").setAttribute("aria-selected", String(m === "login")); $("tab-signup").setAttribute("aria-selected", String(signup));
     document.querySelector(".lg-tabs").hidden = reset || update;
-    $("f-nick").hidden = $("f-ref").hidden = $("f-terms").hidden = $("lg-docs").hidden = !signup; $("lg-18").hidden = reset || update; $("lg-logo").toggleAttribute("hidden", !reset && !update); $("f-pass").hidden = reset; $("f-email").hidden = update; $("f-again").hidden = !update;
+    $("f-nick").hidden = $("f-ref").hidden = $("f-terms").hidden = !signup; $("lg-18").hidden = reset || update; $("lg-logo").toggleAttribute("hidden", !reset && !update); $("f-pass").hidden = reset; $("f-email").hidden = update; $("f-again").hidden = !update;
     $("lg-pass").autocomplete = signup || update ? "new-password" : "current-password"; $("lg-pass").placeholder = signup || update ? "mín. 10 caracteres" : "";
     document.querySelector(".lg-inner").dataset.screen = m; drawTitle(TEXT[m].title); $("lg-sub").textContent = TEXT[m].sub; if (!busy) $("lg-submit").textContent = TEXT[m].submit;
     $("lg-forgot").hidden = m !== "login"; $("lg-back").hidden = !reset && !update; $("lg-social").hidden = reset || update || !socialOn;
@@ -130,7 +130,7 @@
       if (!NICK.test(nick)) throw fail("Apodo: 3–24 caracteres, solo letras A–Z y cifras (sin acentos, espacios ni símbolos).", "lg-nick");
       if (code && !NICK.test(code)) throw fail("El código de recomendación es el apodo de quien te recomienda: 3–24 letras A–Z o cifras.", "lg-ref");
       if (code && code.toLowerCase() === nick.toLowerCase()) throw fail("No puedes recomendarte a ti mismo.", "lg-ref");
-      if (!$("lg-terms").checked) throw fail("Confirma que eres mayor de edad y acepta las condiciones.", "lg-terms");
+      if (!$("lg-terms").checked) throw fail("Confirma que eres mayor de edad y acepta los términos y la política de privacidad.", "lg-terms");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
       if (a && a.available === false) throw fail("Ese apodo ya está en uso. Elige otro.", "lg-nick");
       if (code) saveRef(code);

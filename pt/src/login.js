@@ -54,7 +54,7 @@
     const signup = m === "signup", reset = m === "reset", update = m === "update";
     $("tab-login").setAttribute("aria-selected", String(m === "login")); $("tab-signup").setAttribute("aria-selected", String(signup));
     document.querySelector(".lg-tabs").hidden = reset || update;
-    $("f-nick").hidden = $("f-ref").hidden = $("f-terms").hidden = $("lg-docs").hidden = !signup; $("lg-18").hidden = reset || update; $("lg-logo").toggleAttribute("hidden", !reset && !update); $("f-pass").hidden = reset; $("f-email").hidden = update; $("f-again").hidden = !update;
+    $("f-nick").hidden = $("f-ref").hidden = $("f-terms").hidden = !signup; $("lg-18").hidden = reset || update; $("lg-logo").toggleAttribute("hidden", !reset && !update); $("f-pass").hidden = reset; $("f-email").hidden = update; $("f-again").hidden = !update;
     $("lg-pass").autocomplete = signup || update ? "new-password" : "current-password"; $("lg-pass").placeholder = signup || update ? "mín. 10 caracteres" : "";
     document.querySelector(".lg-inner").dataset.screen = m; drawTitle(TEXT[m].title); $("lg-sub").textContent = TEXT[m].sub; if (!busy) $("lg-submit").textContent = TEXT[m].submit;
     $("lg-forgot").hidden = m !== "login"; $("lg-back").hidden = !reset && !update; $("lg-social").hidden = reset || update || !socialOn;
@@ -130,7 +130,7 @@
       if (!NICK.test(nick)) throw fail("Nome de utilizador: 3–24 caracteres, só letras A–Z e algarismos (sem acentos, espaços nem símbolos).", "lg-nick");
       if (code && !NICK.test(code)) throw fail("O código de convite é o nome de quem convida: 3–24 letras A–Z ou algarismos.", "lg-ref");
       if (code && code.toLowerCase() === nick.toLowerCase()) throw fail("Não pode convidar-se a si próprio.", "lg-ref");
-      if (!$("lg-terms").checked) throw fail("Confirme que é maior de idade e aceite os termos.", "lg-terms");
+      if (!$("lg-terms").checked) throw fail("Confirme que é maior de idade e aceite os termos e a política de privacidade.", "lg-terms");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
       if (a && a.available === false) throw fail("Este nome já está ocupado. Escolha outro.", "lg-nick");
       if (code) saveRef(code);
