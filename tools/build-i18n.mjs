@@ -1,19 +1,19 @@
-// Buduje wersje językowe do katalogu <język>/ (de/, en/, es/, it/, pt/) i functions/_text.js. Uruchom po każdej zmianie tekstów: node tools/build-i18n.mjs
+// Buduje wersje językowe do katalogu <język>/ (de/, es/, it/, pt/, us/) i functions/_text.js. Uruchom po każdej zmianie tekstów: node tools/build-i18n.mjs
 // Brak tłumaczenia przerywa budowę: dopisz tekst do i18n/<język>.json ("text") albo do "same", jeśli ma zostać bez zmian.
 import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"; import { createHash } from "node:crypto"; import { fileURLToPath } from "node:url";
 import { looksHuman, translateHtml, translateJs } from "./i18n-lib.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 export const JS = ["platform-v3", "checkout", "notify", "alerts", "account", "login", "auth", "select", "strategies-library", "strategies", "calculators", "waitlist"].map((n) => "src/" + n + ".js"), HTML = ["index.html", "login/index.html", "sources/index.html", "start/index.html"];
-export const LOCALE = { de: "de-DE", en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", us: "en-US" };
-// Angielski amerykański ma własne tłumaczenie strony, ale ten sam regulamin i politykę co "en" (jeden dokument prawny po angielsku).
+export const LOCALE = { de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", us: "en-US" };
+// Regulamin i polityka po angielsku leżą w plikach en.txt, bo pod kodem "en" zapisuje je też baza płatności (billing.statements). Wersji strony "en" nie ma (30.12.2026).
 const htmlLang = (l) => (l === "us" ? "en-US" : l), doc = (l) => (l === "us" ? "en" : l);
 // Regulamin: jedno źródło na język (i18n/terms/<język>.txt). Ta sama treść trafia do billing.statements (predyktor), więc zmiana = nowa wersja w obu miejscach.
 export const TERMS_VERSION = "2026-12-25";
-const TERMS = { pl: ["Regulamin", "Wersja", "Wróć na stronę główną", "Polski"], en: ["Terms of Service", "Version", "Back to the home page", "United Kingdom"], us: ["Terms of Service", "Version", "Back to the home page", "United States"], de: ["Nutzungsbedingungen", "Version", "Zurück zur Startseite", "Deutsch"], es: ["Términos del servicio", "Versión", "Volver a la página principal", "Español"], it: ["Termini di servizio", "Versione", "Torna alla pagina principale", "Italiano"], pt: ["Termos de serviço", "Versão", "Voltar à página inicial", "Português"] };
+const TERMS = { pl: ["Regulamin", "Wersja", "Wróć na stronę główną", "Polski"], us: ["Terms of Service", "Version", "Back to the home page", "United States"], de: ["Nutzungsbedingungen", "Version", "Zurück zur Startseite", "Deutsch"], es: ["Términos del servicio", "Versión", "Volver a la página principal", "Español"], it: ["Termini di servizio", "Versione", "Torna alla pagina principale", "Italiano"], pt: ["Termos de serviço", "Versão", "Voltar à página inicial", "Português"] };
 const home = (lang) => (lang === "pl" ? "/" : "/" + lang + "/");
 // Polityka prywatności: i18n/privacy/<język>.txt. Bez nazw dostawców i bez nazw ustaw (decyzja właściciela 25.12.2026).
 export const PRIVACY_VERSION = "2026-12-30";
-const PRIVACY = { pl: "Polityka prywatności", en: "Privacy and Cookie Policy", us: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies" };
+const PRIVACY = { pl: "Polityka prywatności", us: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies" };
 // Stopka (właściciel, 27.12.2026, 19:39): ten sam tekst i styl co w index.html i sources/index.html.
 // Stopka stron regulaminu i polityki to ta sama stopka co na platformie. Tłumaczymy teksty i opisy ikon.
 const foot = (lang) => { const f = read("index.html").match(/<footer class="foot" id="foot">(.*?)<\/footer>/s)[1]; if (lang === "pl") return "<footer>" + f + "</footer>";

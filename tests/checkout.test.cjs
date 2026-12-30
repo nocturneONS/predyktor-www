@@ -18,17 +18,17 @@ test("zakup: zgoda niezaznaczona z góry, jednoznaczny przycisk, regulamin pod /
  const shape=(t)=>t.trim().split("\n").map((l)=>l.match(/^(§\d|\d+\.|-)/)?.[0]||"p").join(" "), source=(l)=>read("i18n/terms/"+l+".txt");
  for(const l of ["pl","en","de","es","it","pt"]){
   assert.equal(shape(source(l)),shape(source("pl")),l+": te same punkty co po polsku");
-  const page=read((l==="pl"?"":l+"/")+"terms/index.html"); assert.equal((page.match(/<h2>/g)||[]).length,8,l); assert.match(page,new RegExp('<html lang="'+l+'"')); assert.equal((page.match(/<ol>/g)||[]).length,(page.match(/<\/ol>/g)||[]).length,l);
+  const page=read((l==="pl"?"":(l==="en"?"us":l)+"/")+"terms/index.html"); assert.equal((page.match(/<h2>/g)||[]).length,8,l); assert.match(page,new RegExp('<html lang="'+(l==="en"?"en-US":l)+'"')); assert.equal((page.match(/<ol>/g)||[]).length,(page.match(/<\/ol>/g)||[]).length,l);
  }
 });
-test("polityka prywatności: 7 języków, ten sam układ, bez nazw dostawców i ustaw",()=>{
+test("polityka prywatności: 6 języków, ten sam układ, bez nazw dostawców i ustaw",()=>{
  const LANGS=["pl","en","de","es","it","pt"], source=(l)=>read("i18n/privacy/"+l+".txt").trim().split("\n");
  const shape=(l)=>source(l).map((x)=>x.startsWith("| ")?"|"+x.split(" | ").length:x.match(/^(## \d|#|- \*\*|-)/)?.[0]||"p").join(" ");
  for(const l of LANGS){
   assert.equal(shape(l),shape("pl"),l); for(const k of ["terms","privacy"]){const x=read("i18n/"+k+"/"+l+".txt"); assert.ok(x.includes("support@owltips.app"),l); assert.doesNotMatch(x,/\[/,l+": puste pole");}
-  const page=read((l==="pl"?"":l+"/")+"privacy/index.html"); assert.equal((page.match(/<h2>/g)||[]).length,9,l); assert.equal((page.match(/<table>/g)||[]).length,2,l); assert.match(page,new RegExp('<html lang="'+l+'"')); assert.doesNotMatch(page.split("</style>")[1],/\*\*|\| /,l);
+  const page=read((l==="pl"?"":(l==="en"?"us":l)+"/")+"privacy/index.html"); assert.equal((page.match(/<h2>/g)||[]).length,9,l); assert.equal((page.match(/<table>/g)||[]).length,2,l); assert.match(page,new RegExp('<html lang="'+(l==="en"?"en-US":l)+'"')); assert.doesNotMatch(page.split("</style>")[1],/\*\*|\| /,l);
   assert.doesNotMatch(page,/supabase|neon|cloudflare|telegram|google|discord|github|grafana|alchemy|trezor|\bR2\b|RODO|GDPR|DSGVO|RGPD|UODO|\bEOG\b|\bEEA\b|ustaw[aąyę]\b|\bart\. ?\d/i,l);
-  const login=read((l==="pl"?"":l+"/")+"login/index.html"),pre=l==="pl"?"":"/"+l; assert.ok(login.includes('href="'+pre+'/terms/"')&&login.includes('href="'+pre+'/privacy/"'),l);
-  assert.ok(read((l==="pl"?"":l+"/")+"terms/index.html").includes('href="'+pre+'/privacy/"'),l);
+  const login=read((l==="pl"?"":(l==="en"?"us":l)+"/")+"login/index.html"),pre=l==="pl"?"":l==="en"?"/us":"/"+l; assert.ok(login.includes('href="'+pre+'/terms/"')&&login.includes('href="'+pre+'/privacy/"'),l);
+  assert.ok(read((l==="pl"?"":(l==="en"?"us":l)+"/")+"terms/index.html").includes('href="'+pre+'/privacy/"'),l);
  }
 });

@@ -17,5 +17,5 @@ test("kalkulatory: rachunki na znanych przykładach",()=>{
 test("kalkulatory: sekcja dla każdego, w górnym menu po Strategiach, bez wysyłania danych (właściciel, 27.12.2026, 22:16)",()=>{
  const read=(f)=>fs.readFileSync(path.join(__dirname,"..",f),"utf8"); assert.equal(win.OwlCalc.ids.length,6); assert.ok(!/Podatek|calc-note/.test(src),"bez pola podatku i dopisku (właściciel, 27.12.2026, 22:39)"); assert.ok(!/fetch\(|localStorage|sessionStorage/.test(src)); assert.ok(read("src/platform-v3.js").includes('calculators: "#calculators-view"'));
  const ids=[...read("src/strategies-library.js").matchAll(/id:"([a-z0-9-]+)"/g)].map(m=>m[1]); for(const m of src.matchAll(/strategy: "([a-z-]+)"/g)) assert.ok(ids.includes(m[1]),m[1]);
- for(const l of ["de","en","es","it","pt","us"]) assert.ok(!/Kalkulator|Stawka|Szansa/.test(read(l+"/src/calculators.js").replace(/^\s*\/\/.*$|\/\*\*.*?\*\/|\/\/.*$/gm,"")),l);
+ for(const l of ["de","es","it","pt","us"]) assert.ok(!/Kalkulator|Stawka|Szansa/.test(read(l+"/src/calculators.js").replace(/^\s*\/\/.*$|\/\*\*.*?\*\/|\/\/.*$/gm,"")),l);
 });

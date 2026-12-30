@@ -16,7 +16,9 @@ async function closedPage(env, request, url, path, lang, pass = false) {
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url), direct = /^\/([a-z]{2})(\/(?:login\/|sources\/)?)$/.exec(url.pathname);
   if (/^\/zrodla\/?$/.test(url.pathname)) return new Response(null, { status: 301, headers: { location: "/sources/" } });
-  // Bezpośredni link do wersji językowej (owltips.app/en/) zapisuje wybór i prowadzi pod zwykły adres.
+  // Wersja United Kingdom (/en/…) usunięta 30.12.2026: stare linki prowadzą do tej samej strony w United States.
+  if (/^\/en(?:\/|$)/.test(url.pathname)) return new Response(null, { status: 301, headers: { location: "/us" + (url.pathname.slice(3) || "/") + url.search } });
+  // Bezpośredni link do wersji językowej (owltips.app/de/) zapisuje wybór i prowadzi pod zwykły adres.
   if (direct && LANGS.includes(direct[1])) return new Response(null, { status: 302, headers: { location: direct[2] + url.search, "set-cookie": "owltips-lang=" + direct[1] + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure", "cache-control": "no-store" } });
   // Link do zmiany hasła z e-maila: nowe hasło ustawia się na stronie logowania (etap 2, 26.12.2026).
   if (/^\/(?:home\/?)?$/.test(url.pathname) && /[?&](?:auth=reset-password|token_hash=)/.test(url.search)) return goTo("/login/" + url.search);

@@ -10,9 +10,9 @@ const slug="functions/[lang]/news/[slug].js";
 test.afterEach(()=>{globalThis.fetch=real});
 
 test("artykuł: własny adres, hreflang tylko dla gotowych języków, bez obcego HTML",async()=>{
- api((u)=>({post:{...post,...(u.searchParams.get("lang")==="de"?{lang:"de",title:"Verletzung"}:{})},latest:[item(1)],related:[item(2)],langs:["pl","de","en"]}));
+ api((u)=>({post:{...post,...(u.searchParams.get("lang")==="de"?{lang:"de",title:"Verletzung"}:{})},latest:[item(1)],related:[item(2)],langs:["pl","de","en","us"]}));
  const {res,html}=await get(slug,"/pl/news/kontuzja-igi",{lang:"pl",slug:"kontuzja-igi"}); assert.equal(res.status,200); assert.equal(res.headers.get("content-language"),"pl");
- assert.ok(html.includes('<link rel="canonical" href="https://owltips.app/pl/news/kontuzja-igi">')); assert.deepEqual([...html.matchAll(/hreflang="([\w-]+)" href="https:\/\/owltips\.app(\/[^"]*news\/[^"]*)"/g)].map(m=>m[1]+m[2]),["de/de/news/kontuzja-igi","en/en/news/kontuzja-igi","pl/pl/news/kontuzja-igi","x-default/news/kontuzja-igi"]);
+ assert.ok(html.includes('<link rel="canonical" href="https://owltips.app/pl/news/kontuzja-igi">')); assert.deepEqual([...html.matchAll(/hreflang="([\w-]+)" href="https:\/\/owltips\.app(\/[^"]*news\/[^"]*)"/g)].map(m=>m[1]+m[2]),["de/de/news/kontuzja-igi","pl/pl/news/kontuzja-igi","en-US/us/news/kontuzja-igi","x-default/news/kontuzja-igi"]);
  assert.ok(html.includes("<title>Kontuzja &lt;b&gt;Igi&lt;/b&gt;</title>")); assert.ok(html.includes("<h1>Kontuzja &lt;b&gt;Igi&lt;/b&gt;</h1>")&&!html.includes("<b>Igi</b>")); assert.ok(html.includes('href="/pl/news/inny-wpis"')&&html.includes('href="/pl/news/wpis-1"')&&html.includes('<span>Zawodnicy</span></nav>')&&!html.includes('/news/injuries')&&!html.includes('/news/tennis'),"okruszek to kategoria, nie dyscyplina");
  assert.ok(html.includes('id="post-tips" class="post-tips" hidden></div>'),"o typie serwer strony nic nie mówi"); assert.ok(!html.includes("aktualizacja <time"),"zmiana po 5 minutach to nie aktualizacja");
  for(const x of ["x.com/intent","data-copy="]) assert.ok(html.includes(x),x); assert.ok(!/wa\.me|t\.me\/share|facebook/i.test(html));
@@ -23,7 +23,7 @@ test("artykuł: własny adres, hreflang tylko dla gotowych języków, bez obcego
 });
 test("lista: układ, numery stron; adresy dawnych kategorii i dyscyplin do wszystkich newsów (27.12.2026, 18:29: bez filtrów)",async()=>{
  let asked=[];api((u)=>{asked.push(u.search);return {items:[item(1),item(2),item(3),item(4)],pages:9}}); const index="functions/[lang]/news/index.js";
- const a=await get(index,"/en/news?page=2",{lang:"en"}); assert.deepEqual([a.res.status,a.res.headers.get("location")],[301,"/en/news"],"numerów stron nie ma (29.12.2026, 9:57)");
+ const a=await get(index,"/us/news?page=2",{lang:"us"}); assert.deepEqual([a.res.status,a.res.headers.get("location")],[301,"/us/news"],"numerów stron nie ma (29.12.2026, 9:57)");
  const b=await get(index,"/pl/news",{lang:"pl"}); assert.equal(asked[0],""); const top=b.html.split('class="nw-top"')[1].split('class="nw-boxes"'); assert.equal((top[0].match(/<article/g)||[]).length,3); assert.ok(top[0].indexOf("wpis-1")<top[0].indexOf("nw-two")&&!b.html.includes("nw-pages"));
  for(const old of ["injuries","events","transfers","interviews","general"]){const x=await get(slug,"/pl/news/"+old,{lang:"pl",slug:old}); assert.deepEqual([x.res.status,x.res.headers.get("location")],[301,"/pl/news"],old);}
  const d=await get(slug,"/pl/news/hockey",{lang:"pl",slug:"hockey"}); assert.deepEqual([d.res.status,d.res.headers.get("location")],[301,"/pl/news"]);
@@ -41,8 +41,8 @@ test("adres bez języka prowadzi do wersji według kraju; strona Wiadomości ma 
 });
 test("RSS i mapa strony we wszystkich gotowych językach",async()=>{
  api(()=>({items:[item(1)]})); const rss=await get("functions/[lang]/news/rss.xml.js","/it/news/rss.xml",{lang:"it"}); assert.ok(rss.html.includes("https://owltips.app/it/news/wpis-1")&&rss.html.includes("<language>it-it</language>"));
- api(()=>({posts:[{slug:"a-b",category:"tennis",topic:"injury",langs:["pl","en"],published_at:"2026-12-20T10:00:00Z"}]})); const {onRequestGet}=await mod("functions/sitemap.xml.js"),xml=await (await onRequestGet({env:{SITE_OPEN_AT:"2020-01-01T00:00:00Z"}})).text();
- for(const x of ["<loc>https://owltips.app/pl/news/a-b</loc>","<loc>https://owltips.app/en/news/a-b</loc>"]) assert.ok(xml.includes(x),x); for(const x of ["/news/injuries</loc>","/de/news/a-b</loc>","/news/tennis</loc>","/news/transfers</loc>"]) assert.ok(!xml.includes(x),x);
+ api(()=>({posts:[{slug:"a-b",category:"tennis",topic:"injury",langs:["pl","en","us"],published_at:"2026-12-20T10:00:00Z"}]})); const {onRequestGet}=await mod("functions/sitemap.xml.js"),xml=await (await onRequestGet({env:{SITE_OPEN_AT:"2020-01-01T00:00:00Z"}})).text();
+ for(const x of ["<loc>https://owltips.app/pl/news/a-b</loc>","<loc>https://owltips.app/us/news/a-b</loc>"]) assert.ok(xml.includes(x),x); for(const x of ["/news/injuries</loc>","/de/news/a-b</loc>","/en/","/news/tennis</loc>","/news/transfers</loc>"]) assert.ok(!xml.includes(x),x);
  const closed=await (await onRequestGet({env:{SITE_OPEN_AT:"2099-01-01T00:00:00Z"}})).text(); assert.equal((closed.match(/<loc>/g)||[]).length,1);
 });
 

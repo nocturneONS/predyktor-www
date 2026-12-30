@@ -10,7 +10,7 @@
   const DEVICE = { desktop: "Komputer", phone: "Telefon", tablet: "Tablet" }, PLAN = { guest: "Niezalogowani", free: "Free", premium: "Premium" }, SPORT = { football: "Piłka nożna", tennis: "Tenis", nba: "NBA", euroleague: "Euroliga", nhl: "NHL", f1: "Formuła 1", nfl: "NFL", cs2: "CS2" };
   const TABLE = { atp: "ATP", wta: "WTA", ekstraklasa: "Ekstraklasa", "premier-league": "Premier League", laliga: "LaLiga", "serie-a": "Serie A", bundesliga: "Bundesliga", "ligue-1": "Ligue 1", championship: "Championship", eredivisie: "Eredivisie", "liga-portugal": "Liga Portugal", jupiler: "Jupiler Pro League", "super-lig": "Süper Lig", "super-league": "Super League", premiership: "Premiership", mls: "MLS", nba: "NBA", euroleague: "Euroliga", nhl: "NHL", f1: "Formuła 1", nfl: "NFL", cs2: "CS2" };
   const names = (type) => { try { const d = new Intl.DisplayNames("pl", { type }); return (k) => { try { return d.of(k) || k; } catch { return k; } }; } catch { return (k) => k; } };
-  const country = names("region"), langName = names("language"), language = (k) => k === "us" ? "angielski (USA)" : k === "en" ? "angielski (UK)" : langName(k), flag = (k) => '<span class="fi fi-' + esc(String(k).toLowerCase()) + '" aria-hidden="true"></span> ';
+  const country = names("region"), langName = names("language"), language = (k) => k === "us" ? "angielski (USA)" : k === "en" ? "angielski (UK, usunięty)" : langName(k), flag = (k) => '<span class="fi fi-' + esc(String(k).toLowerCase()) + '" aria-hidden="true"></span> ';
   const source = (k) => k === "direct" ? "Bezpośrednio lub nieznane" : k;
   const titles = new Map();
   function path(k) {
