@@ -27,7 +27,7 @@
   async function decide(id, body, done) {
     try { await call("/admin/news/" + id + "/review", { body }); done(); draw(); if (body.decision !== "unchoose") toast(body.decision === "choose" ? "Zapisane: nadaje się." : "Odrzucone."); else msg(""); } catch (x) { draw(); msg(x.message, true); }
   }
-  let rows = [], tab = "all", failed = null, loaded = false; const picked = new Set();
+  let rows = [], tab = "proposal", failed = null, loaded = false; const picked = new Set();
   async function load() {
     const host = $("nr-list"); if (!host) return; if (!loaded) host.innerHTML = loading;
     try {
@@ -58,8 +58,8 @@
     if (!list.length) { host.innerHTML = '<div class="empty-state">' + (q.length || cat || disc ? "Nic nie pasuje do wyszukiwania i filtrów. <button class=\"ed-link\" type=\"button\" id=\"nr-clear\">Wyczyść</button>" : { all: "Nie ma jeszcze żadnych newsów. Pobierz propozycje albo napisz pierwszy news.", proposal: "Brak nowych propozycji. Źródła czytamy co kilka minut. Wiadomości o zawodnikach znikają po dobie, pozostałe po 2 dniach.", draft: "Nie masz szkiców.", wait: "Nic nie jest zaplanowane.", live: "Na stronie nie ma jeszcze newsów.", archive: "Archiwum jest puste." }[tab]) + "</div>"; return; }
     const act = (r) => r.state === "proposal" ? iconBtn("check", r.chosen ? "Cofnij: nadaje się" : "Nadaje się", 'aria-pressed="' + !!r.chosen + '" data-choose', r) + iconBtn("add", "Napisz news", "data-write", r) + iconBtn("reject", "Odrzuć", "data-reject", r)
       : (r.state === "archive" ? iconBtn("restore", "Przywróć", "data-restore-post", r) : iconBtn("edit", "Edytuj", "data-edit", r)) + (r.public ? '<a class="ed-ico" href="/pl/news/' + esc(r.slug) + '" target="_blank" rel="noopener" title="Otwórz na stronie" aria-label="Otwórz na stronie: ' + esc(r.title) + '">' + icon("open") + "</a>" : "") + (r.state === "archive" ? "" : iconBtn("archive", "Archiwizuj", "data-archive", r));
-    host.innerHTML = '<table class="ed-table"><thead><tr><th scope="col">News</th><th scope="col">Kategoria</th><th scope="col">Źródło</th><th scope="col">Stan</th><th scope="col">Czynności</th></tr></thead><tbody>' + list.map((r) => '<tr><th scope="row"><div class="ed-title">' + (r.state === "proposal" ? '<input type="checkbox" data-pick="' + esc(r.id) + '"' + (picked.has(r.id) ? " checked" : "") + ' aria-label="Zaznacz: ' + esc(r.title) + '">' : "") + "<span>" + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : r.state === "archive" ? "<b>" + esc(r.title) + "</b>" : '<button type="button" class="ed-open" data-edit="' + esc(r.id) + '">' + esc(r.title) + "</button>") + "<small>" + esc(r.note) + "</small>" + "</span></div></th>"
-      + '<td data-l="Kategoria">' + esc(TOPIC[r.topic] || "—") + '</td><td data-l="Źródło">' + (r.mentions ? r.mentions.map((m) => /^https:\/\//.test(m.url) ? '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.source) + "</a>" : esc(m.source)).join(", ") : esc(r.source || "—")) + '</td><td><span class="ed-state" data-state="' + r.state + '"' + (r.trust ? ' data-trust="' + esc(r.trust) + '"' : "") + ">" + (TRUST[r.trust] || STATE[r.state]) + '</span></td><td class="ed-acts"><div>' + act(r) + "</div></td></tr>").join("") + "</tbody></table>";
+    host.innerHTML = '<table class="ed-table"><thead><tr><th scope="col">News</th><th scope="col">Kategoria i źródło</th><th scope="col">Stan</th><th scope="col">Czynności</th></tr></thead><tbody>' + list.map((r) => '<tr><th scope="row"><div class="ed-title">' + (r.state === "proposal" ? '<input type="checkbox" data-pick="' + esc(r.id) + '"' + (picked.has(r.id) ? " checked" : "") + ' aria-label="Zaznacz: ' + esc(r.title) + '">' : "") + "<span>" + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : r.state === "archive" ? "<b>" + esc(r.title) + "</b>" : '<button type="button" class="ed-open" data-edit="' + esc(r.id) + '">' + esc(r.title) + "</button>") + "<small>" + esc(r.note) + "</small>" + "</span></div></th>"
+      + '<td data-l="Źródło"><b>' + esc(TOPIC[r.topic] || "Bez kategorii") + "</b><span>" + (r.mentions ? r.mentions.map((m) => /^https:\/\//.test(m.url) ? '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.source) + "</a>" : esc(m.source)).join(", ") : esc(r.source || "—")) + '</span></td><td><span class="ed-state" data-state="' + r.state + '"' + (r.trust ? ' data-trust="' + esc(r.trust) + '"' : "") + ">" + (TRUST[r.trust] || STATE[r.state]) + '</span></td><td class="ed-acts"><div>' + act(r) + "</div></td></tr>").join("") + "</tbody></table>";
   }
   async function usage() {
     try { const u = (await call("/admin/ai/settings")).usage || {}, p = u.cap ? Math.min(100, Math.round(u.today / u.cap * 100)) : null; document.querySelectorAll(".ed-ai-use").forEach((x) => { x.textContent = p === null ? "" : "AI: zużyte " + p + "% dziennego limitu"; }); } catch { /* licznik jest dodatkiem */ }
@@ -81,7 +81,7 @@
     const on = live(post), wait = !on && post?.status === "scheduled", b = $("post-badge"), open = !$("post-when-row").hidden;
     b.dataset.state = on ? "live" : wait ? "wait" : "draft"; b.textContent = on ? "Na stronie od " + day(post.publish_at || post.published_at) : wait ? "Zaplanowany na " + day(post.publish_at) : "Szkic, nie widać go na stronie";
     $("post-plan").hidden = on || wait; $("post-plan").setAttribute("aria-expanded", String(open)); $("post-now").hidden = !wait;
-    $("post-publish").textContent = on ? "Zapisz zmiany na stronie" : wait ? "Zapisz zmiany i termin" : open ? "Zaplanuj publikację" : "Opublikuj teraz";
+    $("post-publish").textContent = on ? "Zapisz zmiany na stronie" : wait ? "Zapisz zmiany i termin" : open ? "Zaplanuj publikację" : $("post-x").checked ? "Dodaj news i otwórz X" : "Dodaj news"; drawX();
     $("post-off").hidden = !(on || wait); $("post-off").textContent = on ? "Zdejmij ze strony" : "Cofnij do szkicu"; $("post-open").hidden = !on; if (post?.slug) $("post-open").href = "/pl/news/" + post.slug;
     // Adres raz pokazanego newsa się nie zmienia: prowadzą do niego linki i wyszukiwarki.
     $("post-slug").readOnly = on || Date.parse(post?.published_at) <= Date.now();
@@ -113,7 +113,7 @@
       if (mine !== run) return false; clean = sent; keep.drop(before); if (dirty()) keep.set(keepKey(), { t: Date.now(), form: form() }); drawState(); return true;
     }));
   }
-  const showEditor = (on) => { opened = on; $("nr-home").hidden = on; $("post-editor").hidden = !on; $("admin-view")?.classList.toggle("ed-writing", on); if (on) scrollTo({ top: 0 }); };
+  const showEditor = (on) => { opened = on; $("nr-home").hidden = on; $("post-editor").hidden = !on; $("admin-view")?.classList.toggle("ed-writing", on); if (!on) resetX(); if (on) scrollTo({ top: 0 }); };
   function drawSources() { $("post-sources").innerHTML = sources.map((s, i) => '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.source) + '</a><button class="ed-link" type="button" data-src-off="' + i + '" aria-label="Usuń źródło ' + esc(s.source) + '">Usuń</button></li>').join("") || '<li class="ed-dim">Dodaj źródło, np. Sky Sports. Bez niego news się nie opublikuje.</li>'; $("post-src-form").hidden = sources.length > 0; }
   function put(f) { for (const [id, v] of [["post-title", f.title], ["post-lead", f.lead], ["post-seo", f.seo_title], ["post-meta", f.meta_description], ["post-tags", (f.tags || []).join(", ")], ["post-alt", f.cover_alt], ["post-cat", f.category], ["post-topic", TOPIC[f.topic] ? f.topic : ""]]) $(id).value = v || ""; $("post-unconfirmed").checked = f.unconfirmed === true; if (!$("post-slug").readOnly) $("post-slug").value = f.slug || ""; $("post-body").innerHTML = window.OwlPost.render(f.body_md); }
   function fill(p) {
@@ -131,6 +131,21 @@
     box.hidden = false; box.firstElementChild.textContent = "W tej przeglądarce są niezapisane zmiany z " + when(new Date(k.t).toISOString()) + ".";
   }
   function restore(yes) { const f = keep.get(keepKey())?.form; $("post-restore").hidden = true; if (!yes || !f) { keep.drop(keepKey()); return; } put(f); if (Array.isArray(f.source_items)) { sources = f.source_items; drawSources(); } changed(); }
+  // ---------------- Post na X (właściciel, 31.12.2026, 21:09) ----------------
+  // Publikuje człowiek: po dodaniu newsa otwiera się X z gotowym postem i linkiem. Konto jest po angielsku.
+  const X_MAX = 280, OPENING = Date.parse("2027-01-13T23:00:01Z"), xNote = (t, err) => say($("post-x-note"), t, err);
+  const xLength = (text) => { let n = 0; for (const ch of text.replace(/https?:\/\/\S+/g, "x".repeat(23)).normalize("NFC")) { const c = ch.codePointAt(0); n += c <= 4351 || (c >= 8192 && c <= 8205) || (c >= 8208 && c <= 8223) || (c >= 8242 && c <= 8247) ? 1 : 2; } return n; }; // tak liczy X: emoji za 2, link za 23
+  const xUrl = () => "https://owltips.app/us/news/" + (post?.slug || $("post-slug").value || slugify($("post-title").value)), xPost = () => $("post-x-text").value.trim() + "\n\n" + xUrl(), xIntent = () => "https://x.com/intent/post?text=" + encodeURIComponent(xPost());
+  function drawX() {
+    const on = $("post-x").checked, text = $("post-x-text").value.trim(), n = text ? xLength(xPost()) : 0, open = $("post-x-open"); $("post-x-form").hidden = !on; if (!on) return;
+    $("post-x-count").textContent = n + " z " + X_MAX; $("post-x-count").dataset.over = String(n > X_MAX); $("post-x-link").textContent = "Na końcu dodamy link: " + xUrl().slice(8) + (Date.now() < OPENING ? " (do 14 stycznia pokazuje licznik)" : "") + ".";
+    open.hidden = !live(post) || !text; if (!open.hidden) open.href = xIntent();
+  }
+  function resetX() { $("post-x").checked = false; $("post-x-text").value = ""; xNote(""); drawX(); }
+  async function writeX() {
+    const mine = run, b = $("post-x-ai"), f = form(); if ((f.title + f.lead + f.body_md).length < 60) { xNote("Najpierw napisz news, potem AI przygotuje post."); return; }
+    b.disabled = true; xNote("AI pisze…"); try { const d = await call("/admin/ai/x-post", { body: { title: f.title, lead: f.lead, body: f.body_md, unconfirmed: f.unconfirmed } }); if (mine !== run) return; $("post-x-text").value = d.text; xNote("Przeczytaj przed publikacją."); drawX(); usage(); } catch (e) { if (mine === run) xNote(e.message + " Możesz napisać post ręcznie.", true); } finally { b.disabled = false; }
+  }
   addEventListener("beforeunload", (e) => { if (dirty()) e.preventDefault(); });
   async function toList() { await leave(); run++; showEditor(false); load(); }
 
@@ -284,16 +299,20 @@
 
   // ---------------- Zdarzenia ----------------
   async function publish(b) {
+    const on = live(post), wait = !on && post?.status === "scheduled", v = $("post-when-row").hidden ? "" : $("post-when").value, x = $("post-x").checked && !on && (b.id === "post-now" || (b.id === "post-publish" && $("post-when-row").hidden));
+    if (x && (!$("post-x-text").value.trim() || xLength(xPost()) > X_MAX)) { msg($("post-x-text").value.trim() ? "Post na X jest za długi. Skróć go." : "Wpisz post na X albo odznacz „Dodaj też na X”.", true); $("post-x-text").focus(); return; }
+    // Karta otwiera się od razu przy kliknięciu, bo po zapisie przeglądarka by ją zablokowała. Gdy news się nie doda, karta się zamyka.
+    let tab = x ? window.open("", "_blank") : null; if (tab) { try { tab.document.title = "X"; tab.document.body.textContent = "Dodaję news, za chwilę otworzy się X…"; tab.opener = null; } catch { /* sam napis */ } }
     b.disabled = true; clearTimeout(timer);
     try {
-      const on = live(post), wait = !on && post?.status === "scheduled", v = $("post-when-row").hidden ? "" : $("post-when").value;
       if (b.id === "post-off") { if (dirty()) await save(); fill((await call("/admin/news/posts/" + post.id + "/unpublish", { body: {} })).post); msg(on ? "News zdjęty ze strony. Został jako szkic." : "News nie jest już zaplanowany. Został jako szkic."); return; }
       if (b.id === "post-publish" && !on && !$("post-when-row").hidden && !v) { msg("Wybierz dzień i godzinę publikacji.", true); return; }
       if (!(await saveOrTell())) return;
       if (on) { fill(post); msg("Zmiany są na stronie. Data publikacji została ta sama."); return; }
       const r = await call("/admin/news/posts/" + post.id + "/publish", { body: { publish_at: b.id === "post-now" || !v ? "now" : new Date(v).toISOString() } });
-      fill(r.post); msg(live(post) ? "Opublikowano." : wait ? "Zapisano. Wyjdzie " + day(post.publish_at) + "." : "Zaplanowano na " + day(post.publish_at) + ".");
-    } catch (e) { msg(e.message, true); } finally { b.disabled = false; }
+      fill(r.post); if (x && live(post)) { if (tab) { tab.location.href = xIntent(); tab = null; msg("News jest na stronie. X otworzył się w nowej karcie."); } else msg("News jest na stronie. Przeglądarka zablokowała nową kartę, kliknij „Otwórz na X” pod treścią."); return; }
+      msg(live(post) ? "News jest na stronie." : wait ? "Zapisano. Wyjdzie " + day(post.publish_at) + "." : "Zaplanowano na " + day(post.publish_at) + ".");
+    } catch (e) { msg(e.message, true); } finally { b.disabled = false; tab?.close(); }
   }
   async function move(id, action, done) { try { await call("/admin/news/posts/" + id + "/" + action, { body: {} }); await load(); msg(done); } catch (e) { msg(e.message, true); } }
   let asked = null; // drugie kliknięcie potwierdza zdjęcie ze strony do archiwum
@@ -318,6 +337,7 @@
     if (b.id === "post-link-ok") return link(false); if (b.id === "post-link-off") return link(true); if (b.id === "post-link-no") { $("post-link").hidden = true; return; }
     if (d.ai) { if (d.ai === "tone") { const on = $("post-tones").hidden; $("post-tones").hidden = !on; b.setAttribute("aria-expanded", String(on)); return; } return aiEdit(d.ai, b); }
     if (b.id === "post-ai-use") return useEdit(true); if (b.id === "post-ai-no") return useEdit(false);
+    if (b.id === "post-x-ai") return writeX();
     if (b.id === "post-gen") return generateCover(); if (d.shot) return useOrTell(shots[Number(d.shot)]);
     if (b.id === "post-suggest") return aiFields(b); if (d.idea) return useIdea(d.idea, b);
     if (b.id === "post-redraft") { if (body() && asked !== b) { asked = b; b.textContent = "Zastąpić obecny tekst?"; setTimeout(() => { if (asked === b) { asked = null; b.textContent = "Napisz od nowa z AI"; } }, 4000); return; } asked = null; b.textContent = "Napisz od nowa z AI"; return aiDraft(sources.map((s) => s.id).filter((x) => /^[0-9a-f]{24}$/.test(x))); }
@@ -332,11 +352,12 @@
   // Zaznaczenie w treści nie znika po kliknięciu przycisku.
   document.addEventListener("mousedown", (e) => { if (e.target.closest?.("#post-tools button, #post-ai-bar button")) e.preventDefault(); });
   document.addEventListener("input", (e) => {
-    const t = e.target; if (t.id === "nr-q") return draw(); if (!opened || !t.closest?.("#post-editor") || t.closest("#post-en, #post-src-form, #post-link, .ed-gen, #post-focus-row") || t.type === "file") return;
+    const t = e.target; if (t.id === "nr-q") return draw(); if (t.id === "post-x-text") return drawX(); if (!opened || !t.closest?.("#post-editor") || t.closest("#post-x-box, #post-en, #post-src-form, #post-link, .ed-gen, #post-focus-row") || t.type === "file") return;
     if (t.id === "post-title" && !$("post-slug").readOnly && !$("post-slug").dataset.touched) $("post-slug").value = slugify(t.value); if (t.id === "post-slug") { t.dataset.touched = "1"; t.value = t.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"); } changed();
   });
   document.addEventListener("change", (e) => {
     const t = e.target; if (t.id === "nr-cat" || t.id === "nr-disc" || t.id === "nr-sort") return draw(); if (t.dataset?.pick) { if (t.checked) picked.add(t.dataset.pick); else picked.delete(t.dataset.pick); return draw(); }
+    if (t.id === "post-x") { drawState(); if (t.checked && !$("post-x-text").value.trim()) writeX(); return; }
     if (t.id === "post-focus") return void (shown && useOrTell(shown, Number(t.value) / 100)); if (t.id === "post-cover") return void pickCover(t.files?.[0]); if (t.id === "post-image") { pickImage(t.files?.[0]); t.value = ""; return; } if (t.id === "post-en-lang") return void translations(); if (["post-event", "post-cat", "post-topic"].includes(t.id)) changed();
   });
   const area = $("post-body");
@@ -350,7 +371,4 @@
   $("post-en").addEventListener("toggle", () => translations());
   document.addEventListener("keydown", (e) => { if (opened && (e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); if (draftNow()) autosave(); } });
   document.querySelector('[data-view="news"]')?.addEventListener("click", () => { if (!opened) load(); });
-  // Kliknięcie „Newsy” w menu Redakcji z otwartego edytora wraca do listy.
-  $("admin-subnav")?.addEventListener("click", (e) => { if (opened && e.target.closest('[data-admin-view="news"]') && OwlRoute.hash === "#editorial-news") { e.preventDefault(); toList(); } });
-  if (!opened) load();
 })();
