@@ -179,10 +179,7 @@
 @media (max-width:56.25em){#admin-view .pick-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}#admin-view .pick-segs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:37.5em){#admin-view .pick-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #admin-view .pick-card textarea,#admin-view #view-add-tip textarea{width:100%;background:var(--fill);color:var(--text);border:1px solid transparent;border-radius:.5rem;padding:.625rem .75rem;font:inherit;resize:vertical}
-#admin-view #pick-status,#admin-view #pick-report-days{min-width:9.375rem}
-#admin-view .vt-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
-#admin-view .vt-h{font-size:.8125rem;margin:1.125rem 0 .5rem}
-@media (max-width:56.25em){#admin-view .vt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#admin-view #pick-status{min-width:9.375rem}
 #admin-view #fb-upcoming .table,#admin-view #fb-settled .table{min-width:51.25rem}
 #admin-view .fb-strong b{color:var(--accent)}
 #admin-view .fb-signal{display:block}
@@ -261,8 +258,6 @@
 #admin-view #view-social .news-admin-actions{flex:none}
 #admin-view #view-social .select{width:auto}
 @media (max-width:43.75em){#admin-view #view-social .section-intro>div{flex:none}#admin-view #view-social .section-intro{gap:.75rem}}
-#admin-view .tm-wide .table{min-width:47.5rem}
-@media (max-width:43.75em){#admin-view #view-tennis-model .section-intro>div{flex:none}#admin-view .tm-wide .table td:first-child{min-width:9.375rem}}
 /* Osadzenie w platformie: bez własnego paska bocznego, logowania i wylogowania panelu. */
 #admin-view .admin-shell{display:block}
 #admin-view main.main{padding:0;min-width:0}

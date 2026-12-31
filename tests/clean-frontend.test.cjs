@@ -108,7 +108,7 @@ test("zdjęcie z Wikimedia: podpis z autorem, licencją i linkiem w 6 językach,
 });
 test("Redakcja: newsy z lewej, typy z prawej, bez ikon i Social media; post na X przy dodawaniu newsa (31.12.2026, 21:09)",()=>{
  const js=read("src/admin-console.js"),html=read("src/admin-console-markup.js"),css=read("src/admin-editorial.css"),news=read("src/admin-newsroom.js"),g=[...js.matchAll(/\{id:"([\w-]+)",(area:"editorial",)?label:"([^"]+)"/g)];
- assert.deepEqual(g.filter(m=>m[2]).map(m=>m[3]),["Redakcja"]); assert.ok(g.some(m=>m[1]==="tools"&&!m[2])); assert.doesNotMatch(js+html+css,/ED_ICONS|ed-icons|social/i); assert.equal(fs.existsSync(path.join(root,"src/admin-social.js")),false);
+ assert.deepEqual(g.filter(m=>m[2]).map(m=>m[3]),["Redakcja"]); assert.ok(!g.some(m=>m[1]==="tools")); assert.doesNotMatch(js+html+css,/ED_ICONS|ed-icons|social/i); assert.equal(fs.existsSync(path.join(root,"src/admin-social.js")),false);
  for(const id of ["desk-switch","desk-tips","post-x","post-x-text","post-x-ai","post-x-open","pick-box"]) assert.ok(html.includes('id="'+id+'"'),id); assert.match(js,/DESK=\["news","pick-proposals","published-tips"\]/);
  // Karta X otwiera się przed zapisem, bo później przeglądarka ją blokuje; po błędzie się zamyka.
  const fn=news.slice(news.indexOf("async function publish(b)"),news.indexOf("async function move(")); assert.ok(fn.indexOf('window.open("", "_blank")')>0&&fn.indexOf('window.open("", "_blank")')<fn.indexOf("await ")); assert.match(fn,/finally \{ b\.disabled = false; tab\?\.close\(\); \}/); assert.match(news,/x\.com\/intent\/post\?text=/); assert.match(news,/"\/admin\/ai\/x-post"/);
@@ -297,7 +297,8 @@ test("admin: silnik typów Market-First — propozycje, dodaj typ, progi", () =>
   const markup = fs.readFileSync(path.join(__dirname, "..", "src", "admin-console-markup.js"), "utf8");
   const loader = fs.readFileSync(path.join(__dirname, "..", "src", "admin-console.js"), "utf8");
   assert.match(loader, /src\/admin-picks\.js/);
-  for (const id of ["view-pick-proposals", "view-add-tip", "view-pick-engine", "pick-list", "at-bets", "pick-config-form", "pick-report"]) assert.ok(markup.includes('id="' + id + '"'), id);
+  for (const id of ["view-pick-proposals", "view-add-tip", "pick-list", "at-bets"]) assert.ok(markup.includes('id="' + id + '"'), id);
+  assert.doesNotMatch(loader + markup, /id:"tools"|view-(pick-engine|value-tracking|tennis-model)/); // 31.12.2026, 22:15: bez zakładki „Narzędzia”
   assert.match(js, /\/admin\/picks\/" \+ id \+ "\/approve"/);
   assert.match(js, /\/admin\/picks\/" \+ id \+ "\/reject"/);
   // 27.12.2026 (właściciel): bez powodu odrzucenia; analizę propozycji pisze AI.

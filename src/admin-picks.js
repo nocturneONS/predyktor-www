@@ -52,14 +52,6 @@
     }));
     document.querySelectorAll("#pick-list [data-pick-id]").forEach((card) => seen.observe(card));
   }
-  async function loadAiSettings() {
-    try {
-      const d = await call("/admin/ai/settings");
-      const sel = $("ai-model"); if (sel) sel.innerHTML = (d.models || []).map((m) => '<option value="' + esc(m.key) + '"' + (m.key === d.model ? " selected" : "") + ">" + esc(m.label) + "</option>").join("");
-      const u = d.usage || {}; const el = $("ai-usage");
-      if (el) el.textContent = "Dziś: " + Math.round(u.today || 0) + " z " + (u.cap || d.cap || 0) + " neuronów (darmowa pula Cloudflare, reset o 1:00 czasu polskiego).";
-    } catch (e) { say("ai-message", e.message, true); }
-  }
 
   // ---------------- Propozycje ----------------
   function proposalCard(p) {
@@ -209,78 +201,6 @@
   // „Dodaj typ” ma osobny plik: src/admin-addtip.js (25.12.2026).
   const BOOKS = { sts: "STS", efortuna: "Fortuna", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "BETFAN" };
 
-  // ---------------- Silnik: progi, decyzje, walidacja ----------------
-  let cfg = null;
-  const FIELDS = [
-    ["min_ev", "Minimalne EV (VALUE)", "pct"], ["min_deviation_pp", "Min. odchylenie model–rynek (pp)", "num"], ["min_books", "Min. liczba bukmacherów", "int"],
-    ["min_odds", "Kurs od", "num"], ["max_odds", "Kurs do", "num"], ["max_quote_age_hours", "Maks. wiek kursu (h)", "num"],
-    ["max_prediction_age_hours", "Maks. wiek predykcji (h)", "num"], ["max_feature_missing_share", "Maks. udział brakujących cech", "pct"],
-    ["outlier_pct", "Kurs odstający od mediany o", "pct"], ["adverse_move_pp", "Blokada: rynek przeciw stronie (pp / 24 h)", "num"],
-    ["observation_pp", "OBSERVATION od (pp)", "num"], ["max_hours_ahead", "Analizuj mecze do (h przed startem)", "num"],
-  ];
-  const PREMIUM = [["min_ev", "PREMIUM: min. EV", "pct"], ["min_ev_low", "PREMIUM: min. EV ostrożne", "pct"], ["min_deviation_pp", "PREMIUM: min. odchylenie (pp)", "num"], ["min_books", "PREMIUM: min. bukmacherów", "int"]];
-  const input = (name, label, kind, value) => '<label>' + esc(label) + '<input name="' + esc(name) + '" type="number" step="' + (kind === "int" ? "1" : "0.01") + '" value="' + esc(kind === "pct" ? (Number(value) * 100).toFixed(2).replace(/\.00$/, "") : value) + '" data-kind="' + kind + '"></label>';
-  function drawConfig(d) {
-    cfg = d.config;
-    $("pick-config-meta").textContent = "Wersja " + cfg.version + (d.updated_at ? " · zmieniono " + when(d.updated_at) : "") + " · wartości procentowe wpisuj w %";
-    const segs = Object.entries(cfg.segments).map(([s, v]) => '<label class="pick-seg"><span><input type="checkbox" name="seg_' + s + '_enabled"' + (v.enabled ? " checked" : "") + "> " + s + '</span><input name="seg_' + s + '_uncertainty" type="number" step="0.1" value="' + (v.uncertainty * 100).toFixed(1) + '" title="niepewność prognozy (pp)"></label>').join("");
-    $("pick-config-form").innerHTML = '<div class="tip-admin-grid">'
-      + '<label>Tryb<select name="mode" class="select"><option value="shadow"' + (cfg.mode === "shadow" ? " selected" : "") + '>SHADOW — model niezwalidowany</option><option value="live"' + (cfg.mode === "live" ? " selected" : "") + '>Zwalidowany (po pozytywnej walidacji)</option></select></label>'
-      + FIELDS.map(([k, l, t]) => input(k, l, t, cfg[k])).join("") + PREMIUM.map(([k, l, t]) => input("premium_" + k, l, t, cfg.premium[k])).join("")
-      + '<label class="pick-check"><input type="checkbox" name="require_conservative_ev"' + (cfg.require_conservative_ev ? " checked" : "") + "> VALUE wymaga EV ostrożnego ≥ 0</label>"
-      + '<label class="pick-check"><input type="checkbox" name="premium_require_stable"' + (cfg.premium.require_stable ? " checked" : "") + "> PREMIUM wymaga tego samego wyniku w 2 kolejnych partiach</label>"
-      + "</div><h4 class=\"pick-sub\">Segmenty: włączony i niepewność prognozy (pp)</h4><div class=\"pick-segs\">" + segs + "</div>"
-      + '<div class="review-actions"><button class="button secondary" type="button" id="pick-config-reset">Przywróć domyślne</button><button class="button primary" type="submit">Zapisz progi</button></div>';
-    $("pick-config-reset").onclick = () => drawConfig({ config: { ...d.defaults, version: cfg.version }, defaults: d.defaults, updated_at: d.updated_at });
-  }
-  function readConfig() {
-    const f = $("pick-config-form"), out = { ...cfg, premium: { ...cfg.premium }, segments: JSON.parse(JSON.stringify(cfg.segments)) };
-    const val = (el) => el.dataset.kind === "pct" ? Number(el.value) / 100 : el.dataset.kind === "int" ? Math.trunc(Number(el.value)) : Number(el.value);
-    f.querySelectorAll("input[type=number]").forEach((el) => {
-      if (el.name.startsWith("premium_")) out.premium[el.name.slice(8)] = val(el);
-      else if (el.name.startsWith("seg_")) { const [, s] = el.name.split("_"); out.segments[s].uncertainty = Number(el.value) / 100; }
-      else out[el.name] = val(el);
-    });
-    out.mode = f.querySelector("[name=mode]").value;
-    out.require_conservative_ev = f.querySelector("[name=require_conservative_ev]").checked;
-    out.premium.require_stable = f.querySelector("[name=premium_require_stable]").checked;
-    Object.keys(out.segments).forEach((s) => { out.segments[s].enabled = f.querySelector('[name="seg_' + s + '_enabled"]').checked; });
-    delete out.version;
-    return out;
-  }
-  async function loadEngine() {
-    title("Silnik typów");
-    try { drawConfig(await call("/admin/picks/config")); } catch (e) { say("pick-engine-message", e.message, true); }
-    loadAiSettings();
-    loadDecisions(); loadReport();
-  }
-  async function loadDecisions() {
-    const host = $("pick-decisions"); host.innerHTML = '<div class="empty-state">Ładowanie…</div>';
-    try {
-      const d = await call("/admin/picks/decisions");
-      const run = (d.runs || [])[0];
-      $("pick-runs").textContent = run ? "Ostatnie uruchomienie: " + when(run.started_at) + " (" + (run.source === "batch" ? "po partii kursów" : "ręcznie") + ") · mecze: " + run.events_evaluated + " · " + Object.entries(run.counts || {}).map(([k, v]) => (CAT[k] || k) + " " + v).join(", ") + (run.error ? " · błąd: " + run.error : "") : "Silnik jeszcze się nie uruchomił.";
-      const rows = d.decisions || [];
-      host.innerHTML = rows.length ? '<table class="stack"><thead><tr><th>Mecz</th><th>Start</th><th>Decyzja</th><th>Strona</th><th>Kurs</th><th>EV</th><th>Odchylenie</th><th>Powód</th></tr></thead><tbody>'
-        + rows.map((r) => "<tr><td>" + esc(r.player_a) + " – " + esc(r.player_b) + "<br><small>" + esc(r.tournament_name || "") + "</small></td><td>" + esc(when(r.scheduled_at)) + '</td><td><span class="pill' + (r.category === "PREMIUM" || r.category === "VALUE_CONFIRMED" ? " pick-premium" : "") + '">' + esc(CAT[r.category] || r.category) + "</span></td><td>" + esc(sideName(r, r.selection_key)) + "</td><td>" + odds(r.best_odds) + (r.best_provider ? "<br><small>" + esc(r.best_provider) + "</small>" : "") + "</td><td>" + pct(r.ev) + "</td><td>" + (r.deviation_pp === null ? "—" : pp(r.deviation_pp)) + "</td><td><small>" + (r.reasons || []).map(esc).join("<br>") + "</small></td></tr>").join("")
-        + "</tbody></table>" : '<div class="empty-state">Brak decyzji dla nadchodzących meczów.</div>';
-    } catch (e) { host.innerHTML = ""; say("pick-engine-message", e.message, true); }
-  }
-  async function loadReport() {
-    const host = $("pick-report"); host.innerHTML = '<div class="empty-state">Ładowanie…</div>';
-    try {
-      const d = await call("/admin/picks/report?days=" + ($("pick-report-days")?.value || "30"));
-      const cats = Object.entries(d.categories || {});
-      const f = d.forecasts || {};
-      const num = (v, n = 4) => v === null || v === undefined ? "—" : Number(v).toFixed(n);
-      host.innerHTML = '<p class="review-meta">Mecze rozegrane w okresie z decyzją silnika: ' + d.events + ", z wynikiem: " + d.settled + ". Stawka jednostkowa, kurs z pierwszej decyzji VALUE/PREMIUM; CLV względem mediany rynku w ostatniej partii przed startem.</p>"
-        + (cats.length ? '<div class="table-wrap"><table><thead><tr><th>Kategoria</th><th>Typy</th><th>Rozliczone</th><th>Skuteczność</th><th>ROI</th><th>Śr. EV</th><th>Śr. CLV</th></tr></thead><tbody>'
-          + cats.map(([k, c]) => "<tr><td>" + esc(CAT[k] || k) + "</td><td>" + c.picks + "</td><td>" + c.settled + "</td><td>" + pct(c.hit_rate) + "</td><td>" + pct(c.roi) + "</td><td>" + pct(c.avg_ev) + "</td><td>" + pct(c.avg_clv) + "</td></tr>").join("") + "</tbody></table></div>" : '<div class="empty-state">Za mało rozegranych meczów z decyzjami silnika.</div>')
-        + '<div class="table-wrap"><table><thead><tr><th>Prognoza</th><th>Mecze</th><th>Brier (niżej = lepiej)</th><th>Log Loss</th></tr></thead><tbody>'
-        + Object.entries(f).map(([k, v]) => "<tr><td>" + esc(k === "market" ? "Rynek" : k === "model" ? "Model" : "Hybryda " + k.replace("hybrid_w", "w=0.")) + "</td><td>" + v.n + "</td><td>" + num(v.brier) + "</td><td>" + num(v.log_loss) + "</td></tr>").join("") + "</tbody></table></div>";
-    } catch (e) { host.innerHTML = ""; say("pick-engine-message", e.message, true); }
-  }
-
   // ---------------- zdarzenia ----------------
   document.addEventListener("click", async (e) => {
     const ai = e.target.closest(".pick-ai");
@@ -294,16 +214,10 @@
     const why = e.target.closest("[data-rule-why]"); if (why) return ruleWhy(why);
     if (e.target.id === "rule-more") return moreRules(true);
     const rule = e.target.closest(".rule-approve, .rule-reject, #rule-run"); if (rule) return ruleAction(rule);
-    const b = e.target.closest(".pick-approve, .pick-reject, #pick-run");
+    const b = e.target.closest(".pick-approve, .pick-reject");
     if (!b) return;
     b.disabled = true;
     try {
-      if (b.id === "pick-run") {
-        say("pick-engine-message", "Silnik liczy…");
-        const r = await call("/admin/picks/run", { method: "POST" });
-        say("pick-engine-message", r.ok ? "Gotowe: mecze " + r.evaluated + ", nowe propozycje " + r.proposals_new + ", wygasłe " + r.proposals_expired + "." : "Błąd: " + (r.error || ""), !r.ok);
-        loadDecisions(); return;
-      }
       const card = b.closest("[data-pick-id]"), id = card.dataset.pickId;
       if (b.classList.contains("pick-reject")) {
         await call("/admin/picks/" + id + "/reject", { method: "POST", body: "{}" });
@@ -313,21 +227,12 @@
         toast("Typ opublikowany.");
       }
       loadProposals();
-    } catch (err) { say(b.id === "pick-run" ? "pick-engine-message" : "pick-message", err.message, true); }
+    } catch (err) { say("pick-message", err.message, true); }
     finally { b.disabled = false; }
-  });
-  document.addEventListener("submit", async (e) => {
-    if (e.target.id !== "pick-config-form") return;
-    e.preventDefault();
-    try { const d = await call("/admin/picks/config", { method: "PUT", body: JSON.stringify({ config: readConfig() }) }); drawConfig({ config: d.config, defaults: cfg, updated_at: new Date().toISOString() }); say("pick-engine-message", "Progi zapisane (wersja " + d.config.version + "). Działają od następnego uruchomienia silnika."); }
-    catch (err) { say("pick-engine-message", err.message, true); }
   });
   document.addEventListener("change", (e) => {
     if (e.target.id === "pick-status") loadProposals();
     if (e.target.id === "rule-sport" || e.target.id === "rule-verdict") drawRules();
-    if (e.target.id === "pick-report-days") loadReport();
-    if (e.target.id === "ai-model") call("/admin/ai/settings", { method: "PUT", body: JSON.stringify({ model: e.target.value }) }).then(() => say("ai-message", "Model zapisany.")).catch((err) => say("ai-message", err.message, true));
   });
   document.querySelector('[data-view="pick-proposals"]')?.addEventListener("click", loadProposals);
-  document.querySelector('[data-view="pick-engine"]')?.addEventListener("click", loadEngine);
 })();
