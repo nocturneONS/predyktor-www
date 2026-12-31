@@ -52,3 +52,9 @@ test("zamiast czasu czytania stoi źródło: kafelek, artykuł i strona w przegl
  assert.equal(html.split('class="post-source"').length,2); assert.ok(html.indexOf('class="post-source"')<html.indexOf('class="post-body"')); assert.ok(!/min czytania/.test(html));
  const fs=require("node:fs"),js=fs.readFileSync(require("node:path").join(__dirname,"../src/platform-v3.js"),"utf8"); assert.ok(js.includes('"Źródło: {s}"')&&!js.includes("min czytania"));
 });
+test("kategorie Ruchy kursów i Wydarzenia usunięte; news bez kategorii nie pokazuje pustej etykiety (właściciel, 31.12.2026, 19:59)",async()=>{
+ const {card,BOXES}=await mod("functions/_post.js"),{TEXT}=await mod("functions/_text.js"); assert.ok(!BOXES.includes("odds")&&!BOXES.includes("general")); for(const T of Object.values(TEXT)) assert.deepEqual(Object.keys(T.topic).sort(),["coach","injury","transfer"]);
+ assert.ok(!card({...item(1),topic:null},"pl",TEXT.pl).includes("<b>")); assert.ok(card({...item(1),topic:"coach"},"pl",TEXT.pl).includes("<b>Trenerzy</b>"));
+ api(()=>({post:{...post,topic:"coach"},latest:[],related:[1,2,3,4].map(item),langs:["pl"]})); const {html}=await get(slug,"/pl/news/kontuzja-igi",{lang:"pl",slug:"kontuzja-igi"}); assert.ok(html.includes("<span>Trenerzy</span></nav>")); assert.equal(html.split('class="post-more"')[1].split("</section>")[0].split("<article").length,5);
+ api(()=>({post:{...post,topic:null},latest:[],related:[],langs:["pl"]})); assert.ok(!(await get(slug,"/pl/news/kontuzja-igi",{lang:"pl",slug:"kontuzja-igi"})).html.includes("undefined"));
+});

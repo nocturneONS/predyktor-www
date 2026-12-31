@@ -354,7 +354,7 @@
   "downText": "Riprova tra qualche minuto.",
   "back": "Tutte le notizie",
   "desc": "{n}: ultime notizie, formazioni e cambiamenti importanti prima della partita. Owltips.",
-  "descAll": "Ultime notizie sportive: giocatori, trasferimenti, allenatori, movimenti delle quote e cambiamenti importanti prima della partita.",
+  "descAll": "Ultime notizie sportive: giocatori, trasferimenti, allenatori e cambiamenti importanti prima della partita.",
   "cat": {
    "tennis": "Tennis",
    "football": "Calcio",
@@ -365,10 +365,8 @@
    "esport": "Esport"
   },
   "topic": {
-   "general": "Eventi",
    "transfer": "Trasferimenti",
    "coach": "Allenatori",
-   "odds": "Movimenti delle quote",
    "injury": "Giocatori"
   },
   "all": "Tutte"
@@ -961,7 +959,6 @@
   "W Eurolidze Owl nie zna kontuzji ani składu. W teście na 922 meczach (10.2024–12.2026) trafił zwycięzcę w 63,4% meczów, a gospodarze wygrali 61,1%. Dawnych kursów Euroligi nie mamy, więc nie wiemy, jak wypada przy bukmacherach.": "In Eurolega Owl non conosce infortuni e formazioni. In un test su 922 partite (10.2024–12.2026) ha indovinato il vincitore nel 63,4% delle partite, mentre le squadre di casa hanno vinto il 61,1%. Non abbiamo quote passate di Eurolega, quindi non sappiamo come si colloca rispetto ai bookmaker.",
   "Zawodnicy": "Giocatori",
   "Trenerzy": "Allenatori",
-  "Ruchy kursów": "Movimenti delle quote",
   "Niepotwierdzone": "Non confermato",
   "Kciuk w górę": "Pollice su",
   "Kciuk w dół": "Pollice giù",
@@ -1551,7 +1548,6 @@
   "Owltips na YouTube": "Owltips su YouTube",
   "Następna strona": "Pagina successiva",
   "Poprzednia strona": "Pagina precedente",
-  "Wydarzenia": "Eventi",
   "Ważne jeszcze {n} dni, do {d}": "Valido ancora {n} giorni, fino al {d}",
   "Ważne jeszcze 1 dzień, do {d}": "Valido ancora 1 giorno, fino al {d}",
   "Porównaj kursy": "Confronta le quote",

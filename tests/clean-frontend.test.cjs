@@ -429,7 +429,7 @@ test("logowanie w okienku nad stroną, czat bez kanału VIP i zamykany kliknięc
 });
 test("Wiadomości: kafelki działów i dyscyplin te same na serwerze i w przeglądarce, z nazwą w każdym języku (29.12.2026, 9:15)", async () => {
  const js=read("src/platform-v3.js"),client=[...js.match(/const NEWS_BOX = \[(.*?)\];/)[1].matchAll(/\["(\w+)"/g)].map(m=>m[1]); const { BOXES, boxes }=await import("../functions/_post.js"),{ TEXT }=await import("../functions/_text.js"); assert.deepEqual(client,BOXES);
- for(const [l,T] of Object.entries(TEXT)){ const h=boxes({},l,T); assert.ok(!h.includes("undefined"),l); assert.equal(h.split("<section").length,13,l); }
+ for(const [l,T] of Object.entries(TEXT)){ const h=boxes({},l,T); assert.ok(!h.includes("undefined"),l); assert.equal(h.split("<section").length,11,l); }
 });
 test("NFL, Euroliga i Formuła 1: statystyki w szczegółach typu i nazwy nowych rynków (30.12.2026, 9:44)",()=>{
  const js=read("src/platform-v3.js"); for(const k of ["npf","npa","nyds","nydsa","ntov","epf","epa","etp","fin","quali","fpts","fpod","ftop10","dnf"]) assert.ok(js.includes(" "+k+": { t:"),k);

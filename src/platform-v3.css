@@ -1377,3 +1377,5 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 @media (min-width:63.8125em){.ml .ml-votes.ml-votes{width:4.625rem}.ml .ml-votes .vote.vote{width:4.25rem}}@media (max-width:63.75em){.ml td.ml-down.ml-down{margin-left:4.5rem}}
 @media (max-width:42.5em){.app :is(.slip .card-foot,.me-l .me-foot) .vote.vote{gap:.125rem;padding-inline:.125rem;font-size:.6875rem;letter-spacing:-.02em}.app :is(.slip .card-foot,.me-l .me-foot) .vote.vote svg{width:1rem;height:1rem}}
 @media (max-width:30em){.app :is(.slip .card-foot,.me-l .me-foot) .vote.vote{flex-direction:column;justify-content:center;gap:0;min-width:2.25rem;line-height:1.1}}
+/* Pod newsem cztery najnowsze z tej samej kategorii, mniejsze kafelki w jednym wierszu (właściciel, 31.12.2026, 19:59); na telefonie wiersz przesuwa się palcem. */
+@media (min-width:42.5625em){.post-more>.nw-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}.post-more .nw .nw-link{padding:.625rem}.post-more .nw-body{gap:.3125rem;padding-top:.5rem}.post-more .nw-body h3{font-size:.875rem}.post-more :is(.nw-body time,.nw-meta){font-size:.75rem}}
