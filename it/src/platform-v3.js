@@ -285,7 +285,9 @@
   const logoKey = (name) => { const n = String(name || "").toLowerCase().replace(/[łøıßæ]/g, (c) => LOGO_ABC[c]).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase(), k = (n.match(/[a-z0-9]+/g) || []).filter((w) => !/^(team|esports?|gaming|clan|cs2?)$/.test(w)).join("") || n.replace(/[^a-z0-9]/g, ""); return LOGO_ALIAS[k] || k; };
   /** Klucz koszulki albo undefined. Piłka: każdy zapis klubu u bukmacherów prowadzi do jednej koszulki; bez znanego zapisu próbujemy nazwy bez FC, AC itp. */
   const kitOf = (sport, name) => { const set = logos?.[sport], keys = logos?.footballkeys || {}, k = sport !== "football" ? logoKey(name) : keys[logoKey(name)] || keys[logoKey(String(name || "").replace(/(^|[\s.])(?:fc|cf|afc|sc|ac)(?=$|[\s.])/gi, "$1"))]; return k && set?.[k] ? k : undefined; };
-  const KITS = "fb1bf59d10", kitUrl = (path) => "/assets/kits/" + path + ".webp?v=" + KITS, deadLogos = new Set();
+  const KITS = "1162878fee", kitUrl = (path) => "/assets/kits/" + path + ".webp?v=" + KITS, deadLogos = new Set();
+  /** Gość ma zbyt podobną koszulkę do gospodarza (np. Cagliari i Genoa), więc dostaje strój wyjazdowy (właściciel, 31.12.2026, 17:44). Pary liczy standings/kit_away.py: dwa znaki na gościa, numer według kolejności drużyn. */
+  const isAway = (sport, k, host) => { const h = host && kitOf(sport, host), list = h && logos?.away?.[sport]?.[h]; if (!list) return false; const id = Object.keys(logos[sport]).indexOf(k).toString(36).padStart(2, "0"); for (let i = 0; i < list.length; i += 2) if (list.slice(i, i + 2) === id) return true; return false; };
   // Dawna pamięć na loga z Wikipedii nie jest już potrzebna: sw.js sam po sobie sprząta.
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.getRegistrations().then((l) => l.forEach((r) => r.update())).catch(() => {}));
   let logos = null, logosAsked = false; try { logos = JSON.parse(localStorage.getItem("owltips-logos")); } catch {}
@@ -294,26 +296,26 @@
     try { const d = await request("/standings?id=logos"); if (!d?.teams) return; logos = d.teams; try { localStorage.setItem("owltips-logos", JSON.stringify(logos)); } catch {} redrawLogos(); } catch { /* zostają nazwy i neutralne koszulki */ }
   }
   /** Koszulka do grafiki newsa w Redakcji (src/admin-cover-card.js). */
-  window.OwlTeamLogo = async (sport, name) => { if (!logos) await loadLogos(); const k = kitOf(sport, name); return k ? kitUrl("xl/" + sport + "/" + k) : null; };
+  window.OwlTeamLogo = async (sport, name, host) => { if (!logos) await loadLogos(); const k = kitOf(sport, name); return k ? kitUrl("xl/" + sport + (isAway(sport, k, host) ? "-away/" : "/") + k) : null; };
   /** Kraj i płeć tenisisty, kraj drużyny CS2 i kierowcy (standings/logos.py). */
   const whoIs = (sport, name) => { const k = logoKey(name); return sport === "tennis" ? logos?.tennis?.[k] || [] : [sport === "cs2" ? logos?.cs2cc?.[k] : sport === "f1" ? logos?.f1?.[k] : null]; };
   const isTeam = (sport) => /^(football|nba|nhl|nfl|euroleague|cs2)$/.test(sport);
-  /** Nazwa pod ikoną: drużyna do dwóch wierszy, tenisista z inicjałem (właściciel, 29.12.2026, 10:35); przed nazwą flaga tam, gdzie ikona jest wspólna. */
-  const lgName = (sport, name, cc) => { const mark = hasLogos(sport) || !cc ? "" : flag(cc, name); return (isTeam(sport) ? '<span class="lg-team" aria-hidden="true">' : '<span class="lg-person" aria-hidden="true"><span>') + (mark.includes("fi-neutral") ? "" : mark) + esc(shortName(sport, name)) + (isTeam(sport) ? '</span>' : '</span></span>'); };
-  /** named: pod ikoną stoi nazwa. info: { cc: kod kraju, w: tenis kobiet }, gdy wiemy to z meczu. */
+  /** Nazwa pod ikoną: drużyna do dwóch wierszy, tenisista z inicjałem (właściciel, 29.12.2026, 10:35). Flaga jest w prawym dolnym rogu wspólnej ikony, a nie przy nazwie (właściciel, 31.12.2026, 17:44). */
+  const lgName = (sport, name) => (isTeam(sport) ? '<span class="lg-team" aria-hidden="true">' : '<span class="lg-person" aria-hidden="true"><span>') + esc(shortName(sport, name)) + (isTeam(sport) ? '</span>' : '</span></span>');
+  /** named: pod ikoną stoi nazwa. info: { cc: kod kraju, w: tenis kobiet, vs: gospodarz, gdy rysujemy gościa }, gdy wiemy to z meczu. */
   function teamLogo(sport, name, cls = "", named = false, info = {}) {
     if (!logosAsked) loadLogos();
     const known = whoIs(sport, name), cc = info.cc || known[0] || "", w = known[1] ? known[1] === "w" : !!info.w, k = hasLogos(sport) ? kitOf(sport, name) : null;
-    const spare = kitUrl("default/" + (hasLogos(sport) ? sport : sport === "tennis" ? (w ? "tennis-women" : "tennis-men") : sport === "f1" ? "f1" : "cs2")), own = k ? kitUrl(sport + "/" + k) : spare, url = deadLogos.has(own) ? spare : own;
-    return '<span class="lg-box" data-logo="' + esc([sport, cls, named ? 1 : "", info.cc || "", info.w ? 1 : "", name].join("|")) + '"><span class="lg ' + cls + '" role="img" aria-label="' + esc(name) + '" title="' + esc(name) + '">'
-      + (deadLogos.has(url) ? "" : '<img src="' + esc(url) + '" alt="" width="168" height="168" loading="lazy" decoding="async">') + (!named && !hasLogos(sport) ? '<span class="lg-flag">' + h2hFlag(cc, name) + '</span>' : "") + '</span>' + (named ? lgName(sport, name, cc) : "") + '</span>';
+    const spare = kitUrl("default/" + (hasLogos(sport) ? sport : sport === "tennis" ? (w ? "tennis-women" : "tennis-men") : sport === "f1" ? "f1" : "cs2")), own = k ? kitUrl(sport + (isAway(sport, k, info.vs) ? "-away/" : "/") + k) : spare, url = deadLogos.has(own) ? spare : own;
+    return '<span class="lg-box" data-logo="' + esc([sport, cls, named ? 1 : "", info.cc || "", info.w ? 1 : "", String(info.vs || "").replace(/\|/g, " "), name].join("|")) + '"><span class="lg ' + cls + '" role="img" aria-label="' + esc(name) + '" title="' + esc(name) + '">'
+      + (deadLogos.has(url) ? "" : '<img src="' + esc(url) + '" alt="" width="168" height="168" loading="lazy" decoding="async">') + (!hasLogos(sport) && (cc || !named) ? '<span class="lg-flag">' + h2hFlag(cc, name) + '</span>' : "") + '</span>' + (named ? lgName(sport, name) : "") + '</span>';
   }
-  const redrawLogos = () => document.querySelectorAll("[data-logo]").forEach((el) => { const [sport, cls, named, cc, w, ...name] = el.dataset.logo.split("|"); el.outerHTML = teamLogo(sport, name.join("|"), cls, !!named, { cc, w: !!w }); });
+  const redrawLogos = () => document.querySelectorAll("[data-logo]").forEach((el) => { const [sport, cls, named, cc, w, vs, ...name] = el.dataset.logo.split("|"); el.outerHTML = teamLogo(sport, name.join("|"), cls, !!named, { cc, w: !!w, vs }); });
   document.addEventListener("error", (e) => { const img = e.target; if (img instanceof HTMLImageElement && img.closest("[data-logo]")) { deadLogos.add(img.getAttribute("src")); redrawLogos(); } }, true);
   /** Rozgrywki kobiet poznajemy po nazwie turnieju, dopóki nie ma danych zawodniczki. */
   const isWta = (league) => /\b(WTA|W\d{2,3})\b/.test(String(league || "").replace(/<[^>]*>/g, " "));
-  const matchTeams = (sport, a, b, info = {}) => { const box = (n, cc) => teamLogo(sport, n, "", true, { cc, w: info.w }); return sport === "f1" ? '<span class="lg-race">' + '<span class="lg"><img src="' + kitUrl("default/f1") + '" alt="" width="168" height="168" loading="lazy" decoding="async"></span>' + raceName(a) + '</span>'
-    : a && b ? '<span class="lg-match">' + box(a, info.ca) + '<span>vs.</span>' + box(b, info.cb) + '</span>' : esc((a || "") + " vs. " + (b || "")); };
+  const matchTeams = (sport, a, b, info = {}) => { const box = (n, cc, vs) => teamLogo(sport, n, "", true, { cc, w: info.w, vs }); return sport === "f1" ? '<span class="lg-race">' + '<span class="lg"><img src="' + kitUrl("default/f1") + '" alt="" width="168" height="168" loading="lazy" decoding="async"></span>' + raceName(a) + '</span>'
+    : a && b ? '<span class="lg-match">' + box(a, info.ca) + '<span>vs.</span>' + box(b, info.cb, a) + '</span>' : esc((a || "") + " vs. " + (b || "")); };
   const tipDate = (t) => (fmt(t.start) ? '<time class="disc-date" datetime="' + esc(new Date(t.start).toISOString()) + '">' + esc(fmt(t.start)) + '</time>' : "");
   /** Typ wygląda jak wydruk kuponu z lokalu: papier z urwanymi ząbkami u góry, dół prosty (właściciel, 27.12.2026, 10:53; 29.12, 11:10). */
   function card(t) {
@@ -416,11 +418,11 @@
     return '<li><span>' + esc(fmtDay(date)) + '</span>' + side(home, "home") + '<span class="h2h-sc">' + esc(score) + '</span>' + side(away, "away") + extra + '</li>';
   }
   // Szczegóły typu składają się z części: head (zawsze widoczny), games (spotkania H2H), stats. Rozkłada je na karty openDetail.
-  const teamCol = (sport, name) => '<div class="h2h-col">' + teamLogo(sport, name, "lg-xl") + '<b class="h2h-name">' + teamName(name) + '</b></div>';
+  const teamCol = (sport, name, vs) => '<div class="h2h-col">' + teamLogo(sport, name, "lg-xl", false, { vs }) + '<b class="h2h-name">' + teamName(name) + '</b></div>';
   const noGames = '<p class="h2h-note">' + "Nel nostro database non ci sono partite di questa coppia." + '</p>';
   function teamMatch(st) {
     const h = st.h2h || { a: 0, b: 0, games: [] }, carded = h.games.some((g) => g.cards), game = (g) => { const [x, y] = g.score.split(":").map(Number), [home, away] = g.home ? [st.a.name, st.b.name] : [st.b.name, st.a.name]; return h2hRow(g.date, home, g.score, away, x === y ? "" : x > y ? "home" : "away", /^(nba|nhl|nfl)$/.test(st.sport), carded ? '<span class="h2h-cards">' + cardsOf(g) + '</span>' : "", /^(nba|nhl|nfl)$/.test(st.sport) ? { [st.a.name]: st.a.code, [st.b.name]: st.b.code } : {}); };
-    const head = '<div class="h2h-head">' + teamCol(st.sport, st.a.name) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "vs.") + (h.d ? "<small>Pareggi: " + h.d + '</small>' : "") + '</strong>' + teamCol(st.sport, st.b.name) + '</div>';
+    const head = '<div class="h2h-head">' + teamCol(st.sport, st.a.name) + '<strong class="h2h-res">' + (h.games.length ? h.a + " – " + h.b : "vs.") + (h.d ? "<small>Pareggi: " + h.d + '</small>' : "") + '</strong>' + teamCol(st.sport, st.b.name, st.a.name) + '</div>';
     const games = h.games.length ? '<ul class="h2h-list' + (carded ? " has-cards" : "") + '">' + h.games.map(game).join("") + '</ul>' : "";
     const stats = st.rows.filter((x) => TEAM_STAT[x.key]).map((x) => { const d = TEAM_STAT[x.key], w = (v) => (v == null ? 0 : Math.max(2, Math.min(100, (v - d.lo) / ((st.sport === "nhl" && d.nhl || d.hi) - d.lo) * 100)));
       const better = (p) => p[0] != null && p[1] != null && (d.low || x.low ? p[1] < p[0] : p[1] > p[0]);
@@ -806,7 +808,7 @@
     const teamGames = (x) => ({ name: /^(nba|nhl|nfl)$/.test(ns.sport) ? x.code : x.name, full: x.name, games: x.games.map((g) => ({ ...g, at: ns.sport !== "cs2", opp: (ns.sport === "cs2" ? "" : g.home ? "vs. " : "@ ") + (/^(nhl|nfl)$/.test(ns.sport) ? nameParts(g.opp)[2] : g.opp) })) });
     const v = $("#detail-view");
     // Małe okno z kartami (właściciel, 29.12.2026, 8:40): u góry zawsze para, pod nią H2H, Statystyki, Forma, Analiza z predykcją. Bez kuponu.
-    const part = tennis ? h2hHtml(t) : ns ? (ns.kind === "race" ? raceStats(ns, t.a) : ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) : t.raw.sport === "f1" ? { head: '<div class="h2h-head is-race">' + raceName(t.a) + '</div>', games: null, stats: "" } : { head: '<div class="h2h-head">' + teamCol(t.raw.sport, t.a) + '<strong class="h2h-res">vs.</strong>' + teamCol(t.raw.sport, t.b) + '</div>', games: null, stats: "" };
+    const part = tennis ? h2hHtml(t) : ns ? (ns.kind === "race" ? raceStats(ns, t.a) : ns.kind === "player" ? nbaPlayer(ns) : teamMatch(ns)) : t.raw.sport === "f1" ? { head: '<div class="h2h-head is-race">' + raceName(t.a) + '</div>', games: null, stats: "" } : { head: '<div class="h2h-head">' + teamCol(t.raw.sport, t.a) + '<strong class="h2h-res">vs.</strong>' + teamCol(t.raw.sport, t.b, t.a) + '</div>', games: null, stats: "" };
     const form = tennis ? tennisForm(t) : !ns ? "" : ns.kind === "race" ? raceForm(ns) : ns.kind === "player" ? coverTile(ns) : formTile([teamGames(ns.a), teamGames(ns.b)]);
     const words = t.raw.analysis || t.raw.analysis_text, pred = tennis ? (p ? '<div class="pred-block"><div class="prob">' + probRow(t.a, t.ca, p.a, p.a >= p.b, COLORS[0]) + probRow(t.b, t.cb, p.b, p.b > p.a, COLORS[1]) + '</div></div>' : "") : eventPred;
     const meets = tennis ? part.meets : !!part.games;

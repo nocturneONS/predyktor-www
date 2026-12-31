@@ -80,8 +80,8 @@
   const memo = new Map(), once = (k, make) => { if (!memo.has(k)) memo.set(k, make().catch((e) => { memo.delete(k); throw e; })); return memo.get(k); };
   const backdrop = (category) => { if (category === "none") return null; const f = BACK[category] || BACK.other; return once(f, () => bitmap("/assets/" + f, true)).catch(() => null); };
   /** Koszulka drużyny z listy strony (właściciel, 31.12.2026: bez herbów z Wikipedii). */
-  async function logo(category, name) {
-    if (!name || !window.OwlTeamLogo) return null; let hit = null; for (const s of SPORTS[category] || []) if ((hit = await window.OwlTeamLogo(s, name))) break;
+  async function logo(category, name, host) {
+    if (!name || !window.OwlTeamLogo) return null; let hit = null; for (const s of SPORTS[category] || []) if ((hit = await window.OwlTeamLogo(s, name, host))) break;
     return hit && once(hit, () => bitmap(hit, true)).catch(() => null);
   }
   const photo = (p) => once(p.url, () => bitmap(p.url));
@@ -107,7 +107,7 @@
     const remember = () => { const now = JSON.stringify([read(), at]); if (now === last) return; if (last) { const [f, n] = JSON.parse(last); past.push({ f, at: n, photos: kept }); if (past.length > 30) past.shift(); } last = now; kept = photos; }; let kept = photos;
     async function render() {
       const mine = ++turn; remember(); shape(); const f = read(), cat = f.back === "auto" ? host.data().category : f.back, sport = host.data().category, p = f.template === "preview" || !f.showPhoto ? null : photos[at];
-      const [back, person, club, other] = await Promise.all([backdrop(cat), p ? photo(p).catch(() => false) : null, f.showClub ? logo(sport, f.club) : null, f.showOther && !/^(injury|free)$/.test(f.template) ? logo(sport, f.other) : null, document.fonts?.load(font(800, 100)), document.fonts?.load(font(600, 40))]); if (mine !== turn) return;
+      const [back, person, club, other] = await Promise.all([backdrop(cat), p ? photo(p).catch(() => false) : null, f.showClub ? logo(sport, f.club) : null, f.showOther && !/^(injury|free)$/.test(f.template) ? logo(sport, f.other, f.template === "preview" ? f.club : null) : null, document.fonts?.load(font(800, 100)), document.fonts?.load(font(600, 40))]); if (mine !== turn) return;
       if (person === false) note("Nie udało się pobrać tego zdjęcia. Wybierz inne.", true);
       const c = document.createElement("canvas"); draw(c, f, { back, person: person || null, club, other }); const blob = await new Promise((ok) => c.toBlob(ok, "image/webp", .88)); if (mine !== turn) return; if (blob?.type !== "image/webp") return note("Ta przeglądarka nie zapisuje WebP. Użyj Chrome, Edge albo Firefoksa.", true);
       const alt = f.template === "preview" ? [f.club, f.other].filter(Boolean).join(" – ") + ", grafika przed meczem" : [f.person, f.club].filter(Boolean).join(", ") + ", grafika"; host.apply(blob, person ? { ...p.credit, card: true } : null, alt.replace(/^, /, ""));
