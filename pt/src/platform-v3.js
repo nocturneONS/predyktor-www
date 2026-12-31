@@ -288,7 +288,7 @@
   const logoKey = (name) => { const n = String(name || "").toLowerCase().replace(/[łøıßæ]/g, (c) => LOGO_ABC[c]).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase(), k = (n.match(/[a-z0-9]+/g) || []).filter((w) => !/^(team|esports?|gaming|clan|cs2?)$/.test(w)).join("") || n.replace(/[^a-z0-9]/g, ""); return LOGO_ALIAS[k] || k; };
   /** Klucz koszulki albo undefined. Piłka: każdy zapis klubu u bukmacherów prowadzi do jednej koszulki; bez znanego zapisu próbujemy nazwy bez FC, AC itp. */
   const kitOf = (sport, name) => { const set = logos?.[sport], keys = logos?.footballkeys || {}, k = sport !== "football" ? logoKey(name) : keys[logoKey(name)] || keys[logoKey(String(name || "").replace(/(^|[\s.])(?:fc|cf|afc|sc|ac)(?=$|[\s.])/gi, "$1"))]; return k && set?.[k] ? k : undefined; };
-  const KITS = "0670aafb7d", kitUrl = (path) => "/assets/kits/" + path + ".webp?v=" + KITS, deadLogos = new Set();
+  const KITS = "ec23254743", kitUrl = (path) => "/assets/kits/" + path + ".webp?v=" + KITS, deadLogos = new Set();
   /** Gość ma zbyt podobną koszulkę do gospodarza (np. Cagliari i Genoa), więc dostaje strój wyjazdowy (właściciel, 31.12.2026, 17:44). Pary liczy standings/kit_away.py: dwa znaki na gościa, numer według kolejności drużyn. */
   const isAway = (sport, k, host) => { const h = host && kitOf(sport, host), list = h && logos?.away?.[sport]?.[h]; if (!list) return false; const id = Object.keys(logos[sport]).indexOf(k).toString(36).padStart(2, "0"); for (let i = 0; i < list.length; i += 2) if (list.slice(i, i + 2) === id) return true; return false; };
   // Dawna pamięć na loga z Wikipedii nie jest już potrzebna: sw.js sam po sobie sprząta.
