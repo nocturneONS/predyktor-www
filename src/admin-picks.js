@@ -43,12 +43,14 @@
     finally { if (btn) btn.disabled = false; }
   }
   // Automatycznie: puste pola analizy w propozycjach „do decyzji” wypełniamy po kolei (bez równoległych wywołań).
-  let aiQueue = Promise.resolve();
+  // Od 31.12.2026 dopiero wtedy, gdy karta pojawi się na ekranie: Redakcja otwiera typy razem z newsami, a limit AI jest wspólny.
+  let aiQueue = Promise.resolve(), seen = null;
   function autoDraftProposals() {
-    document.querySelectorAll("#pick-list [data-pick-id]").forEach((card) => {
-      const ta = card.querySelector(".pick-analysis"); if (!ta || ta.value.trim()) return;
+    seen?.disconnect(); seen = new IntersectionObserver((list) => list.forEach((x) => {
+      if (!x.isIntersecting) return; const card = x.target, ta = card.querySelector(".pick-analysis"); seen.unobserve(card); if (!ta || ta.value.trim()) return;
       aiQueue = aiQueue.then(() => document.body.contains(card) && !ta.value.trim() ? aiDraft({ proposal_id: card.dataset.pickId }, ta, card.querySelector(".ai-status"), card.querySelector(".pick-ai")) : null);
-    });
+    }));
+    document.querySelectorAll("#pick-list [data-pick-id]").forEach((card) => seen.observe(card));
   }
   async function loadAiSettings() {
     try {
@@ -187,15 +189,14 @@
     title("Propozycje typów"); loadModels(); loadRules();
     const host = $("pick-list"); if (!host) return;
     const status = $("pick-status")?.value || "pending";
-    host.innerHTML = '<div class="empty-state">Ładowanie…</div>';
     try {
       const d = await call("/admin/picks?status=" + encodeURIComponent(status));
-      const items = d.proposals || [];
+      const items = d.proposals || []; $("pick-box").hidden = !items.length;
       host.innerHTML = items.length ? items.map(proposalCard).join("")
         : '<div class="empty-state">' + (status === "pending" ? "Brak propozycji. Silnik nie znalazł meczu z wartością — to normalne: brak wartości oznacza NO BET." : "Brak propozycji w tej kategorii.") + "</div>";
       if (status === "pending") { tennisPending = items.length; count(); autoDraftProposals(); }
       say("pick-message", d.mode === "shadow" ? "Tryb SHADOW: silnik nie jest jeszcze zwalidowany na historii kursów. Zatwierdzone typy dostają etykietę „model niezwalidowany” w danych publikacji." : "");
-    } catch (e) { host.innerHTML = ""; say("pick-message", e.message, true); }
+    } catch (e) { host.innerHTML = ""; $("pick-box").hidden = false; say("pick-message", e.message, true); }
   }
 
   // „Dodaj typ” ma osobny plik: src/admin-addtip.js (25.12.2026).
@@ -298,10 +299,10 @@
       const card = b.closest("[data-pick-id]"), id = card.dataset.pickId;
       if (b.classList.contains("pick-reject")) {
         await call("/admin/picks/" + id + "/reject", { method: "POST", body: "{}" });
-        say("pick-message", "Propozycja odrzucona.");
+        toast("Propozycja odrzucona.");
       } else {
         await call("/admin/picks/" + id + "/approve", { method: "POST", body: JSON.stringify({ access_tier: "premium", analysis_text: card.querySelector(".pick-analysis").value.trim() || null }) });
-        say("pick-message", "Typ opublikowany.");
+        toast("Typ opublikowany.");
       }
       loadProposals();
     } catch (err) { say(b.id === "pick-run" ? "pick-engine-message" : "pick-message", err.message, true); }
@@ -321,5 +322,4 @@
   });
   document.querySelector('[data-view="pick-proposals"]')?.addEventListener("click", loadProposals);
   document.querySelector('[data-view="pick-engine"]')?.addEventListener("click", loadEngine);
-  Promise.all([call("/admin/picks?status=pending"), call("/admin/rules?status=pending")]).then(([a, b]) => { tennisPending = (a.proposals || []).length; if (!rules.length) rules = b.proposals || []; count(); }).catch(() => {});
 })();

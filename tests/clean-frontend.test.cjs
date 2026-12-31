@@ -89,13 +89,13 @@ test("dashboard and auth JavaScript pass Node syntax validation",()=>{
 
 test("Redakcja (etap 1, 25.12.2026): newsy, dodawanie typu i lista typów podłączone do tras z tokenem",()=>{
  const html=read("src/admin-console-markup.js"),loader=read("src/admin-console.js"),api=read("src/admin-api.js"),news=read("src/admin-newsroom.js"),add=read("src/admin-addtip.js"),list=read("src/admin-tiplist.js");
- for(const f of ["post-md","admin-api","admin-cover-card","admin-newsroom","admin-social","admin-addtip","admin-tiplist"]){ assert.ok(loader.includes('"'+f+'"'),f); const r=spawnSync(process.execPath,["--check",path.join(root,"src",f+".js")],{encoding:"utf8"}); assert.equal(r.status,0,r.stderr); }
+ for(const f of ["post-md","admin-api","admin-cover-card","admin-newsroom","admin-addtip","admin-tiplist"]){ assert.ok(loader.includes('"'+f+'"'),f); const r=spawnSync(process.execPath,["--check",path.join(root,"src",f+".js")],{encoding:"utf8"}); assert.equal(r.status,0,r.stderr); }
  assert.match(api,/authorization: "Bearer " \+ session\.access_token/);
  for(const t of ["/admin/news?status=pending","/admin/news/posts","/publish","/unpublish","/image","/cover","/admin/ai/edit","/admin/ai/fields","/admin/ai/news-draft","beforeunload"]) assert.ok(news.includes(t),"newsy: "+t);
  for(const t of ["/admin/tips/events","/admin/tips/sport-matches?sport=","/admin/tips/event-markets?event_id=","/admin/tips/sport","/publish"]) assert.ok(add.includes(t),"dodaj typ: "+t);
  for(const t of ["/admin/tips?status=all","/withdraw","/settlement","/correction"]) assert.ok(list.includes(t),"lista typów: "+t);
  // Każdy element, do którego odwołuje się kod, jest w szablonie panelu.
- const social=read("src/admin-social.js"),made=new Set([...(news+add+list+social).matchAll(/id="([\w-]+)"/g)].map(m=>m[1])); for(const m of (news+add+list+social).matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(html.includes('id="'+m[1]+'"')||made.has(m[1])||["admin-view","admin-subnav"].includes(m[1]),"brak elementu #"+m[1]);
+ const made=new Set([...(news+add+list).matchAll(/id="([\w-]+)"/g)].map(m=>m[1])); for(const m of (news+add+list).matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(html.includes('id="'+m[1]+'"')||made.has(m[1])||["admin-view","admin-subnav"].includes(m[1]),"brak elementu #"+m[1]);
  // Decyzja 25.12.2026, 22:50: bez wyboru Free/Premium przy typie i bez dawnej nazwy PRO.
  for(const js of [html.replace(/<select id="us-only"[\s\S]*?<\/select>/,"").replace(/<select class="select" id="post-card-kind"[\s\S]*?<\/select>/,""),read("src/admin-picks.js"),add]) assert.doesNotMatch(js,/value="free"|>PRO<|Poziom dostępu/); assert.match(add,/access_tier: "premium"/);
  for(const gone of ["admin-tips.js","src/admin-news.js","src/admin-posts.js"]) assert.equal(fs.existsSync(path.join(root,gone)),false,gone);
@@ -106,9 +106,12 @@ test("zdjęcie z Wikimedia: podpis z autorem, licencją i linkiem w 6 językach,
  for(const [l,T] of Object.entries(TEXT)){const h=photoCredit(c,T);assert.ok(h.includes(c.source)&&h.includes(c.license_url)&&h.includes("Jan &lt;b&gt;K")&&h.includes(T.cropped)&&!/undefined/.test(h),l);}
  assert.equal(Object.keys(TEXT).length,6); assert.equal(photoCredit(null,TEXT.pl),""); assert.equal(photoCredit({...c,source:"javascript:x"},TEXT.pl),""); assert.ok(!photoCredit({...c,license_url:"javascript:x"},TEXT.pl).includes("javascript"));
 });
-test("Redakcja: trzy ikony (Newsy, Social media, Typy), Narzędzia w Panelu admina (26.12.2026)",()=>{
- const js=read("src/admin-console.js"),g=[...js.matchAll(/\{id:"([\w-]+)",(area:"editorial",)?label:"([^"]+)"/g)]; assert.deepEqual(g.filter(m=>m[2]).map(m=>m[3]),["Newsy","Social media","Typy"]); assert.ok(g.some(m=>m[1]==="tools"&&!m[2]));
- for(const k of ["news","social","tips"]) assert.match(js,new RegExp("ED_ICONS=\\{.*"+k+":'<svg")); assert.match(js,/aria-label="'\+esc\(g\.label\)/);
+test("Redakcja: newsy z lewej, typy z prawej, bez ikon i Social media; post na X przy dodawaniu newsa (31.12.2026, 21:09)",()=>{
+ const js=read("src/admin-console.js"),html=read("src/admin-console-markup.js"),css=read("src/admin-editorial.css"),news=read("src/admin-newsroom.js"),g=[...js.matchAll(/\{id:"([\w-]+)",(area:"editorial",)?label:"([^"]+)"/g)];
+ assert.deepEqual(g.filter(m=>m[2]).map(m=>m[3]),["Redakcja"]); assert.ok(g.some(m=>m[1]==="tools"&&!m[2])); assert.doesNotMatch(js+html+css,/ED_ICONS|ed-icons|social/i); assert.equal(fs.existsSync(path.join(root,"src/admin-social.js")),false);
+ for(const id of ["desk-switch","desk-tips","post-x","post-x-text","post-x-ai","post-x-open","pick-box"]) assert.ok(html.includes('id="'+id+'"'),id); assert.match(js,/DESK=\["news","pick-proposals","published-tips"\]/);
+ // Karta X otwiera się przed zapisem, bo później przeglądarka ją blokuje; po błędzie się zamyka.
+ const fn=news.slice(news.indexOf("async function publish(b)"),news.indexOf("async function move(")); assert.ok(fn.indexOf('window.open("", "_blank")')>0&&fn.indexOf('window.open("", "_blank")')<fn.indexOf("await ")); assert.match(fn,/finally \{ b\.disabled = false; tab\?\.close\(\); \}/); assert.match(news,/x\.com\/intent\/post\?text=/); assert.match(news,/"\/admin\/ai\/x-post"/);
 });
 test("treść newsa: edytor, podgląd i strona wpisu mają tę samą funkcję, bez obcego HTML i skryptów",async()=>{
  const page=read("functions/_post.js"),panel=read("src/post-md.js"),core=page.slice(page.indexOf("export function md("),page.indexOf("// md:end")).replace("export function","function").trim(); assert.ok(core.length>500&&panel.includes(core));

@@ -20,7 +20,6 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="pick-engine"><span>⚙</span> Silnik typów</button>
       <button class="nav-item" data-view="published-tips"><span>✓</span> Publikacja typów</button>
       <button class="nav-item" data-view="news"><span>✎</span> Newsy <i id="news-review-count">—</i></button>
-      <button class="nav-item" data-view="social"><span>𝕏</span> Social media <i id="social-count">—</i></button>
       <button class="nav-item" data-view="value-tracking"><span>%</span> Skuteczność Value</button>
       <button class="nav-item" data-view="tennis-model"><span>≈</span> Model tenisa</button>
       <button class="nav-item" data-view="billing"><span>$</span> Płatności <i id="billing-review-count">—</i></button>
@@ -121,26 +120,21 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div class="panel" id="tm-summary"></div>
         <div class="panel" id="tm-settled"></div>
       </section>
-      <section class="view ed" id="view-social">
-        <div class="ed-head"><h1>Social media</h1><div class="ed-filters"><select id="social-kind" class="select" aria-label="Rodzaj materiału"><option value="">Wszystkie materiały</option><option value="news">Newsy</option><option value="tip">Typy</option><option value="result">Wyniki typów</option><option value="drop">Spadki kursów</option></select><button id="social-refresh" class="button secondary" type="button">Odśwież</button></div></div>
-        <p id="social-message" class="ed-msg" role="status"></p>
-        <div class="so-grid"><nav id="social-list" class="so-list" aria-label="Materiały"></nav><div id="social-item"></div></div>
-        <details class="ed-box"><summary>Ostatnie decyzje</summary><div id="social-history"></div></details>
-      </section>
+      <nav class="desk-switch ed-tabs" id="desk-switch" aria-label="Redakcja"><a href="/editorial/news" data-admin-view="news">Newsy <span></span></a><a href="/editorial/pick-proposals" data-admin-view="pick-proposals">Typy <span></span></a></nav>
       <section class="view ed" id="view-news">
         <p id="nr-message" class="ed-msg" role="status"></p>
         <div id="nr-home">
-          <h1 class="sr-only">Newsy</h1>
-          <div class="ed-tabs" id="nr-tabs" role="group" aria-label="Newsy"><button type="button" class="button primary" id="nr-new">Dodaj news</button><button type="button" data-tab="all" aria-pressed="true">Wszystkie <span></span></button><button type="button" data-tab="archive" aria-pressed="false">Archiwum <span></span></button><button type="button" data-tab="proposal" aria-pressed="false">Propozycje <span></span></button><button type="button" data-tab="draft" aria-pressed="false">Szkice <span></span></button></div>
+          <div class="desk-head"><h1>Newsy</h1><button type="button" class="button primary" id="nr-new">Dodaj news</button></div>
+          <div class="ed-tabs" id="nr-tabs" role="group" aria-label="Newsy"><button type="button" data-tab="proposal" aria-pressed="true">Propozycje <span></span></button><button type="button" data-tab="all" aria-pressed="false">Wszystkie <span></span></button><button type="button" data-tab="draft" aria-pressed="false">Szkice <span></span></button><button type="button" data-tab="archive" aria-pressed="false">Archiwum <span></span></button></div>
           <div class="ed-filters"><input id="nr-q" type="search" placeholder="Szukaj po tytule, tagu lub źródle" aria-label="Szukaj newsów"><select id="nr-cat" class="select" aria-label="Kategoria"><option value="">Wszystkie kategorie</option><option value="injury">Zawodnicy</option><option value="transfer">Transfery</option><option value="coach">Trenerzy</option></select><select id="nr-disc" class="select" aria-label="Dyscyplina"><option value="">Wszystkie dyscypliny</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="basketball">Koszykówka</option><option value="hockey">Hokej</option><option value="f1">Formuła 1</option><option value="nfl">NFL</option><option value="esport">E-sport</option></select><select id="nr-sort" class="select" aria-label="Sortowanie"><option value="at">Ostatnio zmienione</option><option value="pub">Data publikacji</option></select><button id="nr-collect" class="button secondary" type="button">Pobierz nowe</button></div>
           <div class="ed-row ed-picked" id="nr-picked" hidden><span id="nr-picked-text"></span><button class="button primary" id="nr-picked-go" type="button">Napisz z nich jeden news</button><button class="button secondary" id="nr-picked-off" type="button">Odznacz</button></div>
-          <p class="ed-dim" id="nr-editor" hidden></p>
-          <div id="nr-list" aria-live="polite"></div>
-          <p class="ed-dim ed-ai-use"></p>
+          <div class="desk-scroll"><p class="ed-dim" id="nr-editor" hidden></p>
+            <div id="nr-list" aria-live="polite"></div>
+            <p class="ed-dim ed-ai-use"></p></div>
         </div>
         <div id="post-editor" hidden>
           <div class="ed-bar"><button class="ed-link main" id="post-back" type="button">← Newsy</button><span class="post-badge" id="post-badge"></span><span class="ed-dim" id="post-state" role="status"></span>
-            <div class="ed-bar-acts"><a class="button secondary" id="post-open" target="_blank" rel="noopener" hidden>Otwórz na stronie</a><button class="button secondary" id="post-off" type="button" hidden></button><button class="button secondary" id="post-show" type="button">Podgląd</button><button class="button secondary" id="post-plan" type="button" aria-controls="post-when-row">Zaplanuj</button><button class="button secondary" id="post-now" type="button" hidden>Opublikuj teraz</button><button class="button primary" id="post-publish" type="button">Opublikuj teraz</button></div></div>
+            <div class="ed-bar-acts"><a class="button secondary" id="post-open" target="_blank" rel="noopener" hidden>Otwórz na stronie</a><button class="button secondary" id="post-off" type="button" hidden></button><button class="button secondary" id="post-show" type="button">Podgląd</button><button class="button secondary" id="post-plan" type="button" aria-controls="post-when-row">Zaplanuj</button><button class="button secondary" id="post-now" type="button" hidden>Opublikuj teraz</button><button class="button primary" id="post-publish" type="button">Dodaj news</button></div></div>
           <label class="ed-when" id="post-when-row" hidden>Termin publikacji<input id="post-when" type="datetime-local"></label>
           <div class="post-restore" id="post-restore" hidden><span></span><button class="button secondary" type="button" data-restore="1">Przywróć</button><button class="button secondary" type="button" data-restore="0">Odrzuć</button></div>
           <div class="ed-grid">
@@ -157,6 +151,8 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
               </div>
               <div class="ed-row"><button class="button secondary" id="post-suggest" type="button">Zaproponuj tytuły, opisy i tagi</button><button class="button secondary" id="post-redraft" type="button" hidden>Napisz od nowa z AI</button><span class="ed-dim ed-ai-use"></span></div>
               <div class="ed-ideas" id="post-ideas" hidden></div>
+              <section class="ed-box" id="post-x-box"><label class="ed-check"><input id="post-x" type="checkbox"><b>Dodaj też na X</b></label>
+                <div id="post-x-form" class="ed-main" hidden><label class="ed-field">Post po angielsku <small id="post-x-count" role="status"></small><textarea id="post-x-text" rows="4" lang="en" spellcheck="true"></textarea></label><p class="ed-dim" id="post-x-link"></p><div class="ed-row"><button class="button secondary" id="post-x-ai" type="button">Napisz z AI</button><a class="button secondary" id="post-x-open" target="_blank" rel="noopener" hidden>Otwórz na X</a><span class="ed-note" id="post-x-note" role="status"></span></div></div></section>
               <details id="post-en" class="ed-box" hidden><summary>Tłumaczenia</summary><label>Język<select id="post-en-lang" class="select"><option value="us">United States</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option></select></label><p class="ed-dim" id="post-en-state"></p><div id="post-en-fields"></div><button class="button secondary" id="post-en-save" type="button">Zapisz poprawkę</button></details>
             </div>
             <aside class="ed-side">
@@ -169,24 +165,23 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
           <dialog id="post-preview" class="ed-preview" aria-label="Podgląd newsa"><div class="ed-row"><b>Podgląd</b><button class="button secondary" type="button" data-size-set="desk" aria-pressed="true">Komputer</button><button class="button secondary" type="button" data-size-set="phone" aria-pressed="false">Telefon</button><button class="button secondary" type="button" data-close="1">Zamknij</button></div><iframe title="Podgląd newsa" sandbox="allow-same-origin"></iframe></dialog>
         </div>
       </section>
-      <section class="view ed" id="view-pick-proposals">
-        <div class="ed-head"><div><h1>Propozycje typów</h1><p class="ed-dim">Nic nie publikuje się samo. Zatwierdzasz albo odrzucasz każdą propozycję.</p></div>
-          <select id="pick-status" class="select" aria-label="Stan propozycji"><option value="pending">Do decyzji</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="expired">Wygasłe</option><option value="all">Wszystkie</option></select></div>
-        <div class="rule-head"><h3>Silniki predykcji</h3></div>
-        <p class="review-meta">Propozycja z modelu powstaje, gdy model daje co najmniej 5 pp więcej niż kursy bez marży, zakład ma minimum 3 bukmacherów, a kurs jest od 1,50 do 3,50. Najwyżej jedna na mecz. Próba na żywo zapisuje takie zakłady także przy wyłączonych propozycjach.</p>
-        <p id="model-message" class="review-meta" role="status"></p>
-        <div id="model-list" class="rule-list"><div class="empty-state">Ładowanie…</div></div>
-        <div class="rule-head"><h3>Propozycje <span id="rule-count"></span></h3><div class="rule-tools"><select id="rule-sport" class="select" aria-label="Dyscyplina"><option value="">Wszystkie dyscypliny</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">Koszykówka</option><option value="euroleague">Euroliga</option><option value="nhl">Hokej</option><option value="f1">Formuła 1</option><option value="nfl">NFL</option><option value="cs2">E-sport</option></select><select id="rule-verdict" class="select" aria-label="Opinia GPT"><option value="">Wszystkie opinie</option><option value="publish">Poleca</option><option value="check">Do sprawdzenia</option><option value="reject">Odradza</option><option value="none">Bez opinii</option></select><button class="button secondary" id="rule-run" type="button">Policz teraz</button></div></div>
-        <p class="review-meta">Z reguł spadków (spadek potwierdzony u co najmniej 3 bukmacherów) i z włączonych silników. Propozycja wygasa, gdy warunki przestają być spełnione albo mecz się zaczyna. Zatwierdzony typ z reguły spadków też znika wtedy z listy, typ z modelu zostaje. Po meczu oba trafiają rozliczone do Historii.</p>
-        <p id="rule-editor" class="review-meta" hidden></p>
+      <div class="ed" id="desk-tips"><div class="desk-head"><h1>Typy</h1><a class="button primary" href="/editorial/add-tip" data-admin-view="add-tip">Dodaj typ</a></div>
+        <nav class="ed-tabs" aria-label="Typy"><a href="/editorial/pick-proposals" data-admin-view="pick-proposals">Propozycje <span></span></a><a href="/editorial/published-tips" data-admin-view="published-tips">Lista typów</a></nav></div>
+      <section class="view ed" id="view-pick-proposals" aria-label="Propozycje typów">
+        <div class="ed-filters"><select id="pick-status" class="select" aria-label="Stan propozycji"><option value="pending">Do decyzji</option><option value="approved">Zatwierdzone</option><option value="rejected">Odrzucone</option><option value="expired">Wygasłe</option><option value="all">Wszystkie</option></select><select id="rule-sport" class="select" aria-label="Dyscyplina"><option value="">Wszystkie dyscypliny</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">Koszykówka</option><option value="euroleague">Euroliga</option><option value="nhl">Hokej</option><option value="f1">Formuła 1</option><option value="nfl">NFL</option><option value="cs2">E-sport</option></select><select id="rule-verdict" class="select" aria-label="Opinia GPT"><option value="">Wszystkie opinie</option><option value="publish">Poleca</option><option value="check">Do sprawdzenia</option><option value="reject">Odradza</option><option value="none">Bez opinii</option></select><button class="button secondary" id="rule-run" type="button">Policz teraz</button></div>
         <p id="rule-message" class="review-meta ed-msg" role="status"></p>
-        <div id="rule-list" class="rule-list"><div class="empty-state">Ładowanie…</div></div>
-        <div class="rule-head"><h3>Silnik tenisowy</h3></div>
-        <p id="pick-message" class="review-meta" role="status"></p>
-        <div id="pick-list" class="stack-list"><div class="empty-state">Otwórz zakładkę, aby wczytać propozycje.</div></div>
+        <div class="desk-scroll">
+          <div id="pick-box" hidden><h2>Silnik tenisowy</h2><p id="pick-message" class="review-meta" role="status"></p><div id="pick-list" class="stack-list"></div></div>
+          <h2>Reguły spadków i modele <span id="rule-count"></span></h2>
+          <p id="rule-editor" class="review-meta" hidden></p>
+          <div id="rule-list" class="rule-list"><div class="empty-state">Ładowanie…</div></div>
+          <details class="ed-box"><summary>Silniki predykcji i zasady propozycji</summary>
+            <p class="review-meta">Nic nie publikuje się samo. Z reguł spadków (spadek potwierdzony u co najmniej 3 bukmacherów) i z włączonych silników. Propozycja wygasa, gdy warunki przestają być spełnione albo mecz się zaczyna. Zatwierdzony typ z reguły spadków też znika wtedy z listy, typ z modelu zostaje. Po meczu oba trafiają rozliczone do Historii.</p><p class="review-meta">Propozycja z modelu powstaje, gdy model daje co najmniej 5 pp więcej niż kursy bez marży, zakład ma minimum 3 bukmacherów, a kurs jest od 1,50 do 3,50. Najwyżej jedna na mecz. Próba na żywo zapisuje takie zakłady także przy wyłączonych propozycjach.</p>
+            <p id="model-message" class="review-meta" role="status"></p><div id="model-list" class="rule-list"><div class="empty-state">Ładowanie…</div></div></details>
+        </div>
       </section>
       <section class="view ed" id="view-add-tip">
-        <div class="ed-head"><h1>Dodaj typ</h1></div>
+        <div class="ed-bar"><a class="ed-link main" href="/editorial/pick-proposals" data-admin-view="pick-proposals">← Redakcja</a><h1>Dodaj typ</h1></div>
         <p id="at-message" class="ed-msg" role="status"></p>
         <div class="ed-grid">
           <div class="ed-main">
@@ -207,13 +202,13 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div class="panel"><div class="panel-head"><div><h3>Raport decyzji</h3><p>Ostatnia decyzja dla każdego nadchodzącego meczu i powód.</p></div></div><div id="pick-runs" class="review-meta"></div><div id="pick-decisions" class="table-wrap"></div></div>
         <div class="panel"><div class="panel-head"><div><h3>Walidacja trybu SHADOW (wewnętrzna)</h3><p>ROI, CLV, Brier i Log Loss tylko dla admina — nie są pokazywane użytkownikom.</p></div><label>Okres<select id="pick-report-days" class="select"><option value="30">30 dni</option><option value="90">90 dni</option><option value="365">365 dni</option></select></label></div><div id="pick-report"></div></div>
       </section>
-      <section class="view ed" id="view-published-tips">
-        <div class="ed-head"><h1>Lista typów</h1><a class="button primary" href="/editorial/add-tip">Dodaj typ</a></div>
+      <section class="view ed" id="view-published-tips" aria-label="Lista typów">
         <p id="tl-message" class="ed-msg" role="status"></p>
         <div class="ed-tabs" id="tl-tabs" role="group" aria-label="Stan typów"><button type="button" data-tab="all" aria-pressed="true">Wszystkie <span></span></button><button type="button" data-tab="draft">Szkice <span></span></button><button type="button" data-tab="published">Opublikowane <span></span></button><button type="button" data-tab="settled">Rozliczone <span></span></button><button type="button" data-tab="withdrawn">Wycofane <span></span></button></div>
         <div class="ed-filters"><input id="tl-q" type="search" placeholder="Szukaj po meczu, zakładzie lub lidze" aria-label="Szukaj typów"><select id="tl-sport" class="select" aria-label="Dyscyplina"><option value="">Wszystkie dyscypliny</option><option value="football">Piłka nożna</option><option value="tennis">Tenis</option><option value="nba">Koszykówka</option><option value="euroleague">Euroliga</option><option value="nhl">Hokej</option><option value="f1">Formuła 1</option><option value="nfl">NFL</option><option value="cs2">E-sport</option></select><button id="tl-refresh" class="button secondary" type="button">Odśwież</button></div>
+        <div class="desk-scroll">
         <form class="ed-box tl-comm" id="tl-comm"><label class="ed-field" for="tl-min">Typy społeczności: ile więcej kciuków w górę niż w dół<input id="tl-min" type="number" min="1" max="1000" step="1" inputmode="numeric" required></label><button class="button secondary" type="submit">Zapisz próg</button><span id="tl-cs" class="ed-dim"></span></form>
-        <div id="tl-list" aria-live="polite"></div>
+        <div id="tl-list" aria-live="polite"></div></div>
       </section>
     </div>
     <div id="global-message" class="toast" role="status" hidden></div>
