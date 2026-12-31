@@ -480,3 +480,8 @@ test("nowy typ jest na liście od razu, także gdy doszedł w innej sekcji (31.1
 test("komputer w skali 90%, telefon bez zmian (31.12.2026, 21:03)",()=>{
  assert.match(read("src/platform-v3.css"),/@media \(min-width:53\.8125em\)\{html\{font-size:90%\}/); assert.match(read("src/platform-v3.css"),/@media \(max-width:53\.75em\)\{html\{font-size:clamp\(90%,4\.1026vw,106\.25%\)\}/); assert.match(read("src/login.css"),/@media \(min-width:53\.8125em\)\{html:has\(\.lg-page\)\{font-size:90%\}\}/);
 });
+test("typy społeczności: progi głosów, typ na NIE i Telegram od wybranego udziału na TAK (31.12.2026, 21:23)",()=>{
+ const js=read("src/platform-v3.js"),al=read("src/alerts.js"),html=read("index.html"),mk=read("src/admin-console-markup.js"),ed=read("src/admin-editorial.css"); assert.match(js,/community_side === "down"/); for(const id of ["al-tips-min","al-crowd","al-crowd-min"]){assert.ok(html.includes('id="'+id+'"'),id);assert.ok(al.includes('"#'+id+'"'),id);} assert.match(mk,/id="tl-share"[^>]*min="51"/);
+ // Redakcja bez okienek z przewijaniem (21:26): zwykła strona i „Pokaż więcej”.
+ assert.doesNotMatch(ed,/overflow-y:auto;overscroll|desk-scroll|height:max\(32rem/); assert.match(mk,/id="nr-more"/); assert.match(mk,/id="rule-more"/);
+});

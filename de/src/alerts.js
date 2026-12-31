@@ -54,6 +54,9 @@
   function setStatus(html) { const el = $("#alerts-status"); if (el) el.innerHTML = html; }
   function fill(p) {
     $("#al-tips").checked = p.tips?.enabled !== false;
+    $("#al-tips-min").value = p.tips?.min_yes ?? 0;
+    $("#al-crowd").checked = !!p.crowd?.enabled;
+    $("#al-crowd-min").value = p.crowd?.min_yes ?? 0;
     $("#al-drop").checked = !!p.dropping?.enabled;
     $("#al-drop-min").value = p.dropping?.min_drop ?? 5;
     $("#al-quiet").checked = !!p.quiet?.enabled;
@@ -62,7 +65,8 @@
   }
   function read() {
     return {
-      tips: { enabled: $("#al-tips").checked },
+      tips: { enabled: $("#al-tips").checked, min_yes: Number($("#al-tips-min").value) },
+      crowd: { enabled: $("#al-crowd").checked, min_yes: Number($("#al-crowd-min").value) },
       dropping: { enabled: $("#al-drop").checked, min_drop: Number($("#al-drop-min").value) },
       quiet: { enabled: $("#al-quiet").checked, from: $("#al-quiet-from").value, to: $("#al-quiet-to").value },
     };
@@ -80,6 +84,7 @@
     }
     if (form) form.hidden = !status.configured;
     fill(status.prefs || {});
+    $("#al-vote-note").textContent = "0 % = jeder neue Tipp sofort, auch Tipps der Community mit NEIN-Mehrheit. Bei einem höheren Wert kommt der Tipp, sobald er mindestens {n} Stimmen und diesen JA-Anteil hat, also meist später als bei der Veröffentlichung.".replace("{n}", status.min_votes || 5);
     // Spadki kursów i typy redakcji są w Premium (właściciel, 28.12.2026); zapisane ustawienie zostaje na później.
     // Bez bukmacherów z kraju odbiorcy bot wysyła średni spadek ze wszystkich bukmacherów (właściciel, 30.12.2026, 23:27).
     { const old = $("#al-region"); if (status.region === null && !old) $("#alerts-form")?.insertAdjacentHTML("afterbegin", '<p id="al-region" class="al-region">' + "Für dein Land haben wir noch keine Buchmacher. Der Prozentwert in Alerts zu Quotenrückgängen ist der Durchschnitt aller Buchmacher, deren Quoten wir erfassen." + "</p>"); else if (status.region !== null) old?.remove(); }
@@ -127,8 +132,8 @@
   const say = (text, error = false) => { saved.textContent = text; saved.dataset.error = String(error); };
   // Puste pole wraca do zapisanej wartości, a liczba spoza zakresu do najbliższej dozwolonej.
   function tidy(el) {
-    const old = { "al-drop-min": current?.prefs?.dropping?.min_drop, "al-quiet-from": current?.prefs?.quiet?.from, "al-quiet-to": current?.prefs?.quiet?.to }[el.id];
-    if (!el.value) { if (old != null) el.value = old; } else if (el.type === "number") el.value = Math.min(Number(el.max), Math.max(Number(el.min), Number(el.value)));
+    const old = { "al-tips-min": current?.prefs?.tips?.min_yes, "al-crowd-min": current?.prefs?.crowd?.min_yes, "al-drop-min": current?.prefs?.dropping?.min_drop, "al-quiet-from": current?.prefs?.quiet?.from, "al-quiet-to": current?.prefs?.quiet?.to }[el.id];
+    if (!el.value) { if (old != null) el.value = old; } else if (el.type === "number") el.value = Math.round(Math.min(Number(el.max), Math.max(Number(el.min), Number(el.value))));
   }
   async function save() {
     if (saving) { again = true; return; }

@@ -27,13 +27,13 @@
   async function decide(id, body, done) {
     try { await call("/admin/news/" + id + "/review", { body }); done(); draw(); if (body.decision !== "unchoose") toast(body.decision === "choose" ? "Zapisane: nadaje się." : "Odrzucone."); else msg(""); } catch (x) { draw(); msg(x.message, true); }
   }
-  let rows = [], tab = "proposal", failed = null, loaded = false; const picked = new Set();
+  let rows = [], limit = 25, tab = "proposal", failed = null, loaded = false; const picked = new Set();
   async function load() {
     const host = $("nr-list"); if (!host) return; if (!loaded) host.innerHTML = loading;
     try {
       const [queue, posts] = await Promise.all([call("/admin/news?status=pending&limit=200"), call("/admin/news/posts?status=all")]);
       insiders = queue.x || null;
-      rows = [...(queue.items || []).map((n, i) => ({ id: n.id, state: "proposal", title: n.title_pl || n.title, category: SPORT_CATEGORY[n.sport] || null, topic: n.topic || "", source: n.source, url: n.url, at: n.published_at, rank: i, trust: n.trust, chosen: n.chosen, mentions: n.mentions?.length ? n.mentions : [{ source: n.source, url: n.url }], note: noteOf(n), text: [n.title, n.description, ...(n.mentions || []).map((m) => m.source)].join(" ") })),
+      rows = [...(queue.items || []).map((n, i) => ({ id: n.id, state: "proposal", title: n.title_pl || n.title, category: SPORT_CATEGORY[n.sport] || null, topic: n.topic || "", source: n.source, url: n.url, at: n.published_at, rank: i, trust: n.trust, chosen: n.chosen, mentions: n.mentions?.length ? n.mentions.filter((m, k, all) => all.findIndex((x) => x.source === m.source) === k) : [{ source: n.source, url: n.url }], note: noteOf(n), text: [n.title, n.description, ...(n.mentions || []).map((m) => m.source)].join(" ") })),
         ...(posts.posts || []).map((p) => { const st = stateOf(p); return { id: p.id, state: st, title: p.title, category: p.category, topic: p.topic || "", source: p.source_items?.[0]?.source || "", at: p.updated_at, pub: p.publish_at || p.published_at, slug: p.slug, text: (p.tags || []).join(" "),
           public: st === "live" || (st === "archive" && !!p.published_at), note: st === "live" ? "na stronie od " + day(p.publish_at || p.published_at) : st === "wait" ? "wyjdzie " + day(p.publish_at) : st === "archive" ? (p.published_at ? "adres dalej działa" : "schowany szkic") : "zapisany " + when(p.updated_at) }; })];
       failed = null; for (const id of [...picked]) if (!rows.some((r) => r.id === id)) picked.delete(id);
@@ -55,11 +55,12 @@
       // Propozycje na swojej zakładce od najważniejszych (kolejność z serwera), chyba że wybrano inne sortowanie.
       .sort((a, b) => (tab === "proposal" ? Number(!!b.chosen) - Number(!!a.chosen) : 0) || (tab === "proposal" && sort === "at" ? a.rank - b.rank : 0) || (b.state === "live") - (a.state === "live") || (a.state === "live" ? Date.parse(b.pub || 0) - Date.parse(a.pub || 0) : 0) || Date.parse((sort === "pub" ? b.pub : b.at) || 0) - Date.parse((sort === "pub" ? a.pub : a.at) || 0));
     const many = picked.size; $("nr-picked").hidden = !many; if (many) $("nr-picked-text").textContent = "Zaznaczone propozycje: " + many + (many > 5 ? ". Naraz można połączyć najwyżej 5." : ""); $("nr-picked-go").disabled = many > 5;
+    const more = $("nr-more"); more.hidden = list.length <= limit; more.textContent = "Pokaż więcej (" + (list.length - limit) + ")";
     if (!list.length) { host.innerHTML = '<div class="empty-state">' + (q.length || cat || disc ? "Nic nie pasuje do wyszukiwania i filtrów. <button class=\"ed-link\" type=\"button\" id=\"nr-clear\">Wyczyść</button>" : { all: "Nie ma jeszcze żadnych newsów. Pobierz propozycje albo napisz pierwszy news.", proposal: "Brak nowych propozycji. Źródła czytamy co kilka minut. Wiadomości o zawodnikach znikają po dobie, pozostałe po 2 dniach.", draft: "Nie masz szkiców.", wait: "Nic nie jest zaplanowane.", live: "Na stronie nie ma jeszcze newsów.", archive: "Archiwum jest puste." }[tab]) + "</div>"; return; }
     const act = (r) => r.state === "proposal" ? iconBtn("check", r.chosen ? "Cofnij: nadaje się" : "Nadaje się", 'aria-pressed="' + !!r.chosen + '" data-choose', r) + iconBtn("add", "Napisz news", "data-write", r) + iconBtn("reject", "Odrzuć", "data-reject", r)
       : (r.state === "archive" ? iconBtn("restore", "Przywróć", "data-restore-post", r) : iconBtn("edit", "Edytuj", "data-edit", r)) + (r.public ? '<a class="ed-ico" href="/pl/news/' + esc(r.slug) + '" target="_blank" rel="noopener" title="Otwórz na stronie" aria-label="Otwórz na stronie: ' + esc(r.title) + '">' + icon("open") + "</a>" : "") + (r.state === "archive" ? "" : iconBtn("archive", "Archiwizuj", "data-archive", r));
-    host.innerHTML = '<table class="ed-table"><thead><tr><th scope="col">News</th><th scope="col">Kategoria i źródło</th><th scope="col">Stan</th><th scope="col">Czynności</th></tr></thead><tbody>' + list.map((r) => '<tr><th scope="row"><div class="ed-title">' + (r.state === "proposal" ? '<input type="checkbox" data-pick="' + esc(r.id) + '"' + (picked.has(r.id) ? " checked" : "") + ' aria-label="Zaznacz: ' + esc(r.title) + '">' : "") + "<span>" + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : r.state === "archive" ? "<b>" + esc(r.title) + "</b>" : '<button type="button" class="ed-open" data-edit="' + esc(r.id) + '">' + esc(r.title) + "</button>") + "<small>" + esc(r.note) + "</small>" + "</span></div></th>"
-      + '<td data-l="Źródło"><b>' + esc(TOPIC[r.topic] || "Bez kategorii") + "</b><span>" + (r.mentions ? r.mentions.map((m) => /^https:\/\//.test(m.url) ? '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.source) + "</a>" : esc(m.source)).join(", ") : esc(r.source || "—")) + '</span></td><td><span class="ed-state" data-state="' + r.state + '"' + (r.trust ? ' data-trust="' + esc(r.trust) + '"' : "") + ">" + (TRUST[r.trust] || STATE[r.state]) + '</span></td><td class="ed-acts"><div>' + act(r) + "</div></td></tr>").join("") + "</tbody></table>";
+    host.innerHTML = '<table class="ed-table"><thead><tr><th scope="col">News</th><th scope="col">Kategoria i źródło</th><th scope="col">Stan</th><th scope="col">Czynności</th></tr></thead><tbody>' + list.slice(0, limit).map((r) => '<tr><th scope="row"><div class="ed-title">' + (r.state === "proposal" ? '<input type="checkbox" data-pick="' + esc(r.id) + '"' + (picked.has(r.id) ? " checked" : "") + ' aria-label="Zaznacz: ' + esc(r.title) + '">' : "") + "<span>" + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : r.state === "archive" ? "<b>" + esc(r.title) + "</b>" : '<button type="button" class="ed-open" data-edit="' + esc(r.id) + '">' + esc(r.title) + "</button>") + "<small>" + esc(r.note) + "</small>" + "</span></div></th>"
+      + '<td data-l="Źródło"><b>' + esc(TOPIC[r.topic] || "Bez kategorii") + "</b><span>" + (r.mentions ? r.mentions.slice(0, 2).map((m) => /^https:\/\//.test(m.url) ? '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.source) + "</a>" : esc(m.source)).join(", ") + (r.mentions.length > 2 ? ' <em title="' + esc(r.mentions.slice(2).map((m) => m.source).join(", ")) + '">+' + (r.mentions.length - 2) + "</em>" : "") : esc(r.source || "—")) + '</span></td><td><span class="ed-state" data-state="' + r.state + '"' + (r.trust ? ' data-trust="' + esc(r.trust) + '"' : "") + ">" + (TRUST[r.trust] || STATE[r.state]) + '</span></td><td class="ed-acts"><div>' + act(r) + "</div></td></tr>").join("") + "</tbody></table>";
   }
   async function usage() {
     try { const u = (await call("/admin/ai/settings")).usage || {}, p = u.cap ? Math.min(100, Math.round(u.today / u.cap * 100)) : null; document.querySelectorAll(".ed-ai-use").forEach((x) => { x.textContent = p === null ? "" : "AI: zużyte " + p + "% dziennego limitu"; }); } catch { /* licznik jest dodatkiem */ }
@@ -319,10 +320,11 @@
   document.addEventListener("click", async (e) => {
     const t = e.target; if (!t.closest?.("#view-news")) return; const hit = (s) => t.closest(s);
     if (hit('[data-retry="news"]')) { loaded = false; return load(); }
-    if (hit("#nr-tabs [data-tab]")) { tab = hit("[data-tab]").dataset.tab; msg(""); return draw(); }
+    if (hit("#nr-tabs [data-tab]")) { tab = hit("[data-tab]").dataset.tab; limit = 25; msg(""); return draw(); }
     if (hit("#nr-clear")) { $("nr-q").value = ""; $("nr-cat").value = ""; $("nr-disc").value = ""; return draw(); }
     if (hit("#nr-new")) { sources = []; candidates = []; return fill(null); }
     const b = hit("button"); if (!b) return; const d = b.dataset;
+    if (b.id === "nr-more") { limit += 25; return draw(); }
     if (b.id === "nr-collect") { b.disabled = true; msg("Pobieram propozycje…"); try { const r = await call("/admin/news/collect", { body: {} }); await load(); msg("Nowe propozycje: " + (r.new ?? 0) + "." + (r.errors?.length ? " Nie odpowiedziały: " + r.errors.join(", ") + "." : "")); } catch (x) { msg(x.message, true); } finally { b.disabled = false; } return; }
     if (d.write) { post = null; candidates = []; return aiDraft([d.write]); }
     if (b.id === "nr-picked-go") { post = null; candidates = []; const ids = [...picked]; picked.clear(); return aiDraft(ids); }
@@ -352,11 +354,11 @@
   // Zaznaczenie w treści nie znika po kliknięciu przycisku.
   document.addEventListener("mousedown", (e) => { if (e.target.closest?.("#post-tools button, #post-ai-bar button")) e.preventDefault(); });
   document.addEventListener("input", (e) => {
-    const t = e.target; if (t.id === "nr-q") return draw(); if (t.id === "post-x-text") return drawX(); if (!opened || !t.closest?.("#post-editor") || t.closest("#post-x-box, #post-en, #post-src-form, #post-link, .ed-gen, #post-focus-row") || t.type === "file") return;
+    const t = e.target; if (t.id === "nr-q") { limit = 25; return draw(); } if (t.id === "post-x-text") return drawX(); if (!opened || !t.closest?.("#post-editor") || t.closest("#post-x-box, #post-en, #post-src-form, #post-link, .ed-gen, #post-focus-row") || t.type === "file") return;
     if (t.id === "post-title" && !$("post-slug").readOnly && !$("post-slug").dataset.touched) $("post-slug").value = slugify(t.value); if (t.id === "post-slug") { t.dataset.touched = "1"; t.value = t.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"); } changed();
   });
   document.addEventListener("change", (e) => {
-    const t = e.target; if (t.id === "nr-cat" || t.id === "nr-disc" || t.id === "nr-sort") return draw(); if (t.dataset?.pick) { if (t.checked) picked.add(t.dataset.pick); else picked.delete(t.dataset.pick); return draw(); }
+    const t = e.target; if (t.id === "nr-cat" || t.id === "nr-disc" || t.id === "nr-sort") { limit = 25; return draw(); } if (t.dataset?.pick) { if (t.checked) picked.add(t.dataset.pick); else picked.delete(t.dataset.pick); return draw(); }
     if (t.id === "post-x") { drawState(); if (t.checked && !$("post-x-text").value.trim()) writeX(); return; }
     if (t.id === "post-focus") return void (shown && useOrTell(shown, Number(t.value) / 100)); if (t.id === "post-cover") return void pickCover(t.files?.[0]); if (t.id === "post-image") { pickImage(t.files?.[0]); t.value = ""; return; } if (t.id === "post-en-lang") return void translations(); if (["post-event", "post-cat", "post-topic"].includes(t.id)) changed();
   });

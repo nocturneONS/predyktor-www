@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=1156cfd042"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=cf6a4dbcf1"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Vai al contenuto</a>
 <header class="site-top">
@@ -155,7 +155,7 @@
    <div class="help-text">
    <details id="help-tips">
     <summary><h3><svg class="ic" viewBox="4.3 1.6 15.4 22.27" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1.600a7.700 7.700 0 0 0-4.700 13.800c.9.700 1.300 1.400 1.400 2.300h6.600c.1-.9.500-1.600 1.400-2.300A7.700 7.700 0 0 0 12 1.600z"/><path d="M9.300 20.200h5.400M10.800 22.700h2.400"/></svg>Pronostici</h3></summary>
-    <p><b>Pronostici della community:</b> una giocata da Market Edge o Dropping odds passa nei Pronostici quando ha un vantaggio sufficiente di pollici su rispetto ai pollici giù. Salviamo la quota al momento dell’aggiunta e non la cambiamo più. Il pronostico resta anche se poi i voti calano. La percentuale di successo si conta a parte da quella della redazione. Non aggiungiamo giocate sui giocatori NBA, perché non le refertiamo in automatico.</p>
+    <p><b>Pronostici della community:</b> una giocata da Market Edge o Dropping odds passa nei Pronostici quando ha abbastanza voti e una chiara maggioranza dice SÌ o NO. Un pronostico NO è corretto quando la giocata perde. Salviamo la quota al momento dell’aggiunta e non la cambiamo più. Il pronostico resta anche se poi la percentuale di voti cala. La percentuale di successo si conta a parte da quella della redazione. Non aggiungiamo giocate sui giocatori NBA, perché non le refertiamo in automatico.</p>
     <p><b>Pronostici della redazione</b> li sceglie il nostro team. Sono in Premium, come i dettagli di ogni pronostico: statistiche, analisi e la nostra previsione.</p>
     <p>La quota accanto al pronostico è la più alta che abbiamo trovato nelle offerte che raccogliamo. Non è un'offerta e presso il tuo bookmaker può essere diversa.</p>
     <p>I pronostici non garantiscono la vincita. Ricordalo e gioca responsabilmente, 18+.</p>
@@ -220,7 +220,9 @@
     <div id="alerts-status" class="alerts-card" role="status"><p>Apri la scheda Notifiche per caricare le impostazioni.</p></div>
     <form id="alerts-form" class="alerts-card" hidden>
      <fieldset><legend>Nuovi pronostici</legend>
-      <div data-paid><label class="alerts-check"><input type="checkbox" id="al-tips"> Pronostici della redazione</label><p class="alerts-note al-lock" hidden><a href="/premium">In Premium</a></p></div>
+      <div data-paid class="alerts-vote"><label class="alerts-check"><input type="checkbox" id="al-tips"> Pronostici della redazione</label><label class="alerts-field">Minimo di voti SÌ (%)<input type="number" id="al-tips-min" min="0" max="100" step="1" inputmode="numeric"></label><p class="alerts-note al-lock" hidden><a href="/premium">In Premium</a></p></div>
+      <div data-paid class="alerts-vote"><label class="alerts-check"><input type="checkbox" id="al-crowd"> Pronostici della community</label><label class="alerts-field">Minimo di voti SÌ (%)<input type="number" id="al-crowd-min" min="0" max="100" step="1" inputmode="numeric"></label><p class="alerts-note al-lock" hidden><a href="/premium">In Premium</a></p></div>
+      <p class="alerts-note" id="al-vote-note"></p>
      </fieldset>
      <fieldset data-paid><legend>Dropping Odds</legend>
       <label class="alerts-check"><input type="checkbox" id="al-drop" name="dropping_enabled"> La quota scende</label>
@@ -337,17 +339,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="/it/src/auth.js?v=a2ea05a1"></script>
 <script src="/src/tooltips.js?v=233613352a"></script>
-<script src="/it/src/alerts.js?v=28eb5c9a"></script>
+<script src="/it/src/alerts.js?v=48c09247"></script>
 <script src="/it/src/strategies-library.js?v=e8a011d9"></script>
 <script src="/it/src/strategies.js?v=3ee603b2"></script>
 <script src="/it/src/calculators.js?v=9edbc5d4"></script>
    <script src="/it/src/checkout.js?v=7f069bff"></script>
   <script src="/it/src/server-text.js?v=e0a7915c"></script>
- <script src="/it/src/platform-v3.js?v=c7ae2914"></script>
+ <script src="/it/src/platform-v3.js?v=35c4c6b4"></script>
   <script src="/src/liquid-nav.js?v=994f1853b1"></script>
  <script src="/it/src/select.js?v=7f2de29e"></script>
  <script src="/it/src/notify.js?v=936b934f"></script>
  <script src="/it/src/account.js?v=064785aa"></script>
  <script src="/src/stats.js?v=ff6fe79c68" defer></script>
- <script src="/src/admin-console.js?v=816f16103b"></script>
+ <script src="/src/admin-console.js?v=7c2b4ba698"></script>
 </body></html>
