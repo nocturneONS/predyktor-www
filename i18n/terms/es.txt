@@ -47,7 +47,14 @@ Vigencia: hasta nuevo aviso.
 §7. Datos personales
 1. Los datos personales de los usuarios se tratan conforme a la normativa vigente.
 2. La información detallada sobre el tratamiento de los datos personales y las cookies figura en la Política de privacidad de Owltips.
-§8. Disposiciones finales
+§8. Casas de apuestas, cuotas y notificación de contenidos
+1. Actualmente mostramos casas de apuestas a los usuarios de Polonia, Alemania y España. Presentamos únicamente empresas que, según la información de que disponemos, tienen licencia para aceptar apuestas en el país desde el que se conecta el usuario.
+2. Determinamos el país a partir de la dirección IP. Esta determinación puede ser imprecisa, por lo que, antes de apostar, el usuario debe comprobar por sí mismo si la casa de apuestas tiene licencia en su país.
+3. Las cuotas tienen carácter meramente informativo. No son una oferta ni una invitación a jugar, pueden cambiar y pueden diferir de las cuotas de la misma marca en cada país. La cuota vinculante es la que indica la casa de apuestas.
+4. Los nombres y logotipos de las casas de apuestas pertenecen a sus propietarios y se utilizan únicamente para indicar la fuente de la cuota. No implican colaboración ni recomendación.
+5. Owltips no recibe remuneración de las casas de apuestas mostradas.
+6. Los contenidos que infrinjan la ley o estos términos, incluidas las publicaciones de otros usuarios, pueden notificarse a: support@owltips.app. La notificación debe indicar el contenido y el motivo. Tras revisarla, retiramos los contenidos que infringen la ley o estos términos.
+§9. Disposiciones finales
 1. En lo no regulado por estos términos se aplica la legislación correspondiente.
 2. Owltips se reserva el derecho de actualizar estos términos por motivos legales, técnicos u organizativos justificados.
 3. La versión vigente de estos términos está disponible en el sitio web de Owltips.

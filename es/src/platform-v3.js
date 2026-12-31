@@ -2003,7 +2003,7 @@
     const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = "Confirma que eres mayor de edad, que aceptas los términos y que has leído la política de privacidad."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
     btn.disabled = true; msg.textContent = "Guardando…"; msg.dataset.error = "false";
     try {
-      if (terms) await window.PredyktorAuth.acceptTerms("2026-12-25");
+      if (terms) await window.PredyktorAuth.acceptTerms("2026-12-31");
       const d = await request("/me", { method: "PATCH", body: { display_name: name } });
       state.profile = { ...(state.profile || {}), ...(d.profile || {}), display_name: d.profile?.display_name || name };
       window.PredyktorAuth?.setProfile?.(state.profile);

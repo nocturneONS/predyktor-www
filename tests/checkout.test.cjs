@@ -18,7 +18,7 @@ test("zakup: zgoda niezaznaczona z góry, jednoznaczny przycisk, regulamin pod /
  const shape=(t)=>t.trim().split("\n").map((l)=>l.match(/^(§\d|\d+\.|-)/)?.[0]||"p").join(" "), source=(l)=>read("i18n/terms/"+l+".txt");
  for(const l of ["pl","en","de","es","it","pt"]){
   assert.equal(shape(source(l)),shape(source("pl")),l+": te same punkty co po polsku");
-  const page=read((l==="pl"?"":(l==="en"?"us":l)+"/")+"terms/index.html"); assert.equal((page.match(/<h2>/g)||[]).length,8,l); assert.match(page,new RegExp('<html lang="'+(l==="en"?"en-US":l)+'"')); assert.equal((page.match(/<ol>/g)||[]).length,(page.match(/<\/ol>/g)||[]).length,l);
+  const page=read((l==="pl"?"":(l==="en"?"us":l)+"/")+"terms/index.html"); assert.equal((page.match(/<h2>/g)||[]).length,9,l); assert.match(page,new RegExp('<html lang="'+(l==="en"?"en-US":l)+'"')); assert.equal((page.match(/<ol>/g)||[]).length,(page.match(/<\/ol>/g)||[]).length,l);
  }
 });
 test("polityka prywatności: 6 języków, ten sam układ, bez nazw dostawców i ustaw",()=>{
