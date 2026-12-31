@@ -445,10 +445,10 @@ test("grafika newsa z szablonu: angielskie napisy, dane z meczu, podpis o połą
  const url=x=>require("node:url").pathToFileURL(path.join(root,x)).href,{photoCredit}=await import(url("functions/_post.js")),{TEXT}=await import(url("functions/_text.js")),c={author:"A",license:"CC BY 4.0",license_url:"https://creativecommons.org/licenses/by/4.0",source:"https://commons.wikimedia.org/wiki/File:A.jpg",card:true}; for(const [l,T] of Object.entries(TEXT)) assert.ok(T.combined&&photoCredit(c,T).includes(T.combined),l);
 });
 
-test("propozycje typów: opinia Gemini przed decyzją, bez samodzielnej publikacji; newsy bez ocen AI (30.12.2026, 17:19)",()=>{
+test("propozycje typów: opinia GPT przed decyzją, bez samodzielnej publikacji; newsy bez ocen AI (30.12.2026, 17:19)",()=>{
  const picks=read("src/admin-picks.js"),news=read("src/admin-newsroom.js"),html=read("src/admin-console-markup.js");
  assert.match(html,/id="rule-verdict"/); assert.match(picks,/pending \? aiBox\(p\)/); assert.match(picks,/PLACE = \{ publish: 0, check: 1, none: 2, reject: 3 \}/);
- for(const js of [picks,news]) assert.doesNotMatch(js,/GPT/); assert.doesNotMatch(news,/Gemini|data-why/); assert.doesNotMatch(picks,/verdict[^\n]*rule-approve[^\n]*click\(\)/);
+ assert.doesNotMatch(news,/GPT|Gemini|data-why/); assert.match(picks,/"GPT: "/); assert.doesNotMatch(picks.replace(/^\s*\/\/.*$/gm,""),/Gemini/); assert.doesNotMatch(picks,/verdict[^\n]*rule-approve[^\n]*click\(\)/);
 });
 test("logo i nowości w menu w limonce motywu, jasna limonka tylko w ciemnym (31.12.2026, 0:09 i 0:25)",()=>{
  const css=read("src/platform-v3.css"),login=read("src/login.css");
