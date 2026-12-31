@@ -4,7 +4,7 @@ Vigencia: hasta nuevo aviso.
 1. El vendedor de los productos y servicios disponibles en el sitio web es Owltips (en adelante: «Owltips» o el «Vendedor»).
 2. El sitio web está disponible en la dirección: owltips.app
 3. El uso de los servicios de pago supone la aceptación de estos términos.
-4. Los servicios relacionados con análisis deportivos y apuestas deportivas están destinados exclusivamente a personas mayores de edad.
+4. Los servicios relacionados con análisis deportivos y apuestas deportivas están destinados exclusivamente a personas mayores de edad. Si la ley del país o estado del usuario exige una edad superior, por ejemplo 21 años en la mayoría de los estados de EE. UU., se aplica esa edad superior.
 §2. Alcance de los servicios
 1. Owltips ofrece contenido digital de pago, en particular:
 - Análisis de eventos deportivos.
@@ -48,7 +48,7 @@ Vigencia: hasta nuevo aviso.
 1. Los datos personales de los usuarios se tratan conforme a la normativa vigente.
 2. La información detallada sobre el tratamiento de los datos personales y las cookies figura en la Política de privacidad de Owltips.
 §8. Casas de apuestas, cuotas y notificación de contenidos
-1. Actualmente mostramos casas de apuestas a los usuarios de Polonia, Alemania y España. Presentamos únicamente empresas que, según la información de que disponemos, tienen licencia para aceptar apuestas en el país desde el que se conecta el usuario.
+1. Mostramos casas de apuestas solo en determinados países. Presentamos únicamente empresas que, según la información de que disponemos, tienen licencia para aceptar apuestas en el país desde el que se conecta el usuario o, en Estados Unidos, en al menos un estado. Allí la oferta depende del estado. En los demás países no mostramos nombres de casas de apuestas.
 2. Determinamos el país a partir de la dirección IP. Esta determinación puede ser imprecisa, por lo que, antes de apostar, el usuario debe comprobar por sí mismo si la casa de apuestas tiene licencia en su país.
 3. Las cuotas tienen carácter meramente informativo. No son una oferta ni una invitación a jugar, pueden cambiar y pueden diferir de las cuotas de la misma marca en cada país. La cuota vinculante es la que indica la casa de apuestas.
 4. Los nombres y logotipos de las casas de apuestas pertenecen a sus propietarios y se utilizan únicamente para indicar la fuente de la cuota. No implican colaboración ni recomendación.

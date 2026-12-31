@@ -4,7 +4,7 @@ Em vigor: até indicação em contrário.
 1. O vendedor dos produtos e serviços disponíveis no site é a Owltips (a seguir: «Owltips» ou o «Vendedor»).
 2. O site está disponível no endereço: owltips.app
 3. A utilização de serviços pagos implica a aceitação destes termos.
-4. Os serviços relacionados com análises desportivas e apostas desportivas destinam-se exclusivamente a maiores de idade.
+4. Os serviços relacionados com análises desportivas e apostas desportivas destinam-se exclusivamente a maiores de idade. Se a lei do país ou estado do utilizador exigir uma idade superior, por exemplo 21 anos na maioria dos estados dos EUA, aplica-se essa idade.
 §2. Âmbito dos serviços
 1. A Owltips oferece conteúdos digitais pagos, em especial:
 - Análises de eventos desportivos.
@@ -48,7 +48,7 @@ Em vigor: até indicação em contrário.
 1. Os dados pessoais dos utilizadores são tratados de acordo com a legislação em vigor.
 2. As informações detalhadas sobre o tratamento de dados pessoais e sobre cookies constam da Política de Privacidade da Owltips.
 §8. Casas de apostas, odds e denúncia de conteúdos
-1. Atualmente, mostramos casas de apostas aos utilizadores da Polónia, da Alemanha e de Espanha. Apresentamos apenas empresas que, tanto quanto sabemos, têm licença para aceitar apostas no país a partir do qual o utilizador se liga.
+1. Mostramos casas de apostas apenas em determinados países. Apresentamos apenas empresas que, tanto quanto sabemos, têm licença para aceitar apostas no país a partir do qual o utilizador se liga ou, nos Estados Unidos, em pelo menos um estado. Aí, a oferta depende do estado. Nos restantes países, não mostramos nomes de casas de apostas.
 2. Determinamos o país com base no endereço IP. Esta determinação pode ser imprecisa, pelo que, antes de apostar, o utilizador deve verificar por si próprio se a casa de apostas tem licença no seu país.
 3. As odds têm caráter meramente informativo. Não são uma oferta nem um incentivo ao jogo, podem mudar e podem diferir das odds da mesma marca em cada país. A odd vinculativa é a indicada pela casa de apostas.
 4. Os nomes e logótipos das casas de apostas pertencem aos respetivos proprietários e servem apenas para indicar a fonte da odd. Não implicam colaboração nem recomendação.

@@ -8,7 +8,7 @@ export const LOCALE = { de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", us: 
 // Regulamin i polityka po angielsku leżą w plikach en.txt, bo pod kodem "en" zapisuje je też baza płatności (billing.statements). Wersji strony "en" nie ma (30.12.2026).
 const htmlLang = (l) => (l === "us" ? "en-US" : l), doc = (l) => (l === "us" ? "en" : l);
 // Regulamin: jedno źródło na język (i18n/terms/<język>.txt). Ta sama treść trafia do billing.statements (predyktor), więc zmiana = nowa wersja w obu miejscach.
-export const TERMS_VERSION = "2026-12-31";
+export const TERMS_VERSION = "2026-12-31-2";
 const TERMS = { pl: ["Regulamin", "Wersja", "Wróć na stronę główną", "Polski"], us: ["Terms of Service", "Version", "Back to the home page", "United States"], de: ["Nutzungsbedingungen", "Version", "Zurück zur Startseite", "Deutsch"], es: ["Términos del servicio", "Versión", "Volver a la página principal", "Español"], it: ["Termini di servizio", "Versione", "Torna alla pagina principale", "Italiano"], pt: ["Termos de serviço", "Versão", "Voltar à página inicial", "Português"] };
 const home = (lang) => (lang === "pl" ? "/" : "/" + lang + "/");
 // Polityka prywatności: i18n/privacy/<język>.txt. Bez nazw dostawców i bez nazw ustaw (decyzja właściciela 25.12.2026).
@@ -24,14 +24,14 @@ export const HELP = {
   pt: ["18+", "https://www.icad.pt/", "ICAD.pt", "O jogo pode causar dependência. Ajuda: Linha Vida 1414."],
   us: ["18+", "https://www.ncpgambling.org/help-treatment/", "NCPGambling.org", "Gambling problem? Call 1-800-GAMBLER."],
 };
-// Zdanie o zezwoleniach (właściciel, 31.12.2026, 11:43): widać je tylko tam, gdzie pokazujemy bukmacherów (data-books z functions/_middleware.js), w języku czytelnika. Nowy kraj: najpierw sprawdzić licencje, potem dopisać go w §8 regulaminu.
+// Zdanie o zezwoleniach (właściciel, 31.12.2026, 11:43): widać je tylko tam, gdzie pokazujemy bukmacherów (data-books z functions/_middleware.js), w języku czytelnika. §8 regulaminu nie wymienia krajów, więc nowy kraj wymaga tylko sprawdzenia licencji.
 export const BOOKS = {
   pl: "Pokazujemy wyłącznie bukmacherów, którzy mają zezwolenie na działalność w Twoim kraju. Kursy mogą się różnić od kursów u bukmachera.",
   de: "Wir zeigen ausschließlich Buchmacher, die eine Erlaubnis für dein Land haben. Die Quoten können von denen beim Buchmacher abweichen.",
   es: "Solo mostramos casas de apuestas con licencia para operar en tu país. Las cuotas pueden diferir de las que ofrece la casa de apuestas.",
-  it: "Mostriamo solo bookmaker autorizzati a operare nel tuo Paese. Le quote possono differire da quelle del bookmaker.",
+  it: "Mostriamo solo bookmaker autorizzati a operare nel tuo Paese. Il confronto delle quote è solo informativo e non è un invito al gioco. Le quote possono differire da quelle del bookmaker.",
   pt: "Mostramos apenas casas de apostas com licença para operar no teu país. As odds podem diferir das apresentadas pela casa de apostas.",
-  us: "We only show sportsbooks licensed to operate in your country. Odds may differ from those at the sportsbook.",
+  us: "We only show sportsbooks licensed in your country or, in the U.S., in at least one state. Availability varies by state. Odds may differ from those at the sportsbook.",
 };
 const HELP_AT = /<!--help-->[\s\S]*?<!--\/help-->/, noHelp = (html) => html.replace(HELP_AT, "<!--help-->");
 const withHelp = (html, lang) => html.replace("<!--help-->", () => { const [age, url, name, text] = HELP[lang]; return '<!--help--><a href="' + url + '" target="_blank" rel="noopener"><b class="foot-age">' + age + "</b>" + name + '</a><p class="foot-help">' + text + '</p><p class="foot-books">' + BOOKS[lang] + "</p><!--/help-->"; });
