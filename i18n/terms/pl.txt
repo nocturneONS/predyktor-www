@@ -4,7 +4,7 @@ Data obowiązywania: do odwołania.
 1. Sprzedawcą produktów i usług dostępnych w serwisie jest Owltips (dalej: „Owltips” lub „Sprzedawca”).
 2. Serwis dostępny jest pod adresem: owltips.app
 3. Korzystanie z płatnych usług oznacza akceptację niniejszego regulaminu.
-4. Usługi związane z analizami sportowymi i zakładami sportowymi przeznaczone są wyłącznie dla osób pełnoletnich.
+4. Usługi związane z analizami sportowymi i zakładami sportowymi przeznaczone są wyłącznie dla osób pełnoletnich. Jeżeli prawo kraju lub stanu użytkownika wymaga wyższego wieku, np. 21 lat w większości stanów USA, obowiązuje ten wyższy wiek.
 §2. Zakres usług
 1. Owltips oferuje odpłatne treści cyfrowe, w szczególności:
 - Analizy wydarzeń sportowych.
@@ -48,7 +48,7 @@ Data obowiązywania: do odwołania.
 1. Dane osobowe użytkowników przetwarzane są zgodnie z obowiązującymi przepisami.
 2. Szczegółowe informacje dotyczące przetwarzania danych osobowych i plików cookies znajdują się w Polityce Prywatności Owltips.
 §8. Bukmacherzy, kursy i zgłaszanie treści
-1. Bukmacherów pokazujemy obecnie użytkownikom z Polski, Niemiec, Hiszpanii i Portugalii. Prezentujemy wyłącznie firmy, które według naszej wiedzy mają zezwolenie na przyjmowanie zakładów w kraju, z którego łączy się użytkownik.
+1. Bukmacherów pokazujemy tylko w wybranych krajach. Prezentujemy wyłącznie firmy, które według naszej wiedzy mają zezwolenie na przyjmowanie zakładów w kraju, z którego łączy się użytkownik, a w Stanach Zjednoczonych w co najmniej jednym stanie. Oferta zależy tam od stanu. W pozostałych krajach nie pokazujemy nazw bukmacherów.
 2. Kraj ustalamy na podstawie adresu IP. Ustalenie to może być niedokładne, dlatego przed zawarciem zakładu użytkownik powinien sam sprawdzić, czy bukmacher ma zezwolenie w jego kraju.
 3. Kursy mają charakter wyłącznie informacyjny. Nie są ofertą ani zachętą do gry, mogą się zmienić i mogą różnić się od kursów tej samej marki w danym kraju. Wiążący kurs podaje bukmacher.
 4. Nazwy i logo bukmacherów należą do ich właścicieli i służą wyłącznie do wskazania źródła kursu. Nie oznaczają współpracy ani rekomendacji.
