@@ -223,6 +223,6 @@
       msg(refused ? "El registro está cerrado en este momento." : failedOauth ? "El inicio de sesión se ha interrumpido. Inténtalo de nuevo o usa tu correo." : "Este enlace ha caducado o ya se ha usado. Inicia sesión y, si hace falta, te enviaremos uno nuevo.", true);
       history.replaceState(null, "", location.pathname); return;
     }
-    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else show();
+    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else { show(); if (oauthBack) { msg("El inicio de sesión se ha interrumpido. Inténtalo de nuevo o usa tu correo.", true); history.replaceState(null, "", location.pathname); } }
   })().catch(show);
 })();

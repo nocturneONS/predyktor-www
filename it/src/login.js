@@ -223,6 +223,6 @@
       msg(refused ? "La registrazione è al momento chiusa." : failedOauth ? "L'accesso è stato interrotto. Riprova o usa l'e-mail." : "Questo link è scaduto o è già stato usato. Accedi e, se serve, ne invieremo uno nuovo.", true);
       history.replaceState(null, "", location.pathname); return;
     }
-    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else show();
+    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else { show(); if (oauthBack) { msg("L'accesso è stato interrotto. Riprova o usa l'e-mail.", true); history.replaceState(null, "", location.pathname); } }
   })().catch(show);
 })();
