@@ -3,7 +3,7 @@ import { APP_PATH } from "./_app.js";
 import { PUBLIC_WHEN_CLOSED, hasPass, isClosed, openAt } from "./_start.js";
 // 25.12.2026: strona otwarta dla wyszukiwarek. Bez indeksowania zostają: logowanie, dane pomocnicze i kopie pod innym adresem (np. *.pages.dev).
 // 24.12.2026: te same adresy we wszystkich językach; plik strony wybiera pickLang.
-const BOOK_COUNTRIES = ["PL"]; // ta sama lista co BOOK_COUNTRIES w workers/shared/region.ts
+const BOOK_COUNTRIES = ["PL", "DE", "ES"]; // ta sama lista co BOOK_COUNTRIES w workers/shared/region.ts
 const PAGES = new Set(["/", "/login/", "/sources/"]);
 const hidden = (url) => url.hostname !== "owltips.app" || /^\/(?:[a-z]{2}\/)?(?:login|data|learn)(?:\/|$)/.test(url.pathname);
 const goTo = (to) => new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
@@ -37,12 +37,12 @@ export async function onRequest({ request, env, next }) {
   // Sekcje platformy mają własne adresy (/dashboard, /tips/…), a plik jest jeden: strona główna w języku czytelnika.
   const app = APP_PATH.test(url.pathname) && !url.searchParams.has("page"), page = app || PAGES.has(url.pathname), lang = page ? pickLang(request) : "pl";
   const res = page && (app || lang !== "pl") ? await env.ASSETS.fetch(new Request(new URL(pagePath(lang, app ? "/" : url.pathname), url), request)) : await next();
-  const usa = request.cf?.country === "US", books = BOOK_COUNTRIES.includes(request.cf?.country); let out = new Response(res.body, res);
+  const usa = request.cf?.country === "US", country = request.cf?.country, books = BOOK_COUNTRIES.includes(country), mark = !books ? "none" : country === "PL" ? null : country.toLowerCase(); let out = new Response(res.body, res);
   // Kursy amerykańskie są domyślne tylko przy wejściu z USA (właściciel, 27.12.2026, 17:51). Kraju nie zapisujemy.
   // Poza krajami z naszymi bukmacherami strona o tym uprzedza (właściciel, 30.12.2026). Samych kursów i nazw nie wysyła wtedy serwer: workers/shared/region.ts w predyktor.
-  if ((usa || !books) && /^text\/html/.test(res.headers.get("content-type") || "")) out = new HTMLRewriter().on("html", { element(el) { if (usa) el.setAttribute("data-country", "us"); if (!books) el.setAttribute("data-books", "none"); } })
+  if ((usa || mark) && /^text\/html/.test(res.headers.get("content-type") || "")) out = new HTMLRewriter().on("html", { element(el) { if (usa) el.setAttribute("data-country", "us"); if (mark) el.setAttribute("data-books", mark); } })
     .on('html[lang="en-US"] .foot-age', { element(el) { if (usa) el.setInnerContent("21+"); } }).transform(out); // wiek w stopce: 21+ tylko w United States i przy wejściu z USA (właściciel, 30.12.2026, 22:45)
   if (hidden(url)) out.headers.set("X-Robots-Tag", "noindex, nofollow");
-  if (page) { out.headers.set("Cache-Control", "private, no-cache"); out.headers.append("Vary", "Cookie, Accept-Language"); out.headers.set("Content-Language", htmlLang(lang)); out.headers.set("ETag", 'W/"' + lang + (usa ? "-usa-" : "-") + (books ? "" : "nb-") + (res.headers.get("etag") || "").replace(/^W\/|"/g, "") + '"'); }
+  if (page) { out.headers.set("Cache-Control", "private, no-cache"); out.headers.append("Vary", "Cookie, Accept-Language"); out.headers.set("Content-Language", htmlLang(lang)); out.headers.set("ETag", 'W/"' + lang + (usa ? "-usa-" : "-") + (mark ? mark + "-" : "") + (res.headers.get("etag") || "").replace(/^W\/|"/g, "") + '"'); }
   return out;
 }

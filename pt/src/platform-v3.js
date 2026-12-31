@@ -6,9 +6,10 @@
 // Users choice (≥ 5 kciuków w górę od top 20). Czat: w planie.
 {
   const USER_API = "https://predyktor-user-api.psz3ola4.workers.dev";
-  const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : p) + ".webp?v=2";
+  const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : String(p).replace(/_[a-z]{2}$/, "")) + ".webp?v=2";
   // Poziome logo (assets/bookmakers-detail) do tabeli porównania kursów.
-  const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna" };
+  const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna",
+    winamax_de: "Winamax", betano_de: "Betano", betway_de: "Betway", sportingbet_de: "Sportingbet", bet365_de: "bet365", williamhill_es: "William Hill" };
   const DISC = [
     { id: "all", name: "Todos" }, { id: "football", name: "Futebol" }, { id: "tennis", name: "Ténis" }, // kolejność dyscyplin wszędzie: piłka, tenis, koszykówka, hokej, Formuła 1, NFL, Counter-Strike (właściciel, 29.12.2026, 19:40)
     { id: "basketball", name: "Basquetebol" }, { id: "hockey", name: "Hóquei" }, { id: "f1", name: "Fórmula 1" }, { id: "nfl", name: "NFL" }, { id: "cs2", name: "CS2" },

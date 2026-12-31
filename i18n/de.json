@@ -86,7 +86,13 @@
   "Wikimedia Commons",
   "Wikipedia",
   "use strict",
-  "x wide"
+  "x wide",
+  "Winamax",
+  "Betano",
+  "Betway",
+  "Sportingbet",
+  "bet365",
+  "William Hill"
  ],
  "patches": [
   [
@@ -1624,6 +1630,7 @@
   "W kraju, z którego wchodzisz, nie pokazujemy nazw bukmacherów ani porównania ich kursów, a sekcja Value Bets jest niedostępna.": "In dem Land, aus dem du zugreifst, zeigen wir weder Namen von Buchmachern noch einen Vergleich ihrer Quoten. Der Bereich Value Bets ist nicht verfügbar.",
   "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "Steht bei einem Tipp eine Richtquote, ist das der Durchschnitt der Quoten der Buchmacher, deren Angebote wir erfassen. Sie ist kein Angebot, und bei deinem Buchmacher kann die Quote anders sein.",
   "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "Der Prozentwert auf der Karte ist der Rückgang der Durchschnittsquote bei allen von uns erfassten Buchmachern, die diese Wette anbieten.",
-  "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Für dein Land haben wir noch keine Buchmacher. Der Prozentwert in Alerts zu Quotenrückgängen ist der Durchschnitt aller Buchmacher, deren Quoten wir erfassen."
+  "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Für dein Land haben wir noch keine Buchmacher. Der Prozentwert in Alerts zu Quotenrückgängen ist der Durchschnitt aller Buchmacher, deren Quoten wir erfassen.",
+  "Kursy bet365, Betway i Winamax pochodzą z ofert tych firm w Niemczech. W Hiszpanii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Die Quoten von bet365, Betway und Winamax stammen aus deren Angeboten in Deutschland. In Spanien können sie abweichen, prüfe die Quote daher vor der Wettabgabe."
  }
 }

@@ -88,7 +88,13 @@
   "Wikimedia Commons",
   "Wikipedia",
   "use strict",
-  "x wide"
+  "x wide",
+  "Winamax",
+  "Betano",
+  "Betway",
+  "Sportingbet",
+  "bet365",
+  "William Hill"
  ],
  "patches": [
   [
@@ -1620,6 +1626,7 @@
   "W kraju, z którego wchodzisz, nie pokazujemy nazw bukmacherów ani porównania ich kursów, a sekcja Value Bets jest niedostępna.": "En el país desde el que entras no mostramos nombres de casas de apuestas ni comparamos sus cuotas, y la sección Value Bets no está disponible.",
   "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "Si un pronóstico tiene cuota orientativa, es la media de las cuotas de las casas cuyas ofertas recopilamos. No es una oferta, y en tu casa de apuestas la cuota puede ser distinta.",
   "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "El porcentaje de la tarjeta es la bajada de la cuota media en todas las casas que seguimos y que ofrecen esta apuesta.",
-  "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Todavía no tenemos casas de apuestas para tu país. El porcentaje de las alertas de bajadas de cuotas es la media de todas las casas cuyas cuotas recopilamos."
+  "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Todavía no tenemos casas de apuestas para tu país. El porcentaje de las alertas de bajadas de cuotas es la media de todas las casas cuyas cuotas recopilamos.",
+  "Kursy bet365, Betway i Winamax pochodzą z ofert tych firm w Niemczech. W Hiszpanii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Las cuotas de bet365, Betway y Winamax proceden de sus ofertas en Alemania. En España pueden ser distintas, así que comprueba la cuota antes de apostar."
  }
 }

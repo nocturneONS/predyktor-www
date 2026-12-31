@@ -1355,5 +1355,5 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 .race{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-width:0}.race .fi{flex:none;width:1.75rem;height:1.3125rem;border-radius:.1875rem;background-size:cover}.race b{min-width:0;font-weight:600;overflow-wrap:break-word}.h2h-head.is-race{display:flex;justify-content:center}.is-race .race .fi{width:3rem;height:2.25rem}.is-race .race{gap:.875rem;font-size:1.25rem}
 .me-match b:has(>.race){display:flex;justify-content:center}
 /* Kraj bez naszych bukmacherów (właściciel, 30.12.2026, 23:09): kurs orientacyjny, bez Value Bets i porównania kursów */
-.abroad{display:none}html[data-books=none] .abroad{display:block}html[data-books=none] :is(.at-home,#help-value,[data-nav=value]){display:none!important}
+.abroad,.books-es{display:none}html[data-books=es] .books-es{display:block}html[data-books=none] .abroad{display:block}html[data-books=none] :is(.at-home,#help-value,[data-nav=value]){display:none!important}
 .best.is-ref{flex-direction:column;align-items:flex-start;gap:0;min-width:0;line-height:1.2}.app .best.is-ref small{text-align:left;color:var(--muted)}@media (max-width:42.5em){.app .best.is-ref small{max-width:4.25rem;font-size:.625rem;line-height:1.1}}.post-tip strong small{display:block;font-size:.6875rem;font-weight:500;color:var(--muted)}

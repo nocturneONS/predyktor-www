@@ -87,7 +87,13 @@
   "Wikimedia Commons",
   "Wikipedia",
   "use strict",
-  "x wide"
+  "x wide",
+  "Winamax",
+  "Betano",
+  "Betway",
+  "Sportingbet",
+  "bet365",
+  "William Hill"
  ],
  "patches": [
   [
@@ -1618,6 +1624,7 @@
   "W kraju, z którego wchodzisz, nie pokazujemy nazw bukmacherów ani porównania ich kursów, a sekcja Value Bets jest niedostępna.": "No país a partir do qual acedes não mostramos nomes de casas de apostas nem comparamos as suas odds, e a secção Value Bets não está disponível.",
   "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "Se um prognóstico tiver uma odd indicativa, é a média das odds das casas cujas ofertas recolhemos. Não é uma oferta, e na tua casa de apostas a odd pode ser diferente.",
   "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "A percentagem no cartão é a descida da odd média em todas as casas que acompanhamos e que têm esta aposta.",
-  "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Ainda não temos casas de apostas para o teu país. A percentagem nos alertas de descida das odds é a média de todas as casas cujas odds recolhemos."
+  "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Ainda não temos casas de apostas para o teu país. A percentagem nos alertas de descida das odds é a média de todas as casas cujas odds recolhemos.",
+  "Kursy bet365, Betway i Winamax pochodzą z ofert tych firm w Niemczech. W Hiszpanii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "As odds da bet365, da Betway e da Winamax vêm das suas ofertas na Alemanha. Em Espanha podem ser diferentes, por isso confirma a odd antes de apostar."
  }
 }
