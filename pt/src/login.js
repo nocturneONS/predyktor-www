@@ -223,6 +223,6 @@
       msg(refused ? "O registo está fechado de momento." : failedOauth ? "O início de sessão foi interrompido. Tente novamente ou use o e-mail." : "Este link expirou ou já foi usado. Inicia sessão e, se for preciso, enviamos um novo.", true);
       history.replaceState(null, "", location.pathname); return;
     }
-    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else show();
+    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else { show(); if (oauthBack) { msg("O início de sessão foi interrompido. Tente novamente ou use o e-mail.", true); history.replaceState(null, "", location.pathname); } }
   })().catch(show);
 })();

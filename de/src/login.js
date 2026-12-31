@@ -223,6 +223,6 @@
       msg(refused ? "Die Registrierung ist derzeit geschlossen." : failedOauth ? "Die Anmeldung wurde abgebrochen. Versuche es erneut oder nutze deine E-Mail-Adresse." : "Dieser Link ist abgelaufen oder wurde bereits verwendet. Melde dich an; bei Bedarf senden wir einen neuen.", true);
       history.replaceState(null, "", location.pathname); return;
     }
-    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else show();
+    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else { show(); if (oauthBack) { msg("Die Anmeldung wurde abgebrochen. Versuche es erneut oder nutze deine E-Mail-Adresse.", true); history.replaceState(null, "", location.pathname); } }
   })().catch(show);
 })();

@@ -8,10 +8,12 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/src/login.css?v=7d2d8d9a6d"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/login.css?v=ad41bb9505"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 <!-- Zalogowany nie widzi formularza (30.12.2026): od razu platforma, a gdy trzeba dopiero sprawdzić dostęp, formularz czeka ukryty najwyżej 8 sekund. -->
 <!-- ?preview: zespół z przepustką widzi okno tak jak klient, nad prawdziwą stroną. -->
 <script>if(/[?&]preview/.test(location.search)&&document.documentElement.hasAttribute("data-pass"))location.replace("/news?preview")</script>
+<!-- Powrót z Google albo Telegrama (?code=): zamiast formularza znak ładowania, dopóki nie wiemy, czy logowanie się udało (31.12.2026). -->
+<script>if(/[?&]code=/.test(location.search)){document.documentElement.classList.add("lg-entering");setTimeout(()=>document.documentElement.classList.remove("lg-entering"),12000)}</script>
 <script>try{const r=document.documentElement,k="sb-aruivojpzsotaenoppti-auth-token",s=JSON.parse(localStorage.getItem(k)||"null");if(s&&(s.refresh_token||s.access_token)&&!/[?&](?:preview|mode=reset|auth=|token_hash=|error=|oauth=)/.test(location.search)&&!/type=recovery|error/.test(location.hash)){if(!r.hasAttribute("data-closed")||r.hasAttribute("data-pass"))location.replace("/dashboard");r.classList.add("lg-entering");setTimeout(()=>r.classList.remove("lg-entering"),8000)}}catch(e){}</script>
 </head><body class="lg-page">
 <main>
@@ -54,6 +56,6 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="/src/login.js?v=2a742cb2d4"></script>
+<script src="/src/login.js?v=36f672573e"></script>
 <script src="/src/stats.js?v=ff6fe79c68" defer></script>
 </body></html>

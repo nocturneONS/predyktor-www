@@ -39,7 +39,7 @@ async function article(env, request, lang, slug) {
     + (post.lead ? '<p class="post-lead">' + esc(post.lead) + "</p>" : "") // lead pod zdjęciem (właściciel, 29.12.2026, 13:54)
     + '<div class="post-body">' + md(post.body_md).replace(/href="(?:https:\/\/owltips\.app)?\/news\//g, 'href="' + newsUrl(lang) + '/') + '</div><div id="post-tips" class="post-tips" hidden></div>'
     + ((post.tags || []).length ? '<p class="post-tags">' + post.tags.map((t) => "<span>" + esc(t) + "</span>").join("") + "</p>" : "") + "</article>"
-    + ((r.data.latest || []).length ? '<aside class="post-side" aria-labelledby="post-latest"><h2 id="post-latest">' + T.latest + "</h2>" + rows(r.data.latest, lang, T) + "</aside>" : "") + "</div>"
-    + ((r.data.related || []).length ? '<section class="post-more" aria-labelledby="post-more"><h2 class="nw-h" id="post-more">' + T.related + "</h2>" + grid(r.data.related, lang, T) + "</section>" : "");
+    + ((r.data.latest || []).length ? '<aside class="post-side" aria-labelledby="post-latest"><h2 id="post-latest">' + T.latest + "</h2>" + rows(r.data.latest, lang, T) + "</aside>" : "")
+    + ((r.data.related || []).length ? '<section class="post-more" aria-labelledby="post-more"><h2 class="nw-h" id="post-more">' + T.related + "</h2>" + grid(r.data.related.slice(0, 3), lang, T) + "</section>" : "") + "</div>"; // trzy kafelki w szerokości newsa (właściciel, 31.12.2026, 20:59)
   return page({ env, request, lang, title, desc, head, view, boot: "window.__OWLTIPS_PAGE__=window.__OWLTIPS_POST__=" + JSON.stringify({ slug: post.slug }).replace(/</g, "\\u003c") + ";" });
 }

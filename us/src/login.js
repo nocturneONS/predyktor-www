@@ -223,6 +223,6 @@
       msg(refused ? "Sign-up is currently closed." : failedOauth ? "The login was interrupted. Try again or use your email." : "This link has expired or was already used. Sign in, and we’ll send a new one if needed.", true);
       history.replaceState(null, "", location.pathname); return;
     }
-    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else show();
+    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else { show(); if (oauthBack) { msg("The login was interrupted. Try again or use your email.", true); history.replaceState(null, "", location.pathname); } }
   })().catch(show);
 })();

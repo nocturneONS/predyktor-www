@@ -471,3 +471,6 @@ test("logo i nowości w menu w limonce motywu, jasna limonka tylko w ciemnym (31
  assert.match(css,/\.to-top\{[^}]*background:var\(--brand\);color:var\(--brand-ink\)/,"przycisk do góry (0:39)"); assert.match(css,/:root\{--logo:var\(--brand\)\}/); assert.match(css,/:root\{--nav-lime:#5f7300\}/); assert.match(css,/\}:is\(\.site-top,\.side\) \.user-nav a\.is-new svg\.ic\{color:var\(--nav-lime\)\}/);
  assert.match(login,/#lg-title span\{color:var\(--lime\)\}/); for(const [f,s] of [["platform",css],["login",login]]) for(const m of s.replace(/\/\*[\s\S]*?\*\//g,"").matchAll(/([^{}]*)\{([^{}]*(?:#d2f51d|#c6e515|#c3e60f|#b1d600|#94b300)[^{}]*)\}/gi)) assert.match(m[1],/data-theme=dark|\.lg-dots/,f+": jasna limonka poza ciemnym motywem: "+m[1].trim()); assert.match(login,/\.lg-logo\{[^}]*color:var\(--lime\)\}/);
 });
+test("nowy typ jest na liście od razu, także gdy doszedł w innej sekcji (31.12.2026, 20:58)",()=>{
+ const js=read("src/platform-v3.js"),body=js.slice(js.indexOf("    reload: async () => {"),js.indexOf("// Co minutę: typy")); assert.match(body,/state\.tips = [^\n]*\n\s+render\(\);/); assert.doesNotMatch(body,/if \(R\.hash === "#tips"\) render/);
+});

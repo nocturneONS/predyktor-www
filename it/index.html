@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=7" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=6">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<script>/* 24.12.2026: platforma otwarta dla wszystkich pod owltips.app; logowanie pod /login/. Klasa guest od pierwszej klatki, żeby menu nie mrugało. */try{var t=JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token")||"null");if(!(t&&(t.refresh_token||t.access_token)))document.documentElement.classList.add("guest"),Object.keys(localStorage).some(function(k){return k.indexOf("owltips-seen:")===0})&&document.documentElement.classList.add("known");else if(localStorage.getItem("owltips-plan")==="premium")document.documentElement.classList.add("premium")}catch(e){document.documentElement.classList.add("guest")}</script>
+<script>/* Powrót z logowania przez Google albo Telegram: do wczytania konta znak ładowania zamiast strony gościa (31.12.2026). */try{if(/[?&]code=/.test(location.search)&&sessionStorage.getItem("owltips-oauth")==="1"){document.documentElement.classList.add("entering");setTimeout(function(){document.documentElement.classList.remove("entering")},8000)}}catch(e){}/* 24.12.2026: platforma otwarta dla wszystkich pod owltips.app; logowanie pod /login/. Klasa guest od pierwszej klatki, żeby menu nie mrugało. */try{var t=JSON.parse(localStorage.getItem("sb-aruivojpzsotaenoppti-auth-token")||"null");if(!(t&&(t.refresh_token||t.access_token)))document.documentElement.classList.add("guest"),Object.keys(localStorage).some(function(k){return k.indexOf("owltips-seen:")===0})&&document.documentElement.classList.add("known");else if(localStorage.getItem("owltips-plan")==="premium")document.documentElement.classList.add("premium")}catch(e){document.documentElement.classList.add("guest")}</script>
 <!--home-meta--><link rel="canonical" href="https://owltips.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Owltips"><meta property="og:title" content="Owltips"><meta property="og:description" content="Scopri Owltips, la piattaforma di analisi e previsioni per le scommesse. Modelli predittivi avanzati, statistiche dei giocatori, analisi delle quote e ricerca di value bet."><meta property="og:url" content="https://owltips.app/"><!--/home-meta-->
 
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://predyktor-user-api.psz3ola4.workers.dev" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="/src/platform-v3.css?v=73bb3bd8be"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/platform-v3.css?v=52b7771e53"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 </head><body>
 <a class="skip-link" href="#main" id="skip-link">Vai al contenuto</a>
 <header class="site-top">
@@ -335,7 +335,7 @@
 </div>
 <script src="/src/routes.js?v=153f00e745"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="/it/src/auth.js?v=d880c738"></script>
+<script src="/it/src/auth.js?v=a2ea05a1"></script>
 <script src="/src/tooltips.js?v=233613352a"></script>
 <script src="/it/src/alerts.js?v=28eb5c9a"></script>
 <script src="/it/src/strategies-library.js?v=e8a011d9"></script>
@@ -343,7 +343,7 @@
 <script src="/it/src/calculators.js?v=9edbc5d4"></script>
    <script src="/it/src/checkout.js?v=7f069bff"></script>
   <script src="/it/src/server-text.js?v=e0a7915c"></script>
- <script src="/it/src/platform-v3.js?v=f6139e44"></script>
+ <script src="/it/src/platform-v3.js?v=c7ae2914"></script>
   <script src="/src/liquid-nav.js?v=994f1853b1"></script>
  <script src="/it/src/select.js?v=7f2de29e"></script>
  <script src="/it/src/notify.js?v=936b934f"></script>

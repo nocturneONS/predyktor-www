@@ -223,6 +223,6 @@
       msg(refused ? "Rejestracja jest teraz zamknięta." : failedOauth ? "Logowanie zostało przerwane. Spróbuj ponownie albo użyj e-maila." : "Ten link wygasł albo został już użyty. Zaloguj się, a jeśli trzeba, wyślemy nowy.", true);
       history.replaceState(null, "", location.pathname); return;
     }
-    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else show();
+    const { data } = await client?.auth.getSession() || {}; if (data?.session && mode !== "reset" && !preview) go(); else { show(); if (oauthBack) { msg("Logowanie zostało przerwane. Spróbuj ponownie albo użyj e-maila.", true); history.replaceState(null, "", location.pathname); } }
   })().catch(show);
 })();

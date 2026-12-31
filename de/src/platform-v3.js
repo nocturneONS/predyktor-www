@@ -1453,7 +1453,7 @@
       dp.at = 0; vb.at = 0; if (!state.session) return;
       window.dispatchEvent(new CustomEvent("owltips:odds", { detail: "fresh" }));
       try { const d = await request(langQuery("/tips?limit=100")); state.tips = (d.tips || []).map(normalize); state.community = d.community || state.community; } catch { return; }
-      if (R.hash === "#tips") render();
+      render(); // zawsze, także z innej sekcji: inaczej ikona Typów zapowiada nowy typ, a po wejściu lista jest stara (właściciel, 31.12.2026, 20:58)
       window.dispatchEvent(new Event("owltips:tips"));
     },
   };
@@ -1928,7 +1928,7 @@
     if (logged || state.profileLoaded) {
       const root = document.documentElement, premium = logged && isVip();
       // Admin nie ma ograniczeń: także spoza krajów z bukmacherami widzi wszystko, z kursami z Polski (właściciel, 31.12.2026, 18:06).
-      if (logged && NO_BOOKS && seesBooks()) { NO_BOOKS = false; delete root.dataset.books; } root.classList.toggle("guest", !logged);
+      if (logged && NO_BOOKS && seesBooks()) { NO_BOOKS = false; delete root.dataset.books; } root.classList.toggle("guest", !logged); if (logged) root.classList.remove("entering");
       // Menu pokazuje sekcje Premium od pierwszej klatki następnej wizyty (skrypt w <head>). Sama klasa niczego nie odsłania.
       root.classList.toggle("acc-failed", logged && !!state.profileError); accountNotice();
       if (state.profileLoaded && !(logged && state.profileError)) { const was = root.classList.contains("premium"); root.classList.toggle("premium", premium); root.classList.toggle("sees-books", logged && seesBooks()); try { localStorage.setItem("owltips-plan", premium ? "premium" : "free"); } catch {} if (premium && (!was || !renderUser.told)) { renderUser.told = true; window.dispatchEvent(new Event("owltips:premium")); } }
