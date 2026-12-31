@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="7c2b4ba698";
+ const VERSION="03bfd9af0c";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null,isAdmin=false;
  const button=document.getElementById("admin-console-button");
@@ -36,10 +36,8 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
    }
    await loadScript(BASE+"admin.js?v="+VERSION);
    for(const f of ["post-md","admin-api","admin-cover-card","admin-newsroom","admin-addtip","admin-tiplist"])await loadScript(BASE+"src/"+f+".js?v="+VERSION);
-   await loadScript(BASE+"src/admin-value-tracking.js?v="+VERSION);
    if(isAdmin){await loadScript(BASE+"src/admin-site-stats.js?v="+VERSION);await loadScript(BASE+"src/admin-users.js?v="+VERSION)}
    await loadScript(BASE+"src/admin-billing.js?v="+VERSION);
-   await loadScript(BASE+"src/admin-tennis-model.js?v="+VERSION);
    await loadScript(BASE+"src/admin-system.js?v="+VERSION);
    await loadScript(BASE+"src/admin-picks.js?v="+VERSION);
    mounted={root,close};
@@ -63,8 +61,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
   {id:"billing",label:"Płatności",views:[["billing","Zamówienia","billing-review-count"]]},
   // Kolejki dopasowań stoją razem od 27.12.2026 (etap 10): menu ma 6 pozycji zamiast 10.
   {id:"sport-data",label:"Dane sportowe",views:[["players","Zawodnicy","players-count"],["rankings","Ranking","ranking-review-count",true],["fixtures","Nierozpoznane mecze","fixture-review-count"],["events","Duplikaty"],["results","Wyniki","result-review-count"],["csv","Archiwum","archive-review-count"]]},
-  // Narzędzia od 26.12.2026 (12:05) w Panelu admina: redaktor ich nie widzi.
-  {id:"tools",label:"Narzędzia",views:[["pick-engine","Silnik"],["value-tracking","Skuteczność Value"],["tennis-model","Model tenisa"]]},
+  // Zakładki „Narzędzia” (Silnik, Skuteczność Value, Model tenisa) nie ma od 31.12.2026, 22:15 (właściciel). Silnik działa dalej na zapisanych progach.
   {id:"system",label:"System",views:[["system","Stan systemu"]]},
  ];
  // Dawne adresy: osobne „Wpisy” są od 25.12.2026 częścią Newsów.

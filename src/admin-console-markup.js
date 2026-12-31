@@ -17,11 +17,8 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
       <button class="nav-item" data-view="csv"><span>⌕</span> Dopasowanie archiwum <i id="archive-review-count">—</i></button>
       <button class="nav-item" data-view="pick-proposals"><span>★</span> Propozycje typów <i id="pick-proposals-count">—</i></button>
       <button class="nav-item" data-view="add-tip"><span>＋</span> Dodaj typ</button>
-      <button class="nav-item" data-view="pick-engine"><span>⚙</span> Silnik typów</button>
       <button class="nav-item" data-view="published-tips"><span>✓</span> Publikacja typów</button>
       <button class="nav-item" data-view="news"><span>✎</span> Newsy <i id="news-review-count">—</i></button>
-      <button class="nav-item" data-view="value-tracking"><span>%</span> Skuteczność Value</button>
-      <button class="nav-item" data-view="tennis-model"><span>≈</span> Model tenisa</button>
       <button class="nav-item" data-view="billing"><span>$</span> Płatności <i id="billing-review-count">—</i></button>
       <button class="nav-item" data-view="rankings"><span>№</span> Zatwierdzanie rankingu <i id="ranking-review-count">—</i></button>
     </nav>
@@ -87,12 +84,6 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div class="panel"><div class="panel-head"><div><h3>Drużyny bez koszulki</h3><p>Strona pokazuje im neutralną ikonę. Brak oznacza nową drużynę albo zapis nazwy, którego jeszcze nie znamy. W tenisie i CS2 brakuje kraju do flagi. Lista odświeża się razem z rankingami.</p></div></div><div id="sys-kits" role="status"></div></div>
         <p id="sys-message" class="review-meta"></p>
       </section>
-      <section class="view" id="view-value-tracking">
-        <div class="section-intro"><div><h2>Skuteczność Value Bets</h2><p>Wewnętrzna statystyka sygnałów rynkowych (nie pokazujemy jej użytkownikom). Kurs i EV z chwili wykrycia; „zamknięcie” to ostatnia obserwacja kursu przed startem meczu. Stawka płaska 1 j. na sygnał. Krecz, walkower i odwołanie liczymy jako zwrot. CLV = kurs wzięty × p rynku na zamknięciu − 1.</p></div><div class="news-admin-actions"><select id="vt-days" aria-label="Okres" class="select"><option value="7">7 dni</option><option value="30" selected>30 dni</option><option value="90">90 dni</option><option value="365">365 dni</option></select><button id="vt-refresh" class="button secondary" type="button">Odśwież</button></div></div>
-        <p id="vt-message" class="review-meta" role="status"></p>
-        <div id="vt-summary"></div>
-        <div class="panel"><div id="vt-list" class="table-wrap"></div></div>
-      </section>
       <section class="view" id="view-site-stats">
         <div class="ss-top"><nav class="admin-tabs ss-tabs" id="ss-tabs" aria-label="Rodzaj statystyk"><button type="button" data-ss-tab="traffic" aria-pressed="true">Ruch</button><button type="button" data-ss-tab="accounts" aria-pressed="false">Konta</button><button type="button" data-ss-tab="content" aria-pressed="false">Treści</button><button type="button" data-ss-tab="activity" aria-pressed="false">Aktywność</button><button type="button" data-ss-tab="waitlist" aria-pressed="false">Lista oczekujących</button></nav>
           <div class="ss-range" id="ss-range"><select id="ss-days" class="select" aria-label="Okres"><option value="1">Dziś</option><option value="7" selected>7 dni</option><option value="30">30 dni</option><option value="90">90 dni</option><option value="365">Rok</option><option value="custom">Własny zakres</option></select><span id="ss-custom" hidden><input id="ss-from" type="date" aria-label="Od"><span aria-hidden="true">–</span><input id="ss-to" type="date" aria-label="Do"></span><button id="ss-refresh" class="button secondary" type="button">Odśwież</button></div></div>
@@ -112,13 +103,6 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div id="bl-summary"></div>
         <div class="panel"><div id="bl-list" class="table-wrap"></div></div>
         <div class="panel" id="bl-wallet"></div>
-      </section>
-      <section class="view" id="view-tennis-model">
-        <div class="section-intro"><div><h2>Model tenisa: próba</h2><p>Prosty model liczony obok obecnych, widoczny tylko tutaj. Ma być jak najbliżej kursów, żeby duża różnica oznaczała coś do sprawdzenia: kontuzję, zmianę albo spóźnionego bukmachera. Kursy to mediana bukmacherów bez marży. Gdy kursy na otwarciu były blisko modelu, a teraz nie są, rynek dowiedział się czegoś, czego model nie wie.</p></div><button id="tm-refresh" class="button secondary" type="button">Odśwież</button></div>
-        <p id="tm-message" class="review-meta" role="status"></p>
-        <div class="panel" id="tm-upcoming"></div>
-        <div class="panel" id="tm-summary"></div>
-        <div class="panel" id="tm-settled"></div>
       </section>
       <nav class="desk-switch ed-tabs" id="desk-switch" aria-label="Redakcja"><a href="/editorial/news" data-admin-view="news">Newsy <span></span></a><a href="/editorial/pick-proposals" data-admin-view="pick-proposals">Typy <span></span></a></nav>
       <section class="view ed" id="view-news">
@@ -193,14 +177,6 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
           </div>
           <aside class="ed-side" id="at-side" hidden><h2>Tak zobaczy to użytkownik</h2><div id="at-cards"></div><section class="ed-box"><h2>Przed publikacją</h2><ul id="at-checks" class="at-checks"></ul></section><button class="button primary" id="at-publish" type="button">Opublikuj typ</button><button class="button secondary" id="at-draft" type="button">Zapisz jako szkic</button><p class="ed-dim">Typ zobaczą użytkownicy Premium. Kurs zapisze się w tej chwili i już się nie zmieni.</p></aside>
         </div>
-      </section>
-      <section class="view" id="view-pick-engine">
-        <div class="section-intro"><div><h2>Silnik typów — progi, decyzje, walidacja</h2><p>Progi zmieniasz tutaj, bez zmian w kodzie. Silnik uruchamia się po każdej partii kursów; decyzje dla każdego meczu są zapisywane z powodem.</p></div><button class="button secondary" id="pick-run" type="button">Uruchom teraz</button></div>
-        <p id="pick-engine-message" class="review-meta" role="status"></p>
-        <div class="panel"><div class="panel-head"><div><h3>Silnik AI — analizy i wpisy</h3><p id="ai-usage">—</p></div></div><div class="tip-admin-grid"><label>Model<select id="ai-model" class="select"></select></label></div><p id="ai-message" class="review-meta" role="status"></p></div>
-        <div class="panel"><div class="panel-head"><div><h3>Progi i parametry</h3><p id="pick-config-meta">—</p></div></div><form id="pick-config-form" class="tip-admin-form"></form></div>
-        <div class="panel"><div class="panel-head"><div><h3>Raport decyzji</h3><p>Ostatnia decyzja dla każdego nadchodzącego meczu i powód.</p></div></div><div id="pick-runs" class="review-meta"></div><div id="pick-decisions" class="table-wrap"></div></div>
-        <div class="panel"><div class="panel-head"><div><h3>Walidacja trybu SHADOW (wewnętrzna)</h3><p>ROI, CLV, Brier i Log Loss tylko dla admina — nie są pokazywane użytkownikom.</p></div><label>Okres<select id="pick-report-days" class="select"><option value="30">30 dni</option><option value="90">90 dni</option><option value="365">365 dni</option></select></label></div><div id="pick-report"></div></div>
       </section>
       <section class="view ed" id="view-published-tips" aria-label="Lista typów">
         <p id="tl-message" class="ed-msg" role="status"></p>

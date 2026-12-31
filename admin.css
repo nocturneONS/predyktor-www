@@ -198,4 +198,3 @@
 #view-social .news-admin-actions{flex:none}#view-social .select{width:auto}
 @media(max-width:700px){#view-social .section-intro>div{flex:none}#view-social .section-intro{gap:12px}}
 .tm-wide .table{min-width:760px}
-@media(max-width:700px){#view-tennis-model .section-intro>div{flex:none}.tm-wide .table td:first-child{min-width:150px}}

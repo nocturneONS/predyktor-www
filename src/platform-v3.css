@@ -1044,10 +1044,10 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .me-foot:has(.me-votes){display:flex;align-items:center;justify-content:space-between;gap:.375rem}.me-votes{position:relative;gap:0;margin-left:-.375rem}.me-votes .vote{min-width:2.5rem;min-height:2rem;padding:0 .3125rem;gap:.25rem;font-size:.75rem}.me-votes .vote svg{width:1.125rem;height:1.125rem}
 .me-l .me-foot:has(.me-votes) .me-diff{font-size:1.1875rem;white-space:nowrap}.me-l .me-foot:has(.me-votes) .me-best{margin:0}
 .ml-votes .me-votes{display:inline-flex;margin:0}.ml-ti{display:none}
-@media (max-width:57.375em){.ml td.ml-votes{grid-area:5/1/6/4;justify-self:start;margin-top:.25rem}.ml td.ml-down{margin-left:3.25rem}.ml-votes .me-votes{margin-left:-.375rem}.ml th.ml-down{margin-right:auto}.ml-ti{display:block}.ml-ti svg{display:block;width:1.0625rem;height:1.0625rem}.ml-votes .me-votes .vote{min-width:2.75rem;min-height:2.25rem}}
+@media (max-width:57.375em){.ml td.ml-votes{grid-area:5/1/6/4;justify-self:start;margin-top:.25rem}.ml-votes .me-votes{margin-left:-.375rem}.ml-ti{display:block}.ml-ti svg{display:block;width:1.0625rem;height:1.0625rem}.ml-votes .me-votes .vote{min-width:2.75rem;min-height:2.25rem}}
 .me-votes .vote-note{right:auto;left:.25rem;width:max-content;max-width:10.625rem;white-space:normal;line-height:1.3}.ml-votes .vote-note{right:0;left:auto;text-align:left}
 @media (max-width:22.5em){.me-l .me-foot:has(.me-votes) .me-diff{font-size:.96875rem}}
-@media (min-width:57.4375em){.ml .ml-votes{width:3.375rem;padding-inline:3px;text-align:left}.ml .ml-votes .vote{width:3rem;margin:0;justify-content:flex-start}.ml th.ml-votes button{margin-left:.4375rem;vertical-align:middle}}
+@media (min-width:57.4375em){.ml .ml-votes{padding-inline:3px;text-align:left}.ml .ml-votes .vote{margin:0;justify-content:flex-start}.ml th.ml-votes button{margin-left:.4375rem;vertical-align:middle}}
 /* Tabele piłki: xG, xGA, powyżej 2,5 gola i obie strzelą (27.12.2026, 18:29) tylko tam, gdzie się mieszczą. */
 .tb-football th.more,.tb-football td.more{color:var(--muted)}.tb-cols.tb-one.tb-foot{grid-template-columns:minmax(0,52.5rem)}
 /* Stopka na dole każdej sekcji (właściciel, 27.12.2026, 19:39): link po lewej, zastrzeżenie po prawej. Na krótkiej sekcji stoi przy dolnej krawędzi okna. */
@@ -1210,7 +1210,6 @@ body:has(.to-top:not([hidden])) .ntf-box{bottom:calc(max(1rem,env(safe-area-inse
 .sel-pop.is-narrow{padding:.25rem}.sel-pop.is-narrow .sel-opt{padding-inline:0;text-align:center;justify-content:center;white-space:nowrap}.app .me-pager select:not([multiple]):not([size]){width:3.125rem;padding:0;background-image:none;text-align:center;text-align-last:center}
 /* Typy w widoku listy: dwie tabele z równymi kolumnami (właściciel, 29.12.2026, 10:05) */
 .ml-tips tbody[data-id]{cursor:pointer}.ml-name a{color:inherit;text-decoration:none}
-@media (min-width:57.4375em){.ml-tips{table-layout:fixed}.ml-tips th:nth-child(1){width:5.375rem}.ml-tips th:nth-child(2){width:19%}.ml-tips th:nth-child(3){width:25%}.ml-tips th:nth-child(5){width:17%}.ml-tips th:nth-child(6){width:6.5rem}}@media (min-width:57.4375em) and (max-width:78.75em){.ml-tips th:nth-child(3){width:21%}.ml-tips th:nth-child(5){width:14%}}
 @media (max-width:57.375em){.ml-tips td.ml-odds{grid-column:2/4}}
 /* Kupon w Typach jak kafelek w Market Edge (właściciel, 29.12.2026, 10:35): liga z lewej, data z prawej, na dole kurs z lewej, kciuki z prawej */
 .slip .card-top>.result{margin-left:auto}.slip .card-top>.disc-date{font-size:.75rem}@media (min-width:66.4375em) and (max-width:78.75em){.slip{padding-inline:.9375rem}}.tip-top>.disc>.lg-name{white-space:normal}
@@ -1365,7 +1364,7 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 @media (max-width:42.5em){.app :is(.slip,.me){--kit:2.75rem}.app .me-l>h2{font-size:.9375rem;padding-top:.5rem}.app .me-l>.me-kind{font-size:.75rem}.app :is(.slip,.me-match) :is(.lg-team,.lg-person):nth-child(n){font-size:.6875rem}.app .me-l .me-match{padding:.375rem 0 .5rem}.app .me{height:16.5rem}.app .me.solo{height:14.25rem}}
 .lg-race{display:inline-flex;flex-direction:column;align-items:center;gap:.25rem}.app .lg-race .lg.lg{--ls:var(--kit,3rem)}.lg-race .race{gap:.3125rem;font-size:.75rem}.lg-race .race .fi{width:1.125rem;height:.84375rem;border-radius:1px}.me-match b:has(>.lg-race){display:flex;justify-content:center}
 /* Widok listy: kolumna „Liga” ma największą szerokość, dłuższa nazwa kończy się „…”, a cała jest w dymku (właściciel, 31.12.2026, 17:49) */
-.ml-league .me-lg{max-width:100%}.ml-league .me-lg>.lg-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (min-width:57.4375em){.ml:not(.ml-tips) .ml-league .me-lg{width:max-content;max-width:12rem}}
+.ml-league .me-lg{max-width:100%}.ml-league .me-lg>.lg-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Dół kafelka (właściciel, 31.12.2026, 18:08): kciuk w górę z lewej, kurs albo zmiana na środku, kciuk w dół z prawej. */
 .app :is(.slip .card-foot,.me-l .me-foot:has(.me-votes)){position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.25rem;justify-content:stretch}
 .app :is(.slip .card-foot,.me-l .me-foot)>.votes{display:contents}.app :is(.slip .card-foot,.me-l .me-foot)>:is(.best,.me-diff,.me-best){grid-area:1/2;justify-self:center;min-width:0;margin:0;text-align:center}
@@ -1374,7 +1373,7 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 .app .me.solo .me-l{padding-bottom:.75rem}@media (max-width:42.5em){.app .me.solo{height:15rem}}
 /* Kciuki w procentach (właściciel, 31.12.2026, 19:50): na telefonie dwa kafelki stoją obok siebie, więc „100%” potrzebuje mniejszej ikony i czcionki, a na wąskich telefonach procent schodzi pod ikonę. */
 .vote span{font-variant-numeric:tabular-nums;white-space:nowrap}.vote svg{flex:none}
-@media (min-width:57.4375em){.ml .ml-votes.ml-votes{width:4.625rem}.ml .ml-votes .vote.vote{width:4.25rem}}@media (max-width:57.375em){.ml td.ml-down.ml-down{margin-left:4.5rem}}
+.ml .ml-votes .vote.vote{width:4.25rem}.ml .ml-votes .me-votes{gap:0;white-space:nowrap}/* zielona strzałka: od najlepszych na TAK, czerwona: na NIE */.ml-votes[aria-sort=descending] .u{opacity:1;color:var(--up)}.ml-votes[aria-sort=descending] .d{opacity:.25}.ml-votes[aria-sort=ascending] .d{opacity:1;color:var(--down)}.ml-votes[aria-sort=ascending] .u{opacity:.25}
 @media (max-width:42.5em){.app :is(.slip .card-foot,.me-l .me-foot) .vote.vote{gap:.125rem;padding-inline:.125rem;font-size:.6875rem;letter-spacing:-.02em}.app :is(.slip .card-foot,.me-l .me-foot) .vote.vote svg{width:1rem;height:1rem}}
 @media (max-width:30em){.app :is(.slip .card-foot,.me-l .me-foot) .vote.vote{flex-direction:column;justify-content:center;gap:0;min-width:2.25rem;line-height:1.1}}
 /* Pod newsem trzy najnowsze z tej samej kategorii, mniejsze kafelki w jednym wierszu i w szerokości newsa (właściciel, 31.12.2026, 19:59 i 20:59); na telefonie wiersz przesuwa się palcem. */
@@ -1389,3 +1388,12 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 /* Typ społeczności na NIE (właściciel, 31.12.2026, 21:23) */
 .tip-no{color:var(--down);font-weight:600;font-size:.8125rem;white-space:nowrap}.ml .tip-no{display:block;margin-top:2px;font-size:.75rem}.tip-top>.tip-no{display:block;margin-top:.25rem;text-align:center}
 .alerts-vote{display:grid;gap:.5rem}.alerts-vote+.alerts-vote{margin-top:.375rem}
+/* Value Bets: jeden kurs z ikoną bukmachera zamiast porównania (właściciel, 31.12.2026, 22:07) */
+.me .me-one{position:absolute;inset:auto 0 0;justify-content:center;height:var(--bar);margin:0;background:var(--cmp)}.me .me-one b{font-size:1.0625rem}.me .me-one :is(img,i){width:1.375rem;height:1.375rem;line-height:1.375rem}
+.ml-value .ml-more,.ml-value thead th.ml-more{width:6.5rem;text-align:left}
+/* Szerokości kolumn listy (właściciel, 31.12.2026, 22:11): Data, Liga, Różnica, Kurs i Głosy biorą tyle, ile potrzebuje treść, do swojego maksimum; całą resztę dzielą Mecz, Typ i Rynek. */
+@media (min-width:57.4375em){.ml{--lg-max:11rem}.ml :is(th,td):is(:nth-child(1),:nth-child(2),:nth-child(n+6)){width:1px;white-space:nowrap}.ml th:nth-child(3){width:40%}.ml th:nth-child(4){width:35%}.ml th:nth-child(5){width:25%}.ml .ml-none td,.ml .ml-books td{width:auto!important;white-space:normal!important}
+.ml .ml-league .me-lg{width:max-content;max-width:var(--lg-max)}.ml .ml-votes .me-votes{width:8.75rem}
+/* Typy to dwie tabele jedna pod drugą, więc Liga ma stałe miejsce i kolumny stoją równo. */.ml-tips th:nth-child(2){min-width:calc(var(--lg-max) + 1.25rem)}}
+@media (min-width:57.4375em) and (max-width:78.75em){.ml{--lg-max:8.5rem}}
+@media (max-width:57.375em){.ml.ml-value tbody tr:not(.ml-books,.ml-none){grid-template-columns:minmax(0,1fr) auto auto}.ml.ml-value .ml-more{width:auto}}

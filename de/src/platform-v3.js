@@ -613,7 +613,6 @@
   const ov = { data: {}, mine: [], at: 0, who: null, loading: false };
   const oddsVotes = (id) => { const [up = 0, down = 0, my = null] = ov.data[id] || []; return { id, up, down, my, open: true }; };
   const oddsThumbs = (t) => (t.vote ? '<div class="votes me-votes">' + voteButtons(oddsVotes(t.vote)) + '</div>' : "");
-  const oddsThumb = (t, dir) => (t.vote ? '<div class="votes me-votes">' + voteButtons(oddsVotes(t.vote), dir) + '</div>' : ""); // lista: każdy kciuk w swojej kolumnie
   async function loadOddsVotes(redraw) {
     const who = state.session?.user?.id || null; if (!who || ov.loading || (ov.who === who && Date.now() - ov.at < 120000)) return;
     ov.loading = true; try { const d = await request("/odds-votes"); if (!pending.size) { ov.data = d.votes || {}; ov.mine = d.mine || []; } ov.who = who; ov.at = Date.now(); redraw(); } catch { /* zostają zera, głosowanie dalej działa */ } finally { ov.loading = false; }
@@ -1039,20 +1038,21 @@
   const diffTip = (t) => { const [a, b] = t.move || []; return !(b > 1) ? "" : ' title="' + esc(a > 1 && odd(a) !== odd(b) ? odd(a) + " → " + odd(b) : odd(b)) + '"'; };
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookRows(t);
-    return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span>'
+    return '<article class="me' + (on ? " on" : "") + (list || t.one ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span>'
       + '<h2>' + oneLine(shortPick(t.name, t, t.player), t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away, { w: isWta(t.league) }) + '</b></p>'
       + '<div class="me-foot">' + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '"' + diffTip(t) + '>' + t.big + '</p>' + (list || t.big || !(t.odds > 1) ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + oddsThumbs(t) + '</div></div>'
-      + (list ? "<div class=\"me-r\"><ul aria-label=\"Quoten der Buchmacher\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + '">' + "Quoten vergleichen" + '</button></div>' : "") + '</article>';
+      + (list ? "<div class=\"me-r\"><ul aria-label=\"Quoten der Buchmacher\"" + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + '">' + "Quoten vergleichen" + '</button></div>' : t.one ? '<p class="me-one me-best">' + (t.odds > 1 ? bestOdds(t) : "—") + '</p>' : "") + '</article>';
   }
   // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Domyślnie od najbliższego startu, we wszystkich sekcjach (właściciel, 29.12.2026, 12:54); przy tym samym starcie wyżej jest większa różnica.
   const sortOf = { vb: { by: "date", up: true }, lb: { by: "date", up: true }, do: { by: "date", up: true }, ts: { by: "date", up: true } }, FIRST_SORT = structuredClone(sortOf);
   const SORT = '<svg viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><path class="u" d="M6 1l5 6H1z"/><path class="d" d="M6 17l5-6H1z"/></svg>';
+  /** Udział głosów z uwzględnieniem ich liczby (dolna granica Wilsona, 95%): 17 z 20 stoi wyżej niż 1 z 1, choć jedno to 85%, a drugie 100%. */
+  const votePower = (yes, all) => { const p = yes / all, z = 1.96, c = z * z / all; return (p + c / 2 - z * Math.sqrt((p * (1 - p) + c / 4) / all)) / (1 + c); };
   function inOrder(k, rows) {
     const { by, up } = sortOf[k];
     if (by === "date") { const at = (x) => Date.parse(x.start) || 9e15; return [...rows].sort((a, b) => (at(a) - at(b)) * (up ? 1 : -1)); } // bez daty na końcu
-    // Kciuki (28.12.2026, 18:29): przy tym samym wyniku zostaje zwykła kolejność, od największej różnicy.
-    const thumbs = (x) => { const v = x.t && !x.t.item ? x.t : oddsVotes(x.vote); return parseInt(votePct(v, by), 10) * 1e6 + v[by]; }; // tak jak na kciuku: procent, przy równym więcej głosów
-    if (by === "up" || by === "down") return [...rows].sort((a, b) => (thumbs(a) - thumbs(b)) * (up ? 1 : -1));
+    // Głosy (właściciel, 31.12.2026, 22:09): pierwsze kliknięcie od najlepszych na zielonych kciukach, drugie na czerwonych. Bez głosów zawsze na końcu.
+    if (by === "votes") { const at = (x) => { const v = x.t && !x.t.item ? x.t : oddsVotes(x.vote); return v.up + v.down ? votePower(up ? v.down : v.up, v.up + v.down) : -1; }; return [...rows].map((x) => [at(x), x]).sort((a, b) => b[0] - a[0]).map((x) => x[1]); }
     if (by === "odds") return [...rows].sort((a, b) => (a.odds - b.odds) * (up ? 1 : -1));
     return up ? [...rows].reverse() : rows;
   }
@@ -1061,21 +1061,21 @@
   const teams = (t) => '<span title="' + esc(versus(t.home || "", t.away)) + '">' + esc(t.away ? shortName(t.sport, t.home) + " vs. " + shortName(t.sport, t.away) : shortName(t.sport, t.home)) + '</span>';
   const cell = (c, html) => '<td role="cell" class="ml-' + c + '">' + html + "</td>", plain = (h, c = "") => '<th role="columnheader" scope="col"' + c + '>' + h + "</th>";
   const sorted = (k, h, by, cls = "") => '<th role="columnheader" scope="col" class="ml-s' + cls + '"' + (sortOf[k].by === by ? ' aria-sort="' + (sortOf[k].up ? "ascending" : "descending") + '"' : "") + '><button type="button" data-sort="' + by + '">' + h + SORT + "</button></th>";
-  // Kciuki mają w nagłówku same strzałki sortowania (właściciel, 28.12.2026, 18:29); ikona kciuka tylko na telefonie, gdzie kolumn nie ma. Kolumny „Sport” nie ma (29.12.2026, 10:05).
-  const sortThumb = (k, by, name) => sorted(k, '<span class="sr-only">' + name + '</span><span class="ml-ti" aria-hidden="true">' + THUMB(by === "down") + '</span>', by, " ml-votes ml-" + by);
-  const headRow = (k, last) => '<thead role="rowgroup"><tr role="row">' + sorted(k, "Datum", "date") + plain("Liga") + plain("Spiel") + plain("Tipp") + plain("Markt") + last + sortThumb(k, "up", "Daumen hoch") + sortThumb(k, "down", "Daumen runter") + "</tr></thead>";
+  // Oba kciuki w jednej kolumnie z jednym przyciskiem sortowania (właściciel, 31.12.2026, 22:09). Kolumny „Sport” nie ma (29.12.2026, 10:05).
+  const sortVotes = (k) => sorted(k, '<span title="' + "Erster Klick: die besten bei JA zuerst. Zweiter: die besten bei NEIN. Es zählen Prozentsatz und Zahl der Stimmen." + '">' + "Stimmen" + '</span>', "votes", " ml-votes");
+  const headRow = (k, last) => '<thead role="rowgroup"><tr role="row">' + sorted(k, "Datum", "date") + plain("Liga") + plain("Spiel") + plain("Tipp") + plain("Markt") + last + sortVotes(k) + "</tr></thead>";
   const firstCells = (t, name) => cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", name) + cell("kind", esc(t.kind || ""));
   /** Typy w widoku listy: zamiast różnicy i porównania jedna kolumna „Kurs” (najwyższy kurs i bukmacher). Klik w wiersz otwiera szczegóły. */
-  const tipsTable = (rows) => '<table class="ml ml-tips" role="table">' + headRow("ts", NO_BOOKS && !rows.some((x) => x.t.best) ? "" : sorted("ts", "Quote", "odds")) + rows.map((x) => { const t = x.t, name = '<span title="' + esc(tipPick(t)) + '">' + esc(tipShort(t)) + '</span>' + tipNo(t), thumb = (d) => cell("votes ml-" + d, '<div class="votes me-votes">' + voteButtons(t, d) + '</div>');
-    return '<tbody role="rowgroup"' + (t.locked ? "" : ' data-id="' + esc(t.id) + '"') + '><tr role="row">' + firstCells({ ...x, home: t.a, away: t.b }, t.locked ? name : '<a href="/tips/' + esc(t.id) + '">' + name + '</a>') + (NO_BOOKS && !rows.some((y) => y.t.best) ? "" : cell("diff ml-odds", '<span class="me-best">' + (t.best ? bestOdds(t.best) : "—") + '</span>')) + thumb("up") + thumb("down") + "</tr></tbody>"; }).join("") + "</table>";
+  const tipsTable = (rows) => '<table class="ml ml-tips" role="table">' + headRow("ts", NO_BOOKS && !rows.some((x) => x.t.best) ? "" : sorted("ts", "Quote", "odds")) + rows.map((x) => { const t = x.t, name = '<span title="' + esc(tipPick(t)) + '">' + esc(tipShort(t)) + '</span>' + tipNo(t), thumb = cell("votes", '<div class="votes me-votes">' + voteButtons(t) + '</div>');
+    return '<tbody role="rowgroup"' + (t.locked ? "" : ' data-id="' + esc(t.id) + '"') + '><tr role="row">' + firstCells({ ...x, home: t.a, away: t.b }, t.locked ? name : '<a href="/tips/' + esc(t.id) + '">' + name + '</a>') + (NO_BOOKS && !rows.some((y) => y.t.best) ? "" : cell("diff ml-odds", '<span class="me-best">' + (t.best ? bestOdds(t.best) : "—") + '</span>')) + thumb + "</tr></tbody>"; }).join("") + "</table>";
   function oddsTable(k, rows, empty) {
-    return '<table class="ml" role="table">' + headRow(k, sorted(k, k === "do" ? "Rückgang" : "Differenz", "diff") + (k === "do" && !seesBooks() ? "" : plain(seesBooks() ? "Quoten" : "Quote", ' class="ml-more"')))
-      + (rows.length ? "" : '<tbody role="rowgroup"><tr role="row" class="ml-none"><td role="cell" colspan="' + (k === "do" && !seesBooks() ? 8 : 9) + '">' + empty + "</td></tr></tbody>")
+    return '<table class="ml' + (k === "lb" ? " ml-value" : "") + '" role="table">' + headRow(k, sorted(k, k === "do" ? "Rückgang" : "Differenz", "diff") + (k === "do" && !seesBooks() ? "" : plain(seesBooks() && k !== "lb" ? "Quoten" : "Quote", ' class="ml-more"')))
+      + (rows.length ? "" : '<tbody role="rowgroup"><tr role="row" class="ml-none"><td role="cell" colspan="' + (k === "do" && !seesBooks() ? 7 : 8) + '">' + empty + "</td></tr></tbody>")
       + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t);
         return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + firstCells(t, '<span title="' + esc(t.name) + '">' + esc(shortPick(t.name, t, t.player)) + '</span>')
           + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '"' + diffTip(t) + '>' + t.big + "</span>")
-          + (k === "do" && !seesBooks() ? "" : cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + '" title="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + '">' + COMPARE + "</button>" : '<span class="me-best">' + (t.odds > 1 ? bestOdds(t) : "—") + "</span>")) + cell("votes ml-up", oddsThumb(t, "up")) + cell("votes ml-down", oddsThumb(t, "down")) + "</tr>"
-          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"9\"><ul aria-label=\"Quoten der Buchmacher\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
+          + (k === "do" && !seesBooks() ? "" : cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + '" title="' + (on ? "Quoten ausblenden" : "Quoten vergleichen") + '">' + COMPARE + "</button>" : '<span class="me-best">' + (t.odds > 1 ? bestOdds(t) : "—") + "</span>")) + cell("votes", oddsThumbs(t)) + "</tr>"
+          + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + "><td role=\"cell\" colspan=\"8\"><ul aria-label=\"Quoten der Buchmacher\">" + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
   }
   // Wybrany widok jest wspólny dla trzech sekcji i zapamiętany w przeglądarce, tak jak liczba na stronie.
   let look = (() => { try { return localStorage.getItem("owltips-look") === "list" ? "list" : "tiles"; } catch { return "tiles"; } })();
@@ -1136,7 +1136,7 @@
   }
   { const k = CARDS_VIEW[R.hash.slice(1)], q = new URLSearchParams(location.search);
     if (k) { Object.keys(FILTERS[k]).forEach((name) => { const v = q.get(name), el = pick(k, name); if (v == null || !el) return; if (name === "market" || name === "league") el._want = v.slice(0, 80); else if (name === "q") el.value = v.slice(0, 80); else if ([...el.options].some((o) => o.value === v)) el.value = v; });
-      const m = /^(diff|date|odds|up|down)(-up)?$/.exec(q.get("sort") || ""); if (m && m[1] !== (k === "ts" ? "diff" : "odds")) sortOf[k] = { by: m[1], up: !!m[2] }; pageOf[k] = onPhone.matches ? 1 : Math.max(1, Math.min(999, parseInt(q.get("page"), 10) || 1)); } }
+      const m = /^(diff|date|odds|votes)(-up)?$/.exec((q.get("sort") || "").replace(/^(up|down)(-up)?$/, (_, d) => (d === "up" ? "votes" : "votes-up"))); if (m && m[1] !== (k === "ts" ? "diff" : "odds")) sortOf[k] = { by: m[1], up: !!m[2] }; pageOf[k] = onPhone.matches ? 1 : Math.max(1, Math.min(999, parseInt(q.get("page"), 10) || 1)); } }
   function wireCards(k, draw, load) {
     const first = () => { pageOf[k] = 1; ["league", "market"].forEach((n) => { pick(k, n)._want = null; }); draw(); }; if (pick(k, "q")) setLook(k); onPhone.addEventListener?.("change", () => { pageOf[k] = 1; draw(); });
     const more = () => { if (!onPhone.matches || CARDS_VIEW[currentView] !== k) return; const host = k === "ts" ? $("#grid") : pick(k, "list"), end = host?.matches("[data-more]") ? host : null;
@@ -1209,11 +1209,9 @@
   }
   const signedLine = (i, v) => (/HANDICAP/.test(i.market) ? (v > 0 ? "+" : v < 0 ? "−" : "") + fmtLine(Math.abs(v)) : fmtLine(v));
   function lateRow(i) {
-    // Kursy na różne linie nie są porównywalne, dlatego wtedy (i tylko wtedy) pod kursem jest linia.
-    const lines = new Set(i.books.map((b) => b.line)).size > 1;
+    // Bez porównania: tylko kurs, w którym jest value, i jego bukmacher (właściciel, 31.12.2026, 22:07). books zostaje dla powiadomień o zmianie kursu.
     return { books: i.books.filter((b) => b.line === i.line).map((b) => [b.provider, b.odds]), id: "late|" + i.id, vote: "late|" + i.id, league: leagueOf(i.sport, i.competition, i.tournament, i.competition), name: shortBet(i.label), kind: marketName(i.market_name), player: PLAYER_BET.test(i.market) || / zawodnika$/.test(i.market_name), sport: i.sport, home: i.home, away: i.away, start: i.event_start,
-      big: i.kind === "line" ? "Linie " + signedLine(i, i.line) : pctText(i.gap_pct, "+"), provider: i.provider, odds: i.odds,
-      list: i.books.map((b) => ({ provider: b.provider, odds: b.odds, open: b.open_line === b.line ? b.open : null, best: b.provider === i.provider && b.line === i.line, line: lines && b.line != null ? signedLine(i, b.line) : "" })) };
+      big: i.kind === "line" ? "Linie " + signedLine(i, i.line) : pctText(i.gap_pct, "+"), provider: i.provider, odds: i.odds, list: [], one: true };
   }
   function drawLate(host) {
     const late = vb.data?.late || {}, all = (late.items || []).filter((i) => Date.parse(i.event_start) > Date.now()).map((i) => ({ ...lateRow(i), find: [i.home, i.away, i.competition, i.tournament?.tournament_name] }));

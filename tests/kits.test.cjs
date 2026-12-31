@@ -24,7 +24,7 @@ test("koszulka drużyny, neutralna przy braku, wspólna ikona i flaga w tenisie,
 test("dawna pamięć na loga sprząta po sobie; panel admina pokazuje braki",async()=>{
  const on={},gone=[]; let off=false; vm.runInNewContext(read("sw.js"),{self:{addEventListener:(k,f)=>{on[k]=f},skipWaiting(){},registration:{unregister:async()=>{off=true}}},caches:{keys:async()=>["owltips-loga-1","inne"],delete:async(n)=>{gone.push(n)}}});
  let p; on.activate({waitUntil:(x)=>{p=x}}); await p; assert.deepEqual(gone,["owltips-loga-1"]); assert.ok(off); assert.equal(on.fetch,undefined);
- assert.match(read("src/admin-console-markup.js"),/id="view-system"[^]*id="sys-kits"[^]*id="view-value-tracking"/); assert.match(read("src/admin-system.js"),/standings\?id=logos/);
+ assert.match(read("src/admin-console-markup.js"),/id="view-system"[^]*id="sys-kits"[^]*id="view-site-stats"/); assert.match(read("src/admin-system.js"),/standings\?id=logos/);
 });
 test("kursy amerykańskie domyślnie tylko z USA",()=>{ assert.match(read("src/platform-v3.js"),/dataset\.country === "us" \? "american" : "dec"/); assert.match(read("functions/_middleware.js"),/country === "US"/); });
 test("dwa zbyt podobne stroje: gość w wyjazdowym, gospodarz i ranking bez zmian; działa też ze starą listą bez pola away",()=>{
