@@ -112,7 +112,7 @@
     b.disabled = true;
     try {
       if (b.id === "al-link") {
-        showLink(await call("/alerts/telegram/link", { method: "POST" }));
+        showLink(await call("/alerts/telegram/link?tz=" + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || ""), { method: "POST" }));
       } else if (b.id === "al-refresh") { await load(); }
       else if (b.id === "al-test") { await call("/alerts/telegram/test", { method: "POST" }); note("Wiadomość testowa wysłana."); }
       else if (b.id === "al-pause") { show({ ...current, ...(await call("/alerts/telegram", { method: "PATCH", body: JSON.stringify({ prefs: read(), active: !current?.active }) })) }); }
