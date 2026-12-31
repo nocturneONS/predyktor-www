@@ -132,13 +132,20 @@
       + (pending ? '<div class="rule-text"><div class="ai-row"><b>Analiza do typu</b><button class="button secondary rule-ai" type="button">Napisz z AI</button></div><textarea class="rule-analysis" rows="4" maxlength="4000" aria-label="Analiza do typu"></textarea><span class="ai-status" role="status"></span></div>'
         + '<div class="review-actions"><button class="button secondary rule-reject" type="button">Odrzuć</button><button class="button primary rule-approve" type="button">Zatwierdź i opublikuj</button></div>' : '<div class="review-meta">' + esc(state) + (p.result ? "<br>Wynik: " + RESULT[p.result] : "") + (p.ai ? "<br>" + esc(opinion(p.ai)) : "") + "</div>") + "</article>";
   }
+  // Zwykła strona bez przewijanych okienek (właściciel, 31.12.2026, 21:26): 10 kart, kolejne po kliknięciu, dokładane pod spodem, żeby nie zgubić pisanych analiz.
+  const PORTION = 10; let queue = [];
+  function moreRules(add = false) {
+    const have = new Set([...document.querySelectorAll("#rule-list [data-rule-id]")].map((x) => x.dataset.ruleId)), left = queue.filter((r) => !have.has(r.id) && rules.includes(r)), next = add ? left.slice(0, PORTION) : [];
+    if (next.length) $("rule-list").insertAdjacentHTML("beforeend", next.map(ruleCard).join(""));
+    const n = left.length - next.length, b = $("rule-more"); b.hidden = !n; b.textContent = "Pokaż więcej (" + n + ")";
+  }
   function drawRules() {
     const host = $("rule-list"); if (!host) return; drawEditor();
     const s = $("rule-sport")?.value || "", v = $("rule-verdict")?.value || "", pending = ($("pick-status")?.value || "pending") === "pending";
     // Do decyzji: najpierw polecane, na końcu odradzane; w grupie najbliższy mecz.
     const list = rules.filter((r) => (!s || r.sport === s) && (!v || verdictOf(r) === v)); if (pending) list.sort((a, b) => PLACE[verdictOf(a)] - PLACE[verdictOf(b)] || Date.parse(a.start_at) - Date.parse(b.start_at));
     $("rule-count").textContent = list.length ? "(" + list.length + ")" : "";
-    host.innerHTML = list.length ? list.map(ruleCard).join("") : '<div class="empty-state">' + (pending ? "Brak propozycji. Kursy sprawdzamy co 2 godziny." : "Brak propozycji w tej kategorii.") + "</div>";
+    queue = list; host.innerHTML = list.length ? list.slice(0, PORTION).map(ruleCard).join("") : '<div class="empty-state">' + (pending ? "Brak propozycji. Kursy sprawdzamy co 2 godziny." : "Brak propozycji w tej kategorii.") + "</div>"; moreRules();
   }
   // ---------------- Silniki predykcji (30.12.2026): egzamin, próba na żywo, włącznik propozycji ----------------
   const MODEL_NAME = { euroleague: "Euroliga", nhl: "Hokej", f1: "Formuła 1", nfl: "NFL", cs2: "Counter-Strike" }, VERDICT = { worse: "Gorszy od kursów", unproven: "Bez przewagi nad kursami", no_odds: "Brak porównania z kursami" };
@@ -285,6 +292,7 @@
     if (draft) { const card = draft.closest("[data-rule-id]"); return aiDraft({ rule_id: card.dataset.ruleId }, card.querySelector(".rule-analysis"), card.querySelector(".ai-status"), draft); }
     const sw = e.target.closest(".model-switch"); if (sw) return modelSwitch(sw);
     const why = e.target.closest("[data-rule-why]"); if (why) return ruleWhy(why);
+    if (e.target.id === "rule-more") return moreRules(true);
     const rule = e.target.closest(".rule-approve, .rule-reject, #rule-run"); if (rule) return ruleAction(rule);
     const b = e.target.closest(".pick-approve, .pick-reject, #pick-run");
     if (!b) return;

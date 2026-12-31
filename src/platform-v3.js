@@ -279,7 +279,9 @@
   const oneLine = (v, full = v) => { const m = /^(.+?)( (?:\p{Ll}+ ){0,2}[+−-]?\d+(?:[.,]\d+)?)$/u.exec(v) || [, v, ""]; return '<span class="cut" title="' + esc(full) + '"><span>' + esc(m[1]) + '</span>' + (m[2] ? '<span>' + esc(m[2]) + '</span>' : "") + '</span>'; };
   const PLAYER_BET = /^(NBA|NFL|NHL)_PLAYER_/i;
   const tipShort = (t) => shortPick(tipPick(t), { sport: t.raw.sport || "tennis", home: t.a, away: t.b }, PLAYER_BET.test(t.raw.market_key));
-  const tipHead = (t) => '<h2 class="title">' + oneLine(tipShort(t), tipPick(t)) + '</h2>' + (tipMarket(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + '</p>' : "");
+  /** Większość społeczności była na NIE: typ jest trafiony, gdy zakład przegra (właściciel, 31.12.2026, 21:23). */
+  const tipNo = (t) => t.community && t.snap.community_side === "down" ? '<b class="tip-no">' + "Społeczność: NIE" + '</b>' : "";
+  const tipHead = (t) => '<h2 class="title">' + oneLine(tipShort(t), tipPick(t)) + '</h2>' + (tipMarket(t) || tipNo(t) ? '<p class="tip-line">' + esc(tipMarket(t)) + (tipMarket(t) && tipNo(t) ? " · " : "") + tipNo(t) + '</p>' : "");
   // Własne koszulki w barwach drużyn zamiast herbów i logo (właściciel, 31.12.2026, 17:10). Obrazy leżą u nas w /assets/kits; rysuje je standings/kit_render.py w repo predyktor.
   // Drużyna bez koszulki ma neutralną, a panel admina pokazuje ją na liście braków. Tenis, CS2 i Formuła 1 mają wspólne ikony, a zawodnika lub zespół wskazuje flaga. Nazwa zawsze stoi obok ikony.
   const hasLogos = (sport) => /^(nba|nhl|nfl|euroleague|football)$/.test(sport), LOGO_ALIAS = { navi: "natusvincere", nip: "ninjasinpyjamas", vp: "virtuspro", laclippers: "losangelesclippers", lalakers: "losangeleslakers", lakings: "losangeleskings" };
@@ -348,7 +350,7 @@
       return '<section class="tips-sec' + (theirs ? "" : " is-ours") + '"><h2 class="mine-t">' + name + '</h2>' + stats + (some.length ? (list ? tipsTable(some) : '<div class="grid"' + (phone && some.length < hits ? " data-more" : "") + '>' + some.map((x) => card(x.t)).join("") + '</div>') : any ? note("Żaden typ nie spełnia filtrów.") : empty) + '</section>'; };
     const ours = isVip() ? block("Typy redakcji", false, note("Brak opublikowanych typów. Nowe typy pojawią się tutaj."))
       : '<section class="tips-sec is-ours"><h2 class="mine-t">Typy redakcji</h2><div class="db-none"><p>Typy redakcji i szczegóły każdego typu są w planie Premium.</p><a class="db-btn" href="/premium">Zobacz Premium</a></div></section>';
-    const theirs = block("Typy społeczności", true, note("Nie ma jeszcze typów społeczności. Zakład z Market Edge albo Dropping odds trafia tutaj, gdy ma o {n} kciuków w górę więcej niż w dół.".replace("{n}", c?.min_votes || 10)),
+    const theirs = block("Typy społeczności", true, note("Nie ma jeszcze typów społeczności. Zakład z Market Edge albo Dropping odds trafia tutaj, gdy zbierze co najmniej {n} głosów i {s}% z nich jest na TAK albo na NIE.".replace("{n}", c?.min_votes || 5).replace("{s}", c?.min_share || 80)),
       decided ? '<p class="tips-st"><span>' + "Trafione" + ": <b>" + c.won + " / " + decided + '</b></span><span>' + "Zysk (stawka 1)" + ': <b class="' + (c.profit_units > 0 ? "up" : c.profit_units < 0 ? "down" : "") + '">' + plusMinus(c.profit_units, 2, "") + '</b></span></p>' : "");
     growTips(grid, isVip() ? ours + theirs : theirs + ours); grid.classList.toggle("as-tiles", !list); if (CARDS_VIEW[currentView] === "ts") filtersToUrl("ts"); sectionSeen("tips");
   }
@@ -819,7 +821,7 @@
     const cards = [["h2h", "H2H", part.games == null ? "" : part.games || noGames], ["stats", "Statystyki", part.stats], ["form", "Forma", form], ["analysis", "Analiza", '<div class="prediction-section detail-analysis">' + (words ? '<p class="ai">' + esc(words) + '</p>' : '<div class="placeholder">Analiza pojawi się wkrótce.</div>') + pred + '</div>']].filter((x) => x[2]);
     // Gdy pary nie ma w historii, otwiera się pierwsza karta z danymi, a nie pusta H2H.
     if (!cards.some(([k]) => k === tipTab)) tipTab = (cards.find(([k]) => k !== "h2h" || meets) || cards[0])[0];
-    v.innerHTML = '<div class="tip-top"><h2 class="sr-only">' + esc(versus(t.a, t.b, " – ")) + '</h2><p class="disc">' + tipDate(t) + tipPlace(t) + '</p>' + part.head + '</div>'
+    v.innerHTML = '<div class="tip-top"><h2 class="sr-only">' + esc(versus(t.a, t.b, " – ")) + '</h2><p class="disc">' + tipDate(t) + tipPlace(t) + '</p>' + tipNo(t) + part.head + '</div>'
       + '<div class="tip-tabs" role="tablist" aria-label="Szczegóły typu">' + cards.map(([k, name]) => '<button type="button" role="tab" id="tt-' + k + '" data-tip-tab="' + k + '" aria-controls="tp-' + k + '" aria-selected="' + (k === tipTab) + '"' + (k === tipTab ? "" : ' tabindex="-1"') + '>' + name + '</button>').join("") + '</div>'
       + cards.map(([k, , html]) => '<div class="tip-pane h2h-section" role="tabpanel" id="tp-' + k + '" aria-labelledby="tt-' + k + '" tabindex="0"' + (k === tipTab ? "" : " hidden") + '>' + html + '</div>').join("");
     tipBox(true);
@@ -1048,7 +1050,7 @@
   const headRow = (k, last) => '<thead role="rowgroup"><tr role="row">' + sorted(k, "Data", "date") + plain("Liga") + plain("Mecz") + plain("Typ") + plain("Rynek") + last + sortThumb(k, "up", "Kciuk w górę") + sortThumb(k, "down", "Kciuk w dół") + "</tr></thead>";
   const firstCells = (t, name) => cell("date", '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + "</time>") + cell("league", '<span class="me-lg">' + t.league + "</span>") + cell("match", teams(t)) + cell("name", name) + cell("kind", esc(t.kind || ""));
   /** Typy w widoku listy: zamiast różnicy i porównania jedna kolumna „Kurs” (najwyższy kurs i bukmacher). Klik w wiersz otwiera szczegóły. */
-  const tipsTable = (rows) => '<table class="ml ml-tips" role="table">' + headRow("ts", NO_BOOKS && !rows.some((x) => x.t.best) ? "" : sorted("ts", "Kurs", "odds")) + rows.map((x) => { const t = x.t, name = '<span title="' + esc(tipPick(t)) + '">' + esc(tipShort(t)) + '</span>', thumb = (d) => cell("votes ml-" + d, '<div class="votes me-votes">' + voteButtons(t, d) + '</div>');
+  const tipsTable = (rows) => '<table class="ml ml-tips" role="table">' + headRow("ts", NO_BOOKS && !rows.some((x) => x.t.best) ? "" : sorted("ts", "Kurs", "odds")) + rows.map((x) => { const t = x.t, name = '<span title="' + esc(tipPick(t)) + '">' + esc(tipShort(t)) + '</span>' + tipNo(t), thumb = (d) => cell("votes ml-" + d, '<div class="votes me-votes">' + voteButtons(t, d) + '</div>');
     return '<tbody role="rowgroup"' + (t.locked ? "" : ' data-id="' + esc(t.id) + '"') + '><tr role="row">' + firstCells({ ...x, home: t.a, away: t.b }, t.locked ? name : '<a href="/tips/' + esc(t.id) + '">' + name + '</a>') + (NO_BOOKS && !rows.some((y) => y.t.best) ? "" : cell("diff ml-odds", '<span class="me-best">' + (t.best ? bestOdds(t.best) : "—") + '</span>')) + thumb("up") + thumb("down") + "</tr></tbody>"; }).join("") + "</table>";
   function oddsTable(k, rows, empty) {
     return '<table class="ml" role="table">' + headRow(k, sorted(k, k === "do" ? "Spadek" : "Różnica", "diff") + (k === "do" && !seesBooks() ? "" : plain(seesBooks() ? "Kursy" : "Kurs", ' class="ml-more"')))

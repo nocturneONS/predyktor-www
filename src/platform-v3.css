@@ -1386,3 +1386,6 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 .entering body>*{visibility:hidden!important}.entering body::before{content:"";position:fixed;inset:0;margin:auto;z-index:99;width:2.5rem;height:2.5rem;box-sizing:border-box;border:3px solid var(--line);border-top-color:var(--nav-lime);border-radius:50%;animation:entering .8s linear infinite}@keyframes entering{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){.entering body::before{animation-duration:2.4s}}
 /* Komputer: cała strona w skali 90% (właściciel, 31.12.2026, 21:03), tak jak zoom 90% w przeglądarce. Progi szerokości powyżej 860 px są przeliczone tak samo (×0,9), więc liczba kolumn jest taka jak przy zoomie. Telefon bez zmian. */
 @media (min-width:53.8125em){html{font-size:90%}.app :is(.slip .card-top>.disc,.me-l>.me-lg)>.fi{width:18px;height:14px;margin-bottom:0}}/* flaga w wierszu 18 px: równe 2 px nad nią i pod nią */
+/* Typ społeczności na NIE (właściciel, 31.12.2026, 21:23) */
+.tip-no{color:var(--down);font-weight:600;font-size:.8125rem;white-space:nowrap}.ml .tip-no{display:block;margin-top:2px;font-size:.75rem}.tip-top>.tip-no{display:block;margin-top:.25rem;text-align:center}
+.alerts-vote{display:grid;gap:.5rem}.alerts-vote+.alerts-vote{margin-top:.375rem}
