@@ -4,7 +4,7 @@ Effective: until further notice.
 1. The seller of the products and services available on the website is Owltips (hereinafter: "Owltips" or the "Seller").
 2. The website is available at: owltips.app
 3. Using paid services means accepting these terms of service.
-4. Services related to sports analysis and sports betting are intended for adults only.
+4. Services related to sports analysis and sports betting are intended for adults only. If the law of the user's country or state requires a higher age, for example 21 in most U.S. states, that higher age applies.
 §2. Scope of services
 1. Owltips offers paid digital content, in particular:
 - Analyses of sports events.
@@ -48,7 +48,7 @@ Effective: until further notice.
 1. Users' personal data is processed in accordance with applicable law.
 2. Detailed information on the processing of personal data and on cookies can be found in the Owltips Privacy Policy.
 §8. Bookmakers, odds and reporting content
-1. We currently show bookmakers to users in Poland, Germany and Spain. We present only companies that, to our knowledge, are licensed to accept bets in the country from which the user connects.
+1. We show bookmakers only in selected countries. We present only companies that, to our knowledge, are licensed to accept bets in the country from which the user connects or, in the United States, in at least one state. Availability there varies by state. In other countries we do not show the names of bookmakers.
 2. We determine the country from the IP address. This may be inaccurate, so before placing a bet users should check for themselves whether the bookmaker is licensed in their country.
 3. Odds are provided for information only. They are not an offer or an encouragement to gamble, may change and may differ from the odds of the same brand in a given country. The binding odds are those shown by the bookmaker.
 4. Bookmakers' names and logos belong to their owners and are used only to indicate the source of the odds. They do not imply cooperation or a recommendation.

@@ -4,7 +4,7 @@ Validità: fino a nuovo avviso.
 1. Il venditore dei prodotti e dei servizi disponibili sul sito è Owltips (di seguito: "Owltips" o il "Venditore").
 2. Il sito è disponibile all'indirizzo: owltips.app
 3. L'uso dei servizi a pagamento comporta l'accettazione dei presenti termini.
-4. I servizi relativi ad analisi sportive e scommesse sportive sono destinati esclusivamente ai maggiorenni.
+4. I servizi relativi ad analisi sportive e scommesse sportive sono destinati esclusivamente ai maggiorenni. Se la legge del Paese o dello Stato dell'utente richiede un'età superiore, ad esempio 21 anni nella maggior parte degli Stati USA, si applica tale età.
 §2. Ambito dei servizi
 1. Owltips offre contenuti digitali a pagamento, in particolare:
 - Analisi di eventi sportivi.
@@ -48,7 +48,7 @@ Validità: fino a nuovo avviso.
 1. I dati personali degli utenti sono trattati in conformità alle norme vigenti.
 2. Le informazioni dettagliate sul trattamento dei dati personali e sui cookie si trovano nell'Informativa sulla privacy di Owltips.
 §8. Bookmaker, quote e segnalazione di contenuti
-1. Attualmente mostriamo i bookmaker agli utenti di Polonia, Germania e Spagna. Presentiamo solo aziende che, per quanto a nostra conoscenza, sono autorizzate ad accettare scommesse nel Paese da cui l'utente si collega.
+1. Mostriamo i bookmaker solo in alcuni Paesi. Presentiamo solo aziende che, per quanto a nostra conoscenza, sono autorizzate ad accettare scommesse nel Paese da cui l'utente si collega o, negli Stati Uniti, in almeno uno Stato. Lì l'offerta dipende dallo Stato. Negli altri Paesi non mostriamo i nomi dei bookmaker.
 2. Determiniamo il Paese in base all'indirizzo IP. Il risultato può essere impreciso, quindi prima di scommettere l'utente deve verificare personalmente se il bookmaker è autorizzato nel suo Paese.
 3. Le quote hanno carattere puramente informativo. Non sono un'offerta né un invito al gioco, possono cambiare e possono differire dalle quote dello stesso marchio nel singolo Paese. La quota vincolante è quella indicata dal bookmaker.
 4. I nomi e i loghi dei bookmaker appartengono ai rispettivi proprietari e servono solo a indicare la fonte della quota. Non implicano collaborazione né raccomandazione.
