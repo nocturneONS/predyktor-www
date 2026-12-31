@@ -9,7 +9,6 @@ Guardamos no seu navegador apenas o que é necessário para o site funcionar e r
 | Tema e definições de visualização | Recordar o aspeto do site, a última tabela e se o chat estava aberto | Armazenamento do navegador | Até os eliminar |
 | Odds que segue e novidades | Comparar as odds em que votou com o polegar e recordar as novidades que já viu | Armazenamento do navegador | Até as eliminar |
 | Código de recomendação | Registar a recomendação se chegar através do link de um amigo | Armazenamento do navegador | 30 dias |
-| Logótipos das equipas | Não são transferidos de novo a cada atualização | Armazenamento do navegador | 30 dias |
 | Página de regresso após o início de sessão | Voltar à página de onde veio | Armazenamento do separador | Até fechar o separador |
 Pode eliminar estes dados nas definições do navegador. O site continuará a funcionar, mas a sua sessão será terminada e as definições predefinidas serão repostas. Se bloquear o armazenamento de dados, o início de sessão pode não funcionar.
 Contamos as visitas nós próprios, sem cookies e sem guardar nada no seu navegador. Nestas estatísticas não guardamos o endereço IP nem o número da conta. Se ativar no navegador «Do Not Track» ou Global Privacy Control, não o contaremos de todo.
@@ -34,7 +33,7 @@ Não pedimos dados do cartão, chaves privadas nem a frase de recuperação da c
 ## 5. A quem transmitimos os dados
 Só podem receber dados:
 - os fornecedores de alojamento, bases de dados, início de sessão e correio eletrónico que atuam por nossa conta,
-- os fornecedores de elementos da página, como tipos de letra e logótipos das equipas, aos quais o navegador transmite o seu endereço IP,
+- os fornecedores de elementos da página, como tipos de letra, aos quais o navegador transmite o seu endereço IP,
 - o fornecedor de uma conta externa ou de uma aplicação de mensagens, se optar por usá-la,
 - os consultores jurídicos e contabilísticos,
 - as autoridades públicas, quando a lei o exigir.

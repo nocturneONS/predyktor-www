@@ -9,7 +9,6 @@ We store in your browser only what the site needs to work and to remember your s
 | Theme and view settings | Remembering the look of the site, your last table and whether the chat was open | Browser storage | Until you delete it |
 | Followed odds and new items | Comparing the odds you gave a thumb and remembering which new items you have already seen | Browser storage | Until you delete it |
 | Referral code | Crediting a referral if you arrive from a friend's link | Browser storage | 30 days |
-| Team logos | They are not downloaded again on every refresh | Browser storage | 30 days |
 | Where to return after login | Taking you back to the page you came from | Tab storage | Until you close the tab |
 You can delete this data in your browser settings. The site will still work, but you will be logged out and the default settings will return. If you block data storage, logging in may not work.
 We count visits ourselves, without cookies and without storing anything in your browser. We do not save your IP address or account number in these statistics. If you turn on “Do Not Track” or Global Privacy Control in your browser, we will not count you at all.
@@ -34,7 +33,7 @@ We do not ask for card details, private keys or a wallet recovery phrase. Blockc
 ## 5. Who we share data with
 Data may be received only by:
 - hosting, database, login and e-mail providers acting on our instructions,
-- providers of page elements such as fonts and team logos, to whom your browser sends your IP address,
+- providers of page elements such as fonts, to whom your browser sends your IP address,
 - the provider of an external account or messaging app, if you choose to use one,
 - legal and accounting advisers,
 - public authorities, where the law requires it.

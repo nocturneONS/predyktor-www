@@ -69,8 +69,20 @@
     $("sys-message").textContent = "Sprawdzono " + when(d.generated_at) + ". Odświeża się co 10 minut.";
     detail(); lines();
   }
+  /** Drużyny bez koszulki (właściciel, 31.12.2026): listę liczy standings/logos.py w repo predyktor. */
+  const SPORT = { football: "Piłka nożna", nba: "NBA", euroleague: "Euroliga", nhl: "NHL", nfl: "NFL", tennis: "Tenis", cs2: "CS2" };
+  async function kits() {
+    const box = $("sys-kits"); if (!box) return;
+    try {
+      const r = await fetch(API + "/standings?id=logos", { cache: "no-store" }), d = await r.json(); if (!r.ok || !d.teams) throw Error();
+      const list = d.teams.missing; if (!Array.isArray(list)) throw Error();
+      box.innerHTML = (d.teams.note ? '<p class="sys-msg s-warn">' + esc("Lista może być niepełna: " + d.teams.note + ".") + "</p>" : "")
+        + (list.length ? '<ul class="sys-kits">' + list.map((m) => "<li><b>" + esc(m.name) + "</b> " + esc([SPORT[m.sport] || m.sport, m.league].filter((x, i, a) => x && a.indexOf(x) === i).join(", ")) + ": brakuje " + esc({ koszulka: "koszulki", kraj: "kraju" }[m.what] || "koszulki albo zapisu nazwy") + "</li>").join("") + "</ul>" : '<p class="sys-msg s-ok">Wszystkie drużyny mają ikony.</p>')
+        + '<p class="review-meta">Stan z ' + esc(when(d.generated_at)) + ".</p>";
+    } catch { box.innerHTML = '<p class="sys-msg s-unknown">Nie udało się pobrać listy braków. Spróbuj ponownie za chwilę.</p>'; }
+  }
   async function load() {
-    if (!$("sys-map") || busy) return; busy = true;
+    if (!$("sys-map") || busy) return; busy = true; void kits();
     const h = $("page-title"); if (h) h.textContent = "Stan systemu";
     if (!data) $("sys-message").textContent = "Sprawdzanie…";
     try { data = await call(); at = Date.now(); render(); }
