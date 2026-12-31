@@ -47,7 +47,14 @@ Validità: fino a nuovo avviso.
 §7. Dati personali
 1. I dati personali degli utenti sono trattati in conformità alle norme vigenti.
 2. Le informazioni dettagliate sul trattamento dei dati personali e sui cookie si trovano nell'Informativa sulla privacy di Owltips.
-§8. Disposizioni finali
+§8. Bookmaker, quote e segnalazione di contenuti
+1. Attualmente mostriamo i bookmaker agli utenti di Polonia, Germania e Spagna. Presentiamo solo aziende che, per quanto a nostra conoscenza, sono autorizzate ad accettare scommesse nel Paese da cui l'utente si collega.
+2. Determiniamo il Paese in base all'indirizzo IP. Il risultato può essere impreciso, quindi prima di scommettere l'utente deve verificare personalmente se il bookmaker è autorizzato nel suo Paese.
+3. Le quote hanno carattere puramente informativo. Non sono un'offerta né un invito al gioco, possono cambiare e possono differire dalle quote dello stesso marchio nel singolo Paese. La quota vincolante è quella indicata dal bookmaker.
+4. I nomi e i loghi dei bookmaker appartengono ai rispettivi proprietari e servono solo a indicare la fonte della quota. Non implicano collaborazione né raccomandazione.
+5. Owltips non riceve compensi dai bookmaker mostrati.
+6. I contenuti che violano la legge o i presenti termini, compresi i messaggi di altri utenti, possono essere segnalati a: support@owltips.app. La segnalazione deve indicare il contenuto e il motivo. Dopo la verifica rimuoviamo i contenuti che violano la legge o i presenti termini.
+§9. Disposizioni finali
 1. Per quanto non regolato dai presenti termini si applicano le disposizioni di legge pertinenti.
 2. Owltips si riserva il diritto di aggiornare i presenti termini per giustificati motivi legali, tecnici o organizzativi.
 3. La versione attuale dei presenti termini è disponibile sul sito di Owltips.

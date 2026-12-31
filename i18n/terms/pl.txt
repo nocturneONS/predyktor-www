@@ -47,7 +47,14 @@ Data obowiązywania: do odwołania.
 §7. Dane osobowe
 1. Dane osobowe użytkowników przetwarzane są zgodnie z obowiązującymi przepisami.
 2. Szczegółowe informacje dotyczące przetwarzania danych osobowych i plików cookies znajdują się w Polityce Prywatności Owltips.
-§8. Postanowienia końcowe
+§8. Bukmacherzy, kursy i zgłaszanie treści
+1. Bukmacherów pokazujemy obecnie użytkownikom z Polski, Niemiec i Hiszpanii. Prezentujemy wyłącznie firmy, które według naszej wiedzy mają zezwolenie na przyjmowanie zakładów w kraju, z którego łączy się użytkownik.
+2. Kraj ustalamy na podstawie adresu IP. Ustalenie to może być niedokładne, dlatego przed zawarciem zakładu użytkownik powinien sam sprawdzić, czy bukmacher ma zezwolenie w jego kraju.
+3. Kursy mają charakter wyłącznie informacyjny. Nie są ofertą ani zachętą do gry, mogą się zmienić i mogą różnić się od kursów tej samej marki w danym kraju. Wiążący kurs podaje bukmacher.
+4. Nazwy i logo bukmacherów należą do ich właścicieli i służą wyłącznie do wskazania źródła kursu. Nie oznaczają współpracy ani rekomendacji.
+5. Owltips nie otrzymuje wynagrodzenia od prezentowanych bukmacherów.
+6. Treści naruszające prawo lub regulamin, także wpisy innych użytkowników, można zgłosić na adres: support@owltips.app. Zgłoszenie powinno wskazywać treść i powód. Po sprawdzeniu usuwamy treści, które naruszają prawo lub regulamin.
+§9. Postanowienia końcowe
 1. W sprawach nieuregulowanych niniejszym regulaminem zastosowanie mają właściwe przepisy prawa.
 2. Owltips zastrzega sobie prawo do aktualizacji regulaminu z uzasadnionych przyczyn prawnych, technicznych lub organizacyjnych.
 3. Aktualna wersja regulaminu dostępna jest na stronie Owltips.

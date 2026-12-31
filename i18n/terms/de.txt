@@ -47,7 +47,14 @@ Gültig: bis auf Weiteres.
 §7. Personenbezogene Daten
 1. Personenbezogene Daten der Nutzer werden gemäß den geltenden Vorschriften verarbeitet.
 2. Ausführliche Informationen zur Verarbeitung personenbezogener Daten und zu Cookies enthält die Datenschutzerklärung von Owltips.
-§8. Schlussbestimmungen
+§8. Buchmacher, Quoten und Meldung von Inhalten
+1. Buchmacher zeigen wir derzeit Nutzern aus Polen, Deutschland und Spanien. Wir zeigen ausschließlich Unternehmen, die nach unserer Kenntnis in dem Land, aus dem der Nutzer zugreift, eine Erlaubnis zur Annahme von Wetten haben.
+2. Das Land bestimmen wir anhand der IP-Adresse. Diese Bestimmung kann ungenau sein. Deshalb sollte der Nutzer vor dem Abschluss einer Wette selbst prüfen, ob der Buchmacher in seinem Land eine Erlaubnis hat.
+3. Die Quoten dienen ausschließlich der Information. Sie sind weder ein Angebot noch eine Aufforderung zum Spielen, können sich ändern und können von den Quoten derselben Marke im jeweiligen Land abweichen. Verbindlich ist die Quote beim Buchmacher.
+4. Namen und Logos der Buchmacher gehören ihren Inhabern und dienen ausschließlich dazu, die Quelle der Quote anzugeben. Sie bedeuten weder eine Zusammenarbeit noch eine Empfehlung.
+5. Owltips erhält keine Vergütung von den gezeigten Buchmachern.
+6. Inhalte, die gegen das Recht oder diese Nutzungsbedingungen verstoßen, auch Beiträge anderer Nutzer, können gemeldet werden an: support@owltips.app. Die Meldung sollte den Inhalt und den Grund nennen. Nach der Prüfung entfernen wir Inhalte, die gegen das Recht oder diese Nutzungsbedingungen verstoßen.
+§9. Schlussbestimmungen
 1. Für Angelegenheiten, die in diesen Nutzungsbedingungen nicht geregelt sind, gelten die einschlägigen gesetzlichen Vorschriften.
 2. Owltips behält sich das Recht vor, diese Nutzungsbedingungen aus berechtigten rechtlichen, technischen oder organisatorischen Gründen zu aktualisieren.
 3. Die aktuelle Fassung der Nutzungsbedingungen ist auf der Website von Owltips verfügbar.

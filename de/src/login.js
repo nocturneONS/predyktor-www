@@ -4,7 +4,7 @@
 (() => {
   const SUPABASE_URL = "https://aruivojpzsotaenoppti.supabase.co", KEY = "sb_publishable_Zhx_fahmjbsnlyHbQsCcrg_9BMeEDpq";
   const API = "https://predyktor-user-api.psz3ola4.workers.dev";
-  const TERMS_VERSION = "2026-12-25"; // ta sama co w tools/build-i18n.mjs; pilnuje tego test
+  const TERMS_VERSION = "2026-12-31"; // ta sama co w tools/build-i18n.mjs; pilnuje tego test
   const NICK = /^[A-Za-z0-9]{3,24}$/, MIN = 10;
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.replace(/^#/, ""));

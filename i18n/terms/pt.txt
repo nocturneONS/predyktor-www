@@ -47,7 +47,14 @@ Em vigor: até indicação em contrário.
 §7. Dados pessoais
 1. Os dados pessoais dos utilizadores são tratados de acordo com a legislação em vigor.
 2. As informações detalhadas sobre o tratamento de dados pessoais e sobre cookies constam da Política de Privacidade da Owltips.
-§8. Disposições finais
+§8. Casas de apostas, odds e denúncia de conteúdos
+1. Atualmente, mostramos casas de apostas aos utilizadores da Polónia, da Alemanha e de Espanha. Apresentamos apenas empresas que, tanto quanto sabemos, têm licença para aceitar apostas no país a partir do qual o utilizador se liga.
+2. Determinamos o país com base no endereço IP. Esta determinação pode ser imprecisa, pelo que, antes de apostar, o utilizador deve verificar por si próprio se a casa de apostas tem licença no seu país.
+3. As odds têm caráter meramente informativo. Não são uma oferta nem um incentivo ao jogo, podem mudar e podem diferir das odds da mesma marca em cada país. A odd vinculativa é a indicada pela casa de apostas.
+4. Os nomes e logótipos das casas de apostas pertencem aos respetivos proprietários e servem apenas para indicar a fonte da odd. Não implicam colaboração nem recomendação.
+5. A Owltips não recebe remuneração das casas de apostas apresentadas.
+6. Os conteúdos que violem a lei ou estes termos, incluindo publicações de outros utilizadores, podem ser denunciados para: support@owltips.app. A denúncia deve indicar o conteúdo e o motivo. Após a verificação, removemos os conteúdos que violam a lei ou estes termos.
+§9. Disposições finais
 1. Nas matérias não reguladas por estes termos aplica-se a legislação pertinente.
 2. A Owltips reserva-se o direito de atualizar estes termos por motivos legais, técnicos ou organizativos justificados.
 3. A versão atual destes termos está disponível no site da Owltips.
