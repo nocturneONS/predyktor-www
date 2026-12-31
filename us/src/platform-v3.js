@@ -244,10 +244,10 @@
   function bestHtml(t) {
     // Bez nazwy firmy (każdy poza adminem): najwyższy kurs (właściciel, 31.12.2026, 17:23 i 17:38).
     if (!t.best && NO_BOOKS) return '<div class="best"></div>';
-    if (t.best?.ref) return "<div class=\"best\" title=\"Highest sportsbook odds\"><span class=\"odds\">" + odd(t.best.odds) + '</span></div>';
+    if (t.best?.ref) return '<div class="best"><span class="odds">' + odd(t.best.odds) + '</span></div>';
     if (!t.best) return "<div class=\"best\"><small style=\"text-align:left\">odds<br>unavailable</small></div>";
     const p = t.best.provider ? String(t.best.provider).toLowerCase() : "";
-    return "<div class=\"best\" title=\"Highest sportsbook odds\">" + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';
+    return '<div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';
   }
   function voteButtons(t, only) {
     if (t.item) t = { ...oddsVotes(t.item), open: t.open };
