@@ -591,7 +591,7 @@ html[data-theme=dark] .plan{background:linear-gradient(160deg,#383c39,#2e2e2e 46
 .plan ul{list-style:none;margin:1.25rem 0 0;padding:0;display:grid;gap:.6875rem;justify-content:center;text-align:left;font-size:.9375rem;line-height:1.35}.plan li{display:flex;align-items:center;gap:.6875rem}.plan li svg{flex:none;width:1.25rem;height:1.25rem;color:var(--pl)}html[data-theme=light] .plan li svg{color:#5f7a00}
 .plan-wave{position:absolute;right:-1px;bottom:-1px;width:58%;height:4.625rem;border-bottom-right-radius:1.0625rem;fill:var(--pl)}.plan-wave path{opacity:.16}.plan-wave path+path{opacity:.1}.plan-top .plan-wave path{opacity:.42}.plan-top .plan-wave path+path{opacity:.2}
 @media (prefers-reduced-motion:reduce){.plan-go{transition:none}}
-.vip-foot.vip-region{font-size:.9375rem;color:var(--text)}.al-region{margin:0 0 .75rem;line-height:1.5}
+.al-region{margin:0 0 .75rem;line-height:1.5}
 .vip-foot{font-size:.78125rem;color:var(--muted);margin:1.25rem 2px;line-height:1.5;text-align:center}html[data-theme=light] .vip-foot{color:#53616a}
 @container (max-width:40rem){.plans{width:auto;grid-template-columns:minmax(0,1fr);max-width:26.25rem;margin:1.125rem auto 0}.plan:not(.plan-top){margin-block:0}}
 /* Zakup Premium (25.12.2026) */
@@ -1354,6 +1354,6 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 /* Formuła 1: flaga i nazwa wyścigu zamiast pary drużyn (właściciel, 29.12.2026, 20:15) */
 .race{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-width:0}.race .fi{flex:none;width:1.75rem;height:1.3125rem;border-radius:.1875rem;background-size:cover}.race b{min-width:0;font-weight:600;overflow-wrap:break-word}.h2h-head.is-race{display:flex;justify-content:center}.is-race .race .fi{width:3rem;height:2.25rem}.is-race .race{gap:.875rem;font-size:1.25rem}
 .me-match b:has(>.race){display:flex;justify-content:center}
-/* Kraj bez naszych bukmacherów (właściciel, 30.12.2026, 23:09): kurs orientacyjny, bez Value Bets i porównania kursów */
+/* Kraj bez naszych bukmacherów (właściciel, 30.12.2026, 23:09): bez Value Bets i porównania kursów. Bukmacherów, porównanie kursów i Value Bets widzi na razie tylko admin (31.12.2026, 17:38) */
 .abroad,.books-es,.books-pt,.books-it{display:none}html[data-books=es] .books-es,html[data-books=pt] .books-pt,html[data-books=it] .books-it{display:block}html[data-books=none] .abroad{display:block}html[data-books=none] :is(.at-home,#help-value,[data-nav=value]){display:none!important}
-.best.is-ref{flex-direction:column;align-items:flex-start;gap:0;min-width:0;line-height:1.2}.app .best.is-ref small{text-align:left;color:var(--muted)}@media (max-width:42.5em){.app .best.is-ref small{max-width:4.25rem;font-size:.625rem;line-height:1.1}}.post-tip strong small{display:block;font-size:.6875rem;font-weight:500;color:var(--muted)}
+.me-l .me-best s{display:none}@media (max-width:53.75em){.app .me.solo .me-l{padding-bottom:.625rem}.app .me.solo .me-foot:has(.me-best){flex-wrap:wrap;row-gap:.375rem}.app .me.solo .me-foot .me-best{order:-1;flex:0 0 100%;justify-content:center}.app .me.solo .me-best b{font-size:1.0625rem}}html:not(.sees-books) .ml-more{text-align:left}html:not(.sees-books) :is([data-nav=value],#help-value,.books-es,.books-pt,.books-it,.foot-books){display:none!important}.post-tip strong small{display:block;font-size:.6875rem;font-weight:500;color:var(--muted)}
