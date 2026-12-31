@@ -249,11 +249,14 @@
     const p = t.best.provider ? String(t.best.provider).toLowerCase() : "";
     return '<div class="best">' + (BOOK[p] ? '<img class="logo" width="28" height="28" src="' + LOGO(p) + '" alt="' + esc(BOOK[p]) + '" title="' + esc(BOOK[p]) + '">' : "") + '<span class="odds">' + odd(t.best.odds) + '</span></div>';
   }
+  // Przy kciuku udział w głosach, a liczba głosów w dymku (właściciel, 31.12.2026, 19:50). Dół dopełnia do 100%.
+  const votePct = (t, d) => { const all = t.up + t.down, up = all ? Math.round(100 * t.up / all) : 0; return (d === "up" ? up : all ? 100 - up : 0) + "%"; };
+  const voteCount = (n) => n + (n === 1 ? " głos" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? " głosy" : " głosów");
   function voteButtons(t, only) {
     if (t.item) t = { ...oddsVotes(t.item), open: t.open };
     const why = !t.open ? "Głosowanie zamknięte, mecz się rozpoczął" : !state.session ? "Zaloguj się, aby głosować" : "";
     return (only ? [only] : ["up", "down"]).map((d) => { const on = t.my === d, name = d === "up" ? "Kciuk w górę" : "Kciuk w dół", label = on ? "Cofnij: " + name : name;
-      return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' aria-label="' + esc(label + ", razem: " + t[d] + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + t[d] + '</span></button>'; }).join("");
+      return '<button class="vote thumb ' + d + '" type="button" data-vote="' + d + '" data-vote-id="' + esc(t.id) + '" data-tip="' + voteCount(t[d]) + '" aria-pressed="' + on + '"' + (t.open ? "" : ' aria-disabled="true"') + ' aria-label="' + esc(label + ", " + votePct(t, d) + ", " + voteCount(t[d]) + (why ? ". " + why : "")) + '">' + THUMB(d === "down") + '<span>' + votePct(t, d) + '</span></button>'; }).join("");
   }
   const RESULT = { won: "Trafiony", lost: "Nietrafiony", void: "Zwrot" };
   // Nazwa linii pod typem i krótka nazwa zakładu, jak na kafelkach kursów (właściciel, 27.12.2026, 10:53): „Chelsea”, a pod spodem „Zwycięzca meczu”.
@@ -616,15 +619,16 @@
       // Aktualizacja w miejscu, żeby nie przerwać tańca kciuka.
       tmp.querySelectorAll(".thumb").forEach((fresh) => {
         const b = box.querySelector('.thumb[data-vote="' + fresh.dataset.vote + '"]'); if (!b) return;
-        ["aria-pressed", "aria-label"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
+        ["aria-pressed", "aria-label", "data-tip"].forEach((a) => b.setAttribute(a, fresh.getAttribute(a)));
         if (fresh.hasAttribute("aria-disabled")) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
         b.querySelector("span").textContent = fresh.querySelector("span").textContent; b.setAttribute("aria-busy", String(pending.has(t.id)));
       });
     });
+    window.dispatchEvent(new CustomEvent("owltips:tip", { detail: "refresh" })); // otwarty dymek pokazuje nową liczbę
   }
   // Krótki dymek przy przycisku (działa też w szczegółach typu, gdzie nie ma paska statusu).
   function voteNote(b, text) {
-    document.querySelectorAll(".vote-note").forEach((n) => n.remove());
+    document.querySelectorAll(".vote-note").forEach((n) => n.remove()); window.dispatchEvent(new CustomEvent("owltips:tip", { detail: "hide" })); // komunikat zamiast dymka z liczbą głosów
     const n = document.createElement("span"); n.className = "vote-note"; n.setAttribute("role", "status"); n.textContent = text;
     b.parentElement.style.position = "relative"; b.parentElement.appendChild(n);
     setTimeout(() => n.remove(), 2600);
@@ -1028,8 +1032,8 @@
   function inOrder(k, rows) {
     const { by, up } = sortOf[k];
     if (by === "date") { const at = (x) => Date.parse(x.start) || 9e15; return [...rows].sort((a, b) => (at(a) - at(b)) * (up ? 1 : -1)); } // bez daty na końcu
-    // Kciuki (28.12.2026, 18:29): przy tej samej liczbie zostaje zwykła kolejność, od największej różnicy.
-    const thumbs = (x) => (x.t && !x.t.item ? x.t : oddsVotes(x.vote))[by];
+    // Kciuki (28.12.2026, 18:29): przy tym samym wyniku zostaje zwykła kolejność, od największej różnicy.
+    const thumbs = (x) => { const v = x.t && !x.t.item ? x.t : oddsVotes(x.vote); return parseInt(votePct(v, by), 10) * 1e6 + v[by]; }; // tak jak na kciuku: procent, przy równym więcej głosów
     if (by === "up" || by === "down") return [...rows].sort((a, b) => (thumbs(a) - thumbs(b)) * (up ? 1 : -1));
     if (by === "odds") return [...rows].sort((a, b) => (a.odds - b.odds) * (up ? 1 : -1));
     return up ? [...rows].reverse() : rows;

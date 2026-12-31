@@ -16,12 +16,13 @@ export const PRIVACY_VERSION = "2026-12-31";
 const PRIVACY = { pl: "Polityka prywatności", us: "Privacy and Cookie Policy", de: "Datenschutz- und Cookie-Richtlinie", es: "Política de privacidad y cookies", it: "Informativa sulla privacy e sui cookie", pt: "Política de privacidade e de cookies" };
 // Ostrzeżenie w stopce (właściciel, 30.12.2026, 22:45): osobne dla każdego języka, z pomocą z danego kraju. Uzasadnienie: claude/Stopka-wymogi-prawne-i-konkurencja-2026-12-30.md w projekcie.
 // United States: przy wejściu z USA functions/_middleware.js zamienia 18+ na 21+.
+// Telefon pomocy stoi w osobnym wierszu nad ostrzeżeniem (właściciel, 31.12.2026, 20:05).
 export const HELP = {
-  pl: ["18+", "https://uzaleznieniabehawioralne.pl/", "UzaleznieniaBehawioralne.pl", "Hazard wiąże się z ryzykiem i może uzależniać. Gra u nielegalnych bukmacherów jest karalna. Pomoc: 801 889 880."],
-  de: ["18+", "https://www.check-dein-spiel.de/", "Check-dein-Spiel.de", "Glücksspiel kann süchtig machen. Kostenlose Hilfe: 0800 1 37 27 00."],
+  pl: ["18+", "https://uzaleznieniabehawioralne.pl/", "UzaleznieniaBehawioralne.pl", "Pomoc: 801 889 880<br>Hazard wiąże się z ryzykiem i może uzależniać. Gra u nielegalnych bukmacherów jest karalna."],
+  de: ["18+", "https://www.check-dein-spiel.de/", "Check-dein-Spiel.de", "Kostenlose Hilfe: 0800 1 37 27 00<br>Glücksspiel kann süchtig machen."],
   es: ["+18", "https://www.juegoseguro.es/", "JuegoSeguro.es", "La ludopatía es un riesgo del juego. Solo para mayores de 18 años."],
-  it: ["18+", "https://www.iss.it/dipendenze", "ISS.it", "Il gioco è vietato ai minori e può causare dipendenza. Aiuto: 800 558822."],
-  pt: ["18+", "https://www.icad.pt/", "ICAD.pt", "O jogo pode causar dependência. Ajuda: Linha Vida 1414."],
+  it: ["18+", "https://www.iss.it/dipendenze", "ISS.it", "Aiuto: 800 558822<br>Il gioco è vietato ai minori e può causare dipendenza."],
+  pt: ["18+", "https://www.icad.pt/", "ICAD.pt", "Ajuda: Linha Vida 1414<br>O jogo pode causar dependência."],
   us: ["18+", "https://www.ncpgambling.org/help-treatment/", "NCPGambling.org", "Gambling problem? Call 1-800-GAMBLER."],
 };
 // Zdanie o zezwoleniach (właściciel, 31.12.2026, 11:43): widać je tylko tam, gdzie pokazujemy bukmacherów (data-books z functions/_middleware.js), w języku czytelnika. §8 regulaminu nie wymienia krajów, więc nowy kraj wymaga tylko sprawdzenia licencji.

@@ -18,3 +18,10 @@ test("Moje typy: rozliczony typ znika (30.12.2026, 23:55)",()=>{
  assert.equal(waiting({start:ago(80),status:"published",result:null}),false); assert.equal(waiting({start:ago(-2),status:"published",result:null}),false);
  assert.match(js,/tips\.filter\(waiting\)/);
 });
+test("kciuki: udział w procentach, liczba głosów w dymku (właściciel, 31.12.2026, 19:50)",()=>{
+ const src=/const votePct = [^\n]*\n\s*const voteCount = [^\n]*\n/.exec(js)[0],{votePct,voteCount}=new Function(src+"return {votePct,voteCount}")();
+ const pair=(up,down)=>[votePct({up,down},"up"),votePct({up,down},"down")];
+ assert.deepEqual([pair(15,3),pair(0,0),pair(1,0),pair(0,4),pair(1,1),pair(1,2),pair(1,7)],[["83%","17%"],["0%","0%"],["100%","0%"],["0%","100%"],["50%","50%"],["33%","67%"],["13%","87%"]]);
+ assert.deepEqual([0,1,2,4,5,12,15,22,112].map(voteCount),["0 głosów","1 głos","2 głosy","4 głosy","5 głosów","12 głosów","15 głosów","22 głosy","112 głosów"]);
+ assert.match(js,/data-vote-id="' \+ esc\(t\.id\) \+ '" data-tip="' \+ voteCount/); assert.match(js,/"aria-label", "data-tip"\]\.forEach/);
+});
