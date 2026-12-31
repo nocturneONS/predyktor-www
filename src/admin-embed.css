@@ -57,7 +57,7 @@
 #admin-view .message{min-height:1.125rem}
 #admin-view .view{display:none}
 #admin-view .view.active{display:block}
-@media (max-width:62.5em){#admin-view .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:56.25em){#admin-view .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:43.75em){#admin-view .topbar{height:auto;min-height:4.875rem;margin-bottom:1.25rem;gap:.625rem}#admin-view .topbar h1{font-size:1.1875rem}#admin-view .top-actions{gap:.375rem}#admin-view .top-actions #admin-email{display:none}#admin-view .metric-grid{gap:.5rem}#admin-view .metric{padding:.75rem}#admin-view .metric strong{font-size:1.375rem}#admin-view .section-intro{align-items:flex-start;flex-direction:column}#admin-view .csv-layout{grid-template-columns:1fr}#admin-view .review-top{flex-direction:column}#admin-view .review-actions{justify-content:flex-start}}
 #admin-view .review-card label{display:grid;gap:.4375rem;margin:.75rem 0;color:var(--muted);font-size:.8125rem}
 #admin-view .review-card .empty-state{margin:.75rem 0;padding:.75rem}
@@ -176,13 +176,13 @@
 #admin-view .add-tip-odds .add-tip-price{width:5.25rem;height:auto;margin:0}
 #admin-view .add-tip-odds .add-tip-book{width:7.5rem}
 @media (max-width:37.5em){#admin-view .add-tip-market .result-candidate:has(.add-tip-odds){flex-wrap:wrap}#admin-view .add-tip-odds{flex:1 1 100%}#admin-view .add-tip-choice{flex:1 1 100%}}
-@media (max-width:62.5em){#admin-view .pick-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}#admin-view .pick-segs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:56.25em){#admin-view .pick-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}#admin-view .pick-segs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:37.5em){#admin-view .pick-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #admin-view .pick-card textarea,#admin-view #view-add-tip textarea{width:100%;background:var(--fill);color:var(--text);border:1px solid transparent;border-radius:.5rem;padding:.625rem .75rem;font:inherit;resize:vertical}
 #admin-view #pick-status,#admin-view #pick-report-days{min-width:9.375rem}
 #admin-view .vt-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
 #admin-view .vt-h{font-size:.8125rem;margin:1.125rem 0 .5rem}
-@media (max-width:62.5em){#admin-view .vt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:56.25em){#admin-view .vt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #admin-view #fb-upcoming .table,#admin-view #fb-settled .table{min-width:51.25rem}
 #admin-view .fb-strong b{color:var(--accent)}
 #admin-view .fb-signal{display:block}
@@ -329,7 +329,7 @@
 #admin-view #view-users .section-intro{display:grid;justify-items:start;gap:.875rem}#admin-view #view-users .section-intro p{max-width:85ch}
 #admin-view #view-users .news-admin-actions{display:flex;flex-flow:row wrap;align-items:center;gap:.5rem;width:100%;height:auto}#admin-view #ss-days{width:auto;min-width:8.125rem;flex:none}#admin-view #us-q{flex:0 1 21.25rem}
 #admin-view [data-us-plan]{width:auto;min-width:10rem}
-#admin-view .ss-metrics{grid-template-columns:repeat(6,minmax(0,1fr))}@media (max-width:81.25em){#admin-view .ss-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:43.75em){#admin-view .ss-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#admin-view .ss-metrics{grid-template-columns:repeat(6,minmax(0,1fr))}@media (max-width:73.125em){#admin-view .ss-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:43.75em){#admin-view .ss-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #admin-view .ss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20.625rem),1fr));gap:.875rem;margin-top:.875rem;align-items:start}
 #admin-view .ss-box{margin:0;padding:1.125rem}#admin-view .ss-box h3{margin:0 0 .75rem;font-size:.9375rem}
 #admin-view .ss-bars{list-style:none;margin:0;padding:0;display:grid;gap:.5625rem}

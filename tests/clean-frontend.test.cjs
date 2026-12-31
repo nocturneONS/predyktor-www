@@ -474,3 +474,6 @@ test("logo i nowości w menu w limonce motywu, jasna limonka tylko w ciemnym (31
 test("nowy typ jest na liście od razu, także gdy doszedł w innej sekcji (31.12.2026, 20:58)",()=>{
  const js=read("src/platform-v3.js"),body=js.slice(js.indexOf("    reload: async () => {"),js.indexOf("// Co minutę: typy")); assert.match(body,/state\.tips = [^\n]*\n\s+render\(\);/); assert.doesNotMatch(body,/if \(R\.hash === "#tips"\) render/);
 });
+test("komputer w skali 90%, telefon bez zmian (31.12.2026, 21:03)",()=>{
+ assert.match(read("src/platform-v3.css"),/@media \(min-width:53\.8125em\)\{html\{font-size:90%\}/); assert.match(read("src/platform-v3.css"),/@media \(max-width:53\.75em\)\{html\{font-size:clamp\(90%,4\.1026vw,106\.25%\)\}/); assert.match(read("src/login.css"),/@media \(min-width:53\.8125em\)\{html:has\(\.lg-page\)\{font-size:90%\}\}/);
+});
