@@ -873,9 +873,9 @@
   const PUBLIC_API = "https://predyktor-public-api.psz3ola4.workers.dev";
   const NEWS_TONE = { injury: "#dc2626", withdrawal: "#7c3aed", walkover: "#7c3aed", schedule: "#2563eb", coach: "#0891b2", organizer: "#0f766e", suspension: "#b45309", transfer: "#1d4ed8", other: "#4b5563" };
   // Kategorie na stronie; dyscypliny newsa czytelnik nie widzi.
-  const NEWS_TOPIC = { injury: "Jogadores", transfer: "Transferências", coach: "Treinadores", odds: "Movimentos das odds", general: "Eventos" };
+  const NEWS_TOPIC = { injury: "Jogadores", transfer: "Transferências", coach: "Treinadores" };
   // Kafelki pod trzema najnowszymi newsami (właściciel, 29.12.2026, 9:15): działy i dyscypliny, w każdym do 3 najnowszych. Ta sama kolejność co w functions/_post.js (BOXES).
-  const NEWS_BOX = [["injury", "Jogadores"], ["transfer", "Transferências"], ["coach", "Treinadores"], ["odds", "Movimentos das odds"], ["general", "Eventos"], ["football", "Futebol"], ["tennis", "Ténis"], ["basketball", "Basquetebol"], ["hockey", "Hóquei"], ["f1", "Fórmula 1"], ["nfl", "NFL"], ["esport", "E-sport"]];
+  const NEWS_BOX = [["injury", "Jogadores"], ["transfer", "Transferências"], ["coach", "Treinadores"], ["football", "Futebol"], ["tennis", "Ténis"], ["basketball", "Basquetebol"], ["hockey", "Hóquei"], ["f1", "Fórmula 1"], ["nfl", "NFL"], ["esport", "E-sport"]];
   const newsBoxes = (all) => '<div class="nw-boxes">' + NEWS_BOX.map(([k, name]) => { const l = (all[k] || []).slice(0, 3); return '<section class="db-tile nw-box"><header><h2>' + name + '</h2></header><div class="db-rows">' + (l.length ? l.map((n) => newsCard(n)).join("") : "<div class=\"db-none\"><p>Sem notícias.</p></div>") + '</div></section>'; }).join("") + '</div>';
   // Jedna strona bez numerów stron i filtrów (właściciel, 29.12.2026, 9:57 i 27.12.2026, 18:29).
   const home = { news: null, run: 0 };
@@ -891,7 +891,7 @@
     const post = n.kind === "post", url = post ? NEWS_ROOT + "/" + n.slug : /^https:\/\//.test(n.url || "") ? n.url : "", when = n.reviewed_at || n.published_at, t = Date.parse(when || "");
     return { title: (post ? n.title : n.summary || n.title) || "", lead: post ? n.lead || "" : "", open: url ? '<a class="nw-link" href="' + esc(url) + '"' + (post ? "" : ' target="_blank" rel="noopener nofollow"') + '>' : '<div class="nw-link">', close: url ? "</a>" : "</div>",
       date: Number.isFinite(t) ? '<time datetime="' + new Date(t).toISOString() + '">' + esc(ago(when)) + '</time>' : "",
-      meta: '<span class="nw-meta">' + '<b>' + esc(NEWS_TOPIC[n.topic] || NEWS_TOPIC.general) + '</b>' + (n.unconfirmed ? '<em class="nw-unsure">' + "Não confirmado" + '</em>' : "") + (n.source ? '<span>' + "Fonte: {s}".replace("{s}", () => esc(n.source)) + '</span>' : "") + '</span>' };
+      meta: '<span class="nw-meta">' + (NEWS_TOPIC[n.topic] ? '<b>' + esc(NEWS_TOPIC[n.topic]) + '</b>' : "") + (n.unconfirmed ? '<em class="nw-unsure">' + "Não confirmado" + '</em>' : "") + (n.source ? '<span>' + "Fonte: {s}".replace("{s}", () => esc(n.source)) + '</span>' : "") + '</span>' };
   }
   const newsCard = (n, big, lead = big === true) => { const p = newsParts(n); return '<article class="nw' + (big === true ? " nw-lead" : "") + '">' + p.open + newsCover(n, big === true) + '<span class="nw-body">' + p.date + '<h3>' + esc(p.title) + '</h3>' + (lead && p.lead ? '<p class="nw-intro">' + esc(p.lead) + '</p>' : "") + p.meta + '</span>' + p.close + '</article>'; };
   // Ten sam układ co na serwerze: layout w functions/_post.js.

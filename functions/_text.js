@@ -24,7 +24,7 @@ export const TEXT = {
   "downText": "Spróbuj ponownie za kilka minut.",
   "back": "Wszystkie wiadomości",
   "desc": "{n}: najnowsze wiadomości, składy i zmiany ważne przed meczem. Owltips.",
-  "descAll": "Najnowsze wiadomości sportowe: zawodnicy, transfery, trenerzy, ruchy kursów i zmiany ważne przed meczem.",
+  "descAll": "Najnowsze wiadomości sportowe: zawodnicy, transfery, trenerzy i zmiany ważne przed meczem.",
   "cat": {
    "tennis": "Tenis",
    "football": "Piłka nożna",
@@ -35,10 +35,8 @@ export const TEXT = {
    "esport": "E-sport"
   },
   "topic": {
-   "general": "Wydarzenia",
    "transfer": "Transfery",
    "coach": "Trenerzy",
-   "odds": "Ruchy kursów",
    "injury": "Zawodnicy"
   },
   "all": "Wszystkie",
@@ -68,7 +66,7 @@ export const TEXT = {
   "downText": "Versuche es in ein paar Minuten noch einmal.",
   "back": "Alle News",
   "desc": "{n}: aktuelle News, Aufstellungen und wichtige Änderungen vor dem Spiel. Owltips.",
-  "descAll": "Aktuelle Sportnews: Spieler, Transfers, Trainer, Quotenbewegungen und wichtige Änderungen vor dem Spiel.",
+  "descAll": "Aktuelle Sportnews: Spieler, Transfers, Trainer und wichtige Änderungen vor dem Spiel.",
   "cat": {
    "tennis": "Tennis",
    "football": "Fußball",
@@ -79,10 +77,8 @@ export const TEXT = {
    "esport": "E-Sport"
   },
   "topic": {
-   "general": "Ereignisse",
    "transfer": "Transfers",
    "coach": "Trainer",
-   "odds": "Quotenbewegungen",
    "injury": "Spieler"
   },
   "all": "Alle",
@@ -112,7 +108,7 @@ export const TEXT = {
   "downText": "Inténtalo de nuevo en unos minutos.",
   "back": "Todas las noticias",
   "desc": "{n}: últimas noticias, alineaciones y cambios importantes antes del partido. Owltips.",
-  "descAll": "Últimas noticias deportivas: jugadores, fichajes, entrenadores, movimientos de cuotas y cambios importantes antes del partido.",
+  "descAll": "Últimas noticias deportivas: jugadores, fichajes, entrenadores y cambios importantes antes del partido.",
   "cat": {
    "tennis": "Tenis",
    "football": "Fútbol",
@@ -123,10 +119,8 @@ export const TEXT = {
    "esport": "Esports"
   },
   "topic": {
-   "general": "Eventos",
    "transfer": "Fichajes",
    "coach": "Entrenadores",
-   "odds": "Movimientos de cuotas",
    "injury": "Jugadores"
   },
   "all": "Todas",
@@ -156,7 +150,7 @@ export const TEXT = {
   "downText": "Riprova tra qualche minuto.",
   "back": "Tutte le notizie",
   "desc": "{n}: ultime notizie, formazioni e cambiamenti importanti prima della partita. Owltips.",
-  "descAll": "Ultime notizie sportive: giocatori, trasferimenti, allenatori, movimenti delle quote e cambiamenti importanti prima della partita.",
+  "descAll": "Ultime notizie sportive: giocatori, trasferimenti, allenatori e cambiamenti importanti prima della partita.",
   "cat": {
    "tennis": "Tennis",
    "football": "Calcio",
@@ -167,10 +161,8 @@ export const TEXT = {
    "esport": "Esport"
   },
   "topic": {
-   "general": "Eventi",
    "transfer": "Trasferimenti",
    "coach": "Allenatori",
-   "odds": "Movimenti delle quote",
    "injury": "Giocatori"
   },
   "all": "Tutte",
@@ -200,7 +192,7 @@ export const TEXT = {
   "downText": "Tenta novamente dentro de alguns minutos.",
   "back": "Todas as notícias",
   "desc": "{n}: últimas notícias, equipas e mudanças importantes antes do jogo. Owltips.",
-  "descAll": "Últimas notícias desportivas: jogadores, transferências, treinadores, movimentos das odds e mudanças importantes antes do jogo.",
+  "descAll": "Últimas notícias desportivas: jogadores, transferências, treinadores e mudanças importantes antes do jogo.",
   "cat": {
    "tennis": "Ténis",
    "football": "Futebol",
@@ -211,10 +203,8 @@ export const TEXT = {
    "esport": "Esports"
   },
   "topic": {
-   "general": "Eventos",
    "transfer": "Transferências",
    "coach": "Treinadores",
-   "odds": "Movimentos das odds",
    "injury": "Jogadores"
   },
   "all": "Todas",
@@ -244,7 +234,7 @@ export const TEXT = {
   "downText": "Try again in a few minutes.",
   "back": "All news",
   "desc": "{n}: the latest news, lineups and changes that matter before the match. Owltips.",
-  "descAll": "The latest sports news: players, transfers, coaches, odds movement and changes that matter before the game.",
+  "descAll": "The latest sports news: players, transfers, coaches and changes that matter before the game.",
   "cat": {
    "tennis": "Tennis",
    "football": "Soccer",
@@ -255,10 +245,8 @@ export const TEXT = {
    "esport": "Esports"
   },
   "topic": {
-   "general": "Events",
    "transfer": "Transfers",
    "coach": "Coaches",
-   "odds": "Odds movement",
    "injury": "Players"
   },
   "all": "All",

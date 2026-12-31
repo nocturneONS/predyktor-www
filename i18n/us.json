@@ -367,7 +367,7 @@
   "downText": "Try again in a few minutes.",
   "back": "All news",
   "desc": "{n}: the latest news, lineups and changes that matter before the match. Owltips.",
-  "descAll": "The latest sports news: players, transfers, coaches, odds movement and changes that matter before the game.",
+  "descAll": "The latest sports news: players, transfers, coaches and changes that matter before the game.",
   "cat": {
    "tennis": "Tennis",
    "football": "Soccer",
@@ -378,10 +378,8 @@
    "esport": "Esports"
   },
   "topic": {
-   "general": "Events",
    "transfer": "Transfers",
    "coach": "Coaches",
-   "odds": "Odds movement",
    "injury": "Players"
   },
   "all": "All"
@@ -976,7 +974,6 @@
   "W Eurolidze Owl nie zna kontuzji ani składu. W teście na 922 meczach (10.2024–12.2026) trafił zwycięzcę w 63,4% meczów, a gospodarze wygrali 61,1%. Dawnych kursów Euroligi nie mamy, więc nie wiemy, jak wypada przy bukmacherach.": "In the EuroLeague, Owl does not know injuries or lineups. In a test on 922 games (10.2024–12.2026) it picked the winner in 63.4% of games, while home teams won 61.1%. We have no past EuroLeague odds, so we do not know how it compares with the sportsbooks.",
   "Zawodnicy": "Players",
   "Trenerzy": "Coaches",
-  "Ruchy kursów": "Odds movement",
   "Niepotwierdzone": "Unconfirmed",
   "Kciuk w górę": "Thumbs up",
   "Kciuk w dół": "Thumbs down",
@@ -1561,7 +1558,6 @@
   "Owltips na YouTube": "Owltips on YouTube",
   "Następna strona": "Next page",
   "Poprzednia strona": "Previous page",
-  "Wydarzenia": "Events",
   "Ważne jeszcze {n} dni, do {d}": "Valid for {n} more days, until {d}",
   "Ważne jeszcze 1 dzień, do {d}": "Valid for 1 more day, until {d}",
   "Porównaj kursy": "Compare odds",
