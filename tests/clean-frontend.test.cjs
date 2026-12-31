@@ -319,7 +319,7 @@ test("platforma v3: Home (siatka newsów), zakładka Dropping odds i Alerty Tele
   assert.match(js, /request\("\/dropping-odds"\)/);
   assert.match(js, /request\("\/value"\)/);
   assert.doesNotMatch(js, /snapshot\/dropping-odds/, "no anonymous public snapshot");
-  assert.match(js, /b\.b\.drop_pct - a\.b\.drop_pct/, "największy spadek pierwszy");
+  assert.match(js, /b\.d\.average\?\.drop_pct \?\? b\.b\.drop_pct\) - \(a\.d/, "największy spadek pierwszy");
   assert.match(js, /owltips:alerts-open/);
   // 22.12.2026: zdjęcia wpisów tylko własne (upload admina do R2, /news/cover/); nigdy obrazki wydawców z RSS.
   for (const m of js.match(/<img[^>]+news[^;]*/gi) || []) assert.match(m, /\/news\/cover\//, "no publisher photos");

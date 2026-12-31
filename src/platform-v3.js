@@ -31,7 +31,7 @@
   // Newsy mają adres w każdym języku (/pl/news/…, 26.12.2026): tam o języku decyduje adres, nie konto ani kraj.
   const R = window.OwlRoute, NEWS_ROOT = "/" + PAGE_LANG + "/news", ON_NEWS = /^\/[a-z]{2}\/(?:news|strategies|calculators)(\/|$)/.test(location.pathname), PAGE = window.__OWLTIPS_PAGE__ || null;
   /** Kraj z adresu IP nie ma naszych bukmacherów (functions/_middleware.js). */
-  const NO_BOOKS = document.documentElement.dataset.books === "none";
+  let NO_BOOKS = document.documentElement.dataset.books === "none";
   /** Tekst do wyszukiwania: małe litery, bez znaków diakrytycznych. */
   const fold = (v) => String(v || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
   const srv = (s) => typeof s === "string" && window.OwlServerText ? window.OwlServerText(s) : s;
@@ -1019,7 +1019,7 @@
     const on = opened.has(t.id), list = bookRows(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span>'
       + '<h2>' + oneLine(shortPick(t.name, t, t.player), t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away, { w: isWta(t.league) }) + '</b></p>'
-      + '<div class="me-foot">' + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '"' + diffTip(t) + '>' + t.big + '</p>' + (list || !(t.odds > 1) ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + oddsThumbs(t) + '</div></div>'
+      + '<div class="me-foot">' + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '"' + diffTip(t) + '>' + t.big + '</p>' + (list || t.big || !(t.odds > 1) ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + oddsThumbs(t) + '</div></div>'
       + (list ? '<div class="me-r"><ul aria-label="Kursy bukmacherów"' + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Ukryj kursy" : "Porównaj kursy") + '">' + "Porównaj kursy" + '</button></div>' : "") + '</article>';
   }
   // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Domyślnie od najbliższego startu, we wszystkich sekcjach (właściciel, 29.12.2026, 12:54); przy tym samym starcie wyżej jest większa różnica.
@@ -1922,7 +1922,9 @@
     const logged = !!state.session;
     [["#up-admin", "admin"], ["#up-editorial", "editorial"]].forEach(([id, area]) => { const el = $(id); if (el) el.hidden = !canPanel(area); });
     if (logged || state.profileLoaded) {
-      const root = document.documentElement, premium = logged && isVip(); root.classList.toggle("guest", !logged);
+      const root = document.documentElement, premium = logged && isVip();
+      // Admin nie ma ograniczeń: także spoza krajów z bukmacherami widzi wszystko, z kursami z Polski (właściciel, 31.12.2026, 18:06).
+      if (logged && NO_BOOKS && seesBooks()) { NO_BOOKS = false; delete root.dataset.books; } root.classList.toggle("guest", !logged);
       // Menu pokazuje sekcje Premium od pierwszej klatki następnej wizyty (skrypt w <head>). Sama klasa niczego nie odsłania.
       root.classList.toggle("acc-failed", logged && !!state.profileError); accountNotice();
       if (state.profileLoaded && !(logged && state.profileError)) { const was = root.classList.contains("premium"); root.classList.toggle("premium", premium); root.classList.toggle("sees-books", logged && seesBooks()); try { localStorage.setItem("owltips-plan", premium ? "premium" : "free"); } catch {} if (premium && (!was || !renderUser.told)) { renderUser.told = true; window.dispatchEvent(new Event("owltips:premium")); } }
@@ -2031,7 +2033,7 @@
   const isMod = () => state.profile?.role === "admin" || !!state.profile?.chat_mod || chat.mod || chat.admin;
   const CHAT_ERR = { avatar_failed: "Nie udało się usunąć awatara. Spróbuj ponownie.", banned: "Masz blokadę pisania na czacie.", admin_only: "Tylko administrator może to zrobić.", cannot_ban_admin: "Nie można zbanować administratora.", invalid_hours: "Podaj liczbę godzin od 1 do 8760.", message_gone: "Ta wiadomość już zniknęła.", ban_failed: "Nie udało się nałożyć bana.", too_fast: "Zwolnij — jedna wiadomość na 3 sekundy.", duplicate: "Ta sama wiadomość była przed chwilą.", too_long: "Maksymalnie 100 znaków.", link_blocked: "Linki i adresy stron są na czacie zablokowane.", code_blocked: "Formuły, kod i znaki < > { } ` \\ są niedozwolone.", empty: "Wpisz wiadomość.", need_nickname: "Najpierw wybierz pseudonim.", mod_only: "Kanał Mod jest tylko dla moderatorów.", cannot_ban_mod: "Moderator nie może zablokować innego moderatora.", cannot_mod_admin: "Admin nie potrzebuje roli Moderator.", mod_failed: "Nie udało się zmienić roli.", unauthorized: "Sesja wygasła — zaloguj się ponownie." };
   /** Nazwy i loga bukmacherów, „Porównaj kursy” i Value Bets (właściciel, 31.12.2026, 17:38): na razie tylko admin. Danych i tak odmawia serwer. */
-  const seesBooks = () => state.profile?.role === "admin" && !NO_BOOKS;
+  const seesBooks = () => state.profile?.role === "admin";
   const isVip = () => state.profile?.role === "admin" || !!state.profile?.vip || state.profile?.plan === "premium" || state.profile?.role === "premium";
   // Te same reguły co na serwerze (workers/chat/lib.ts) — tu tylko dla szybkiej podpowiedzi; decyduje serwer.
   const CHAT_TLD = "com|pl|net|org|io|app|me|gg|ly|co|info|bet|xyz|ru|ua|eu|uk|de|fr|es|it|nl|cz|sk|tv|link|site|online|club|top|vip|win|biz|us|cc|to|ws|su|live|shop|store|pro|casino|games|news|ai|dev|page|tk|ml|ga|cf|gq|cn|in|br|ca|au|se|no|fi|dk|at|ch|be|lt|lv|ee|ro|hu|bg|gr|tr|il|jp|kr|ir|ph|vn|id|my|sg|hk|tw|mx|ar|cl|za";
