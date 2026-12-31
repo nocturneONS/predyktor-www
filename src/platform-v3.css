@@ -1379,3 +1379,5 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 @media (max-width:30em){.app :is(.slip .card-foot,.me-l .me-foot) .vote.vote{flex-direction:column;justify-content:center;gap:0;min-width:2.25rem;line-height:1.1}}
 /* Pod newsem cztery najnowsze z tej samej kategorii, mniejsze kafelki w jednym wierszu (właściciel, 31.12.2026, 19:59); na telefonie wiersz przesuwa się palcem. */
 @media (min-width:42.5625em){.post-more>.nw-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}.post-more .nw .nw-link{padding:.625rem}.post-more .nw-body{gap:.3125rem;padding-top:.5rem}.post-more .nw-body h3{font-size:.875rem}.post-more :is(.nw-body time,.nw-meta){font-size:.75rem}}
+/* Górny wiersz kafelka: flaga, liga i data na jednej osi (właściciel, 31.12.2026, 20:28). Flaga 15 px w wierszu 20 px wypadała na pół piksela i raz stała równo, a raz niżej; z marginesem 1 px odstęp jest całkowity. */
+.app :is(.slip .card-top>.disc,.me-l>.me-lg)>.fi{margin-bottom:1px}
