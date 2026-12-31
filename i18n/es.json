@@ -93,6 +93,7 @@
   "Betano",
   "Betway",
   "Sportingbet",
+  "bwin",
   "bet365",
   "William Hill", "Placard", "Solverde"
  ],
@@ -1630,7 +1631,7 @@
   "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "Si un pronóstico tiene cuota orientativa, es la media de las cuotas de las casas cuyas ofertas recopilamos. No es una oferta, y en tu casa de apuestas la cuota puede ser distinta.",
   "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "El porcentaje de la tarjeta es la bajada de la cuota media en todas las casas que seguimos y que ofrecen esta apuesta.",
   "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Todavía no tenemos casas de apuestas para tu país. El porcentaje de las alertas de bajadas de cuotas es la media de todas las casas cuyas cuotas recopilamos.",
-  "Kursy bet365, Betway i Winamax pochodzą z ofert tych firm w Niemczech. W Hiszpanii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Las cuotas de bet365, Betway y Winamax proceden de sus ofertas en Alemania. En España pueden ser distintas, así que comprueba la cuota antes de apostar.",
-  "Kursy Betano pochodzą z oferty w Niemczech, a Betclic w Polsce. W Portugalii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Las cuotas de Betano proceden de su oferta en Alemania y las de Betclic, de su oferta en Polonia. En Portugal pueden ser distintas, así que comprueba la cuota antes de apostar."
+  "Kursy bet365, bwin, Betway i Winamax pochodzą z ofert tych firm w Niemczech. W Hiszpanii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Las cuotas de bet365, bwin, Betway y Winamax proceden de sus ofertas en Alemania. En España pueden ser distintas, así que comprueba la cuota antes de apostar.",
+  "Kursy Betano i bwin pochodzą z ofert w Niemczech, a Betclic w Polsce. W Portugalii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Las cuotas de Betano y bwin proceden de sus ofertas en Alemania y las de Betclic, de su oferta en Polonia. En Portugal pueden ser distintas, así que comprueba la cuota antes de apostar."
  }
 }

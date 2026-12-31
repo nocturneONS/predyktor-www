@@ -92,6 +92,7 @@
   "Betano",
   "Betway",
   "Sportingbet",
+  "bwin",
   "bet365",
   "William Hill", "Placard", "Solverde"
  ],
@@ -1640,7 +1641,7 @@
   "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "If a pick has reference odds, they are the average odds of the sportsbooks we track. They are not an offer, and your sportsbook may have different odds.",
   "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "The percentage on the card is the drop in the average odds across all the sportsbooks we track that offer this bet.",
   "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "We don’t have sportsbooks for your country yet. The percentage in odds drop alerts is the average across all the sportsbooks we track.",
-  "Kursy bet365, Betway i Winamax pochodzą z ofert tych firm w Niemczech. W Hiszpanii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Odds from bet365, Betway and Winamax come from their offers in Germany. In Spain they may differ, so check the odds before you bet.",
-  "Kursy Betano pochodzą z oferty w Niemczech, a Betclic w Polsce. W Portugalii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Odds from Betano come from its offer in Germany, and odds from Betclic from its offer in Poland. In Portugal they may differ, so check the odds before you bet."
+  "Kursy bet365, bwin, Betway i Winamax pochodzą z ofert tych firm w Niemczech. W Hiszpanii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Odds from bet365, bwin, Betway and Winamax come from their offers in Germany. In Spain they may differ, so check the odds before you bet.",
+  "Kursy Betano i bwin pochodzą z ofert w Niemczech, a Betclic w Polsce. W Portugalii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Odds from Betano and bwin come from their offers in Germany, and odds from Betclic from its offer in Poland. In Portugal they may differ, so check the odds before you bet."
  }
 }

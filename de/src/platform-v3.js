@@ -9,7 +9,7 @@
   const LOGO = (p) => "/assets/" + (p === "efortuna" ? "fortuna" : String(p).replace(/_[a-z]{2}$/, "")) + ".webp?v=2";
   // Poziome logo (assets/bookmakers-detail) do tabeli porównania kursów.
   const BOOK = { sts: "STS", betclic: "Betclic", superbet: "Superbet", lvbet: "LV BET", betfan: "Betfan", efortuna: "Fortuna", fortuna: "Fortuna",
-    winamax_de: "Winamax", betano_de: "Betano", betway_de: "Betway", sportingbet_de: "Sportingbet", bet365_de: "bet365", williamhill_es: "William Hill", placard_pt: "Placard", solverde_pt: "Solverde" };
+    winamax_de: "Winamax", betano_de: "Betano", betway_de: "Betway", sportingbet_de: "Sportingbet", bet365_de: "bet365", williamhill_es: "William Hill", placard_pt: "Placard", solverde_pt: "Solverde", bwin_de: "bwin" };
   const DISC = [
     { id: "all", name: "Alle" }, { id: "football", name: "Fußball" }, { id: "tennis", name: "Tennis" }, // kolejność dyscyplin wszędzie: piłka, tenis, koszykówka, hokej, Formuła 1, NFL, Counter-Strike (właściciel, 29.12.2026, 19:40)
     { id: "basketball", name: "Basketball" }, { id: "hockey", name: "Eishockey" }, { id: "f1", name: "Formel 1" }, { id: "nfl", name: "NFL" }, { id: "cs2", name: "CS2" },

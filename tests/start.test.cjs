@@ -58,5 +58,5 @@ test("bukmacherzy według adresu IP: język niczego nie zmienia (30.12.2026)",as
  const js=read("src/platform-v3.js"); assert.match(js,/NO_BOOKS = document\.documentElement\.dataset\.books === "none"/); assert.match(js,/vb\.data\?\.region === null\) noBooks\("lb"/); assert.ok(!js.includes('noBooks("vb"')&&!js.includes('noBooks("do"'),"Market Edge i Dropping odds są w każdym kraju (23:09)");
  assert.match(read("src/platform-v3.css"),/html\[data-books=none\] :is\(\.at-home,#help-value,\[data-nav=value\]\)\{display:none!important\}/); assert.match(read("src/alerts.js"),/status\.region === null/);
  // Każda firma z Niemiec i Hiszpanii ma nazwę i logo (31.12.2026).
- for(const p of ["winamax_de","betano_de","betway_de","sportingbet_de","bet365_de","williamhill_es","placard_pt","solverde_pt"]){ assert.ok(js.includes(p+": \"")); assert.ok(require("node:fs").statSync("assets/"+p.replace(/_[a-z]{2}$/,"")+".webp").size>1000); }
+ for(const p of ["winamax_de","betano_de","betway_de","sportingbet_de","bet365_de","williamhill_es","placard_pt","solverde_pt","bwin_de"]){ assert.ok(js.includes(p+": \"")); assert.ok(require("node:fs").statSync("assets/"+p.replace(/_[a-z]{2}$/,"")+".webp").size>1000); }
 });
