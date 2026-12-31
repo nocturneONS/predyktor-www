@@ -402,8 +402,8 @@ test("zezwolenia bukmacherów: stopka i §8 regulaminu, tylko kraje z bukmachera
  for(const l of ["","de/","es/","it/","pt/","us/"]) for(const f of ["index.html","terms/index.html","privacy/index.html","sources/index.html"]) assert.ok(read(l+f).includes('<p class="foot-books">'+BOOKS[l.slice(0,-1)||"pl"]+"</p>"),l+f);
  for(const f of ["src/platform-v3.css","sources/index.html","terms/index.html"]) assert.ok(read(f).includes("html[data-books=none] .foot-books{display:none}"),f);
  // Nowy kraj w BOOK_COUNTRIES wymaga sprawdzenia licencji i dopisania go w §8 we wszystkich językach.
- assert.match(read("functions/_middleware.js"),/BOOK_COUNTRIES = \["PL", "DE", "ES"\]/);
- for(const [l,re] of Object.entries({pl:/Polski, Niemiec i Hiszpanii/,de:/Polen, Deutschland und Spanien/,es:/Polonia, Alemania y España/,en:/Poland, Germany and Spain/,it:/Polonia, Germania e Spagna/,pt:/Polónia, da Alemanha e de Espanha/})) assert.match(read("i18n/terms/"+l+".txt"),re,l);
+ assert.match(read("functions/_middleware.js"),/BOOK_COUNTRIES = \["PL", "DE", "ES", "PT"\]/);
+ for(const [l,re] of Object.entries({pl:/Polski, Niemiec, Hiszpanii i Portugalii/,de:/Polen, Deutschland, Spanien und Portugal/,es:/Polonia, Alemania, España y Portugal/,en:/Poland, Germany, Spain and Portugal/,it:/Polonia, Germania, Spagna e Portogallo/,pt:/Polónia, da Alemanha, de Espanha e de Portugal/})) assert.match(read("i18n/terms/"+l+".txt"),re,l);
  assert.ok(read("terms/index.html").includes(TERMS_VERSION));
 });
 test("stopka: ostrzeżenie z pomocą z danego kraju i zastrzeżenie w każdym języku, także na stronach prawnych (właściciel, 30.12.2026, 22:45)",async()=>{

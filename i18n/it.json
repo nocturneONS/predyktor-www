@@ -90,7 +90,7 @@
   "Betway",
   "Sportingbet",
   "bet365",
-  "William Hill"
+  "William Hill", "Placard", "Solverde"
  ],
  "patches": [
   [
@@ -1624,6 +1624,7 @@
   "Jeśli przy typie jest kurs orientacyjny, to średnia kursów bukmacherów, których oferty zbieramy. Nie jest ofertą, a u Twojego bukmachera kurs może być inny.": "Se accanto a un pronostico c'è una quota indicativa, è la media delle quote dei bookmaker di cui raccogliamo le offerte. Non è un'offerta e presso il tuo bookmaker la quota può essere diversa.",
   "Procent na kafelku to spadek średniego kursu u wszystkich bukmacherów, którzy mają ten zakład w zbieranych przez nas ofertach.": "La percentuale sulla scheda è il calo della quota media presso tutti i bookmaker che seguiamo e che offrono questa scommessa.",
   "Dla Twojego kraju nie mamy jeszcze bukmacherów. Procent w alertach o spadkach kursów to średnia ze wszystkich bukmacherów, których kursy zbieramy.": "Non abbiamo ancora bookmaker per il tuo Paese. La percentuale negli avvisi sui cali delle quote è la media di tutti i bookmaker di cui raccogliamo le quote.",
-  "Kursy bet365, Betway i Winamax pochodzą z ofert tych firm w Niemczech. W Hiszpanii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Le quote di bet365, Betway e Winamax provengono dalle loro offerte in Germania. In Spagna possono essere diverse, quindi controlla la quota prima di scommettere."
+  "Kursy bet365, Betway i Winamax pochodzą z ofert tych firm w Niemczech. W Hiszpanii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Le quote di bet365, Betway e Winamax provengono dalle loro offerte in Germania. In Spagna possono essere diverse, quindi controlla la quota prima di scommettere.",
+  "Kursy Betano pochodzą z oferty w Niemczech, a Betclic w Polsce. W Portugalii mogą być inne, więc sprawdź kurs przed zawarciem zakładu.": "Le quote di Betano provengono dalla sua offerta in Germania, quelle di Betclic dalla sua offerta in Polonia. In Portogallo possono essere diverse, quindi controlla la quota prima di scommettere."
  }
 }

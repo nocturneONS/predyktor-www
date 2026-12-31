@@ -48,7 +48,7 @@ Validità: fino a nuovo avviso.
 1. I dati personali degli utenti sono trattati in conformità alle norme vigenti.
 2. Le informazioni dettagliate sul trattamento dei dati personali e sui cookie si trovano nell'Informativa sulla privacy di Owltips.
 §8. Bookmaker, quote e segnalazione di contenuti
-1. Attualmente mostriamo i bookmaker agli utenti di Polonia, Germania e Spagna. Presentiamo solo aziende che, per quanto a nostra conoscenza, sono autorizzate ad accettare scommesse nel Paese da cui l'utente si collega.
+1. Attualmente mostriamo i bookmaker agli utenti di Polonia, Germania, Spagna e Portogallo. Presentiamo solo aziende che, per quanto a nostra conoscenza, sono autorizzate ad accettare scommesse nel Paese da cui l'utente si collega.
 2. Determiniamo il Paese in base all'indirizzo IP. Il risultato può essere impreciso, quindi prima di scommettere l'utente deve verificare personalmente se il bookmaker è autorizzato nel suo Paese.
 3. Le quote hanno carattere puramente informativo. Non sono un'offerta né un invito al gioco, possono cambiare e possono differire dalle quote dello stesso marchio nel singolo Paese. La quota vincolante è quella indicata dal bookmaker.
 4. I nomi e i loghi dei bookmaker appartengono ai rispettivi proprietari e servono solo a indicare la fonte della quota. Non implicano collaborazione né raccomandazione.
