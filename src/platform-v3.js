@@ -1013,11 +1013,13 @@
   const movePct = (q) => { const v = (q.odds - q.open) / q.open * 100, a = Math.abs(v); return (v > 0 ? "+" : "−") + (a < 1 ? num1(a.toFixed(1)) : Math.round(a)) + "%"; };
   const bookRows = (t) => byOdds(t.list).map((q) => { const mark = moveMark(q);
     return '<li>' + (mark ? '<s>' + odd(q.open) + '</s><span class="to" aria-hidden="true">' + TO + '</span>' : "<span></span><span></span>") + '<b>' + odd(q.odds) + (q.line ? '<small>' + esc(q.line) + '</small>' : "") + '</b>' + (mark || "<span></span>") + (mark ? '<em class="' + (q.odds > q.open ? "up" : "dn") + '">' + movePct(q) + '</em>' : "<span></span>") + '<span class="bk">' + bookLogo(String(q.provider || "").toLowerCase(), 24) + '</span></li>'; }).join("");
+  // Dymek przy spadku i różnicy (właściciel, 31.12.2026, 18:04): kurs otwarcia → obecny; w Dropping odds średnie wszystkich firm. Bez zmiany sam kurs.
+  const diffTip = (t) => { const [a, b] = t.move || []; return !(b > 1) ? "" : ' title="' + esc(a > 1 && odd(a) !== odd(b) ? odd(a) + " → " + odd(b) : odd(b)) + '"'; };
   function oddsCard(t) {
     const on = opened.has(t.id), list = bookRows(t);
     return '<article class="me' + (on ? " on" : "") + (list ? "" : " solo") + '"><div class="me-l"><span class="me-lg">' + t.league + (fmt(t.start) ? '<time datetime="' + esc(t.start) + '">' + esc(fmt(t.start)) + '</time>' : "") + '</span>'
       + '<h2>' + oneLine(shortPick(t.name, t, t.player), t.name) + '</h2>' + (t.kind && t.kind !== t.name ? '<p class="me-kind" title="' + esc(t.kind) + '">' + esc(t.kind) + '</p>' : "") + '<p class="me-match"><b>' + matchTeams(t.sport, t.home, t.away, { w: isWta(t.league) }) + '</b></p>'
-      + '<div class="me-foot">' + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + '</p>' + (list || !(t.odds > 1) ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + oddsThumbs(t) + '</div></div>'
+      + '<div class="me-foot">' + '<p class="me-diff' + (t.tone ? " " + t.tone : "") + '"' + diffTip(t) + '>' + t.big + '</p>' + (list || !(t.odds > 1) ? "" : '<p class="me-best">' + bestOdds(t) + '</p>') + oddsThumbs(t) + '</div></div>'
       + (list ? '<div class="me-r"><ul aria-label="Kursy bukmacherów"' + (on ? "" : " inert") + '>' + list + '</ul><button type="button" class="me-cover" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Ukryj kursy" : "Porównaj kursy") + '">' + "Porównaj kursy" + '</button></div>' : "") + '</article>';
   }
   // Sortowanie strzałkami w nagłówkach listy (właściciel, 27.12.2026, 12:26). Domyślnie od najbliższego startu, we wszystkich sekcjach (właściciel, 29.12.2026, 12:54); przy tym samym starcie wyżej jest większa różnica.
@@ -1049,7 +1051,7 @@
       + (rows.length ? "" : '<tbody role="rowgroup"><tr role="row" class="ml-none"><td role="cell" colspan="' + (k === "do" && !seesBooks() ? 8 : 9) + '">' + empty + "</td></tr></tbody>")
       + rows.map((t) => { const on = opened.has(t.id), list = bookItems(t);
         return '<tbody role="rowgroup"' + (on ? ' class="on"' : "") + '><tr role="row">' + firstCells(t, '<span title="' + esc(t.name) + '">' + esc(shortPick(t.name, t, t.player)) + '</span>')
-          + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '">' + t.big + "</span>")
+          + cell("diff", '<span class="me-diff' + (t.tone ? " " + t.tone : "") + '"' + diffTip(t) + '>' + t.big + "</span>")
           + (k === "do" && !seesBooks() ? "" : cell("more", list ? '<button type="button" data-edge="' + esc(t.id) + '" aria-expanded="' + on + '" aria-label="' + (on ? "Ukryj kursy" : "Porównaj kursy") + '" title="' + (on ? "Ukryj kursy" : "Porównaj kursy") + '">' + COMPARE + "</button>" : '<span class="me-best">' + (t.odds > 1 ? bestOdds(t) : "—") + "</span>")) + cell("votes ml-up", oddsThumb(t, "up")) + cell("votes ml-down", oddsThumb(t, "down")) + "</tr>"
           + (list ? '<tr role="row" class="ml-books"' + (on ? "" : " hidden") + '><td role="cell" colspan="9"><ul aria-label="Kursy bukmacherów">' + list + "</ul></td></tr>" : "") + "</tbody>"; }).join("") + "</table>";
   }
@@ -1137,15 +1139,16 @@
   const dropBook = (d) => [...(Array.isArray(d.bookmakers) && d.bookmakers.length ? d.bookmakers : d.best_drop ? [d.best_drop] : [])].sort((p, q) => q.drop_pct - p.drop_pct)[0];
   function dropRow(e, d) {
     const b = dropBook(d); // bez porównania (każdy poza adminem) serwer daje sam średni spadek
+    const avg = Number(d.average?.drop_pct) > 0 ? d.average : b; // admin ma kursy firm, a procent ten sam, co wszyscy
     const all = [...(d.bookmakers || []), ...(d.others || [])].sort((p, q) => q.current_odds - p.current_odds), top = Number(all[0]?.current_odds);
     return { id: dropId(e, d), vote: dropId(e, d), league: leagueOf(dropSport(e), e.tournament_name, e.tournament, [e.tour, e.tournament_name].filter(Boolean).join(" ")), name: dropName(e, d), kind: DO_MARKET[d.market?.canonical_market_id] || srv(d.market?.name) || "",
-      sport: dropSport(e), home: e.home_player, away: e.away_player, start: e.event_start, big: pctText(b.drop_pct, "−"), tone: "drop", provider: b.provider || "", odds: b.current_odds, was: b.opening_odds, list: all.map((q) => ({ provider: q.provider, odds: q.current_odds, open: q.opening_odds, best: Number(q.current_odds) === top })) };
+      sport: dropSport(e), home: e.home_player, away: e.away_player, start: e.event_start, big: pctText(avg.drop_pct, "−"), move: [avg.avg_open ?? b.opening_odds, avg.avg_odds ?? b.current_odds], tone: "drop", provider: b.provider || "", odds: b.current_odds, was: b.opening_odds, list: all.map((q) => ({ provider: q.provider, odds: q.current_odds, open: q.opening_odds, best: Number(q.current_odds) === top })) };
   }
   function drawDropping() {
     const host = $("#do-list"); if (!host) return;
     if (dp.error && !dp.data) { markFilters("do", null); cardsFailed(host, "Nie udało się pobrać spadków kursów. Spróbuj za chwilę."); return; }
     const events = (dp.data?.events || []).filter((e) => Date.parse(e.event_start) > Date.now()), lists = events.flatMap((e) => (e.drops || []).map((d) => ({ e, d })));
-    const rows = lists.map((x) => ({ ...x, b: dropBook(x.d) })).filter((x) => x.b && (dp.data.compare === false || Number(x.b.drop_pct) >= 5)).sort((a, b) => b.b.drop_pct - a.b.drop_pct)
+    const rows = lists.map((x) => ({ ...x, b: dropBook(x.d) })).filter((x) => x.b && (dp.data.compare === false || Number(x.b.drop_pct) >= 5)).sort((a, b) => (b.d.average?.drop_pct ?? b.b.drop_pct) - (a.d.average?.drop_pct ?? a.b.drop_pct))
       .map(({ e, d }) => ({ ...dropRow(e, d), find: [e.home_player, e.away_player, e.tournament_name] }));
     putCards("do", host, sift("do", rows), rows.length ? "Żaden spadek nie spełnia filtrów." : "Brak spadków kursów w tej chwili. Pojawią się, gdy co najmniej 3 bukmacherów obniży kurs o minimum 5%.", rows.length > 0);
     if (dp.data) sectionSeen("dropping");
@@ -1177,7 +1180,7 @@
   const edgeName = (d) => d.sport === "f1" && d.label ? shortBet(d.label) : d.selection === "home" || d.selection === "player_a" ? d.home : d.selection === "away" || d.selection === "player_b" ? d.away : PICK_SHORT[d.selection] || d.selection;
   const edgeRow = (d) => ({ id: "edge|" + [d.sport, d.event_id, d.market, ...(d.sport === "f1" ? [d.selection] : [])].join("|"), vote: edgeVote(d), league: leagueOf(d.sport, d.competition, d.tournament, d.competition),
       name: edgeName(d), kind: edgeKind(d),
-      sport: d.sport, home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), tone: d.diff_pp > 0 ? "owl" : "book", provider: d.provider || "", odds: d.odds, was: !d.quotes && d.open > 1 && Math.abs(d.open - d.odds) >= 0.005 ? d.open : null, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) });
+      sport: d.sport, home: d.home, away: d.away, start: d.event_start, big: pp(d.diff_pp), move: [d.open ?? (d.quotes || []).find((q) => q.provider === d.provider)?.open, d.odds], tone: d.diff_pp > 0 ? "owl" : "book", provider: d.provider || "", odds: d.odds, was: !d.quotes && d.open > 1 && Math.abs(d.open - d.odds) >= 0.005 ? d.open : null, list: (d.quotes || []).map((q) => ({ provider: q.provider, odds: q.odds, open: q.open, best: q.provider === d.provider })) });
   function drawDifferences(host) {
     const all = (vb.data?.differences?.items || []).filter((d) => Date.parse(d.event_start) > Date.now() && Math.abs(d.diff_pp) >= 5).map((d) => ({ ...edgeRow(d), find: [d.home, d.away, d.competition, d.tournament?.tournament_name] }));
     putCards("vb", host, sift("vb", all), all.length ? "Żadna różnica nie spełnia filtrów." : "Brak różnic między Owl a bukmacherami w tej chwili.", all.length > 0);
