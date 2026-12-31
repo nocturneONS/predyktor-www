@@ -941,6 +941,8 @@
   "Typy społeczności": "Community picks",
   "Typy redakcji i szczegóły każdego typu są w planie Premium.": "Editors’ picks and the details of every pick are part of Premium.",
   "Nie ma jeszcze typów społeczności. Zakład z Market Edge albo Dropping odds trafia tutaj, gdy zbierze co najmniej {n} głosów i {s}% z nich jest na TAK albo na NIE.": "There are no community picks yet. A bet from Market Edge or Dropping odds lands here once it has at least {n} votes and {s}% of them are YES or NO.",
+  "Głosy": "Votes",
+  "Pierwsze kliknięcie: od najlepszych na TAK. Drugie: od najlepszych na NIE. Liczy się procent i liczba głosów.": "First click: best YES votes first. Second: best NO votes first. Both the percentage and the number of votes count.",
   "Społeczność: NIE": "Community: NO",
   "Minimum głosów na TAK (%)": "Minimum YES votes (%)",
   "0% = każdy nowy typ od razu, także typy społeczności na NIE. Wyższy próg: typ przyjdzie, gdy zbierze co najmniej {n} głosów i taki udział na TAK, więc zwykle później niż po publikacji.": "0% = every new pick right away, including community picks with a NO majority. With a higher minimum, a pick arrives once it has at least {n} votes and that share of YES, so usually later than when it is published.",
