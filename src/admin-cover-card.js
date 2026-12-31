@@ -79,13 +79,10 @@
   async function bitmap(url, own = false) { const r = await fetch(url, own ? {} : { referrerPolicy: "origin" }); if (!r.ok) throw Error("obraz " + r.status); return createImageBitmap(await r.blob()); }
   const memo = new Map(), once = (k, make) => { if (!memo.has(k)) memo.set(k, make().catch((e) => { memo.delete(k); throw e; })); return memo.get(k); };
   const backdrop = (category) => { if (category === "none") return null; const f = BACK[category] || BACK.other; return once(f, () => bitmap("/assets/" + f, true)).catch(() => null); };
-  /** Logo z listy strony. Ciemne znaki na ciemnym tle bieleją tak samo jak w ciemnym motywie. */
+  /** Koszulka drużyny z listy strony (właściciel, 31.12.2026: bez herbów z Wikipedii). */
   async function logo(category, name) {
-    if (!name || !window.OwlTeamLogo) return null; let hit = null; for (const s of SPORTS[category] || []) if ((hit = await window.OwlTeamLogo(s, name))) break; if (!hit) return null;
-    return once(hit[0], async () => {
-      const img = await bitmap(hit[0].replace(/\/\d+px-/, "/330px-")).catch(() => bitmap(hit[0])); if (!hit[5]) return img;
-      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const x = c.getContext("2d"); x.filter = hit[5] === 2 ? "invert(1) hue-rotate(180deg)" : "brightness(0) invert(1)"; x.drawImage(img, 0, 0); return c;
-    }).catch(() => null);
+    if (!name || !window.OwlTeamLogo) return null; let hit = null; for (const s of SPORTS[category] || []) if ((hit = await window.OwlTeamLogo(s, name))) break;
+    return hit && once(hit, () => bitmap(hit, true)).catch(() => null);
   }
   const photo = (p) => once(p.url, () => bitmap(p.url));
 

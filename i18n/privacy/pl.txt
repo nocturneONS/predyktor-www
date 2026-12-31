@@ -9,7 +9,6 @@ Zapisujemy w Twojej przeglądarce tylko to, co jest potrzebne do działania stro
 | Motyw i ustawienia widoku | Zapamiętanie wyglądu strony, ostatniej tabeli i otwartego czatu | Pamięć przeglądarki | Do usunięcia przez Ciebie |
 | Obserwowane kursy i nowości | Porównanie kursów przy Twoich kciukach i zapamiętanie, które nowe pozycje już widać było | Pamięć przeglądarki | Do usunięcia przez Ciebie |
 | Kod polecający | Rozliczenie polecenia, jeśli wejdziesz z linku znajomego | Pamięć przeglądarki | 30 dni |
-| Loga drużyn | Nie pobierają się od nowa przy każdym odświeżeniu | Pamięć przeglądarki | 30 dni |
 | Miejsce powrotu po logowaniu | Powrót na stronę, z której przyszedłeś | Pamięć karty | Do zamknięcia karty |
 Możesz usunąć te dane w ustawieniach przeglądarki. Strona nadal będzie działać, ale wylogujemy Cię i wrócą ustawienia domyślne. Jeśli zablokujesz zapisywanie danych, logowanie może nie działać.
 Statystyki odwiedzin liczymy sami, bez cookies i bez zapisywania czegokolwiek w Twojej przeglądarce. Nie zapisujemy w nich adresu IP ani numeru konta. Jeśli włączysz w przeglądarce sygnał „nie śledź” albo Global Privacy Control, w ogóle Cię nie policzymy.
@@ -34,7 +33,7 @@ Nie prosimy o dane karty, klucze prywatne ani frazę odzyskiwania portfela. Tran
 ## 5. Komu przekazujemy dane
 Dane mogą otrzymać tylko:
 - dostawcy hostingu, baz danych, logowania i poczty elektronicznej, którzy działają na nasze zlecenie,
-- dostawcy elementów strony, takich jak czcionki i logo drużyn, którym przeglądarka przekazuje adres IP,
+- dostawcy elementów strony, takich jak czcionki, którym przeglądarka przekazuje adres IP,
 - dostawca konta zewnętrznego lub komunikatora, jeśli sam z niego korzystasz,
 - doradcy prawni i księgowi,
 - organy państwa, gdy wymaga tego prawo.

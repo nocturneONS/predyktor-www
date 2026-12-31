@@ -980,15 +980,14 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 /* 27.12.2026, 14:53: logo NBA, NHL i CS2. Same loga, bez tła (właściciel, 15:19). */
 .lg-box{display:inline-flex;align-items:center;gap:.375rem;min-width:0;flex:none}
 /* Każde logo mieści się w takim samym kwadracie (właściciel, 27.12.2026, 15:46); --ls to jego bok w danym miejscu. Kształt znaku zostaje, nic nie jest rozciągane. */
-.lg{--ls:2rem;flex:none;width:var(--ls);height:var(--ls)}.lg img{display:block;width:var(--ls);height:var(--ls);object-fit:contain}.lg-none::before{display:block}
+.lg{--ls:2rem;flex:none;width:var(--ls);height:var(--ls)}.lg img{display:block;width:var(--ls);height:var(--ls);object-fit:contain}
 /* Logo w jednym ciemnym kolorze ginęłoby na ciemnym tle, więc tam jest białe. */
-:root[data-theme=dark] .lg-dark img{filter:brightness(0) invert(1)}
+
 /* Czarno-szare (np. Spurs): odwrócone, szczegóły zostają. */
-:root[data-theme=dark] .lg-gray img{filter:invert(1) hue-rotate(180deg)}
+
 .lg-xl{--ls:3.5rem}
 /* Rankingi: wiersze są równe także przy nazwie w dwóch liniach. */
 .lg-m{--ls:1.75rem}.tb tbody tr:not(.tb-roster)>*{height:2.875rem;padding-top:.25rem;padding-bottom:.25rem}
-.lg-none::before{content:"";width:100%;height:100%;background:color-mix(in srgb,var(--muted) 34%,transparent);-webkit-mask:url(/assets/logo-empty.svg) center/92% no-repeat;mask:url(/assets/logo-empty.svg) center/92% no-repeat}
 .lg-match{display:flex;flex-wrap:wrap;align-items:center;gap:.3125rem .5625rem;margin:2px 0}.lg-match .lg-box{flex:0 1 auto}
 .slip .lg-match{justify-content:center}
 /* Na telefonie forma pokazuje 3 ostatnie mecze, żeby obok kraju zmieściła się nazwa drużyny. */
@@ -999,7 +998,7 @@ html[data-theme=light] .duel-v.hot.fav{color:#c2410c}
 .tb-panel{container-type:inline-size}
 @media (min-width:43.8125em){@container (max-width:56.25rem){.tb td,.tb thead th,.tb tbody th{padding-left:.375rem;padding-right:.375rem}.tb thead th:first-child{padding-left:2.75rem}}}
 /* Karta typu (15:27): data nad nazwą typu, większe logo w tej samej wysokości kafelka. */
-.slip-main{padding:.75rem 0 1.125rem}.slip .match{margin-top:.75rem}.slip .lg-match{margin:0;gap:.25rem .75rem}.slip .lg{--ls:3.5rem}.slip .lg-none{--ls:2rem}
+.slip-main{padding:.75rem 0 1.125rem}.slip .match{margin-top:.75rem}.slip .lg-match{margin:0;gap:.25rem .75rem}.slip .lg{--ls:3.5rem}
 @container (max-width:38.75rem){.tb-who .nick{white-space:normal;overflow-wrap:break-word;line-height:1.25}}
 @media (max-width:43.75em){.tb-who{gap:.4375rem}.tb-who .nick{font-size:.8125rem}.lg-m{--ls:1.5rem}.tb td,.tb thead th{padding-left:3px;padding-right:3px}.tb-pos{gap:1px}}
 @media (max-width:22.5em){.tb-nba .tb-mv,.tb-nhl .tb-mv{display:none}.tb-nba td:first-child,.tb-nba thead th:first-child,.tb-nhl td:first-child,.tb-nhl thead th:first-child{width:1.875rem;padding-left:0}.tb-who .nick{font-size:.78125rem}}
@@ -1255,7 +1254,7 @@ html:has(#vip-view:not([hidden]) .plans) .foot{scroll-snap-align:end}
 .app :is(#grid,#mine-list) .slip{padding:1.25rem .625rem .75rem}.app .me .me-l{padding:.75rem .625rem 0}.app .me:not(.solo) .me-l{padding-bottom:calc(var(--bar) + .625rem)}.app .me{--bar:2.5rem;height:16.5rem}
 .app :is(#grid,#mine-list,.me-grid) :is(.disc,.me-lg){gap:.375rem}.app :is(#grid,#mine-list) .slip .card-top{gap:.375rem}
 .app :is(#grid,#mine-list) .slip .title,.app .me h2{font-size:.9375rem;line-height:1.25;white-space:normal}.app .me h2 .cut,.app .slip .title .cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal}.app :is(.me h2,.slip .title) .cut>span:nth-child(n){display:inline;overflow:visible;white-space:normal}.app :is(#grid,#mine-list) .slip .tip-line{font-size:.75rem}
-.app :is(#grid,#mine-list) .slip .lg{--ls:2.75rem}.app :is(#grid,#mine-list) .slip .lg-none{--ls:1.75rem}.app :is(.slip,.me) .lg-match:nth-child(n){column-gap:.25rem}.app :is(.slip,.me) :is(.lg-team,.lg-person){font-size:.6875rem}
+.app :is(#grid,#mine-list) .slip .lg{--ls:2.75rem}.app :is(.slip,.me) .lg-match:nth-child(n){column-gap:.25rem}.app :is(.slip,.me) :is(.lg-team,.lg-person){font-size:.6875rem}
 .app :is(#grid,#mine-list) .slip .odds{font-size:1.0625rem}.app .me-l .me-foot:has(.me-votes) .me-diff{font-size:.9375rem;letter-spacing:-.03em}.app :is(#grid,#mine-list,.me-grid) :is(.slip,.me-l) .vote{min-width:0;padding:0 .1875rem;gap:.1875rem;font-size:.75rem}.app :is(#grid,#mine-list,.me-grid) :is(.slip,.me-l) .vote svg{width:1.125rem;height:1.125rem}.app :is(#grid,#mine-list) .slip .card-foot,.app .me-l .me-foot{gap:.25rem}.app :is(#grid,#mine-list) .slip .votes,.app .me-l .me-votes{margin-right:-.1875rem}
 .me-cover{font-size:.6875rem;letter-spacing:.08em;text-indent:.08em}.me-r ul{grid-template-columns:repeat(4,auto);column-gap:.375rem;padding:.375rem}.me-r li{padding:0 .25rem}.me-r li>:nth-child(-n+2){display:none}
 }
@@ -1357,3 +1356,9 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 /* Kraj bez naszych bukmacherów (właściciel, 30.12.2026, 23:09): kurs orientacyjny, bez Value Bets i porównania kursów */
 .abroad,.books-es,.books-pt{display:none}html[data-books=es] .books-es,html[data-books=pt] .books-pt{display:block}html[data-books=none] .abroad{display:block}html[data-books=none] :is(.at-home,#help-value,[data-nav=value]){display:none!important}
 .best.is-ref{flex-direction:column;align-items:flex-start;gap:0;min-width:0;line-height:1.2}.app .best.is-ref small{text-align:left;color:var(--muted)}@media (max-width:42.5em){.app .best.is-ref small{max-width:4.25rem;font-size:.625rem;line-height:1.1}}.post-tip strong small{display:block;font-size:.6875rem;font-weight:500;color:var(--muted)}
+/* Koszulki w barwach drużyn zamiast herbów (właściciel, 31.12.2026): ikona, a pod nią zawsze nazwa. Tenis, CS2 i Formuła 1 mają wspólną ikonę i flagę. */
+.lg{position:relative}.lg-flag{position:absolute;right:-.25rem;bottom:-.0625rem;line-height:0;border-radius:2px;box-shadow:0 0 0 2px var(--card)}.lg-flag .fi{width:1.25rem;height:.9375rem;border-radius:2px;background-size:cover}
+.lg-match .fi{flex:none;display:inline-block;width:.9375rem;height:.6875rem;margin-right:.25rem;border-radius:1px;vertical-align:-.0625rem;background-size:cover;line-height:1}
+.app .slip .lg-match:is(:has(.lg-team),:has(.lg-person)) .lg{--ls:3rem}.app .me-match .lg-match:is(:has(.lg-team),:has(.lg-person)) .lg{--ls:2.5rem}.app .me-l .me-match{padding:.125rem 0 .4375rem}.app .me-l>.me-kind{flex:none}.app .me-match .lg-match .lg-box{gap:1px}
+.app :is(.slip,.me-match) .lg-match:is(:has(.lg-team),:has(.lg-person))>span:not(.lg-box){line-height:2.75rem}
+.lg-race{display:inline-flex;flex-direction:column;align-items:center;gap:.25rem}.app .lg-race .lg{--ls:2.625rem}.lg-race .race{gap:.3125rem;font-size:.75rem}.lg-race .race .fi{width:1.125rem;height:.84375rem;border-radius:1px}.me-match b:has(>.lg-race){display:flex;justify-content:center}

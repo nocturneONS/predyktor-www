@@ -85,6 +85,7 @@ window.PredyktorAdminConsoleMarkup = String.raw`<div class="admin-shell">
         <div id="sys-detail" class="panel sys-detail" hidden></div>
         <p class="sys-legend"><span class="s-ok"><i></i>działa</span><span class="s-warn"><i></i>uwaga</span><span class="s-error"><i></i>błąd</span><span class="s-unknown"><i></i>brak danych</span></p>
         <div id="sys-limits" class="sys-limits"></div>
+        <div class="panel"><div class="panel-head"><div><h3>Drużyny bez koszulki</h3><p>Strona pokazuje im neutralną ikonę. Brak oznacza nową drużynę albo zapis nazwy, którego jeszcze nie znamy. W tenisie i CS2 brakuje kraju do flagi. Lista odświeża się razem z rankingami.</p></div></div><div id="sys-kits" role="status"></div></div>
         <p id="sys-message" class="review-meta"></p>
       </section>
       <section class="view" id="view-value-tracking">
