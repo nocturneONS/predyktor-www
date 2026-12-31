@@ -168,16 +168,32 @@
   const LEAGUES = { E0: ["Premier League", "gb-eng"], E1: ["Championship", "gb-eng"], SC0: ["Scottish Premiership", "gb-sct"], D1: ["Bundesliga", "de"], I1: ["Serie A", "it"], SP1: ["LaLiga", "es"], F1: ["Ligue 1", "fr"], N1: ["Eredivisie", "nl"], B1: ["Jupiler Pro League", "be"], P1: ["Liga Portugal", "pt"],
     T1: ["Süper Lig", "tr"], G1: ["Super League", "gr"], MLS: ["MLS", "us"], POL: ["Ekstraklasa", "pl"], "La Liga": ["LaLiga", "es"], "Super League (Grecja)": ["Super League", "gr"], NBA: ["NBA", "us"], NHL: ["NHL", "us"], NFL: ["NFL", "us"], EUROLEAGUE: ["EuroLiga", "eu"] };
   Object.values(LEAGUES).forEach((l) => { LEAGUES[l[0]] ??= l; });
+  // CS2: krótka nazwa turnieju w kafelkach i na listach, pełna w dymku i w szczegółach (właściciel, 31.12.2026, 22:02). Ta sama lista jest w repo predyktor: workers/shared/cs2-leagues.ts.
+  // Nowy turniej skracają reguły; dopisz go do listy, gdy skrót wychodzi niejasny. „EPL” kojarzy się z Premier League, więc zostaje „Euro Pro League”.
+  const CS_LEAGUES = { "Asian Champions League": "ACL", "European Pro League": "Euro Pro League", "ESL Challenger League": "ESL Challenger", "Esports World Cup": "EWC", "Esports Nations Cup": "ENC", "IESF World Championship": "IESF Worlds", "IESF Female World Championship": "IESF Women", "Thunderpick World Championship": "Thunderpick WC", "CS Asia Championships": "CAC",
+    "BetBoom Streamers Battle": "BetBoom Battle", "GLuck Community RAVE": "GLuck RAVE", "LG UltraGear Cup": "UltraGear Cup", "LG UltraGear Tournament": "UltraGear Cup", "Roman Imperium Cup": "Imperium Cup", "OMEN Roman Imperium Cup": "Imperium Cup", "Punto Gamers Cup": "Punto Cup", "DACH CS Masters": "DACH Masters", "Svenska Elitserien": "Elitserien", "Elisa Open Suomi": "Elisa Open",
+    "NODWIN Clutch Series": "NODWIN Clutch", "Master League Portugal": "Master League", "Winline Star Series": "Star Series", "StarLadder StarSeries": "StarSeries", "Dust2.dk Ligaen": "Dust2.dk", "FISSURE PLAYGROUND": "FISSURE", "HyperX & Intel Nationals": "HyperX Nationals", "Rainhas do Clutch FERJEE": "Rainhas FERJEE", "Parken Challenger Championship": "Parken",
+    "Ace North American Masters": "Ace Masters NA", "Ace South American Masters": "Ace Masters SA", "Perfect World National League Community Series": "Perfect World", "Perfect World CS Challenge": "Perfect World", "United21 x Esplay Challenge": "United21 Esplay", "Exort The Proving Grounds": "Exort Grounds", "Red Bull GIBAWAY JOURNEY": "Red Bull GIBAWAY", "Polska Liga Esportowa": "PLE", "ESL Mistrzostwa Polski": "ESL MP" };
+  const CS_WORDS = [[/^Gamers Club Liga /i, "GC "], [/^Gamers Club /i, "GC "], [/\bSouth America\b/i, "SA"], [/\bNorth America\b/i, "NA"], [/\bAsia-Pacific\b/i, "APAC"], [/\bEurope\b/i, "EU"], [/\bWorld Championship\b/i, "Worlds"], [/\bChampionships?\b/i, "Champ."], [/\bInvitational\b/i, "Inv."], [/\bTournament\b/i, "Cup"], [/\s+(?:League|Series|Masters|Cup|Champ\.)$/i, ""]];
+  /** Skracamy tylko tyle, ile trzeba, żeby nazwa miała najwyżej 18 znaków (regiony i Gamers Club zawsze); na końcu pierwsze dwa słowa. */
+  function csLeague(name) {
+    const full = String(name || "").split(" · ")[0].trim(), own = CS_LEAGUES[full]; if (own) return own; let s = full; CS_WORDS.forEach(([from, to], i) => { if (i < 6 || s.length > 18) s = s.replace(from, to); });
+    return s.length <= 18 ? s : s.split(/\s+/).slice(0, 2).join(" ").slice(0, 18).trim();
+  }
+  /** „Challenger season 1 2027 Playoffs” → „Challenger S1 Playoffs”. */
+  const csStage = (name) => String(name || "").split(" · ").slice(1).join(" ").replace(/\b20\d\d\b/g, "").replace(/\b(?:season|series) #?(\d+)/gi, "S$1").replace(/\s+/g, " ").trim();
   const leagueTag = (name, iso, full = name) => '<span class="fi fi-' + (iso || "neutral") + '" aria-hidden="true"></span><span class="lg-name" title="' + esc(full) + '">' + esc(name) + '</span>';
   function leagueOf(sport, league, tournament, fallback) {
     if (/^(nba|nhl|nfl|euroleague)$/.test(sport)) return leagueTag(...LEAGUES[sport.toUpperCase()]); if (sport === "f1") return leagueTag("Fórmula 1", "world");
     // Tenis w kafelkach i na listach: sama ranga („WTA 125”); miasto i nawierzchnia są w szczegółach typu (właściciel, 29.12.2026, 10:35).
     if (sport === "tennis") return leagueTag(tourRank(tournament) || tourLabel(tournament, fallback || "Ténis"), COUNTRY[String(tournament?.country || "").trim().toLowerCase()], tourLabel(tournament, fallback || "Ténis"));
+    if (sport === "cs2" && league) return leagueTag(csLeague(league), null, league);
     const known = LEAGUES[String(league || "").trim()]; return known ? leagueTag(...known) : leagueTag(srv(league) || (sport === "cs2" ? "CS2" : "Futebol"));
   }
   const tipLeague = (t) => leagueOf(t.raw.sport || "tennis", t.raw.tournament_name, t.raw.tournament, t.tour);
   /** Szczegóły typu, tenis: pełna nazwa z nawierzchnią, np. „WTA 125 Limoges, hard indoor” (właściciel, 29.12.2026, 15:33). */
-  const tipPlace = (t) => { const tn = t.raw.tournament || {}, kind = String(tn.surface || t.raw.surface || "").toLowerCase(), roof = /\b(indoor|outdoor)\b/.exec(kind)?.[1] || (tn.indoor === true ? "indoor" : tn.indoor === false ? "outdoor" : ""), surf = kind.replace(/\b(indoor|outdoor)\b/g, "").trim(); if ((t.raw.sport || "tennis") !== "tennis") return tipLeague(t);
+  const tipPlace = (t) => { const tn = t.raw.tournament || {}, kind = String(tn.surface || t.raw.surface || "").toLowerCase(), roof = /\b(indoor|outdoor)\b/.exec(kind)?.[1] || (tn.indoor === true ? "indoor" : tn.indoor === false ? "outdoor" : ""), surf = kind.replace(/\b(indoor|outdoor)\b/g, "").trim(); if (t.raw.sport === "cs2" && t.raw.tournament_name) return leagueTag([t.raw.tournament_name.split(" · ")[0], csStage(t.raw.tournament_name)].filter(Boolean).join(", "));
+    if ((t.raw.sport || "tennis") !== "tennis") return tipLeague(t);
     return leagueTag([t.tour, [surf, roof].filter(Boolean).join(" ")].filter(Boolean).join(", "), COUNTRY[String(tn.country || "").trim().toLowerCase()]); };
   // Krótkie nazwy w kafelkach i na listach (właściciel, 29.12.2026, 10:35): „Houston Rockets” → „Houston”, zawodnik z inicjałem: „E.Alexandrova”, „L.James”. Pełna nazwa jest w dymku i w szczegółach typu.
   // Dwie drużyny z jednego miasta w tej samej lidze zachowują przydomek.

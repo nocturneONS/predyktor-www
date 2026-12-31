@@ -485,3 +485,9 @@ test("typy społeczności: progi głosów, typ na NIE i Telegram od wybranego ud
  // Redakcja bez okienek z przewijaniem (21:26): zwykła strona i „Pokaż więcej”.
  assert.doesNotMatch(ed,/overflow-y:auto;overscroll|desk-scroll|height:max\(32rem/); assert.match(mk,/id="nr-more"/); assert.match(mk,/id="rule-more"/);
 });
+test("CS2: krótkie nazwy turniejów, pełna w dymku (31.12.2026, 22:02)",()=>{
+ const js=read("src/platform-v3.js"),a=js.indexOf("  const CS_LEAGUES = "),b=js.indexOf("  const leagueTag = "),{csLeague,csStage}=new Function(js.slice(a,b)+";return {csLeague,csStage}")();
+ assert.deepEqual(["Asian Champions League · Challenger season 1 2027 Playoffs","CCT Europe · Series #16 2026","Gamers Club Liga Série A","IEM · Beijing 2026","Conquest of Prague"].map(csLeague),["ACL","CCT EU","GC Série A","IEM","Conquest of Prague"]);
+ for(const x of ["Perfect World National League Community Series","Chennai Esports Global Championship","Thunderpick World Championship","Supercalifragilistic Tournament Of Champions"]) assert.ok(csLeague(x).length<=18,x);
+ assert.equal(csStage("Asian Champions League · Challenger season 1 2027 Playoffs"),"Challenger S1 Playoffs"); assert.match(js,/leagueTag\(csLeague\(league\), null, league\)/);
+});
