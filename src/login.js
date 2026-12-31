@@ -130,7 +130,7 @@
       if (!NICK.test(nick)) throw fail("Pseudonim: 3–24 znaki, tylko litery A–Z i cyfry (bez polskich znaków, spacji i symboli).", "lg-nick");
       if (code && !NICK.test(code)) throw fail("Kod polecający to pseudonim polecającego: 3–24 litery A–Z lub cyfry.", "lg-ref");
       if (code && code.toLowerCase() === nick.toLowerCase()) throw fail("Nie możesz polecić samego siebie.", "lg-ref");
-      if (!$("lg-terms").checked) throw fail("Potwierdź pełnoletność, akceptację regulaminu i zapoznanie się z polityką prywatności.", "lg-terms");
+      if (!$("lg-terms").checked) throw fail(document.documentElement.dataset.country === "us" ? "Potwierdź ukończenie 21 lat, akceptację regulaminu i zapoznanie się z polityką prywatności." : "Potwierdź pełnoletność, akceptację regulaminu i zapoznanie się z polityką prywatności.", "lg-terms");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
       if (a && a.available === false) throw fail("Ten pseudonim jest już zajęty. Wybierz inny.", "lg-nick");
       if (code) saveRef(code);

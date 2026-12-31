@@ -9,7 +9,7 @@ const hidden = (url) => url.hostname !== "owltips.app" || /^\/(?:[a-z]{2}\/)?(?:
 const goTo = (to) => new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
 // Przed otwarciem strony nie zapisujemy w przeglądarce: w chwili startu ma się wczytać nowa wersja.
 async function closedPage(env, request, url, path, lang, pass = false) {
-  const res = await env.ASSETS.fetch(new Request(new URL(path, url))), out = new HTMLRewriter().on("html", { element(el) { el.setAttribute("data-closed", ""); if (pass) el.setAttribute("data-pass", ""); el.setAttribute("data-now", String(Date.now())); el.setAttribute("data-open", String(openAt(env))); } })
+  const res = await env.ASSETS.fetch(new Request(new URL(path, url))), out = new HTMLRewriter().on("html", { element(el) { el.setAttribute("data-closed", ""); if (request.cf?.country === "US") el.setAttribute("data-country", "us"); if (pass) el.setAttribute("data-pass", ""); el.setAttribute("data-now", String(Date.now())); el.setAttribute("data-open", String(openAt(env))); } })
     .on('.langs a[href="/' + lang + '/"]', { element(el) { el.setAttribute("aria-current", "true"); } }).transform(new Response(res.body, res));
   out.headers.delete("ETag"); out.headers.delete("Last-Modified"); out.headers.set("Cache-Control", "no-store"); out.headers.set("Content-Language", htmlLang(lang)); if (hidden(url)) out.headers.set("X-Robots-Tag", "noindex, nofollow"); return out;
 }

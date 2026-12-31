@@ -2000,7 +2000,7 @@
     e.preventDefault();
     const name = $("#nick-input").value.trim(), msg = $("#nick-msg"), btn = $("#nick-save");
     if (!NICK.test(name)) { msg.textContent = "3–24 Zeichen, nur Buchstaben A–Z und Ziffern, ohne Umlaute, Leerzeichen und Symbole."; msg.dataset.error = "true"; return; }
-    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = "Bestätige, dass du volljährig bist, die Nutzungsbedingungen akzeptierst und die Datenschutzrichtlinie kennst."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
+    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = document.documentElement.dataset.country === "us" ? "Bestätige, dass du mindestens 21 Jahre alt bist, die Nutzungsbedingungen akzeptierst und die Datenschutzrichtlinie kennst." : "Bestätige, dass du volljährig bist, die Nutzungsbedingungen akzeptierst und die Datenschutzrichtlinie kennst."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
     btn.disabled = true; msg.textContent = "Wird gespeichert…"; msg.dataset.error = "false";
     try {
       if (terms) await window.PredyktorAuth.acceptTerms("2026-12-31-2");

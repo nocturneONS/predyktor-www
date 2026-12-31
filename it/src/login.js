@@ -130,7 +130,7 @@
       if (!NICK.test(nick)) throw fail("Nickname: 3–24 caratteri, solo lettere A–Z e cifre (senza accenti, spazi e simboli).", "lg-nick");
       if (code && !NICK.test(code)) throw fail("Il codice invito è il nickname di chi ti invita: 3–24 lettere A–Z o cifre.", "lg-ref");
       if (code && code.toLowerCase() === nick.toLowerCase()) throw fail("Non puoi invitare te stesso.", "lg-ref");
-      if (!$("lg-terms").checked) throw fail("Conferma di essere maggiorenne, di accettare i termini di servizio e di aver letto l’informativa sulla privacy.", "lg-terms");
+      if (!$("lg-terms").checked) throw fail(document.documentElement.dataset.country === "us" ? "Conferma di aver compiuto 21 anni, di accettare i termini di servizio e di aver letto l’informativa sulla privacy." : "Conferma di essere maggiorenne, di accettare i termini di servizio e di aver letto l’informativa sulla privacy.", "lg-terms");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
       if (a && a.available === false) throw fail("Questo nickname è già in uso. Scegline un altro.", "lg-nick");
       if (code) saveRef(code);
