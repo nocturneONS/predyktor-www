@@ -400,6 +400,7 @@ test("Market Edge: NBA i NHL w filtrze, nazwa rynku z dogrywką, wyjaśnienie w 
 test("rejestracja z USA: potwierdzenie 21 lat, w innych krajach pełnoletność (właściciel, 31.12.2026, 14:54)",()=>{
  for(const l of ["","de/","es/","it/","pt/","us/"]) for(const f of ["login/index.html","index.html"]) assert.match(read(l+f),/<span class="(?:lg-)?age-any">(?:(?!21)[^<])+<\/span><span class="(?:lg-)?age-usa">[^<]*\b21\b[^<]*<\/span> <a href="[^"]*\/terms\/"/,l+f);
  for(const [f,p] of [["src/login.css",".lg-"],["src/platform-v3.css","."]]) assert.ok(read(f).includes(p+"age-usa,html[data-country=us] "+p+"age-any{display:none}html[data-country=us] "+p+"age-usa{display:inline}"),f);
+ for(const l of ["","de/","es/","it/","pt/","us/"]) assert.match(read(l+"login/index.html"),/<span class="lg-age-any">[^<]*18\+\.<\/span><span class="lg-age-usa">[^<]*21\+\.<\/span>/,l);
  for(const f of ["src/login.js","src/platform-v3.js"]) assert.match(read(f),/dataset\.country === "us" \? "Potwierdź ukończenie 21 lat/,f);
  assert.match(read("functions/_middleware.js"),/if \(usa\) el\.setAttribute\("data-country", "us"\)/);
 });
