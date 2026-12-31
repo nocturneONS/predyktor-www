@@ -1639,7 +1639,7 @@
   "Wyczyść filtry": "Limpar filtros",
   "Wyniki: {n}": "Resultados: {n}",
   "Kursy bukmacherów": "Odds das casas de apostas",
-  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Ao clicar em «Comparar odds» aparece a odd de cada casa de apostas e, no caso de uma linha atrasada, também a sua linha.",
+  "Przy zakładzie jest jeden kurs, ten zawyżony, razem z bukmacherem, który go wystawia.": "Cada aposta mostra uma só odd, a que está demasiado alta, com a casa que a oferece.",
   "Powyżej 2,5": "Mais de 2,5",
   "Poniżej 2,5": "Menos de 2,5",
   "Nie": "Não",

@@ -1389,3 +1389,6 @@ html:not(.guest) #top-nav [data-nav=vip]{display:none}
 /* Typ społeczności na NIE (właściciel, 31.12.2026, 21:23) */
 .tip-no{color:var(--down);font-weight:600;font-size:.8125rem;white-space:nowrap}.ml .tip-no{display:block;margin-top:2px;font-size:.75rem}.tip-top>.tip-no{display:block;margin-top:.25rem;text-align:center}
 .alerts-vote{display:grid;gap:.5rem}.alerts-vote+.alerts-vote{margin-top:.375rem}
+/* Value Bets: jeden kurs z ikoną bukmachera zamiast porównania (właściciel, 31.12.2026, 22:07) */
+.me .me-one{position:absolute;inset:auto 0 0;justify-content:center;height:var(--bar);margin:0;background:var(--cmp)}.me .me-one b{font-size:1.0625rem}.me .me-one :is(img,i){width:1.375rem;height:1.375rem;line-height:1.375rem}
+.ml-value .ml-more,.ml-value thead th.ml-more{width:6.5rem;text-align:left}

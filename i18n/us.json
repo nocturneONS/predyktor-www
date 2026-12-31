@@ -1650,7 +1650,7 @@
   "Wyczyść filtry": "Clear filters",
   "Wyniki: {n}": "Results: {n}",
   "Kursy bukmacherów": "Sportsbooks' odds",
-  "Po kliknięciu „Porównaj kursy” odsłania się kurs u każdego bukmachera, a przy spóźnionej linii także jego linia.": "Click “Compare odds” to reveal each sportsbook's odds and, for a late line, their line as well.",
+  "Przy zakładzie jest jeden kurs, ten zawyżony, razem z bukmacherem, który go wystawia.": "Each bet shows one price, the one that is too high, along with the sportsbook offering it.",
   "Powyżej 2,5": "Over 2.5",
   "Poniżej 2,5": "Under 2.5",
   "Nie": "No",

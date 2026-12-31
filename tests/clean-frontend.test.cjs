@@ -491,3 +491,6 @@ test("CS2: krótkie nazwy turniejów, pełna w dymku (31.12.2026, 22:02)",()=>{
  for(const x of ["Perfect World National League Community Series","Chennai Esports Global Championship","Thunderpick World Championship","Supercalifragilistic Tournament Of Champions"]) assert.ok(csLeague(x).length<=18,x);
  assert.equal(csStage("Asian Champions League · Challenger season 1 2027 Playoffs"),"Challenger S1 Playoffs"); assert.match(js,/leagueTag\(csLeague\(league\), null, league\)/);
 });
+test("Value Bets: jeden kurs z bukmacherem, bez porównania (31.12.2026, 22:07)",()=>{
+ const js=read("src/platform-v3.js"),row=js.slice(js.indexOf("function lateRow("),js.indexOf("function drawLate(")); assert.match(row,/list: \[\], one: true/); assert.match(row,/books: i\.books/); assert.match(js,/seesBooks\(\) && k !== "lb" \? "Kursy" : "Kurs"/); assert.doesNotMatch(read("index.html"),/Porównaj kursy/);
+});
