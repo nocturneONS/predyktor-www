@@ -2000,7 +2000,7 @@
     e.preventDefault();
     const name = $("#nick-input").value.trim(), msg = $("#nick-msg"), btn = $("#nick-save");
     if (!NICK.test(name)) { msg.textContent = "3–24 caratteri, solo lettere A–Z e cifre, senza accenti, spazi e simboli."; msg.dataset.error = "true"; return; }
-    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = "Conferma di essere maggiorenne, di accettare i termini di servizio e di aver letto l’informativa sulla privacy."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
+    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = document.documentElement.dataset.country === "us" ? "Conferma di aver compiuto 21 anni, di accettare i termini di servizio e di aver letto l’informativa sulla privacy." : "Conferma di essere maggiorenne, di accettare i termini di servizio e di aver letto l’informativa sulla privacy."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
     btn.disabled = true; msg.textContent = "Salvataggio…"; msg.dataset.error = "false";
     try {
       if (terms) await window.PredyktorAuth.acceptTerms("2026-12-31-2");

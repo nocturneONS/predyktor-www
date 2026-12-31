@@ -2000,7 +2000,7 @@
     e.preventDefault();
     const name = $("#nick-input").value.trim(), msg = $("#nick-msg"), btn = $("#nick-save");
     if (!NICK.test(name)) { msg.textContent = "3–24 characters, only letters A–Z and digits, with no accented letters, spaces or symbols."; msg.dataset.error = "true"; return; }
-    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = "Confirm that you are of legal age, accept the terms and have read the privacy policy."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
+    const terms = !$("#nick-terms-row").hidden; if (terms && !$("#nick-terms").checked) { msg.textContent = document.documentElement.dataset.country === "us" ? "Confirm that you are 21 or older, accept the terms and have read the privacy policy." : "Confirm that you are of legal age, accept the terms and have read the privacy policy."; msg.dataset.error = "true"; $("#nick-terms").focus(); return; }
     btn.disabled = true; msg.textContent = "Saving…"; msg.dataset.error = "false";
     try {
       if (terms) await window.PredyktorAuth.acceptTerms("2026-12-31-2");

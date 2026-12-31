@@ -12,7 +12,7 @@ test("owltips.app opens the platform, sign-in lives under /login/ (24.12.2026)",
  for(const id of ['id="lg-form"','id="lg-email"','id="lg-pass"','id="tab-signup"','/src/login.js','noindex']) assert.ok(login.includes(id),"missing "+id);
  assert.ok(!/location\.replace/.test(home),"guests stay on the platform");
  assert.match(home,/<div class="top-auth"><a class="top-login main" id="top-login" href="\/login\/\?mode=signup"><span class="is-new">Zarejestruj się<\/span><span class="is-known">Zaloguj się<\/span><\/a><\/div>/,"gość: jeden przycisk (30.12.2026, 18:34)");
- assert.deepEqual([...login.matchAll(/data-oauth="([\w:]+)"/g)].map(m=>m[1]),["google","custom:telegram"]); assert.ok(login.indexOf('class="lg-main"')<login.indexOf('class="lg-side"')); assert.match(login,/Jestem osobą pełnoletnią i oświadczam, że zakładając konto, akceptuję/); assert.match(home,/id="nick-terms"[^]*?Jestem osobą pełnoletnią i oświadczam, że zakładając konto, akceptuję/); for(const h of [login,home]) assert.match(h,/akceptuję <a href="\/terms\/"[^>]*>regulamin<\/a> serwisu Owltips i zapoznałem\(-am\) się z <a href="\/privacy\/"[^>]*>polityką prywatności<\/a>\./,"regulamin akceptowany, polityka do zapoznania się (31.12.2026, 0:22)"); assert.ok(!login.includes("lg-docs")); assert.match(read("src/login.js"),/TELEGRAM_ON = true/);
+ assert.deepEqual([...login.matchAll(/data-oauth="([\w:]+)"/g)].map(m=>m[1]),["google","custom:telegram"]); assert.ok(login.indexOf('class="lg-main"')<login.indexOf('class="lg-side"')); assert.match(login,/Jestem osobą pełnoletnią i oświadczam, że zakładając konto, akceptuję/); assert.match(home,/id="nick-terms"[^]*?Jestem osobą pełnoletnią i oświadczam, że zakładając konto, akceptuję/); for(const h of [login,home]) assert.match(h,/akceptuję<\/span> <a href="\/terms\/"[^>]*>regulamin<\/a> serwisu Owltips i zapoznałem\(-am\) się z <a href="\/privacy\/"[^>]*>polityką prywatności<\/a>\./,"regulamin akceptowany, polityka do zapoznania się (31.12.2026, 0:22)"); assert.ok(!login.includes("lg-docs")); assert.match(read("src/login.js"),/TELEGRAM_ON = true/);
  assert.match(read("_redirects"),/^\/home\/\* \/ 302$/m);
  // Supabase pozwala wracać tylko na /home/**.
  assert.ok(!auth.includes('URL("./"')); assert.equal(auth.split('URL(HOME_PATH').length-1,2); assert.ok(auth.includes('HOME_PATH = "/home/"')); assert.match(read("src/login.js"),/const HOME = location\.origin \+ "\/home\/"/);
@@ -396,6 +396,12 @@ test("NBA i NHL: sucha predykcja z dopiskiem, przy linii liczba zamiast szansy (
 test("Market Edge: NBA i NHL w filtrze, nazwa rynku z dogrywką, wyjaśnienie w Pomocy (27.12.2026, 14:41)",()=>{
  const html=read("index.html"),js=read("src/platform-v3.js"),vb=/<select id="vb-sport"[^>]*>(.*?)<\/select>/.exec(html)[1]; for(const v of ["football","tennis","nba","nhl"]) assert.ok(vb.includes('value="'+v+'"'),v);
  assert.ok(js.includes('nba: "NBA_WINNER", euroleague: "EUROLEAGUE_WINNER", nhl: "NHL_WINNER"')); assert.ok(html.slice(html.indexOf('id="help-market-edge"'),html.indexOf('id="help-value"')).includes("celowo nie zna kontuzji"));
+});
+test("rejestracja z USA: potwierdzenie 21 lat, w innych krajach pełnoletność (właściciel, 31.12.2026, 14:54)",()=>{
+ for(const l of ["","de/","es/","it/","pt/","us/"]) for(const f of ["login/index.html","index.html"]) assert.match(read(l+f),/<span class="(?:lg-)?age-any">(?:(?!21)[^<])+<\/span><span class="(?:lg-)?age-usa">[^<]*\b21\b[^<]*<\/span> <a href="[^"]*\/terms\/"/,l+f);
+ for(const [f,p] of [["src/login.css",".lg-"],["src/platform-v3.css","."]]) assert.ok(read(f).includes(p+"age-usa,html[data-country=us] "+p+"age-any{display:none}html[data-country=us] "+p+"age-usa{display:inline}"),f);
+ for(const f of ["src/login.js","src/platform-v3.js"]) assert.match(read(f),/dataset\.country === "us" \? "Potwierdź ukończenie 21 lat/,f);
+ assert.match(read("functions/_middleware.js"),/if \(usa\) el\.setAttribute\("data-country", "us"\)/);
 });
 test("zezwolenia bukmacherów: stopka i §8 regulaminu, tylko kraje z bukmacherami (właściciel, 31.12.2026, 11:43)",async()=>{
  const {BOOKS,TERMS_VERSION}=await import("../tools/build-i18n.mjs"); assert.deepEqual(Object.keys(BOOKS).sort(),["de","es","it","pl","pt","us"]);

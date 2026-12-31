@@ -130,7 +130,7 @@
       if (!NICK.test(nick)) throw fail("Apodo: 3–24 caracteres, solo letras A–Z y cifras (sin acentos, espacios ni símbolos).", "lg-nick");
       if (code && !NICK.test(code)) throw fail("El código de recomendación es el apodo de quien te recomienda: 3–24 letras A–Z o cifras.", "lg-ref");
       if (code && code.toLowerCase() === nick.toLowerCase()) throw fail("No puedes recomendarte a ti mismo.", "lg-ref");
-      if (!$("lg-terms").checked) throw fail("Confirma que eres mayor de edad, que aceptas los términos y que has leído la política de privacidad.", "lg-terms");
+      if (!$("lg-terms").checked) throw fail(document.documentElement.dataset.country === "us" ? "Confirma que tienes 21 años o más, que aceptas los términos y que has leído la política de privacidad." : "Confirma que eres mayor de edad, que aceptas los términos y que has leído la política de privacidad.", "lg-terms");
       const a = await fetch(API + "/nickname-available?name=" + encodeURIComponent(nick), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
       if (a && a.available === false) throw fail("Ese apodo ya está en uso. Elige otro.", "lg-nick");
       if (code) saveRef(code);

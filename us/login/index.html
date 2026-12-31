@@ -8,7 +8,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("owltips-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/src/login.css?v=deeca8fd9e"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
+<link rel="stylesheet" href="/src/login.css?v=7d2d8d9a6d"><link rel="stylesheet" href="/src/page-transition.css?v=3ad6d57f47"><script src="/src/page-transition.js?v=58b20badfb"></script>
 <!-- Zalogowany nie widzi formularza (30.12.2026): od razu platforma, a gdy trzeba dopiero sprawdzić dostęp, formularz czeka ukryty najwyżej 8 sekund. -->
 <!-- ?preview: zespół z przepustką widzi okno tak jak klient, nad prawdziwą stroną. -->
 <script>if(/[?&]preview/.test(location.search)&&document.documentElement.hasAttribute("data-pass"))location.replace("/news?preview")</script>
@@ -33,7 +33,7 @@
     <label class="lg-field" id="f-ref" hidden><span>Referral code</span><input id="lg-ref" name="referral" autocomplete="off" maxlength="24" spellcheck="false" autocapitalize="off" placeholder="optional"></label>
     <label class="lg-field" id="f-again" hidden><span>Repeat password</span><input id="lg-again" name="again" type="password" autocomplete="new-password"></label>
     <button class="lg-submit" type="submit" id="lg-submit">Log in</button>
-    <label class="lg-check" id="f-terms" hidden><input id="lg-terms" name="terms" type="checkbox"><span>I am of legal age and declare that by creating an account I accept the <a href="/us/terms/" target="_blank" rel="noopener">terms</a> of the Owltips service and have read the <a href="/us/privacy/" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+    <label class="lg-check" id="f-terms" hidden><input id="lg-terms" name="terms" type="checkbox"><span><span class="lg-age-any">I am of legal age and declare that by creating an account I accept the</span><span class="lg-age-usa">I am 21 or older and declare that by creating an account I accept the</span> <a href="/us/terms/" target="_blank" rel="noopener">terms</a> of the Owltips service and have read the <a href="/us/privacy/" target="_blank" rel="noopener">privacy policy</a>.</span></label>
     <p class="lg-msg" id="lg-msg" role="status" aria-live="polite"></p>
     <button type="button" class="lg-resend" id="lg-resend" hidden>Resend link</button>
    </form>
@@ -54,6 +54,6 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="/us/src/login.js?v=9410aee5"></script>
+<script src="/us/src/login.js?v=776c955f"></script>
 <script src="/src/stats.js?v=ff6fe79c68" defer></script>
 </body></html>
