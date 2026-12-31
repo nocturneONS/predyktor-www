@@ -16,7 +16,7 @@
  "downText": "Spróbuj ponownie za kilka minut.",
  "back": "Wszystkie wiadomości",
  "desc": "{n}: najnowsze wiadomości, składy i zmiany ważne przed meczem. Owltips.",
- "descAll": "Najnowsze wiadomości sportowe: zawodnicy, transfery, trenerzy, ruchy kursów i zmiany ważne przed meczem.",
+ "descAll": "Najnowsze wiadomości sportowe: zawodnicy, transfery, trenerzy i zmiany ważne przed meczem.",
  "cat": {
   "tennis": "Tenis",
   "football": "Piłka nożna",
@@ -27,10 +27,8 @@
   "esport": "E-sport"
  },
  "topic": {
-  "general": "Wydarzenia",
   "transfer": "Transfery",
   "coach": "Trenerzy",
-  "odds": "Ruchy kursów",
   "injury": "Zawodnicy"
  },
  "all": "Wszystkie"

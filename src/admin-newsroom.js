@@ -4,7 +4,7 @@
 (() => {
   const { API, call, esc, $, when, day, say, plain, CATEGORY, SPORT_CATEGORY, error, loading } = window.OwlAdmin;
   // Kategorie widoczne na stronie (właściciel, 26.12.2026, 22:14). Dyscyplina zostaje w edytorze, bo dopasowuje typ do newsa.
-  const TOPIC = { injury: "Zawodnicy", transfer: "Transfery", coach: "Trenerzy", odds: "Ruchy kursów", general: "Wydarzenia" };
+  const TOPIC = { injury: "Zawodnicy", transfer: "Transfery", coach: "Trenerzy" };
   const PL = { ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" };
   const slugify = (s) => String(s || "").toLowerCase().replace(/[ąćęłńóśźż]/g, (c) => PL[c]).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
   const live = (p) => p?.status === "published" || (p?.status === "scheduled" && Date.parse(p.publish_at) <= Date.now());
@@ -33,8 +33,8 @@
     try {
       const [queue, posts] = await Promise.all([call("/admin/news?status=pending&limit=200"), call("/admin/news/posts?status=all")]);
       insiders = queue.x || null;
-      rows = [...(queue.items || []).map((n, i) => ({ id: n.id, state: "proposal", title: n.title_pl || n.title, category: SPORT_CATEGORY[n.sport] || null, topic: n.topic || "general", source: n.source, url: n.url, at: n.published_at, rank: i, trust: n.trust, chosen: n.chosen, mentions: n.mentions?.length ? n.mentions : [{ source: n.source, url: n.url }], note: noteOf(n), text: [n.title, n.description, ...(n.mentions || []).map((m) => m.source)].join(" ") })),
-        ...(posts.posts || []).map((p) => { const st = stateOf(p); return { id: p.id, state: st, title: p.title, category: p.category, topic: p.topic || "general", source: p.source_items?.[0]?.source || "", at: p.updated_at, pub: p.publish_at || p.published_at, slug: p.slug, text: (p.tags || []).join(" "),
+      rows = [...(queue.items || []).map((n, i) => ({ id: n.id, state: "proposal", title: n.title_pl || n.title, category: SPORT_CATEGORY[n.sport] || null, topic: n.topic || "", source: n.source, url: n.url, at: n.published_at, rank: i, trust: n.trust, chosen: n.chosen, mentions: n.mentions?.length ? n.mentions : [{ source: n.source, url: n.url }], note: noteOf(n), text: [n.title, n.description, ...(n.mentions || []).map((m) => m.source)].join(" ") })),
+        ...(posts.posts || []).map((p) => { const st = stateOf(p); return { id: p.id, state: st, title: p.title, category: p.category, topic: p.topic || "", source: p.source_items?.[0]?.source || "", at: p.updated_at, pub: p.publish_at || p.published_at, slug: p.slug, text: (p.tags || []).join(" "),
           public: st === "live" || (st === "archive" && !!p.published_at), note: st === "live" ? "na stronie od " + day(p.publish_at || p.published_at) : st === "wait" ? "wyjdzie " + day(p.publish_at) : st === "archive" ? (p.published_at ? "adres dalej działa" : "schowany szkic") : "zapisany " + when(p.updated_at) }; })];
       failed = null; for (const id of [...picked]) if (!rows.some((r) => r.id === id)) picked.delete(id);
     } catch (e) { failed = e.message; }
@@ -115,7 +115,7 @@
   }
   const showEditor = (on) => { opened = on; $("nr-home").hidden = on; $("post-editor").hidden = !on; $("admin-view")?.classList.toggle("ed-writing", on); if (on) scrollTo({ top: 0 }); };
   function drawSources() { $("post-sources").innerHTML = sources.map((s, i) => '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.source) + '</a><button class="ed-link" type="button" data-src-off="' + i + '" aria-label="Usuń źródło ' + esc(s.source) + '">Usuń</button></li>').join("") || '<li class="ed-dim">Dodaj źródło, np. Sky Sports. Bez niego news się nie opublikuje.</li>'; $("post-src-form").hidden = sources.length > 0; }
-  function put(f) { for (const [id, v] of [["post-title", f.title], ["post-lead", f.lead], ["post-seo", f.seo_title], ["post-meta", f.meta_description], ["post-tags", (f.tags || []).join(", ")], ["post-alt", f.cover_alt], ["post-cat", f.category], ["post-topic", f.topic || "general"]]) $(id).value = v || ""; $("post-unconfirmed").checked = f.unconfirmed === true; if (!$("post-slug").readOnly) $("post-slug").value = f.slug || ""; $("post-body").innerHTML = window.OwlPost.render(f.body_md); }
+  function put(f) { for (const [id, v] of [["post-title", f.title], ["post-lead", f.lead], ["post-seo", f.seo_title], ["post-meta", f.meta_description], ["post-tags", (f.tags || []).join(", ")], ["post-alt", f.cover_alt], ["post-cat", f.category], ["post-topic", TOPIC[f.topic] ? f.topic : ""]]) $(id).value = v || ""; $("post-unconfirmed").checked = f.unconfirmed === true; if (!$("post-slug").readOnly) $("post-slug").value = f.slug || ""; $("post-body").innerHTML = window.OwlPost.render(f.body_md); }
   function fill(p) {
     post = p || null; run++; clearTimeout(timer); coverBlob = null; credit = p?.cover_credit || null; photoTopic = ""; resetShots(); ideas = null; $("post-ideas").hidden = true; $("post-ai-result").hidden = true; showEditor(true); sources = (p?.source_items || sources).slice(); $("post-slug").readOnly = false;
     const evs = candidates.length ? candidates : p?.event_id ? [{ event_id: p.event_id, label: p.match_label || p.event_id }] : [];
@@ -264,7 +264,7 @@
   const stuff = (m) => !m ? "" : "Materiał: źródła: " + m.sources + ", dodane dane z naszej bazy i Wikidata: " + m.facts.length + ". " + (m.thin ? "Mało faktów, dlatego tekst jest krótki. Zaznacz kilka propozycji o tej samej sprawie albo dopisz znane fakty ręcznie. " : "") + (m.facts.length ? "Sprawdź te dane: " + m.facts.join(" ") + " " : "");
   /** Szkic z 1–5 propozycji. Gdy AI zawiedzie, edytor zostaje otwarty ze źródłem. */
   async function aiDraft(ids) {
-    if (!post) { sources = rows.filter((r) => ids.includes(r.id)).map((r) => ({ id: r.id, source: r.source, url: r.url, title: r.title })); const from = rows.find((r) => r.id === ids[0]); fill(null); $("post-cat").value = from?.category || ""; $("post-topic").value = from?.topic || "general"; $("post-unconfirmed").checked = from?.trust === "unconfirmed"; clean = snap(); }
+    if (!post) { sources = rows.filter((r) => ids.includes(r.id)).map((r) => ({ id: r.id, source: r.source, url: r.url, title: r.title })); const from = rows.find((r) => r.id === ids[0]); fill(null); $("post-cat").value = from?.category || ""; $("post-topic").value = TOPIC[from?.topic] ? from.topic : ""; $("post-unconfirmed").checked = from?.trust === "unconfirmed"; clean = snap(); }
     const mine = run; msg("AI pisze szkic…"); $("post-redraft").disabled = true;
     try {
       const r = await call("/admin/ai/news-draft", { body: { item_ids: ids } }); if (mine !== run) return; const d = r.draft; sources = r.source_items?.length ? r.source_items : sources; candidates = r.candidates || [];
