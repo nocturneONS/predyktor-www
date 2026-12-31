@@ -9,7 +9,6 @@ Wir speichern in deinem Browser nur, was die Website zum Funktionieren und zum M
 | Design und Ansichtseinstellungen | Merken des Aussehens, der letzten Tabelle und des geöffneten Chats | Browserspeicher | Bis du sie löschst |
 | Beobachtete Quoten und Neuheiten | Quoten bei deinen Daumen vergleichen und merken, welche neuen Einträge du schon gesehen hast | Browserspeicher | Bis du sie löschst |
 | Empfehlungscode | Zuordnung der Empfehlung, wenn du über den Link eines Freundes kommst | Browserspeicher | 30 Tage |
-| Teamlogos | Sie werden nicht bei jedem Neuladen erneut heruntergeladen | Browserspeicher | 30 Tage |
 | Rückkehrort nach der Anmeldung | Rückkehr zur Seite, von der du gekommen bist | Tab-Speicher | Bis du den Tab schließt |
 Du kannst diese Daten in den Browsereinstellungen löschen. Die Website funktioniert weiterhin, aber du wirst abgemeldet und die Standardeinstellungen kehren zurück. Wenn du das Speichern von Daten blockierst, funktioniert die Anmeldung möglicherweise nicht.
 Besuche zählen wir selbst, ohne Cookies und ohne etwas in deinem Browser zu speichern. IP-Adresse und Kontonummer speichern wir dabei nicht. Wenn du im Browser „Do Not Track“ oder Global Privacy Control einschaltest, zählen wir dich gar nicht.
@@ -34,7 +33,7 @@ Wir fragen nicht nach Kartendaten, privaten Schlüsseln oder der Wiederherstellu
 ## 5. An wen wir Daten weitergeben
 Daten können nur erhalten:
 - Anbieter für Hosting, Datenbanken, Anmeldung und E-Mail, die in unserem Auftrag handeln,
-- Anbieter von Seitenelementen wie Schriftarten und Teamlogos, denen der Browser deine IP-Adresse übermittelt,
+- Anbieter von Seitenelementen wie Schriftarten, denen der Browser deine IP-Adresse übermittelt,
 - der Anbieter eines externen Kontos oder Messengers, wenn du ihn selbst nutzt,
 - Rechts- und Steuerberater,
 - staatliche Stellen, wenn das Gesetz es verlangt.

@@ -9,7 +9,6 @@ Salviamo nel tuo browser solo ciò che serve al funzionamento del sito e a ricor
 | Tema e impostazioni di visualizzazione | Ricordare l'aspetto del sito, l'ultima tabella e la chat aperta | Memoria del browser | Finché non li elimini |
 | Quote seguite e novità | Confrontare le quote a cui hai dato un pollice e ricordare quali novità hai già visto | Memoria del browser | Finché non le elimini |
 | Codice di invito | Attribuire l'invito se arrivi dal link di un amico | Memoria del browser | 30 giorni |
-| Loghi delle squadre | Non vengono scaricati di nuovo a ogni aggiornamento | Memoria del browser | 30 giorni |
 | Pagina di ritorno dopo l'accesso | Tornare alla pagina da cui sei arrivato | Memoria della scheda | Fino alla chiusura della scheda |
 Puoi eliminare questi dati nelle impostazioni del browser. Il sito continuerà a funzionare, ma verrai disconnesso e torneranno le impostazioni predefinite. Se blocchi il salvataggio dei dati, l'accesso potrebbe non funzionare.
 Contiamo le visite da soli, senza cookie e senza salvare nulla nel tuo browser. In queste statistiche non salviamo l’indirizzo IP né il numero dell’account. Se attivi nel browser «Do Not Track» o Global Privacy Control, non ti conteremo affatto.
@@ -34,7 +33,7 @@ Non chiediamo dati della carta, chiavi private o la frase di recupero del wallet
 ## 5. A chi trasmettiamo i dati
 Possono ricevere i dati soltanto:
 - i fornitori di hosting, database, accesso e posta elettronica che agiscono per nostro conto,
-- i fornitori di elementi della pagina, come i font e i loghi delle squadre, ai quali il browser trasmette il tuo indirizzo IP,
+- i fornitori di elementi della pagina, come i font, ai quali il browser trasmette il tuo indirizzo IP,
 - il fornitore di un account esterno o di un'app di messaggistica, se scegli di usarli,
 - i consulenti legali e contabili,
 - le autorità pubbliche, quando la legge lo richiede.

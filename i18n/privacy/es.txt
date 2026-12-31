@@ -9,7 +9,6 @@ Guardamos en tu navegador solo lo necesario para que el sitio funcione y recuerd
 | Tema y ajustes de vista | Recordar el aspecto del sitio, la última tabla y si el chat estaba abierto | Almacenamiento del navegador | Hasta que lo borres |
 | Cuotas que sigues y novedades | Comparar las cuotas a las que diste un pulgar y recordar qué novedades ya has visto | Almacenamiento del navegador | Hasta que lo borres |
 | Código de recomendación | Registrar la recomendación si llegas desde el enlace de un amigo | Almacenamiento del navegador | 30 días |
-| Logos de los equipos | No se descargan de nuevo en cada recarga | Almacenamiento del navegador | 30 días |
 | Página de retorno tras iniciar sesión | Volver a la página de la que venías | Almacenamiento de la pestaña | Hasta que cierres la pestaña |
 Puedes borrar estos datos en los ajustes del navegador. El sitio seguirá funcionando, pero se cerrará tu sesión y volverán los ajustes predeterminados. Si bloqueas el almacenamiento de datos, es posible que no puedas iniciar sesión.
 Contamos las visitas nosotros mismos, sin cookies y sin guardar nada en tu navegador. En estas estadísticas no guardamos tu dirección IP ni tu número de cuenta. Si activas en el navegador «Do Not Track» o Global Privacy Control, no te contaremos en absoluto.
@@ -34,7 +33,7 @@ No pedimos datos de tarjeta, claves privadas ni la frase de recuperación de tu 
 ## 5. Con quién compartimos los datos
 Solo pueden recibir datos:
 - los proveedores de alojamiento, bases de datos, inicio de sesión y correo electrónico que actúan por encargo nuestro,
-- los proveedores de elementos de la página, como las fuentes y los logos de los equipos, a los que el navegador envía tu dirección IP,
+- los proveedores de elementos de la página, como las fuentes, a los que el navegador envía tu dirección IP,
 - el proveedor de una cuenta externa o de una aplicación de mensajería, si decides usarla,
 - los asesores legales y contables,
 - las autoridades públicas, cuando la ley lo exija.
