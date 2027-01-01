@@ -799,7 +799,7 @@
   $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="results")await loadEventResultsReview();if(active==="csv")await loadArchiveReviews();if(active==="rankings")await loadRankingReviews();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
   document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
   // Odtwórz widok po wejściu bezpośrednio na /admin/<view>.
-  const adminRoute = /^\\/admin(?:\\/([a-z-]+))?\\/?$/.exec(location.pathname);
+  const adminRoute = /^\/admin(?:\/([a-z-]+))?\/?$/.exec(location.pathname);
   const initialView = adminRoute?.[1] || "overview";
   if (labels[initialView] || ["site-stats","users","billing","system"].includes(initialView)) showView(initialView);
   $("identity-status").addEventListener("change",loadIdentity);
