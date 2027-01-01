@@ -4,7 +4,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
 // pojawiają się w lewym menu (#admin-subnav). Na stronach bez #admin-view zostaje dawny tryb
 // pełnoekranowy. Uprawnienia sprawdza User API przy każdym /admin/*; ten plik nie zawiera danych.
 (()=>{
- const VERSION="03bfd9af0c";
+ const VERSION="9d8c41b2a7";
  const host=document.getElementById("admin-view");
  let mounted=false,loading=null,isAdmin=false;
  const button=document.getElementById("admin-console-button");
@@ -78,7 +78,7 @@ const BASE=new URL("../",(document.currentScript&&document.currentScript.src)||l
  function renderTabs(){
   let bar=document.getElementById("admin-tabs");
   if(!bar){const first=mounted?.root?.querySelector(".view");if(!first)return;bar=document.createElement("nav");bar.id="admin-tabs";bar.className="admin-tabs";bar.setAttribute("aria-label","Funkcje w grupie");first.parentElement.insertBefore(bar,first);
-   bar.addEventListener("click",e=>{const a=e.target.closest("[data-admin-view]");if(!a)return;e.preventDefault();const h=hashOf(a.dataset.adminView);if(OwlRoute.hash===h)show(a.dataset.adminView);else OwlRoute.hash=h})}
+   bar.addEventListener("click",e=>{const a=e.target.closest("[data-admin-view]");if(!a)return;e.preventDefault();const h=hashOf(a.dataset.adminView);if(OwlRoute.hash===h)show(a.dataset.adminView);else OwlRoute.go(h)})}
   const views=visibleViews(groupOf(current));
   bar.hidden=views.length<2||areaOf(groupOf(current))==="editorial";
   bar.innerHTML=views.map(([v,l,c])=>'<a href="'+OwlRoute.toPath(hashOf(v))+'" data-admin-view="'+v+'"'+(v===current?' aria-current="page"':"")+'>'+esc(l)+(c&&num(c)?'<span class="count">'+num(c)+'</span>':"")+"</a>").join("");
