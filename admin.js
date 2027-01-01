@@ -31,6 +31,9 @@
     document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
     document.querySelectorAll(".nav-item").forEach(v=>v.classList.toggle("active",v.dataset.view===name));
     $("page-title").textContent=labels[name]||"Admin";
+    // Zapamiętaj adres aktywnej podstrony w starym panelu admina.
+    const path = name === "overview" ? "/admin/" : "/admin/" + encodeURIComponent(name);
+    if (location.pathname !== path) history.replaceState(history.state, "", path + location.search + location.hash);
     if(name==="players") loadIdentity();
     if(name==="events") loadEvents();
     if(name==="fixtures") loadEventMatchReviews();
@@ -795,6 +798,10 @@
   });
   $("refresh-button").addEventListener("click",async()=>{try{await loadOverview();const active=document.querySelector(".nav-item.active")?.dataset.view;if(active==="players")await loadIdentity();if(active==="events")await loadEvents();if(active==="fixtures")await loadEventMatchReviews();if(active==="results")await loadEventResultsReview();if(active==="csv")await loadArchiveReviews();if(active==="rankings")await loadRankingReviews();toast("Dane odświeżone.");}catch(e){toast(e.message,true);}});
   document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
+  // Odtwórz widok po wejściu bezpośrednio na /admin/<view>.
+  const adminRoute = /^\\/admin(?:\\/([a-z-]+))?\\/?$/.exec(location.pathname);
+  const initialView = adminRoute?.[1] || "overview";
+  if (labels[initialView] || ["site-stats","users","billing","system"].includes(initialView)) showView(initialView);
   $("identity-status").addEventListener("change",loadIdentity);
   $("identity-scope")?.addEventListener("change",loadIdentity);
   $("fixture-review-status").addEventListener("change",loadEventMatchReviews);
